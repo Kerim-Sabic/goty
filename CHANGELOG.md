@@ -1,5 +1,17 @@
 # Development changelog
 
+## 2026-12-31 · Retry and expiry
+
+- A quick Next in Top That keeps the comparison visible for 160 ms and accepts one advance. [Rapid rounds](docs/quick-turns.md) cover accidental repetition, recoverable timing refusals, delayed replies and expiry.
+- The verification screen preserves the host’s reason across refresh. An expired uncommitted turn offers Back. A completed turn with a lost reply can still return its original score after expiry.
+- After an interruption between local writes, the next session [repairs the recovery copy](docs/account-journey.md) even if no game has been played. A separate tab’s newer save is protected.
+
+## 2026-12-31 · First play
+
+- Stable `07e7cce` passed 607 tests with PostgreSQL. Three package builds matched. The [first play comparison](design-log/first-light/README.md) shows Pip and status on startup, a working grip and readable lock when a texture stalls, and the first terrain ahead of interactive plots.
+- The packaged guest host compresses large public game files. A clean browser on an emulated mobile connection reached the first lock in 5.82 seconds, down from 14.73. Hardware and internet timings remain open.
+- Both mobile exports matched all 804 declared media files. The [eight-game recovery suite](docs/eight-finishes.md) passed 32 interrupted requests and replies in the extracted build.
+
 ## 2026-12-31 · Six realms checkpoint
 
 - Stable `a000455` passed 598 tests including PostgreSQL. Three runs produced a byte-identical ZIP of 65,885,589 bytes. The extracted build passed the six-family tour, lost replies, score sharing, new and interrupted play and the Metre Challenge on Chromium and WebKit.

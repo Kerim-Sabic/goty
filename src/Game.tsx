@@ -106,6 +106,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const roundOwner=useRef<string|undefined>(undefined)
  const offered=useRef(false)
  const [recovering,recover]=useState(false)
+ // Keep a round's own refusal visible across background service refreshes.
+ const [finishError,setFinishError]=useState<{message:string,ended:boolean}>()
  const [osReduced,reduce]=useState(false)
  const [ticket,enter]=useState<Ticket|undefined>(()=>parseTicket(new URLSearchParams(Platform.OS==='web'?window.location.search:'')))
  const [returnTo,returnAfterSharing]=useState('Results')
@@ -232,7 +234,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    }
    roundOwner.current=owner
    marker.current=undefined;pending.current=undefined
-   net.warn('');pick(r.ticket.id);enter(r.ticket);hold(r);recover(true);setPage('Verify')
+   net.warn('');setFinishError(undefined);pick(r.ticket.id);enter(r.ticket);hold(r);recover(true);setPage('Verify')
  }
  useEffect(()=>{
    // Account changes must never leave a previous player's Retry action live.
@@ -419,9 +421,12 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(issue)showWarning(issue)
      saveJourney(v=>v===j?marked:{...v,unconfirmed:addFinish(v.unconfirmed,entry)})
    }
-   hold(r);setPage('Verify')
+   setFinishError(undefined);hold(r);setPage('Verify')
    const response=await net.request({op:'round.finish',key:r.ticket.key!,moves:r.moves}).catch(e=>{
-     if(e instanceof RuleError&&['expired','ticket','invalid_moves'].includes(e.fault)){
+     const ended=e instanceof RuleError&&['expired','ticket','invalid_moves'].includes(e.fault)
+     const message=e instanceof RuleError?(e.fault==='ticket'?'Round unavailable':e.message):'Connection interrupted'
+     setFinishError({message,ended})
+     if(ended){
        saveJourney(v=>({...v,unconfirmed:removeFinish(v.unconfirmed,r.ticket.key!)}))
        recover(false)
      }
@@ -792,9 +797,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
           <T title size={22} color={gold}>{titles[retry.ticket.id]}</T>
           {recovering&&<T size={17} color={white}>Retry to check your last round. Your answers stay the same.</T>}
         </View>}
-        {(waiting||!recovering||!!net.problem)&&<T title size={20} color={white}>{waiting?'Checking round':net.problem||'Connection interrupted'}</T>}
+        {(waiting||!recovering||finishError||!!net.problem)&&<T testID={finishError?.ended?'finish-ended':undefined} title size={20} color={white}>
+          {waiting?'Checking round':finishError?.message||net.problem||'Connection interrupted'}
+        </T>}
         {!waiting&&retry&&<View style={{width:'100%',gap:7}}>
-          <CTA label="Retry" size={21} testID="retry-finish" onPress={()=>void transact(()=>settle(retry))}/>
+          {!finishError?.ended&&<CTA label="Retry" size={21} testID="retry-finish" onPress={()=>void transact(()=>settle(retry))}/>}
           <Tap face="blue" testID="finish-later" style={{minHeight:48,...center}} label={recovering?'Later':'Back'} onPress={()=>{net.warn('');quit()}}>
             <T title size={18} color={white}>{recovering?'Later':'Back'}</T>
           </Tap>

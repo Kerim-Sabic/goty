@@ -236,5 +236,61 @@
     "open_issues": "Live deletion and provider reconciliation still require sandbox evidence.",
     "evidence": "tests/account-journey.mjs",
     "docs": "docs/account-journey.md"
+  },
+  {
+    "id": "opening",
+    "name": "Cold guest launch",
+    "git": "07e7cce",
+    "family": "",
+    "automated": "Seven packaged startup scenarios and eight localized fallback runs in Chromium and WebKit.",
+    "visual": "Pip, the grip and the gold lock were legible on the first playable frame.",
+    "audio": "",
+    "performance": "Guest reached lock readiness in 5.817 seconds at 8 Mbps down and 150 ms simulated latency. Plots followed the map by 166 ms.",
+    "a11y": "Keyboard retry and four language choices checked.",
+    "open_issues": "The measurements cover browser emulation. Some map decorations arrived later.",
+    "evidence": "tests/first-play.mjs",
+    "docs": "docs/first-play.md"
+  },
+  {
+    "id": "eight",
+    "name": "Eight games after a lost finish",
+    "git": "07e7cce",
+    "family": "",
+    "automated": "All 16 lost replies and 16 interrupted first submissions recovered once. The harness placed the Perfect stroke across the visible tile.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Local server only. Reloading after the server process exits needs its own test.",
+    "evidence": "tests/eight-finishes.mjs",
+    "docs": "docs/eight-finishes.md"
+  },
+  {
+    "id": "media",
+    "name": "Mobile media exports",
+    "git": "07e7cce",
+    "family": "",
+    "automated": "Each Hermes export contained all 804 declared assets with matching bytes.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Signing, hardware limits and compiled native module behaviour are open.",
+    "evidence": "tests/mobile-assets.test.mjs",
+    "docs": "docs/mobile-assets.md"
+  },
+  {
+    "id": "device-mirror",
+    "name": "Local recovery after a partial save",
+    "git": "fa1b102",
+    "family": "",
+    "automated": "Four intercepted browser profiles restored only the remaining account in both local copies. 118 account requests across the four runs.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Device shutdown was modelled by reproducing interrupted storage contents. No live accounts.",
+    "evidence": "tests/account-journey.mjs",
+    "docs": "docs/account-journey.md"
   }
 ]

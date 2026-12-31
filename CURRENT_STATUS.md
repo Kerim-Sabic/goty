@@ -2,13 +2,14 @@
 
 ## 31 December 2026 · Petalreach integration
 
-[Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `a000455`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
+[Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `07e7cce`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
 
 Use the [local playtest instructions](README.md#play-on-this-computer), then open [The Broken Bridge](http://127.0.0.1:8150/?expedition=1) or [the unranked survey](http://127.0.0.1:8150/?expedition=survey). A clean launch without a parameter keeps the original opening. The relative-drag study uses `?expedition=relative`.
 
 | Area | State | Evidence and next gate |
 | --- | --- | --- |
-| Connected reward recovery | Verified against a local host | [Lost request and reply checks](docs/earned-connected.md). Thirty rounds across two browsers. Deployment and native suspension remain open. |
+| First play | Verified in the extracted playtest | [Mobile browser comparison](design-log/first-light/README.md). First lock ready in 5.82 seconds on an emulated 8 Mbps connection at 150 ms. [Interrupted startup](docs/first-play.md) covers scripts, graphics, images and retry. |
+| Connected reward recovery | Verified against a local host | [Thirty rounds](docs/earned-connected.md) and [32 request and reply interruptions](docs/eight-finishes.md) across eight games and two browsers. [Rapid actions and expiry](docs/quick-turns.md) checked on development. Deployment and native suspension remain open. |
 | Six collections | Verified in the extracted playtest | [48 looks and companions](design-log/realm-wardrobe/README.md), 24 earnable and 24 preview. [Results and shared identity](design-log/earned-outfits/README.md). |
 | Metre Challenge | Optional solo practice | [Play and review](docs/staff-journey.md). Five estimates, 21 specimens. Ranked rules unchanged. |
 | Three comparisons, map, material choice | Functionally verified on web | Chromium and WebKit. A miss advances construction. Reload after the first lock keeps one step. Check one-handed use on phones. |
@@ -31,6 +32,6 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | Shop, rooms, seasons | Verified in isolated fixtures | [Checkout](docs/checkout-safety.md) handles a competing tab, blocked storage, cancellation and delayed proof. Private rooms use a local host. Store sandbox, cloud and devices are open. |
 | Navigation and skies | Visually inspected on web | [Pier](design-log/navigation/README.md) chosen from five working designs. [Four phases across six realms](design-log/navigation/skies.png). [Controls](docs/interface-gate.md) and [web performance](docs/navigation-cost.md) checked. [Cold web entry](docs/island-loading.md) was checked. Handset safe areas remain open. |
 | Music, effects and vibration | Browser playback verified | [Eight music files](AUDIO_DIRECTION.md), 138 original bank files, 33 contacts, 48 wardrobe sounds and 18 field sounds. The 581-frame crossing recording reached −10.2 dBTP. The [decoded audio cache](docs/mix-retention.md) retained 40% fewer bytes in a six-collection tour. Failed initial requests and WebKit loop recovery verified. Test physical output and native interruptions. |
-| Clean install | Verified on Windows | A clean checkout of `a000455` passed 598 tests including PostgreSQL. The 889-file playtest archive passed in two browsers, including lost replies, six collections and measured metre-stick comparisons. Three runs reproduced SHA-256 `e3665c46970a38baf35d676dd051da0465a46bf0461057ebb14b31d53c019cf9`. |
+| Clean install | Verified on Windows | A clean checkout of `07e7cce` passed 607 tests including PostgreSQL. The 891-file archive passed two browsers including launch, island recovery, sounds, sharing controls and all eight interrupted finishes. Three runs reproduced SHA-256 `56fb971e5f717f8012fad186690d956d307a9c2318805f8f999ed1c8b62d794c`. |
 
 There are no retention, player preference or revenue findings from these checks. Timing, device, audio and editorial reviews remain open.

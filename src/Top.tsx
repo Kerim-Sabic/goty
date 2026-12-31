@@ -124,6 +124,9 @@ function Play({round,exit,finish,progress,target}:Props){
  const [picks,pick]=useState<TopSide[]>([])
  const [about,show]=useState(false)
  const lock=useRef(false)
+ const revealedAt=useRef(0)
+ const pending=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
+ React.useLayoutEffect(()=>()=>clearTimeout(pending.current),[])
  const turns=useMemo(()=>topTurns(round),[round])
  const turn=turns[index],reveal=picks.length>index
  const correct=reveal&&turn.winner===picks[index]
@@ -132,6 +135,7 @@ function Play({round,exit,finish,progress,target}:Props){
  function choose(side:TopSide){
    if(lock.current||reveal||about)return
    lock.current=true
+   revealedAt.current=Date.now()
    pick([...picks,side])
    progress?.(index+1)
    tap(side===turn.winner?(index===9?'great-hit':'good-hit'):'miss')
@@ -139,8 +143,12 @@ function Play({round,exit,finish,progress,target}:Props){
  function next(){
    if(!lock.current||!reveal)return
    lock.current=false
-   if(end){finish({picks});return}
-   advance(index+1)
+   // A rapid Enter can land in the same frame as the pick. Keep the
+   // comparison visible for one short beat and accept a single Next.
+   const proceed=()=>{if(end)finish({picks});else advance(index+1)}
+   const remaining=160-Math.max(0,Date.now()-revealedAt.current)
+   if(remaining>0)pending.current=setTimeout(proceed,remaining)
+   else proceed()
  }
  const keyRef=useRef({choose,about,reveal,next})
  keyRef.current={choose,about,reveal,next}
