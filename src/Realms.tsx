@@ -35,7 +35,7 @@ export function SkyWorld({world,flight=true}:{world:number,flight?:boolean}){
  const night=phase==='night'
  const size=Math.min(w*.40,h*.198),right=world===5||world===2
  const x=drift(8600,32),y=drift(2120,-8),depth=drift(6500,-6,200)
- return <View style={fill} pointerEvents="none">
+ return <View style={{...fill,overflow:'hidden'}} pointerEvents="none">
   {world===0?<Sky phase={phase}/>:<>
     <Pic name={'realm/sky/'+id} size={w} style={{height:h}} fit="stretch"/>
     {world===2&&<Animated.View style={{...fill,transform:[{scale:1.024},{translateY:depth}]}}><Pic name="realm/parallax/meridian" size={w} style={{height:h}} fit="stretch"/></Animated.View>}

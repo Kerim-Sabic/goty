@@ -3,6 +3,7 @@ import {View,AccessibilityInfo,AppState,Platform} from 'react-native'
 import {dailySeed,seedFor,utcDate,ids,type GameId,type Mode} from '../packages/game-core/common'
 import {consumeDaily,type Save} from '../packages/game-core/progress'
 import {attackTicket,defense,canAttack,type World} from '../packages/game-core/world'
+import {Recent} from './Recent'
 import {newComparison,scale,chain,type ScaleRound} from '../packages/game-core/scale'
 import {useScreen,Screen,Pic,T,CTA,Tap,fill,white,ink,row,center,gold,spread} from './ui'
 import {ScaleView} from './ScaleView'
@@ -50,6 +51,7 @@ export function Game(){
  const [target,focus]=useState<number>()
  const [notice,announce]=useState('')
  const [initial,pick]=useState<GameId>(ticket?.id??'scale')
+ const [whileAway,since]=useState<number>()
  const [back,previous]=useState('Map')
  const pending=useRef<Pending|undefined>(undefined),started=useRef(Date.now()),marker=useRef<number|undefined>(undefined)
  const {settings}=save,reduced=osReduced||settings.reduced||settings.calm
@@ -72,6 +74,9 @@ export function Game(){
  },[j])
  useEffect(()=>{
    warm()
+   const w=worldOf(j),v=current(w)
+   if(v.events.some(e=>e.at>w.now))since(w.now)
+   update(v)
    void AccessibilityInfo.isReduceMotionEnabled().then(reduce)
    const a=AccessibilityInfo.addEventListener('reduceMotionChanged',reduce)
    return ()=>{a.remove();ambient('')}
@@ -108,7 +113,7 @@ export function Game(){
      if(save.daily[day+'/'+id]!=null)return
      set(consumeDaily(save,id,day))
    }
-   session({id,mode,variant,locale:save.locale,difficulty:mode==='endless'?'easy':'medium',
+   session({id,mode,variant:settings.calm&&['line','perfect'].includes(id)&&mode==='endless'?'calm':variant,locale:save.locale,difficulty:mode==='endless'?'easy':'medium',
     seed:mode==='daily'?dailySeed(id,day):seedFor(Date.now(),nonce,id)})
  }
  function battle(id:number,kind:'attack'|'boss'|'practice'){
@@ -152,11 +157,7 @@ export function Game(){
     const v=end.journey
     saveJourney({...v,save:{...v.save,started:save.started||win}})
     setScore(n);showResult(r)
-    if(round.piece>0&&round.piece!==6&&round.piece<chain.length-1){
-      let next=round.piece+1
-      if(!art['scale/'+chain[next]?.id])next=7
-      if(next<chain.length-1&&art['scale/'+chain[next].id]){start(next);return}
-    }
+    if(round.piece>0&&round.piece<6){start(round.piece+1);return}
     if(win||save.started){fx('camera-out');runCapture(win);setPage('Map')}
     else{fx('miss');setPage('Miss')}
  }
@@ -202,6 +203,7 @@ export function Game(){
  }
  return <Screen.Provider value={{...screen,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
   <View style={{flex:1}}>{view()}
+   {page==='Map'&&whileAway!=null&&<Recent w={world} since={whileAway} close={()=>since(undefined)} choose={id=>{since(undefined);go('War');focus(id)}}/>}
    {warning&&<View style={{position:'absolute',bottom:0,backgroundColor:ink,width:'100%'}}><T color={gold}>Storage unavailable. Session only.</T></View>}
   </View>
  </Screen.Provider>
@@ -243,10 +245,12 @@ function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,
   content={<View style={{...fill,transform:[{scale:replay&&!reduced?zoom:1}],opacity:1}}>
    <Island tiles={tiles} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}/>
   </View>}>
-   <Tap testID="war-map" label="War map" style={{...center,alignSelf:'flex-end',marginRight:14}} onPress={()=>go('War')}>
+   <View style={{...spread,paddingHorizontal:14}}>
+   <Tap label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,backgroundColor:navy,borderColor:'#FFECB5',borderWidth:1.5,borderRadius:12,paddingVertical:5,paddingHorizontal:9,gap:4}}><Pic name="games/locked" size={25}/><T color={white} title size={16}>Lockpick</T></View></Tap>
+   <Tap testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
     <View style={{...row,borderWidth:1.5,borderColor:'#FFECB5',borderRadius:12,backgroundColor:navy,paddingVertical:5,paddingHorizontal:9,gap:4}}>
      <Pic name="icons/map" size={25}/><T title color={white} size={16}>War map</T>
     </View>
-   </Tap>
+   </Tap></View>
   </Compass></View>
 }

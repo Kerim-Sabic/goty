@@ -207,5 +207,199 @@
     "viewElevationAtBaselineDeg": 21.3,
     "lensMm": 120.0,
     "use": "put each sprite's bottom-centre (bbox centerX, feetY) on a slot and scale about that point"
+  },
+  "car": {
+    "file": "car.webp",
+    "size": [
+      768,
+      768
+    ],
+    "bbox": [
+      54,
+      364,
+      714,
+      722
+    ],
+    "pxWidth": 660,
+    "pxHeight": 358,
+    "feetY": 722,
+    "centerX": 384.0,
+    "bboxWithShadow": [
+      20,
+      363,
+      755,
+      749
+    ],
+    "pxPerUnitX": 541.03,
+    "pxPerUnitZ": 522.595,
+    "projection": "orthographic, camera elevation 15 deg",
+    "top": [
+      268.0,
+      382.3
+    ],
+    "groundCenter": [
+      384.0,
+      665.0
+    ],
+    "roofCenter": [
+      347.1,
+      398.7
+    ],
+    "real": {
+      "heightM": 1.49,
+      "lengthM": 3.47,
+      "widthM": 1.86,
+      "metersPerUnit": 3.0,
+      "reference": "bumper to bumper = 3.47 m",
+      "pxPerMeter": 180.34
+    }
+  },
+  "moon": {
+    "file": "moon.webp",
+    "size": [
+      768,
+      768
+    ],
+    "bbox": [
+      54,
+      61,
+      714,
+      722
+    ],
+    "pxWidth": 660,
+    "pxHeight": 661,
+    "feetY": 722,
+    "centerX": 384.0,
+    "bboxWithShadow": [
+      22,
+      61,
+      756,
+      759
+    ],
+    "pxPerUnitX": 660.908,
+    "pxPerUnitZ": 638.388,
+    "projection": "orthographic, camera elevation 15 deg",
+    "top": [
+      384.2,
+      72.4
+    ],
+    "groundCenter": [
+      384.2,
+      710.8
+    ],
+    "center": [
+      384.2,
+      391.6
+    ],
+    "real": {
+      "heightM": 3474800.0,
+      "widthM": 3474800.0,
+      "metersPerUnit": 3474800.0,
+      "reference": "mean diameter = 3474.8 km",
+      "pxPerMeter": 0.0001902
+    }
+  },
+  "whale": {
+    "file": "whale.webp",
+    "size": [
+      768,
+      768
+    ],
+    "bbox": [
+      54,
+      344,
+      714,
+      722
+    ],
+    "pxWidth": 660,
+    "pxHeight": 378,
+    "feetY": 722,
+    "centerX": 384.0,
+    "bboxWithShadow": [
+      21,
+      344,
+      756,
+      748
+    ],
+    "pxPerUnitX": 417.455,
+    "pxPerUnitZ": 403.231,
+    "projection": "orthographic, camera elevation 15 deg",
+    "top": [
+      457.5,
+      481.7
+    ],
+    "groundCenter": [
+      439.8,
+      689.0
+    ],
+    "eye": [
+      552.4,
+      614.7
+    ],
+    "snout": [
+      703.1,
+      638.0
+    ],
+    "flukeTop": [
+      150.0,
+      347.8
+    ],
+    "spoutTop": [
+      544.9,
+      392.0
+    ],
+    "real": {
+      "lengthM": 25.0,
+      "heightM": 7.7,
+      "widthM": 11.2,
+      "metersPerUnit": 14.76117,
+      "reference": "snout to tail flukes = 25 m (toy proportions: the body is stouter than a real whale)",
+      "pxPerMeter": 28.28
+    }
+  },
+  "tower": {
+    "file": "tower.webp",
+    "size": [
+      768,
+      768
+    ],
+    "bbox": [
+      268,
+      35,
+      500,
+      722
+    ],
+    "pxWidth": 232,
+    "pxHeight": 687,
+    "feetY": 722,
+    "centerX": 384.0,
+    "bboxWithShadow": [
+      225,
+      34,
+      714,
+      740
+    ],
+    "pxPerUnitX": 680.944,
+    "pxPerUnitZ": 657.741,
+    "projection": "orthographic, camera elevation 15 deg",
+    "top": [
+      384.0,
+      34.8
+    ],
+    "groundCenter": [
+      384.0,
+      692.4
+    ],
+    "podCenter": [
+      384.0,
+      257.0
+    ],
+    "real": {
+      "heightM": 300.0,
+      "widthM": 102.0,
+      "metersPerUnit": 300.06154,
+      "reference": "ground to the gold ball = 300 m",
+      "pxPerMeter": 2.27
+    }
   }
 }

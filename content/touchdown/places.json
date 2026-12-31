@@ -1,0 +1,1442 @@
+[
+  {
+    "qid": "Q90",
+    "level": "easy",
+    "lat": 48.856667,
+    "lon": 2.352222,
+    "names": {
+      "en": "Paris",
+      "bs": "Pariz",
+      "hr": "Pariz",
+      "sr": "Париз"
+    },
+    "source": "https://www.wikidata.org/wiki/Q90#P625",
+    "statement": "q90$CC8612EE-CB95-4E57-9AA0-2AFA95A214E6",
+    "comparisonKm": 2.02
+  },
+  {
+    "qid": "Q84",
+    "level": "easy",
+    "lat": 51.507222,
+    "lon": -0.1275,
+    "names": {
+      "en": "London",
+      "bs": "London",
+      "hr": "London",
+      "sr": "Лондон"
+    },
+    "source": "https://www.wikidata.org/wiki/Q84#P625",
+    "statement": "q84$F21659F6-356B-4A82-A040-BDFA182A55E7",
+    "comparisonKm": 0.85
+  },
+  {
+    "qid": "Q220",
+    "level": "easy",
+    "lat": 41.893056,
+    "lon": 12.482778,
+    "names": {
+      "en": "Rome",
+      "bs": "Rim",
+      "hr": "Rim",
+      "sr": "Рим"
+    },
+    "source": "https://www.wikidata.org/wiki/Q220#P625",
+    "statement": "Q220$8CA1C970-033E-4D0B-8045-168003421A8D",
+    "comparisonKm": 0.55
+  },
+  {
+    "qid": "Q2807",
+    "level": "easy",
+    "lat": 40.416944,
+    "lon": -3.703333,
+    "names": {
+      "en": "Madrid",
+      "bs": "Madrid",
+      "hr": "Madrid",
+      "sr": "Мадрид"
+    },
+    "source": "https://www.wikidata.org/wiki/Q2807#P625",
+    "statement": "q2807$6C71FBEF-9185-4A2D-9C2F-1167BF36EB35",
+    "comparisonKm": 2.26
+  },
+  {
+    "qid": "Q60",
+    "level": "easy",
+    "lat": 40.712778,
+    "lon": -74.006111,
+    "names": {
+      "en": "New York City",
+      "bs": "New York",
+      "hr": "New York",
+      "sr": "Њујорк"
+    },
+    "source": "https://www.wikidata.org/wiki/Q60#P625",
+    "statement": "Q60$1ccff032-dbae-4a4d-933e-62fc087bfcfc",
+    "comparisonKm": 4.81
+  },
+  {
+    "qid": "Q62",
+    "level": "easy",
+    "lat": 37.775,
+    "lon": -122.419444,
+    "names": {
+      "en": "San Francisco",
+      "bs": "San Francisco",
+      "hr": "San Francisco",
+      "sr": "Сан Франциско"
+    },
+    "source": "https://www.wikidata.org/wiki/Q62#P625",
+    "statement": "Q62$4d06cb86-4284-8524-9ac2-0f7528520ed5",
+    "comparisonKm": 0.68
+  },
+  {
+    "qid": "Q65",
+    "level": "easy",
+    "lat": 34.05223,
+    "lon": -118.24368,
+    "names": {
+      "en": "Los Angeles",
+      "bs": "Los Angeles",
+      "hr": "Los Angeles",
+      "sr": "Лос Анђелес"
+    },
+    "source": "https://www.wikidata.org/wiki/Q65#P625",
+    "statement": "Q65$E46F6D5F-B1D4-4F0E-A38B-DC42DD8C2981",
+    "comparisonKm": 8.8
+  },
+  {
+    "qid": "Q1489",
+    "level": "easy",
+    "lat": 19.353773,
+    "lon": -99.13589,
+    "names": {
+      "en": "Mexico City",
+      "bs": "Ciudad de México",
+      "hr": "Ciudad de México",
+      "sr": "Мексико Сити"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1489#P625",
+    "statement": "q1489$061B5F00-B181-4018-9C28-D1E1A00EDC3B",
+    "comparisonKm": 10.08
+  },
+  {
+    "qid": "Q172",
+    "level": "easy",
+    "lat": 43.670278,
+    "lon": -79.386667,
+    "names": {
+      "en": "Toronto",
+      "bs": "Toronto",
+      "hr": "Toronto",
+      "sr": "Торонто"
+    },
+    "source": "https://www.wikidata.org/wiki/Q172#P625",
+    "statement": "q172$E7EF0CB0-2C0C-42A9-BBE1-4F68E31796AC",
+    "comparisonKm": 4.52
+  },
+  {
+    "qid": "Q85",
+    "level": "easy",
+    "lat": 30.044444,
+    "lon": 31.235833,
+    "names": {
+      "en": "Cairo",
+      "bs": "Kairo",
+      "hr": "Kairo",
+      "sr": "Каиро"
+    },
+    "source": "https://www.wikidata.org/wiki/Q85#P625",
+    "statement": "q85$E2A0CE1F-6ED0-44EC-9499-F5269B4E64A7",
+    "comparisonKm": 1.44
+  },
+  {
+    "qid": "Q956",
+    "level": "easy",
+    "lat": 39.90403,
+    "lon": 116.407526,
+    "names": {
+      "en": "Beijing",
+      "bs": "Peking",
+      "hr": "Peking",
+      "sr": "Пекинг"
+    },
+    "source": "https://www.wikidata.org/wiki/Q956#P625",
+    "statement": "Q956$4E8B7883-1595-4CD1-9590-44D9D767F7B0",
+    "comparisonKm": 3.49
+  },
+  {
+    "qid": "Q1490",
+    "level": "easy",
+    "lat": 35.689444,
+    "lon": 139.691667,
+    "names": {
+      "en": "Tokyo",
+      "bs": "Tokio",
+      "hr": "Tokio",
+      "sr": "Токио"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1490#P625",
+    "statement": "Q1490$EA5AC733-7FFC-4BE4-A029-0AD30C14DE7C",
+    "comparisonKm": 5.23
+  },
+  {
+    "qid": "Q3130",
+    "level": "easy",
+    "lat": -33.867778,
+    "lon": 151.21,
+    "names": {
+      "en": "Sydney",
+      "bs": "Sydney",
+      "hr": "Sydney",
+      "sr": "Сиднеј"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3130#P625",
+    "statement": "Q3130$E2F3B536-7328-4C88-81B8-78205449B5B6",
+    "comparisonKm": 6.11
+  },
+  {
+    "qid": "Q5465",
+    "level": "easy",
+    "lat": -33.925278,
+    "lon": 18.423889,
+    "names": {
+      "en": "Cape Town",
+      "bs": "Cape Town",
+      "hr": "Cape Town",
+      "sr": "Кејптаун"
+    },
+    "source": "https://www.wikidata.org/wiki/Q5465#P625",
+    "statement": "q5465$71122937-C1D2-4535-83C2-F563C3B2425C",
+    "comparisonKm": 1.16
+  },
+  {
+    "qid": "Q8678",
+    "level": "easy",
+    "lat": -22.911111,
+    "lon": -43.205556,
+    "names": {
+      "en": "Rio de Janeiro",
+      "bs": "Rio de Janeiro",
+      "hr": "Rio de Janeiro",
+      "sr": "Рио де Жанеиро"
+    },
+    "source": "https://www.wikidata.org/wiki/Q8678#P625",
+    "statement": "q8678$0259F047-60E6-49F0-8DF0-9E8660B1B7BE",
+    "comparisonKm": 2.56
+  },
+  {
+    "qid": "Q1486",
+    "level": "easy",
+    "lat": -34.599722,
+    "lon": -58.381944,
+    "names": {
+      "en": "Buenos Aires",
+      "bs": "Buenos Aires",
+      "hr": "Buenos Aires",
+      "sr": "Буенос Ајрес"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1486#P625",
+    "statement": "q1486$18E7FA3D-9191-47F0-B5D5-9C787039EC3B",
+    "comparisonKm": 1.61
+  },
+  {
+    "qid": "Q334",
+    "level": "easy",
+    "lat": 1.3,
+    "lon": 103.8,
+    "names": {
+      "en": "Singapore",
+      "bs": "Singapur",
+      "hr": "Singapur",
+      "sr": "Сингапур"
+    },
+    "source": "https://www.wikidata.org/wiki/Q334#P625",
+    "statement": "q334$C02C45FD-AF0E-4064-913F-1443C629F96A",
+    "comparisonKm": 6.02
+  },
+  {
+    "qid": "Q406",
+    "level": "easy",
+    "lat": 41.01,
+    "lon": 28.960278,
+    "names": {
+      "en": "Istanbul",
+      "bs": "Istanbul",
+      "hr": "Istanbul",
+      "sr": "Истанбул"
+    },
+    "source": "https://www.wikidata.org/wiki/Q406#P625",
+    "statement": "q406$0D89F776-4827-418B-8C19-03C5BBB0A64D",
+    "comparisonKm": 11.5
+  },
+  {
+    "qid": "Q64",
+    "level": "easy",
+    "lat": 52.516667,
+    "lon": 13.383333,
+    "names": {
+      "en": "Berlin",
+      "bs": "Berlin",
+      "hr": "Berlin",
+      "sr": "Берлин"
+    },
+    "source": "https://www.wikidata.org/wiki/Q64#P625",
+    "statement": "q64$A82559B1-DA8F-4E02-9F72-E304B90A9BDE",
+    "comparisonKm": 1.35
+  },
+  {
+    "qid": "Q649",
+    "level": "easy",
+    "lat": 55.750556,
+    "lon": 37.6175,
+    "names": {
+      "en": "Moscow",
+      "bs": "Moskva",
+      "hr": "Moskva",
+      "sr": "Москва"
+    },
+    "source": "https://www.wikidata.org/wiki/Q649#P625",
+    "statement": "q649$DD4EDF4C-DD24-4B38-B367-75CD887CEC91",
+    "comparisonKm": 0.47
+  },
+  {
+    "qid": "Q1524",
+    "level": "easy",
+    "lat": 37.984167,
+    "lon": 23.728056,
+    "names": {
+      "en": "Athens",
+      "bs": "Atina",
+      "hr": "Atena",
+      "sr": "Атина"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1524#P625",
+    "statement": "q1524$B1A5A94F-DBDE-4327-993F-9EDCBE6F27C3",
+    "comparisonKm": 0.32
+  },
+  {
+    "qid": "Q612",
+    "level": "easy",
+    "lat": 25.269722,
+    "lon": 55.309444,
+    "names": {
+      "en": "Dubai",
+      "bs": "Dubai",
+      "hr": "Dubai",
+      "sr": "Дубаи"
+    },
+    "source": "https://www.wikidata.org/wiki/Q612#P625",
+    "statement": "q612$D2A42150-7AFC-4ED3-AB4C-BEE04DFE81DD",
+    "comparisonKm": 5.26
+  },
+  {
+    "qid": "Q1156",
+    "level": "easy",
+    "lat": 19.075833,
+    "lon": 72.8775,
+    "names": {
+      "en": "Mumbai",
+      "bs": "Mumbai",
+      "hr": "Mumbai",
+      "sr": "Мумбај"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1156#P625",
+    "statement": "q1156$2D509427-C88E-44D8-B483-E2986EF6123C",
+    "comparisonKm": 6.75
+  },
+  {
+    "qid": "Q1297",
+    "level": "easy",
+    "lat": 41.881944,
+    "lon": -87.627778,
+    "names": {
+      "en": "Chicago",
+      "bs": "Chicago",
+      "hr": "Chicago",
+      "sr": "Чикаго"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1297#P625",
+    "statement": "q1297$93CBDE3B-3437-4D0A-83CC-72381241468D",
+    "comparisonKm": 11.69
+  },
+  {
+    "qid": "Q2868",
+    "level": "easy",
+    "lat": -12.06,
+    "lon": -77.0375,
+    "names": {
+      "en": "Lima",
+      "bs": "Lima",
+      "hr": "Lima",
+      "sr": "Лима"
+    },
+    "source": "https://www.wikidata.org/wiki/Q2868#P625",
+    "statement": "q2868$07701596-CC8D-4CD0-B85A-1BD33DE05D71",
+    "comparisonKm": 2.21
+  },
+  {
+    "qid": "Q1754",
+    "level": "easy",
+    "lat": 59.329444,
+    "lon": 18.068611,
+    "names": {
+      "en": "Stockholm",
+      "bs": "Stockholm",
+      "hr": "Stockholm",
+      "sr": "Стокхолм"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1754#P625",
+    "statement": "q1754$C5E63130-BB48-4EC3-95F6-804EF759FBF8",
+    "comparisonKm": 3.0
+  },
+  {
+    "qid": "Q8684",
+    "level": "easy",
+    "lat": 37.56,
+    "lon": 126.99,
+    "names": {
+      "en": "Seoul",
+      "bs": "Seul",
+      "hr": "Seul",
+      "sr": "Сеул"
+    },
+    "source": "https://www.wikidata.org/wiki/Q8684#P625",
+    "statement": "q8684$4F251256-2412-4297-B813-9926FA0CBC9B",
+    "comparisonKm": 1.15
+  },
+  {
+    "qid": "Q597",
+    "level": "easy",
+    "lat": 38.708042,
+    "lon": -9.139016,
+    "names": {
+      "en": "Lisbon",
+      "bs": "Lisabon",
+      "hr": "Lisabon",
+      "sr": "Лисабон"
+    },
+    "source": "https://www.wikidata.org/wiki/Q597#P625",
+    "statement": "q597$3896D5F4-CE2F-4909-AF91-E55611072B59",
+    "comparisonKm": 1.97
+  },
+  {
+    "qid": "Q1861",
+    "level": "easy",
+    "lat": 13.75,
+    "lon": 100.516667,
+    "names": {
+      "en": "Bangkok",
+      "bs": "Bangkok",
+      "hr": "Bangkok",
+      "sr": "Бангкок"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1861#P625",
+    "statement": "q1861$C7119659-8359-4BDA-842D-2F79F5B09523",
+    "comparisonKm": 0.3
+  },
+  {
+    "qid": "Q8652",
+    "level": "easy",
+    "lat": 25.774167,
+    "lon": -80.193611,
+    "names": {
+      "en": "Miami",
+      "bs": "Miami",
+      "hr": "Miami",
+      "sr": "Мајами"
+    },
+    "source": "https://www.wikidata.org/wiki/Q8652#P625",
+    "statement": "q8652$A60DD421-C15C-4FE9-B22A-021222DE5A48",
+    "comparisonKm": 3.67
+  },
+  {
+    "qid": "Q727",
+    "level": "easy",
+    "lat": 52.366667,
+    "lon": 4.883333,
+    "names": {
+      "en": "Amsterdam",
+      "bs": "Amsterdam",
+      "hr": "Amsterdam",
+      "sr": "Амстердам"
+    },
+    "source": "https://www.wikidata.org/wiki/Q727#P625",
+    "statement": "q727$14235BFB-B257-476D-8FF6-51FFDB925BE3",
+    "comparisonKm": 2.69
+  },
+  {
+    "qid": "Q37100",
+    "level": "easy",
+    "lat": -36.849167,
+    "lon": 174.765278,
+    "names": {
+      "en": "Auckland",
+      "bs": "Auckland",
+      "hr": "Auckland",
+      "sr": "Окланд"
+    },
+    "source": "https://www.wikidata.org/wiki/Q37100#P625",
+    "statement": "q37100$7AE1894A-5D56-4BB0-A974-3AD8255AEF55",
+    "comparisonKm": 0.24
+  },
+  {
+    "qid": "Q11194",
+    "level": "medium",
+    "lat": 43.856389,
+    "lon": 18.413056,
+    "names": {
+      "en": "Sarajevo",
+      "bs": "Sarajevo",
+      "hr": "Sarajevo",
+      "sr": "Сарајево"
+    },
+    "source": "https://www.wikidata.org/wiki/Q11194#P625",
+    "statement": "q11194$3D865ACE-20F6-4398-9370-9E33EB20337F",
+    "comparisonKm": 2.51
+  },
+  {
+    "qid": "Q1435",
+    "level": "medium",
+    "lat": 45.813056,
+    "lon": 15.977222,
+    "names": {
+      "en": "Zagreb",
+      "bs": "Zagreb",
+      "hr": "Zagreb",
+      "sr": "Загреб"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1435#P625",
+    "statement": "q1435$214F9A4C-095B-4172-A8F2-687E881F7466",
+    "comparisonKm": 2.28
+  },
+  {
+    "qid": "Q3711",
+    "level": "medium",
+    "lat": 44.817778,
+    "lon": 20.456944,
+    "names": {
+      "en": "Belgrade",
+      "bs": "Beograd",
+      "hr": "Beograd",
+      "sr": "Београд"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3711#P625",
+    "statement": "q3711$341C6D5C-AF6A-43DD-8258-17F89157BF60",
+    "comparisonKm": 0.78
+  },
+  {
+    "qid": "Q1781",
+    "level": "medium",
+    "lat": 47.498333,
+    "lon": 19.040833,
+    "names": {
+      "en": "Budapest",
+      "bs": "Budimpešta",
+      "hr": "Budimpešta",
+      "sr": "Будимпешта"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1781#P625",
+    "statement": "q1781$1B92B852-4032-4D3A-A179-1126BC661E7E",
+    "comparisonKm": 3.07
+  },
+  {
+    "qid": "Q1741",
+    "level": "medium",
+    "lat": 48.208333,
+    "lon": 16.3725,
+    "names": {
+      "en": "Vienna",
+      "bs": "Beč",
+      "hr": "Beč",
+      "sr": "Беч"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1741#P625",
+    "statement": "q1741$0E32D9D4-EF40-4A74-8120-B55A454115CC",
+    "comparisonKm": 0.91
+  },
+  {
+    "qid": "Q1085",
+    "level": "medium",
+    "lat": 50.0875,
+    "lon": 14.421389,
+    "names": {
+      "en": "Prague",
+      "bs": "Prag",
+      "hr": "Prag",
+      "sr": "Праг"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1085#P625",
+    "statement": "q1085$C5FBABDB-F29B-41B0-996C-64A34A55A63A",
+    "comparisonKm": 3.05
+  },
+  {
+    "qid": "Q1563",
+    "level": "medium",
+    "lat": 23.136667,
+    "lon": -82.358889,
+    "names": {
+      "en": "Havana",
+      "bs": "Havana",
+      "hr": "Havana",
+      "sr": "Хавана"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1563#P625",
+    "statement": "q1563$1EE1B3CE-9F75-4673-8E17-21E646850A89",
+    "comparisonKm": 0.8
+  },
+  {
+    "qid": "Q1761",
+    "level": "medium",
+    "lat": 53.349722,
+    "lon": -6.260278,
+    "names": {
+      "en": "Dublin",
+      "bs": "Dublin",
+      "hr": "Dublin",
+      "sr": "Даблин"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1761#P625",
+    "statement": "q1761$DEE44F39-A5A3-48A1-BC91-70FD70D594D1",
+    "comparisonKm": 1.75
+  },
+  {
+    "qid": "Q585",
+    "level": "medium",
+    "lat": 59.913333,
+    "lon": 10.738889,
+    "names": {
+      "en": "Oslo",
+      "bs": "Oslo",
+      "hr": "Oslo",
+      "sr": "Осло"
+    },
+    "source": "https://www.wikidata.org/wiki/Q585#P625",
+    "statement": "q585$90910531-BAB0-4BE1-A854-C5D4BE332701",
+    "comparisonKm": 0.78
+  },
+  {
+    "qid": "Q1757",
+    "level": "medium",
+    "lat": 60.170833,
+    "lon": 24.9375,
+    "names": {
+      "en": "Helsinki",
+      "bs": "Helsinki",
+      "hr": "Helsinki",
+      "sr": "Хелсинки"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1757#P625",
+    "statement": "Q1757$1dbac5c3-4aeb-b77d-2499-ec933854507b",
+    "comparisonKm": 0.8
+  },
+  {
+    "qid": "Q270",
+    "level": "medium",
+    "lat": 52.23,
+    "lon": 21.011111,
+    "names": {
+      "en": "Warsaw",
+      "bs": "Varšava",
+      "hr": "Varšava",
+      "sr": "Варшава"
+    },
+    "source": "https://www.wikidata.org/wiki/Q270#P625",
+    "statement": "q270$6130CCDE-9329-4C75-9569-FE5668EBAA3E",
+    "comparisonKm": 2.6
+  },
+  {
+    "qid": "Q34647",
+    "level": "medium",
+    "lat": -26.204361,
+    "lon": 28.041639,
+    "names": {
+      "en": "Johannesburg",
+      "bs": "Johannesburg",
+      "hr": "Johannesburg",
+      "sr": "Јоханезбург"
+    },
+    "source": "https://www.wikidata.org/wiki/Q34647#P625",
+    "statement": "q34647$E4CEF0E7-884D-4853-95D0-3FCD3D9A92D3",
+    "comparisonKm": 4.25
+  },
+  {
+    "qid": "Q3870",
+    "level": "medium",
+    "lat": -1.286389,
+    "lon": 36.817222,
+    "names": {
+      "en": "Nairobi",
+      "bs": "Nairobi",
+      "hr": "Nairobi",
+      "sr": "Најроби"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3870#P625",
+    "statement": "q3870$1E53683E-BEE0-4626-BB29-B507C7E63CC1",
+    "comparisonKm": 0.62
+  },
+  {
+    "qid": "Q8673",
+    "level": "medium",
+    "lat": 6.456111,
+    "lon": 3.393611,
+    "names": {
+      "en": "Lagos",
+      "bs": "Lagos",
+      "hr": "Lagos",
+      "sr": "Лагос"
+    },
+    "source": "https://www.wikidata.org/wiki/Q8673#P625",
+    "statement": "q8673$9C0AF251-3795-43BE-A6F1-A091E6D3CA19",
+    "comparisonKm": 1.29
+  },
+  {
+    "qid": "Q3718",
+    "level": "medium",
+    "lat": 14.672556,
+    "lon": -17.432,
+    "names": {
+      "en": "Dakar",
+      "bs": "Dakar",
+      "hr": "Dakar",
+      "sr": "Дакар"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3718#P625",
+    "statement": "q3718$8D77986B-79FA-43CD-9D24-50D20D38BD8F",
+    "comparisonKm": 6.84
+  },
+  {
+    "qid": "Q7903",
+    "level": "medium",
+    "lat": 33.599167,
+    "lon": -7.62,
+    "names": {
+      "en": "Casablanca",
+      "bs": "Casablanca",
+      "hr": "Casablanca",
+      "sr": "Казабланка"
+    },
+    "source": "https://www.wikidata.org/wiki/Q7903#P625",
+    "statement": "q7903$477039A5-C047-4EA0-9BB4-0CC43A6270DE",
+    "comparisonKm": 0.34
+  },
+  {
+    "qid": "Q3572",
+    "level": "medium",
+    "lat": 36.800833,
+    "lon": 10.18,
+    "names": {
+      "en": "Tunis",
+      "bs": "Tunis",
+      "hr": "Tunis",
+      "sr": "Тунис"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3572#P625",
+    "statement": "q3572$46066145-FB61-477A-9F3F-378AE72E174B",
+    "comparisonKm": 0.22
+  },
+  {
+    "qid": "Q8686",
+    "level": "medium",
+    "lat": 31.2325,
+    "lon": 121.469167,
+    "names": {
+      "en": "Shanghai",
+      "bs": "Šangaj",
+      "hr": "Šangaj",
+      "sr": "Шангај"
+    },
+    "source": "https://www.wikidata.org/wiki/Q8686#P625",
+    "statement": "q8686$3E38F89C-284B-4C4B-9C69-C0580486CA19",
+    "comparisonKm": 3.65
+  },
+  {
+    "qid": "Q987",
+    "level": "medium",
+    "lat": 28.613889,
+    "lon": 77.208889,
+    "names": {
+      "en": "New Delhi",
+      "bs": "New Delhi",
+      "hr": "New Delhi",
+      "sr": "Њу Делхи"
+    },
+    "source": "https://www.wikidata.org/wiki/Q987#P625",
+    "statement": "q987$DF8B2615-E7BA-4F1F-A988-86BED67AB0B7",
+    "comparisonKm": 1.77
+  },
+  {
+    "qid": "Q3630",
+    "level": "medium",
+    "lat": -6.175278,
+    "lon": 106.826944,
+    "names": {
+      "en": "Jakarta",
+      "bs": "Džakarta",
+      "hr": "Jakarta",
+      "sr": "Џакарта"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3630#P625",
+    "statement": "Q3630$110B8756-6B76-424E-BF28-B28BA94A6036",
+    "comparisonKm": 0.32
+  },
+  {
+    "qid": "Q1858",
+    "level": "medium",
+    "lat": 21.0245,
+    "lon": 105.84117,
+    "names": {
+      "en": "Hanoi",
+      "bs": "Hanoi",
+      "hr": "Hanoi",
+      "sr": "Ханој"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1858#P625",
+    "statement": "Q1858$F5E7A2CC-39D0-4DB0-9C64-2DAA4CF7CCD8",
+    "comparisonKm": 1.4
+  },
+  {
+    "qid": "Q1461",
+    "level": "medium",
+    "lat": 14.595833,
+    "lon": 120.977222,
+    "names": {
+      "en": "Manila",
+      "bs": "Manila",
+      "hr": "Manila",
+      "sr": "Манила"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1461#P625",
+    "statement": "q1461$BC8BEC01-6E7A-4514-8080-310A82506683",
+    "comparisonKm": 1.19
+  },
+  {
+    "qid": "Q8646",
+    "level": "medium",
+    "lat": 22.278333,
+    "lon": 114.158611,
+    "names": {
+      "en": "Hong Kong",
+      "bs": "Hong Kong",
+      "hr": "Hong Kong",
+      "sr": "Хонгконг"
+    },
+    "source": "https://www.wikidata.org/wiki/Q8646#P625",
+    "statement": "q8646$4E2870DF-4A68-46FD-B235-DA213A71E710",
+    "comparisonKm": 4.05
+  },
+  {
+    "qid": "Q3141",
+    "level": "medium",
+    "lat": -37.814167,
+    "lon": 144.963056,
+    "names": {
+      "en": "Melbourne",
+      "bs": "Melbourne",
+      "hr": "Melbourne",
+      "sr": "Мелбурн"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3141#P625",
+    "statement": "q3141$D08253DC-E6F6-4616-9273-7BBBAFBC5DB5",
+    "comparisonKm": 0.98
+  },
+  {
+    "qid": "Q2887",
+    "level": "medium",
+    "lat": -33.4375,
+    "lon": -70.65,
+    "names": {
+      "en": "Santiago",
+      "bs": "Santiago de Chile",
+      "hr": "Santiago de Chile",
+      "sr": "Сантијаго де Чиле"
+    },
+    "source": "https://www.wikidata.org/wiki/Q2887#P625",
+    "statement": "q2887$33162F5F-90DB-43E3-BB0A-3992A5844DBA",
+    "comparisonKm": 2.12
+  },
+  {
+    "qid": "Q2841",
+    "level": "medium",
+    "lat": 4.60971,
+    "lon": -74.08175,
+    "names": {
+      "en": "Bogotá",
+      "bs": "Bogotá",
+      "hr": "Bogotá",
+      "sr": "Богота"
+    },
+    "source": "https://www.wikidata.org/wiki/Q2841#P625",
+    "statement": "q2841$230E902E-701D-4678-8638-988BDCA9900C",
+    "comparisonKm": 1.32
+  },
+  {
+    "qid": "Q24639",
+    "level": "medium",
+    "lat": 49.260833,
+    "lon": -123.113889,
+    "names": {
+      "en": "Vancouver",
+      "bs": "Vancouver",
+      "hr": "Vancouver",
+      "sr": "Ванкувер"
+    },
+    "source": "https://www.wikidata.org/wiki/Q24639#P625",
+    "statement": "q24639$9E101DC2-4B80-41F7-9CA6-999E5474C8A6",
+    "comparisonKm": 1.76
+  },
+  {
+    "qid": "Q174",
+    "level": "medium",
+    "lat": -23.550394,
+    "lon": -46.633947,
+    "names": {
+      "en": "São Paulo",
+      "bs": "São Paulo",
+      "hr": "São Paulo",
+      "sr": "Сао Пауло"
+    },
+    "source": "https://www.wikidata.org/wiki/Q174#P625",
+    "statement": "Q174$F4C1A185-18B6-4CC2-9CDD-E05ACEEF7D65",
+    "comparisonKm": 1.0
+  },
+  {
+    "qid": "Q1335",
+    "level": "medium",
+    "lat": -34.905917,
+    "lon": -56.191311,
+    "names": {
+      "en": "Montevideo",
+      "bs": "Montevideo",
+      "hr": "Montevideo",
+      "sr": "Монтевидео"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1335#P625",
+    "statement": "q1335$2EE2CB6C-E415-4D3E-9B82-299420CCA4BC",
+    "comparisonKm": 5.79
+  },
+  {
+    "qid": "Q1764",
+    "level": "medium",
+    "lat": 64.1475,
+    "lon": -21.935,
+    "names": {
+      "en": "Reykjavík",
+      "bs": "Reykjavík",
+      "hr": "Reykjavik",
+      "sr": "Рејкјавик"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1764#P625",
+    "statement": "q1764$29BB53C8-A4F8-4A46-ABCA-6E14C77A25CE",
+    "comparisonKm": 0.78
+  },
+  {
+    "qid": "Q34600",
+    "level": "medium",
+    "lat": 35.011611,
+    "lon": 135.768111,
+    "names": {
+      "en": "Kyoto",
+      "bs": "Kyoto",
+      "hr": "Kyoto",
+      "sr": "Кјото"
+    },
+    "source": "https://www.wikidata.org/wiki/Q34600#P625",
+    "statement": "q34600$B9C6DAAC-7AA3-426A-8D0A-C879373267C3",
+    "comparisonKm": 2.91
+  },
+  {
+    "qid": "Q1867",
+    "level": "medium",
+    "lat": 25.0375,
+    "lon": 121.5625,
+    "names": {
+      "en": "Taipei",
+      "bs": "Taipei",
+      "hr": "Taipei",
+      "sr": "Тајпеј"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1867#P625",
+    "statement": "Q1867$9B4CB15A-5B90-4BE1-A60E-7F286B304B5A",
+    "comparisonKm": 0.62
+  },
+  {
+    "qid": "Q23661",
+    "level": "hard",
+    "lat": -41.288889,
+    "lon": 174.777222,
+    "names": {
+      "en": "Wellington",
+      "bs": "Wellington",
+      "hr": "Wellington",
+      "sr": "Велингтон"
+    },
+    "source": "https://www.wikidata.org/wiki/Q23661#P625",
+    "statement": "q23661$581E421D-A38F-4B57-B682-D0C451AB520F",
+    "comparisonKm": 1.33
+  },
+  {
+    "qid": "Q2900",
+    "level": "hard",
+    "lat": -0.22,
+    "lon": -78.5125,
+    "names": {
+      "en": "Quito",
+      "bs": "Quito",
+      "hr": "Quito",
+      "sr": "Кито"
+    },
+    "source": "https://www.wikidata.org/wiki/Q2900#P625",
+    "statement": "Q2900$babb72f1-eb24-4912-846a-65d77541aa4d",
+    "comparisonKm": 1.4
+  },
+  {
+    "qid": "Q1491",
+    "level": "hard",
+    "lat": -16.495833,
+    "lon": -68.133333,
+    "names": {
+      "en": "La Paz",
+      "bs": "La Paz",
+      "hr": "La Paz",
+      "sr": "Ла Паз"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1491#P625",
+    "statement": "q1491$28C8E606-1CBF-4467-ACED-CA25A99A3953",
+    "comparisonKm": 1.98
+  },
+  {
+    "qid": "Q1533",
+    "level": "hard",
+    "lat": 10.506111,
+    "lon": -66.914444,
+    "names": {
+      "en": "Caracas",
+      "bs": "Caracas",
+      "hr": "Caracas",
+      "sr": "Каракас"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1533#P625",
+    "statement": "q1533$183E736E-AAEC-484D-97F9-D6D58FEA925B",
+    "comparisonKm": 0.61
+  },
+  {
+    "qid": "Q3551",
+    "level": "hard",
+    "lat": 34.021111,
+    "lon": -6.841389,
+    "names": {
+      "en": "Rabat",
+      "bs": "Rabat",
+      "hr": "Rabat",
+      "sr": "Рабат"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3551#P625",
+    "statement": "q3551$B220A03B-A623-4405-8331-7B536B58148F",
+    "comparisonKm": 0.65
+  },
+  {
+    "qid": "Q3935",
+    "level": "hard",
+    "lat": -22.57,
+    "lon": 17.083611,
+    "names": {
+      "en": "Windhoek",
+      "bs": "Windhoek",
+      "hr": "Windhoek",
+      "sr": "Виндхук"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3935#P625",
+    "statement": "q3935$6F18F49E-7448-4C4B-9814-6D894A63BB60",
+    "comparisonKm": 0.01
+  },
+  {
+    "qid": "Q3859",
+    "level": "hard",
+    "lat": -1.9525,
+    "lon": 30.115,
+    "names": {
+      "en": "Kigali",
+      "bs": "Kigali",
+      "hr": "Kigali",
+      "sr": "Кигали"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3859#P625",
+    "statement": "q3859$738876F2-0451-49A7-B385-CBE0D1632203",
+    "comparisonKm": 6.27
+  },
+  {
+    "qid": "Q3915",
+    "level": "hard",
+    "lat": -18.91,
+    "lon": 47.525,
+    "names": {
+      "en": "Antananarivo",
+      "bs": "Antananarivo",
+      "hr": "Antananarivo",
+      "sr": "Антананариво"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3915#P625",
+    "statement": "q3915$6DAF5985-EA1A-4258-9FB4-BBB3A35F5FEE",
+    "comparisonKm": 1.2
+  },
+  {
+    "qid": "Q3624",
+    "level": "hard",
+    "lat": 9.035833,
+    "lon": 38.7525,
+    "names": {
+      "en": "Addis Ababa",
+      "bs": "Adis Abeba",
+      "hr": "Adis Abeba",
+      "sr": "Адис Абеба"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3624#P625",
+    "statement": "q3624$7281893B-562E-4D07-B61A-87B6E7E4B5EE",
+    "comparisonKm": 5.98
+  },
+  {
+    "qid": "Q3761",
+    "level": "hard",
+    "lat": 5.55602,
+    "lon": -0.1969,
+    "names": {
+      "en": "Accra",
+      "bs": "Accra",
+      "hr": "Accra",
+      "sr": "Акра"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3761#P625",
+    "statement": "Q3761$4856DCF0-AF58-461E-8702-C5FF4F53D588",
+    "comparisonKm": 2.45
+  },
+  {
+    "qid": "Q3897",
+    "level": "hard",
+    "lat": -8.815,
+    "lon": 13.23,
+    "names": {
+      "en": "Luanda",
+      "bs": "Luanda",
+      "hr": "Luanda",
+      "sr": "Луанда"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3897#P625",
+    "statement": "q3897$55DBFBFE-4AAD-411E-971C-3CD448ED96DF",
+    "comparisonKm": 2.39
+  },
+  {
+    "qid": "Q3889",
+    "level": "hard",
+    "lat": -25.968889,
+    "lon": 32.573333,
+    "names": {
+      "en": "Maputo",
+      "bs": "Maputo",
+      "hr": "Maputo",
+      "sr": "Мапуто"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3889#P625",
+    "statement": "q3889$CAD07D0D-51C4-44DF-B754-685D292D3CF2",
+    "comparisonKm": 2.22
+  },
+  {
+    "qid": "Q3787",
+    "level": "hard",
+    "lat": 9.055556,
+    "lon": 7.491389,
+    "names": {
+      "en": "Abuja",
+      "bs": "Abuja",
+      "hr": "Abuja",
+      "sr": "Абуџа"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3787#P625",
+    "statement": "q3787$B4E777D1-44CE-465E-AC2A-EB0603F23BF3",
+    "comparisonKm": 5.5
+  },
+  {
+    "qid": "Q23430",
+    "level": "hard",
+    "lat": 47.921357,
+    "lon": 106.905515,
+    "names": {
+      "en": "Ulaanbaatar",
+      "bs": "Ulan Bator",
+      "hr": "Ulan Bator",
+      "sr": "Улан Батор"
+    },
+    "source": "https://www.wikidata.org/wiki/Q23430#P625",
+    "statement": "Q23430$302A1784-BAB3-493F-9044-1B067C9B59E1",
+    "comparisonKm": 0.75
+  },
+  {
+    "qid": "Q3037",
+    "level": "hard",
+    "lat": 27.71,
+    "lon": 85.32,
+    "names": {
+      "en": "Kathmandu",
+      "bs": "Katmandu",
+      "hr": "Katmandu",
+      "sr": "Катманду"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3037#P625",
+    "statement": "q3037$FBD80970-6359-4E2D-B14C-44C21FE70FE3",
+    "comparisonKm": 1.09
+  },
+  {
+    "qid": "Q3826",
+    "level": "hard",
+    "lat": 23.613889,
+    "lon": 58.592222,
+    "names": {
+      "en": "Muscat",
+      "bs": "Maskat",
+      "hr": "Muskat",
+      "sr": "Маскат"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3826#P625",
+    "statement": "q3826$71A63F96-B240-4715-9DD8-D6F9F8C0E623",
+    "comparisonKm": 0.13
+  },
+  {
+    "qid": "Q35381",
+    "level": "hard",
+    "lat": 6.926667,
+    "lon": 79.860556,
+    "names": {
+      "en": "Colombo",
+      "bs": "Colombo",
+      "hr": "Colombo",
+      "sr": "Коломбо"
+    },
+    "source": "https://www.wikidata.org/wiki/Q35381#P625",
+    "statement": "q35381$5248CDB8-D9C6-47DB-B4FD-AC73D5657F4D",
+    "comparisonKm": 0.67
+  },
+  {
+    "qid": "Q1520",
+    "level": "hard",
+    "lat": 51.133333,
+    "lon": 71.433333,
+    "names": {
+      "en": "Astana",
+      "bs": "Astana",
+      "hr": "Astana",
+      "sr": "Астана"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1520#P625",
+    "statement": "q1520$D214431C-BC37-4D7D-9B15-830814D391DC",
+    "comparisonKm": 5.33
+  },
+  {
+    "qid": "Q40921",
+    "level": "hard",
+    "lat": -9.433333,
+    "lon": 159.95,
+    "names": {
+      "en": "Honiara",
+      "bs": "Honiara",
+      "hr": "Honiara",
+      "sr": "Хонијара"
+    },
+    "source": "https://www.wikidata.org/wiki/Q40921#P625",
+    "statement": "q40921$161546FB-98DE-4E8A-931D-D81519B48634",
+    "comparisonKm": 0.52
+  },
+  {
+    "qid": "Q38807",
+    "level": "hard",
+    "lat": -18.126667,
+    "lon": 178.44,
+    "names": {
+      "en": "Suva",
+      "bs": "Suva",
+      "hr": "Suva",
+      "sr": "Сува"
+    },
+    "source": "https://www.wikidata.org/wiki/Q38807#P625",
+    "statement": "q38807$A38F50FC-0A62-4A62-91D4-9A568742D057",
+    "comparisonKm": 0.73
+  },
+  {
+    "qid": "Q994",
+    "level": "hard",
+    "lat": 41.7225,
+    "lon": 44.7925,
+    "names": {
+      "en": "Tbilisi",
+      "bs": "Tbilisi",
+      "hr": "Tbilisi",
+      "sr": "Тбилиси"
+    },
+    "source": "https://www.wikidata.org/wiki/Q994#P625",
+    "statement": "Q994$5508B1C5-AF70-4765-A3A0-3BF46F8D1BE9",
+    "comparisonKm": 0.58
+  },
+  {
+    "qid": "Q9248",
+    "level": "hard",
+    "lat": 40.366656,
+    "lon": 49.835183,
+    "names": {
+      "en": "Baku",
+      "bs": "Baku",
+      "hr": "Baku",
+      "sr": "Баку"
+    },
+    "source": "https://www.wikidata.org/wiki/Q9248#P625",
+    "statement": "q9248$812B29B4-7377-4161-8EE1-5990CE81AD26",
+    "comparisonKm": 4.01
+  },
+  {
+    "qid": "Q9361",
+    "level": "hard",
+    "lat": 42.866667,
+    "lon": 74.566667,
+    "names": {
+      "en": "Bishkek",
+      "bs": "Bishkek",
+      "hr": "Biškek",
+      "sr": "Бишкек"
+    },
+    "source": "https://www.wikidata.org/wiki/Q9361#P625",
+    "statement": "q9361$E8F2CEF4-3690-4190-9676-EEB42663D537",
+    "comparisonKm": 1.64
+  },
+  {
+    "qid": "Q384",
+    "level": "hard",
+    "lat": 41.996111,
+    "lon": 21.431667,
+    "names": {
+      "en": "Skopje",
+      "bs": "Skoplje",
+      "hr": "Skoplje",
+      "sr": "Скопље"
+    },
+    "source": "https://www.wikidata.org/wiki/Q384#P625",
+    "statement": "q384$316AA089-5AC4-4A73-A7BE-64DBE6A4B9DB",
+    "comparisonKm": 0.46
+  },
+  {
+    "qid": "Q437",
+    "level": "hard",
+    "lat": 46.051389,
+    "lon": 14.506111,
+    "names": {
+      "en": "Ljubljana",
+      "bs": "Ljubljana",
+      "hr": "Ljubljana",
+      "sr": "Љубљана"
+    },
+    "source": "https://www.wikidata.org/wiki/Q437#P625",
+    "statement": "q437$0C592384-E50B-445F-8A4D-B83A20BE3CE5",
+    "comparisonKm": 0.81
+  },
+  {
+    "qid": "Q1770",
+    "level": "hard",
+    "lat": 59.437222,
+    "lon": 24.745,
+    "names": {
+      "en": "Tallinn",
+      "bs": "Tallinn",
+      "hr": "Tallinn",
+      "sr": "Талин"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1770#P625",
+    "statement": "q1770$66855E78-C68B-49B6-9E3F-42D45712BCB1",
+    "comparisonKm": 1.03
+  },
+  {
+    "qid": "Q472",
+    "level": "hard",
+    "lat": 42.697886,
+    "lon": 23.321726,
+    "names": {
+      "en": "Sofia",
+      "bs": "Sofija",
+      "hr": "Sofija",
+      "sr": "Софија"
+    },
+    "source": "https://www.wikidata.org/wiki/Q472#P625",
+    "statement": "Q472$6AB7B9E4-57FC-47CA-BBB6-A63C0E49E8F1",
+    "comparisonKm": 1.51
+  },
+  {
+    "qid": "Q23800",
+    "level": "hard",
+    "lat": 35.897778,
+    "lon": 14.5125,
+    "names": {
+      "en": "Valletta",
+      "bs": "Valletta",
+      "hr": "Valletta",
+      "sr": "Валета"
+    },
+    "source": "https://www.wikidata.org/wiki/Q23800#P625",
+    "statement": "q23800$0C6F25C9-7661-4E89-9CD4-5E695600D05E",
+    "comparisonKm": 0.29
+  },
+  {
+    "qid": "Q3561",
+    "level": "hard",
+    "lat": 36.776389,
+    "lon": 3.058611,
+    "names": {
+      "en": "Algiers",
+      "bs": "Alžir",
+      "hr": "Alžir",
+      "sr": "Алжир"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3561#P625",
+    "statement": "q3561$50FD4BEF-4964-4E82-BAF6-ACD44E7A738F",
+    "comparisonKm": 1.55
+  },
+  {
+    "qid": "Q35765",
+    "level": "hard",
+    "lat": 34.69375,
+    "lon": 135.502111,
+    "names": {
+      "en": "Osaka",
+      "bs": "Osaka",
+      "hr": "Osaka",
+      "sr": "Осака"
+    },
+    "source": "https://www.wikidata.org/wiki/Q35765#P625",
+    "statement": "q35765$269A5AB5-6705-4100-BFBD-51BB1C26C259",
+    "comparisonKm": 7.62
+  },
+  {
+    "qid": "Q3894",
+    "level": "hard",
+    "lat": 0.313611,
+    "lon": 32.581111,
+    "names": {
+      "en": "Kampala",
+      "bs": "Kampala",
+      "hr": "Kampala",
+      "sr": "Кампала"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3894#P625",
+    "statement": "q3894$6CEFCC29-EEB4-4907-A31E-C5F60045B383",
+    "comparisonKm": 0.56
+  },
+  {
+    "qid": "Q3114",
+    "level": "hard",
+    "lat": -35.293056,
+    "lon": 149.126944,
+    "names": {
+      "en": "Canberra",
+      "bs": "Canberra",
+      "hr": "Canberra",
+      "sr": "Канбера"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3114#P625",
+    "statement": "q3114$FB3787FA-FE73-4FE7-B0D4-484325B8F291",
+    "comparisonKm": 1.13
+  }
+]

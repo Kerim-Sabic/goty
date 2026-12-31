@@ -24,3 +24,7 @@ __pycache__/
 public/canvaskit.wasm
 supabase/.temp/
 supabase/.branches/
+# Build this offline editorial page with node tools/calendar.mjs.
+content/calendar/review-report.json
+content/calendar/review.html
+content/calendar/*disputes*.json

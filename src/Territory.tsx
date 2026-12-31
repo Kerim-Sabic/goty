@@ -38,7 +38,13 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  const project=(q:number,r:number)=>({x:bW/2+(q+r*.5)*size*.887,y:bH/2+r*size*.412})
  const title=known.game?titles[known.game]:'Unexplored'
  const aims=(n:number)=>project(w.tiles[n].q,w.tiles[n].r)
- const shift=(n:number)=>{const a=aims(n);return {x:far?0:bW/2-a.x,y:far?0:bH/2-a.y}}
+ const shift=(n:number)=>{
+  const a=aims(n),near=c.visible.map(id=>w.tiles[id]).filter(u=>distance(u.q-w.tiles[n].q,u.r-w.tiles[n].r)<=2)
+  const av=near.reduce((p,t)=>({x:p.x+project(t.q,t.r).x,y:p.y+project(t.q,t.r).y}),{x:0,y:0})
+  const cx=near.length?(a.x*.45+.55*av.x/near.length):a.x
+  const cy=near.length?(a.y*.45+.55*av.y/near.length):a.y
+  return {x:far?0:bW/2-cx,y:far?0:bH/2-cy}
+ }
  const x=useSharedValue(shift(selected).x),y=useSharedValue(shift(selected).y),originX=useSharedValue(0),originY=useSharedValue(0)
  const boundX=bW/2-size*.45,boundY=bH/2-size*.56
  const pan=usePanGesture({minDistance:8,enabled:!far,onBegin:()=>{originX.value=x.value;originY.value=y.value},

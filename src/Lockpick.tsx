@@ -1,0 +1,497 @@
+import React,{useEffect,useMemo,useRef,useState} from 'react'
+import {AccessibilityInfo,Animated,Easing,Image,Keyboard,Platform,Pressable,Text,TextInput,View} from 'react-native'
+import {LinearGradient} from 'expo-linear-gradient'
+import type {PlayProps} from './play'
+import {Back,navy} from './Chrome'
+import {art} from './art'
+import {fx} from './sound'
+import {CTA,Pic,Sky,T,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
+import type {Locale} from '../packages/game-core/common'
+import {LOCKPICK_DIALS,lockpickGlyph,lockpickJoin,lockpickKey,lockpickKeys,lockpickLetters,lockpickRefusal,lockpickView,
+  type LockpickMoves,type LockpickRound,type LockpickView,type Mark} from '../packages/game-core/lockpick'
+
+// Anchors in art/games/build.py: vault.webp is 1170 x 1260 and takes 192 x 300
+// drums at (89+200*i, 518). A drum sprite is 256 x 400 with a clear letter
+// plate at (56,120) to (200,280).
+const VAULT={w:1170,h:1260}
+const DRUM={w:192,h:300,x:89,y:518,pitch:200}
+const PLATE={x:56/256,y:120/400,w:144/256,h:160/400}
+const KEYHOLE={x:585,y:243,r:81}
+// The framed dial window alone, used once per lock in the four-lock rack.
+const BAND={x:22,y:462,w:1126,h:410,r:46}
+const native=Platform.OS!=='web'
+const violet='#6C4DF6'
+
+type Copy={
+  title:string,hint:string,hintFour:string,go:string,erase:string,next:string
+  heard:(locked:number,loose:number)=>string,still:string,open:string,lost:string
+  was:(word:string)=>string,tryOf:(n:number,max:number)=>string,goal:(n:number)=>string,worth:(n:number)=>string
+  dial:(n:number)=>string,lock:(n:number)=>string,marks:Record<Mark|'empty'|'opened',string>
+}
+const copy:Record<Locale,Copy>={
+  en:{title:'LOCKPICK',hint:'Any five letters. Gold locks, violet belongs on another dial.',hintFour:'One word turns all four locks. Open them all.',
+    go:'Try',erase:'Erase',next:'Continue',heard:(a,b)=>`Locked ${a} · Rattling ${b}`,still:'Nothing moved. Try other letters.',
+    open:'The vault is open!',lost:'Out of tries.',was:w=>`The word was ${w}.`,tryOf:(n,max)=>`Try ${n} of ${max}`,
+    goal:n=>`Goal ${n}`,worth:n=>`Worth ${n} points now`,dial:n=>`Dial ${n}`,lock:n=>`Lock ${n}`,
+    marks:{lock:'locked',rattle:'rattles, belongs on another dial',none:'not in the lock',empty:'empty',opened:'open'}},
+  bs:{title:'BRAVA',hint:'Bilo kojih pet slova. Zlatno se zaključava, ljubičasto ide na drugi valjak.',hintFour:'Jedna riječ okreće sve četiri brave. Otvori ih sve.',
+    go:'Probaj',erase:'Obriši',next:'Nastavi',heard:(a,b)=>`Zaključano ${a} · Zvecka ${b}`,still:'Ništa se nije pomjerilo. Probaj druga slova.',
+    open:'Trezor je otvoren!',lost:'Nema više pokušaja.',was:w=>`Riječ je bila ${w}.`,tryOf:(n,max)=>`Pokušaj ${n} od ${max}`,
+    goal:n=>`Cilj ${n}`,worth:n=>`Sada vrijedi ${n} bodova`,dial:n=>`Valjak ${n}`,lock:n=>`Brava ${n}`,
+    marks:{lock:'zaključano',rattle:'zvecka, ide na drugi valjak',none:'nije u bravi',empty:'prazno',opened:'otvorena'}},
+  hr:{title:'BRAVA',hint:'Bilo kojih pet slova. Zlatno se zaključava, ljubičasto ide na drugi valjak.',hintFour:'Jedna riječ okreće sve četiri brave. Otvori ih sve.',
+    go:'Probaj',erase:'Obriši',next:'Nastavi',heard:(a,b)=>`Zaključano ${a} · Zvecka ${b}`,still:'Ništa se nije pomaknulo. Probaj druga slova.',
+    open:'Trezor je otvoren!',lost:'Nema više pokušaja.',was:w=>`Riječ je bila ${w}.`,tryOf:(n,max)=>`Pokušaj ${n} od ${max}`,
+    goal:n=>`Cilj ${n}`,worth:n=>`Sada vrijedi ${n} bodova`,dial:n=>`Valjak ${n}`,lock:n=>`Brava ${n}`,
+    marks:{lock:'zaključano',rattle:'zvecka, ide na drugi valjak',none:'nije u bravi',empty:'prazno',opened:'otvorena'}},
+  sr:{title:'БРАВА',hint:'Било којих пет слова. Златно се закључава, љубичасто иде на други ваљак.',hintFour:'Једна реч окреће све четири браве. Отвори их све.',
+    go:'Пробај',erase:'Обриши',next:'Настави',heard:(a,b)=>`Закључано ${a} · Звецка ${b}`,still:'Ништа се није померило. Пробај друга слова.',
+    open:'Трезор је отворен!',lost:'Нема више покушаја.',was:w=>`Реч је била ${w}.`,tryOf:(n,max)=>`Покушај ${n} од ${max}`,
+    goal:n=>`Циљ ${n}`,worth:n=>`Сада вреди ${n} поена`,dial:n=>`Ваљак ${n}`,lock:n=>`Брава ${n}`,
+    marks:{lock:'закључано',rattle:'звецка, иде на други ваљак',none:'није у брави',empty:'празно',opened:'отворена'}}
+}
+
+type Face={letter:string|null,state:'idle'|Mark}
+const word=(letters:readonly string[])=>letters.map(lockpickGlyph).join('')
+
+/** One brass drum. The gold sleeve drops over it like a pin when it locks. */
+function Dial({width,face,turn,hop,cursor,tags,motion,label,testID}:{
+  width:number,face:Face,turn:number,hop:number,cursor:boolean,tags?:readonly string[],motion:boolean,label:string,testID?:string
+}){
+  const height=width*DRUM.h/DRUM.w
+  const v=useRef({drop:new Animated.Value(face.state==='lock'?0:-1),violet:new Animated.Value(face.state==='rattle'?1:0),
+    ink:new Animated.Value(face.state==='none'?.34:1),roll:new Animated.Value(0),punch:new Animated.Value(1),
+    shake:new Animated.Value(0),flash:new Animated.Value(0),jump:new Animated.Value(0),caret:new Animated.Value(cursor?1:0)}).current
+  const was=useRef({state:face.state,letter:face.letter,turn,hop})
+  const go=(value:Animated.Value,toValue:number,duration:number,easing?:(n:number)=>number)=>
+    Animated.timing(value,{toValue,duration,easing,useNativeDriver:native})
+  useEffect(()=>{
+    const before=was.current
+    was.current={state:face.state,letter:face.letter,turn,hop}
+    if(turn!==before.turn&&motion&&before.state==='idle'){
+      // One full turn of the drum: the letter leaves upward and comes back from below.
+      Animated.sequence([go(v.roll,-1,105,Easing.in(Easing.quad)),go(v.roll,1,0),go(v.roll,0,135,Easing.out(Easing.back(1.4)))]).start()
+    }else if(face.letter!==before.letter&&face.letter&&face.state==='idle'&&motion){
+      v.roll.setValue(.42)
+      go(v.roll,0,90,Easing.out(Easing.quad)).start()
+    }
+    if(hop!==before.hop&&motion){
+      Animated.sequence([go(v.jump,1,120,Easing.out(Easing.quad)),Animated.spring(v.jump,{toValue:0,speed:16,bounciness:12,useNativeDriver:native})]).start()
+    }
+    if(face.state===before.state)return
+    if(face.state==='lock'){
+      v.violet.setValue(0);v.ink.setValue(1)
+      if(!motion){v.drop.setValue(0);return}
+      Animated.sequence([go(v.drop,0,150,Easing.in(Easing.quad)),Animated.parallel([
+        Animated.sequence([go(v.punch,1.08,55),Animated.spring(v.punch,{toValue:1,speed:26,bounciness:11,useNativeDriver:native})]),
+        Animated.sequence([go(v.flash,.85,35),go(v.flash,0,260)])])]).start()
+    }else if(face.state==='rattle'){
+      v.drop.setValue(-1);v.ink.setValue(1)
+      if(!motion){v.violet.setValue(1);return}
+      Animated.parallel([go(v.violet,1,110),
+        Animated.sequence([-1,1,-.75,.75,-.4,.4,0].map((x,i)=>go(v.shake,x,i?48:30)))]).start()
+    }else if(face.state==='none'){
+      v.drop.setValue(-1);v.violet.setValue(0)
+      if(motion)go(v.ink,.34,170).start();else v.ink.setValue(.34)
+    }else{
+      v.drop.setValue(-1);v.violet.setValue(0);v.ink.setValue(1)
+    }
+  })
+  useEffect(()=>{
+    if(!cursor){v.caret.setValue(0);return}
+    if(!motion){v.caret.setValue(1);return}
+    const pulse=Animated.loop(Animated.sequence([go(v.caret,1,460),go(v.caret,.3,560)]))
+    pulse.start()
+    return ()=>pulse.stop()
+  },[cursor,motion])
+  const glyph=face.letter?lockpickGlyph(face.letter):''
+  const size=width*106/DRUM.w*(glyph.length>1?.6:1)
+  const plate={position:'absolute' as const,left:width*PLATE.x,top:height*PLATE.y,width:width*PLATE.w,height:height*PLATE.h}
+  const tagSize=Math.max(13,Math.min(15,width*.24)),pill=tagSize+5
+  return <Animated.View testID={testID} accessible accessibilityLabel={label} style={{width,height,transform:[
+    {translateY:v.jump.interpolate({inputRange:[0,1],outputRange:[0,-height*.09]})},
+    {translateX:v.shake.interpolate({inputRange:[-1,1],outputRange:[-width*.06,width*.06]})},
+    {rotate:v.shake.interpolate({inputRange:[-1,1],outputRange:['-3.5deg','3.5deg']})},{scale:v.punch}]}}>
+    <Image accessible={false} source={art['games/dial']} fadeDuration={0} style={{position:'absolute',width,height}}/>
+    <Animated.Image accessible={false} source={art['games/rattle']} fadeDuration={0} style={{position:'absolute',width,height,opacity:v.violet}}/>
+    <View pointerEvents="none" style={{position:'absolute',width,height,overflow:'hidden'}}>
+      <Animated.Image accessible={false} source={art['games/locked']} fadeDuration={0}
+        style={{width,height,transform:[{translateY:v.drop.interpolate({inputRange:[-1,0],outputRange:[-height,0]})}]}}/>
+    </View>
+    <View pointerEvents="none" style={{...plate,...center,overflow:'hidden'}}>
+      <Animated.Text allowFontScaling={false} style={{fontFamily:'Black',fontSize:size,lineHeight:size*1.16,color:ink,textAlign:'center',
+        includeFontPadding:false,opacity:v.ink,transform:[{translateY:v.roll.interpolate({inputRange:[-1,1],outputRange:[-plate.height,plate.height]})}]}}>{glyph}</Animated.Text>
+    </View>
+    <Animated.View pointerEvents="none" style={{...plate,borderRadius:width*.07,backgroundColor:white,opacity:v.flash}}/>
+    <Animated.View pointerEvents="none" style={{position:'absolute',left:plate.left-3,top:plate.top-3,width:plate.width+6,height:plate.height+6,
+      borderRadius:width*.1,borderWidth:Math.max(2,width*.045),borderColor:gold,opacity:v.caret}}/>
+    {!!tags?.length&&<View pointerEvents="none" style={{position:'absolute',left:0,right:0,top:height*.805-pill/2,alignItems:'center'}}>
+      <View style={{...row,height:pill,borderRadius:pill/2,paddingHorizontal:5,gap:3,backgroundColor:'#24125A',borderWidth:1,borderColor:'#B9A6FF'}}>
+        <Text allowFontScaling={false} numberOfLines={1} style={{fontFamily:'Onest',fontWeight:'700',fontSize:tagSize,lineHeight:tagSize+3,color:'#EDE7FF',includeFontPadding:false}}>
+          {tags.slice(0,3).map(lockpickGlyph).join(' ')+(tags.length>3?'…':'')}</Text>
+      </View>
+    </View>}
+  </Animated.View>
+}
+
+const burst=Array.from({length:12},(_,i)=>({angle:i/12*Math.PI*2+.26,reach:.24+(i%3)*.09,size:.02+(i%4)*.006,late:(i%4)*40}))
+function Vault({width,faces,labels,turn,hop,cursor,tags,open,motion}:{
+  width:number,faces:Face[],labels:string[],turn:number[],hop:number,cursor:number,tags:readonly (readonly string[])[],open:boolean,motion:boolean
+}){
+  const s=width/VAULT.w,height=VAULT.h*s,d=KEYHOLE.r*2*s
+  const plug=useRef(new Animated.Value(0)).current,spark=useRef(new Animated.Value(0)).current
+  useEffect(()=>{
+    if(!open)return
+    if(!motion){plug.setValue(1);return}
+    Animated.parallel([Animated.timing(plug,{toValue:1,duration:620,delay:140,easing:Easing.out(Easing.back(1.5)),useNativeDriver:native}),
+      Animated.timing(spark,{toValue:1,duration:900,delay:420,easing:Easing.out(Easing.cubic),useNativeDriver:native})]).start()
+  },[open])
+  return <View style={{width,height,boxShadow:'0 12px 26px rgba(3,9,22,0.6)'}}>
+    <Image accessible={false} source={art['games/vault']} fadeDuration={0} style={{position:'absolute',width,height}}/>
+    {faces.map((face,i)=><View key={i} style={{position:'absolute',left:(DRUM.x+DRUM.pitch*i)*s,top:DRUM.y*s}}>
+      <Dial width={DRUM.w*s} face={face} turn={turn[i]} hop={hop} cursor={cursor===i} tags={tags[i]} motion={motion} label={labels[i]} testID={'dial-0-'+i}/>
+    </View>)}
+    {open&&<Animated.View pointerEvents="none" style={{position:'absolute',left:(KEYHOLE.x-KEYHOLE.r)*s,top:(KEYHOLE.y-KEYHOLE.r)*s,width:d,height:d,
+      borderRadius:d/2,overflow:'hidden',transform:[{rotate:plug.interpolate({inputRange:[0,1],outputRange:['0deg','90deg']})}]}}>
+      <Image accessible={false} source={art['games/vault']} fadeDuration={0} style={{position:'absolute',left:-(KEYHOLE.x-KEYHOLE.r)*s,top:-(KEYHOLE.y-KEYHOLE.r)*s,width,height}}/>
+    </Animated.View>}
+    {open&&motion&&burst.map((p,i)=><Animated.View key={i} pointerEvents="none" style={{position:'absolute',left:KEYHOLE.x*s-width*p.size/2,top:KEYHOLE.y*s-width*p.size/2,
+      width:width*p.size,height:width*p.size,backgroundColor:i%3?gold:'#FFF6C8',opacity:spark.interpolate({inputRange:[0,.12,.7,1],outputRange:[0,1,.9,0]}),transform:[
+        {translateX:spark.interpolate({inputRange:[0,1],outputRange:[0,Math.cos(p.angle)*width*p.reach]})},
+        {translateY:spark.interpolate({inputRange:[0,1],outputRange:[0,Math.sin(p.angle)*width*p.reach+width*.05]})},
+        {rotate:'45deg'},{scale:spark.interpolate({inputRange:[0,.25,1],outputRange:[.3,1.15,.5]})}]}}/>)}
+  </View>
+}
+
+function Strip({width,index,faces,labels,turn,hop,motion,opened}:{width:number,index:number,faces:Face[],labels:string[],turn:number[],hop:number,motion:boolean,opened:boolean}){
+  const s=width/BAND.w,height=BAND.h*s
+  // Only the picture is cropped. The dials sit beside the crop, not inside it.
+  return <View style={{width,height,borderRadius:BAND.r*s,boxShadow:opened?'0 0 0 2px #FFD95A':'0 5px 10px rgba(3,9,22,0.5)'}}>
+    <View pointerEvents="none" style={{position:'absolute',width,height,borderRadius:BAND.r*s,overflow:'hidden'}}>
+      <Image accessible={false} source={art['games/vault']} fadeDuration={0} style={{position:'absolute',left:-BAND.x*s,top:-BAND.y*s,width:VAULT.w*s,height:VAULT.h*s}}/>
+    </View>
+    {faces.map((face,i)=><View key={i} style={{position:'absolute',left:(DRUM.x+DRUM.pitch*i-BAND.x)*s,top:(DRUM.y-BAND.y)*s}}>
+      <Dial width={DRUM.w*s} face={face} turn={turn[i]} hop={hop} cursor={false} motion={motion} label={labels[i]} testID={'dial-'+index+'-'+i}/>
+    </View>)}
+  </View>
+}
+
+const tones:Record<Mark|'idle',{top:string,base:string,lip:string,edge:string,text:string}>={
+  idle:{top:'#FFF7DF',base:'#F1D9A6',lip:'#8D5A1F',edge:'#FFFBEA',text:ink},
+  lock:{top:'#FFE98A',base:gold,lip:'#8A4B00',edge:'#FFF2B0',text:ink},
+  rattle:{top:'#A995FF',base:violet,lip:'#2B1A86',edge:'#CFC2FF',text:white},
+  none:{top:'#263A57',base:'#1D2E48',lip:'#101C30',edge:'#31486A',text:'#8FA3BF'}
+}
+function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
+  letter:string,width:number,height:number,tone:Mark|'idle',pips?:(Mark|null|undefined)[],label:string,onPress:()=>void,disabled:boolean
+}){
+  const {reduced}=useScreen()
+  const sink=useRef(new Animated.Value(0)).current,early=useRef(false)
+  const c=tones[tone],glyph=lockpickGlyph(letter)
+  // The letter lands on touch-down. A screen reader sends only the press, so that types too.
+  return <Pressable testID={'key-'+letter} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} focusable={false}
+    onPressIn={()=>{early.current=true;onPress();if(!reduced)Animated.timing(sink,{toValue:3,duration:35,useNativeDriver:native}).start()}}
+    onPress={()=>{if(!early.current)onPress();early.current=false}}
+    onPressOut={()=>Animated.spring(sink,{toValue:0,speed:40,bounciness:6,useNativeDriver:native}).start()}
+    hitSlop={{top:3,bottom:3,left:2,right:2}} style={{width,height}}>
+    <Animated.View style={{flex:1,borderRadius:8,backgroundColor:c.lip,paddingBottom:tone==='none'?1:4,transform:[{translateY:sink}]}}>
+      <LinearGradient colors={[c.top,c.base]} style={{flex:1,borderRadius:7,borderWidth:1,borderColor:c.edge,...center,paddingBottom:pips?8:0}}>
+        <T title size={glyph.length>1?17:21} color={c.text} style={{lineHeight:26}}>{glyph}</T>
+        {/* One pin per lock, on a dark window so gold and violet read on any key colour. */}
+        {pips&&<View style={{position:'absolute',bottom:2,...row,gap:2,height:10,paddingHorizontal:3,borderRadius:5,backgroundColor:'rgba(16,26,43,0.78)'}}>
+          {pips.map((mark,i)=><View key={i} style={{width:5,height:5,borderRadius:mark==='lock'?1:3,opacity:mark===null?0:1,
+            backgroundColor:mark==='lock'?gold:mark==='rattle'?'#B9A6FF':mark==='none'?'#62748E':'transparent',
+            borderWidth:mark?0:1,borderColor:'#62748E'}}/>)}
+        </View>}
+      </LinearGradient>
+    </Animated.View>
+  </Pressable>
+}
+
+function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound,LockpickMoves>){
+  const {w,h,reduced,large}=useScreen()
+  const c=copy[locale]??copy.en,short=h<750,motion=!reduced
+  const four=round.locks>1
+  const [guesses,setGuesses]=useState<string[][]>([])
+  const [entry,setEntry]=useState<(string|null)[]>(()=>Array(LOCKPICK_DIALS).fill(null))
+  // reading: the last word is still on the dials. typing: a new word is being entered.
+  const [phase,setPhase]=useState<'typing'|'turning'|'reading'|'done'>('typing')
+  const [shown,setShown]=useState(LOCKPICK_DIALS)
+  const [turn,setTurn]=useState<number[]>(()=>Array(LOCKPICK_DIALS).fill(0))
+  const [hop,setHop]=useState(0)
+  const [stage,setStage]=useState({w,h:h-(short?48:56)-(short?270:300)})
+  const timers=useRef<ReturnType<typeof setTimeout>[]>([]),ended=useRef(0)
+  const view=useMemo(()=>lockpickView(round,guesses)!,[round,guesses])
+  const before=useMemo(()=>lockpickView(round,guesses.slice(0,-1))!,[round,guesses])
+  const last=guesses.at(-1)
+  useEffect(()=>()=>timers.current.forEach(clearTimeout),[])
+
+  // With one lock, a locked dial is part of every later word and cannot be typed over.
+  const fixed=(i:number)=>four?null:view.locks[0].dials[i]
+  const slots=[0,1,2,3,4].filter(i=>fixed(i)===null)
+  const typed=phase==='typing'?entry:Array<string|null>(LOCKPICK_DIALS).fill(null)
+  const next=slots.find(i=>typed[i]===null)
+  const full=phase==='typing'&&next===undefined
+  const guess=()=>[0,1,2,3,4].map(i=>fixed(i)??entry[i]!)
+
+  function faces(n:number):Face[]{
+    const lock=view.locks[n],old=before.locks[n]
+    return [0,1,2,3,4].map(i=>{
+      if(phase==='typing')return lock.dials[i]!==null?{letter:lock.dials[i],state:'lock'}:{letter:entry[i],state:'idle'}
+      // While the dials turn, a dial keeps its old face until its own turn has landed.
+      const settled=i<shown
+      if(old.dials[i]!==null||(old.opened&&!settled))return {letter:old.dials[i],state:'lock'}
+      if(!settled)return {letter:last![i],state:'idle'}
+      if(lock.dials[i]!==null)return {letter:lock.dials[i],state:'lock'}
+      return {letter:last![i],state:lock.marks?lock.marks[i]:'none'}
+    })
+  }
+  const labels=(n:number,list:Face[])=>list.map((face,i)=>(four?c.lock(n+1)+', ':'')+c.dial(i+1)+': '+
+    (face.letter?lockpickGlyph(face.letter)+(face.state==='idle'?'':', '+c.marks[face.state]):c.marks.empty))
+
+  function press(letter:string,joined=false){
+    if(phase==='turning'||phase==='done')return
+    const fresh=phase==='reading'
+    const now=fresh?Array<string|null>(LOCKPICK_DIALS).fill(null):[...entry]
+    if(joined){
+      const at=slots.filter(i=>now[i]!==null).at(-1)
+      if(at===undefined)return
+      now[at]=letter
+    }else{
+      const at=slots.find(i=>now[i]===null)
+      if(at===undefined)return
+      now[at]=letter
+    }
+    fx('dial-turn',joined?1.08:1)
+    setEntry(now)
+    if(fresh)setPhase('typing')
+  }
+  function erase(){
+    if(phase!=='typing')return
+    const at=slots.filter(i=>entry[i]!==null).at(-1)
+    if(at===undefined)return
+    fx('dial-turn',.8)
+    setEntry(entry.with(at,null))
+  }
+  function submit(){
+    if(!full)return
+    const tried=guess()
+    if(lockpickRefusal(round,guesses,tried))return
+    const all=[...guesses,tried],after=lockpickView(round,all)!
+    // The loudest thing that happens on each dial, over all locks.
+    const sound=[0,1,2,3,4].map(i=>{
+      const marks=after.locks.map((lock,n)=>view.locks[n].opened||view.locks[n].dials[i]!==null?undefined:lock.marks![i])
+      return marks.includes('lock')?'dial-locks':marks.includes('rattle')?'dial-rattles':marks.some(Boolean)?'':null
+    })
+    const end=()=>{
+      setShown(LOCKPICK_DIALS)
+      progress?.(after.count)
+      if(after.over)ended.current=Date.now()
+      if(after.solved){
+        setPhase('done');setHop(n=>n+1)
+        fx('vault-opens')
+        timers.current.push(setTimeout(()=>fx(after.score>=85?'great-hit':'good-hit'),motion?520:60))
+      }else if(after.over){setPhase('done');fx('miss')}
+      else setPhase('reading')
+    }
+    setGuesses(all)
+    setEntry(Array(LOCKPICK_DIALS).fill(null))
+    setPhase('turning')
+    if(!motion){
+      setShown(LOCKPICK_DIALS)
+      const best=sound.includes('dial-locks')?'dial-locks':sound.includes('dial-rattles')?'dial-rattles':'miss'
+      fx(best)
+      end()
+      return
+    }
+    setShown(0)
+    let at=0
+    sound.forEach((name,i)=>{
+      if(name===null)return
+      timers.current.push(setTimeout(()=>{fx('dial-turn',1+i*.04);setTurn(t=>t.with(i,t[i]+1))},at))
+      timers.current.push(setTimeout(()=>{setShown(i+1);if(name)fx(name,1+i*.03)},at+235))
+      at+=150
+    })
+    if(!sound.some(Boolean))timers.current.push(setTimeout(()=>fx('miss'),at+235))
+    timers.current.push(setTimeout(end,at+330))
+  }
+
+  const leave=()=>finish({guesses:guesses.map(g=>[...g])})
+  const controls=useRef({press,erase,submit,leave,last:entry,slots,phase,locale})
+  controls.current={press,erase,submit,leave,last:entry,slots,phase,locale}
+  // A physical key: Enter tries the word, Backspace erases, l then j makes one lj dial.
+  function key(value:string){
+    const now=controls.current
+    if(value==='Enter'){
+      // After the round Enter continues, but not in the same breath as the last word.
+      if(now.phase!=='done')now.submit();else if(Date.now()-ended.current>700)now.leave()
+      return true
+    }
+    if(value==='Backspace'||value==='Delete'){now.erase();return true}
+    const at=now.phase==='typing'?now.slots.filter(i=>now.last[i]!==null).at(-1):undefined
+    const joined=at===undefined?null:lockpickJoin(now.locale,now.last[at],value)
+    if(joined){now.press(joined,true);return true}
+    const letter=lockpickKey(now.locale,value)
+    if(!letter)return false
+    now.press(letter)
+    return true
+  }
+  useEffect(()=>{
+    if(native||typeof window==='undefined')return
+    const down=(event:KeyboardEvent)=>{
+      if(event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return
+      // A button reached with Tab keeps its own Enter and Space.
+      const held=document.activeElement as HTMLElement|null
+      if((event.key==='Enter'||event.key===' ')&&held&&held!==document.body&&held.tabIndex>=0)return
+      if(event.key==='Enter'&&event.repeat){event.preventDefault();return}
+      // Stop a letter key that was clicked before from also taking the same Enter.
+      if(key(event.key)){event.preventDefault();event.stopPropagation()}
+    }
+    window.addEventListener('keydown',down,true)
+    return ()=>window.removeEventListener('keydown',down,true)
+  },[])
+
+  const status=phase==='done'?(view.solved?c.open:four?c.lost:c.was(word(lockpickLetters(round.secrets[0],locale)))):
+    phase==='typing'&&!guesses.length?(four?c.hintFour:c.hint):
+    phase==='turning'?' ':(()=>{
+      const fresh=view.count-before.count,loose=view.locks.reduce((sum,lock)=>sum+(lock.opened||!lock.marks?0:lock.marks.filter(m=>m==='rattle').length),0)
+      return fresh+loose?c.heard(view.count,loose):c.still
+    })()
+  useEffect(()=>{if(Platform.OS==='ios'&&status.trim())AccessibilityInfo.announceForAccessibility(status)},[status])
+
+  const keys=useMemo(()=>lockpickKeys(locale),[locale])
+  // The keyboard learns what a word did only once the dials have stopped.
+  const seen=phase==='turning'?before:view
+  const shut=seen.locks.filter(lock=>!lock.opened)
+  const tone=(letter:string):Mark|'idle'=>{
+    const marks=(shut.length?shut:seen.locks).map(lock=>lock.keys[letter])
+    return marks.includes('rattle')?'rattle':marks.includes('lock')?'lock':marks.every(m=>m==='none')?'none':'idle'
+  }
+  const columns=10,gap=short?4:5
+  const board=Math.min(w-12,560),keyW=(board-(columns-1)*gap)/columns,keyH=(short?44:50)+(large?4:0)
+  const top=short?48:56
+  const vaultW=Math.max(210,Math.min(stage.w-12,(stage.h-8)*VAULT.w/VAULT.h,540))
+  const stripW=Math.max(170,Math.min(stage.w-92,((stage.h-10)/4-6)*BAND.w/BAND.h,470))
+  const single=faces(0)
+  const cursor=phase==='turning'||phase==='done'?-1:next??-1
+
+  return <View testID="lockpick" style={{flex:1,backgroundColor:navy}}>
+    {/* The clouds reach past the screen edge. Cut them here, in a layer that holds nothing
+        a tap or a screen reader can bring into view, so nothing can scroll the screen. */}
+    <View pointerEvents="none" style={[fill,{overflow:'hidden'}]}><Sky phase="night"/></View>
+    <View style={{...spread,paddingTop:short?2:8,paddingHorizontal:8,minHeight:top}}>
+      <Back onPress={exit}/>
+      <View accessible accessibilityLabel={c.title+'. '+c.tryOf(Math.min(view.tried+1,round.tries),round.tries)} testID="lockpick-tries"
+        style={{...row,gap:8,backgroundColor:navy,paddingHorizontal:12,paddingVertical:5,borderRadius:13,borderWidth:1.5,borderColor:'#FCF4D1'}}>
+        <T title color={gold} size={15} style={{letterSpacing:1.2}}>{c.title}</T>
+        <View style={{...row,gap:3}}>
+          {Array.from({length:round.tries},(_,i)=><View key={i} style={{width:four?9:13,height:13,borderRadius:4,
+            backgroundColor:i<view.tried?'#8FA3BF':i===view.tried&&!view.over?gold:'#2C425E',
+            borderWidth:i===view.tried&&!view.over?1.5:1,borderColor:i===view.tried&&!view.over?white:'#102038'}}/>)}
+        </View>
+      </View>
+      <View accessible accessibilityLabel={c.worth(view.worth)} style={{...row,gap:4,backgroundColor:navy,paddingHorizontal:9,paddingVertical:5,borderRadius:12,minHeight:32,minWidth:62}}>
+        <Pic name="icons/medal" size={20}/>
+        <T title color={white} size={15} testID="lockpick-worth">{view.worth}</T>
+      </View>
+    </View>
+    {target!==undefined&&<View style={{...row,gap:4,marginTop:-2}}>
+      <Pic name="icons/banner" size={18}/><T title color={white} size={15}>{c.goal(target)}</T>
+    </View>}
+
+    <View style={{flex:1,...center,overflow:'hidden'}} onLayout={event=>{
+      const {width,height}=event.nativeEvent.layout
+      if(width>80&&height>80&&(Math.abs(width-stage.w)>1||Math.abs(height-stage.h)>1))setStage({w:width,h:height})
+    }}>
+      {four?<View style={{gap:6}}>
+        {view.locks.map((lock,n)=>{
+          const list=faces(n),opened=lock.opened>0&&(phase!=='turning'||before.locks[n].opened>0)
+          return <View key={n} style={{...row,gap:8}}>
+            <Strip width={stripW} index={n} faces={list} labels={labels(n,list)} turn={turn} hop={opened?1:0} motion={motion} opened={opened}/>
+            <View accessible accessibilityLabel={c.lock(n+1)+(opened?', '+c.marks.opened:lock.loose.length?': '+word(lock.loose):'')}
+              style={{width:72,flexDirection:'row',flexWrap:'wrap',gap:3,alignItems:'center'}}>
+              {opened?<View style={{...center,width:30,height:30,borderRadius:15,backgroundColor:'#17B890',borderWidth:2,borderColor:'#B8F5DE'}}>
+                <T title size={17} color={white} style={{lineHeight:21}}>✓</T></View>:
+                phase==='turning'?null:lock.loose.slice(0,6).map((letter,i)=><View key={i} style={{...center,minWidth:21,height:22,paddingHorizontal:3,borderRadius:6,backgroundColor:violet,borderWidth:1,borderColor:'#CFC2FF'}}>
+                  <Text allowFontScaling={false} style={{fontFamily:'Onest',fontWeight:'700',fontSize:15,lineHeight:18,color:white,includeFontPadding:false}}>{lockpickGlyph(letter)}</Text>
+                </View>)}
+            </View>
+          </View>
+        })}
+      </View>:
+      <Vault width={vaultW} faces={single} labels={labels(0,single)} turn={turn} hop={hop} cursor={cursor}
+        tags={phase==='turning'?before.locks[0].tags:view.locks[0].tags} open={phase==='done'&&view.solved} motion={motion}/>}
+    </View>
+
+    <LinearGradient colors={['#0D203B00',navy,ink]} locations={[0,.16,1]} style={{paddingHorizontal:6,paddingTop:short?8:12,paddingBottom:short?8:14,gap:short?6:8}}>
+      <View style={{...row,gap:10,minHeight:large?48:40,paddingHorizontal:6}}>
+        {four&&phase!=='done'&&<View style={{...row,gap:3}}>
+          {[0,1,2,3,4].map(i=><View key={i} style={{...center,width:30,height:36,borderRadius:7,backgroundColor:typed[i]?'#FFF4D8':'#16294A',
+            borderWidth:i===cursor?2:1,borderColor:i===cursor?gold:'#3A5682'}}>
+            <T title size={typed[i]&&lockpickGlyph(typed[i]!).length>1?15:19} color={ink} style={{lineHeight:24}}>{typed[i]?lockpickGlyph(typed[i]!):''}</T>
+          </View>)}
+        </View>}
+        <View aria-live="polite" style={{flexShrink:1}}>
+          <T size={15} color={phase==='done'&&view.solved?gold:white} lines={2} testID="lockpick-status" style={{textAlign:four&&phase!=='done'?'left':'center'}}>{status}</T>
+        </View>
+      </View>
+      {phase==='done'?<View style={{gap:short?8:12,minHeight:3*keyH+2*gap+74,justifyContent:'center',paddingHorizontal:10}}>
+        {four&&!view.solved&&<T title size={19} color={white} lines={2}>{round.secrets.filter((_,n)=>!view.locks[n].opened).map(secret=>word(lockpickLetters(secret,locale))).join(' · ')}</T>}
+        <View style={{...row,gap:10}}>
+          <Pic name="icons/medal" size={40}/>
+          <T title size={46} color={gold} testID="lockpick-score" style={{lineHeight:52}}>{view.score}</T>
+          <T size={16} color="#B6D6EA" style={{textAlign:'left'}}>{c.tryOf(view.tried,round.tries)}</T>
+        </View>
+        <CTA label={c.next} testID="lockpick-continue" onPress={leave}/>
+      </View>:<View style={{gap:short?6:8,alignItems:'center'}}>
+        <View style={{gap}}>
+          {keys.map((line,r)=><View key={r} style={{...row,gap}}>
+            {line.map(letter=>{
+              const mark=tone(letter)
+              // Four locks: one pip per lock still shut, shown once the letter has been tried.
+              const heard=four?seen.locks.map(lock=>lock.opened?null:lock.keys[letter]):[]
+              return <Key key={letter} letter={letter} width={keyW} height={keyH} tone={mark} disabled={phase==='turning'}
+                pips={heard.some(Boolean)?heard:undefined}
+                label={lockpickGlyph(letter)+(mark==='idle'?'':', '+c.marks[mark])} onPress={()=>press(letter)}/>
+            })}
+          </View>)}
+        </View>
+        <View style={{...row,gap:8,width:board}}>
+          <CTA label={c.go} testID="lockpick-try" disabled={!full} onPress={submit} style={{flex:1}}/>
+          <Pressable testID="lockpick-erase" accessibilityRole="button" accessibilityLabel={c.erase} focusable={false} onPress={erase}
+            disabled={phase!=='typing'||!slots.some(i=>entry[i]!==null)} style={({pressed})=>({width:74,height:62,opacity:pressed?.7:phase==='typing'&&slots.some(i=>entry[i]!==null)?1:.5})}>
+            <View style={{flex:1,borderRadius:16,backgroundColor:'#101C30',paddingBottom:4}}>
+              <View style={{flex:1,borderRadius:14,borderWidth:1.5,borderColor:'#4A6690',backgroundColor:'#22385A',...center}}>
+                <Pic name="icons/back" size={30}/>
+              </View>
+            </View>
+          </Pressable>
+        </View>
+      </View>}
+    </LinearGradient>
+    {native&&phase!=='done'&&<Hardware onKey={key}/>}
+  </View>
+}
+
+// A keyboard plugged into a phone or tablet types through a hidden field. If the
+// system keyboard ever opens for it, the field removes itself so it cannot cover the game.
+function Hardware({onKey}:{onKey:(value:string)=>boolean}){
+  const [on,set]=useState(true)
+  useEffect(()=>{
+    const shown=Keyboard.addListener('keyboardDidShow',()=>{set(false);Keyboard.dismiss()})
+    return ()=>shown.remove()
+  },[])
+  if(!on)return null
+  return <TextInput autoFocus value={'​'} showSoftInputOnFocus={false} caretHidden contextMenuHidden autoCorrect={false} autoCapitalize="none"
+    spellCheck={false} submitBehavior="submit" accessible={false} importantForAccessibility="no-hide-descendants"
+    onSubmitEditing={()=>{onKey('Enter')}} onChangeText={text=>{
+      const letters=text.replace(/​/g,'')
+      if(!text.length)onKey('Backspace')
+      for(const letter of letters)onKey(letter)
+    }} style={{position:'absolute',left:-20,top:0,width:1,height:1,opacity:0}}/>
+}
+
+export function Lockpick(props:PlayProps<LockpickRound,LockpickMoves>){
+  const {seed,locale,difficulty,locks}=props.round
+  return <Play key={[seed,locale,difficulty,locks].join('/')} {...props}/>
+}

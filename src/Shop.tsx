@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react'
 import {View,ScrollView,Switch,TextInput,Platform} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
+import {mirrorRights} from '../packages/game-core/receipts'
 import {products,tiers} from '../packages/game-core/catalog'
 import type {Save} from '../packages/game-core/progress'
 import {T,Tap,CTA,Pic,row,spread,center,fill,white,ink,gold,useScreen} from './ui'
@@ -79,10 +80,7 @@ export function Store({save,set,go,pass=false}:Hub&{pass?:boolean}){
    pause(true)
    try{
     const rights=await checkout(id,price)
-    const patch:Partial<Save>={owned:rights}
-    if(save.skin===4&&!rights.includes('divine-'+save.role))patch.skin=0
-    if(save.landmark&&!rights.includes('capital-'+save.landmark))patch.landmark=undefined
-    set(patch);say(id?'Added to your collection':'Purchases restored')
+    set(mirrorRights(save,rights));say(id?'Added to your collection':'Purchases restored')
    }catch(e){say((e as Error).message)}finally{pause(false)}
  }
  function equip(){

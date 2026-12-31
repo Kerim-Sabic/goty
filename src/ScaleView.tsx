@@ -158,6 +158,10 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
         {hasStage?<View style={{position:'absolute',width:stageW,height:stageH,left:(size-stageW)/2,bottom:floor-stageH*.22}}>
          <Pic name="scale/stage" size={stageW} style={{height:stageH}}/>
         </View>:<Pic name="icons/dais" size={size*1.07} style={{height:size*.571,position:'absolute',bottom:-size*.077,left:-size*.035}}/>}
+        {refSize<30&&<View style={{position:'absolute',left:size*.08,bottom:floor+size*.07,backgroundColor:ink,borderWidth:1.5,borderRadius:18,borderColor:gold,padding:6,...center}}>
+          <Pic name={'scale/'+left.id} size={size*.22}/>
+          <T color={white} title size={15}>×{Math.round(size*.22/refSize)}</T>
+        </View>}
         <Animated.View style={[{position:'absolute',bottom:floor-size*.165,width:size,height:size},lens]}>
           <Animated.View style={[{position:'absolute',left:first-refSize*.5,bottom:size*.165-refSize*.06},leftStyle]}>
            <Pic name={'scale/'+left.id} size={refSize}/>

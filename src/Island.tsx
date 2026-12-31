@@ -15,12 +15,12 @@ function tintMatrix(team:number){
  return [0,1,2].flatMap(i=>[0,0,0,0,((value>>((2-i)*8))&255)/255]).concat([.58,.86,0,0,0])
 }
 function TileArt({p,side,pages,masks}:{p:Plot,side:number,pages:(SkImage|null)[],masks:(SkImage|null)[]}){
- const index=p.plain!=null?8:p.variant??0,frame=p.plain!=null?p.plain%8:p.land%8
+ const index=p.cloud?9:p.plain!=null?8:p.variant??0,frame=p.cloud?p.id%8:p.plain!=null?p.plain%8:p.land%8
  const x=p.x-side*.5,y=p.y-side*.60-(p.lift||0)
  const coords={x:x-(frame%4)*side,y:y-Math.floor(frame/4)*side,width:4*side,height:2*side}
  const sampling={filter:FilterMode.Linear}
  return <Group origin={{x:p.x,y:p.y}} transform={[{scaleX:p.flip??1}]}>
-   <Group clip={{x,y,width:side,height:side}}>
+   <Group opacity={p.cloud&&!p.active?.81:1} clip={{x,y,width:side,height:side}}>
     <Sprite {...coords} image={pages[index]} sampling={sampling}/>
     {p.owner!==undefined&&masks[index]&&<Sprite {...coords} image={masks[index]} sampling={sampling}>
       <ColorMatrix matrix={tintMatrix(p.owner)}/>
@@ -46,15 +46,16 @@ export function Island({tiles,side,select,badges=true}:{tiles:Plot[],side:number
  const colored=useImage(season?art[base+'mask-256-'+season]:null)
  const valley=tiles.find(p=>p.plain!=null)?.plain
  pages[8]=useImage(valley==null?null:art[base+'valley-'+Math.floor(valley/8)])
+ pages[9]=useImage(art[base+'mist'])
  if(season){pages[season]=themed;masks[season]=colored}
  const layers=[...tiles].sort((a,b)=>a.y-b.y)
  return <View style={fill} pointerEvents="box-none">
    <Canvas style={fill} pointerEvents="none">
-    {layers.map(p=>p.cloud||p.skin?null:<TileArt key={p.id} p={p} side={side} pages={pages} masks={masks}/>)}
+    {layers.map(p=>!p.cloud&&p.skin?null:<TileArt key={p.id} p={p} side={side} pages={pages} masks={masks}/>)}
    </Canvas>
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {layers.map(p=><Pressable key={p.id} testID={'plot-'+p.id} accessibilityRole="button" accessibilityLabel={p.cloud?'Scout':(p.name??'Hex')+' '+(p.score??'')} disabled={!select} onPress={()=>select?.(p)} style={{position:'absolute',left:p.x-side*.44,top:p.y-side*.203,width:side*.884,height:side*.421,...center}}>
-     {p.cloud?<Pic name={'icons/cloud'+p.id%3} size={side*.98} style={{height:side*.66,opacity:p.active?1:.9}}/>:badges&&<View style={{position:'absolute',top:side*.222-(p.lift||0),minWidth:29,paddingHorizontal:4,borderWidth:p.active?2:1.3,borderColor:p.active||p.golden?'#FFF9BC':p.owner!=null?gold:'#EDF3FF',paddingVertical:0,borderRadius:8,backgroundColor:p.active?gold:p.owner!=null?crewColors[p.owner]:ink,...center,boxShadow:p.active?'0 0 14px 5px #FFD72F':'0 2px 0 #192542'}}>
+     {p.cloud?(p.active||p.golden?<Pic name={p.golden?'icons/crown':'icons/scout'} size={side*.38}/>:null):badges&&<View style={{position:'absolute',top:side*.222-(p.lift||0),minWidth:29,paddingHorizontal:4,borderWidth:p.active?2:1.3,borderColor:p.active||p.golden?'#FFF9BC':p.owner!=null?gold:'#EDF3FF',paddingVertical:0,borderRadius:8,backgroundColor:p.active?gold:p.owner!=null?crewColors[p.owner]:ink,...center,boxShadow:p.active?'0 0 14px 5px #FFD72F':'0 2px 0 #192542'}}>
        <T size={p.active?19:15} title color={p.active?ink:white}>{p.golden?'✦ ':p.capital?'★ ':p.owner!==undefined?symbols[p.owner]+' ':''}{p.score??''}</T>
      </View>}
    </Pressable>)}

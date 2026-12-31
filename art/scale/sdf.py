@@ -468,11 +468,13 @@ def curvature(co, e, no):
     return -np.einsum("ij,ij->i", lap, no) / el
 
 
-def whittle(co, no, spacing=0.07, depth=(0.004, 0.009), seed=1, amount=None, tilt=0.10, reach=1.5):
+def whittle(co, no, spacing=0.07, depth=(0.004, 0.009), seed=1, amount=None, tilt=0.10, reach=1.5, gate=None):
     """Knife facets: cut the surface with the lower envelope of small local planes.
 
     Each seed vertex owns a plane a little below the surface; vertices near a seed
-    are pulled back along their normal onto the deepest plane. Returns (co, cut).
+    are pulled back along their normal onto the deepest plane. amount (per vertex)
+    scales how deep a seed there cuts; gate (per vertex, 0..1) scales how far a vertex
+    may be moved by any seed, so a protected area stays untouched. Returns (co, cut).
     """
     rng = np.random.default_rng(seed)
     lo = co.min(0) - 1e-6
@@ -511,14 +513,17 @@ def whittle(co, no, spacing=0.07, depth=(0.004, 0.009), seed=1, amount=None, til
                 ti = np.where((h > 0) & (c > 0.55), h / np.maximum(c, 0.55), 0.0) * win
                 ti = np.minimum(ti, 3.0 * d[si])
                 t[ok] = np.maximum(t[ok], ti)
+    if gate is not None:
+        t = t * gate
     return co - no * t[:, None], t
 
 
-def carve(S, iters=2, lam=0.3, facets=None, amount=None, settle=0.2, scale=1.0):
+def carve(S, iters=2, lam=0.3, facets=None, amount=None, settle=0.2, scale=1.0, gate=None):
     """Mesh a sculpt and finish it: scale, smooth, optional knife facets, curvature.
 
-    facets: dict of whittle arguments (in scaled units). amount: per-vertex array or a
-    callable(co, normals) returning one. Returns (co, quads, normals, curvature)."""
+    facets: dict of whittle arguments (in scaled units). amount, gate: per-vertex arrays
+    or callables(co, normals) returning one (see whittle).
+    Returns (co, quads, normals, curvature)."""
     co, quads = S.mesh()
     co = co * scale
     e = quad_edges(quads, len(co))
@@ -526,7 +531,8 @@ def carve(S, iters=2, lam=0.3, facets=None, amount=None, settle=0.2, scale=1.0):
     no = normals(co, quads)
     if facets:
         a = amount(co, no) if callable(amount) else amount
-        co, _ = whittle(co, no, amount=a, **facets)
+        g = gate(co, no) if callable(gate) else gate
+        co, _ = whittle(co, no, amount=a, gate=g, **facets)
         if settle:
             co = smooth(co, e, iters=1, lam=settle)
         no = normals(co, quads)

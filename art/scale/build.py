@@ -1,6 +1,6 @@
 """Build the To Scale art.
 
-  blender -b --factory-startup -t 8 --python art/scale/build.py -- cat car whale tower moon ruler stage
+  blender -b --factory-startup -t 8 --python art/scale/build.py -- cat ball tv car whale tower moon stage
 
 Options (after the asset names): --res 768 --ss 2 --samples 224 --out assets/scale
 --tmp <scratch dir for render passes> --preview (fast, noisy) --voxel <override>.
@@ -33,10 +33,16 @@ def jsonable(v):
     if isinstance(v, (list, tuple, np.ndarray)):
         return [jsonable(x) for x in v]
     if isinstance(v, (np.floating, float)):
-        return round(float(v), 5)
+        return round(float(v), 5) if abs(v) >= 1.0 else float("%.6g" % v)
     if isinstance(v, np.integer):
         return int(v)
     return v
+
+
+def px_per_meter(info):
+    """Orthographic scale in real units: the number to compare two sprites by."""
+    v = info["pxPerUnitX"] / info["real"]["metersPerUnit"]
+    return round(v, 2) if v >= 1.0 else float("%.6g" % v)       # the Moon is far below one pixel per metre
 
 
 def main():
@@ -65,7 +71,8 @@ def main():
         mod = importlib.import_module(name)
         kw = {} if a.voxel is None else {"voxel": a.voxel}
         if hasattr(mod, "render"):  # full scenes (the stage) drive their own camera and export
-            info = mod.render(scene, os.path.join(a.out, name + ".webp"), a.tmp, samples=a.samples, preview=a.preview, **kw)
+            info = mod.render(scene, os.path.join(a.out, name + ".webp"), a.tmp, samples=a.samples, preview=a.preview,
+                              ss=1 if a.preview else a.ss, **kw)
         else:
             studio.setup_render(scene, a.res * a.ss, a.res * a.ss, a.samples, preview=a.preview)
             rig = studio.sprite_rig(scene)
@@ -75,17 +82,16 @@ def main():
                                        res=a.res, ss=a.ss, samples=a.samples, refs=asset.get("refs"), rig=rig,
                                        **asset.get("shoot", {}))
             info["real"] = dict(asset.get("real", {}))
-        # orthographic scale in real units: the number to compare two sprites by
         real = info.get("real", {})
         if "metersPerUnit" in real and "pxPerUnitX" in info:
-            real["pxPerMeter"] = round(info["pxPerUnitX"] / real["metersPerUnit"], 2)
+            real["pxPerMeter"] = px_per_meter(info)
         anchors[name] = jsonable(info)
         print("[build] %s done %.1fs" % (name, time.time() - t0))
         print("[anchors] %s %s" % (name, json.dumps(anchors[name])))
     for info in anchors.values():  # entries written before pxPerMeter existed
         real = info.get("real", {})
         if "metersPerUnit" in real and "pxPerUnitX" in info and "pxPerMeter" not in real:
-            real["pxPerMeter"] = round(info["pxPerUnitX"] / real["metersPerUnit"], 2)
+            real["pxPerMeter"] = px_per_meter(info)
     if not a.no_anchors:
         with open(anchor_path, "w", encoding="utf-8") as f:
             json.dump(anchors, f, indent=2)

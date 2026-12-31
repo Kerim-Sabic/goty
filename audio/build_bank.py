@@ -31,6 +31,7 @@ from ffmpeg_ops import (  # noqa: E402
     process_one_shot,
     write_wav_f32,
 )
+from studio import studio_take
 from materials import RECIPES, layer
 from synth import synthesize_take  # noqa: E402
 
@@ -103,14 +104,18 @@ def _build_one_id(
     os.makedirs(proc_dir, exist_ok=True)
 
     prof = _oneshot_profile(sound_id)
-    target_lufs = -16.0
+    target_lufs = -18.75 if args.provider == "studio" and gain_db < 0 else -16.0
     candidates: list[dict[str, Any]] = []
 
     for take_idx in range(args.takes):
         raw_wav = os.path.join(raw_dir, f"{sound_id}-take{take_idx}.wav")
         proc_wav = os.path.join(proc_dir, f"{sound_id}-take{take_idx}.wav")
 
-        if args.provider == "offline":
+        source_error = None
+        if args.provider == "studio":
+            source_fmt, source_error = studio_take(args.input_dir, sound_id, spec, take_idx, raw_wav)
+            model_used = "elevenlabs-sound-effects-website"
+        elif args.provider == "offline":
             samples = synthesize_take(
                 sound_id,
                 spec,
@@ -157,13 +162,13 @@ def _build_one_id(
                 raw_wav,
                 proc_wav,
                 target_rms_dbfs=prof["target_rms_dbfs"],
-                target_peak_dbfs=prof["target_peak_dbfs"],
+                target_peak_dbfs=min(-3.6,prof["target_peak_dbfs"]) if args.provider == "studio" else prof["target_peak_dbfs"],
                 gain_db=gain_db,
                 highpass_hz=prof["highpass_hz"],
                 preserve_opening=prof["preserve_opening"],
             )
 
-        reject = _reject_reason(sound_id, proc_metrics, is_loop=is_loop)
+        reject = source_error or _reject_reason(sound_id, proc_metrics, is_loop=is_loop)
         score = _score_take(
             proc_metrics,
             is_loop=is_loop,
@@ -188,6 +193,18 @@ def _build_one_id(
 
     passing.sort(key=lambda c: (c["score"], c["take_idx"]))
     selected = passing[: args.keep]
+    if args.provider == "studio":
+        # Match the three takes down toward the quietest, preserving their dynamics.
+        def take_level(c):
+            m = c["proc_metrics"]
+            return m["lufs_i"] if is_loop and m.get("lufs_i") is not None else m["rms_dbfs"]
+        base=min(take_level(c) for c in selected)
+        from ffmpeg_ops import read_pcm_f32
+        for c in selected:
+            db=take_level(c)-base
+            if db>0.6:
+                factor=10**((0.6-db)/20)
+                write_wav_f32(c["proc_wav"], [v*factor for v in read_pcm_f32(c["proc_wav"])])
     selected_idxs = {c["take_idx"] for c in selected}
     rejected_or_dropped = [
         {"take_idx": c["take_idx"], "score": c["score"], "reject_reason": c["reject_reason"] or "dropped_by_rank", "proc_metrics": c["proc_metrics"]}
@@ -248,7 +265,7 @@ def _write_bank_ts(bank_ts_path: str, entries: list[dict[str, Any]]) -> None:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Witlands offline material SFX bank builder.")
     p.add_argument("--sounds", default="sounds.json", help="Path to read-only sounds.json manifest.")
-    p.add_argument("--provider", choices=("offline", "elevenlabs"), default="offline")
+    p.add_argument("--provider", choices=("offline", "elevenlabs", "studio"), default="studio")
     p.add_argument("--allow-elevenlabs", action="store_true", help="Explicit opt-in unlock flag 1/2 for live ElevenLabs calls.")
     p.add_argument("--confirm-spend", action="store_true", help="Explicit opt-in unlock flag 2/2 confirming API spend.")
     p.add_argument("--dry-run-elevenlabs", action="store_true", help="Print ElevenLabs request plan & cost estimate with zero network calls.")
@@ -265,6 +282,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--ignore-gain-db", action="store_true", help="Do not bake sounds.json gainDb into shipped assets.")
     p.add_argument("--id", dest="ids", action="append", default=None, help="Build only specific sound ID(s) (repeatable).")
     p.add_argument("--workers", type=int, default=4, help="Parallel worker threads (default: 4).")
+    p.add_argument("--input-dir", default=os.path.join(".cache", "eleven", "takes"))
     p.add_argument("--out-dir", default=os.path.join("assets", "audio"))
     p.add_argument("--bank-ts", default=os.path.join("src", "bank.ts"))
     p.add_argument("--manifest", default=os.path.join("audio", "manifest.json"))

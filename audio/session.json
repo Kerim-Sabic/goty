@@ -1,0 +1,284 @@
+{
+  "origin": "ElevenLabs Sound Effects, signed-in site",
+  "recorded": "2026-12-31",
+  "takesPerCue": 4,
+  "totalCredits": 16020,
+  "cues": {
+    "vault-opens": {
+      "prompt": "A massive brass vault unlocking, close studio recording. A tight clunk at the very start, a short chain of heavy sliding bolts, then a deep, short air release. Warm realistic mechanical foley, dry, no people or music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "hex-flips": {
+      "prompt": "A thick stone game tile turns over once and lands on packed earth with a warm solid THUD. A couple of tiny pebbles skitter to rest. Real miniature handcrafted stone, close dry foley. Immediate onset, short tail, no music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "great-hit": {
+      "prompt": "Deep single drum skin hit with a brief spray of fine glass chimes blooming over it, restrained triumphant shimmer and a fast natural decay. A small beautiful physical object, very close, dry. No melody or voice.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "wall-hit": {
+      "prompt": "Heavy stone ball smashing a small castle wall. One hard chunky impact at the start then a clustered tumble of smaller masonry with a dusty rattle. Detailed weight, warm low mids, no voices or music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "catapult-fires": {
+      "prompt": "A loaded wooden catapult releases at once. A taut rope snap, wooden arm slamming to a stop, hefty stone displacing air as it flies away fast. Warm, dry, cinematic detail. No music or speech.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "button": {
+      "prompt": "Single soft wooden button press, close and dry, warm low thock, no reverb. A tiny precision mechanism beneath polished walnut, isolated one-shot. Immediate contact then silence.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "object-lands": {
+      "prompt": "A small weighty object lands on close cut grass over packed dirt with one soft full thump, a little dusty scuff and immediate stillness. Warm dry detailed studio foley, tight, no music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "stretching": {
+      "prompt": "Thick rubber band drawn taut over the edge of a wooden toy. One very short light elastic creak close to the listener, a soft tactile flex, no cartoon boing, no music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "camera-out": {
+      "prompt": "Smooth air whoosh rising upward into open sky. A fast soft lift, weightless airy finish. Natural, no electronic sweep or hard impact, no voices, no music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "camera-dive": {
+      "prompt": "Fast smooth air whoosh falling downward into a soft landing. Warm close wind rush, soft cloth flutter, no electronic noise or music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "territory-ripple": {
+      "prompt": "Single short kalimba pluck, dry, warm, one beautifully rounded wood tine in the middle register. Immediate soft attack, brief natural resonance into silence. Absolutely one hit only.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "score-tick": {
+      "prompt": "One tiny brass gear click, clean and dry. Close studio foley of a delicate watch ratchet moving exactly one tooth, warm and soft. Short transient only, no clock ticking, no background sound.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "score-lands": {
+      "prompt": "Heavy stone stamp hitting a wooden table, tight, deep, short tail. One decisive thud with a little warm resonance. Natural close studio foley, dry.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "good-hit": {
+      "prompt": "Bright marimba note with a soft mallet and a light wood snap, satisfying, short, near-field and dry. One warm resonant wooden note only, no melody.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "miss": {
+      "prompt": "Soft hollow wood knock with a small falling pitch, gentle and slightly funny. One restrained thunk, brief decay, clean isolated toy foley, no music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "back": {
+      "prompt": "Small wooden drawer sliding shut, short, soft, dry. Soft wooden glide ending in a gentle single tap. Close studio foley, no room echo.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "cloud-clears": {
+      "prompt": "Soft breath of wind blowing mist away, one gentle bell at the end. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "dial-turn": {
+      "prompt": "Heavy brass safe dial turning one notch, precise ratchet click. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "dial-locks": {
+      "prompt": "Metal pin dropping into a brass lock, deep satisfying clunk. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "dial-rattles": {
+      "prompt": "Loose metal tumbler rattling briefly inside a lock. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "hand-raised": {
+      "prompt": "One person's quick cloth rustle raising an arm, very short, close. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "many-hands": {
+      "prompt": "Small crowd murmuring in agreement, light laughter, short. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "parachute": {
+      "prompt": "Parachute canvas snapping open in wind. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "pin-lands": {
+      "prompt": "Boots landing on grass, short and firm. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "distance-line": {
+      "prompt": "Metal tape measure pulling out fast and stopping. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "rope-tightens": {
+      "prompt": "Leather rope pulled tight with a snap. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "rope-breaks": {
+      "prompt": "Rope snapping and recoiling. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "catapult-loads": {
+      "prompt": "Wooden catapult arm cranking back, rope creaking under tension. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "shield": {
+      "prompt": "Large wooden shield catching a heavy blow, resonant thump. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "hex-under-attack": {
+      "prompt": "Distant war horn, one low note, calm but urgent. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "level-up": {
+      "prompt": "Rising sequence of three warm wooden bell notes with a soft drum. One isolated sound effect, immediate attack and a tight decaying tail. A small beautifully made physical object, close microphone, warm and dry. No speech, no melody, no background music.",
+      "credits": 80,
+      "seconds": 2,
+      "loop": false
+    },
+    "nobody": {
+      "prompt": "Stadium falls silent for a moment, then erupts in a huge roar of nonverbal audience cheers and applause, distant collective excitement. No speech, words, narration, melody or music.",
+      "credits": 120,
+      "seconds": 3,
+      "loop": false
+    },
+    "wall-falls": {
+      "prompt": "Castle wall collapsing completely, long rumble of falling stone and dust. A weighty impact, smaller chunks of close dry sandstone and a few pebbles skitter to rest. No music or speech.",
+      "credits": 120,
+      "seconds": 3,
+      "loop": false
+    },
+    "sky": {
+      "prompt": "Gentle high wind, distant birds, faint wooden windmill creaking, calm. Quiet steady natural location recording. Seamless ambient loop, soft far field, no foreground events, no human speech, singing, melody or music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "night": {
+      "prompt": "Quiet night, crickets, soft wind, distant campfire. Quiet steady natural location recording. Seamless ambient loop, soft far field, no foreground events, no human speech, singing, melody or music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "siege-drums": {
+      "prompt": "Steady tribal war drums, medium tempo, dry, building tension, no melody. Close dry drum skin and layered wooden strikes, strictly rhythm only. Seamless loop at a steady pulse. No vocals, pitched instruments, melodies or other music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "land-nobody": {
+      "prompt": "Soft restless cloth and footsteps on wooden bleachers, open stadium breeze, no speech. Quiet steady natural location recording. Seamless ambient loop, soft far field, no foreground events, no human speech, singing, melody or music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "land-lockpick": {
+      "prompt": "Distant ratcheting brass cogs behind heavy velvet, pendulum, quiet vault. Quiet steady natural location recording. Seamless ambient loop, soft far field, no foreground events, no human speech, singing, melody or music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "land-scale": {
+      "prompt": "Morning in a clover field with rustling leaves and soft distant meadow birds. Quiet steady natural location recording. Seamless ambient loop, soft far field, no foreground events, no human speech, singing, melody or music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "land-touchdown": {
+      "prompt": "Gentle surf lapping under cliff, slight breeze snapping canvas above. Quiet steady natural location recording. Seamless ambient loop, soft far field, no foreground events, no human speech, singing, melody or music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "land-lasso": {
+      "prompt": "Dry desert wind in sand, quiet rope creak, distant tumbleweed. Quiet steady natural location recording. Seamless ambient loop, soft far field, no foreground events, no human speech, singing, melody or music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "land-line": {
+      "prompt": "Chalk dust workshop, rustling paper and soft wooden gears turning. Quiet steady natural location recording. Seamless ambient loop, soft far field, no foreground events, no human speech, singing, melody or music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "land-perfect": {
+      "prompt": "Quiet blossom garden, glass stems touching gently, distant stream. Quiet steady natural location recording. Seamless ambient loop, soft far field, no foreground events, no human speech, singing, melody or music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "land-top": {
+      "prompt": "Cool mountain air, pine boughs rustling, distant snowy waterfall. Quiet steady natural location recording. Seamless ambient loop, soft far field, no foreground events, no human speech, singing, melody or music.",
+      "credits": 1200,
+      "seconds": 30,
+      "loop": true
+    },
+    "line-draws": {
+      "prompt": "Chalk drawing one smooth line on slate, soft, close up dry texture at steady pressure, recurring friction only, no melody or speech.",
+      "credits": 40,
+      "seconds": 1,
+      "loop": true
+    },
+    "rope-circle": {
+      "prompt": "Lasso rope spinning through air, soft rhythmic whoosh in an even continuous circle, natural close dry braided leather fibers, no music or voice.",
+      "credits": 60,
+      "seconds": 1.5,
+      "loop": true
+    }
+  }
+}

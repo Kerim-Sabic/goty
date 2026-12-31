@@ -1,0 +1,4223 @@
+{
+  "schema": "witlands.calendar.manifest.v1",
+  "generatedAt": "2026-12-31T03:45:55.005Z",
+  "startDay": "2026-12-31",
+  "endDay": "2027-03-30",
+  "days": 90,
+  "mode": "daily",
+  "difficulty": "medium",
+  "locales": [
+    "en",
+    "bs",
+    "hr",
+    "sr"
+  ],
+  "modules": {
+    "scale": {
+      "available": true,
+      "status": "verified",
+      "daysChecked": 90,
+      "checksPassed": 90,
+      "checksFailed": 0
+    },
+    "nobody": {
+      "available": true,
+      "status": "verified",
+      "daysChecked": 90,
+      "checksPassed": 360,
+      "checksFailed": 0,
+      "uniquePromptsScheduled": 25
+    },
+    "lockpick": {
+      "available": true,
+      "status": "verified",
+      "daysChecked": 90,
+      "checksPassed": 360,
+      "checksFailed": 0
+    },
+    "perfect": {
+      "available": true,
+      "status": "verified",
+      "daysChecked": 90,
+      "checksPassed": 360,
+      "checksFailed": 0,
+      "craftCounts": {
+        "slice": 69,
+        "color": 45,
+        "stopwatch": 56,
+        "angle": 54,
+        "circle": 46
+      }
+    },
+    "line": {
+      "available": true,
+      "status": "verified",
+      "daysChecked": 90,
+      "checksPassed": 360,
+      "checksFailed": 0
+    },
+    "top": {
+      "available": true,
+      "status": "verified",
+      "daysChecked": 90,
+      "checksPassed": 360,
+      "checksFailed": 0
+    },
+    "touchdown": {
+      "available": true,
+      "status": "generated",
+      "daysChecked": 90,
+      "checksPassed": 360,
+      "checksFailed": 0
+    },
+    "lasso": {
+      "available": false,
+      "status": "pending-module",
+      "daysChecked": 0,
+      "checksPassed": 0,
+      "checksFailed": 0
+    }
+  },
+  "schedule": [
+    {
+      "day": "2026-12-31",
+      "dayIndex": 0,
+      "games": {
+        "scale": {
+          "seed": 1492738171,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3146213324,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1842762987,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 4137880826,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 2902060707,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 982868464,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3762318800,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 756575839,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-01",
+      "dayIndex": 1,
+      "games": {
+        "scale": {
+          "seed": 1381467767,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 860563184,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3868441127,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2367629750,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3517170431,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3789041428,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1902359156,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1787378427,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-02",
+      "dayIndex": 2,
+      "games": {
+        "scale": {
+          "seed": 1398245386,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 910896041,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3885218746,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2350852131,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3533948050,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3839374285,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1952692013,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1804156046,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-03",
+      "dayIndex": 3,
+      "games": {
+        "scale": {
+          "seed": 1415023005,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 894118422,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3901996365,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2334074512,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3550725669,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3822596666,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1935914394,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1820933665,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-04",
+      "dayIndex": 4,
+      "games": {
+        "scale": {
+          "seed": 1297579672,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 944451279,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3784553032,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2451517845,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3433282336,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3738708571,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1852026299,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1837711284,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-05",
+      "dayIndex": 5,
+      "games": {
+        "scale": {
+          "seed": 1314357291,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 927673660,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3801330651,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2434740226,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3450059955,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3721930952,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1835248680,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1854488903,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-06",
+      "dayIndex": 6,
+      "games": {
+        "scale": {
+          "seed": 1331134910,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 978006517,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3818108270,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2417962607,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3466837574,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3772263809,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1885581537,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1871266522,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-07",
+      "dayIndex": 7,
+      "games": {
+        "scale": {
+          "seed": 1347912529,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 961228898,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3834885889,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2401184988,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3483615193,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3755486190,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1868803918,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1888044141,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-08",
+      "dayIndex": 8,
+      "games": {
+        "scale": {
+          "seed": 1230469196,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1011561755,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3717442556,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2518628321,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3634613764,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3671598095,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1784915823,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1636379856,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-09",
+      "dayIndex": 9,
+      "games": {
+        "scale": {
+          "seed": 1247246815,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 994784136,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3734220175,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2501850702,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3651391383,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3654820476,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1768138204,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1653157475,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-10",
+      "dayIndex": 10,
+      "games": {
+        "scale": {
+          "seed": 3613038189,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1313411802,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3952476317,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 136059328,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3601205621,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3705006238,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3965756030,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1871413617,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-11",
+      "dayIndex": 11,
+      "games": {
+        "scale": {
+          "seed": 3596260570,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1330189421,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3935698698,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 152836947,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3584428002,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3721783857,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3982533649,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1854635998,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-12",
+      "dayIndex": 12,
+      "games": {
+        "scale": {
+          "seed": 3579482951,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1279856564,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3918921079,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 169614566,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3567650383,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3671451000,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3932200792,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1837858379,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-13",
+      "dayIndex": 13,
+      "games": {
+        "scale": {
+          "seed": 3562705332,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1296634183,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3902143460,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 186392185,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3550872764,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3688228619,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3948978411,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1821080760,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-14",
+      "dayIndex": 14,
+      "games": {
+        "scale": {
+          "seed": 3545927713,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1246301326,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3885365841,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 203169804,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3534095145,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3772116714,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 4032866506,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1938524093,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-15",
+      "dayIndex": 15,
+      "games": {
+        "scale": {
+          "seed": 3529150094,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1263078945,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3868588222,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 219947423,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3517317526,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3788894333,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 4049644125,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1921746474,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-16",
+      "dayIndex": 16,
+      "games": {
+        "scale": {
+          "seed": 3512372475,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1212746088,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3851810603,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 236725042,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3500539907,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3738561476,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3999311268,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1904968855,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-17",
+      "dayIndex": 17,
+      "games": {
+        "scale": {
+          "seed": 3495594856,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1229523707,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3835032984,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 253502661,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3483762288,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3755339095,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 4016088887,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1888191236,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-18",
+      "dayIndex": 18,
+      "games": {
+        "scale": {
+          "seed": 3478817237,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1179190850,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3818255365,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 270280280,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3735426573,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3570785286,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3831535078,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1737192665,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-19",
+      "dayIndex": 19,
+      "games": {
+        "scale": {
+          "seed": 3462039618,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 1195968469,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3801477746,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 287057899,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3718648954,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3587562905,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3848312697,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1720415046,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-20",
+      "dayIndex": 20,
+      "games": {
+        "scale": {
+          "seed": 3176967190,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3360031057,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1368973254,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2586032987,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3702018430,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3604193429,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3864943221,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1972226426,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-21",
+      "dayIndex": 21,
+      "games": {
+        "scale": {
+          "seed": 3193744809,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3343253438,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1385750873,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2569255368,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3718796049,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3587415810,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3848165602,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1989004045,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-22",
+      "dayIndex": 22,
+      "games": {
+        "scale": {
+          "seed": 3143411952,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3326475819,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1335418016,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2619588225,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3668463192,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3570638191,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3831387983,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1938671188,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-23",
+      "dayIndex": 23,
+      "games": {
+        "scale": {
+          "seed": 3160189571,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3309698200,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1352195635,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2602810606,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3685240811,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3553860572,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3814610364,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1955448807,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-24",
+      "dayIndex": 24,
+      "games": {
+        "scale": {
+          "seed": 3244077666,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3427141533,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1436083730,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2653143463,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3769128906,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3537082953,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3797832745,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1905115950,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-25",
+      "dayIndex": 25,
+      "games": {
+        "scale": {
+          "seed": 3260855285,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3410363914,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1452861349,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2636365844,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3785906525,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3520305334,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3781055126,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1921893569,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-26",
+      "dayIndex": 26,
+      "games": {
+        "scale": {
+          "seed": 3210522428,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3393586295,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1402528492,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2686698701,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3735573668,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3503527715,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3764277507,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1871560712,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-27",
+      "dayIndex": 27,
+      "games": {
+        "scale": {
+          "seed": 3227300047,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3376808676,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1419306111,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2669921082,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3752351287,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3486750096,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3747499888,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1888338331,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-28",
+      "dayIndex": 28,
+      "games": {
+        "scale": {
+          "seed": 3311188142,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3225810105,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1503194206,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2451812035,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3567797478,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3738414381,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3999164173,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1838005474,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-29",
+      "dayIndex": 29,
+      "games": {
+        "scale": {
+          "seed": 3327965761,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3209032486,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1519971825,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2435034416,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3584575097,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3721636762,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3982386554,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1854783093,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-30",
+      "dayIndex": 30,
+      "games": {
+        "scale": {
+          "seed": 3277779999,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3259218248,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1469786063,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2485220178,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1655399175,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 1355845388,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3764130412,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3683690659,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-01-31",
+      "dayIndex": 31,
+      "games": {
+        "scale": {
+          "seed": 3261002380,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 3275995867,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1453008444,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2501997797,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1638621556,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 1372623007,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3780908031,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3666913040,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-01",
+      "dayIndex": 32,
+      "games": {
+        "scale": {
+          "seed": 2944681252,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 4277991075,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1136687316,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 2019212493,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3421911084,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2225827943,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 339145671,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3345369032,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-02",
+      "dayIndex": 33,
+      "games": {
+        "scale": {
+          "seed": 2995014109,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 4294768694,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1187020173,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1968879636,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3472243941,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2242605562,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 355923290,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3395701889,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-03",
+      "dayIndex": 34,
+      "games": {
+        "scale": {
+          "seed": 2978236490,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 16579017,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1170242554,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1985657255,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3455466322,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2259383181,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 372700909,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3378924270,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-04",
+      "dayIndex": 35,
+      "games": {
+        "scale": {
+          "seed": 2894348395,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 33356636,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1086354459,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1935324398,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3371578227,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2141939848,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 255257576,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3429257127,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-05",
+      "dayIndex": 36,
+      "games": {
+        "scale": {
+          "seed": 2877570776,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 50134255,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1069576840,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1952102017,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3354800608,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2158717467,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 272035195,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3412479508,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-06",
+      "dayIndex": 37,
+      "games": {
+        "scale": {
+          "seed": 2927903633,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 66911874,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1119909697,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1901769160,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3405133465,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2175495086,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 288812814,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3462812365,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-07",
+      "dayIndex": 38,
+      "games": {
+        "scale": {
+          "seed": 2911126014,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 83689493,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1103132078,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1918546779,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3388355846,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2192272705,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 305590433,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3446034746,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-08",
+      "dayIndex": 39,
+      "games": {
+        "scale": {
+          "seed": 2827237919,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 100467112,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1019243983,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1868213922,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3572909655,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2074829372,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 188147100,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3227925699,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-09",
+      "dayIndex": 40,
+      "games": {
+        "scale": {
+          "seed": 2810460300,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 117244731,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1002466364,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1884991541,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3556132036,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2091606991,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 204924719,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3211148080,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-10",
+      "dayIndex": 41,
+      "games": {
+        "scale": {
+          "seed": 2860646062,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 67058969,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1052652126,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3713899107,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3337875894,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2309863133,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 423180861,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3261333842,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-11",
+      "dayIndex": 42,
+      "games": {
+        "scale": {
+          "seed": 2877423681,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 50281350,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1069429745,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3697121488,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3354653513,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2293085514,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 406403242,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3278111461,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-12",
+      "dayIndex": 43,
+      "games": {
+        "scale": {
+          "seed": 2827090824,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 33503731,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1019096888,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3747454345,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3304320656,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2276307895,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 389625623,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3227778604,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-13",
+      "dayIndex": 44,
+      "games": {
+        "scale": {
+          "seed": 2843868443,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 16726112,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1035874507,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3730676726,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3321098275,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2259530276,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 372848004,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3244556223,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-14",
+      "dayIndex": 45,
+      "games": {
+        "scale": {
+          "seed": 2927756538,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 134169445,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1119762602,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3781009583,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3404986370,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2242752657,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 356070385,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3194223366,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-15",
+      "dayIndex": 46,
+      "games": {
+        "scale": {
+          "seed": 2944534157,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 117391826,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1136540221,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3764231964,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3421763989,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2225975038,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 339292766,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3211000985,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-16",
+      "dayIndex": 47,
+      "games": {
+        "scale": {
+          "seed": 2894201300,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 100614207,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1086207364,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3814564821,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3371431132,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2209197419,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 322515147,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3160668128,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-17",
+      "dayIndex": 48,
+      "games": {
+        "scale": {
+          "seed": 2910978919,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 83836588,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1102984983,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3797787202,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3388208751,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2192419800,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 305737528,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3177445747,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-18",
+      "dayIndex": 49,
+      "games": {
+        "scale": {
+          "seed": 2726425110,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 201279921,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 918431174,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3848120059,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3472096846,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2175642181,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 288959909,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3395554794,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-19",
+      "dayIndex": 50,
+      "games": {
+        "scale": {
+          "seed": 2743202729,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 184502302,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 935208793,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3831342440,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3488874465,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2158864562,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 272182290,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3412332413,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-20",
+      "dayIndex": 51,
+      "games": {
+        "scale": {
+          "seed": 2759833253,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 167871778,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 951839317,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1800809256,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1626411661,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 4021327366,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 4282077158,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3160521033,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-21",
+      "dayIndex": 52,
+      "games": {
+        "scale": {
+          "seed": 2743055634,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 184649397,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 935061698,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1817586875,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1609634042,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 4038104985,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3887481,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3143743414,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-22",
+      "dayIndex": 53,
+      "games": {
+        "scale": {
+          "seed": 2726278015,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 134316540,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 918284079,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1834364494,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1592856423,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 3987772128,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 4248521920,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3126965795,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-23",
+      "dayIndex": 54,
+      "games": {
+        "scale": {
+          "seed": 2709500396,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 151094159,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 901506460,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1851142113,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1576078804,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 4004549747,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 4265299539,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3110188176,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-24",
+      "dayIndex": 55,
+      "games": {
+        "scale": {
+          "seed": 2692722777,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 100761302,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 884728841,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1867919732,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1559301185,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 4088437842,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 54220338,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3227631509,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-25",
+      "dayIndex": 56,
+      "games": {
+        "scale": {
+          "seed": 2675945158,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 117538921,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 867951222,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1884697351,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1542523566,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 4105215461,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 70997957,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3210853890,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-26",
+      "dayIndex": 57,
+      "games": {
+        "scale": {
+          "seed": 2659167539,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 67206064,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 851173603,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1901474970,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1525745947,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 4054882604,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 20665100,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3194076271,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-27",
+      "dayIndex": 58,
+      "games": {
+        "scale": {
+          "seed": 2642389920,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 83983683,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 834395984,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1918252589,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1508968328,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 4071660223,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 37442719,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3177298652,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-02-28",
+      "dayIndex": 59,
+      "games": {
+        "scale": {
+          "seed": 2894054205,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 302092730,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1086060269,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1666588304,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1492190709,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 4155548318,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 121330814,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3294741985,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-01",
+      "dayIndex": 60,
+      "games": {
+        "scale": {
+          "seed": 60045413,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 583088122,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1367162581,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3394165772,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 111702893,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 614970174,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1088000286,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3793244329,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-02",
+      "dayIndex": 61,
+      "games": {
+        "scale": {
+          "seed": 9712556,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 566310503,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1316829724,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3444498629,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 61370036,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 598192555,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1071222667,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3742911472,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-03",
+      "dayIndex": 62,
+      "games": {
+        "scale": {
+          "seed": 26490175,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 549532884,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1333607343,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3427721010,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 78147655,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 581414936,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1054445048,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3759689091,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-04",
+      "dayIndex": 63,
+      "games": {
+        "scale": {
+          "seed": 4271124614,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 532755265,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1283274486,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3343832915,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 27814798,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 698858269,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1171888381,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3843577186,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-05",
+      "dayIndex": 64,
+      "games": {
+        "scale": {
+          "seed": 4287902233,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 515977646,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1300052105,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3327055296,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 44592417,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 682080650,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1155110762,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3860354805,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-06",
+      "dayIndex": 65,
+      "games": {
+        "scale": {
+          "seed": 4237569376,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 499200027,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1249719248,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3377388153,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 4289226856,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 665303031,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1138333143,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3810021948,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-07",
+      "dayIndex": 66,
+      "games": {
+        "scale": {
+          "seed": 4254346995,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 482422408,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1266496867,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3360610534,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 11037179,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 648525412,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1121555524,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3826799567,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-08",
+      "dayIndex": 67,
+      "games": {
+        "scale": {
+          "seed": 177488746,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 465644789,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1484605914,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3545164343,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 4255671618,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 497526841,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 970556953,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3910687662,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-09",
+      "dayIndex": 68,
+      "games": {
+        "scale": {
+          "seed": 194266365,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 448867170,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1501383533,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3528386724,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 4272449237,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 480749222,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 953779334,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3927465281,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-10",
+      "dayIndex": 69,
+      "games": {
+        "scale": {
+          "seed": 144080603,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 499052932,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1451197771,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3310130582,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3953821571,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 530934984,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1003965096,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3877279519,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-11",
+      "dayIndex": 70,
+      "games": {
+        "scale": {
+          "seed": 127302984,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 515830551,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1434420152,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3326908201,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3937043952,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 547712603,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1020742715,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3860501900,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-12",
+      "dayIndex": 71,
+      "games": {
+        "scale": {
+          "seed": 177635841,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 532608170,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1484753009,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3276575344,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3987376809,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 564490222,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1037520334,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3910834757,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-13",
+      "dayIndex": 72,
+      "games": {
+        "scale": {
+          "seed": 160858222,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 549385789,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1467975390,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3293352963,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 3970599190,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 581267841,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1054297953,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3894057138,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-14",
+      "dayIndex": 73,
+      "games": {
+        "scale": {
+          "seed": 211191079,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 431942456,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1518308247,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3377241058,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 4020932047,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 598045460,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1071075572,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3810169043,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-15",
+      "dayIndex": 74,
+      "games": {
+        "scale": {
+          "seed": 194413460,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 448720075,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1501530628,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3394018677,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 4004154428,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 614823079,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1087853191,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3793391424,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-16",
+      "dayIndex": 75,
+      "games": {
+        "scale": {
+          "seed": 244746317,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 465497694,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1551863485,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3343685820,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 4054487285,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 631600698,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1104630810,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3843724281,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-17",
+      "dayIndex": 76,
+      "games": {
+        "scale": {
+          "seed": 227968698,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 482275313,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1535085866,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3360463439,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 4037709666,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 648378317,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1121408429,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3826946662,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-18",
+      "dayIndex": 77,
+      "games": {
+        "scale": {
+          "seed": 9859651,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 364831980,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1316976819,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3444351534,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 4088042523,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 396714032,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 869744144,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 4011500471,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-19",
+      "dayIndex": 78,
+      "games": {
+        "scale": {
+          "seed": 4288049328,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 381609599,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 1300199200,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3461129153,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 4071264904,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 413491651,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 886521763,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 3994722852,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-20",
+      "dayIndex": 79,
+      "games": {
+        "scale": {
+          "seed": 1989074240,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2412142783,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3296191408,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3746201581,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 2040731720,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2444024835,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 2917054947,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1964189668,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-21",
+      "dayIndex": 80,
+      "games": {
+        "scale": {
+          "seed": 2005851859,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2395365164,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3312969027,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3729423962,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 2057509339,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2427247216,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 2900277328,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1980967287,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-22",
+      "dayIndex": 81,
+      "games": {
+        "scale": {
+          "seed": 2022629478,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2445698021,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3329746646,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3712646343,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 2074286958,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2477580073,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 2950610185,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1997744906,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-23",
+      "dayIndex": 82,
+      "games": {
+        "scale": {
+          "seed": 2039407097,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2428920402,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3346524265,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3695868724,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 2091064577,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2460802454,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 2933832566,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 2014522525,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-24",
+      "dayIndex": 83,
+      "games": {
+        "scale": {
+          "seed": 2056184716,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2345032307,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3363301884,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3679091105,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 2107842196,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2511135311,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 2984165423,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1897079192,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-25",
+      "dayIndex": 84,
+      "games": {
+        "scale": {
+          "seed": 2072962335,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2328254688,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3380079503,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3662313486,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 2124619815,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2494357692,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 2967387804,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1913856811,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-26",
+      "dayIndex": 85,
+      "games": {
+        "scale": {
+          "seed": 2089739954,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2378587545,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3396857122,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3645535867,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 2141397434,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2544690549,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3017720661,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1930634430,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-27",
+      "dayIndex": 86,
+      "games": {
+        "scale": {
+          "seed": 2106517573,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2361809926,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3413634741,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3628758248,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 2158175053,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2527912930,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3000943042,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1947412049,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-28",
+      "dayIndex": 87,
+      "games": {
+        "scale": {
+          "seed": 2123295192,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2546363735,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3430412360,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3611980629,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1906510768,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2578245787,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3051275899,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1829968716,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-29",
+      "dayIndex": 88,
+      "games": {
+        "scale": {
+          "seed": 2140072811,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2529586116,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3447189979,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 3595203010,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 1923288387,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2561468168,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 3034498280,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 1846746335,
+          "available": false,
+          "verified": false
+        }
+      }
+    },
+    {
+      "day": "2027-03-30",
+      "dayIndex": 89,
+      "games": {
+        "scale": {
+          "seed": 4237422281,
+          "available": true,
+          "verified": true
+        },
+        "nobody": {
+          "seed": 2311329974,
+          "available": true,
+          "verified": true
+        },
+        "lockpick": {
+          "seed": 3397004217,
+          "available": true,
+          "verified": true
+        },
+        "perfect": {
+          "seed": 1497853540,
+          "available": true,
+          "verified": true
+        },
+        "line": {
+          "seed": 2141544529,
+          "available": true,
+          "verified": true
+        },
+        "top": {
+          "seed": 2880095834,
+          "available": true,
+          "verified": true
+        },
+        "touchdown": {
+          "seed": 1205590714,
+          "available": true,
+          "verified": true
+        },
+        "lasso": {
+          "seed": 4212537709,
+          "available": false,
+          "verified": false
+        }
+      }
+    }
+  ]
+}

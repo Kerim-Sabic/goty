@@ -1,0 +1,26 @@
+{
+  "url": "http://127.0.0.1:59532/",
+  "shots": [
+    "390-en-start.png",
+    "390-en-mid.png",
+    "390-en-solved.png",
+    "360-sr-calm-large.png",
+    "360-bs-hard-7x7.png",
+    "430-hr-reduced-war.png",
+    "1366-en-desktop.png"
+  ],
+  "checks": {
+    "fastDragBridgedTo": "10 / 25",
+    "backtrackTo": "5 / 25",
+    "undoWorks": true,
+    "clearWorks": true,
+    "liveSolve": {
+      "valid": true,
+      "score": 100,
+      "elapsedMs": 2981
+    },
+    "calmNoTimerSr": "Без сата"
+  },
+  "errors": [],
+  "httpErrors": []
+}

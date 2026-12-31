@@ -515,11 +515,15 @@ function Match({ seed, size, remote, finish, exit, locale }: SiegeProps) {
     return ()=>clearTimeout(timer)
   },[outcome,reduced])
 
+  // Rejoining a match paints its current scene without replaying past
+  // hits or phone vibrations from the snapshot's recent-event buffer.
+  const initialEvent = useRef(game.events.at(-1)?.id ?? 0)
   const sounds = useRef(new Map<number,number>())
-  const collapsed = useRef(false)
+  const collapsed = useRef(game.ended)
   useEffect(()=>{
     const played = sounds.current
     for (const e of game.events) {
+      if (e.id <= initialEvent.current) continue
       const age = visual - e.at, phase = played.get(e.id) || 0
       if (phase === 2 || age < 0) continue
       if (age >= (reduced || !attacking(e) ? 0 : IMPACT)) {

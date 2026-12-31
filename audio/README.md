@@ -1,6 +1,8 @@
 # Witlands Audio Production Pipeline (`audio/`)
 
-Offline, deterministic material sound-effects generator + locked-off ElevenLabs Sound Effects CLI for Expo (`iOS`, `Android`, `Web`).
+The game ships with 138 edited ElevenLabs effects in 46 families. On December 31, 2026, the signed-in Sound Effects website returned 184 takes for 16,020 credits. The session ledger records cue durations and cost. No voices or account identifiers are included.
+
+The default build reads the original WAVs from the private local directory `.cache/eleven/takes/`. It makes no external requests. The studio pass trims each cue, matches levels and selects three variations. The shipped bank needs no API keys and is included in Git. To audition the optional synthesized test mix, use `--provider offline` with separate output paths to protect the masters.
 
 - **Owns:** `audio/`, `assets/audio/`, `src/bank.ts`
 - **Reads (never edits):** `sounds.json`
@@ -27,7 +29,7 @@ npm.cmd run check
 | Flag | Default | Purpose |
 |---|---|---|
 | `--sounds` | `sounds.json` | Read-only prompt manifest (`id -> {prompt, seconds, loop, gainDb?}`) |
-| `--provider` | `offline` | `offline` (physical synthesis) or `elevenlabs` (locked off by default) |
+| `--provider` | `studio` | `studio` (saved WAVs), `offline` (physical synthesis) or `elevenlabs` (locked off by default) |
 | `--allow-elevenlabs` | off | Opt-in unlock flag 1/2 for live ElevenLabs API calls |
 | `--confirm-spend` | off | Opt-in unlock flag 2/2 confirming live API spend |
 | `--dry-run-elevenlabs` | off | Prints exact request plan, deprecation notice, and cost estimate (0 network calls) |
@@ -96,7 +98,7 @@ export const bank: Record<string, number[]> = {
 }
 ```
 
-## Honest Limitations (Offline First-Pass Bank)
+## Limitations of the optional synthetic test mix
 
 - **Synthetic stand-in, not recorded Foley:** Offline assets are generated deterministically via modal/membrane physical synthesis + FFmpeg filtered noise (stdlib Python, zero external audio libraries). They are rich enough to test tactile timing, pitch ±4%, gain staging, haptics pairing, muting, and loop playback, **not** a final substitute for real studio/ElevenLabs Foley on complex organic cues (`many-hands` agreement bustle, `nobody` stadium crowd roar, distant birds, wooden creaks, war horn).
 - **No speech, no melodies:** `many-hands` and `nobody` intentionally use non-speech crowd/cloth/bleacher texture; `siege-drums` is strictly nonmelodic percussion; `hex-under-attack` is a single calm-urgent note; `level-up` uses three percussive warm wooden-bell strikes.

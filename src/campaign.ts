@@ -1,6 +1,9 @@
 import {createWorld,joinCrew,advance,nextSeason,attackTicket,finishRound,settleAttack,scout,raid,type World} from '../packages/game-core/world'
+import {opponents,tickPractice} from '../packages/game-core/practice'
 import {seedFor,utcDate,type GameId} from '../packages/game-core/common'
 import {nobodyResult,type NobodyMoves} from '../packages/game-core/nobody'
+import {touchdownCards} from '../packages/game-core/touchdown'
+import {topCards} from '../packages/game-core/top'
 import {chain} from '../packages/game-core/scale'
 import {init, reward,type Save,type Card} from '../packages/game-core/progress'
 import type {Finished,Ticket} from './Arcade'
@@ -16,11 +19,10 @@ export function putWorld(j:Journey,w:World):Journey {
 }
 export function current(w:World,clock=Date.now()){
  const now=Math.max(w.now,clock)
- const rolled=advance(w,now)
- return now>=w.end?nextSeason(rolled,now):rolled
+ return tickPractice(opponents(w,local),now)
 }
 export function newWorld(crew=0,small=true,now=Date.now()){
- return joinCrew(createWorld(seedFor('Cloud fleet',small?1:0),small,now),local,crew,now)
+ return opponents(joinCrew(createWorld(seedFor('Cloud fleet',small?1:0),small,now),local,crew,now),local)
 }
 export function loadJourney():Journey {
  const code=getLocales()[0]?.languageCode
@@ -31,7 +33,7 @@ export function loadJourney():Journey {
   if(file?.save?.version===2&&file.solo?.players?.[local]){
    file.save={...fresh,...file.save,settings:{...fresh.settings,...file.save.settings}}
    if(!file.realm?.players?.[local])file.save.crew=null
-   return putWorld(file,current(worldOf(file)))
+   return file
   }
   const v1=JSON.parse(localStorage.getItem('witlands.save.1')??'null')
   if(v1){
@@ -43,6 +45,8 @@ export function loadJourney():Journey {
  return empty
 }
 export function discoveries({ticket,round,moves}:Finished):Card[]{
+ if(ticket.id==='touchdown')return touchdownCards(round,moves)
+ if(ticket.id==='top')return topCards(round,moves)
  if(ticket.id==='scale')return [round.piece,round.reference].map(n=>{
   const o=chain[n]
   return {id:o.qid,name:o.name,art:'scale/'+o.id,description:o.truth+' '+o.unit+' · '+o.axis}

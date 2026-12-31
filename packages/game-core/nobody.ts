@@ -1,3 +1,4 @@
+import approved from '../../content/nobody/rulings.json' with {type:'json'}
 import prompts from '../../content/nobody/prompts.json' with {type:'json'}
 import {seedFor,shuffle,points,type Difficulty,type Locale,type Mode,type Plugin,type RoundInput} from './common.ts'
 
@@ -23,7 +24,7 @@ export type NobodySnapshot=Readonly<{
 export type NobodyObservation={participant:string,locale:Locale,prompt:string,qid:string,atMs:number}
 export type NobodyRound=Readonly<{
   seed:number,difficulty:Difficulty,mode:Mode,locale:Locale,version:string
-  ids:readonly string[],snapshot?:NobodySnapshot
+  ids:readonly string[],snapshot?:NobodySnapshot,day?:string
 }>
 export type NobodyMove={id:string,text:string|null,ms:number}
 export type NobodyMoves={answers:NobodyMove[]}
@@ -44,11 +45,39 @@ export function foldNobody(value:string){
 }
 type Lookup={exact:Map<string,string|null>,byLength:Map<number,[string,string][]>,qids:Set<string>}
 const lookups=new Map<string,Lookup>()
-function lookup(id:string){
- const cache=lookups.get(id)
+export type Ruling={prompt:string,locale:Locale,text:string,qid:string,from:string,until?:string,names?:Localized<string>,prior?:number}
+const guarded=['congo','kongo','korea','koreja','bush','adams','johnson','roosevelt']
+export function reviewedRoster(id:string,locale:Locale,day:string,changes:readonly Ruling[]=approved){
+ const original=bank.get(id)!.answers
+ const active=changes.filter(r=>r.prompt===id&&r.from<=day&&(!r.until||day<r.until))
+ if(!active.length)return original
+ const list=original.map(x=>({...x,aliases:[...x.aliases??[]]}))
+ for(const r of active){
+  if(!r.names)continue
+  if(list.some(a=>a.qid===r.qid))throw Error('Duplicate answer')
+  const n=r.prior??.5
+  if(!Number.isFinite(n)||n<0||n>1)throw Error('Invalid prior')
+  list.push({qid:r.qid,...r.names,prior:{en:n,bs:n,hr:n,sr:n},aliases:[]})
+ }
+ const keys=new Map<string,string>()
+ for(const answer of list)for(const name of [...locales.map(l=>answer[l]),...answer.aliases]){
+  const k=foldNobody(name)
+  if(keys.has(k)&&keys.get(k)!==answer.qid)throw Error('Name collision')
+  keys.set(k,answer.qid)
+ }
+ for(const r of active.filter(a=>a.locale===locale)){
+  const key=foldNobody(r.text),target=list.find(x=>x.qid===r.qid)
+  if(!target||!key||guarded.includes(key)||keys.has(key)&&keys.get(key)!==r.qid)throw Error('Ambiguous approval')
+  keys.set(key,target.qid);target.aliases.push(r.text)
+ }
+ return list
+}
+function lookup(id:string,locale:Locale='en',day=''){
+ const cacheKey=approved.length?[id,locale,day].join('/'):id
+ const cache=lookups.get(cacheKey)
  if(cache)return cache
  const exact=new Map<string,string|null>(),byLength=new Map<number,[string,string][]>(),qids=new Set<string>()
- for(const a of bank.get(id)!.answers){
+ for(const a of reviewedRoster(id,locale,day)){
    qids.add(a.qid)
    for(const term of [...locales.map(l=>a[l]),...a.aliases??[]]){
      const key=foldNobody(term)
@@ -62,7 +91,7 @@ function lookup(id:string){
    byLength.set(name.length,bucket)
  }
  const result={exact,byLength,qids}
- lookups.set(id,result)
+ lookups.set(cacheKey,result)
  return result
 }
 
@@ -75,12 +104,12 @@ function oneEdit(a:string,b:string){
  return a.slice(i+1)===b.slice(i+1) ||
    (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))
 }
-export function matchNobody(id:string,text:string){
+export function matchNobody(id:string,text:string,locale:Locale='en',day=''){
  if(!bank.has(id)||typeof text!=='string'||text.length>MAX_ANSWER||
     /[\u0000-\u001f\u007f]|[^\p{L}\p{M}\p{N}\p{Zs}.'’ʻ–—\-&,()/]/u.test(text))return null
  const query=foldNobody(text)
  if(!query)return null
- const {exact,byLength}=lookup(id)
+ const {exact,byLength}=lookup(id,locale,day)
  if(exact.has(query)){
    const qid=exact.get(query)
    return qid?{qid,corrected:false}:null
@@ -98,14 +127,14 @@ export function matchNobody(id:string,text:string){
 }
 
 const record=(a:unknown):a is Record<string,unknown>=>!!a&&typeof a==='object'&&!Array.isArray(a)
-const clock=(n:number)=>Number.isSafeInteger(n)&&n>=0
+const clock=(n:number)=>Number.isSafeInteger(n)&&n>=0&&n<8640000000000000
 function validSnapshot(s:NobodySnapshot,locale:Locale){
  if(!s||!locales.includes(locale)||s.locale!==locale||!clock(s.cutoffMs)||!record(s.counts))return false
  for(const [id,counts] of Object.entries(s.counts)){
    if(!bank.has(id)||!record(counts))return false
    let total=0
    for(const [qid,n] of Object.entries(counts)){
-     if(!lookup(id).qids.has(qid)||!clock(n)||(total+=n)>1_000_000_000)return false
+     if(!lookup(id,locale,new Date(s.cutoffMs).toISOString().slice(0,10)).qids.has(qid)||!clock(n)||(total+=n)>1_000_000_000)return false
    }
  }
  return true
@@ -119,7 +148,7 @@ export function snapshotFromHistory(locale:Locale,cutoffMs:number,history:readon
  for(const event of history){
    if(!event||event.locale!==locale||!clock(event.atMs)||event.atMs>=cutoffMs||
       typeof event.participant!=='string'||!event.participant.trim()||
-      !bank.has(event.prompt)||!lookup(event.prompt).qids.has(event.qid))continue
+      !bank.has(event.prompt)||!lookup(event.prompt,locale,new Date(cutoffMs).toISOString().slice(0,10)).qids.has(event.qid))continue
    const key=event.prompt+'|'+event.participant
    const previous=first.get(key)
    if(!previous||event.atMs<previous.atMs||(event.atMs===previous.atMs&&event.qid<previous.qid))first.set(key,event)
@@ -144,7 +173,7 @@ function choose(seed:number,difficulty:Difficulty,mode:Mode){
 
 function generate(seed:number,difficulty:Difficulty,locale:Locale='en',mode:Mode='endless',snapshot?:NobodySnapshot):NobodyRound{
  const ids=Object.freeze(choose(seed,difficulty,mode))
- const round={seed,difficulty,locale,mode,version:NOBODY_VERSION,ids}
+ const round={seed,difficulty,locale,mode,version:NOBODY_VERSION,ids,...(approved.length?{day:new Date(snapshot?.cutoffMs??Date.now()).toISOString().slice(0,10)}:{})}
  if(!snapshot)return Object.freeze(round)
  if(!validSnapshot(snapshot,locale))throw new RangeError('Invalid Nobody snapshot')
  const counts=Object.freeze(Object.fromEntries(ids.map(id=>[id,Object.freeze({...snapshot.counts[id]})])))
@@ -162,7 +191,7 @@ export function nobodyHands(prior:number,same:number,total:number){
 }
 export function nobodyPanel(round:NobodyRound,index:number):Panel{
  const id=round.ids[index],locale=round.locale
- const key=id+':'+locale
+ const key=id+':'+locale+':'+(round.day??'')
  let cache=estimated
  if(round.snapshot){
    cache=frozen.get(round)??new Map()
@@ -173,7 +202,7 @@ export function nobodyPanel(round:NobodyRound,index:number):Panel{
  const prompt=bank.get(id)!
  const counts=round.snapshot?.counts[id]??{}
  const sample=Object.values(counts).reduce((s,v)=>s+v,0)
- const picks=prompt.answers.map(({qid,prior,[locale]:name})=>
+ const picks=reviewedRoster(id,locale,round.day??'').map(({qid,prior,[locale]:name})=>
    Object.freeze({qid,name,hands:nobodyHands(prior[locale],counts[qid]??0,sample)}))
  picks.sort((a,b)=>a.hands-b.hands)
  const panel=Object.freeze({question:prompt.question[locale],picks:Object.freeze(picks),sample})
@@ -184,7 +213,7 @@ export function nobodyPanel(round:NobodyRound,index:number):Panel{
 export function nobodyResult(round:NobodyRound,index:number,text:string|null):NobodyResult|null{
  const id=round.ids[index]
  if(!id)return null
- const match=text===null?null:matchNobody(id,text)
+ const match=text===null?null:matchNobody(id,text,round.locale,round.day)
  if(text!==null&&!match)return null
  const {picks,sample}=nobodyPanel(round,index)
  const pick=match?picks.find(p=>p.qid===match.qid)!:null

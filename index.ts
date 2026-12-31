@@ -1,9 +1,4 @@
 import { registerRootComponent } from 'expo'
-import { Platform } from 'react-native'
+import { prepareRenderer } from './src/prepareRenderer'
 
-function boot() { registerRootComponent(require('./App').default) }
-if (Platform.OS === 'web') {
-  require('@shopify/react-native-skia/lib/module/web').LoadSkiaWeb({
-    locateFile: () => '/canvaskit.wasm',
-  }).then(boot)
-} else boot()
+prepareRenderer(() => registerRootComponent(require('./App').default))

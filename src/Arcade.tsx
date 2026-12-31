@@ -2,6 +2,14 @@ import React,{useEffect,useRef,useState} from 'react'
 import {View} from 'react-native'
 import {ids,seedFor,type GameId,type Difficulty,type Mode,type Locale,type Plugin} from '../packages/game-core/common'
 import {nobody} from '../packages/game-core/nobody'
+import {lockpick} from '../packages/game-core/lockpick'
+import {Lockpick} from './Lockpick'
+import {touchdown} from '../packages/game-core/touchdown'
+import {Touchdown} from './Touchdown'
+import {top} from '../packages/game-core/top'
+import {Top} from './Top'
+import {line} from '../packages/game-core/line'
+import {Line} from './Line'
 import {perfect} from '../packages/game-core/perfect'
 import {scale,chain} from '../packages/game-core/scale'
 import type {PlayProps} from './play'
@@ -17,6 +25,10 @@ export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said 
 export type Ticket={id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
+ touchdown:{game:touchdown,Screen:Touchdown},
+ top:{game:top,Screen:Top},
+ line:{game:line,Screen:Line},
+ lockpick:{game:lockpick,Screen:Lockpick},
  nobody:{game:nobody,Screen:Nobody},
  perfect:{game:perfect,Screen:Perfect},
  scale:{game:scale,Screen:({round,exit,finish,target})=><ScaleView round={round} target={target} exit={exit} finish={guess=>finish({guess})}/>}
@@ -33,10 +45,10 @@ export function parseTicket(query:URLSearchParams):Ticket|undefined{
 }
 export function generateRound(ticket:Ticket){
  const {id,seed,difficulty,locale,mode,variant}=ticket
+ if(id==='line')return line.generate(seed,difficulty,locale,mode,variant)
+ if(id==='lockpick')return lockpick.generate(seed,difficulty,locale,mode,variant)
  if(id==='perfect')return perfect.generate(seed,difficulty,locale,mode,variant as any)
- const r=games[id]!.game.generate(seed,difficulty,locale,mode)
- if(id==='scale'&&(!art['scale/'+chain[r.piece].id]||!art['scale/'+chain[r.reference].id]))return {...scale.generate(0,'easy',locale,mode)}
- return r
+ return games[id]!.game.generate(seed,difficulty,locale,mode)
 }
 export type Finished={score:number,elapsedMs:number,round:any,moves:any,ticket:Ticket}
 export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(count:number)=>void,ticket:Ticket,exit:()=>void,complete:(result:Finished)=>void,report?:(prompt:string,text:string)=>void}){
