@@ -1,8 +1,6 @@
 import type {Locale} from './common.ts'
 import type {Role} from './progress.ts'
-import type {EmberLook} from './emberLooks.ts'
-import type {MeridianLook} from './meridianLooks.ts'
-import type {CloudLook} from './cloudLooks.ts'
+import type {Outfit} from './realmWardrobe.ts'
 
 type Text = Record<Locale,string>
 export type PetalLook = {
@@ -41,10 +39,10 @@ export function canEquipPetal(id:string,earned:boolean){return earned===true&&pe
 // Only the local picker sees this key. The saved numeric skin, including
 // base skin zero, remains independent of the validated expedition outfit.
 export type HeroChoice = number|'keeper'
-export function heroSelection(save:{role:Role,skin:number},keeper:PetalLook|CloudLook|MeridianLook|EmberLook|undefined,
+export function heroSelection(save:{role:Role,skin:number},keeper:Outfit|undefined,
  role:Role,skins:readonly number[],preview?:HeroChoice){
  const same=save.role===role
- const active=same&&save.skin===0&&keeper?.role===role&&(keeper.set==='keepers'||keeper.set==='ridge'||keeper.set==='station'||keeper.set==='kiln')?keeper:undefined
+ const active=same&&save.skin===0&&keeper?.role===role&&(keeper.set==='keepers'||keeper.set==='ridge'||keeper.set==='station'||keeper.set==='kiln'||keeper.set==='survey'||keeper.set==='harbor')?keeper:undefined
  const options:HeroChoice[]=active?['keeper',...skins]:[...skins]
  const current:HeroChoice=active?'keeper':same&&skins.includes(save.skin)?save.skin:0
  const choice=preview!==undefined&&options.includes(preview)?preview:current

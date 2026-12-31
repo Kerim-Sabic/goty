@@ -12,6 +12,7 @@ import {newComparison,scale,chain,type ScaleRound} from '../packages/game-core/s
 import {useScreen,Screen,Pic,T,CTA,Tap,fill,white,ink,row,center,gold,spread} from './ui'
 import {usesScalePractice} from '../packages/game-core/scalePresentation'
 import {ScaleView} from './ScaleView'
+import {wardrobeWorld,type Family} from '../packages/game-core/realmWardrobe'
 import {addSection,built,newBook,routeRound,routeSeed,stepOf,keepersEarned,wornKeeper,wearLook} from '../packages/game-core/expedition'
 import {wordsFor} from './bridgeCopy'
 import {Expedition} from './Expedition'
@@ -132,7 +133,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const fromGrove=useRef(false)
  const [crossSeed,freshCrossing]=useState(save.bridge?.last?.seed??0)
  const petalOrigin=useRef('Expedition')
- const [collection,setCollection]=useState<0|1|2|3>(1)
+ const [collection,setCollection]=useState<Family>(1)
  const petalPreview=useRef<number|undefined>(undefined)
  const intentional=useRef(false)
  const lockedRoute=useRef<number|undefined>(undefined)
@@ -235,7 +236,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    if(where==='PetalWardrobe'||/^PetalWardrobe\/[0-3]$/.test(where)){
      petalOrigin.current=page
      const look=wornKeeper(save)
-     setCollection(page!=='Hero'?1:look?.set==='kiln'?3:look?.set==='station'?2:!save.bridge||look?.set==='ridge'?0:1)
+     setCollection(page!=='Hero'?1:wardrobeWorld(look?.id)??(save.bridge?1:0))
      petalPreview.current=where==='PetalWardrobe'?undefined:Number(where.slice(-1))
      where='PetalWardrobe'
    }

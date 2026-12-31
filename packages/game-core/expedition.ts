@@ -3,7 +3,7 @@ import {type Locale,seedFor,ids} from './common.ts'
 import {petalLook,canEquipPetal} from './petalLooks.ts'
 import {validCanal,ornaments,type Ornament} from './garden.ts'
 import type {Save} from './progress.ts'
-import {emberLook} from './emberLooks.ts'
+import {findOutfit,type Outfit} from './realmWardrobe.ts'
 import {meridianLook} from './meridianLooks.ts'
 import {cloudLook} from './cloudLooks.ts'
 
@@ -24,7 +24,7 @@ export const stepOf=(book?:BridgeBook):Step=>(book?.steps.length??0) as Step
 // Completing one never invents attempts, captures or XP in the other.
 export const keepersEarned=(book?:BridgeBook)=>stepOf(book)===3||
  !!(book?.last&&book.flower&&ornaments.includes(book.flower)&&validCanal(book.water))
-type LocalLook=Pick<Save,'role'|'skin'|'bridge'|'ridgeOutfit'|'stationOutfit'|'realmOutfit'>&Partial<Pick<Save,'stats'|'rounds'>>
+type LocalLook=Pick<Save,'role'|'skin'|'bridge'|'ridgeOutfit'|'stationOutfit'|'realmOutfit'>&Partial<Pick<Save,'stats'|'rounds'|'atlas'>>
 export const ridgeProgress=(stats?:Save['stats'])=>ids.filter(game=>{
  const count=stats?.[game]?.count
  return count!==undefined&&Number.isSafeInteger(count)&&count>0
@@ -42,11 +42,37 @@ export function stationProgress(stats?:Save['stats']){
 }
 export const kilnGoal=12
 export function kilnEarned(rounds=0){return Number.isSafeInteger(rounds)&&rounds>=kilnGoal}
-export function wornKeeper({role,skin,bridge,ridgeOutfit,stationOutfit,realmOutfit,stats,rounds}:LocalLook){
+// Different paths reward a deeper practice habit and discovering the world.
+// No consecutive-day requirement. Use permanent totals instead of short history.
+export const surveyGoal=3, harborGoal=24
+export function surveyProgress(stats?:Save['stats']){
+ return ids.filter(game=>{
+   const count=stats?.[game]?.count??0
+   return Number.isSafeInteger(count)&&count>=3
+ }).length
+}
+export function harborProgress(cards?:Save['atlas']){
+ if(!Array.isArray(cards))return 0
+ const seen=new Set<string>()
+ for(const c of cards){
+   if(typeof c?.id!=='string'||!c.id.trim()||typeof c.name!=='string')continue
+   const specimen=typeof c.art==='string'&&c.art.startsWith('scale/')&&!c.id.startsWith('scale:')
+   seen.add(specimen?'scale:'+c.id:c.id)
+   if(seen.size>=harborGoal)break
+ }
+ return seen.size
+}
+function realmReward(look:Outfit,save:Pick<LocalLook,'stats'|'rounds'|'atlas'>){
+ if(look.set==='kiln')return kilnEarned(save.rounds)
+ if(look.set==='survey')return surveyProgress(save.stats)>=surveyGoal
+ if(look.set==='harbor')return harborProgress(save.atlas)>=harborGoal
+ return false
+}
+export function wornKeeper({role,skin,bridge,ridgeOutfit,stationOutfit,realmOutfit,stats,rounds,atlas}:LocalLook){
  if(realmOutfit!==undefined){
    if(stationOutfit!==undefined||ridgeOutfit!==undefined||bridge?.outfit||skin!==0)return
-   const look=emberLook(realmOutfit)
-   if(look?.role===role&&look.set==='kiln'&&kilnEarned(rounds))return look
+   const look=findOutfit(realmOutfit)?.look
+   if(look?.role===role&&realmReward(look,{rounds,stats,atlas}))return look
    return
  }
  if(stationOutfit!==undefined){
@@ -64,13 +90,13 @@ export function wornKeeper({role,skin,bridge,ridgeOutfit,stationOutfit,realmOutf
 }
 // Build the patch from the current save, including its independent bridge record.
 export function wearLook(save:Save,id:string):Partial<Save>|undefined{
- const look=emberLook(id)??meridianLook(id)??cloudLook(id)??petalLook(id)
+ const look=findOutfit(id)?.look
  if(!look||wornKeeper(save)?.id===id)return
  const hero={role:look.role,skin:0,chosen:true,ridgeOutfit:undefined,stationOutfit:undefined,realmOutfit:undefined}
  const bridge=save.bridge?.outfit?{...save.bridge,outfit:undefined}:save.bridge
  if(look.set==='ridge'&&ridgeEarned(save.stats))return {...hero,ridgeOutfit:id,bridge}
  if(look.set==='station'&&stationProgress(save.stats).earned)return {...hero,stationOutfit:id,bridge}
- if(look.set==='kiln'&&kilnEarned(save.rounds))return {...hero,realmOutfit:id,bridge}
+ if(realmReward(look,save))return {...hero,realmOutfit:id,bridge}
  if(save.bridge&&canEquipPetal(look.id,keepersEarned(save.bridge)))
    return {...hero,bridge:{...save.bridge,outfit:id}}
 }
