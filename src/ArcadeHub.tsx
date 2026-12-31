@@ -1,15 +1,21 @@
-import React,{useState} from 'react'
+import React,{useState,useEffect,useRef} from 'react'
 import {View,ScrollView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {ids,utcDate,type Mode,type GameId} from '../packages/game-core/common'
 import {gameRank,heroLevel} from '../packages/game-core/progress'
 import {T,Tap,CTA,Pic,white,ink,gold,colors,row,center,spread,fill,useScreen} from './ui'
+import {Frame,useTimeline} from './Motion'
 import {Pin} from './Pin'
 import {Tabs,navy} from './Chrome'
 import {SkyWorld} from './Realms'
 import {Tally} from './Motion'
 import {Character,Titlebar,cap,type Hub} from './Lodge'
 import {games,titles,type Finished} from './Arcade'
+function LivingIsland({index,size}:{index:number,size:number}){
+ const {reduced,calm}=useScreen()
+ const t=useTimeline(1800,!reduced&&!calm,true,10)
+ return reduced||calm?<Pic name={'realm/'+index} size={size}/>:<Frame name={'realm/motion/'+index} size={size} index={Math.min(11,Math.floor(t*12))}/>
+}
 export type Launch=(game:GameId,mode:Mode,variant?:string)=>void
 const rule:Record<GameId,string>={
   scale:'Resize the object on the right to match the one beside it.',
@@ -29,6 +35,9 @@ export function Play({save,go,launch,initial,live,status}:Hub&{status?:import('.
  const {w,h}=useScreen(),short=h<740
  const list=ids.filter(id=>!!games[id])
  const index=ids.indexOf(chosen)
+ const strip=useRef<React.ComponentRef<typeof ScrollView>>(null)
+ const itemWidth=short?61:71
+ useEffect(()=>{strip.current?.scrollTo({x:Math.max(0,(list.indexOf(chosen)+.5)*itemWidth-(w-32)/2),animated:false})},[chosen,w,itemWidth])
  const navigate=(delta:number)=>{pick(list[(list.indexOf(chosen)+delta+list.length)%list.length]);choose(false)}
  const used=status?status.games[chosen]?.state==='done'?status.games[chosen]?.score:undefined:save.daily[utcDate()+'/'+chosen]
  const done=mode==='daily'&&used!==undefined
@@ -39,13 +48,13 @@ export function Play({save,go,launch,initial,live,status}:Hub&{status?:import('.
    <LinearGradient colors={['#1025473A','#091D390B',navy,navy]} locations={[0,.26,.51,1]} style={fill}/>
    <Titlebar label="Play" back={()=>go('Map')} tail={<Tap label="Settings" onPress={()=>go('Settings')} style={center}><Pic name="icons/gear" size={40}/></Tap>}/>
    <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:16,gap:short?4:10,paddingBottom:12}}>
-     <View style={spread}>{edge(-1)}<Pic name={'realm/'+index} size={Math.min(w*.66,h*(short?.26:.30))}/>{edge(1)}</View>
+     <View style={spread}>{edge(-1)}<LivingIsland key={index} index={index} size={Math.min(w*.66,h*(short?.26:.30))}/>{edge(1)}</View>
      <View style={{...center,gap:5,marginTop:-16}}>
       <T title size={chosen==='nobody'?Math.min(34,w*.081):36} color={white} style={{textShadowColor:navy,textShadowRadius:6}}>{titles[chosen]}</T>
       <T title size={15} color={gold}>{gameRank(save.stats[chosen]?.xp??0)}   ·   Best {save.stats[chosen]?.best??'–'}</T>
       <T color={white} size={16} style={{paddingHorizontal:14}}>{rule[chosen]}</T>
      </View>
-     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}} contentContainerStyle={{...row,flexGrow:1,gap:5}}>
+     <ScrollView ref={strip} horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}} contentContainerStyle={{...row,flexGrow:1,gap:5}}>
        {list.map(id=><Tap label={titles[id]} testID={'pick-'+id} key={id} onPress={()=>{pick(id);choose(false)}}>
          <View style={{...center,borderBottomWidth:3,borderColor:id===chosen?colors[index]:'transparent',opacity:id===chosen?1:.76}}>
           <Pic name={'realm/'+(ids.indexOf(id)+8)} size={short?56:66}/>

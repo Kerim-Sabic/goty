@@ -1,0 +1,13 @@
+{
+  "driver": "webkit",
+  "screens": [
+    320,
+    390
+  ],
+  "looks": 12,
+  "worlds": [
+    91,
+    169
+  ],
+  "errors": []
+}

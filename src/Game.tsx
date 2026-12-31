@@ -30,6 +30,7 @@ import type {Duel} from '../server/contract'
 import {LiveSiege} from './LiveSiege'
 import {refreshRights} from './checkout'
 import {mirrorRights} from '../packages/game-core/receipts'
+import {Monthly} from './Monthly'
 import {Plus} from './Plus'
 import {archiveRound} from '../packages/game-core/plus'
 import {Season} from './Season'
@@ -49,7 +50,7 @@ export function Game(){
  const [j,saveJourney]=useState(loadJourney),{save}=j,world=worldOf(j)
  const net=useService()
  const [shared,selectMap]=useState(false),liveRealm=shared?net.realm:undefined
- const [room,selectRoom]=useState<Duel>(),[invite,inviteTo]=useState<string>()
+ const [room,selectRoom]=useState<Duel>(),[invite,inviteTo]=useState<string|undefined>(()=>Platform.OS==='web'?new URLSearchParams(window.location.search).get('duel')?.slice(0,32):undefined)
  const [resume,resumeMatch]=useState<string>()
  const [crewSiege,setCrewSiege]=useState(false),[practice,markPractice]=useState(true)
  const [waiting,busy]=useState(false),lock=useRef(false),[retry,hold]=useState<Finished>()
@@ -61,7 +62,7 @@ export function Game(){
  const [size,players]=useState<1|5>(url.get('size')==='5'?5:1)
  const [siegeSeed,startSiege]=useState(()=>Number(url.get('seed'))||Date.now()%2**31)
  const [outcome,mark]=useState('')
- const [page,setPage]=useState(url.get('account')==='delete'?'Manage':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':save.started?'Map':'Round')
+ const [page,setPage]=useState(url.get('account')==='delete'?'Manage':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':save.started?'Map':'Round')
  const [intro,first]=useState(!save.started)
  const [round,setRound]=useState<ScaleRound>(()=>scale.generate(0,'easy'))
  const [nonce,rerun]=useState(0)
@@ -84,7 +85,7 @@ export function Game(){
    if(where==='Islands')selectMap(false)
    if(where==='Share'){returnAfterSharing(page);runCapture(false);setPage(where);return}
    runCapture(false);focus(undefined);prefer(undefined);announce('');setScore(null)
-   if(where==='Settings'){previous(page);setPage(where);return}
+   if(where==='Settings'||where==='Manage'){previous(page);setPage(where);return}
    if(where==='War'||where==='Golden'||where==='Islands'){
      if(where==='Golden')focus((liveRealm?.world??world).golden)
      saveJourney(j=>({...j,territory:where!=='Islands'}))
@@ -165,7 +166,7 @@ export function Game(){
    const sky=new Date().getHours()
    const bed=page==='Round'?'land-scale':page==='Session'?'land-'+ticket?.id:sky<5||sky>=21?'night':'sky'
    if(settings.sound&&!['LiveSiege','SiegeMatch'].includes(page))ambient(bed)
-   const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld(j,current(worldOf(j))))}
+   const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld({...j,save:mirrorRights(j.save,j.save.owned)},current(worldOf(j))))}
    const b=AppState.addEventListener('change',s=>{
      if(s!=='active')ambient('')
      else {sync();if(settings.sound&&!['LiveSiege','SiegeMatch'].includes(page))ambient(bed)}
@@ -173,10 +174,15 @@ export function Game(){
    const clock=setInterval(sync,60000)
    return ()=>{b.remove();clearInterval(clock)}
  },[settings,page,ticket])
- function join(n:number|null){
+ function join(n:number|null,small=true){
    selectMap(false)
-   const realm=n==null?j.realm:j.realm?.players[local]?.crew===n?current(j.realm):newWorld(n)
-   const v={...j,realm,save:{...save,crew:n},territory:true}
+   const reserves={...j.reserves}
+   const slot=(crew:number,small:boolean)=>String(crew)+(small?'-91':'-169')
+   if(j.realm)reserves[slot(j.realm.players[local].crew,j.realm.small)]=j.realm
+   const key=n==null?'':slot(n,small)
+   const realm=n==null?undefined:reserves[key]?current(reserves[key]):newWorld(n,small)
+   if(key)delete reserves[key]
+   const v={...j,reserves,realm,save:{...save,crew:n},territory:true}
    saveJourney(putWorld(v,current(worldOf(v))))
    setPage('Map');fx('level-up')
  }
@@ -292,6 +298,7 @@ export function Game(){
     <T title size={24} color={white}>{waiting?'Checking round':net.problem||'Connection interrupted'}</T>
     {!waiting&&retry&&<><CTA label="Retry" testID="retry-finish" onPress={()=>void transact(()=>settle(retry))}/><Tap label="Back" onPress={()=>{net.warn('');quit()}}><T color={gold}>Back</T></Tap></>}
   </View>
+  if(page==='Duels'&&net.user&&!net.hello&&net.connected)return <View style={{...center,flex:1,backgroundColor:navy}}><Pic name="icons/crew" size={120}/><T color={gold} title>Connecting…</T></View>
   if(page==='Duels')return net.hello?<Duels {...hub} game={initial} net={net} duel={room} code={invite} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Manage')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
   if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{warn(true)}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
   if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
@@ -325,6 +332,7 @@ export function Game(){
   if(page==='Treasure')return <Treasure {...hub}/>
   if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'}/>
   if(page==='Settings'||page==='Manage')return <Settings {...hub} manage={page==='Manage'} restore={copy=>{saveJourney(putWorld(copy,current(worldOf(copy))));go('Map')}} back={()=>go(back)}/>
+  if(page==='Monthly')return <Monthly {...hub}/>
   if(page==='Plus')return <Plus {...hub} archive={(id,day)=>{
     const t=archiveRound(save,id,day)
     if(t&&games[id])session(t)

@@ -1,0 +1,17 @@
+{
+  "result": {
+    "lasso": {
+      "last": {
+        "game": "lasso",
+        "score": 100,
+        "mode": "duel",
+        "seed": 25,
+        "ms": 5668,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 29
+    }
+  },
+  "issues": []
+}

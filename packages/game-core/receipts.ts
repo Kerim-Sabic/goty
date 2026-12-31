@@ -26,6 +26,6 @@ export function rights(s:Subscriber,now:number,allowTest=false):string[]{
  return [...found].sort()
 }
 export function mirrorRights<T extends {skin:number,role:string,landmark?:string,owned:string[]}>(profile:T,owned:string[]){
- return {...profile,owned,skin:profile.skin===4&&!owned.includes('divine-'+profile.role)?0:profile.skin,
+ return {...profile,owned,skin:profile.skin>=5?owned.some(k=>k==='plus-month'||k==='plus-year')&&profile.skin===5+new Date().getUTCMonth()?profile.skin:0:profile.skin===4&&!owned.includes('divine-'+profile.role)?0:profile.skin,
    landmark:profile.landmark&&owned.includes('capital-'+profile.landmark)?profile.landmark:undefined}
 }

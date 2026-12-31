@@ -2,13 +2,14 @@ import {Asset} from 'expo-asset'
 import {Image} from 'react-native'
 import {art} from './art'
 import {roles,type Save} from '../packages/game-core/progress'
+import {outfitAsset} from '../packages/game-core/monthly'
 import {realms} from './Realms'
 
 const ready=new Set<string>()
 export function prepareArt(save:Save,screen:string){
  const sky=realms[save.world]?.key
  const map=['icons/play','icons/map','icons/hero','icons/crew','icons/gear','icons/scout','icons/gold','icons/banner','icons/back','games/locked']
- const hero=[...roles.map(r=>'wardrobe/'+r+'-0'),'icons/medal','icons/crown','treasure/closed',save.skin===4?'divine/'+save.role:'wardrobe/'+save.role+'-'+save.skin]
+ const hero=[...roles.map(r=>'wardrobe/'+r+'-0'),'icons/medal','icons/crown','treasure/closed',outfitAsset(save.role,save.skin)]
  const names=screen==='Round'?[...map,'scale/tv','scale/fridge']:screen==='Map'||screen==='Pass'||screen==='Results'?[...map,...hero,'realm/sky/'+sky,'realm/flight/'+sky]:screen==='Hero'?[...hero,'treasure/open',...(save.settings.reduced||save.settings.calm?[]:['treasure/reveal-0','treasure/reveal-1','treasure/reveal-2'])]:[]
  for(const name of names){
    if(ready.has(name)||!art[name])continue

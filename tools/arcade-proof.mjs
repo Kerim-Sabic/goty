@@ -1,6 +1,7 @@
 import {chromium,webkit} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import {lasso,lassoSolution} from '../packages/game-core/lasso.ts'
 import {line,solveLine} from '../packages/game-core/line.ts'
 const base=process.env.GAME_URL||'http://localhost:8137/'
 const out='design-log/'+(process.argv[2]||'arcade-journey')
@@ -78,6 +79,18 @@ const tasks={
    await tap('perfect-cta');await id('color-target').waitFor()
    await tap('perfect-cta');await id('color-mix').waitFor();await shot('color');await tap('perfect-cta')
    await id('perfect-craft-score').waitFor();await tap('perfect-cta');await id('retry').waitFor()
+  }),
+  lasso:()=>trial('lasso','?game=lasso&seed=25',async({p,id,tap,shot,stored})=>{
+   const {pulls}=lassoSolution(lasso.generate(25,'easy','en','endless'))
+   await id('lasso').waitFor()
+   for(const [i,pull] of pulls.entries()){
+    for(const n of pull)await tap('tile-'+n)
+    if(i===1)await shot('lasso-roped')
+    await tap('lasso-pull')
+   }
+   await id('retry').waitFor()
+   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('witlands.journey.2'))?.save?.atlas?.length>=4)
+   assert.equal((await stored()).save.history[0].score,100)
   }),
   line:()=>trial('line','?game=line&seed=25',async({p,id,shot,stored})=>{
    const round=line.generate(25,'easy','en','endless'),solution=solveLine(round)

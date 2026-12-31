@@ -22,11 +22,12 @@ export function Reaction({id,large=false}:{id:number,large?:boolean}){
  const {calm}=useScreen(),t=useTimeline(1000,!calm,large,14)
  return <Frame name={'divine/'+reactions[id]} index={Math.min(11,Math.floor(12*t))} size={large?100:58}/>
 }
-type CrewProps=Hub&{online?:{localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null)=>void,capital?:boolean}
+type CrewProps=Hub&{online?:{localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null,small?:boolean)=>void,capital?:boolean}
 export function Crew({save,go,state:w,online,update,join,capital=false}:CrewProps){
  const {w:width,h}=useScreen()
  const me=w.players[local],team=w.crews[me.crew],live=!!online?.active,solo=!live&&save.crew==null
  const [picked,pick]=useState(0),[preview,setPreview]=useState<Building>('watchtower')
+ const [small,changeSize]=useState(true)
  const [region,chooseRegion]=useState<GameId>('scale')
  const [emote,show]=useState<number|null>(null),[nonce,send]=useState(0)
  useEffect(()=>{if(emote==null)return;const t=setTimeout(()=>show(null),2150);return ()=>clearTimeout(t)},[nonce])
@@ -69,13 +70,18 @@ export function Crew({save,go,state:w,online,update,join,capital=false}:CrewProp
     <T size={16} color={gold}>{team.buildings.length} / 3 built   {team.buildings.map(cap).join(' · ')}</T>
     <CTA label={owned?'Built':full?'All slots full':(costs[preview]>team.gold?'Costs ':'Build · ')+costs[preview]+' gold'} disabled={owned||full||costs[preview]>team.gold} onPress={construct}/>
    </>:<>
-    {online&&!live&&<Option tid="crew-live" label={online.joined?'Return to shared realm':'Join a shared realm'} note={online.localTest?'Local multiplayer':'Online'} icon="icons/crew" action={()=>online.enter(picked)}/>}
+    {online&&!live&&small&&<Option tid="crew-live" label={online.joined?'Return to shared realm':'Join a shared realm'} note={online.localTest?'Local multiplayer':'Online'} icon="icons/crew" action={()=>online.enter(picked)}/>}
     {live&&<Option tid="crew-offline" label="Solo campaign" note="Keep both maps" action={online!.exit}/>}
-    {solo&&<><View style={{...spread,flexWrap:'wrap'}}>
-     {crewNames.slice(0,4).map((name,i)=><Tap label={name} style={{...center,width:'49%',borderBottomWidth:2,borderColor:picked===i?gold:'#33537B'}} key={name} onPress={()=>pick(i)}>
+    {solo&&<>
+    <View style={{...row,gap:4,backgroundColor:'#132E51',borderRadius:14,padding:3}}>
+     {[true,false].map(s=><Tap key={String(s)} testID={'board-'+(s?91:169)} label={(s?'91':'169')+' hexes'} style={{...center,flex:1,backgroundColor:small===s?'#285381':'transparent',borderRadius:11}} onPress={()=>{pick(0);changeSize(s)}}>
+      <T color={small===s?gold:white} title size={17}>{s?'91 hexes':'169 hexes'}</T></Tap>)}
+    </View>
+    <View style={{...spread,flexWrap:'wrap'}}>
+     {crewNames.slice(0,small?4:6).map((name,i)=><Tap label={name} style={{...center,width:'49%',borderBottomWidth:2,borderColor:picked===i?gold:'#33537B'}} key={name} onPress={()=>pick(i)}>
       <T color={picked===i?gold:white} title size={18}>{name}</T>
      </Tap>)}
-    </View><CTA testID="join" label={'Join '+crewNames[picked]} onPress={()=>join(picked)}/></>}
+    </View><CTA testID="join" label={'Join '+crewNames[picked]} onPress={()=>join(picked,small)}/></>}
     <Option label={solo?'Solo campaign':'Crew territory'} icon="icons/map" tid="campaign" note={w.tiles.length+' hexes · '+team.visible.length+' explored'} action={()=>go('War')}/>
     <Option label="Build at the capital" tid="capital" icon="realm/0" note={team.gold+' gold · '+team.buildings.length+' / 3 slots'} action={()=>go('Capital')}/>
     <Option label="Siege" icon="siege/heavy" note={war?'Saturday flag battle':'Catapult practice · 1v1 or 5v5'} action={()=>go('Siege')}/>

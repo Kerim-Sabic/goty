@@ -54,7 +54,7 @@ export function Store({save,set,go,focus}:Hub&{focus?:string}){
  const [id,pick]=useState(Math.max(0,products.findIndex(p=>p.id===(focus??'divine-'+save.role))))
  const [status,say]=useState(''),[busy,pause]=useState(false),[rates,quote]=useState<Record<string,string>>({})
  const product=products[id],price=rates[product.id],owned=save.owned.includes(product.id)&&deliverable(product.id)
- const time=useTimeline(1600,!calm&&!!product.animation,true,12)
+ const time=useTimeline(1600,!calm&&!!product.animation,true,10)
  const size=Math.min(w*.75,h*.34)
  useEffect(()=>{void prices().then(quote).catch(e=>say(e.message))},[])
  async function buy(id?:string){
@@ -85,6 +85,7 @@ export function Store({save,set,go,focus}:Hub&{focus?:string}){
      <T color={gold} title size={17}>{product.animation?'CELESTIAL  ·  SHOP EXCLUSIVE':'WITLANDS'}</T>
      <T color={white} title size={32}>{product.title}</T>
      <T color={white}>{product.about}</T>
+     {product.id.startsWith('plus-')&&<Tap label="Monthly outfit" onPress={()=>go('Monthly')} style={center}><T title color={gold}>Monthly outfit</T></Tap>}
     </View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}} contentContainerStyle={{paddingHorizontal:12,gap:5}}>
      {products.map((p,i)=><Tap key={p.id} label={p.title} testID={'product-'+p.id} style={{borderBottomWidth:3,borderColor:i===id?gold:'#41678D'}} onPress={()=>{pick(i);say('')}}><Pic name={p.art} size={73}/></Tap>)}

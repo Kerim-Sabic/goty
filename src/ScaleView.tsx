@@ -112,7 +112,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
  },[])
  function answer(){
    if(busy.current)return
-   const chosen=Number((Math.round(value.value/delta)*delta).toFixed(2))
+   const chosen=Math.max(lo,Math.min(hi,Number((Math.round(value.value/delta)*delta).toFixed(2))))
    busy.current=true;locked.value=true;remember(chosen);settle(true)
    value.value=withTiming(truth,{duration:reduced?0:233,easing:Easing.out(Easing.cubic)})
    if(!reduced)drop.value=withSequence(withTiming(-size*.079,{duration:103}),withTiming(3,{duration:138,easing:Easing.in(Easing.quad)}),withSpring(0,{damping:9,stiffness:260}))

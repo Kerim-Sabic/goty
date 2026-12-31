@@ -395,8 +395,8 @@ export function displayHost(href: string): string {
 export function resolveHeroSprite(hero: string): HeroSpriteSpec {
   const raw = String(hero ?? '').trim().toLowerCase()
   const wardrobe = /^wardrobe\/(knight|mage|rogue|barbarian)-([0-3])$/.exec(raw)
-  if (wardrobe) {
-    const base = `wardrobe/${wardrobe[1]}-${wardrobe[2]}`
+  if (wardrobe || /^monthly\/(?:[0-9]|1[01])$/.test(raw)) {
+    const base = raw
     return {
       heroKey: base,
       portraitKey: base,

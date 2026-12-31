@@ -106,7 +106,10 @@ function Benefits({locale,go}:{locale:Locale,go:Hub['go']}){
      <T verbatim color={white} size={16} style={{textAlign:'left'}}>{text}</T>
     </View>
    </View>)}
-   <View style={{marginTop:small?5:10}}><Action label={c.shop} press={()=>go('Shop/plus-month')}/></View>
+   <Tap label="Monthly outfit" testID="monthly-link" onPress={()=>go('Monthly')}>
+       <View style={{...row,gap:10}}><Pic name={'monthly/'+new Date().getUTCMonth()} size={48}/><T title color={honey}>Monthly outfit</T><Pic name="icons/back" size={22} style={{transform:[{rotate:'180deg'}]}}/></View>
+     </Tap>
+    <View style={{marginTop:small?5:10}}><Action label={c.shop} press={()=>go('Shop/plus-month')}/></View>
   </View>
  </ScrollView>
 }
@@ -281,6 +284,9 @@ export function Plus({save,set,go,archive}:Props){
    </View>
    <ScrollView key={tab} contentContainerStyle={{paddingBottom:24,paddingTop:12}}>
     {tab===2?<Workshop save={save} set={set}/>:<View style={{paddingHorizontal:12,gap:14}}>
+     {tab===0&&<Tap label="Monthly outfit" testID="monthly-link" onPress={()=>go('Monthly')}>
+       <View style={{...row,gap:10}}><Pic name={'monthly/'+new Date().getUTCMonth()} size={48}/><T title color={honey}>Monthly outfit</T><Pic name="icons/back" size={22} style={{transform:[{rotate:'180deg'}]}}/></View>
+     </Tap>}
      <GamePicker game={game} pick={pick} locale={locale}/>
      {tab===0?<Archive save={save} game={game} archive={archive}/>:<Stats key={game} save={save} game={game}/>}
     </View>}

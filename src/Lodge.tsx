@@ -8,19 +8,20 @@ import {Back,navy,Tabs} from './Chrome'
 import {Frame,useTimeline} from './Motion'
 import {SkyWorld} from './Realms'
 import {translate} from './words'
+import {outfitAsset,activeMonthly,monthlyNames} from '../packages/game-core/monthly'
 import {Pin} from './Pin'
 import {fx} from './sound'
 import {titles} from './Arcade'
 
 export type Hub={save:Save,set:(p:Partial<Save>)=>void,go:(v:string)=>void}
 export const cap=(s:string)=>s.slice(0,1).toUpperCase()+s.slice(1)
-export const heroPic=(role:Role,skin:number)=>skin===4?'divine/'+role:'wardrobe/'+role+'-'+skin
+export const heroPic=outfitAsset
 export function Character({role,skin,width,cheer=false}:{role:Role,skin:number,width:number,cheer?:boolean}){
  const {reduced,calm}=useScreen()
- const t=useTimeline(skin===4?1600:1670,cheer||skin===4,skin===4,14)
+ const t=useTimeline(skin===4?1600:1670,cheer||skin===4,skin===4,skin===4?10:24)
  const name=heroPic(role,skin)
  if(!reduced&&!calm&&skin===4)return <Frame name={name+'-loop'} size={width} rows={4} index={Math.min(15,Math.floor(t*16))}/>
- if(!reduced&&!calm&&cheer)return <Frame name={name+'-cheer'} size={width} index={Math.min(11,Math.floor(t*12))}/>
+ if(!reduced&&!calm&&cheer&&t<1)return <Frame name={name+'-cheer'} size={width} index={Math.min(11,Math.floor(t*12))}/>
  return <Pic name={name} size={width}/>
 }
 export function Titlebar({label,back,tail}:{label:string,back:()=>void,tail?:React.ReactNode}){
@@ -46,7 +47,9 @@ export function Hero({save,set,go,picking=false}:Hub&{picking?:boolean}){
  const {w,h,large}=useScreen()
  const [role,choose]=useState(save.role),[skin,wear]=useState(save.skin),[pose,cheer]=useState(0)
  const size=Math.min(w*.69,h*(picking?.35:.274))
- const unlock=save.heroSkins.includes(role+'-'+skin)
+ const special=activeMonthly(save,role),looks=special?[0,1,2,3,4,special.skin]:[0,1,2,3,4]
+ const step=(by:number)=>wear(looks[(looks.indexOf(skin)+looks.length+by)%looks.length])
+ const unlock=skin>=5?special?.skin===skin:save.heroSkins.includes(role+'-'+skin)
  const owned=skin===4?save.owned.includes('divine-'+role):unlock
  const equipped=role===save.role&&save.skin===skin
  function act(){
@@ -75,10 +78,10 @@ export function Hero({save,set,go,picking=false}:Hub&{picking?:boolean}){
      </View>
     </View>
     {!picking&&<View style={{...spread,marginVertical:7}}>
-     <Tap label="Previous outfit" style={center} onPress={()=>wear((skin+4)%5)}><Pic name="icons/back" size={30}/></Tap>
-     <View style={{flex:1}}><T color={white} title size={24}>{outfits[skin]}</T>
+     <Tap label="Previous outfit" style={center} onPress={()=>step(-1)}><Pic name="icons/back" size={30}/></Tap>
+     <View style={{flex:1}}><T color={white} title size={24}>{outfits[skin]??monthlyNames[skin-5]}</T>
       <T color={gold} size={15}>{equipped?'Equipped':owned?'In wardrobe':skin===4?'Shop exclusive · €9.99':'Earned in the free chest'}</T></View>
-     <Tap label="Next outfit" style={center} onPress={()=>wear((skin+1)%5)}><Pic name="icons/back" size={30} style={{transform:[{rotate:'180deg'}]}}/></Tap>
+     <Tap label="Next outfit" style={center} onPress={()=>step(1)}><Pic name="icons/back" size={30} style={{transform:[{rotate:'180deg'}]}}/></Tap>
     </View>}
     {(picking||!equipped)&&<CTA label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>}
     {!picking&&<>
@@ -101,7 +104,7 @@ export function Treasure({save,set,go}:Hub){
  const t=useTimeline(1125,playing,false,60)
  const width=Math.min(w*.97,350,h*.456)
  const n=playing&&(reduced||calm)?26:Math.min(26,Math.floor(t*27))
- const p=Math.min(1,Math.max(0,(n-12)/9))
+ const p=calm||reduced?1:Math.min(1,Math.max(0,(t*27-12)/9))
  const ease=1-(1-p)**3
  const item=(36+198*ease)*width/650
  useEffect(()=>{

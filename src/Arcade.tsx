@@ -8,6 +8,8 @@ import {touchdown} from '../packages/game-core/touchdown'
 import {Touchdown} from './Touchdown'
 import {top} from '../packages/game-core/top'
 import {Top} from './Top'
+import {lasso} from '../packages/game-core/lasso'
+import {Lasso} from './Lasso'
 import {line} from '../packages/game-core/line'
 import {Line} from './Line'
 import {perfect} from '../packages/game-core/perfect'
@@ -27,6 +29,7 @@ type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  touchdown:{game:touchdown,Screen:Touchdown},
  top:{game:top,Screen:Top},
+ lasso:{game:lasso,Screen:Lasso},
  line:{game:line,Screen:Line},
  lockpick:{game:lockpick,Screen:Lockpick},
  nobody:{game:nobody,Screen:Nobody},
@@ -47,6 +50,7 @@ export function generateRound(ticket:Ticket){
  const {id,seed,difficulty,locale,mode,variant}=ticket
  if(id==='scale'&&variant&&/^step-[0-6]$/.test(variant))return newComparison(+variant.slice(-1),seed,difficulty,mode)
  if(id==='nobody')return nobody.generate(seed,difficulty,locale,mode,ticket.snapshot)
+ if(id==='lasso')return lasso.generate(seed,difficulty,locale,mode,variant)
  if(id==='line')return line.generate(seed,difficulty,locale,mode,variant)
  if(id==='lockpick')return lockpick.generate(seed,difficulty,locale,mode,variant)
  if(id==='perfect')return perfect.generate(seed,difficulty,locale,mode,variant as any)

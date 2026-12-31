@@ -3,7 +3,7 @@ import {ids} from './common.ts'
 import {mirrorRights} from './receipts.ts'
 import type {World} from './world.ts'
 
-type Copy={save:Save,solo:World,realm?:World,preview:Record<string,number>,territory:boolean}
+type Copy={reserves?:Record<string,World>,save:Save,solo:World,realm?:World,preview:Record<string,number>,territory:boolean}
 function localMap(w:World){
  const size=w?.small?91:169
  const crew=w?.crews?.[w?.players?.traveller?.crew]
@@ -20,10 +20,13 @@ export function shapeOfBackup(value:unknown):value is Copy{
    &&Number.isSafeInteger(s.xp)&&s.xp>=0&&Number.isSafeInteger(s.rounds)&&s.rounds>=0
    &&Array.isArray(s.atlas)&&s.atlas.every(c=>typeof c?.name==='string'&&typeof c?.id==='string')
    &&Array.isArray(s.history)&&Array.isArray(s.heroSkins)&&!!j.preview&&localMap(j.solo)
+   &&(!j.reserves||Object.entries(j.reserves).every(([k,w])=>localMap(w)&&k===String(w.players.traveller.crew)+(w.small?'-91':'-169')))
    &&(!j.realm||localMap(j.realm))&&(s.crew==null||j.realm?.players.traveller?.crew===s.crew)
 }
 export function publicBackup<T extends Copy>(j:T):T{
  if(!shapeOfBackup(j))throw Error('Corrupt journey')
  const save=mirrorRights(j.save,[])
- return {...j,save:{...save,settings:{...save.settings,alerts:false}}}
+ const copy={...j,save:{...save,settings:{...save.settings,alerts:false}}}
+ Reflect.deleteProperty(copy,'lastSettlement')
+ return copy
 }

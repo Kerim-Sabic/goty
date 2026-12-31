@@ -5,8 +5,10 @@ import type {Duel,Ticket,Ask} from '../server/contract'
 import type {GameId} from '../packages/game-core/common'
 import {ids} from '../packages/game-core/common'
 import {type Connection,RuleError} from './service'
-import {type Hub,Titlebar,Option} from './Lodge'
-import {T,Pic,CTA,white,ink,gold,spread,center,row,fill} from './ui'
+import {Frame,useTimeline} from './Motion'
+import {fx} from './sound'
+import {type Hub,Titlebar,Option,Character} from './Lodge'
+import {T,Pic,CTA,white,ink,gold,spread,center,row,fill,useScreen,Tap} from './ui'
 import {SkyWorld} from './Realms'
 import {navy} from './Chrome'
 import {translate} from './words'
@@ -33,6 +35,7 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
      if(!(e instanceof RuleError&&e.fault==='wait'))say((e as Error).message)
    }finally{pending.current=false;pause(false)}
  }
+ useEffect(()=>{if(code)write(code)},[code])
  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false}},[])
  useEffect(()=>{
    if(d||!net.hello?.duels.length)return
@@ -77,13 +80,28 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
    else go('Play')
  }
  const done=d?.state==='done'
+ const {w,h,large,reduced}=useScreen(),compact=h<715
+ const size=Math.min(w*.325,h*.177)
+ const [pose,raise]=useState(0)
+ const celebration=useTimeline(1000,!!done,false,12)
+ const won=done&&d?.winner===d?.seat
+ useEffect(()=>{if(done&&won)fx('great-hit')},[done,won])
  const heading=done?(d.winner==='draw'?'Draw':d.winner===d.seat?'Victory':'Rival wins'):d?.me.done?'Round complete':d?.sync?'Live race':d?'Play later':'Duel'
  return <View testID="duels" style={{flex:1,backgroundColor:navy}}>
    <SkyWorld world={save.world} flight={false}/><LinearGradient colors={['#071B3560','#0D203B66',navy,navy]} locations={[0,.14,.45,1]} style={fill}/>
    <Titlebar label={heading} back={back}/>
-   <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow:1,gap:13,paddingHorizontal:21,paddingBottom:18}}>
+   <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',gap:compact?8:13,paddingHorizontal:compact?15:21,paddingBottom:18}}>
     <View style={center}>
-      <Pic name={'realm/'+ids.indexOf(active)} size={181}/>
+      {done?<View style={center}>
+        <Pic name="icons/dais" size={size*1.8} style={{height:size*.88,position:'absolute',bottom:-size*.2}}/>
+        <Tap label="Celebrate" onPress={()=>raise(pose+1)}>
+         <Character key={pose} role={save.role} skin={save.skin} width={size*1.52} cheer={!!won||pose>0}/>
+        </Tap>
+        <View style={{position:'absolute',right:-size*.41,top:0,transform:[{rotate:'10deg'}]}} pointerEvents="none">
+         <Frame name={'divine/'+(won?'bravo':'respect')} size={size*.68} index={reduced?5:Math.min(11,Math.floor(celebration*12))}/>
+        </View>
+       </View>:<Pic name={'realm/'+ids.indexOf(active)} size={Math.min(w*.63,h*(compact?.225:.255))}/>}
+      {done&&<View style={{height:size*.22}}/>}
       <T color={white} title size={28}>{titles[active]}</T>
       <T color={gold} size={15}>{net.hostedTest?'Local multiplayer':'Online'}</T>
     </View>
@@ -95,12 +113,18 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
      </View>
      {recent.map(r=><Option key={r.id} label={titles[r.game]} note={r.code+' · '+r.state} action={()=>select(r)}/>)}
     </>:<>
-     <View style={{...spread,gap:8}}>
-      {[d.me,d.rival].map((s,i)=><View key={i} style={{...center,flex:1}}>
-       <T title size={20} color={white}>{i?'Rival':'You'}</T>
-       <T title size={32} color={gold} testID={i?'duel-rival':'duel-me'}>{s?.score??(s?.ready?'Ready':'–')}</T>
-      </View>)}
+     <View style={{...spread,gap:12,paddingTop:8}}>
+      {[d.me,d.rival].map((s,i)=>{
+       const win=done&&d.winner===(i===0?d.seat:1-d.seat)
+       return <LinearGradient key={i} colors={i?['#2A72BE','#193F76']:['#B8464E','#802745']} style={{...center,flex:1,paddingTop:15,paddingBottom:12,borderRadius:18,borderWidth:2,borderBottomWidth:5,borderColor:win?'#FFE99A':i?'#4188C6':'#CD6671',borderBottomColor:win?'#D08D15':i?'#0C2A57':'#541735'}}>
+         <Pic name={win?'icons/crown':i?'icons/crew':'icons/banner'} size={win?52:36} style={{position:'absolute',top:win?-34:-23}}/>
+         <T title size={19} color={white}>{i?'Rival':'You'}</T>
+         <T title size={done?44:large?21:26} color={win?'#FFF59B':white} testID={i?'duel-rival':'duel-me'}>{s?.score??(s?.ready?'Ready':'–')}</T>
+         {s?.ms!=null&&<T size={17} color="#EFF8FF" verbatim>{(s.ms/1000).toFixed(3)} s</T>}
+        </LinearGradient>
+       })}
      </View>
+     {done&&d.me.score===d.rival?.score&&d.me.ms!==d.rival?.ms&&<T title color={gold}>{({en:'Faster time wins the tie',bs:'Kod istog rezultata pobjeđuje brži',hr:'Kod izjednačenja pobjeđuje brži',sr:'Код изједначења побеђује бржи'})[save.locale]}</T>}
      {!done&&<>
        <T color="#CBE3F2">{d.rival?'Both players joined':'Room code'}</T>
        <T title size={32} color={white} verbatim testID="duel-code">{d.code}</T>
@@ -109,7 +133,7 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
        !d.me.done?<CTA label="Start round" testID="duel-start" disabled={busy} onPress={()=>send({op:'duel.start',duel:d.id,locale:save.locale})}/>:<T color={gold}>Waiting for your rival</T>}
        <Option label="Share room" tid="duel-share" action={share} icon="icons/banner"/>
      </>}
-     {done&&<CTA label="Play again" testID="duel-again" onPress={back}/>}
+     {done&&<><CTA label="Play again" testID="duel-again" onPress={back}/><Tap label="Back to map" style={center} onPress={()=>go('Map')}><T color={white} title>Back to map</T></Tap></>}
     </>}
     {!!message&&<T color={gold}>{message}</T>}
    </ScrollView>

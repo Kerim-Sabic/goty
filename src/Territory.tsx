@@ -116,7 +116,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
    heading={<><WorldTitle world={world} set={setWorld}/>
     <View style={{...spread,paddingHorizontal:11}}>
      {shortcut(far?'Close up':'All '+w.tiles.length,()=>zoom(!far),'overview')}
-     {share&&detail?shortcut('Share',share,'share-war'):showCloud&&atk&&canPlay?shortcut('Road attack',()=>start(t.id,'attack'),'road-attack'):shortcut('Frontier',()=>focus(next??c.capital),'frontier')}
+     {share&&detail?shortcut('Share',share,'share-war'):showCloud&&atk&&(canPlay||liveScout)?shortcut('Road attack',()=>start(t.id,'attack'),'road-attack'):shortcut('Frontier',()=>focus(next??c.capital),'frontier')}
      {shortcut('Home',()=>go('Islands'),'islands')}
     </View></>}
    land={name} score={t.score} details={detail||info} primary={label} start={act} go={go}
