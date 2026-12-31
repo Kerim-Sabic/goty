@@ -106,7 +106,8 @@ def empty(name, parent=None):
 # --------------------------------------------------------------------------- meshes
 def mesh_object(name, co, faces, parent=None, subsurf=1, smooth=True):
     me = bpy.data.meshes.new(name)
-    me.from_pydata(np.asarray(co, float).tolist(), [], np.asarray(faces).tolist())
+    faces = faces.tolist() if isinstance(faces, np.ndarray) else list(faces)  # may mix quads and triangles
+    me.from_pydata(np.asarray(co, float).tolist(), [], faces)
     me.validate()
     me.update()
     if smooth:
@@ -181,6 +182,38 @@ def dome(name, half_angle, rings=28, segments=72, parent=None):
     me.update()
     me.shade_smooth()
     return link(bpy.data.objects.new(name, me), parent)
+
+
+def ico(subdivisions=2):
+    """Unit icosphere as (vertices, triangles) for batching small beads, petals, stitches."""
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=subdivisions, radius=1.0)
+    v = np.array([p.co[:] for p in bm.verts])
+    f = [tuple(q.index for q in face.verts) for face in bm.faces]
+    bm.free()
+    return v, f
+
+
+class Batch:
+    """Many small meshes merged into one object, each with its own vertex colour (c0)."""
+
+    def __init__(self):
+        self.v, self.f, self.c, self.n = [], [], [], 0
+
+    def add(self, verts, faces, color):
+        verts = np.asarray(verts, float)
+        self.v.append(verts)
+        col = np.asarray(color, float)
+        self.c.append(np.broadcast_to(col, (len(verts), 3)) if col.ndim == 1 else col)
+        self.f.extend([tuple(int(i) + self.n for i in face) for face in faces])
+        self.n += len(verts)
+
+    def object(self, name, material, parent=None, smooth=True):
+        ob = mesh_object(name, np.concatenate(self.v, 0), self.f, parent=parent, subsurf=0, smooth=smooth)
+        set_color(ob, "c0", np.concatenate(self.c, 0))
+        ob.data.materials.append(material)
+        return ob
 
 
 def world_points(objs):
@@ -348,6 +381,14 @@ def enamel(name, color, rough=0.12, coat=1.0, emit=0.0):
         N.put(bsdf.inputs["Emission Color"], rgb)
         bsdf.inputs["Emission Strength"].default_value = emit
     N.surface(bsdf.outputs[0])
+    return mat
+
+
+def metal(name="metal", rough=0.18):
+    """Polished metal; its colour comes from the c0 vertex attribute."""
+    mat = bpy.data.materials.new(name)
+    N = Nodes(mat.node_tree)
+    N.surface(N.principled(Base_Color=N.attr("c0", "Color"), Metallic=1.0, Roughness=rough).outputs[0])
     return mat
 
 

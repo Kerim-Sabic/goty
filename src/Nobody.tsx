@@ -1,0 +1,196 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {Keyboard,Modal,Pressable,ScrollView,View} from 'react-native'
+
+import {nobodyPanel,nobodyResult,PRIOR_WEIGHT,PROMPT_MS,type NobodyMove,type NobodyMoves,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
+import type {PlayProps} from './play'
+import {Arena,AnswerEntry} from './Arena'
+import {center,CTA,fill,gold,Pic,row,spread,T,Tap,useScreen,white} from './ui'
+
+type Props=PlayProps<NobodyRound,NobodyMoves>
+const copy={
+ en:{
+   daily:'Daily',war:'War',duel:'Duel',endless:'Endless',answer:'Your answer',submit:'Show hands',pass:'Pass',next:'Next prompt',done:'See result',
+   try:'Try another answer',flag:'Flag answer',flagged:'Flagged for review',missed:'Five you missed',miss:'No answer',corrected:'Matched',
+   about:'How hands work',estimate:'The 100 people are simulated. Fewer hands means more points. Your score is the average of 100 minus the hands on each answer.',
+   base:'We estimate popularity from Wikipedia views in your language. If data is sparse, we use English or a neutral estimate.',
+   votes:'Real answers before this round',weight:`The estimate counts as ${PRIOR_WEIGHT} answers. Each recorded answer adds one vote. The counts stay fixed during play.`,
+   rules:'Each prompt lasts 20 seconds. A miss costs 2 seconds. If time runs out, you score zero.',calm:'There’s no timer. Try again or pass for zero points.',close:'Got it'},
+ bs:{
+   daily:'Dnevna',war:'Rat',duel:'Dvoboj',endless:'Bez kraja',answer:'Tvoj odgovor',submit:'Pokaži ruke',pass:'Preskoči',next:'Sljedeće pitanje',done:'Vidi rezultat',
+   try:'Pokušaj ponovo',flag:'Prijavi odgovor',flagged:'Prijavljeno za provjeru',missed:'Još pet odgovora',miss:'Bez odgovora',corrected:'Priznato',
+   about:'Kako brojimo ruke',estimate:'Publika od 100 ljudi je simulirana. Manje ruku znači više bodova. Rezultat je prosjek bodova po pitanju, a svaka ruka oduzima bod od 100.',
+   base:'Popularnost procjenjujemo prema pregledima Wikipedije na tvom jeziku. Kad podataka nema dovoljno, koristimo engleski ili neutralnu procjenu.',
+   votes:'Stvarni odgovori prije ove runde',weight:`Procjena vrijedi ${PRIOR_WEIGHT} glasova. Svaki stvarni odgovor dodaje jedan glas. Brojevi se ne mijenjaju tokom igre.`,
+   rules:'Imaš 20 sekundi po pitanju. Greška košta 2 sekunde. Bez odgovora dobijaš nulu.',calm:'Nema sata. Pokušaj ponovo ili preskoči za nula bodova.',close:'Jasno'},
+ hr:{
+   daily:'Dnevna',war:'Rat',duel:'Dvoboj',endless:'Bez kraja',answer:'Tvoj odgovor',submit:'Pokaži ruke',pass:'Preskoči',next:'Sljedeće pitanje',done:'Vidi rezultat',
+   try:'Pokušaj ponovno',flag:'Prijavi odgovor',flagged:'Prijavljeno za provjeru',missed:'Još pet odgovora',miss:'Bez odgovora',corrected:'Priznato',
+   about:'Kako brojimo ruke',estimate:'Publika od 100 ljudi je simulirana. Manje ruku znači više bodova. Rezultat je prosjek bodova po pitanju, a svaka ruka oduzima bod od 100.',
+   base:'Popularnost procjenjujemo prema pregledima Wikipedije na tvom jeziku. Ako nema dovoljno podataka, koristimo engleski ili neutralnu procjenu.',
+   votes:'Stvarni odgovori prije ove runde',weight:`Procjena vrijedi ${PRIOR_WEIGHT} glasova. Svaki stvarni odgovor dodaje jedan glas. Brojevi se ne mijenjaju tijekom igre.`,
+   rules:'Imaš 20 sekundi po pitanju. Pogreška košta 2 sekunde. Bez odgovora dobivaš nulu.',calm:'Nema sata. Pokušaj ponovno ili preskoči za nula bodova.',close:'Jasno'},
+ sr:{
+   daily:'Дневна',war:'Рат',duel:'Двобој',endless:'Без краја',answer:'Твој одговор',submit:'Покажи руке',pass:'Прескочи',next:'Следеће питање',done:'Види резултат',
+   try:'Покушај поново',flag:'Пријави одговор',flagged:'Послато на проверу',missed:'Још пет одговора',miss:'Без одговора',corrected:'Признато',
+   about:'Како бројимо руке',estimate:'Публика од 100 људи је симулирана. Мање руку значи више поена. Резултат је просек поена по питању, а свака рука одузима поен од 100.',
+   base:'Популарност процењујемо према прегледима Википедије на твом језику. Ако нема довољно података, користимо енглески или неутралну процену.',
+   votes:'Стварни одговори пре ове рунде',weight:`Процена вреди ${PRIOR_WEIGHT} гласова. Сваки стварни одговор додаје један глас. Бројеви се не мењају током игре.`,
+   rules:'Имаш 20 секунди по питању. Грешка кошта 2 секунде. Без одговора добијаш нулу.',calm:'Нема сата. Покушај поново или прескочи за нула поена.',close:'Јасно'},
+}
+type Strings=typeof copy.en
+const MISS_MS=2000
+const time=(seconds:number)=>'0:'+String(seconds).padStart(2,'0')
+
+function About({strings:s,sample,clock,close}:{strings:Strings,sample:number,clock?:string,close:()=>void}){
+ const {w,h,calm}=useScreen()
+ return <Modal transparent visible onRequestClose={close} statusBarTranslucent>
+  <View style={{flex:1,...center,backgroundColor:'#03091ADA'}}>
+    <Pressable style={fill} accessible={false} onPress={close}/>
+    <View accessibilityViewIsModal style={{width:Math.min(w-24,430),maxHeight:h*.94,overflow:'hidden',
+       backgroundColor:'#102A4E',borderRadius:24,borderWidth:2,borderColor:'#D39D47'}}>
+      <ScrollView contentContainerStyle={{gap:11,padding:18}} testID="nobody-about">
+        <View style={spread}>
+         <T title color={gold} size={23} style={{flexShrink:1,textAlign:'left'}}>{s.about}</T>
+         {clock&&<T title color={white} size={19}>{clock}</T>}
+        </View>
+        <T style={{textAlign:'left'}} color={white}>{s.estimate}</T>
+        <T style={{textAlign:'left'}} color={white}>{s.base}</T>
+        <View style={{gap:6,padding:12,borderRadius:14,backgroundColor:'#071830'}}>
+          <T color={gold} title size={17}>{s.votes} · {sample}</T>
+          <T color="#D6E8FF" size={16}>{s.weight}</T>
+        </View>
+        <T color={white} size={16} style={{textAlign:'left'}}>{calm?s.calm:s.rules}</T>
+        <CTA label={s.close} testID="nobody-about-close" onPress={close}/>
+      </ScrollView>
+    </View>
+  </View>
+ </Modal>
+}
+
+function Missed({result,s}:{result:NobodyResult,s:Strings}){
+ const {w,h,large}=useScreen()
+ const compact=h<735
+ return <View testID="nobody-missed">
+   <View style={{...spread,paddingHorizontal:7,paddingBottom:4}}>
+    <T size={compact?16:18} title color={white}>{s.missed}</T>
+    <Pic name="icons/hand" size={20}/>
+   </View>
+   {result.missed.map(({qid,name,hands},i)=>
+    <View key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:9,gap:7,borderRadius:7,
+     minHeight:compact?20:23,backgroundColor:i%2===0?'#112E50':'transparent'}}>
+      <T size={compact||name.length>32?15:16} color="#E3EFFF" lines={2}
+         style={{flexShrink:1,textAlign:'left',lineHeight:large?23:compact?19:21}}>{name}</T>
+      <T title color={hands?white:gold} size={w<360?15:16}>{hands}</T>
+    </View>)}
+ </View>
+}
+
+function Play({round,report,progress,variant,exit,finish}:Props){
+ const {tap,calm,reduced}=useScreen()
+ const {ids,locale,mode}=round
+ const s=copy[locale]
+ const [index,step]=useState(0),[result,reveal]=useState<NobodyResult|null>(null)
+ const [text,change]=useState(''),[seconds,showClock]=useState(PROMPT_MS/1000)
+ const [miss,reject]=useState(''),[flagged,mark]=useState(false),[info,about]=useState(false)
+ const started=useRef(Date.now()),lost=useRef(0)
+ const answers=useRef<NobodyMove[]>([]),scores=useRef<number[]>([])
+ const submitted=useRef(false),advanced=useRef(false),sent=useRef(false)
+ const panel=nobodyPanel(round,index)
+ const id=ids[index]
+ const average=scores.current.length?Math.round(scores.current.reduce((a,b)=>a+b,0)/scores.current.length):0
+ const remaining=()=>PROMPT_MS-lost.current-Math.max(0,Date.now()-started.current)
+ const spent=()=>calm?0:Math.max(0,Math.min(PROMPT_MS,Date.now()-started.current))
+
+ function settle(value:NobodyResult,response:string|null,ms:number){
+   if(submitted.current)return
+   submitted.current=true
+   answers.current.push({id,text:response,ms})
+   scores.current.push(value.score)
+   Keyboard.dismiss()
+   about(false)
+   reveal(value)
+   progress?.(index+1)
+ }
+ function pass(){
+   settle(nobodyResult(round,index,null)!,null,spent())
+ }
+ function submit(){
+   const value=text.trim()
+   if(submitted.current||info||!value)return
+   const ms=spent()
+   if(!calm&&remaining()<=0){pass();return}
+   const accepted=nobodyResult(round,index,value)
+   if(accepted){settle(accepted,value,ms);return}
+   reject(value);change('');mark(false);sent.current=false
+   if(!calm){
+     lost.current+=MISS_MS
+     if(remaining()<=0){pass();return}
+     showClock(Math.ceil(remaining()/1000))
+   }
+   tap('miss')
+ }
+ function next(){
+   if(!result||advanced.current)return
+   advanced.current=true
+   if(index===ids.length-1){
+     finish({answers:[...answers.current]})
+     return
+   }
+   started.current=Date.now();lost.current=0;sent.current=false
+   submitted.current=false
+   step(index+1);showClock(PROMPT_MS/1000);reveal(null)
+   change('');reject('');mark(false);about(false)
+ }
+ useEffect(()=>{
+   advanced.current=false
+   if(calm||result)return
+   const timer=setInterval(()=>{
+     if(submitted.current)return
+     const left=remaining()
+     if(left<=0)pass()
+     else showClock(Math.ceil(left/1000))
+   },100)
+   return ()=>clearInterval(timer)
+ },[index,calm,result])
+
+ useEffect(()=>{
+   if(!result)return
+   if(!result.pick){tap('miss');return}
+   const n=result.pick.hands
+   tap(!n?'nobody':n>=12?'many-hands':'hand-raised')
+   const cue=setTimeout(()=>tap(!n?'great-hit':'score-lands'),reduced?80:!n?460:Math.min(740,280+28*n))
+   return ()=>clearTimeout(cue)
+ },[result])
+
+ const dispute=()=>{
+   if(!miss||!report||sent.current)return
+   sent.current=true
+   report(id,miss)
+   mark(true)
+ }
+ const feedback=!!miss&&!result?<View style={{...row,gap:7,flex:1}}>
+   <T color="#FFC5B7" size={15} lines={2} style={{flexShrink:1}}>{flagged?s.flagged:s.try+(calm?'':'  −2s')}</T>
+   {report&&!flagged&&<Tap testID="nobody-report" label={s.flag} onPress={dispute} style={center}>
+      <T color={gold} size={15} style={{textDecorationLine:'underline'}}>{s.flag}</T>
+   </Tap>}
+ </View>:undefined
+ const answer=result?.pick?(result.corrected?s.corrected+' · ':'')+result.pick.name:s.miss
+ return <>
+  <Arena locale={locale} day={variant==='day'} points={average} round={s[mode]+'  '+(index+1)+' / '+ids.length}
+    exit={exit} info={()=>{Keyboard.dismiss();about(true)}} hands={result?.pick?.hands}
+    noAnswer={result&&!result.pick?(calm?'skip':'timeout'):undefined}
+    clock={time(seconds)} question={panel.question} feedback={feedback} answer={answer}
+    announce={result?answer+' +'+result.score:undefined}>
+    {result?<><Missed result={result} s={s}/>
+     <CTA label={index===ids.length-1?s.done:s.next} testID="nobody-next" onPress={next}/>
+    </>:<AnswerEntry text={text} onText={change} onSubmit={submit} label={s.submit} placeholder={s.answer}
+       skip={s.pass} onSkip={calm?pass:undefined}/>}
+  </Arena>
+  {info&&<About strings={s} sample={panel.sample} clock={!calm&&!result?time(seconds):undefined} close={()=>about(false)}/>}
+ </>
+}
+
+export function Nobody(props:Props){
+ const {seed,mode,locale,difficulty}=props.round
+ return <Play key={[seed,mode,locale,difficulty].join('/')} {...props}/>
+}

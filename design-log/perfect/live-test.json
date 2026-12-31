@@ -1,0 +1,57 @@
+{
+  "baseUrl": "http://localhost:8137/",
+  "runs": [
+    {
+      "label": "seed25-en-full",
+      "query": "game=perfect&mode=endless&seed=25&locale=en",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "crafts": [
+        {
+          "kind": "stopwatch",
+          "score": 100
+        },
+        {
+          "kind": "slice",
+          "score": 90
+        },
+        {
+          "kind": "color",
+          "score": 55
+        }
+      ],
+      "finishedToResult": true,
+      "afterFinishSnippet": "82 Play again"
+    },
+    {
+      "label": "calm-sr-360",
+      "query": "game=perfect&mode=endless&seed=25&locale=sr&variant=calm",
+      "width": 360,
+      "height": 740,
+      "scrollWidth": 360,
+      "crafts": [],
+      "finishedToResult": false
+    },
+    {
+      "label": "stopwatch-large-360",
+      "query": "game=perfect&mode=endless&seed=25&locale=bs&variant=stopwatch&large=1",
+      "width": 360,
+      "height": 740,
+      "scrollWidth": 360,
+      "crafts": [],
+      "finishedToResult": false
+    },
+    {
+      "label": "daily-hr-1366",
+      "query": "game=perfect&mode=daily&seed=25&locale=hr",
+      "width": 1366,
+      "height": 768,
+      "scrollWidth": 1366,
+      "crafts": [],
+      "finishedToResult": false
+    }
+  ],
+  "errors": [],
+  "httpErrors": []
+}

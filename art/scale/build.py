@@ -74,10 +74,18 @@ def main():
             info = studio.shoot_sprite(scene, name, asset["objects"], os.path.join(a.out, name + ".webp"), a.tmp,
                                        res=a.res, ss=a.ss, samples=a.samples, refs=asset.get("refs"), rig=rig,
                                        **asset.get("shoot", {}))
-            info["real"] = asset.get("real", {})
+            info["real"] = dict(asset.get("real", {}))
+        # orthographic scale in real units: the number to compare two sprites by
+        real = info.get("real", {})
+        if "metersPerUnit" in real and "pxPerUnitX" in info:
+            real["pxPerMeter"] = round(info["pxPerUnitX"] / real["metersPerUnit"], 2)
         anchors[name] = jsonable(info)
         print("[build] %s done %.1fs" % (name, time.time() - t0))
         print("[anchors] %s %s" % (name, json.dumps(anchors[name])))
+    for info in anchors.values():  # entries written before pxPerMeter existed
+        real = info.get("real", {})
+        if "metersPerUnit" in real and "pxPerUnitX" in info and "pxPerMeter" not in real:
+            real["pxPerMeter"] = round(info["pxPerUnitX"] / real["metersPerUnit"], 2)
     if not a.no_anchors:
         with open(anchor_path, "w", encoding="utf-8") as f:
             json.dump(anchors, f, indent=2)

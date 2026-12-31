@@ -1,0 +1,2149 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { View, Pressable, Text } from 'react-native'
+import {
+  Canvas,
+  Circle,
+  DashPathEffect,
+  Line,
+  LinearGradient as SkiaGradient,
+  Path,
+  vec,
+} from '@shopify/react-native-skia'
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
+import { LinearGradient } from 'expo-linear-gradient'
+import type { PlayProps } from './play'
+import { Back, navy } from './Chrome'
+import { fx } from './sound'
+import {
+  CTA,
+  Pic,
+  Sky,
+  T,
+  Tap,
+  center,
+  fill,
+  gold,
+  ink,
+  mint,
+  row,
+  spread,
+  useScreen,
+  white,
+} from './ui'
+import type { Locale } from '../packages/game-core/common'
+import {
+  STOPWATCH_TARGET_MS,
+  effectiveTests,
+  evaluateAngle,
+  evaluateCircle,
+  evaluateColor,
+  evaluateSlice,
+  evaluateStopwatch,
+  type AngleEvaluation,
+  type AngleTest,
+  type CircleEvaluation,
+  type CircleTest,
+  type ColorEvaluation,
+  type ColorTest,
+  type HslColor,
+  type PerfectMove,
+  type PerfectMoves,
+  type PerfectRound,
+  type Point,
+  type SliceEvaluation,
+  type SliceMaterial,
+  type SliceTest,
+  type StopwatchEvaluation,
+  type StopwatchTest,
+  type TestEvaluation,
+  type TestKind,
+} from '../packages/game-core/perfect'
+
+const INNER_FRAC = 900 / 1024 // 0.8789 — matches art/games/build.py slate inner area
+const INNER_OFFSET = 62 / 1024 // 0.0605
+const SW_WIN_X = 184 / 768
+const SW_WIN_Y = 368 / 768
+const SW_WIN_W = 400 / 768
+const SW_WIN_H = 136 / 768
+const SW_CX = 384 / 768
+const SW_CY = 435.5 / 768
+
+const MATERIAL_GRADIENTS: Record<SliceMaterial, { hi: string; mid: string; lo: string; rim: string }> = {
+  terracotta: { hi: '#FF9E7A', mid: '#DC5B3A', lo: '#93301A', rim: '#FFE0C9' },
+  jade: { hi: '#7BF1C9', mid: '#17A680', lo: '#0C5C47', rim: '#CFFCEB' },
+  cobalt: { hi: '#82C8FF', mid: '#1E70CC', lo: '#0D3B75', rim: '#D6ECFF' },
+  amber: { hi: '#FFE07A', mid: '#E3971E', lo: '#8E5306', rim: '#FFF3C4' },
+  plum: { hi: '#D49DFF', mid: '#844BD6', lo: '#482086', rim: '#EEDBFF' },
+}
+
+type Copy = {
+  badge: string
+  calm: string
+  target: (n: number) => string
+  titles: Record<TestKind, string>
+  hints: Record<TestKind, string>
+  idleCta: Record<TestKind, string>
+  next: string
+  finish: string
+  start: string
+  stop: string
+  hideMix: string
+  mixHint: string
+  lockColor: string
+  lockAngle: string
+  redrawHint: string
+  resliceHint: string
+  holdSteady: string
+  runningHidden: string
+  targetChip: string
+  yoursChip: string
+  roundness: string
+  loop: string
+  join: string
+  hue: string
+  sat: string
+  light: string
+  doneTitle: string
+  doneSub: (avg: number) => string
+  circleFb: Record<CircleEvaluation['feedbackKey'], string>
+  swFb: { exact: string; early: (s: string) => string; late: (s: string) => string }
+  sliceFb: {
+    miss: string
+    exact: (a: string, b: string) => string
+    close: (a: string, b: string) => string
+    off: (a: string, b: string) => string
+  }
+  colorFb: {
+    exact: string
+    light: (pct: number) => string
+    dark: (pct: number) => string
+    vivid: (pct: number) => string
+    muted: (pct: number) => string
+    hue: (deg: number) => string
+  }
+  angleFb: {
+    exact: (t: number, g: number) => string
+    narrow: (d: number, t: number, g: number) => string
+    wide: (d: number, t: number, g: number) => string
+  }
+}
+
+const COPY: Record<Locale, Copy> = {
+  en: {
+    badge: 'PERFECT',
+    calm: 'Calm',
+    target: (n) => `Goal ${n}`,
+    titles: {
+      circle: 'Chalk circle',
+      stopwatch: 'Stop at 7.00s',
+      slice: 'Cut in half',
+      color: 'Match the glaze',
+      angle: 'Copy the angle',
+    },
+    hints: {
+      circle: 'Draw one smooth loop on the slate',
+      stopwatch: 'Tap to start · digits veil early',
+      slice: 'Drag straight across to split 50 / 50',
+      color: 'Study the glaze before mixing',
+      angle: 'Swing the brass arm to match above',
+    },
+    idleCta: {
+      circle: 'Draw above',
+      stopwatch: 'Start watch',
+      slice: 'Drag to slice',
+      color: 'Hide & mix',
+      angle: 'Lock angle',
+    },
+    next: 'Next craft',
+    finish: 'Finish round',
+    start: 'Start watch',
+    stop: 'Stop now!',
+    hideMix: 'Hide & mix',
+    mixHint: 'Mix the shade from memory',
+    lockColor: 'Lock glaze',
+    lockAngle: 'Lock angle',
+    redrawHint: 'Trace a fuller loop in one stroke',
+    resliceHint: 'Drag all the way across the tile',
+    holdSteady: 'Tap the watch on 7.00 seconds',
+    runningHidden: 'Keep the beat in your head…',
+    targetChip: 'Target',
+    yoursChip: 'Yours',
+    roundness: 'Round',
+    loop: 'Loop',
+    join: 'Join',
+    hue: 'Hue',
+    sat: 'Rich',
+    light: 'Light',
+    doneTitle: 'Craft complete',
+    doneSub: (avg) => `Average precision ${avg}%`,
+    circleFb: {
+      perfect: 'Compass-true freehand loop!',
+      small: 'Good curve — draw it larger next time',
+      open: 'Smooth arc — close the ends cleanly',
+      incomplete: 'Carry the chalk all the way around',
+      overtraced: 'One crisp pass beats retracing',
+      wobbly: 'Steady speed smooths the curve',
+      close: 'Tidy circle with small wobble',
+    },
+    swFb: {
+      exact: 'Dead on the seventh chime!',
+      early: (s) => `${s}s early — let the beat breathe`,
+      late: (s) => `${s}s late — tap a hair sooner`,
+    },
+    sliceFb: {
+      miss: 'Line missed the tile',
+      exact: (a, b) => `Razor even: ${a}% / ${b}%`,
+      close: (a, b) => `Very close: ${a}% / ${b}%`,
+      off: (a, b) => `Split ${a}% / ${b}% — follow gold line`,
+    },
+    colorFb: {
+      exact: 'Spot-on kiln glaze!',
+      light: (p) => `${p}% too light — deepen it`,
+      dark: (p) => `${p}% too dark — lift it`,
+      vivid: (p) => `${p}% too vivid — soften chroma`,
+      muted: (p) => `${p}% too muted — enrich hue`,
+      hue: (d) => `${d}° off in hue — compare side by side`,
+    },
+    angleFb: {
+      exact: (t, g) => `Exact eye! ${g}° vs ${t}°`,
+      narrow: (d, t, g) => `${d}° too narrow (${g}° vs ${t}°)`,
+      wide: (d, t, g) => `${d}° too wide (${g}° vs ${t}°)`,
+    },
+  },
+  bs: {
+    badge: 'PERFEKTNO',
+    calm: 'Mirno',
+    target: (n) => `Cilj ${n}`,
+    titles: {
+      circle: 'Krug kredom',
+      stopwatch: 'Zaustavi na 7,00s',
+      slice: 'Presijeci napola',
+      color: 'Pogodi glazuru',
+      angle: 'Prekopiraj ugao',
+    },
+    hints: {
+      circle: 'Nacrtaj jedan miran krug po tabli',
+      stopwatch: 'Dodirni za start · cifre se sakriju',
+      slice: 'Povuci liniju pravo preko pločice',
+      color: 'Zapamti nijansu prije miješanja',
+      angle: 'Pomjeri krak da odgovara gornjem',
+    },
+    idleCta: {
+      circle: 'Crtaj gore',
+      stopwatch: 'Pokreni sat',
+      slice: 'Povuci rez',
+      color: 'Sakrij i miksaj',
+      angle: 'Potvrdi ugao',
+    },
+    next: 'Sljedeći test',
+    finish: 'Završi rundu',
+    start: 'Pokreni sat',
+    stop: 'Stani sad!',
+    hideMix: 'Sakrij i miksaj',
+    mixHint: 'Umiješaj nijansu po sjećanju',
+    lockColor: 'Potvrdi boju',
+    lockAngle: 'Potvrdi ugao',
+    redrawHint: 'Nacrtaj veći krug jednim potezom',
+    resliceHint: 'Povuci crtu skroz preko pločice',
+    holdSteady: 'Zaustavi tačno na 7,00 sekundi',
+    runningHidden: 'Prati ritam u glavi…',
+    targetChip: 'Cilj',
+    yoursChip: 'Tvoje',
+    roundness: 'Krug',
+    loop: 'Luk',
+    join: 'Spoj',
+    hue: 'Ton',
+    sat: 'Jarko',
+    light: 'Svjetlo',
+    doneTitle: 'Završeno',
+    doneSub: (avg) => `Prosječna preciznost ${avg}%`,
+    circleFb: {
+      perfect: 'Krug kao šestarom!',
+      small: 'Lijep luk — nacrtaj veći',
+      open: 'Približi početak i kraj linije',
+      incomplete: 'Zatvori cijeli puni krug',
+      overtraced: 'Dovoljan je jedan čist potez',
+      wobbly: 'Ravnomjerna brzina smiruje crtu',
+      close: 'Uredan krug uz malo odstupanje',
+    },
+    swFb: {
+      exact: 'Tačno na sedmu sekundu!',
+      early: (s) => `${s}s prerano — sačekaj još malo`,
+      late: (s) => `${s}s prekasno — dodirni ranije`,
+    },
+    sliceFb: {
+      miss: 'Linija je promašila pločicu',
+      exact: (a, b) => `Savršeno pola: ${a}% / ${b}%`,
+      close: (a, b) => `Vrlo blizu: ${a}% / ${b}%`,
+      off: (a, b) => `Omjer ${a}% / ${b}% — vidi zlatnu crtu`,
+    },
+    colorFb: {
+      exact: 'Tačno pogođena nijansa!',
+      light: (p) => `${p}% presvijetlo — potamni`,
+      dark: (p) => `${p}% pretamno — posvijetli`,
+      vivid: (p) => `${p}% prejako — ublaži boju`,
+      muted: (p) => `${p}% preblijedo — pojačaj ton`,
+      hue: (d) => `${d}° razlike u tonu`,
+    },
+    angleFb: {
+      exact: (t, g) => `Oštro oko! ${g}° od ${t}°`,
+      narrow: (d, t, g) => `${d}° preusko (${g}° / ${t}°)`,
+      wide: (d, t, g) => `${d}° preširoko (${g}° / ${t}°)`,
+    },
+  },
+  hr: {
+    badge: 'SAVRŠENO',
+    calm: 'Mirno',
+    target: (n) => `Cilj ${n}`,
+    titles: {
+      circle: 'Krug kredom',
+      stopwatch: 'Zaustavi na 7,00s',
+      slice: 'Presijeci napola',
+      color: 'Pogodi glazuru',
+      angle: 'Precrtaj kut',
+    },
+    hints: {
+      circle: 'Nacrtaj jedan miran krug po ploči',
+      stopwatch: 'Dodirni za start · brojke se skriju',
+      slice: 'Povuci liniju ravno preko pločice',
+      color: 'Zapamti nijansu prije miješanja',
+      angle: 'Pomakni krak prema gornjem uzorku',
+    },
+    idleCta: {
+      circle: 'Crtaj gore',
+      stopwatch: 'Pokreni sat',
+      slice: 'Povuci rez',
+      color: 'Sakrij i miksaj',
+      angle: 'Potvrdi kut',
+    },
+    next: 'Sljedeći test',
+    finish: 'Završi rundu',
+    start: 'Pokreni sat',
+    stop: 'Stani sad!',
+    hideMix: 'Sakrij i miksaj',
+    mixHint: 'Umiješaj nijansu po sjećanju',
+    lockColor: 'Potvrdi boju',
+    lockAngle: 'Potvrdi kut',
+    redrawHint: 'Nacrtaj puniji krug jednim potezom',
+    resliceHint: 'Povuci rez skroz preko pločice',
+    holdSteady: 'Zaustavi točno na 7,00 sekundi',
+    runningHidden: 'Prati ritam u sebi…',
+    targetChip: 'Cilj',
+    yoursChip: 'Tvoje',
+    roundness: 'Krug',
+    loop: 'Luk',
+    join: 'Spoj',
+    hue: 'Ton',
+    sat: 'Jarko',
+    light: 'Svjetlo',
+    doneTitle: 'Završeno',
+    doneSub: (avg) => `Prosječna preciznost ${avg}%`,
+    circleFb: {
+      perfect: 'Krug kao šestarom!',
+      small: 'Dobar luk — nacrtaj veći',
+      open: 'Spoji početak i kraj linije',
+      incomplete: 'Zatvori cijeli krug do kraja',
+      overtraced: 'Jedan čisti krug je bolji',
+      wobbly: 'Ujednačena brzina smiruje potez',
+      close: 'Uredan krug uz sitno odstupanje',
+    },
+    swFb: {
+      exact: 'Točno na sedmu sekundu!',
+      early: (s) => `${s}s prerano — pričekaj trenutak`,
+      late: (s) => `${s}s prekasno — dodirni ranije`,
+    },
+    sliceFb: {
+      miss: 'Linija nije presjekla pločicu',
+      exact: (a, b) => `Točno pola: ${a}% / ${b}%`,
+      close: (a, b) => `Vrlo blizu: ${a}% / ${b}%`,
+      off: (a, b) => `Omjer ${a}% / ${b}% — vidi zlatnu crtu`,
+    },
+    colorFb: {
+      exact: 'Točno pogođena glazura!',
+      light: (p) => `${p}% presvijetlo — potamni`,
+      dark: (p) => `${p}% pretamno — posvijetli`,
+      vivid: (p) => `${p}% prejako — ublaži`,
+      muted: (p) => `${p}% preblijedo — pojačaj ton`,
+      hue: (d) => `${d}° razlike u tonu`,
+    },
+    angleFb: {
+      exact: (t, g) => `Oštro oko! ${g}° od ${t}°`,
+      narrow: (d, t, g) => `${d}° preusko (${g}° / ${t}°)`,
+      wide: (d, t, g) => `${d}° preširoko (${g}° / ${t}°)`,
+    },
+  },
+  sr: {
+    badge: 'САВРШЕНО',
+    calm: 'Мирно',
+    target: (n) => `Циљ ${n}`,
+    titles: {
+      circle: 'Круг кредом',
+      stopwatch: 'Заустави на 7,00s',
+      slice: 'Пресеци напола',
+      color: 'Погоди глазуру',
+      angle: 'Прекопирај угао',
+    },
+    hints: {
+      circle: 'Нацртај један миран круг по табли',
+      stopwatch: 'Додирни за старт · цифре се крију',
+      slice: 'Повуци линију право преко плочице',
+      color: 'Запамти нијансу пре мешања',
+      angle: 'Помери крак према горњем узорку',
+    },
+    idleCta: {
+      circle: 'Цртај горе',
+      stopwatch: 'Покрени сат',
+      slice: 'Повуци рез',
+      color: 'Сакриј и миксај',
+      angle: 'Потврди угао',
+    },
+    next: 'Следећи тест',
+    finish: 'Заврши рунду',
+    start: 'Покрени сат',
+    stop: 'Стани сад!',
+    hideMix: 'Сакриј и миксај',
+    mixHint: 'Умешај нијансу по сећању',
+    lockColor: 'Потврди боју',
+    lockAngle: 'Потврди угао',
+    redrawHint: 'Нацртај већи круг једним потезом',
+    resliceHint: 'Повуци црту скроз преко плочице',
+    holdSteady: 'Заустави тачно на 7,00 секунди',
+    runningHidden: 'Прати ритам у глави…',
+    targetChip: 'Циљ',
+    yoursChip: 'Твоје',
+    roundness: 'Круг',
+    loop: 'Лук',
+    join: 'Спој',
+    hue: 'Тон',
+    sat: 'Јарко',
+    light: 'Светло',
+    doneTitle: 'Завршено',
+    doneSub: (avg) => `Просечна прецизност ${avg}%`,
+    circleFb: {
+      perfect: 'Круг као шестаром!',
+      small: 'Леп лук — нацртај већи',
+      open: 'Споји почетак и крај линије',
+      incomplete: 'Затвори цео пун круг',
+      overtraced: 'Један чист потез је бољи',
+      wobbly: 'Равномерна брзина смирује потез',
+      close: 'Уредан круг уз мало одступање',
+    },
+    swFb: {
+      exact: 'Тачно на седму секунду!',
+      early: (s) => `${s}s прерано — сачекај још мало`,
+      late: (s) => `${s}s прекасно — додирни раније`,
+    },
+    sliceFb: {
+      miss: 'Линија је промашила плочицу',
+      exact: (a, b) => `Тачно пола: ${a}% / ${b}%`,
+      close: (a, b) => `Врло близу: ${a}% / ${b}%`,
+      off: (a, b) => `Однос ${a}% / ${b}% — види златну црту`,
+    },
+    colorFb: {
+      exact: 'Тачно погођена нијанса!',
+      light: (p) => `${p}% пресветло — потамни`,
+      dark: (p) => `${p}% претамно — посветли`,
+      vivid: (p) => `${p}% прејако — ублажи боју`,
+      muted: (p) => `${p}% пребледо — појачај тон`,
+      hue: (d) => `${d}° разлике у тону`,
+    },
+    angleFb: {
+      exact: (t, g) => `Оштро око! ${g}° од ${t}°`,
+      narrow: (d, t, g) => `${d}° преуско (${g}° / ${t}°)`,
+      wide: (d, t, g) => `${d}° прешироко (${g}° / ${t}°)`,
+    },
+  },
+}
+
+const hslCss = (c: HslColor) => `hsl(${Math.round(c.h)}, ${Math.round(c.s)}%, ${Math.round(c.l)}%)`
+const clampN = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+function polySvg(pts: readonly Point[], size: number, ox = 0, oy = 0): string {
+  if (pts.length === 0) return ''
+  let d = `M ${(pts[0].x * size + ox).toFixed(1)} ${(pts[0].y * size + oy).toFixed(1)}`
+  for (let i = 1; i < pts.length; i++) {
+    d += ` L ${(pts[i].x * size + ox).toFixed(1)} ${(pts[i].y * size + oy).toFixed(1)}`
+  }
+  return d + ' Z'
+}
+
+function strokeSvg(pts: readonly Point[], size: number): string {
+  if (pts.length === 0) return ''
+  let d = `M ${(pts[0].x * size).toFixed(1)} ${(pts[0].y * size).toFixed(1)}`
+  for (let i = 1; i < pts.length; i++) {
+    d += ` L ${(pts[i].x * size).toFixed(1)} ${(pts[i].y * size).toFixed(1)}`
+  }
+  return d
+}
+
+function downsample(pts: Point[], maxCount = 1200): Point[] {
+  if (pts.length <= maxCount) return pts
+  const out: Point[] = [pts[0]]
+  const step = (pts.length - 1) / (maxCount - 1)
+  for (let i = 1; i < maxCount - 1; i++) {
+    out.push(pts[Math.round(i * step)])
+  }
+  out.push(pts[pts.length - 1])
+  return out
+}
+
+function scoreColor(n: number): string {
+  return n >= 88 ? '#3BE4B0' : n >= 65 ? gold : '#FF8A75'
+}
+
+function playScoreFx(n: number) {
+  if (n >= 88) fx('great-hit')
+  else if (n >= 60) fx('good-hit')
+  else fx('miss')
+}
+
+function feedbackText(ev: TestEvaluation, c: Copy): string {
+  switch (ev.kind) {
+    case 'circle':
+      return c.circleFb[ev.feedbackKey]
+    case 'stopwatch': {
+      if (ev.feedbackKey === 'exact') return c.swFb.exact
+      const s = (Math.abs(ev.diffMs) / 1000).toFixed(2)
+      return ev.feedbackKey === 'early' ? c.swFb.early(s) : c.swFb.late(s)
+    }
+    case 'slice': {
+      if (!ev.crossed || ev.feedbackKey === 'miss') return c.sliceFb.miss
+      const a = (ev.ratioA * 100).toFixed(1)
+      const b = (ev.ratioB * 100).toFixed(1)
+      return c.sliceFb[ev.feedbackKey](a, b)
+    }
+    case 'color': {
+      if (ev.feedbackKey === 'exact') return c.colorFb.exact
+      if (ev.feedbackKey === 'light') return c.colorFb.light(Math.round(Math.abs(ev.dL)))
+      if (ev.feedbackKey === 'dark') return c.colorFb.dark(Math.round(Math.abs(ev.dL)))
+      if (ev.feedbackKey === 'vivid') return c.colorFb.vivid(Math.round(Math.abs(ev.dS)))
+      if (ev.feedbackKey === 'muted') return c.colorFb.muted(Math.round(Math.abs(ev.dS)))
+      return c.colorFb.hue(Math.round(Math.abs(ev.dH)))
+    }
+    case 'angle': {
+      if (ev.feedbackKey === 'exact') return c.angleFb.exact(ev.targetDeg, Math.round(ev.guessDeg))
+      const d = Math.round(Math.abs(ev.diffDeg))
+      return ev.feedbackKey === 'narrow'
+        ? c.angleFb.narrow(d, ev.targetDeg, Math.round(ev.guessDeg))
+        : c.angleFb.wide(d, ev.targetDeg, Math.round(ev.guessDeg))
+    }
+  }
+}
+
+export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
+  const { round, difficulty, locale, exit, finish, report, variant, target, progress } = props
+  const { w, h, reduced, large, calm } = useScreen()
+  const c = COPY[locale] ?? COPY.en
+  const short = h < 750
+
+  const effectiveCalm = Boolean(calm || round.calm || variant === 'calm')
+  const activeTests = useMemo(
+    () => effectiveTests(round, effectiveCalm),
+    [round, effectiveCalm],
+  )
+
+  const [step, setStep] = useState(0)
+  const [moves, setMoves] = useState<Array<PerfectMove | null>>([null, null, null])
+  const [evals, setEvals] = useState<Array<TestEvaluation | null>>([null, null, null])
+  const [stageBox, setStageBox] = useState({ w: w - 20, h: Math.max(240, h - 320) })
+
+  const currentTest = activeTests[step]
+  const currentEval = evals[step]
+
+  const completedCount = evals.filter(Boolean).length
+  const runningAvg = useMemo(() => {
+    const done = evals.filter((e): e is TestEvaluation => e !== null)
+    if (done.length === 0) return 0
+    return Math.round(done.reduce((sum, e) => sum + e.score, 0) / done.length)
+  }, [evals])
+
+  const boardSize = Math.max(188, Math.min(stageBox.w - 18, stageBox.h - 14, 336))
+  const watchSize = Math.max(188, Math.min(stageBox.w - 12, stageBox.h - 10, 340))
+
+  const [statusLine, setStatusLine] = useState<string>('')
+  const [ctaState, setCtaState] = useState<{ label: string; disabled: boolean; action: () => void } | null>(null)
+
+  const commitCraft = (move: PerfectMove, ev: TestEvaluation) => {
+    const nextMoves = [...moves]
+    nextMoves[step] = move
+    const nextEvals = [...evals]
+    nextEvals[step] = ev
+    setMoves(nextMoves)
+    setEvals(nextEvals)
+    setStatusLine(feedbackText(ev, c))
+    playScoreFx(ev.score)
+    progress?.(nextEvals.filter(Boolean).length)
+  }
+
+  const advance = () => {
+    if (!currentEval) return
+    if (step < 2) {
+      setStatusLine('')
+      setCtaState(null)
+      setStep(step + 1)
+    } else {
+      fx('score-lands')
+      const finalMoves = moves as [PerfectMove, PerfectMove, PerfectMove]
+      const summary = activeTests.map((t, i) => `${t.kind}:${evals[i]?.score ?? 0}`).join(' ')
+      report?.(c.badge, `${summary} avg=${runningAvg}`)
+      finish({
+        tests: finalMoves,
+        ...(effectiveCalm ? { calm: true } : {}),
+      })
+    }
+  }
+
+  const footerFeedback = currentEval
+    ? feedbackText(currentEval, c)
+    : statusLine || c.hints[currentTest.kind]
+
+  const ctaLabel = currentEval
+    ? step < 2
+      ? c.next
+      : c.finish
+    : ctaState?.label ?? c.idleCta[currentTest.kind]
+
+  return (
+    <View testID="perfect" style={{ flex: 1 }}>
+      <Sky phase="noon" />
+
+      {/* Compact Top Bar */}
+      <View
+        style={{
+          ...spread,
+          paddingTop: short ? 4 : 12,
+          paddingHorizontal: 10,
+          minHeight: short ? 48 : 56,
+        }}
+      >
+        <Back onPress={exit} />
+        <View
+          style={{
+            ...row,
+            gap: 8,
+            backgroundColor: navy,
+            paddingHorizontal: 12,
+            paddingVertical: 5,
+            borderRadius: 13,
+            borderWidth: 1.5,
+            borderColor: '#FCF4D1',
+          }}
+        >
+          <T title color={gold} size={15} style={{ letterSpacing: 1.2 }}>
+            {c.badge}
+          </T>
+          <View style={{ ...row, gap: 4 }}>
+            {[0, 1, 2].map((i) => {
+              const e = evals[i]
+              const active = i === step
+              return (
+                <View
+                  key={i}
+                  testID={`perfect-pip-${i}`}
+                  style={{
+                    minWidth: e ? 30 : 20,
+                    height: 20,
+                    paddingHorizontal: e ? 4 : 0,
+                    borderRadius: 10,
+                    backgroundColor: e ? scoreColor(e.score) : active ? gold : '#2C425E',
+                    borderWidth: active ? 2 : 1,
+                    borderColor: active ? white : '#102038',
+                    ...center,
+                  }}
+                >
+                  {e ? (
+                    <Text
+                      style={{
+                        fontFamily: 'Onest',
+                        fontSize: 11,
+                        fontWeight: '700',
+                        color: ink,
+                        fontVariant: ['tabular-nums'],
+                        includeFontPadding: false,
+                      }}
+                    >
+                      {e.score}
+                    </Text>
+                  ) : null}
+                </View>
+              )
+            })}
+          </View>
+        </View>
+        <View
+          style={{
+            ...row,
+            gap: 4,
+            backgroundColor: navy,
+            paddingHorizontal: 9,
+            paddingVertical: 5,
+            borderRadius: 12,
+            minHeight: 32,
+          }}
+        >
+          {effectiveCalm && completedCount === 0 ? (
+            <T title color="#7AFFD9" size={15}>
+              {c.calm}
+            </T>
+          ) : (
+            <>
+              <Pic name="icons/medal" size={20} />
+              <T title color={white} size={15} testID="perfect-avg">
+                {runningAvg}
+              </T>
+            </>
+          )}
+        </View>
+      </View>
+
+      {/* Craft Heading */}
+      <View style={{ alignItems: 'center', paddingHorizontal: 14, marginTop: short ? 2 : 6 }}>
+        <T
+          title
+          color={ink}
+          size={Math.min(short ? 27 : 33, w * 0.082)}
+          lines={1}
+          style={{ lineHeight: short ? 31 : 38 }}
+        >
+          {c.titles[currentTest.kind]}
+        </T>
+        {target !== undefined && (
+          <View style={{ ...row, gap: 4, marginTop: 2 }}>
+            <Pic name="icons/banner" size={18} />
+            <T title color={navy} size={15}>
+              {c.target(target)}
+            </T>
+          </View>
+        )}
+      </View>
+
+      {/* Measured Workbench Stage */}
+      <View
+        onLayout={(e) => {
+          const { width, height } = e.nativeEvent.layout
+          if (width > 80 && height > 80) {
+            setStageBox({ w: width, h: height })
+          }
+        }}
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 8,
+          overflow: 'hidden',
+        }}
+      >
+        {currentTest.kind === 'circle' && (
+          <CircleCraft
+            key={`circle-${step}`}
+            test={currentTest}
+            size={boardSize}
+            difficulty={difficulty}
+            evaluation={currentEval as CircleEvaluation | null}
+            c={c}
+            onHint={setStatusLine}
+            onCommit={commitCraft}
+          />
+        )}
+        {currentTest.kind === 'stopwatch' && (
+          <StopwatchCraft
+            key={`sw-${step}`}
+            test={currentTest}
+            size={watchSize}
+            difficulty={difficulty}
+            evaluation={currentEval as StopwatchEvaluation | null}
+            large={large}
+            reduced={reduced}
+            c={c}
+            onHint={setStatusLine}
+            onCta={setCtaState}
+            onCommit={commitCraft}
+          />
+        )}
+        {currentTest.kind === 'slice' && (
+          <SliceCraft
+            key={`slice-${step}`}
+            test={currentTest}
+            size={boardSize}
+            difficulty={difficulty}
+            evaluation={currentEval as SliceEvaluation | null}
+            reduced={reduced}
+            c={c}
+            onHint={setStatusLine}
+            onCommit={commitCraft}
+          />
+        )}
+        {currentTest.kind === 'color' && (
+          <ColorCraft
+            key={`color-${step}`}
+            test={currentTest}
+            maxW={Math.min(stageBox.w - 16, 360)}
+            maxH={stageBox.h - 8}
+            difficulty={difficulty}
+            calm={effectiveCalm}
+            evaluation={currentEval as ColorEvaluation | null}
+            c={c}
+            onHint={setStatusLine}
+            onCta={setCtaState}
+            onCommit={commitCraft}
+          />
+        )}
+        {currentTest.kind === 'angle' && (
+          <AngleCraft
+            key={`angle-${step}`}
+            test={currentTest}
+            maxW={stageBox.w - 16}
+            maxH={stageBox.h - 8}
+            difficulty={difficulty}
+            evaluation={currentEval as AngleEvaluation | null}
+            c={c}
+            onCta={setCtaState}
+            onCommit={commitCraft}
+          />
+        )}
+      </View>
+
+      {/* Navy Console Footer */}
+      <LinearGradient
+        colors={['#0D203B00', navy, ink]}
+        locations={[0, 0.25, 1]}
+        style={{
+          paddingHorizontal: 16,
+          paddingTop: short ? 10 : 14,
+          paddingBottom: short ? 10 : 18,
+          gap: short ? 6 : 10,
+        }}
+      >
+        <View
+          style={{
+            ...row,
+            alignSelf: 'center',
+            backgroundColor: currentEval ? '#143054' : navy,
+            borderRadius: 16,
+            borderWidth: 1.5,
+            borderColor: currentEval ? scoreColor(currentEval.score) : '#2F4D73',
+            paddingHorizontal: 14,
+            paddingVertical: 6,
+            gap: 8,
+            maxWidth: '100%',
+          }}
+        >
+          {currentEval && (
+            <View
+              style={{
+                backgroundColor: scoreColor(currentEval.score),
+                borderRadius: 9,
+                paddingHorizontal: 8,
+                paddingVertical: 2,
+              }}
+            >
+              <T title size={15} color={ink} testID="perfect-craft-score">
+                {currentEval.score}
+              </T>
+            </View>
+          )}
+          <T size={15} color={white} lines={2} style={{ flexShrink: 1 }} testID="perfect-feedback">
+            {footerFeedback}
+          </T>
+        </View>
+
+        <CTA
+          testID="perfect-cta"
+          label={ctaLabel}
+          disabled={!currentEval && (!ctaState || ctaState.disabled)}
+          onPress={currentEval ? advance : ctaState?.action}
+        />
+      </LinearGradient>
+    </View>
+  )
+}
+
+// ============================================================
+// 1. Chalk Circle Craft
+// ============================================================
+
+function CircleCraft({
+  test,
+  size,
+  difficulty,
+  evaluation,
+  c,
+  onHint,
+  onCommit,
+}: {
+  test: CircleTest
+  size: number
+  difficulty: PerfectRound['difficulty']
+  evaluation: CircleEvaluation | null
+  c: Copy
+  onHint: (msg: string) => void
+  onCommit: (move: PerfectMove, ev: TestEvaluation) => void
+}) {
+  const inner = Math.round(size * INNER_FRAC)
+  const off = Math.round(size * INNER_OFFSET)
+  const [pts, setPts] = useState<Point[]>([])
+
+  const ptsRef = useRef<Point[]>([])
+  const innerRef = useRef(inner)
+  const lockedRef = useRef(!!evaluation)
+  const testRef = useRef(test)
+  const diffRef = useRef(difficulty)
+  const onCommitRef = useRef(onCommit)
+  const onHintRef = useRef(onHint)
+  const lastFxRef = useRef(0)
+
+  innerRef.current = inner
+  lockedRef.current = !!evaluation
+  testRef.current = test
+  diffRef.current = difficulty
+  onCommitRef.current = onCommit
+  onHintRef.current = onHint
+
+  const pan = usePanGesture({
+    runOnJS: true,
+    minDistance: 0,
+    maxPointers: 1,
+    onBegin: (e) => {
+      if (lockedRef.current) return
+      const s = innerRef.current
+      const p = { x: clampN(e.x / s, -0.08, 1.08), y: clampN(e.y / s, -0.08, 1.08) }
+      ptsRef.current = [p]
+      setPts([p])
+      onHintRef.current('')
+    },
+    onUpdate: (e) => {
+      if (lockedRef.current) return
+      const s = innerRef.current
+      const p = { x: clampN(e.x / s, -0.08, 1.08), y: clampN(e.y / s, -0.08, 1.08) }
+      const arr = ptsRef.current
+      const prev = arr[arr.length - 1]
+      if (!prev || Math.hypot(p.x - prev.x, p.y - prev.y) >= 0.008) {
+        const next = [...arr, p]
+        ptsRef.current = next
+        setPts(next)
+        const now = Date.now()
+        if (now - lastFxRef.current > 240) {
+          fx('line-draws', 0.96 + Math.random() * 0.1)
+          lastFxRef.current = now
+        }
+      }
+    },
+    onFinalize: () => {
+      if (lockedRef.current) return
+      const raw = ptsRef.current
+      let arc = 0
+      for (let i = 1; i < raw.length; i++) {
+        arc += Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y)
+      }
+      if (raw.length < 8 || arc < 0.25) {
+        onHintRef.current(c.redrawHint)
+        return
+      }
+      const clean = downsample(raw, 1200)
+      const move: PerfectMove = { kind: 'circle', points: clean }
+      const ev = evaluateCircle(testRef.current, move, diffRef.current)
+      lockedRef.current = true
+      onCommitRef.current(move, ev)
+    },
+  })
+
+  const dPath = useMemo(() => strokeSvg(pts, inner), [pts, inner])
+  const fitSvg = useMemo(() => {
+    if (!evaluation) return ''
+    const { cx, cy, r } = evaluation.fitted
+    const sx = cx * inner
+    const sy = cy * inner
+    const sr = Math.max(4, r * inner)
+    return `M ${(sx + sr).toFixed(1)} ${sy.toFixed(1)} A ${sr.toFixed(1)} ${sr.toFixed(1)} 0 1 0 ${(sx - sr).toFixed(1)} ${sy.toFixed(1)} A ${sr.toFixed(1)} ${sr.toFixed(1)} 0 1 0 ${(sx + sr).toFixed(1)} ${sy.toFixed(1)} Z`
+  }, [evaluation, inner])
+
+  return (
+    <View style={{ alignItems: 'center', gap: 6 }}>
+      <View
+        testID="circle-board"
+        style={{
+          width: size,
+          height: size,
+          borderRadius: 12,
+          overflow: 'hidden',
+          boxShadow: '0 8px 18px rgba(7,21,47,0.34)',
+        }}
+      >
+        <Pic name="games/slate" size={size} style={{ position: 'absolute' }} />
+        <GestureDetector gesture={pan} touchAction="none">
+          <View
+            testID="circle-pad"
+            collapsable={false}
+            style={{ position: 'absolute', left: off, top: off, width: inner, height: inner }}
+          >
+            <Canvas style={{ width: inner, height: inner }} pointerEvents="none">
+              {/* Subtle center pin dot — no traceable ring */}
+              <Circle
+                cx={test.guideCenter.x * inner}
+                cy={test.guideCenter.y * inner}
+                r={4.5}
+                color="rgba(255,244,209,0.55)"
+              />
+              {dPath ? (
+                <>
+                  <Path
+                    path={dPath}
+                    color="rgba(16,26,43,0.35)"
+                    style="stroke"
+                    strokeWidth={8}
+                    strokeCap="round"
+                    strokeJoin="round"
+                  />
+                  <Path
+                    path={dPath}
+                    color="#FFF8E7"
+                    style="stroke"
+                    strokeWidth={4.5}
+                    strokeCap="round"
+                    strokeJoin="round"
+                  />
+                </>
+              ) : null}
+              {evaluation && fitSvg ? (
+                <Path path={fitSvg} color={gold} style="stroke" strokeWidth={2.5}>
+                  <DashPathEffect intervals={[8, 6]} />
+                </Path>
+              ) : null}
+            </Canvas>
+          </View>
+        </GestureDetector>
+        <Pic
+          name="games/chalk"
+          size={Math.round(size * 0.16)}
+          style={{ position: 'absolute', right: 4, bottom: 2, opacity: 0.92 }}
+        />
+      </View>
+
+      {evaluation && (
+        <View style={{ ...row, gap: 6 }}>
+          {[
+            [c.roundness, evaluation.roundness],
+            [c.loop, evaluation.coverage],
+            [c.join, evaluation.closure],
+          ].map(([label, val]) => (
+            <View
+              key={String(label)}
+              style={{
+                backgroundColor: navy,
+                borderRadius: 10,
+                paddingHorizontal: 10,
+                paddingVertical: 3,
+                borderWidth: 1,
+                borderColor: '#48688D',
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: 'Onest',
+                  fontSize: 13,
+                  color: '#CFE4FF',
+                  fontVariant: ['tabular-nums'],
+                }}
+              >
+                {label} <Text style={{ color: gold, fontWeight: '700' }}>{val}</Text>
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
+    </View>
+  )
+}
+
+// ============================================================
+// 2. Brass Stopwatch Craft
+// ============================================================
+
+function StopwatchCraft({
+  test,
+  size,
+  difficulty,
+  evaluation,
+  large,
+  reduced,
+  c,
+  onHint,
+  onCta,
+  onCommit,
+}: {
+  test: StopwatchTest
+  size: number
+  difficulty: PerfectRound['difficulty']
+  evaluation: StopwatchEvaluation | null
+  large: boolean
+  reduced: boolean
+  c: Copy
+  onHint: (msg: string) => void
+  onCta: (s: { label: string; disabled: boolean; action: () => void } | null) => void
+  onCommit: (move: PerfectMove, ev: TestEvaluation) => void
+}) {
+  const [phase, setPhase] = useState<'idle' | 'running' | 'done'>(evaluation ? 'done' : 'idle')
+  const [elapsedMs, setElapsedMs] = useState(evaluation ? evaluation.stoppedMs : 0)
+  const startRef = useRef(0)
+  const rafRef = useRef(0)
+  const stoppedRef = useRef(!!evaluation)
+  const lastSecRef = useRef(0)
+  const hidRef = useRef(false)
+
+  const stopWatch = () => {
+    if (stoppedRef.current || startRef.current === 0) return
+    const nowMs = performance.now() - startRef.current
+    if (nowMs < 180) return // ignore accidental bounce on the start tap itself
+    stoppedRef.current = true
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    const stoppedMs = Math.min(15000, Math.max(100, Math.round(nowMs)))
+    setElapsedMs(stoppedMs)
+    setPhase('done')
+    fx('dial-locks')
+    const move: PerfectMove = { kind: 'stopwatch', stoppedMs }
+    const ev = evaluateStopwatch(test, move, difficulty)
+    onCommit(move, ev)
+  }
+
+  const startWatch = () => {
+    if (stoppedRef.current || phase === 'running') return
+    startRef.current = performance.now()
+    lastSecRef.current = 0
+    hidRef.current = false
+    setPhase('running')
+    fx('dial-locks', 1.15)
+    onHint(c.holdSteady)
+
+    let lastPaint = 0
+    const frame = (t: number) => {
+      if (stoppedRef.current) return
+      const ms = t - startRef.current
+      if (ms >= 15000) {
+        stopWatch()
+        return
+      }
+      const sec = Math.floor(ms / 1000)
+      if (sec > lastSecRef.current) {
+        lastSecRef.current = sec
+        fx('dial-turn', 0.94 + sec * 0.02)
+      }
+      if (!hidRef.current && ms >= test.hideAfterMs) {
+        hidRef.current = true
+        onHint(c.runningHidden)
+      }
+      const stepMs = reduced ? 80 : 16
+      if (t - lastPaint >= stepMs) {
+        setElapsedMs(ms)
+        lastPaint = t
+      }
+      rafRef.current = requestAnimationFrame(frame)
+    }
+    rafRef.current = requestAnimationFrame(frame)
+  }
+
+  useEffect(() => {
+    if (evaluation || phase === 'done') {
+      onCta(null)
+    } else if (phase === 'idle') {
+      onCta({ label: c.start, disabled: false, action: startWatch })
+    } else {
+      onCta({ label: c.stop, disabled: false, action: stopWatch })
+    }
+  }, [phase, evaluation])
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    }
+  }, [])
+
+  const hidden = phase === 'running' && elapsedMs >= test.hideAfterMs
+  const displaySec = evaluation ? evaluation.stoppedMs : elapsedMs
+  const readoutText =
+    phase === 'idle' ? '0.00' : hidden ? '• • •' : (displaySec / 1000).toFixed(2)
+
+  // Dial coordinates anchored precisely on assets/games/stopwatch.webp (768×768)
+  const cx = size * SW_CX
+  const cy = size * SW_CY
+  const jewelR = size * (260 / 768)
+  const targetAngle = (STOPWATCH_TARGET_MS / 1000 / 60) * Math.PI * 2 - Math.PI / 2
+  const jx = cx + Math.cos(targetAngle) * jewelR
+  const jy = cy + Math.sin(targetAngle) * jewelR
+
+  const needleVisible = phase !== 'running' || !hidden
+  const needleAngle = ((displaySec / 1000) / 60) * Math.PI * 2 - Math.PI / 2
+  const needleLen = size * (205 / 768)
+  const nx = cx + Math.cos(needleAngle) * needleLen
+  const ny = cy + Math.sin(needleAngle) * needleLen
+
+  const readoutFont = Math.max(15, (size * 102) / 768 / (large ? 1.16 : 1))
+
+  return (
+    <View style={{ alignItems: 'center', gap: 8 }}>
+      <Pressable
+        testID="stopwatch-touch"
+        accessibilityRole="button"
+        accessibilityLabel={phase === 'running' ? c.stop : c.start}
+        onPressIn={() => {
+          if (phase === 'running') stopWatch()
+          else if (phase === 'idle') startWatch()
+        }}
+        onPress={() => {
+          if (phase === 'running') stopWatch()
+          else if (phase === 'idle') startWatch()
+        }}
+        style={{ width: size, height: size }}
+      >
+        <View
+          testID="stopwatch-img"
+          pointerEvents="none"
+          style={{ width: size, height: size, pointerEvents: 'none' } as any}
+        >
+          <Pic name="games/stopwatch" size={size} style={{ position: 'absolute' }} />
+
+          <Canvas
+            style={{ width: size, height: size, pointerEvents: 'none' } as any}
+            pointerEvents="none"
+          >
+            {/* Gold jewel marking tick 7 (7.00s) */}
+            <Circle cx={jx} cy={jy} r={Math.max(5.5, size * 0.02)} color="#734000" />
+            <Circle cx={jx} cy={jy} r={Math.max(4, size * 0.015)} color={gold} />
+            {needleVisible && phase !== 'idle' ? (
+              <>
+                <Line
+                  p1={vec(cx, cy)}
+                  p2={vec(nx, ny)}
+                  color="rgba(16,26,43,0.22)"
+                  style="stroke"
+                  strokeWidth={4}
+                  strokeCap="round"
+                />
+                <Line
+                  p1={vec(cx, cy)}
+                  p2={vec(nx, ny)}
+                  color="#C81E3A"
+                  style="stroke"
+                  strokeWidth={2.5}
+                  strokeCap="round"
+                />
+              </>
+            ) : null}
+          </Canvas>
+
+          {/* Live timer window centered strictly at (0.5, 0.567) */}
+          <View
+            testID="stopwatch-readout"
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: size * SW_WIN_X,
+              top: size * SW_WIN_Y,
+              width: size * SW_WIN_W,
+              height: size * SW_WIN_H,
+              ...center,
+            }}
+          >
+            <T
+              title
+              size={readoutFont}
+              color={hidden ? '#6A7B92' : ink}
+              lines={1}
+              style={{ letterSpacing: hidden ? 2 : -1 }}
+            >
+              {readoutText}
+            </T>
+          </View>
+        </View>
+      </Pressable>
+
+      <View
+        style={{
+          ...row,
+          gap: 8,
+          backgroundColor: navy,
+          borderRadius: 12,
+          paddingHorizontal: 12,
+          paddingVertical: 4,
+          borderWidth: 1,
+          borderColor: evaluation ? scoreColor(evaluation.score) : '#4B6A90',
+        }}
+      >
+        <Text
+          style={{
+            fontFamily: 'Onest',
+            fontSize: 13,
+            color: '#CFE4FF',
+            fontVariant: ['tabular-nums'],
+          }}
+        >
+          {c.targetChip} <Text style={{ color: gold, fontWeight: '700' }}>7.00s</Text>
+        </Text>
+        {evaluation && (
+          <Text
+            style={{
+              fontFamily: 'Onest',
+              fontSize: 13,
+              color: scoreColor(evaluation.score),
+              fontWeight: '700',
+              fontVariant: ['tabular-nums'],
+            }}
+          >
+            {evaluation.diffMs >= 0 ? '+' : ''}
+            {(evaluation.diffMs / 1000).toFixed(2)}s
+          </Text>
+        )}
+      </View>
+    </View>
+  )
+}
+
+// ============================================================
+// 3. Tile Slice Craft
+// ============================================================
+
+function SliceCraft({
+  test,
+  size,
+  difficulty,
+  evaluation,
+  reduced,
+  c,
+  onHint,
+  onCommit,
+}: {
+  test: SliceTest
+  size: number
+  difficulty: PerfectRound['difficulty']
+  evaluation: SliceEvaluation | null
+  reduced: boolean
+  c: Copy
+  onHint: (msg: string) => void
+  onCommit: (move: PerfectMove, ev: TestEvaluation) => void
+}) {
+  const inner = Math.round(size * INNER_FRAC)
+  const off = Math.round(size * INNER_OFFSET)
+  const [drag, setDrag] = useState<{ a: Point; b: Point } | null>(null)
+
+  const dragRef = useRef<{ a: Point; b: Point } | null>(null)
+  const innerRef = useRef(inner)
+  const lockedRef = useRef(!!evaluation)
+  const testRef = useRef(test)
+  const diffRef = useRef(difficulty)
+  const onCommitRef = useRef(onCommit)
+  const onHintRef = useRef(onHint)
+
+  innerRef.current = inner
+  lockedRef.current = !!evaluation
+  testRef.current = test
+  diffRef.current = difficulty
+  onCommitRef.current = onCommit
+  onHintRef.current = onHint
+
+  const pan = usePanGesture({
+    runOnJS: true,
+    minDistance: 0,
+    maxPointers: 1,
+    onBegin: (e) => {
+      if (lockedRef.current) return
+      const s = innerRef.current
+      const p = { x: clampN(e.x / s, -0.08, 1.08), y: clampN(e.y / s, -0.08, 1.08) }
+      const d = { a: p, b: p }
+      dragRef.current = d
+      setDrag(d)
+      onHintRef.current('')
+    },
+    onUpdate: (e) => {
+      if (lockedRef.current || !dragRef.current) return
+      const s = innerRef.current
+      const b = { x: clampN(e.x / s, -0.08, 1.08), y: clampN(e.y / s, -0.08, 1.08) }
+      const d = { a: dragRef.current.a, b }
+      dragRef.current = d
+      setDrag(d)
+    },
+    onFinalize: () => {
+      if (lockedRef.current || !dragRef.current) return
+      const { a, b } = dragRef.current
+      if (Math.hypot(b.x - a.x, b.y - a.y) < 0.05) {
+        dragRef.current = null
+        setDrag(null)
+        onHintRef.current(c.resliceHint)
+        return
+      }
+      const move: PerfectMove = { kind: 'slice', a, b }
+      const ev = evaluateSlice(testRef.current, move, diffRef.current)
+      if (!ev.crossed) {
+        dragRef.current = null
+        setDrag(null)
+        onHintRef.current(c.resliceHint)
+        return
+      }
+      lockedRef.current = true
+      fx('dial-locks', 0.9)
+      onCommitRef.current(move, ev)
+    },
+  })
+
+  const mat = MATERIAL_GRADIENTS[test.material] ?? MATERIAL_GRADIENTS.terracotta
+  const wholePath = useMemo(() => polySvg(test.vertices, inner), [test.vertices, inner])
+
+  const sep = useMemo(() => {
+    if (!evaluation || !drag || reduced) return { ax: 0, ay: 0, bx: 0, by: 0 }
+    const dx = drag.b.x - drag.a.x
+    const dy = drag.b.y - drag.a.y
+    const len = Math.hypot(dx, dy) || 1
+    // Normal pointing left of a->b (matching keepLeft = true in clipPolygonHalfPlane)
+    const nx = -dy / len
+    const ny = dx / len
+    const shift = 6
+    return { ax: nx * shift, ay: ny * shift, bx: -nx * shift, by: -ny * shift }
+  }, [evaluation, drag, reduced])
+
+  const pathA = useMemo(
+    () => (evaluation ? polySvg(evaluation.polyA, inner, sep.ax, sep.ay) : ''),
+    [evaluation, inner, sep],
+  )
+  const pathB = useMemo(
+    () => (evaluation ? polySvg(evaluation.polyB, inner, sep.bx, sep.by) : ''),
+    [evaluation, inner, sep],
+  )
+
+  const idealSvg = useMemo(() => {
+    if (!evaluation) return ''
+    const { a, b } = evaluation.idealLine
+    return `M ${(a.x * inner).toFixed(1)} ${(a.y * inner).toFixed(1)} L ${(b.x * inner).toFixed(1)} ${(b.y * inner).toFixed(1)}`
+  }, [evaluation, inner])
+
+  const dragSvg = drag
+    ? `M ${(drag.a.x * inner).toFixed(1)} ${(drag.a.y * inner).toFixed(1)} L ${(drag.b.x * inner).toFixed(1)} ${(drag.b.y * inner).toFixed(1)}`
+    : ''
+
+  return (
+    <View
+      testID="slice-board"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 12,
+        overflow: 'hidden',
+        boxShadow: '0 8px 18px rgba(7,21,47,0.34)',
+      }}
+    >
+      <Pic name="games/slate" size={size} style={{ position: 'absolute' }} />
+      <GestureDetector gesture={pan} touchAction="none">
+        <View
+          testID="slice-pad"
+          collapsable={false}
+          style={{ position: 'absolute', left: off, top: off, width: inner, height: inner }}
+        >
+          <Canvas style={{ width: inner, height: inner }} pointerEvents="none">
+            {!evaluation ? (
+              <>
+                <Path path={wholePath} color="rgba(5,12,24,0.42)" />
+                <Path path={wholePath}>
+                  <SkiaGradient
+                    start={vec(inner * 0.2, inner * 0.15)}
+                    end={vec(inner * 0.85, inner * 0.85)}
+                    colors={[mat.hi, mat.mid, mat.lo]}
+                  />
+                </Path>
+                <Path path={wholePath} color={mat.rim} style="stroke" strokeWidth={2.5} strokeJoin="round" />
+              </>
+            ) : (
+              <>
+                <Path path={pathA}>
+                  <SkiaGradient
+                    start={vec(inner * 0.2, inner * 0.15)}
+                    end={vec(inner * 0.85, inner * 0.85)}
+                    colors={[mat.hi, mat.mid, mat.lo]}
+                  />
+                </Path>
+                <Path path={pathA} color={mat.rim} style="stroke" strokeWidth={2} strokeJoin="round" />
+                <Path path={pathB}>
+                  <SkiaGradient
+                    start={vec(inner * 0.2, inner * 0.15)}
+                    end={vec(inner * 0.85, inner * 0.85)}
+                    colors={[mat.hi, mat.mid, mat.lo]}
+                  />
+                </Path>
+                <Path path={pathB} color={mat.rim} style="stroke" strokeWidth={2} strokeJoin="round" />
+              </>
+            )}
+
+            {dragSvg ? (
+              <>
+                <Path path={dragSvg} color="#FFF8E7" style="stroke" strokeWidth={3} strokeCap="round">
+                  <DashPathEffect intervals={[7, 5]} />
+                </Path>
+                {!evaluation && drag && (
+                  <>
+                    <Circle cx={drag.a.x * inner} cy={drag.a.y * inner} r={6} color={gold} />
+                    <Circle cx={drag.b.x * inner} cy={drag.b.y * inner} r={6} color={gold} />
+                  </>
+                )}
+              </>
+            ) : null}
+
+            {evaluation && idealSvg ? (
+              <Path path={idealSvg} color={gold} style="stroke" strokeWidth={2.5} strokeCap="round">
+                <DashPathEffect intervals={[8, 6]} />
+              </Path>
+            ) : null}
+          </Canvas>
+
+          {evaluation &&
+            [
+              { pt: evaluation.centroidA, ox: sep.ax, oy: sep.ay, pct: evaluation.ratioA },
+              { pt: evaluation.centroidB, ox: sep.bx, oy: sep.by, pct: evaluation.ratioB },
+            ].map((half, i) => {
+              const lx = clampN(half.pt.x * inner + half.ox - 28, 4, inner - 58)
+              const ly = clampN(half.pt.y * inner + half.oy - 13, 4, inner - 26)
+              return (
+                <View
+                  key={i}
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    left: lx,
+                    top: ly,
+                    width: 56,
+                    paddingVertical: 2,
+                    borderRadius: 8,
+                    backgroundColor: 'rgba(13,32,59,0.88)',
+                    borderWidth: 1,
+                    borderColor: white,
+                    ...center,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: 'Onest',
+                      fontSize: 13,
+                      fontWeight: '700',
+                      color: white,
+                      fontVariant: ['tabular-nums'],
+                    }}
+                  >
+                    {(half.pct * 100).toFixed(1)}%
+                  </Text>
+                </View>
+              )
+            })}
+        </View>
+      </GestureDetector>
+    </View>
+  )
+}
+
+// ============================================================
+// 4. Pigment Memory Craft
+// ============================================================
+
+function PigmentSlider({
+  label,
+  value,
+  min,
+  max,
+  gradientColors,
+  onChange,
+  disabled,
+  testID,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  gradientColors: string[]
+  onChange: (next: number) => void
+  disabled: boolean
+  testID: string
+}) {
+  const [trackW, setTrackW] = useState(200)
+  const wRef = useRef(trackW)
+  const onChangeRef = useRef(onChange)
+  const disabledRef = useRef(disabled)
+  wRef.current = trackW
+  onChangeRef.current = onChange
+  disabledRef.current = disabled
+
+  const updateFromX = (x: number) => {
+    if (disabledRef.current) return
+    const ratio = clampN(x / Math.max(1, wRef.current), 0, 1)
+    onChangeRef.current(Math.round(min + ratio * (max - min)))
+  }
+
+  const pan = usePanGesture({
+    runOnJS: true,
+    minDistance: 0,
+    maxPointers: 1,
+    onBegin: (e) => updateFromX(e.x),
+    onUpdate: (e) => updateFromX(e.x),
+  })
+
+  const pct = clampN((value - min) / (max - min), 0, 1)
+  const step = max - min > 120 ? 3 : 2
+
+  return (
+    <View style={{ ...row, gap: 6, width: '100%' }}>
+      <Text
+        style={{
+          width: 44,
+          fontFamily: 'Onest',
+          fontSize: 13,
+          fontWeight: '700',
+          color: ink,
+          textAlign: 'left',
+        }}
+      >
+        {label}
+      </Text>
+      <Tap
+        label={`${label} minus`}
+        disabled={disabled}
+        onPress={() => onChange(clampN(value - step, min, max))}
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 12,
+          backgroundColor: navy,
+          ...center,
+        }}
+      >
+        <T title size={22} color={white}>
+          −
+        </T>
+      </Tap>
+      <GestureDetector gesture={pan} touchAction="none">
+        <View
+          testID={testID}
+          collapsable={false}
+          onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}
+          style={{
+            flex: 1,
+            height: 44,
+            justifyContent: 'center',
+          }}
+        >
+          <LinearGradient
+            colors={gradientColors as [string, string, ...string[]]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={{
+              height: 18,
+              borderRadius: 9,
+              borderWidth: 2,
+              borderColor: ink,
+            }}
+          />
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: `${pct * 100}%` as any,
+              marginLeft: -13,
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              backgroundColor: white,
+              borderWidth: 3,
+              borderColor: ink,
+              boxShadow: '0 2px 5px rgba(0,0,0,0.35)',
+            }}
+          />
+        </View>
+      </GestureDetector>
+      <Tap
+        label={`${label} plus`}
+        disabled={disabled}
+        onPress={() => onChange(clampN(value + step, min, max))}
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 12,
+          backgroundColor: navy,
+          ...center,
+        }}
+      >
+        <T title size={22} color={white}>
+          +
+        </T>
+      </Tap>
+    </View>
+  )
+}
+
+function ColorCraft({
+  test,
+  maxW,
+  maxH,
+  difficulty,
+  calm,
+  evaluation,
+  c,
+  onHint,
+  onCta,
+  onCommit,
+}: {
+  test: ColorTest
+  maxW: number
+  maxH: number
+  difficulty: PerfectRound['difficulty']
+  calm: boolean
+  evaluation: ColorEvaluation | null
+  c: Copy
+  onHint: (msg: string) => void
+  onCta: (s: { label: string; disabled: boolean; action: () => void } | null) => void
+  onCommit: (move: PerfectMove, ev: TestEvaluation) => void
+}) {
+  const [phase, setPhase] = useState<'memorize' | 'match' | 'done'>(evaluation ? 'done' : 'memorize')
+  const [guess, setGuess] = useState<HslColor>({ ...test.start })
+  const [memFrac, setMemFrac] = useState(1)
+
+  const guessRef = useRef(guess)
+  guessRef.current = guess
+
+  const toMatch = () => {
+    setPhase((p) => (p === 'memorize' ? 'match' : p))
+  }
+
+  const lock = () => {
+    const move: PerfectMove = { kind: 'color', guess: { ...guessRef.current } }
+    const ev = evaluateColor(test, move, difficulty)
+    setPhase('done')
+    onCommit(move, ev)
+  }
+
+  useEffect(() => {
+    if (phase !== 'memorize' || calm) return
+    const start = performance.now()
+    let id = 0
+    const tick = (t: number) => {
+      const rem = 1 - (t - start) / test.memorizeMs
+      if (rem <= 0) {
+        setMemFrac(0)
+        setPhase('match')
+        return
+      }
+      setMemFrac(rem)
+      id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  }, [phase, calm, test.memorizeMs])
+
+  useEffect(() => {
+    if (evaluation || phase === 'done') {
+      onCta(null)
+    } else if (phase === 'memorize') {
+      onCta({ label: c.hideMix, disabled: false, action: toMatch })
+    } else {
+      onHint(c.mixHint)
+      onCta({ label: c.lockColor, disabled: false, action: lock })
+    }
+  }, [phase, evaluation])
+
+  const cardW = Math.min(maxW, 340)
+  const tileH = phase === 'memorize' ? clampN(maxH - 72, 130, 210) : clampN(maxH - 186, 86, 150)
+
+  const hueStops = ['#FF3B30', '#FFCC00', '#34C759', '#00C7BE', '#007AFF', '#AF52DE', '#FF3B30']
+  const satStops = [hslCss({ h: guess.h, s: 0, l: guess.l }), hslCss({ h: guess.h, s: 100, l: guess.l })]
+  const lightStops = ['#141821', hslCss({ h: guess.h, s: guess.s, l: 50 }), '#FFFFFF']
+
+  return (
+    <View style={{ width: cardW, alignItems: 'center', gap: 10 }}>
+      {phase === 'memorize' ? (
+        <View
+          testID="color-target"
+          style={{
+            width: cardW,
+            height: tileH,
+            borderRadius: 20,
+            backgroundColor: hslCss(test.target),
+            borderWidth: 6,
+            borderColor: '#FFFDF7',
+            boxShadow: '0 8px 18px rgba(7,21,47,0.32)',
+            justifyContent: 'flex-end',
+            padding: 12,
+          }}
+        >
+          {!calm && (
+            <View
+              style={{
+                height: 8,
+                borderRadius: 4,
+                backgroundColor: 'rgba(16,26,43,0.28)',
+                overflow: 'hidden',
+              }}
+            >
+              <View
+                style={{
+                  width: `${Math.round(memFrac * 100)}%` as any,
+                  height: '100%',
+                  backgroundColor: white,
+                }}
+              />
+            </View>
+          )}
+        </View>
+      ) : (
+        <View style={{ width: cardW, gap: 8 }}>
+          <View
+            style={{
+              ...row,
+              width: cardW,
+              height: tileH,
+              borderRadius: 20,
+              borderWidth: 5,
+              borderColor: '#FFFDF7',
+              overflow: 'hidden',
+              boxShadow: '0 8px 18px rgba(7,21,47,0.32)',
+            }}
+          >
+            <View
+              testID="color-target"
+              style={{
+                flex: 1,
+                height: '100%',
+                backgroundColor: evaluation ? hslCss(test.target) : '#20324B',
+                ...center,
+              }}
+            >
+              {!evaluation ? (
+                <T title size={38} color="#9BB6D6">
+                  ?
+                </T>
+              ) : (
+                <View
+                  style={{
+                    position: 'absolute',
+                    bottom: 6,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                    borderRadius: 8,
+                    backgroundColor: 'rgba(13,32,59,0.78)',
+                  }}
+                >
+                  <T title size={15} color={white}>
+                    {c.targetChip}
+                  </T>
+                </View>
+              )}
+            </View>
+            <View style={{ width: evaluation ? 3 : 2, height: '100%', backgroundColor: evaluation ? gold : '#FFFDF7' }} />
+            <View
+              testID="color-mix"
+              style={{
+                flex: 1,
+                height: '100%',
+                backgroundColor: hslCss(guess),
+                ...center,
+              }}
+            >
+              {evaluation && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    bottom: 6,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                    borderRadius: 8,
+                    backgroundColor: 'rgba(13,32,59,0.78)',
+                  }}
+                >
+                  <T title size={15} color={gold}>
+                    {c.yoursChip}
+                  </T>
+                </View>
+              )}
+            </View>
+          </View>
+
+          {!evaluation && (
+            <View style={{ width: cardW, gap: 4 }}>
+              <PigmentSlider
+                testID="slider-hue"
+                label={c.hue}
+                value={guess.h}
+                min={0}
+                max={360}
+                gradientColors={hueStops}
+                disabled={false}
+                onChange={(h) => setGuess((g) => ({ ...g, h }))}
+              />
+              <PigmentSlider
+                testID="slider-sat"
+                label={c.sat}
+                value={guess.s}
+                min={0}
+                max={100}
+                gradientColors={satStops}
+                disabled={false}
+                onChange={(s) => setGuess((g) => ({ ...g, s }))}
+              />
+              <PigmentSlider
+                testID="slider-light"
+                label={c.light}
+                value={guess.l}
+                min={10}
+                max={92}
+                gradientColors={lightStops}
+                disabled={false}
+                onChange={(l) => setGuess((g) => ({ ...g, l }))}
+              />
+            </View>
+          )}
+        </View>
+      )}
+    </View>
+  )
+}
+
+// ============================================================
+// 5. Draftsman's Angle Craft
+// ============================================================
+
+function wedgePath(cx: number, cy: number, r: number, baseDeg: number, sweepDeg: number): string {
+  const steps = Math.max(8, Math.ceil(sweepDeg / 6))
+  let d = `M ${cx.toFixed(1)} ${cy.toFixed(1)}`
+  for (let i = 0; i <= steps; i++) {
+    const rad = ((baseDeg + (sweepDeg * i) / steps) * Math.PI) / 180
+    d += ` L ${(cx + Math.cos(rad) * r).toFixed(1)} ${(cy - Math.sin(rad) * r).toFixed(1)}`
+  }
+  return d + ' Z'
+}
+
+function AngleCraft({
+  test,
+  maxW,
+  maxH,
+  difficulty,
+  evaluation,
+  c,
+  onCta,
+  onCommit,
+}: {
+  test: AngleTest
+  maxW: number
+  maxH: number
+  difficulty: PerfectRound['difficulty']
+  evaluation: AngleEvaluation | null
+  c: Copy
+  onCta: (s: { label: string; disabled: boolean; action: () => void } | null) => void
+  onCommit: (move: PerfectMove, ev: TestEvaluation) => void
+}) {
+  const [angleDeg, setAngleDeg] = useState(test.startDeg)
+  const angleRef = useRef(angleDeg)
+  angleRef.current = angleDeg
+
+  const refH = clampN(Math.round(maxH * 0.3), 92, 126)
+  const boardSize = Math.max(176, Math.min(maxW - 8, maxH - refH - 54, 286))
+  const inner = Math.round(boardSize * INNER_FRAC)
+  const off = Math.round(boardSize * INNER_OFFSET)
+
+  const innerRef = useRef(inner)
+  const lockedRef = useRef(!!evaluation)
+  innerRef.current = inner
+  lockedRef.current = !!evaluation
+
+  const updateFromPointer = (px: number, py: number) => {
+    if (lockedRef.current) return
+    const cx = innerRef.current * 0.5
+    const cy = innerRef.current * 0.5
+    const dx = px - cx
+    const dy = -(py - cy) // mathematical CCW angle
+    if (Math.hypot(dx, dy) < 12) return
+    const ptrDeg = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360
+    let delta = ((ptrDeg - test.playerBaseDeg) % 360 + 360) % 360
+    // Clamp smoothly without wrap-around jump across 180°..360°
+    if (delta > 179) {
+      delta = delta > 270 ? 1 : 179
+    }
+    setAngleDeg(Math.round(clampN(delta, 1, 179)))
+  }
+
+  const pan = usePanGesture({
+    runOnJS: true,
+    minDistance: 0,
+    maxPointers: 1,
+    onBegin: (e) => updateFromPointer(e.x, e.y),
+    onUpdate: (e) => updateFromPointer(e.x, e.y),
+  })
+
+  const lock = () => {
+    const move: PerfectMove = { kind: 'angle', angleDeg: angleRef.current }
+    const ev = evaluateAngle(test, move, difficulty)
+    fx('dial-locks', 1.04)
+    onCommit(move, ev)
+  }
+
+  useEffect(() => {
+    if (evaluation) onCta(null)
+    else onCta({ label: c.lockAngle, disabled: false, action: lock })
+  }, [evaluation])
+
+  const refCx = boardSize * 0.5
+  const refCy = refH * 0.52
+  const refR = Math.min(boardSize, refH) * 0.36
+  const refBaseRad = (test.referenceBaseDeg * Math.PI) / 180
+  const refArmRad = ((test.referenceBaseDeg + test.targetDeg) * Math.PI) / 180
+
+  const cx = inner * 0.5
+  const cy = inner * 0.5
+  const armR = inner * 0.42
+  const baseRad = (test.playerBaseDeg * Math.PI) / 180
+  const curRad = ((test.playerBaseDeg + angleDeg) * Math.PI) / 180
+  const tgtRad = ((test.playerBaseDeg + test.targetDeg) * Math.PI) / 180
+
+  const knobX = cx + Math.cos(curRad) * armR
+  const knobY = cy - Math.sin(curRad) * armR
+
+  return (
+    <View style={{ alignItems: 'center', gap: 6 }}>
+      {/* Reference Bevel Card (no degrees shown before reveal) */}
+      <View
+        testID="angle-ref"
+        style={{
+          width: boardSize,
+          height: refH,
+          borderRadius: 16,
+          backgroundColor: navy,
+          borderWidth: 2,
+          borderColor: '#FFDA72',
+          overflow: 'hidden',
+          boxShadow: '0 4px 12px rgba(7,21,47,0.32)',
+        }}
+      >
+        <Canvas style={{ width: boardSize, height: refH }} pointerEvents="none">
+          <Path
+            path={wedgePath(refCx, refCy, refR * 0.72, test.referenceBaseDeg, test.targetDeg)}
+            color="rgba(255,194,26,0.28)"
+          />
+          <Line
+            p1={vec(refCx, refCy)}
+            p2={vec(refCx + Math.cos(refBaseRad) * refR, refCy - Math.sin(refBaseRad) * refR)}
+            color="#FFF4D1"
+            style="stroke"
+            strokeWidth={4}
+            strokeCap="round"
+          />
+          <Line
+            p1={vec(refCx, refCy)}
+            p2={vec(refCx + Math.cos(refArmRad) * refR, refCy - Math.sin(refArmRad) * refR)}
+            color={gold}
+            style="stroke"
+            strokeWidth={4}
+            strokeCap="round"
+          />
+          <Circle cx={refCx} cy={refCy} r={6} color={gold} />
+        </Canvas>
+        <View style={{ position: 'absolute', left: 10, top: 6 }}>
+          <T title size={15} color="#B8D4F5">
+            {evaluation ? `${c.targetChip} ${test.targetDeg}°` : c.targetChip}
+          </T>
+        </View>
+      </View>
+
+      {/* Main Draggable Slate Caliper */}
+      <View
+        testID="angle-board"
+        style={{
+          width: boardSize,
+          height: boardSize,
+          borderRadius: 12,
+          overflow: 'hidden',
+          boxShadow: '0 8px 18px rgba(7,21,47,0.34)',
+        }}
+      >
+        <Pic name="games/slate" size={boardSize} style={{ position: 'absolute' }} />
+        <GestureDetector gesture={pan} touchAction="none">
+          <View
+            testID="angle-pad"
+            collapsable={false}
+            style={{ position: 'absolute', left: off, top: off, width: inner, height: inner }}
+          >
+            <Canvas style={{ width: inner, height: inner }} pointerEvents="none">
+              <Path
+                path={wedgePath(cx, cy, armR * 0.68, test.playerBaseDeg, angleDeg)}
+                color="rgba(255,194,26,0.22)"
+              />
+              <Line
+                p1={vec(cx, cy)}
+                p2={vec(cx + Math.cos(baseRad) * armR, cy - Math.sin(baseRad) * armR)}
+                color="#FFF8E7"
+                style="stroke"
+                strokeWidth={5}
+                strokeCap="round"
+              />
+              <Line
+                p1={vec(cx, cy)}
+                p2={vec(knobX, knobY)}
+                color={mint}
+                style="stroke"
+                strokeWidth={5}
+                strokeCap="round"
+              />
+              {evaluation && (
+                <Path
+                  path={`M ${cx.toFixed(1)} ${cy.toFixed(1)} L ${(cx + Math.cos(tgtRad) * armR).toFixed(1)} ${(cy - Math.sin(tgtRad) * armR).toFixed(1)}`}
+                  color={gold}
+                  style="stroke"
+                  strokeWidth={3}
+                  strokeCap="round"
+                >
+                  <DashPathEffect intervals={[7, 5]} />
+                </Path>
+              )}
+              <Circle cx={cx} cy={cy} r={8} color={gold} />
+              <Circle cx={cx} cy={cy} r={3.5} color={ink} />
+              {!evaluation && (
+                <>
+                  <Circle cx={knobX} cy={knobY} r={14} color={ink} />
+                  <Circle cx={knobX} cy={knobY} r={11} color={gold} />
+                </>
+              )}
+            </Canvas>
+          </View>
+        </GestureDetector>
+      </View>
+
+      {/* Fine Nudge Row */}
+      {!evaluation && (
+        <View style={{ ...row, gap: 10 }}>
+          <Tap
+            label="Decrease angle"
+            onPress={() => setAngleDeg((d) => clampN(d - 1, 1, 179))}
+            style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: navy, ...center }}
+          >
+            <T title size={22} color={white}>
+              −
+            </T>
+          </Tap>
+          <View
+            style={{
+              minWidth: 74,
+              backgroundColor: navy,
+              borderRadius: 10,
+              paddingHorizontal: 10,
+              paddingVertical: 6,
+              borderWidth: 1,
+              borderColor: '#48688D',
+              ...center,
+            }}
+          >
+            <T title size={17} color={gold} testID="angle-nudge">
+              ±1°
+            </T>
+          </View>
+          <Tap
+            label="Increase angle"
+            onPress={() => setAngleDeg((d) => clampN(d + 1, 1, 179))}
+            style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: navy, ...center }}
+          >
+            <T title size={22} color={white}>
+              +
+            </T>
+          </Tap>
+        </View>
+      )}
+    </View>
+  )
+}

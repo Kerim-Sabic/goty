@@ -57,6 +57,7 @@ ap.add_argument("--norender", action="store_true")
 ap.add_argument("--raise-first", type=int, default=0,
                 help="pose 'mix': raise only the first N people of 'order' in <out>/crowd.json (proof render)")
 ARGS = ap.parse_args(argv)
+ARGS.out = os.path.abspath(ARGS.out)      # Blender resolves a relative render path against the drive root, not the cwd
 os.makedirs(ARGS.out, exist_ok=True)
 
 W, H = 1200, 1080
@@ -1019,6 +1020,11 @@ PEOPLE = []     # dicts with objects + anchors
 
 
 REST_POSES = [("knee", 58), ("ledge", 22), ("lap", 20)]     # where a hand that is not raised rests
+# People whose raised hand would come within a few pixels of a neighbour keep a plainer pose, so every
+# patch stays clear of the next person. 1 = no sideways lean, no hand on the ledge, raised arm closer
+# to the head. 2 = raised arm straight up as well. pack_crowd.py stops with the ids to add here if two
+# people ever get too close.
+CALM = {35: 2, 58: 1, 66: 1, 71: 1, 73: 1}
 
 
 def plan_people(seats):
@@ -1130,8 +1136,17 @@ def build_person(pid, seat, s, raise_side):
     by = SEAT_BACK
     st = s["style"]
     # everything above the hips leans a little, each person differently
+    calm = CALM.get(pid, 0)
+    lean_roll, rests = s["lean_roll"], list(s["rest"])
+    out, rh, bend = s["raise_out"], s["raise_h"], s["raise_bend"]
+    if calm >= 1:
+        out *= 0.35
+        rests = ["knee" if q == "ledge" else q for q in rests]
+        lean_roll = 0.0
+    if calm >= 2:
+        out, bend, lean_roll = 0.0, 0.0, -raise_side * 0.03
     pivot = Vector((0, by, 0.12))
-    L = T(pivot) @ Ry(s["lean_roll"]) @ Rx(s["lean_pitch"]) @ T(-pivot)
+    L = T(pivot) @ Ry(lean_roll) @ Rx(s["lean_pitch"]) @ T(-pivot)
     # torso
     part(m_lathe("torso", TORSO_PROF, 22), L @ T((0, by, 0.015)) @ Sc((wd, 0.84, 1.0)), shirt, "toy")
     # legs
@@ -1154,7 +1169,7 @@ def build_person(pid, seat, s, raise_side):
         part(ball, T(sh) @ Sc(0.088), sleeve_u)
         dynamic = (sg == raise_side)
         grp = "down" if dynamic else "static"
-        rest = s["rest"][0 if sg < 0 else 1]
+        rest = rests[0 if sg < 0 else 1]
         if rest == "ledge":       # hand planted on the ledge beside the hip
             el = L @ Vector((sg * (0.315 * wd + 0.01), by + 0.03, 0.25))
             ha = Vector((sg * 0.325 * wd, by - 0.03, 0.04))
@@ -1172,7 +1187,6 @@ def build_person(pid, seat, s, raise_side):
             brim = 0.03 if st in ("sunhat", "cowboy", "bucket") else 0.0
             # The raised arm angles away from the head so the hand never merges with hair or a hat,
             # and each person reaches a slightly different height.
-            out, rh, bend = s["raise_out"], s["raise_h"], s["raise_bend"]
             el_u = Vector((sg * (0.305 * wd + brim + 0.45 * out + bend) + ox * 0.5, by - 0.03 - s["fwd"] * 0.5, 0.8 + 0.4 * rh))
             wr_u = Vector((sg * (0.325 * wd + brim + out) + ox, by - 0.05 - s["fwd"], 1.13 + rh))
             hand_u = wr_u + Vector((sg * (0.008 + 0.25 * out), -0.012, 0.1))
@@ -1191,8 +1205,8 @@ def build_person(pid, seat, s, raise_side):
     hk = 1.1 if s["kid"] else 1.0
     hc = Vector((0, by - 0.012, 0.775 + (0.012 if s["kid"] else 0.0)))
     roll = s["head_roll_away"]
-    if st in ("sunhat", "cowboy", "bucket", "tophat", "party"):
-        roll = max(roll, 0.03)                       # tall and brimmed hats always tip away from the raised arm
+    if st in ("sunhat", "cowboy", "bucket", "tophat", "party", "crown"):
+        roll = min(max(roll, 0.02), 0.07)            # tall and brimmed hats tip only a little: the neighbour's hand is near
     Mh = L @ T(hc) @ Rz(s["head_yaw"]) @ Rx(s["head_pitch"]) @ Ry(-raise_side * roll) @ Sc(hk)
     info["head_local"] = L @ hc
 

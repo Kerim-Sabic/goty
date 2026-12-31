@@ -1,0 +1,57 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {View} from 'react-native'
+import {ids,seedFor,type GameId,type Difficulty,type Mode,type Locale,type Plugin} from '../packages/game-core/common'
+import {nobody} from '../packages/game-core/nobody'
+import {perfect} from '../packages/game-core/perfect'
+import {scale,chain} from '../packages/game-core/scale'
+import type {PlayProps} from './play'
+import {Nobody} from './Nobody'
+import {Perfect} from './Perfect'
+import {ScaleView} from './ScaleView'
+import {Tap,T,CTA,useScreen,center,ink,white,gold} from './ui'
+import {Tally} from './Motion'
+import {fx} from './sound'
+import {art} from './art'
+
+export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
+export type Ticket={id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean}
+type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
+export const games:Partial<Record<GameId,Match>>={
+ nobody:{game:nobody,Screen:Nobody},
+ perfect:{game:perfect,Screen:Perfect},
+ scale:{game:scale,Screen:({round,exit,finish})=><ScaleView round={round} exit={exit} finish={guess=>finish({guess})}/>}
+}
+export function parseTicket(query:URLSearchParams):Ticket|undefined{
+ const id=query.get('game') as GameId
+ if(!ids.includes(id)||!games[id])return
+ const value=<V extends string>(key:string,options:V[],fallback:V)=>options.find(s=>s===query.get(key))??fallback
+ return {id,seed:Number(query.get('seed')??25)>>>0,
+  difficulty:value('difficulty',['easy','medium','hard'],'easy'),
+  mode:value('mode',['daily','endless','duel','war'],'endless'),
+  locale:value('locale',['en','bs','hr','sr'],'en'),
+  variant:query.get('variant')||undefined,challenge:true}
+}
+export function generateRound(ticket:Ticket){
+ const {id,seed,difficulty,locale,mode,variant}=ticket
+ if(id==='perfect')return perfect.generate(seed,difficulty,locale,mode,variant as any)
+ const r=games[id]!.game.generate(seed,difficulty,locale,mode)
+ if(id==='scale'&&(!art['scale/'+chain[r.piece].id]||!art['scale/'+chain[r.reference].id]))return {...scale.generate(0,'easy',locale,mode)}
+ return r
+}
+export type Finished={score:number,elapsedMs:number,round:any,moves:any,ticket:Ticket}
+export function PlaySession({ticket,exit,complete,report}:{ticket:Ticket,exit:()=>void,complete:(result:Finished)=>void,report?:(prompt:string,text:string)=>void}){
+ const [started]=useState(Date.now)
+ const [round]=useState(()=>generateRound(ticket))
+ const locked=useRef(false)
+ const {game,Screen}=games[ticket.id]!
+ const [error,fail]=useState(false)
+ function finish(moves:any){
+  if(locked.current)return
+  locked.current=true
+  const input={moves,round,elapsedMs:Date.now()-started}
+  if(!game.validate(input)){fail(true);return}
+  complete({...input,ticket,score:game.score(input)})
+ }
+ if(error)return <View style={{...center,flex:1,padding:20,gap:19}}><T title color={white} size={24}>This round couldn’t be verified.</T><CTA label="Return" onPress={exit}/></View>
+ return <Screen {...ticket} round={round} finish={finish} report={report} exit={exit}/>
+}

@@ -3,6 +3,7 @@
 Runs inside Blender's bundled Python (numpy + OpenImageIO), no scene needed:
 
   blender -b --factory-startup --python art/crowd/pack_crowd.py -- [--src .cache/crowd] [--tag ""] [--mix-count N]
+                                                                    [--new-order]
 
 Inputs  (from build_stadium.py --poses down,up --passes):  down.png/.exr, up.png/.exr, layout.json
 Outputs (scratch):  base.png, up8.png, atlas_rgb.png, atlas_a.png, crowd.json, check_*.png
@@ -37,15 +38,26 @@ ap.add_argument("--src", default=os.path.join(REPO, ".cache", "crowd"))
 ap.add_argument("--tag", default="")
 ap.add_argument("--dst", default="", help="folder for crowd.json (default: the scratch folder)")
 ap.add_argument("--atlas-width", type=int, default=1024)
+ap.add_argument("--new-order", action="store_true", help="recompute the raise order instead of using the frozen one")
 ap.add_argument("--mix-count", type=int, default=0,
                 help="also prove a partial count against mix.png (build_stadium.py --poses mix --raise-first N)")
 ARGS = ap.parse_args(argv)
+ARGS.src = os.path.abspath(ARGS.src)
+ARGS.dst = os.path.abspath(ARGS.dst) if ARGS.dst else ARGS.src
 
 OPAQUE_R = 3      # px grown around the index mask that must be fully opaque (covers AA + index jitter)
 FEATHER = (0.66, 0.33)   # two more 1 px rings
 KEEP_OFF = 2      # px around another person's pixels that a patch may not touch
 PAD = 4           # padding around every atlas cell, filled with real pixels at alpha 0 so chroma never bleeds
 N_PEOPLE = 100
+MIN_GAP = 6       # px that must stay free between any two people in both poses: opaque core 3 + keep-off 2 + 1
+# The order in which hands go up as the count grows. Frozen: the app reveals "the first N of this
+# list", so re-rendering the art must never change who raises a hand for a given count. It was made
+# by farthest-point sampling over the head positions (--new-order recomputes it that way).
+RAISE_ORDER = [32, 100, 12, 82, 92, 1, 37, 88, 43, 60, 76, 6, 65, 8, 70, 52, 15, 24, 95, 79, 42, 73, 50, 27, 46,
+               62, 55, 20, 85, 97, 90, 19, 71, 34, 22, 4, 39, 68, 48, 35, 57, 13, 26, 30, 17, 10, 89, 86, 94, 53,
+               84, 93, 98, 83, 18, 91, 87, 38, 64, 69, 36, 67, 33, 7, 29, 96, 47, 56, 49, 75, 9, 51, 3, 23, 81,
+               99, 63, 72, 41, 58, 77, 11, 74, 31, 40, 45, 66, 21, 54, 2, 5, 59, 16, 78, 14, 25, 61, 80, 28, 44]
 
 
 def P(name):
@@ -165,8 +177,10 @@ def main():
                            px_down=int(seated.sum()), px_up=int((ib == pid).sum()), conflict=conflict,
                            body=[int(sx.min()), int(sy.min()), int(sx.max() + 1 - sx.min()), int(sy.max() + 1 - sy.min())]))
     worst_gap.sort()
-    print("gaps under 7 px (gap, id, neighbours within 6 px):", [g for g in worst_gap if g[0] < 7][:40])
+    print("gaps under %d px (gap, id, neighbours within 6 px):" % (MIN_GAP + 2), [g for g in worst_gap if g[0] < MIN_GAP + 2][:40])
     print("smallest gap: %d px" % worst_gap[0][0])
+    tight = sorted({pid for g, pid, _ in worst_gap if g < MIN_GAP})
+    assert not tight, "people closer than %d px to a neighbour, add them to CALM in build_stadium.py: %s" % (MIN_GAP, tight)
     print("opaque-core pixels that sit within %d px of another person: %d" % (KEEP_OFF, total_conflict))
     print("patch size: w %d..%d  h %d..%d" % (min(p["w"] for p in people), max(p["w"] for p in people),
                                               min(p["h"] for p in people), max(p["h"] for p in people)))
@@ -204,18 +218,29 @@ def main():
     # ---- raise order: progressive blue noise so every count 0..100 looks evenly spread
     lay = {d["id"]: d for d in layout["people"]}
     pts = np.array([lay[i]["head"] for i in range(1, N_PEOPLE + 1)], np.float64)
-    rnd = random.Random(20261231)
-    start = int(np.argmin(((pts - np.array([452.0, 585.0])) ** 2).sum(1)))
-    chosen = [start]
-    mind = np.sqrt(((pts - pts[start]) ** 2).sum(1))
-    while len(chosen) < N_PEOPLE:
-        score = mind * np.array([1.0 + 0.22 * rnd.random() for _ in range(N_PEOPLE)])
-        score[chosen] = -1
-        nxt = int(np.argmax(score))
-        chosen.append(nxt)
-        mind = np.minimum(mind, np.sqrt(((pts - pts[nxt]) ** 2).sum(1)))
-    order = [c + 1 for c in chosen]
+    if ARGS.new_order:
+        rnd = random.Random(20261231)
+        start = int(np.argmin(((pts - np.array([452.0, 585.0])) ** 2).sum(1)))
+        chosen = [start]
+        mind = np.sqrt(((pts - pts[start]) ** 2).sum(1))
+        while len(chosen) < N_PEOPLE:
+            score = mind * np.array([1.0 + 0.22 * rnd.random() for _ in range(N_PEOPLE)])
+            score[chosen] = -1
+            nxt = int(np.argmax(score))
+            chosen.append(nxt)
+            mind = np.minimum(mind, np.sqrt(((pts - pts[nxt]) ** 2).sum(1)))
+        order = [c + 1 for c in chosen]
+        print("new raise order (paste into RAISE_ORDER to keep it):", order)
+    else:
+        order = list(RAISE_ORDER)
+    assert sorted(order) == list(range(1, N_PEOPLE + 1)), "raise order must name every person once"
     rank = {pid: k for k, pid in enumerate(order)}
+    spread = []
+    for n in (5, 10, 25, 50, 100):
+        q = pts[[i - 1 for i in order[:n]]]
+        dd = np.sqrt(((q[:, None, :] - q[None, :, :]) ** 2).sum(2)) + np.eye(n) * 1e9
+        spread.append("%d: %.0f px" % (n, dd.min()))
+    print("closest pair of raised heads for the first N of the order ->", ", ".join(spread))
 
     meta = dict(
         version=1,
@@ -244,7 +269,7 @@ def main():
             head=[int(round(d["head"][0])), int(round(d["head"][1]))],
             seat=[int(round(d["seat"][0])), int(round(d["seat"][1]))],
             body=p["body"], arm="L" if d["raise_side"] < 0 else "R", rank=rank[p["id"]]))
-    dst = ARGS.dst or ARGS.src
+    dst = ARGS.dst
     os.makedirs(dst, exist_ok=True)
     with open(os.path.join(dst, "crowd.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(meta, fh, separators=(",", ":"))
@@ -254,7 +279,6 @@ def main():
     write_png(P("up8.png"), B)
     write_png(P("atlas_rgb.png"), atlas_rgb)
     write_png(P("atlas_a.png"), atlas_a)
-    write_png(P("atlas.png"), np.dstack([atlas_rgb, atlas_a]))   # straight (unassociated) alpha; see encode_webp.py
 
     # ---- lossless self check: base + all patches must equal the up frame
     comp = A.astype(np.float32).copy()

@@ -1,71 +1,249 @@
-import React,{useEffect,useState} from 'react'
-import {View,TextInput,KeyboardAvoidingView,ScrollView,Platform} from 'react-native'
+import React,{memo,useEffect,useRef,useState} from 'react'
+import {Animated,Dimensions,Keyboard,Platform,TextInput,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
+import type {Locale} from '../packages/game-core/common'
 import {T,Pic,Tap,CTA,fill,center,row,spread,useScreen,gold,ink,white} from './ui'
-import {Back} from './Chrome'
+
 const audience:number[][]=require('../assets/grandstand/seats.json')
-export function Arena({question,hands,children,clock,round,points,exit,info,answer,active=true}:{
-  question:string,hands?:number,children:React.ReactNode,clock:string,round:string,points:number,exit?:()=>void,info?:()=>void,answer?:string,active?:boolean
-}){
- const {w,h,large,reduced,calm}=useScreen()
- const [shown,setShown]=useState(hands??0)
- useEffect(()=>{
-   if(hands===undefined||reduced){setShown(hands??0);return}
-   const t=Date.now()
-   const id=setInterval(()=>{const p=Math.min(1,(Date.now()-t)/680);setShown(Math.round(hands*(1-(1-p)**2)));if(p>=1)clearInterval(id)},16)
-   return ()=>clearInterval(id)
- },[hands,reduced])
- const header=h<730?58:79
- const scene=Math.min(w,Math.max(w*.84,(h-header-(large?183:153))/1.5))
- const reveal=hands!==undefined
- const prompt=reveal?(hands?shown+(shown===1?' hand':' hands'):'Nobody!'):question
- const words=prompt.split(' ')
- const split=words.slice(1).reduce((best,_,i)=>Math.abs(words.slice(0,i+1).join(' ').length-prompt.length/2)<Math.abs(words.slice(0,best).join(' ').length-prompt.length/2)?i+1:best,1)
- const balanced=!reveal&&prompt.length>15&&words.length>1?words.slice(0,split).join(' ')+'\n'+words.slice(split).join(' '):prompt
- const font=scene*(prompt.length>37?.051:prompt.length>28?.059:prompt.length>16?.067:.084)
- return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,backgroundColor:'#071830'}}>
-  <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{flexGrow:1}} testID="arena">
-   <View style={{...spread,paddingTop:6,paddingHorizontal:10,minHeight:header,backgroundColor:'#071830'}}>
-    <Back onPress={exit}/>
-    <View style={{...center,flex:1}}>
-      <T title size={w<358?19:24} color={white}>Nobody Said That</T>
-      <T size={15} color={gold}>{round}</T>
-    </View>
-    <Tap label="How are hands counted?" onPress={info} style={{...center}}>
-     <View style={{...row}}><Pic name="icons/medal" size={29}/><T title size={18} color={white}>{points}</T></View>
-    </Tap>
-   </View>
-   <View style={{width:scene,height:scene*1.5,alignSelf:'center'}}>
-    <Pic name="grandstand/arena" style={{height:scene*1.5}} size={scene}/>
-    <LinearGradient colors={['#071830','#07183000']} style={{...fill,height:scene*.118}}/>
-    <View style={{position:'absolute',top:scene*.148,left:scene*.182,width:scene*.636,height:scene*.186,...center}}>
-     <T title size={font/(large?1.1:1)} color={reveal?gold:white} style={{lineHeight:font*(large?1.17:1.04),textShadowColor:ink,textShadowRadius:2,textShadowOffset:{width:0,height:2}}}>{balanced}</T>
-    </View>
-    <View style={{position:'absolute',alignSelf:'center',top:scene*.343,...row,minWidth:87,borderWidth:2,borderRadius:12,borderColor:'#FFCA58',backgroundColor:reveal?'#086449':'#A21028',paddingVertical:1,paddingHorizontal:13,boxShadow:'0 3px 1px #391121'}}>
-     <T title color={white} size={scene<340?18:21}>{reveal?'+'+(100-hands):calm?'Calm':clock}</T>
-    </View>
-    {reveal&&audience.slice(0,shown).map(([x,y,u],i)=>{
-      const unit=u*scene,dir=x>.90?-1:1
-      return <Pic key={i} name="icons/hand" size={unit*.91} style={{position:'absolute',height:unit*1.24,left:x*scene+unit*(dir===1?-.31:-1.0),top:y*scene*1.5-unit*1.17,transform:[{rotate:(dir*13)+'deg'}]}}/>
-    })}
-    <LinearGradient colors={['#07183000','#071830']} style={{position:'absolute',width:scene,height:scene*.225,bottom:-1}}/>
-    <View style={{position:'absolute',bottom:scene*.038,alignSelf:'center',...row,gap:5}}>
-      {reveal?<T title color={gold} size={21}>{answer}</T>:<Tap onPress={info} label="About the estimate" style={{...center}}><View style={{...row,gap:6}}>
-        <Pic name="icons/hand" size={23}/><T color={white} size={16}>Fewer hands, more points</T>
-        <View style={{...center,width:20,height:20,borderWidth:1,borderColor:white,borderRadius:10}}><T title size={15} color={white}>i</T></View>
-      </View></Tap>}
-    </View>
-   </View>
-   <View style={{paddingHorizontal:18,paddingBottom:h<735?10:19,flexGrow:1,gap:10,justifyContent:'center'}}>{children}</View>
-  </ScrollView>
- </KeyboardAvoidingView>
+type Patch={id:number,x:number,y:number,w:number,h:number,atlas:number[],rank:number}
+const crowd:{people:Patch[],order:number[]}=require('../assets/crowd/crowd.json')
+const sunny=crowd.order.map(id=>crowd.people.find(p=>p.id===id)!)
+const dark='#071830'
+
+const words={
+ en:{title:'Nobody Said That',back:'Back',calm:'Calm',hint:'Fewer hands, more points',info:'How the estimate works',estimate:'Estimate',zero:'Nobody!',timeout:'Time’s up',skip:'Passed',hand:'hand',hands:'hands'},
+ bs:{title:'Niko to nije rekao',back:'Nazad',calm:'Bez sata',hint:'Manje ruku, više bodova',info:'Kako radi procjena',estimate:'Procjena',zero:'Niko!',timeout:'Vrijeme je isteklo',skip:'Preskočeno',hand:'ruka',hands:'ruku'},
+ hr:{title:'Nitko to nije rekao',back:'Natrag',calm:'Bez sata',hint:'Manje ruku, više bodova',info:'Kako radi procjena',estimate:'Procjena',zero:'Nitko!',timeout:'Vrijeme je isteklo',skip:'Preskočeno',hand:'ruka',hands:'ruku'},
+ sr:{title:'Нико то није рекао',back:'Назад',calm:'Без сата',hint:'Мање руку, више поена',info:'Како ради процена',estimate:'Процена',zero:'Нико!',timeout:'Време је истекло',skip:'Прескочено',hand:'рука',hands:'руку'}
 }
-export function AnswerEntry({text,onText,onSubmit,label='Show hands',placeholder='Your answer',status}:{text:string,onText:(t:string)=>void,onSubmit:()=>void,label?:string,placeholder?:string,status?:string}){
+export function handText(n:number,locale:Locale){
+ const l=words[locale],last=n%10
+ if(locale==='en')return n+' '+(n===1?l.hand:l.hands)
+ const few=n%100<11||n%100>14
+ return n+' '+(few&&last===1?l.hand:few&&last>=2&&last<=4?(locale==='sr'?'руке':'ruke'):l.hands)
+}
+
+// Respect the already resized Android host and the visual viewport above mobile
+// Safari's keyboard. Applying both adjustments to a resized host would double it.
+function useArenaHeight(h:number){
+ const [available,set]=useState(Infinity)
+ useEffect(()=>{
+   if(Platform.OS==='web'){
+     const viewport=window.visualViewport
+     if(!viewport)return
+     const change=()=>set(Math.round(viewport.height))
+     change()
+     viewport.addEventListener('resize',change)
+     return ()=>viewport.removeEventListener('resize',change)
+   }
+   const open=Keyboard.addListener(Platform.OS==='ios'?'keyboardWillShow':'keyboardDidShow',event=>{
+     set(Math.min(event.endCoordinates.screenY,Dimensions.get('screen').height-event.endCoordinates.height))
+   })
+   const close=Keyboard.addListener('keyboardDidHide',()=>set(Infinity))
+   return ()=>{open.remove();close.remove()}
+ },[])
+ return Math.min(h,available)
+}
+
+// One clock drives shoulder lifts, a small overshoot and two settling arcs.
+// The scattered seat order keeps partial reveals spread across every row.
+const start=(i:number,n:number)=>.025+(.13+Math.min(.44,n*.022))*Math.pow(i/Math.max(1,n-1),1.14)
+const People=memo(function People({day,scene,hands,t}:{day:boolean,scene:number,hands:number,t:Animated.Value}){
+ return <View testID="crowd-hands" pointerEvents="none" style={fill}>
+  {audience.slice(0,hands).map(([x,y,u],i)=>{
+    const at=start(i,hands),scale=scene/1200
+    const track=[at,at+.072,at+.142,at+.219,at+.284,at+.36]
+    const value=(outputRange:number[])=>t.interpolate({inputRange:track,outputRange,extrapolate:'clamp'})
+    const opacity=value([0,1,1,1,1,1])
+    if(day){
+      const p=sunny[i],[ax,ay]=p.atlas
+      return <Animated.View testID={'seat-'+i} key={p.id} style={{position:'absolute',overflow:'hidden',opacity,
+        top:scene*.37+p.y*scale,left:p.x*scale,width:p.w*scale,height:p.h*scale,
+        transform:[{translateY:value([4,-1,0.6,-.3,.1,0])}]}}>
+       <Pic name="crowd/hands" size={1024*scale} style={{position:'absolute',left:-ax*scale,top:-ay*scale}}/>
+      </Animated.View>
+    }
+    const unit=u*scene,dir=x>.90?-1:1
+    const angle=[-40,5,24,8,17,13].map(deg=>(deg*dir+(i%5-2)*2)+'deg')
+    return <Animated.View testID={'seat-'+i} key={i} style={{position:'absolute',opacity,
+      left:x*scene+unit*(dir===1?-.31:-1),top:y*scene*1.5-unit*1.17,
+      transform:[{translateY:value([unit*.66,unit*.12,-unit*.13,unit*.04,-unit*.016,0])},
+       {rotate:t.interpolate({inputRange:track,outputRange:angle,extrapolate:'clamp'})},
+       {scale:value([.36,.88,1.12,.966,1.02,1])}]}}>
+      <Pic name="icons/hand" size={unit*.91} style={{height:unit*1.24}}/>
+    </Animated.View>
+  })}
+ </View>
+})
+
+// A perfect answer leaves every seat down. The glow follows the crowd cue,
+// with a pair of little crowns bouncing above the sign instead of any hands.
+function Ovation({clock,size,still}:{clock:Animated.Value,size:number,still:boolean}){
+ const glow=still?.24:clock.interpolate({inputRange:[0,.18,.43,.67,1],outputRange:[0,.57,.17,.36,.17]})
  return <>
-  <View style={{...row,borderWidth:2,borderRadius:14,backgroundColor:'#FEF7E7',borderColor:'#E2B362',paddingHorizontal:16}}>
-   <TextInput value={text} testID="answer" accessibilityLabel={placeholder} placeholder={placeholder} onChangeText={onText} onSubmitEditing={onSubmit} maxLength={48} returnKeyType="done" autoCorrect={false} placeholderTextColor="#516172" style={{minWidth:0,flex:1,fontFamily:'Onest',fontSize:21,color:ink,paddingVertical:12}}/>
+   <Animated.View pointerEvents="none" style={{...fill,opacity:glow}}>
+     <LinearGradient colors={['#FFD77000','#FFBA3155','#FFF3AA00']} style={fill}/>
+   </Animated.View>
+   {[-1,1].map(d=>
+    <Animated.View key={d} style={{position:'absolute',top:size*.19,left:size*(.45+.223*d),
+       transform:[{rotate:(d*16)+'deg'},
+        {translateY:still?0:clock.interpolate({inputRange:[0,.15,.33,.53,.69,1],
+          outputRange:[5,-size*.033,1,-size*.013,0,0]})},
+        {scale:still?1:clock.interpolate({inputRange:[0,.14,.31,.5,1],outputRange:[0,1.18,.89,1.03,1]})}]}}>
+     <Pic name="icons/crown" size={size*.1}/>
+    </Animated.View>)}
+ </>
+}
+
+type ArenaProps={
+ question:string,hands?:number,children:React.ReactNode,clock:string,round:string,points:number,
+ exit?:()=>void,info?:()=>void,answer?:string,active?:boolean,locale?:Locale,day?:boolean,
+ noAnswer?:'skip'|'timeout',feedback?:React.ReactNode,announce?:string
+}
+
+function Marquee({text,color,width,compact=false}:{text:string,color:string,width:number,compact?:boolean}){
+ const terms=text.split(' ')
+ let lines=[text]
+ if(text.length>14&&terms.length>1){
+   let best=Infinity
+   for(let i=1;i<terms.length;i++){
+     const a=terms.slice(0,i).join(' '),b=terms.slice(i).join(' ')
+     const cost=Math.max(a.length,b.length)
+     if(cost<best){best=cost;lines=[a,b]}
+   }
+ }
+ const size=Math.min(compact?22:width*(lines.length===1?.135:.109),width*1.83/Math.max(...lines.map(l=>l.length)))
+ const font=Math.max(compact?14:12,Math.floor(size))
+ return <T testID="arena-marquee" title lines={compact?3:2} color={color}
+    style={{fontSize:font,lineHeight:Math.ceil(font*1.07),letterSpacing:-font*.028,
+    textShadowColor:ink,textShadowRadius:2,textShadowOffset:{width:0,height:2}}}>{lines.join('\n')}</T>
+}
+
+function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,answer,feedback,announce}:Omit<ArenaProps,'children'|'round'|'points'> & {height:number}){
+ const {w,reduced,calm,large}=useScreen(),copy=words[locale]
+ const reveal=hands!==undefined||!!noAnswer
+ const n=hands??0
+ const t=useRef(new Animated.Value(reduced?1:0)).current
+ const [shown,count]=useState(reduced?n:0)
+ useEffect(()=>{
+   if(!reveal||reduced||noAnswer){t.setValue(reduced?1:0);count(n);return}
+   t.setValue(0)
+   // Keyboard dismissal can detach all interpolation nodes while the scene is
+   // being resized. Keep the reveal clock independent of that native graph.
+   const origin=performance.now()
+   let current=0,frame=0
+   count(0)
+   const advance=()=>{
+     const value=Math.min(1,(performance.now()-origin)/860)
+     t.setValue(value)
+     const before=current
+     while(current<n&&value>=start(current,n)+.046)current++
+     if(before!==current)count(current)
+     if(value<1)frame=requestAnimationFrame(advance)
+   }
+   frame=requestAnimationFrame(advance)
+   return ()=>cancelAnimationFrame(frame)
+ },[t,reduced,n,reveal,noAnswer])
+
+ const compact=height<390
+ const hintHeight=feedback?48:44
+ const scene=Math.min(w,Math.max(0,(height-hintHeight)/1.218))
+ const banner=noAnswer?copy[noAnswer]:reveal?(n?handText(shown,locale):copy.zero):question
+ const badge=reveal?'+'+(noAnswer?0:100-n):calm?copy.calm:clock
+ const clockView=<View style={{...center,minWidth:compact?68:83,borderRadius:13,borderColor:'#FFCA58',borderWidth:2,
+   paddingVertical:2,paddingHorizontal:10,backgroundColor:reveal&&!noAnswer?'#07644C':'#A21028',boxShadow:'0 3px 1px #391121'}}>
+   <T testID="arena-clock" title color={white} size={compact?17:20} style={{lineHeight:compact?22:25}}>{badge}</T>
+ </View>
+ const sign=compact?<View style={{...row,paddingHorizontal:12,gap:9,minHeight:50}}>
+    <View style={{flex:1}}><Marquee text={banner} color={reveal?gold:white} width={w-112} compact/></View>{clockView}
+ </View>:null
+ const infoButton=<Tap label={copy.info} quiet testID="nobody-info" onPress={info} style={{...center,paddingHorizontal:6}}>
+   <View style={{...row,gap:6}}>
+    {!reveal&&<Pic name="icons/hand" size={23}/>}
+    <T color={reveal?'#CDE8FF':white} size={reveal?15:16} lines={1}>{reveal?copy.estimate:copy.hint}</T>
+    <View style={{...center,width:20,height:20,borderRadius:10,backgroundColor:'#203E61',borderWidth:1,borderColor:'#C0DFFD'}}><T title size={15} color={white}>i</T></View>
+   </View>
+ </Tap>
+ const available=height-(compact?50:0)
+ const s=compact?Math.min(w,Math.max(0,(available-hintHeight)/.81)):scene
+ const pulse=reduced?1:t.interpolate({inputRange:[0,.16,.31,.56,1],outputRange:[.75,1.1,.97,1,1]})
+ return <View style={{height,overflow:'hidden'}} accessibilityLiveRegion={announce?'polite':'none'}>
+  {sign}
+  <View style={{flex:1,overflow:'hidden'}}>
+   {s>60&&<View style={{width:s,height:s*1.5,alignSelf:'center',top:compact?-s*.41:0}}>
+    <Pic name="grandstand/arena" size={s} style={{height:s*1.5}}/>
+    {day&&<Pic name="crowd/stadium" size={s} style={{position:'absolute',height:s*.9,top:s*.37}}/>}
+    <LinearGradient colors={[dark,'#07183000']} style={{...fill,height:s*(compact?.5:.118)}}/>
+    {!compact&&<>
+     {hands===0&&<Ovation clock={t} size={s} still={reduced}/>}
+     <Animated.View style={{position:'absolute',top:s*.148,left:s*.182,width:s*.636,height:s*.186,...center,transform:[{scale:hands===0?pulse:1}]}}>
+       <Marquee text={banner} color={reveal?gold:white} width={s*.62}/>
+     </Animated.View>
+     <View style={{position:'absolute',top:s*.343,alignSelf:'center'}}>{clockView}</View>
+    </>}
+    {reveal&&n>0&&<People day={day} scene={s} hands={n} t={t}/>}
+    {s<w-1&&<LinearGradient pointerEvents="none" colors={[dark,"#07183000","#07183000",dark]} locations={[0,.048,.952,1]}
+      start={{x:0,y:0}} end={{x:1,y:0}} style={fill}/>}
+   </View>}
+   <LinearGradient colors={['#07183000',dark,dark]} locations={[0,.6,1]} pointerEvents="none"
+    style={{position:'absolute',width:'100%',height:Math.min(available,95),bottom:-2}}/>
+   {compact&&available<45?null:<View style={{position:'absolute',left:9,right:9,bottom:0,...row,gap:5}}>
+     {feedback??(reveal?<><View style={{flex:1,paddingLeft:6}} accessibilityLabel={announce}>
+      <T title testID="arena-answer" color={gold} size={answer&&answer.length>20?16:large?18:21} lines={2} style={{textAlign:'left'}}>{answer}</T>
+     </View>{infoButton}</>:infoButton)}
+   </View>}
+  </View>
+ </View>
+}
+
+export function Arena({children,points,round,exit,active=true,...props}:ArenaProps){
+ const {w,h,large}=useScreen()
+ const height=useArenaHeight(h)
+ const copy=words[props.locale??'en']
+ const compact=height<500
+ const header=compact?46:height<735?56:height<800?62:74
+ const [footer,setFooter]=useState(0)
+ return <View testID="arena" style={{height,backgroundColor:dark}}>
+   <View style={{...spread,paddingTop:compact?0:4,paddingHorizontal:10,height:header}}>
+     <Tap label={copy.back} testID="nobody-exit" onPress={exit} style={{...center,width:44}}><Pic name="icons/back" size={36} style={{alignSelf:'center'}}/></Tap>
+     <View style={{...center,flex:1,paddingHorizontal:4}}>
+      {!compact&&<T title color={white} lines={1} size={w<360||large?18:22}>{copy.title}</T>}
+      <T color={gold} lines={1} size={15}>{round}</T>
+     </View>
+     <View style={{...row,minWidth:48}}><Pic name="icons/medal" size={27}/><T testID="arena-score" title size={w<355?16:18} color={white}>{points}</T></View>
+   </View>
+   <View style={{flex:1,overflow:'hidden'}}>
+     <Stage {...props} height={Math.max(52,height-header-(footer||146))}/>
+   </View>
+   <View onLayout={event=>setFooter(event.nativeEvent.layout.height)}
+    style={{paddingHorizontal:w<355?12:18,paddingTop:compact?4:7,paddingBottom:compact?6:height<740?10:16,gap:compact?6:10}} pointerEvents={active?'auto':'none'}>
+    {children}
+   </View>
+ </View>
+}
+
+export function AnswerEntry({text,onText,onSubmit,label='Show hands',placeholder='Your answer',status,skip,onSkip}:{
+ text:string,onText:(t:string)=>void,onSubmit:()=>void,label?:string,placeholder?:string,status?:string,skip?:string,onSkip?:()=>void
+}){
+ const {h,large}=useScreen()
+ const compact=useArenaHeight(h)<480
+ const [focus,focused]=useState(false)
+ const disabled=!text.trim()
+ return <>
+  <View style={{...row,gap:8}}>
+   <View style={{flex:1,...row,borderWidth:2,borderRadius:14,backgroundColor:'#FEF7E7',
+     borderColor:focus?gold:'#E2B362',paddingHorizontal:14}}>
+    <TextInput value={text} testID="answer" accessibilityLabel={placeholder} placeholder={placeholder} onChangeText={onText}
+     onSubmitEditing={onSubmit} submitBehavior="submit" selectTextOnFocus onFocus={()=>focused(true)} onBlur={()=>focused(false)}
+     maxLength={64} returnKeyType="done" spellCheck={false} autoCorrect={false} autoComplete="off"
+     placeholderTextColor="#516172" style={{minWidth:0,flex:1,fontFamily:'Onest',fontSize:large?23:20,color:ink,height:compact?43:49,paddingVertical:0,outlineWidth:0}}/>
+   </View>
+   {onSkip&&skip&&<Tap quiet label={skip} testID="nobody-skip" onPress={onSkip} style={center}><T color="#CDE8FF" size={15}>{skip}</T></Tap>}
+   {compact&&<Tap label={label} disabled={disabled} onPress={onSubmit} testID="answer-submit" style={{...center,backgroundColor:gold,borderRadius:13,width:55,height:47}}>
+    <Pic name="icons/hand" size={34} style={{alignSelf:'center'}}/>
+   </Tap>}
   </View>
   {status&&<T size={16} color="#FFAD9E">{status}</T>}
-  <CTA label={label} onPress={onSubmit} disabled={!text.trim()} testID="answer-submit"/>
+  {!compact&&<CTA label={label} onPress={onSubmit} disabled={disabled} style={disabled?{opacity:.81}:undefined} testID="answer-submit"/>}
  </>
 }

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "duck",
+    "name": "Rubber duck",
+    "axis": "length",
+    "meters": 0.1,
+    "pxPerMeter": 7056.61,
+    "width": 660,
+    "height": 526
+  },
+  {
+    "id": "cone",
+    "name": "Traffic cone",
+    "axis": "height",
+    "meters": 0.5,
+    "pxPerMeter": 1263.58,
+    "width": 554,
+    "height": 687
+  },
+  {
+    "id": "mug",
+    "name": "Camp mug",
+    "axis": "height",
+    "meters": 0.09,
+    "pxPerMeter": 5076.38,
+    "width": 660,
+    "height": 554
+  },
+  {
+    "id": "backpack",
+    "name": "Trail backpack",
+    "axis": "height",
+    "meters": 0.46,
+    "pxPerMeter": 1423.84,
+    "width": 520,
+    "height": 687
+  },
+  {
+    "id": "chair",
+    "name": "Dining chair",
+    "axis": "height",
+    "meters": 0.82,
+    "pxPerMeter": 746.4,
+    "width": 460,
+    "height": 687
+  },
+  {
+    "id": "scooter",
+    "name": "Kick scooter",
+    "axis": "length",
+    "meters": 0.86,
+    "pxPerMeter": 710.33,
+    "width": 584,
+    "height": 687
+  },
+  {
+    "id": "camera",
+    "name": "Compact camera",
+    "axis": "height",
+    "meters": 0.08,
+    "pxPerMeter": 5663.88,
+    "width": 660,
+    "height": 497
+  },
+  {
+    "id": "cactus",
+    "name": "Potted cactus",
+    "axis": "height",
+    "meters": 0.28,
+    "pxPerMeter": 2416.16,
+    "width": 402,
+    "height": 687
+  },
+  {
+    "id": "suitcase",
+    "name": "Cabin suitcase",
+    "axis": "height",
+    "meters": 0.55,
+    "pxPerMeter": 1200.3,
+    "width": 470,
+    "height": 687
+  },
+  {
+    "id": "bicycle",
+    "name": "City bicycle",
+    "axis": "length",
+    "meters": 1.8,
+    "pxPerMeter": 373.8,
+    "width": 660,
+    "height": 437
+  },
+  {
+    "id": "arcade",
+    "name": "Arcade cabinet",
+    "axis": "height",
+    "meters": 1.72,
+    "pxPerMeter": 365.22,
+    "width": 366,
+    "height": 687
+  },
+  {
+    "id": "piano",
+    "name": "Upright piano",
+    "axis": "height",
+    "meters": 1.21,
+    "pxPerMeter": 406.72,
+    "width": 660,
+    "height": 568
+  },
+  {
+    "id": "teapot",
+    "name": "Teapot",
+    "axis": "height",
+    "meters": 0.18,
+    "pxPerMeter": 2028.22,
+    "width": 660,
+    "height": 381
+  },
+  {
+    "id": "postbox",
+    "name": "Pillar postbox",
+    "axis": "height",
+    "meters": 1.5,
+    "pxPerMeter": 447.91,
+    "width": 326,
+    "height": 687
+  }
+]

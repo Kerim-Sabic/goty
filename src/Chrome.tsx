@@ -27,20 +27,21 @@ export function Tabs({current='Map',go}:{current?:string,go?:(name:string)=>void
   </Tap>)}
  </View>
 }
-type CompassProps={tiles:Plot[],size:number,phase:keyof typeof skies,score:number,name:string,land:string,banners:number,scouts:number,coins:number,headline?:string,details?:string,primary?:string,select?:(tile:Plot)=>void,go?:(name:string)=>void,start?:()=>void,children?:React.ReactNode,content?:React.ReactNode}
-export function Compass({tiles,size,phase,name,headline,land,score,banners,scouts,coins,select,go,start,primary,details,children,content}:CompassProps){
+type CompassProps={tiles:Plot[],size:number,phase:keyof typeof skies,score:number,name:string,land:string,banners:number,scouts:number,coins:number,headline?:string,details?:string,primary?:string,select?:(tile:Plot)=>void,go?:(name:string)=>void,start?:()=>void,children?:React.ReactNode,content?:React.ReactNode,sky?:React.ReactNode,heading?:React.ReactNode}
+export function Compass({tiles,size,phase,name,headline,land,score,banners,scouts,coins,select,go,start,primary,details,children,content,sky,heading}:CompassProps){
  const {h,w}=useScreen(),short=h<740,night=phase==='night'
  const badge=(n:number,id:string)=><View style={{...row,backgroundColor:navy,borderRadius:13,paddingRight:10,paddingLeft:2,borderColor:'#FCF4D1',borderWidth:1.5,height:33,gap:2}}>
     <Pic name={'icons/'+id} size={36} style={{marginLeft:-8}}/><T size={17} title color={white}>{n}{id==='banner'?' / 5':''}</T>
  </View>
  return <View style={{flex:1,overflow:'hidden'}}>
-  <Sky phase={phase}/>
+  {sky??<Sky phase={phase}/>}
   {content??<Island tiles={tiles} side={size} select={select}/>}
   <View style={{...spread,paddingHorizontal:18,paddingTop:short?4:14}}>
    {badge(banners,'banner')}{badge(scouts,'scout')}{badge(coins,'gold')}
    <Tap label="Settings" onPress={()=>go?.('Settings')}><Pic name="icons/gear" size={41}/></Tap>
   </View>
-  {headline&&<View pointerEvents="none" style={{alignItems:night?'flex-start':'center',marginHorizontal:16,marginTop:3}}>
+  {heading}
+  {!heading&&headline&&<View pointerEvents="none" style={{alignItems:night?'flex-start':'center',marginHorizontal:16,marginTop:3}}>
    {!short&&<T title color={night?gold:ink} size={15} style={{letterSpacing:1.65}}>{headline}</T>}
    <T title color={white} size={short?30:42} style={{textShadowColor:night?'#192744':'#18579F',textShadowRadius:1,textShadowOffset:{width:0,height:3},transform:[{skewX:night?'-9deg':'0deg'}]}}>{name}</T>
   </View>}
@@ -48,8 +49,8 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
   <View style={{marginTop:'auto'}}>
    <LinearGradient colors={[night?'#0D203B00':'#0D203B00',navy]} style={{paddingTop:9,paddingHorizontal:20,paddingBottom:short?5:15}}>
     <View style={{...row,alignSelf:'center',backgroundColor:ink,borderRadius:14,paddingHorizontal:16,paddingVertical:6,marginBottom:7,gap:9}}>
-     <T title size={18} color={white}>{land}</T>
-     <T title color={gold} size={17}>{details??('Beat '+score)}</T>
+     <T title size={17} color={white} style={{flexShrink:1}}>{land}</T>
+     <T title color={gold} size={16} style={{flexShrink:1}}>{details??('Beat '+score)}</T>
     </View>
     <CTA label={primary??'Take the grove'} icon="icons/banner" onPress={start} testID="attack"/>
    </LinearGradient>

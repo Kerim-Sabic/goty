@@ -1,4 +1,4 @@
-import 'expo-sqlite/localStorage/install'
+import './src/storage'
 import {Game} from './src/Game'
 import React from 'react'
 import {useWindowDimensions,View,Platform,StatusBar} from 'react-native'

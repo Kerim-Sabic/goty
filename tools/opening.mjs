@@ -23,9 +23,9 @@ async function test(width,height,theme,mouse=false){
   const ready=await page.evaluate(()=>performance.now())
   await shot('cat')
   const before=await id('guess').textContent()
-  const topTick=await page.getByText('40',{exact:true}).boundingBox()
   const theatre=await id('scale-scene').boundingBox()
-  assert.ok(topTick.y>=theatre.y-1,'ruler clipped')
+  assert.ok(theatre.height>150,'no room for comparison')
+  assert.equal(before,'22 cm')
   const box=await id('ruler').boundingBox()
   if(mouse){
     await page.mouse.move(box.x+box.width*.28,box.y+24);await page.mouse.down()
@@ -45,6 +45,13 @@ async function test(width,height,theme,mouse=false){
   await id('drop').waitFor({timeout:1900})
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
   const restart=await page.evaluate(()=>performance.now())-start
+  assert.match(await page.locator('body').innerText(),/Size up TV/)
+  await page.evaluate(()=>new Promise(done=>{let t=performance.now();function frame(){if(performance.now()-t>500)done();else requestAnimationFrame(frame)}frame()}))
+  await shot('television')
+  await press('drop')
+  await page.getByText(/Size up Fridge/).waitFor({timeout:4000})
+  await page.evaluate(()=>new Promise(done=>{let t=performance.now();function frame(){if(performance.now()-t>570)done();else requestAnimationFrame(frame)}frame()}))
+  await shot('fridge')
   await page.reload()
   await id('map').waitFor({timeout:7000})
   const result={width,height,theme,mouse,ready,guess,capture,restart,errors}

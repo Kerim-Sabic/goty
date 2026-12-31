@@ -220,6 +220,32 @@ def extrude(poly, half, r=0.0, c=(0, 0, 0), frame=None, tag=None):
     return Shape(fn, c + lo, c + hi, frame, tag)
 
 
+def slab(c, hw, hh, half, rad=0.0, r=0.0, frame=None, tag=None):
+    """Rounded rectangle (half sizes hw x hh, corner radius rad) in local XY, extruded
+    +-half along local Z, with its rims rounded by r."""
+    c = np.asarray(c, F)
+
+    def fn(P):
+        Q = P - c
+        qx = np.abs(Q[:, 0]) - (hw - rad)
+        qy = np.abs(Q[:, 1]) - (hh - rad)
+        d2 = np.hypot(np.maximum(qx, 0.0), np.maximum(qy, 0.0)) + np.minimum(np.maximum(qx, qy), 0.0) - rad + r
+        dz = np.abs(Q[:, 2]) - (half - r)
+        return np.minimum(np.maximum(d2, dz), 0.0) + np.hypot(np.maximum(d2, 0.0), np.maximum(dz, 0.0)) - r
+
+    e = np.array([hw, hh, half])
+    return Shape(fn, c - e, c + e, frame, tag)
+
+
+FRONT = Frame(rot(rx=90.0))  # local XY = world XZ, local Z = world -Y (towards the sprite camera)
+
+
+def plate(xc, zc, hw, hh, y0, y1, rad=0.0, r=0.0, tag=None):
+    """Upright rounded-rectangle panel facing the camera: centred at (xc, zc) in world
+    XZ, spanning world y0..y1."""
+    return slab((xc, zc, -0.5 * (y0 + y1)), hw, hh, 0.5 * (y1 - y0), rad, r, frame=FRONT, tag=tag)
+
+
 def plane(point, normal, frame=None):
     """Half-space; inside is the side opposite to the normal."""
     p0 = np.asarray(point, F)
@@ -341,6 +367,32 @@ class Sculpt:
         quads = np.asarray(quads, np.int64)[:, ::-1].copy()  # VDB winds inward
         return co, quads
 
+    def sample(self, P):
+        """Trilinear sample of the field at points P (N, 3)."""
+        g = np.clip((np.asarray(P, float) - self.lo) / self.voxel, 0.0, self.n - 1.001)
+        i = np.floor(g).astype(int)
+        f = g - i
+        out = np.zeros(len(g))
+        for dx in (0, 1):
+            for dy in (0, 1):
+                for dz in (0, 1):
+                    w = ((f[:, 0] if dx else 1 - f[:, 0]) * (f[:, 1] if dy else 1 - f[:, 1])
+                         * (f[:, 2] if dz else 1 - f[:, 2]))
+                    out += w * self.D[i[:, 0] + dx, i[:, 1] + dy, i[:, 2] + dz]
+        return out
+
+    def hit(self, origin, direction, tmax):
+        """First surface point along a ray started outside the sculpt (None if it misses)."""
+        o, d = np.asarray(origin, float), np.asarray(direction, float)
+        d = d / np.linalg.norm(d)
+        ts = np.arange(0.0, tmax, self.voxel * 0.5)
+        v = self.sample(o[None, :] + ts[:, None] * d[None, :])
+        k = np.nonzero(v < 0)[0]
+        if len(k) == 0 or k[0] == 0:
+            return None
+        a, b = v[k[0] - 1], v[k[0]]
+        return o + (ts[k[0] - 1] + (ts[k[0]] - ts[k[0] - 1]) * a / (a - b)) * d
+
     def dist(self, co, tag=None, mode="add"):
         """Distance from points to the union of the shapes carrying a tag."""
         P = np.asarray(co, F)
@@ -460,6 +512,36 @@ def whittle(co, no, spacing=0.07, depth=(0.004, 0.009), seed=1, amount=None, til
                 ti = np.minimum(ti, 3.0 * d[si])
                 t[ok] = np.maximum(t[ok], ti)
     return co - no * t[:, None], t
+
+
+def carve(S, iters=2, lam=0.3, facets=None, amount=None, settle=0.2, scale=1.0):
+    """Mesh a sculpt and finish it: scale, smooth, optional knife facets, curvature.
+
+    facets: dict of whittle arguments (in scaled units). amount: per-vertex array or a
+    callable(co, normals) returning one. Returns (co, quads, normals, curvature)."""
+    co, quads = S.mesh()
+    co = co * scale
+    e = quad_edges(quads, len(co))
+    co = smooth(co, e, iters=iters, lam=lam)
+    no = normals(co, quads)
+    if facets:
+        a = amount(co, no) if callable(amount) else amount
+        co, _ = whittle(co, no, amount=a, **facets)
+        if settle:
+            co = smooth(co, e, iters=1, lam=settle)
+        no = normals(co, quads)
+    curv = blur(curvature(co, e, no), e, 1)
+    return co, quads, no, curv
+
+
+def sculpt_of(ops, voxel, margin=0.02):
+    """Sculpt sized to its added shapes. ops: (mode, shape, k) with mode add / cut / keep."""
+    lo = np.min([s.lo for m, s, k in ops if m == "add"], 0) - margin
+    hi = np.max([s.hi for m, s, k in ops if m == "add"], 0) + margin
+    S = Sculpt(lo, hi, voxel)
+    for m, s, k in ops:
+        getattr(S, m)(s, k)
+    return S
 
 
 def sstep(a, b, x):

@@ -26,5 +26,5 @@ test('10,000 reproducible, reachable To Scale prompts',()=>{
   assert.equal(scale.validate(submit(obj.truth+.031)),false)
   assert.equal(scale.validate(submit(Infinity)),false)
  }
- assert.equal(seen.size,5)
+ assert.equal(seen.size,chain.length)
 })

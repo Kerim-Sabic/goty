@@ -1,0 +1,124 @@
+{
+  "baseUrl": "http://127.0.0.1:53905/",
+  "errors": [],
+  "httpErrors": [],
+  "checks": [
+    {
+      "label": "390x844 seed=7&variant=circle&mode=endless&locale=en",
+      "overflowOk": true,
+      "scrollWidth": 390
+    },
+    {
+      "label": "390x844 seed=7&variant=stopwatch&mode=endless&locale=en",
+      "overflowOk": true,
+      "scrollWidth": 390
+    },
+    {
+      "label": "stopwatch-390",
+      "score": 98,
+      "hiddenText": "• • •"
+    },
+    {
+      "label": "390x844 seed=7&variant=slice&mode=endless&locale=en",
+      "overflowOk": true,
+      "scrollWidth": 390
+    },
+    {
+      "label": "slice-390",
+      "score": 96
+    },
+    {
+      "label": "390x844 seed=7&variant=color&mode=endless&locale=en",
+      "overflowOk": true,
+      "scrollWidth": 390
+    },
+    {
+      "label": "color-390",
+      "score": 58
+    },
+    {
+      "label": "390x844 seed=7&variant=angle&mode=endless&locale=en",
+      "overflowOk": true,
+      "scrollWidth": 390
+    },
+    {
+      "label": "angle-390",
+      "score": 0
+    },
+    {
+      "label": "360x740 seed=11&variant=stopwatch&large=1",
+      "overflowOk": true,
+      "scrollWidth": 360
+    },
+    {
+      "label": "360x740 seed=11&variant=color&large=1",
+      "overflowOk": true,
+      "scrollWidth": 360
+    },
+    {
+      "label": "360x740 seed=13&variant=calm&calm=1&locale=sr",
+      "overflowOk": true,
+      "scrollWidth": 360
+    },
+    {
+      "label": "calm-sr-no-stopwatch",
+      "ok": true
+    },
+    {
+      "label": "360x740 seed=7&variant=stopwatch&calm=1&locale=sr",
+      "overflowOk": true,
+      "scrollWidth": 360
+    },
+    {
+      "label": "runtime-calm-fallback",
+      "ok": true
+    },
+    {
+      "label": "1366x768 seed=17&variant=angle",
+      "overflowOk": true,
+      "scrollWidth": 1366
+    },
+    {
+      "label": "1366-light-angle",
+      "score": 0
+    },
+    {
+      "label": "1366x768 seed=17&variant=slice",
+      "overflowOk": true,
+      "scrollWidth": 1366
+    },
+    {
+      "label": "1366-light-slice",
+      "score": 94
+    }
+  ],
+  "stopwatchAnchor": {
+    "390-light": {
+      "cxNorm": 0.5,
+      "cyNorm": 0.5677,
+      "dx": 0,
+      "dy": 0.0007
+    },
+    "360-dark-large": {
+      "cxNorm": 0.5,
+      "cyNorm": 0.5677,
+      "dx": 0,
+      "dy": 0.0007
+    }
+  },
+  "fullRound": {
+    "crafts": [
+      "circle",
+      "color",
+      "angle"
+    ],
+    "scores": [
+      100,
+      0,
+      0
+    ],
+    "avgShown": 33,
+    "previewScore": 33,
+    "valid": true
+  }
+}

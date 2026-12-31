@@ -47,7 +47,99 @@
     "real": {
       "metersPerUnit": 0.2747,
       "reference": "ground to ear tip = 0.30 m",
-      "earTipUnits": 1.09211
+      "earTipUnits": 1.09211,
+      "pxPerMeter": 1883.1
+    }
+  },
+  "ball": {
+    "file": "ball.webp",
+    "size": [
+      768,
+      768
+    ],
+    "bbox": [
+      54,
+      62,
+      714,
+      722
+    ],
+    "pxWidth": 660,
+    "pxHeight": 660,
+    "feetY": 722,
+    "centerX": 384.0,
+    "bboxWithShadow": [
+      22,
+      62,
+      757,
+      759
+    ],
+    "pxPerUnitX": 660.581,
+    "pxPerUnitZ": 638.072,
+    "projection": "orthographic, camera elevation 15 deg",
+    "top": [
+      384.0,
+      73.1
+    ],
+    "groundCenter": [
+      384.0,
+      711.2
+    ],
+    "center": [
+      384.0,
+      392.1
+    ],
+    "real": {
+      "heightM": 0.22,
+      "widthM": 0.22,
+      "metersPerUnit": 0.22,
+      "reference": "ball diameter = 0.22 m",
+      "pxPerMeter": 3002.64
+    }
+  },
+  "tv": {
+    "file": "tv.webp",
+    "size": [
+      768,
+      768
+    ],
+    "bbox": [
+      54,
+      282,
+      714,
+      722
+    ],
+    "pxWidth": 660,
+    "pxHeight": 440,
+    "feetY": 722,
+    "centerX": 384.0,
+    "bboxWithShadow": [
+      18,
+      282,
+      757,
+      751
+    ],
+    "pxPerUnitX": 541.352,
+    "pxPerUnitZ": 522.906,
+    "projection": "orthographic, camera elevation 15 deg",
+    "top": [
+      384.0,
+      299.6
+    ],
+    "groundCenter": [
+      384.0,
+      691.8
+    ],
+    "screenCenter": [
+      381.3,
+      486.3
+    ],
+    "real": {
+      "heightM": 0.75,
+      "widthM": 1.232,
+      "metersPerUnit": 1.0,
+      "screenDiagonalInch": 54.2,
+      "reference": "ground to top edge = 0.75 m incl. stand",
+      "pxPerMeter": 541.35
     }
   }
 }
