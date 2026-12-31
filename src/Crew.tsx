@@ -4,6 +4,7 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {ids,type GameId} from '../packages/game-core/common'
 import {build,buildings,costs,phrases,quickChat,siegePairs,income,type World,type Building} from '../packages/game-core/world'
 import {local,crewNames,current} from './campaign'
+import {Pin} from './Pin'
 import {titles} from './Arcade'
 import {Pic,Tap,T,CTA,useScreen,spread,center,fill,row,ink,gold,white} from './ui'
 import {SkyWorld,realms} from './Realms'
@@ -48,7 +49,7 @@ export function Crew({save,go,state:w,update,join,capital=false}:CrewProps){
   <Titlebar label={text} back={()=>go(capital?'Crew':'Map')}/>
   <ScrollView contentContainerStyle={{paddingHorizontal:18,paddingBottom:15,gap:10}} testID="crew-content">
    <View style={center}>
-    <Pic name={capital?'realm/'+marks[number]:'realm/'+realms[save.world].page*8} size={Math.min(h*.265,width*.58)}/>
+    <View><Pic name={capital?'realm/'+marks[number]:'realm/'+realms[save.world].page*8} size={Math.min(h*.265,width*.58)}/><Pin save={save}/></View>
     <T title color={white} size={29}>{capital?cap(preview):solo?'Pick a banner':w.landmark}</T>
     <T color={gold} size={17}>{capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':solo?'Local crew practice · solo map kept':team.members.length+' / '+w.limit+' members · local practice'}</T>
    </View>

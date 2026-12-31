@@ -1,0 +1,29 @@
+import {roles,type Save} from './progress.ts'
+import {ids} from './common.ts'
+import {mirrorRights} from './receipts.ts'
+import type {World} from './world.ts'
+
+type Copy={save:Save,solo:World,realm?:World,preview:Record<string,number>,territory:boolean}
+function localMap(w:World){
+ const size=w?.small?91:169
+ const crew=w?.crews?.[w?.players?.traveller?.crew]
+ return !!crew&&Array.isArray(w?.tiles)&&w.tiles.length===size&&w.adj?.length===size
+   &&w.tiles.every((t,i)=>t?.id===i&&ids.includes(t.game)&&Array.isArray(w.adj[i]))
+   &&Array.isArray(w.events)&&Array.isArray(w.awards)&&Number.isSafeInteger(w.now)
+   &&Number.isSafeInteger(w.end)&&w.now<=w.end
+}
+// An opt-in personal backup can never grant a paid entitlement or settle a match.
+export function shapeOfBackup(value:unknown):value is Copy{
+ const j=value as Copy,s=j?.save
+ return s?.version===2&&roles.includes(s.role)&&Number.isInteger(s.world)&&s.world>=0&&s.world<6
+   &&['en','bs','hr','sr'].includes(s.locale)&&s.settings!=null&&s.stats!=null&&s.daily!=null
+   &&Number.isSafeInteger(s.xp)&&s.xp>=0&&Number.isSafeInteger(s.rounds)&&s.rounds>=0
+   &&Array.isArray(s.atlas)&&s.atlas.every(c=>typeof c?.name==='string'&&typeof c?.id==='string')
+   &&Array.isArray(s.history)&&Array.isArray(s.heroSkins)&&!!j.preview&&localMap(j.solo)
+   &&(!j.realm||localMap(j.realm))&&(s.crew==null||j.realm?.players.traveller?.crew===s.crew)
+}
+export function publicBackup<T extends Copy>(j:T):T{
+ if(!shapeOfBackup(j))throw Error('Corrupt journey')
+ const save=mirrorRights(j.save,[])
+ return {...j,save:{...save,settings:{...save.settings,alerts:false}}}
+}

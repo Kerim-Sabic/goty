@@ -130,7 +130,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
 
   async function onSharePress() {
     fx('button')
-    if (!isWeb) {
+    if (!isWeb && !asset) {
       try {
         const result = await Share.share(
           {
@@ -168,6 +168,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
     if (recording) return
     fx('button')
     if (asset) {
+      if (!isWeb) {await onSharePress();return}
       const ok = downloadClipAsset(asset)
       setStatus(ok ? copy.statusDownloaded(asset.ext) : copy.statusFailed)
       return
@@ -197,6 +198,11 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
     if (assetRef.current) revokeClipAsset(assetRef.current)
     setAsset(result.asset)
     setProgress(1)
+    if (!isWeb) {
+      const native = await shareMomentWeb(input, result.asset)
+      setStatus(native.status==='shared'?copy.statusShared:native.status==='dismissed'?copy.statusDismissed:copy.statusFailed)
+      return
+    }
     downloadClipAsset(result.asset)
     setStatus(result.fallbackUsed ? copy.statusFallbackCard : copy.statusDownloaded(result.asset.ext))
   }
@@ -225,7 +231,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
       : copy.shareCard
     : copy.shareChallenge
   const clipLabel = asset
-    ? copy.saveFile(asset.ext)
+    ? isWeb ? copy.saveFile(asset.ext) : shareLabel
     : capabilities.canRecordVideo
       ? copy.makeClip
       : copy.saveCard
@@ -502,7 +508,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
           </View>
         )}
 
-        {isWeb && recording && (
+        {recording && (
           <View style={{ ...row, gap: 8 }}>
             <View
               testID="moment-progress"
@@ -549,7 +555,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
           disabled={recording}
         />
 
-        {isWeb ? (
+        {isWeb || capabilities.canShareFiles ? (
           <View style={{ ...spread, gap: 8 }}>
             <Tap
               label={recording ? copy.recording(pct) : clipLabel}
@@ -575,7 +581,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
               </View>
             </Tap>
 
-            <Tap
+            {isWeb&&<Tap
               label={copied ? copy.copied : copy.copyLink}
               testID="moment-copy"
               onPress={onCopyPress}
@@ -593,7 +599,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
               <T title size={16} color={copied ? '#CFFCEB' : white} lines={1} style={{ flexShrink: 1 }}>
                 {copied ? copy.copied : copy.copyLink}
               </T>
-            </Tap>
+            </Tap>}
           </View>
         ) : (
           <View style={{ gap: 4, alignItems: 'center' }}>

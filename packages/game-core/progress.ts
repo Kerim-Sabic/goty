@@ -13,6 +13,8 @@ export type Entry={game:GameId,seed:number,mode:Mode,day:string,score:number,ms:
 export const blank:Stat={count:0,best:0,xp:0,total:0}
 export type Card={id:string,name:string,art?:string,description?:string}
 export type Save={
+ emblem?:{mark:number,ink:number},
+ keepsakes?:import('./achievements.ts').Keepsakes,
  version:2,locale:Locale,started:boolean,xp:number,rounds:number,scouts:number,role:Role,skin:number,
  chosen:boolean,world:number,heroSkins:string[],opened:number,owned:string[],landmark?:string,
  atlas:Card[],stats:Partial<Record<GameId,Stat>>,history:Entry[],
@@ -50,7 +52,7 @@ export function reward(s:Save,entry:Entry,cards:Card[]=[]):Save{
  const stat=s.stats[game]??blank
  const stats={...s.stats,[game]:{count:stat.count+1,best:Math.max(score,stat.best),xp:stat.xp+score,total:stat.total+score}}
  const atlas=[...new Map([...s.atlas,...cards].map(c=>[c.id,c])).values()]
- const next={...s,stats,atlas,scouts:s.scouts+1,xp:s.xp+xp,rounds:s.rounds+1,history:[entry,...s.history].slice(0,512)}
+ const next={...s,keepsakes:s.keepsakes&&{...s.keepsakes,xp:s.keepsakes.xp+xp},stats,atlas,scouts:s.scouts+1,xp:s.xp+xp,rounds:s.rounds+1,history:[entry,...s.history].slice(0,512)}
  if(mode==='daily'){
   const key=day+'/'+game
   if(s.daily[key]!==-1)throw Error('Daily not open')

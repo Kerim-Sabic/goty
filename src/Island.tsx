@@ -1,3 +1,4 @@
+import {translate} from './words'
 import React from 'react'
 import {View,Pressable} from 'react-native'
 import {Canvas,Image as Sprite,useImage,FilterMode,Group,ColorMatrix, type SkImage} from '@shopify/react-native-skia'
@@ -37,6 +38,7 @@ function Capital({skin,p,side}:{skin:string,p:Plot,side:number}){
  </View>
 }
 export function Island({tiles,side,select,badges=true}:{tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean}){
+ const {locale}=useScreen()
  const s=side<72?'128':'256'
  const base='realm/atlas/'
  const season=tiles.find(p=>(p.variant??0)>2)?.variant
@@ -54,7 +56,7 @@ export function Island({tiles,side,select,badges=true}:{tiles:Plot[],side:number
     {layers.map(p=>!p.cloud&&p.skin?null:<TileArt key={p.id} p={p} side={side} pages={pages} masks={masks}/>)}
    </Canvas>
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
-   {layers.map(p=><Pressable key={p.id} testID={'plot-'+p.id} accessibilityRole="button" accessibilityLabel={p.cloud?'Scout':(p.name??'Hex')+' '+(p.score??'')} disabled={!select} onPress={()=>select?.(p)} style={{position:'absolute',left:p.x-side*.44,top:p.y-side*.203,width:side*.884,height:side*.421,...center}}>
+   {layers.map(p=><Pressable key={p.id} testID={'plot-'+p.id} accessibilityRole="button" accessibilityLabel={translate(locale??'en',p.cloud?'Scout':p.name??'Hex')+(p.cloud?'':' '+(p.score??''))} disabled={!select} onPress={()=>select?.(p)} style={{position:'absolute',left:p.x-side*.44,top:p.y-side*.203,width:side*.884,height:side*.421,...center}}>
      {p.cloud?(p.active||p.golden?<Pic name={p.golden?'icons/crown':'icons/scout'} size={side*.38}/>:null):badges&&<View style={{position:'absolute',top:side*.222-(p.lift||0),minWidth:29,paddingHorizontal:4,borderWidth:p.active?2:1.3,borderColor:p.active||p.golden?'#FFF9BC':p.owner!=null?gold:'#EDF3FF',paddingVertical:0,borderRadius:8,backgroundColor:p.active?gold:p.owner!=null?crewColors[p.owner]:ink,...center,boxShadow:p.active?'0 0 14px 5px #FFD72F':'0 2px 0 #192542'}}>
        <T size={p.active?19:15} title color={p.active?ink:white}>{p.golden?'✦ ':p.capital?'★ ':p.owner!==undefined?symbols[p.owner]+' ':''}{p.score??''}</T>
      </View>}

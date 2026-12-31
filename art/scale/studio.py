@@ -622,7 +622,7 @@ def render_png(scene, path, samples):
 
 # --------------------------------------------------------------------------- sprite
 def shoot_sprite(scene, name, objs, out_path, tmp, res=768, ss=2, samples=224, shadow_samples=64,
-                 refs=None, feet=0.94, top=0.045, width=0.86, shadow=0.50, sky_in_shadow=0.30, quality=92, rig=None):
+                 refs=None, feet=0.94, top=0.045, width=0.86, shadow=0.50, sky_in_shadow=0.30, quality=92, rig=None, shadow_margin=0.06):
     """Fit the camera, render beauty and shadow passes, composite, export and measure.
 
     Returns the anchors dict (pixels from the top-left of the res x res image)."""
@@ -651,6 +651,10 @@ def shoot_sprite(scene, name, objs, out_path, tmp, res=768, ss=2, samples=224, s
     b = downsample(load_rgba(beauty), ss)
     s = downsample(load_rgba(shade), ss)[..., 3]
     s = np.clip(s * shadow, 0.0, 1.0) * edge_fade(res, res, res * 0.06)
+    if shadow_margin > .06:
+        # A wide round body can throw its shadow beyond the crop. Feather only
+        # the sides to preserve contact immediately below the object.
+        s *= edge_fade(res, res, res * shadow_margin)[res//2, :][None, :]
     ink = np.array([int(PALETTE["ink"][i:i + 2], 16) / 255.0 for i in (1, 3, 5)], np.float32)
     a = b[..., 3]
     out_a = a + (1.0 - a) * s

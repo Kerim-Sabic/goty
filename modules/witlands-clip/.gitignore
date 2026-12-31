@@ -1,0 +1,5 @@
+# Expo's generated app roots are ignored globally. These are authored module sources.
+!/ios/
+!/android/
+/android/build/
+/android/.gradle/

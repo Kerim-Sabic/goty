@@ -133,7 +133,8 @@ def build(voxel=0.0036):
     m_ray = np.full(len(co), -0.01)
     for az_k, length, width in RAYS:
         lateral = np.abs((az - math.radians(az_k) + math.pi) % (2.0 * math.pi) - math.pi) * np.sin(aT)
-        half = width * np.clip(1.0 - aT / length, 0.0, 1.0) ** 0.7
+        half = width * np.clip(1.0 - aT / length, 0.0, 1.0) ** 0.45
+        half = np.where(half >= 0.006, half, -1.0)      # a stroke ends blunt: a hairline tip breaks into dots
         m_ray = np.maximum(m_ray, np.minimum(half - lateral, aT - 1.5 * craters[0][1] / R) * R)
     m_ray = np.where(m_bowl > 0, -0.01, m_ray)
     # highlands: a little warmer in broad patches, paler round the young bright craters
@@ -153,4 +154,5 @@ def build(voxel=0.0036):
     refs = {"top": (0.0, 0.0, 2 * R), "groundCenter": (0.0, 0.0, 0.0), "center": centre}
     real = {"heightM": DIAMETER_M, "widthM": DIAMETER_M, "metersPerUnit": DIAMETER_M / (2 * R),
             "reference": "mean diameter = 3474.8 km"}
-    return {"objects": [moon], "refs": refs, "real": real, "root": root}
+    # pale stone shows every tint: under the mint lawn's bounce it turned green, so it stands on warm grey
+    return {"objects": [moon], "refs": refs, "real": real, "root": root, "ground": (0.60, 0.57, 0.52), "shoot": {"shadow_margin": .32}}

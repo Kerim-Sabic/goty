@@ -1,8 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {View,AccessibilityInfo,AppState,Platform} from 'react-native'
 import {dailySeed,seedFor,utcDate,ids,type GameId,type Mode} from '../packages/game-core/common'
+import * as Linking from 'expo-linking'
+import {goals,takeIsland,frontierScore} from '../packages/game-core/achievements'
 import {consumeDaily,type Save} from '../packages/game-core/progress'
 import {attackTicket,defense,canAttack,type World} from '../packages/game-core/world'
+import {prepareArt} from './prepareArt'
+import {FlyInto,type Focus} from './Camera'
 import {Recent} from './Recent'
 import {newComparison,scale,chain,type ScaleRound} from '../packages/game-core/scale'
 import {useScreen,Screen,Pic,T,CTA,Tap,fill,white,ink,row,center,gold,spread} from './ui'
@@ -19,13 +23,14 @@ import {Siege} from './Siege'
 import {finishRound} from '../packages/game-core/world'
 import {Territory} from './Territory'
 import {Crew} from './Crew'
+import {Season} from './Season'
 import {Settings,Store} from './Shop'
 import {loadJourney,current,newWorld,worldOf,putWorld,local,conclude,storageKey,dispute,type Pending} from './campaign'
 import {art} from './art'
 import {SkyWorld,WorldTitle,realms} from './Realms'
 
 function challenge(ticket:Ticket){
- const base=Platform.OS==='web'?window.location.origin+window.location.pathname:process.env.EXPO_PUBLIC_WEB_URL||'/'
+ const base=Platform.OS==='web'?window.location.origin+window.location.pathname:process.env.EXPO_PUBLIC_WEB_URL||'witlands://play'
  const q=new URLSearchParams({game:ticket.id,mode:ticket.mode,locale:ticket.locale,difficulty:ticket.difficulty,seed:String(ticket.seed)})
  if(ticket.variant)q.set('variant',ticket.variant)
  return base+'?'+q
@@ -35,6 +40,7 @@ export function Game(){
  const [j,saveJourney]=useState(loadJourney),{save}=j,world=worldOf(j)
  const [osReduced,reduce]=useState(false)
  const [ticket,enter]=useState<Ticket|undefined>(()=>parseTicket(new URLSearchParams(Platform.OS==='web'?window.location.search:'')))
+ const [returnTo,returnAfterSharing]=useState('Results')
  const [result,showResult]=useState<Finished>()
  const url=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
  const [size,players]=useState<1|5>(url.get('size')==='5'?5:1)
@@ -53,11 +59,14 @@ export function Game(){
  const [initial,pick]=useState<GameId>(ticket?.id??'scale')
  const [whileAway,since]=useState<number>()
  const [back,previous]=useState('Map')
+ const origin=useRef<Focus|undefined>(undefined)
  const pending=useRef<Pending|undefined>(undefined),started=useRef(Date.now()),marker=useRef<number|undefined>(undefined)
  const {settings}=save,reduced=osReduced||settings.reduced||settings.calm
  function set(p:Partial<Save>){saveJourney(j=>({...j,save:{...j.save,...p}}))}
  function update(w:World){saveJourney(j=>putWorld(j,w))}
  function go(where:string){
+   origin.current=undefined
+   if(where==='Share'){returnAfterSharing(page);runCapture(false);setPage(where);return}
    runCapture(false);focus(undefined);prefer(undefined);announce('');setScore(null)
    if(where==='Settings'){previous(page);setPage(where);return}
    if(where==='War'||where==='Golden'||where==='Islands'){
@@ -72,6 +81,7 @@ export function Game(){
  useEffect(()=>{
    try{localStorage.setItem(storageKey,JSON.stringify(j));warn(false)}catch{warn(true)}
  },[j])
+ useEffect(()=>{prepareArt(save,page)},[page,save.world,save.role,save.skin])
  useEffect(()=>{
    warm()
    const w=worldOf(j),v=current(w)
@@ -106,6 +116,18 @@ export function Game(){
     first(false);runCapture(false);fx('camera-dive')
     enter(t);pick(t.id);rerun(n=>n+1);setPage('Session')
  }
+ useEffect(()=>{
+   if(Platform.OS==='web')return
+   let mounted=true
+   const open=(url:string|null)=>{
+     if(!mounted||!url||!url.includes('?')||url.length>2048)return
+     const next=parseTicket(new URLSearchParams(url.slice(url.indexOf('?')+1).split('#')[0]))
+     if(next){marker.current=undefined;session(next)}
+   }
+   void Linking.getInitialURL().then(open).catch(()=>{})
+   const listen=Linking.addEventListener('url',e=>open(e.url))
+   return ()=>{mounted=false;listen.remove()}
+ },[])
  function launch(id:GameId,mode:Mode,variant?:string){
    if(mode==='war'){go('War');prefer(id);return}
    const day=utcDate()
@@ -116,9 +138,13 @@ export function Game(){
    session({id,mode,variant:settings.calm&&['line','perfect'].includes(id)&&mode==='endless'?'calm':variant,locale:save.locale,difficulty:mode==='endless'?'easy':'medium',
     seed:mode==='daily'?dailySeed(id,day):seedFor(Date.now(),nonce,id)})
  }
- function battle(id:number,kind:'attack'|'boss'|'practice'){
+ function battle(id:number,kind:'attack'|'boss'|'practice',from?:Focus){
+   origin.current=from
    const w=current(world)
    if(kind==='practice'){launch(w.tiles[id].game,'endless');return}
+   if(!w.tiles[id]||kind==='attack'&&!canAttack(w,local,id)){
+     update(w);announce('Territory changed');focus(undefined);setPage('Map');return
+   }
    const issued=kind==='attack'?attackTicket(w,local,id,w.now):undefined
    session({id:w.tiles[id].game,seed:issued?.seed??seedFor(w.now,id),difficulty:issued?'medium':'hard',locale:save.locale,mode:'war',hex:id,target:issued?defense(w,id,w.now):65},{id,kind,issued})
  }
@@ -128,7 +154,7 @@ export function Game(){
    let v=end.journey
    if(marker.current!=null){
     const id=marker.current
-    v={...v,preview:{...v.preview,[id]:Math.max(r.score,v.preview[id]??0)}}
+    v={...v,preview:takeIsland(id,v.preview,r.score)}
     marker.current=undefined
    }
    saveJourney(v);showResult(r)
@@ -141,7 +167,7 @@ export function Game(){
     if(!chain[piece]||!art['scale/'+chain[piece].id])piece=0
     first(false);runCapture(false);fx('camera-dive')
     started.current=Date.now()
-    setRound(newComparison(piece,piece===0?0:started.current,'easy','endless'))
+    setRound(newComparison(piece,piece===0?0:started.current>>>0,'easy','endless'))
     setScore(null);rerun(n=>n+1);setPage('Round')
  }
  function finish(guess:number){
@@ -152,13 +178,14 @@ export function Game(){
     const id=world.crews[world.players[local].crew].visible[7]
     const firstAttack=!save.started&&win&&canAttack(world,local,id)
     const issued=firstAttack?attackTicket(world,local,id,world.now):undefined
-    const r:Finished={...input,score:n,ticket:{id:'scale',seed:0,difficulty:'easy',mode:'endless',locale:save.locale}}
+    const r:Finished={...input,score:n,ticket:{id:'scale',variant:'step-'+round.piece,seed:round.piece===0?0:started.current>>>0,difficulty:'easy',mode:'endless',locale:save.locale}}
     const end=conclude(j,r,issued?{kind:'attack',issued,id}:undefined,utcDate(now),now)
     const v=end.journey
     saveJourney({...v,save:{...v.save,started:save.started||win}})
     setScore(n);showResult(r)
     if(round.piece>0&&round.piece<6){start(round.piece+1);return}
-    if(win||save.started){fx('camera-out');runCapture(win);setPage('Map')}
+    if(round.piece===6){setPage('Results');return}
+    if(win||save.started){fx('camera-out');runCapture(firstAttack&&end.taken);setPage('Map')}
     else{fx('miss');setPage('Miss')}
  }
  function quit(){
@@ -166,9 +193,9 @@ export function Game(){
   marker.current=undefined;pending.current=undefined;go(war?'Map':'Play')
  }
  const view=()=>{
-  if(page==='Session'&&ticket)return <PlaySession key={nonce} ticket={ticket} report={(prompt,text)=>{try{dispute(ticket,prompt,text)}catch{warn(true)}}} exit={quit} complete={complete}/>
-  if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>setPage('Share')}/>
-  if(page==='Share'&&result)return <Moment title={titles[result.ticket.id]} game={result.ticket.id} score={result.score} mode={result.ticket.mode} href={challenge(result.ticket)} world={save.world} hero={heroPic(save.role,save.skin)} locale={result.ticket.locale} exit={()=>setPage('Results')}/>
+  if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} report={(prompt,text)=>{try{dispute(ticket,prompt,text)}catch{warn(true)}}} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
+  if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
+  if(page==='Share'&&result)return <Moment title={titles[result.ticket.id]} game={result.ticket.id} score={result.score} mode={result.ticket.mode} href={challenge(result.ticket)} world={save.world} hero={heroPic(save.role,save.skin)} locale={result.ticket.locale} exit={()=>setPage(returnTo)}/>
   if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
   if(page==='SiegeMatch')return <Siege size={size} seed={siegeSeed} locale={save.locale} exit={()=>go('Siege')} finish={res=>{
     mark(res);const w=current(world);update(finishRound(w,local,w.now));go('Siege')
@@ -186,9 +213,10 @@ export function Game(){
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'}/>
   if(page==='Treasure')return <Treasure {...hub}/>
   if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'}/>
-  if(page==='Settings')return <Settings {...hub} back={()=>go(back)}/>
-  if(page==='Pass'||page==='Shop')return <Store {...hub} pass={page==='Pass'}/>
-  if(page==='Crew'||page==='Capital')return <Crew {...hub} state={world} capital={page==='Capital'} join={join} update={update}/>
+  if(page==='Settings')return <Settings {...hub} restore={copy=>{saveJourney(putWorld(copy,current(worldOf(copy))));go('Map')}} back={()=>go(back)}/>
+  if(page==='Pass')return <Season {...hub}/>
+  if(page==='Shop'||page.startsWith('Shop/'))return <Store {...hub} focus={page.split('/')[1]}/>
+  if(page==='Crew'||page==='Capital')return <Crew key={page} {...hub} state={world} capital={page==='Capital'} join={join} update={update}/>
   if(page==='Miss')return <View style={{flex:1,backgroundColor:navy,padding:18}}>
     <View style={spread}><Back onPress={()=>go('Map')}/><T title size={28} color={white}>A whisker off</T><View style={{width:44}}/></View>
     <View style={{...center,flex:1,gap:14}}>
@@ -197,13 +225,13 @@ export function Game(){
     <CTA label="Retry" testID="retry" onPress={()=>start(0)}/>
   </View>
   const props={state:world,go,world:save.world,setWorld:(id:number)=>set({world:id}),skin:save.landmark}
-  if(j.territory)return <Territory {...props} update={update} start={battle} victory={replay} highlight={target} preference={preference} notice={notice}/>
-  return <FirstMap {...props} best={save.stats.scale?.best??0} score={score} replay={replay} start={()=>start(round.piece===0?1:0)} preview={j.preview}
-    play={(n,id)=>{marker.current=n;launch(id,'endless')}}/>
+  if(j.territory)return <Territory {...props} update={update} share={notice&&result?()=>go('Share'):undefined} start={battle} victory={replay} highlight={target} preference={preference} notice={notice}/>
+  return <FirstMap {...props} best={save.started?(save.stats.scale?.best??0):0} score={score} replay={replay} start={()=>start(round.piece===0?1:0)} preview={j.preview}
+    play={(n,id,from)=>{origin.current=from;marker.current=n;session({id,mode:'endless',difficulty:'easy',locale:save.locale,seed:seedFor(Date.now(),n),target:frontierScore(n,j.preview)})}}/>
  }
- return <Screen.Provider value={{...screen,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
+ return <Screen.Provider value={{...screen,locale:page==='SiegeMatch'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
   <View style={{flex:1}}>{view()}
-   {page==='Map'&&whileAway!=null&&<Recent w={world} since={whileAway} close={()=>since(undefined)} choose={id=>{since(undefined);go('War');focus(id)}}/>}
+   {page==='Map'&&whileAway!=null&&<Recent w={world} since={whileAway} close={()=>since(undefined)} choose={id=>{since(undefined);go('War');battle(id,'attack')}}/>}
    {warning&&<View style={{position:'absolute',bottom:0,backgroundColor:ink,width:'100%'}}><T color={gold}>Storage unavailable. Session only.</T></View>}
   </View>
  </Screen.Provider>
@@ -212,7 +240,7 @@ function Dive({active,children}:{active:boolean,children:React.ReactNode}){
  const {reduced}=useScreen(),motion=useTimeline(280,active)
  return <View style={{flex:1,opacity:active?.65+motion*.35:1,transform:[{scale:active&&!reduced?.77+.23*(1-(1-motion)**3):1}]}}>{children}</View>
 }
-function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,skin}:{state:World,world:number,setWorld:(n:number)=>void,skin?:string,preview:Record<number,number>,play:(n:number,id:GameId)=>void,best:number,replay:boolean,score:number|null,start:()=>void,go:(v:string)=>void}){
+function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,skin}:{state:World,world:number,setWorld:(n:number)=>void,skin?:string,preview:Record<number,number>,play:(n:number,id:GameId,from:Focus)=>void,best:number,replay:boolean,score:number|null,start:()=>void,go:(v:string)=>void}){
  const {w,h,reduced}=useScreen(),t=useTimeline(1150,replay),phase=t*1150,short=h<735
  const me=state.players[local],team=state.crews[me.crew]
  const [selection,choose]=useState(7)
@@ -223,8 +251,8 @@ function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,
    const x=w*.5+(c-(arr.length-1)/2)*side*.887,y=h*.5-(short?15:5)+(r-3)*side*.412
    const pulse=Math.max(0,Math.min(1,(phase-500-Math.round(Math.hypot(x-w*.65,y-h*.46)/side)*35)/440))
    const flip=Math.max(0,Math.min(1,(phase-240)/385))
-   tiles.push({id,x,y,land,plain:[0,2,3,10,11,12].includes(id)?world*4+(id%4):undefined,skin:id===8?skin:undefined,score:home?best:preview[id]??[63,74,52,48,68,71,61,42,73,56,58,49,80,55][id],
-    variant:world>0?realms[world].page:[1,0,0,0,2,1,0,0,0,2,2,2,0,1][id],active:id===selection,owner:home&&best>42||id===8||preview[id]!=null?me.crew:undefined,capital:id===8,
+   tiles.push({id,x,y,land,plain:[0,2,3,10,11,12].includes(id)?world*4+(id%4):undefined,skin:id===8?skin:undefined,score:home?Math.max(best,42):frontierScore(id,preview),
+    variant:world>0?realms[world].page:[1,0,0,0,2,1,0,0,0,2,2,2,0,1][id],active:id===selection,owner:home&&best>42||id===8||preview[id]>goals[id]?me.crew:undefined,capital:id===8,
     lift:!reduced?Math.sin(Math.PI*(home?flip:pulse))*(home?27:10):0,flip:home&&!reduced?Math.abs(Math.cos(flip*Math.PI)):1})
  }
  useEffect(()=>{
@@ -236,20 +264,21 @@ function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,
  const game=ids[tiles[selection].land],atHome=selection===7
  const pick=(n:number)=>{const id=ids[tiles[n].land];if(!games[id]){go('War');return}
    if(n===7)start()
-   else play(n,id)
+   else {const p=tiles[n];play(n,id,{x:p.x,y:p.y,side,art:'realm/'+((p.variant??0)*8+p.land)})}
  }
- const details=atHome?(score==null?'Best '+best:replay?'Grove captured  ·  '+score:'Score '+score):preview[selection]!=null?'Best '+preview[selection]:'Beat '+tiles[selection].score
+ const details=atHome?(score==null?'Best '+best:replay?'Grove captured  ·  '+score:'Score '+score):preview[selection]>goals[selection]?'Best '+preview[selection]:'Beat '+tiles[selection].score
  return <View style={{flex:1}} testID="map"><Compass name={realms[world].name} sky={<SkyWorld world={world}/>}
   heading={<WorldTitle world={world} set={setWorld}/>} phase="noon" tiles={tiles} size={side} banners={me.banners} scouts={me.scouts} coins={team.gold}
   land={titles[game]} score={best} details={details} primary={atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
   content={<View style={{...fill,transform:[{scale:replay&&!reduced?zoom:1}],opacity:1}}>
    <Island tiles={tiles} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}/>
   </View>}>
-   <View style={{...spread,paddingHorizontal:14}}>
-   <Tap label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,backgroundColor:navy,borderColor:'#FFECB5',borderWidth:1.5,borderRadius:12,paddingVertical:5,paddingHorizontal:9,gap:4}}><Pic name="games/locked" size={25}/><T color={white} title size={16}>Lockpick</T></View></Tap>
+   <View style={{...spread,paddingHorizontal:w<360?7:14}}>
+   <Tap label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,backgroundColor:navy,borderColor:'#FFECB5',borderWidth:1.5,borderRadius:12,paddingVertical:5,paddingHorizontal:9,gap:4}}>{w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>
+   {score!=null&&<Tap label="Share" testID="share-win" onPress={()=>go('Share')} style={center}><View style={{...center,backgroundColor:navy,borderColor:'#FFECB5',borderWidth:1.5,borderRadius:12,paddingVertical:7,paddingHorizontal:10}}><T color={white} title size={16}>Share</T></View></Tap>}
    <Tap testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
     <View style={{...row,borderWidth:1.5,borderColor:'#FFECB5',borderRadius:12,backgroundColor:navy,paddingVertical:5,paddingHorizontal:9,gap:4}}>
-     <Pic name="icons/map" size={25}/><T title color={white} size={16}>War map</T>
+     {w>=360&&<Pic name="icons/map" size={25}/>}<T title color={white} size={16}>War map</T>
     </View>
    </Tap></View>
   </Compass></View>

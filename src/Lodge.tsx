@@ -7,6 +7,8 @@ import {T,Tap,CTA,Pic,row,center,spread,white,ink,gold,fill,useScreen} from './u
 import {Back,navy,Tabs} from './Chrome'
 import {Frame,useTimeline} from './Motion'
 import {SkyWorld} from './Realms'
+import {translate} from './words'
+import {Pin} from './Pin'
 import {fx} from './sound'
 import {titles} from './Arcade'
 
@@ -48,9 +50,9 @@ export function Hero({save,set,go,picking=false}:Hub&{picking?:boolean}){
  const owned=skin===4?save.owned.includes('divine-'+role):unlock
  const equipped=role===save.role&&save.skin===skin
  function act(){
-   if(!owned){if(skin===4)go('Shop');return}
+   if(!owned){if(skin===4)go('Shop/divine-'+role);return}
    set({role,skin,chosen:true});fx('level-up');cheer(pose+1)
-   if(picking)go('Map')
+   if(picking)go('War')
  }
  const levels=heroLevel(save.xp)
  return <View style={{flex:1,backgroundColor:navy}}>
@@ -61,7 +63,7 @@ export function Hero({save,set,go,picking=false}:Hub&{picking?:boolean}){
     <View style={{...center,gap:1}}>
      <T color={gold} title size={17} style={{textShadowColor:ink,textShadowRadius:3}}>LEVEL {levels}   ·   {save.xp%250} / 250 XP</T>
      <Tap label="Celebrate" onPress={()=>{cheer(pose+1);fx('good-hit')}}>
-      <Character key={role+skin+pose} role={role} skin={skin} cheer={pose>0} width={size}/>
+      <Character key={role+skin+pose} role={role} skin={skin} cheer={pose>0} width={size}/><Pin save={save} size={size*.32}/>
      </Tap>
      <T color={white} title size={large?24:31} style={{textShadowColor:ink,textShadowOffset:{width:0,height:2},textShadowRadius:5}}>{cap(role)}</T>
      <View style={{...row,gap:9,marginVertical:6}}>
@@ -80,7 +82,7 @@ export function Hero({save,set,go,picking=false}:Hub&{picking?:boolean}){
     </View>}
     {(picking||!equipped)&&<CTA label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>}
     {!picking&&<>
-      <Option icon="treasure/closed" label="Outfit chest" tid="chest" note={nextPrize(save)?'Ready to open':'Next outfit in '+(3-save.rounds%3)+' rounds'} action={()=>go('Treasure')}/>
+      <Option icon="treasure/closed" label="Outfit chest" tid="chest" note={nextPrize(save)?'Ready to open':save.opened===12?'Collection complete':'Next outfit in '+(3-save.rounds%3)+' rounds'} action={()=>go('Treasure')}/>
       <Option icon="icons/map" label="The Atlas" note={save.atlas.length+' discoveries'} action={()=>go('Atlas')}/>
       <Option icon="icons/medal" label="My ranks" note={save.rounds+' rounds played'} action={()=>go('Ranks')}/>
       <Option icon="icons/crown" label="Season rewards" action={()=>go('Pass')}/>
@@ -135,7 +137,7 @@ export function Collections({save,go,ranks=false}:Hub&{ranks?:boolean}){
   <Titlebar label={ranks?'My ranks':'The Atlas'} back={()=>go('Hero')}/>
   {!ranks&&<View style={{paddingHorizontal:19,gap:8}}>
     <T size={17} color={gold}>{save.atlas.length} permanent discoveries</T>
-    <TextInput placeholder="Find a discovery" value={filter} onChangeText={search} placeholderTextColor="#456076" style={{color:navy,backgroundColor:white,padding:12,fontSize:18,borderRadius:10,fontFamily:'Onest'}}/>
+    <TextInput placeholder={translate(save.locale,'Find a discovery')} value={filter} onChangeText={search} placeholderTextColor="#456076" style={{color:navy,backgroundColor:white,padding:12,fontSize:18,borderRadius:10,fontFamily:'Onest'}}/>
   </View>}
   <ScrollView contentContainerStyle={{padding:19}}>
    {ranks?ids.map(id=>{
@@ -147,7 +149,7 @@ export function Collections({save,go,ranks=false}:Hub&{ranks?:boolean}){
      </View>
    }):found.map(c=><View key={c.id} style={{...row,padding:10,gap:11,borderBottomColor:'#41637D',borderBottomWidth:1}}>
      <Pic name={c.art??'icons/seal'} size={72}/>
-     <View style={{flex:1}}><T title size={21} color={white} style={{textAlign:'left'}}>{c.name}</T><T color={gold} style={{textAlign:'left'}}>{c.description}</T></View>
+     <View style={{flex:1}}><T verbatim title size={21} color={white} style={{textAlign:'left'}}>{c.name}</T><T verbatim color={gold} style={{textAlign:'left'}}>{c.description}</T></View>
     </View>)}
    {!ranks&&!found.length&&<T color={white}>{filter?'No match':'Finish a round to record your first discovery.'}</T>}
   </ScrollView>

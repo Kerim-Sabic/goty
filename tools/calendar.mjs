@@ -1002,6 +1002,10 @@ export async function buildCalendar({
               const exact = {round,moves:{lat,lon},elapsedMs:5000}
               ok = plugin.validate(exact) && plugin.score(exact) === 100
             }
+            if(ok && gameId==='lasso'){
+              const exact = {round,moves:mod.lassoSolution(round),elapsedMs:5000}
+              ok = plugin.validate(exact) && plugin.score(exact) === 100
+            }
             if (ok) passed++
             else {
               failed++
@@ -1017,7 +1021,7 @@ export async function buildCalendar({
       }
       modules[gameId] = {
         available: true,
-        status: failed === 0 ? 'generated' : 'errors',
+        status: failed === 0 ? 'verified' : 'errors',
         daysChecked: dates.length,
         checksPassed: passed,
         checksFailed: failed,

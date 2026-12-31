@@ -77,6 +77,8 @@ def main():
             studio.setup_render(scene, a.res * a.ss, a.res * a.ss, a.samples, preview=a.preview)
             rig = studio.sprite_rig(scene)
             asset = mod.build(**kw)
+            if "ground" in asset:  # a pale subject may ask for a quieter bounce than the mint lawn
+                rig["ground"].data.materials[0] = studio.matte("ground-" + name, asset["ground"], 1.0)
             print("[build] %s geometry %.1fs" % (name, time.time() - t0))
             info = studio.shoot_sprite(scene, name, asset["objects"], os.path.join(a.out, name + ".webp"), a.tmp,
                                        res=a.res, ss=a.ss, samples=a.samples, refs=asset.get("refs"), rig=rig,

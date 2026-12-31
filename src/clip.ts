@@ -200,8 +200,8 @@ const COPY: Record<Locale, MomentCopy> = {
     cancel: 'Cancel',
     copyLink: 'Copy link',
     copied: 'Copied',
-    nativeNote: 'Shares card summary & playable browser link. 5s clip export runs on supported browsers.',
-    statusShared: 'Shared cleanly.',
+    nativeNote: 'Share your score and a link to play.',
+    statusShared: 'Share sheet opened.',
     statusDismissed: 'Share closed.',
     statusCopied: 'Link copied to clipboard.',
     statusDownloaded: (ext) => `${ext.toUpperCase()} saved to device.`,
@@ -238,8 +238,8 @@ const COPY: Record<Locale, MomentCopy> = {
     cancel: 'Otkaži',
     copyLink: 'Kopiraj link',
     copied: 'Kopirano',
-    nativeNote: 'Dijeli karticu i link za igru u pregledniku. Klip od 5s pravi se u podržanim preglednicima.',
-    statusShared: 'Podijeljeno.',
+    nativeNote: 'Podijeli rezultat i link za igru.',
+    statusShared: 'Otvorene opcije dijeljenja.',
     statusDismissed: 'Dijeljenje zatvoreno.',
     statusCopied: 'Link kopiran.',
     statusDownloaded: (ext) => `${ext.toUpperCase()} sačuvan.`,
@@ -276,8 +276,8 @@ const COPY: Record<Locale, MomentCopy> = {
     cancel: 'Odustani',
     copyLink: 'Kopiraj vezu',
     copied: 'Kopirano',
-    nativeNote: 'Dijeli karticu i poveznicu za igru u pregledniku. Klip od 5s stvara se u podržanim preglednicima.',
-    statusShared: 'Podijeljeno.',
+    nativeNote: 'Podijeli rezultat i poveznicu za igru.',
+    statusShared: 'Otvorene opcije dijeljenja.',
     statusDismissed: 'Dijeljenje zatvoreno.',
     statusCopied: 'Veza kopirana.',
     statusDownloaded: (ext) => `${ext.toUpperCase()} spremljen.`,
@@ -314,8 +314,8 @@ const COPY: Record<Locale, MomentCopy> = {
     cancel: 'Откажи',
     copyLink: 'Копирај линк',
     copied: 'Копирано',
-    nativeNote: 'Дели картицу и линк за игру у прегледачу. Клип од 5s настаје у подржаним прегледачима.',
-    statusShared: 'Подељено.',
+    nativeNote: 'Подели резултат и линк за игру.',
+    statusShared: 'Отворене опције дељења.',
     statusDismissed: 'Дељење затворено.',
     statusCopied: 'Линк копиран.',
     statusDownloaded: (ext) => `${ext.toUpperCase()} сачуван.`,
@@ -368,6 +368,7 @@ export function scorePips(score: number): number {
 export function sanitizeHref(href: string): string {
   const cleaned = String(href ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim()
   if (!cleaned) return ''
+  if (cleaned === href && /^witlands:\/\/play\?[^\s#]+$/.test(cleaned)) return cleaned
   if (cleaned.startsWith('/') && !cleaned.startsWith('//')) return cleaned
   try {
     const u = new URL(cleaned)
@@ -381,6 +382,7 @@ export function sanitizeHref(href: string): string {
 export function displayHost(href: string): string {
   const safe = sanitizeHref(href)
   if (!safe) return 'witlands.app'
+  if (safe.startsWith('witlands://play?')) return 'Witlands'
   if (safe.startsWith('/')) return 'witlands.app'
   try {
     const u = new URL(safe)
@@ -490,7 +492,9 @@ export function buildSharePayload(input: MomentInput): SharePayload {
           ? String(input.day).trim()
           : new Date().toISOString().slice(0, 10))
       : undefined
-  const callout = copy.beatCallout(score)
+  const callout = url.startsWith('witlands://play?')
+    ? ({ en: 'Beat ', bs: 'Nadmaši ', hr: 'Nadmaši ', sr: 'Надмаши ' }[input.locale] ?? 'Beat ') + score
+    : copy.beatCallout(score)
   const pipBar = `${'◆'.repeat(pips)}${'◇'.repeat(5 - pips)}`
   const header = day ? `Witlands ${modeLabel} · ${day}` : `Witlands ${modeLabel}`
   const lines = [header, `${gameTitle} (${realm.name})`, `${score}/100  ${pipBar}`, callout]

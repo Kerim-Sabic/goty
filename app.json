@@ -2,6 +2,7 @@
   "expo": {
     "name": "Witlands",
     "slug": "witlands",
+    "icon": "./assets/identity/app-icon.png",
     "scheme": "witlands",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -11,10 +12,15 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "game.witlands.app"
+      "package": "game.witlands.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/identity/adaptive.png",
+        "backgroundColor": "#1369C4"
+      }
     },
     "web": {
       "bundler": "metro",
+      "favicon": "./assets/identity/favicon.png",
       "output": "single",
       "name": "Witlands",
       "shortName": "Witlands",
@@ -34,7 +40,8 @@
       ],
       "expo-sqlite",
       "expo-asset",
-      "expo-localization"
+      "expo-localization",
+      "expo-notifications"
     ]
   }
 }

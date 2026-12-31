@@ -1,4 +1,5 @@
 import {createWorld,joinCrew,advance,nextSeason,attackTicket,finishRound,settleAttack,scout,raid,type World} from '../packages/game-core/world'
+import {settleSeason} from '../packages/game-core/achievements'
 import {opponents,tickPractice} from '../packages/game-core/practice'
 import {seedFor,utcDate,type GameId} from '../packages/game-core/common'
 import {nobodyResult,type NobodyMoves} from '../packages/game-core/nobody'
@@ -15,7 +16,7 @@ export const crewNames=['Greenfinches','Red Foxes','Kingfishers','Night Owls','W
 export type Journey={save:Save,solo:World,realm?:World,preview:Record<number,number>,territory:boolean}
 export function worldOf(j:Journey){return j.save.crew==null?j.solo:j.realm!}
 export function putWorld(j:Journey,w:World):Journey {
- return {...j,[j.save.crew==null?'solo':'realm']:w,save:{...j.save,scouts:w.players[local].scouts}}
+ return {...j,[j.save.crew==null?'solo':'realm']:w,save:{...j.save,keepsakes:settleSeason(j.save,w,local),world:worldOf(j).season!==w.season?(j.save.world+1)%6:j.save.world,scouts:w.players[local].scouts}}
 }
 export function current(w:World,clock=Date.now()){
  const now=Math.max(w.now,clock)

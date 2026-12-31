@@ -1,0 +1,65 @@
+{
+  "result": {
+    "top": {
+      "last": {
+        "game": "top",
+        "score": 0,
+        "mode": "duel",
+        "seed": 25,
+        "ms": 981,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 5
+    },
+    "touchdown": {
+      "last": {
+        "game": "touchdown",
+        "score": 37,
+        "mode": "duel",
+        "seed": 1,
+        "ms": 3630,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 9
+    },
+    "perfect": {
+      "last": {
+        "game": "perfect",
+        "score": 41,
+        "mode": "duel",
+        "seed": 25,
+        "ms": 6207,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 14
+    },
+    "chain": {
+      "last": {
+        "game": "scale",
+        "score": 68,
+        "mode": "endless",
+        "seed": 3393633815,
+        "ms": 1852,
+        "day": "2026-12-31"
+      },
+      "completed": 7,
+      "sounds": 34
+    },
+    "line": {
+      "last": {
+        "game": "line",
+        "score": 100,
+        "mode": "duel",
+        "seed": 25,
+        "ms": 1391,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 19
+    }
+  },
+  "issues": []
+}

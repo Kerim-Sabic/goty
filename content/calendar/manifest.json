@@ -1,6 +1,6 @@
 {
   "schema": "witlands.calendar.manifest.v1",
-  "generatedAt": "2026-12-31T03:45:55.005Z",
+  "generatedAt": "2026-12-31T04:05:40.751Z",
   "startDay": "2026-12-31",
   "endDay": "2027-03-30",
   "days": 90,
@@ -65,16 +65,16 @@
     },
     "touchdown": {
       "available": true,
-      "status": "generated",
+      "status": "verified",
       "daysChecked": 90,
       "checksPassed": 360,
       "checksFailed": 0
     },
     "lasso": {
-      "available": false,
-      "status": "pending-module",
-      "daysChecked": 0,
-      "checksPassed": 0,
+      "available": true,
+      "status": "verified",
+      "daysChecked": 90,
+      "checksPassed": 360,
       "checksFailed": 0
     }
   },
@@ -120,8 +120,8 @@
         },
         "lasso": {
           "seed": 756575839,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -166,8 +166,8 @@
         },
         "lasso": {
           "seed": 1787378427,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -212,8 +212,8 @@
         },
         "lasso": {
           "seed": 1804156046,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -258,8 +258,8 @@
         },
         "lasso": {
           "seed": 1820933665,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -304,8 +304,8 @@
         },
         "lasso": {
           "seed": 1837711284,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -350,8 +350,8 @@
         },
         "lasso": {
           "seed": 1854488903,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -396,8 +396,8 @@
         },
         "lasso": {
           "seed": 1871266522,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -442,8 +442,8 @@
         },
         "lasso": {
           "seed": 1888044141,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -488,8 +488,8 @@
         },
         "lasso": {
           "seed": 1636379856,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -534,8 +534,8 @@
         },
         "lasso": {
           "seed": 1653157475,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -580,8 +580,8 @@
         },
         "lasso": {
           "seed": 1871413617,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -626,8 +626,8 @@
         },
         "lasso": {
           "seed": 1854635998,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -672,8 +672,8 @@
         },
         "lasso": {
           "seed": 1837858379,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -718,8 +718,8 @@
         },
         "lasso": {
           "seed": 1821080760,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -764,8 +764,8 @@
         },
         "lasso": {
           "seed": 1938524093,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -810,8 +810,8 @@
         },
         "lasso": {
           "seed": 1921746474,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -856,8 +856,8 @@
         },
         "lasso": {
           "seed": 1904968855,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -902,8 +902,8 @@
         },
         "lasso": {
           "seed": 1888191236,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -948,8 +948,8 @@
         },
         "lasso": {
           "seed": 1737192665,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -994,8 +994,8 @@
         },
         "lasso": {
           "seed": 1720415046,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1040,8 +1040,8 @@
         },
         "lasso": {
           "seed": 1972226426,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1086,8 +1086,8 @@
         },
         "lasso": {
           "seed": 1989004045,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1132,8 +1132,8 @@
         },
         "lasso": {
           "seed": 1938671188,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1178,8 +1178,8 @@
         },
         "lasso": {
           "seed": 1955448807,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1224,8 +1224,8 @@
         },
         "lasso": {
           "seed": 1905115950,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1270,8 +1270,8 @@
         },
         "lasso": {
           "seed": 1921893569,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1316,8 +1316,8 @@
         },
         "lasso": {
           "seed": 1871560712,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1362,8 +1362,8 @@
         },
         "lasso": {
           "seed": 1888338331,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1408,8 +1408,8 @@
         },
         "lasso": {
           "seed": 1838005474,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1454,8 +1454,8 @@
         },
         "lasso": {
           "seed": 1854783093,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1500,8 +1500,8 @@
         },
         "lasso": {
           "seed": 3683690659,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1546,8 +1546,8 @@
         },
         "lasso": {
           "seed": 3666913040,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1592,8 +1592,8 @@
         },
         "lasso": {
           "seed": 3345369032,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1638,8 +1638,8 @@
         },
         "lasso": {
           "seed": 3395701889,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1684,8 +1684,8 @@
         },
         "lasso": {
           "seed": 3378924270,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1730,8 +1730,8 @@
         },
         "lasso": {
           "seed": 3429257127,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1776,8 +1776,8 @@
         },
         "lasso": {
           "seed": 3412479508,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1822,8 +1822,8 @@
         },
         "lasso": {
           "seed": 3462812365,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1868,8 +1868,8 @@
         },
         "lasso": {
           "seed": 3446034746,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1914,8 +1914,8 @@
         },
         "lasso": {
           "seed": 3227925699,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -1960,8 +1960,8 @@
         },
         "lasso": {
           "seed": 3211148080,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2006,8 +2006,8 @@
         },
         "lasso": {
           "seed": 3261333842,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2052,8 +2052,8 @@
         },
         "lasso": {
           "seed": 3278111461,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2098,8 +2098,8 @@
         },
         "lasso": {
           "seed": 3227778604,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2144,8 +2144,8 @@
         },
         "lasso": {
           "seed": 3244556223,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2190,8 +2190,8 @@
         },
         "lasso": {
           "seed": 3194223366,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2236,8 +2236,8 @@
         },
         "lasso": {
           "seed": 3211000985,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2282,8 +2282,8 @@
         },
         "lasso": {
           "seed": 3160668128,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2328,8 +2328,8 @@
         },
         "lasso": {
           "seed": 3177445747,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2374,8 +2374,8 @@
         },
         "lasso": {
           "seed": 3395554794,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2420,8 +2420,8 @@
         },
         "lasso": {
           "seed": 3412332413,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2466,8 +2466,8 @@
         },
         "lasso": {
           "seed": 3160521033,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2512,8 +2512,8 @@
         },
         "lasso": {
           "seed": 3143743414,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2558,8 +2558,8 @@
         },
         "lasso": {
           "seed": 3126965795,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2604,8 +2604,8 @@
         },
         "lasso": {
           "seed": 3110188176,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2650,8 +2650,8 @@
         },
         "lasso": {
           "seed": 3227631509,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2696,8 +2696,8 @@
         },
         "lasso": {
           "seed": 3210853890,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2742,8 +2742,8 @@
         },
         "lasso": {
           "seed": 3194076271,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2788,8 +2788,8 @@
         },
         "lasso": {
           "seed": 3177298652,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2834,8 +2834,8 @@
         },
         "lasso": {
           "seed": 3294741985,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2880,8 +2880,8 @@
         },
         "lasso": {
           "seed": 3793244329,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2926,8 +2926,8 @@
         },
         "lasso": {
           "seed": 3742911472,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -2972,8 +2972,8 @@
         },
         "lasso": {
           "seed": 3759689091,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3018,8 +3018,8 @@
         },
         "lasso": {
           "seed": 3843577186,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3064,8 +3064,8 @@
         },
         "lasso": {
           "seed": 3860354805,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3110,8 +3110,8 @@
         },
         "lasso": {
           "seed": 3810021948,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3156,8 +3156,8 @@
         },
         "lasso": {
           "seed": 3826799567,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3202,8 +3202,8 @@
         },
         "lasso": {
           "seed": 3910687662,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3248,8 +3248,8 @@
         },
         "lasso": {
           "seed": 3927465281,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3294,8 +3294,8 @@
         },
         "lasso": {
           "seed": 3877279519,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3340,8 +3340,8 @@
         },
         "lasso": {
           "seed": 3860501900,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3386,8 +3386,8 @@
         },
         "lasso": {
           "seed": 3910834757,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3432,8 +3432,8 @@
         },
         "lasso": {
           "seed": 3894057138,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3478,8 +3478,8 @@
         },
         "lasso": {
           "seed": 3810169043,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3524,8 +3524,8 @@
         },
         "lasso": {
           "seed": 3793391424,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3570,8 +3570,8 @@
         },
         "lasso": {
           "seed": 3843724281,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3616,8 +3616,8 @@
         },
         "lasso": {
           "seed": 3826946662,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3662,8 +3662,8 @@
         },
         "lasso": {
           "seed": 4011500471,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3708,8 +3708,8 @@
         },
         "lasso": {
           "seed": 3994722852,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3754,8 +3754,8 @@
         },
         "lasso": {
           "seed": 1964189668,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3800,8 +3800,8 @@
         },
         "lasso": {
           "seed": 1980967287,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3846,8 +3846,8 @@
         },
         "lasso": {
           "seed": 1997744906,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3892,8 +3892,8 @@
         },
         "lasso": {
           "seed": 2014522525,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3938,8 +3938,8 @@
         },
         "lasso": {
           "seed": 1897079192,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -3984,8 +3984,8 @@
         },
         "lasso": {
           "seed": 1913856811,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -4030,8 +4030,8 @@
         },
         "lasso": {
           "seed": 1930634430,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -4076,8 +4076,8 @@
         },
         "lasso": {
           "seed": 1947412049,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -4122,8 +4122,8 @@
         },
         "lasso": {
           "seed": 1829968716,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -4168,8 +4168,8 @@
         },
         "lasso": {
           "seed": 1846746335,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     },
@@ -4214,8 +4214,8 @@
         },
         "lasso": {
           "seed": 4212537709,
-          "available": false,
-          "verified": false
+          "available": true,
+          "verified": true
         }
       }
     }

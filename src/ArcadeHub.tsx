@@ -4,6 +4,7 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {ids,utcDate,type Mode,type GameId} from '../packages/game-core/common'
 import {gameRank,heroLevel} from '../packages/game-core/progress'
 import {T,Tap,CTA,Pic,white,ink,gold,colors,row,center,spread,fill,useScreen} from './ui'
+import {Pin} from './Pin'
 import {Tabs,navy} from './Chrome'
 import {SkyWorld} from './Realms'
 import {Tally} from './Motion'
@@ -71,8 +72,8 @@ export function Results({save,go,result,again,share}:Hub&{result:Finished,again:
   <Titlebar label={titles[ticket.id]} back={()=>go('Play')}/>
   <ScrollView contentContainerStyle={{flexGrow:1,paddingHorizontal:19,paddingBottom:21,gap:9,justifyContent:'space-between'}}>
    <View style={center}>
-    <T color={white} title size={19} style={{textShadowColor:ink,textShadowRadius:5}}>{ticket.challenge?'Challenge':cap(ticket.mode)}   ·   {score===100?'Perfect':score>=80?'Great round':score>0?'Round complete':'The wind changed'}</T>
-    <Character role={save.role} skin={save.skin} width={Math.min(w*.76,h*.34)} cheer={score>=70}/>
+    <T color={white} title size={19} style={{textShadowColor:ink,textShadowRadius:5}}>{ticket.target!=null?(score>ticket.target?'Beat '+ticket.target:'Target '+ticket.target):ticket.challenge?'Challenge':cap(ticket.mode)}   ·   {score===100?'Perfect':score>=80?'Great round':score>0?'Round complete':'The wind changed'}</T>
+    <View><Character role={save.role} skin={save.skin} width={Math.min(w*.76,h*.34)} cheer={score>=70}/><Pin save={save}/></View>
     <View style={{...row,gap:8,paddingHorizontal:18,paddingVertical:1,borderRadius:18,backgroundColor:ink}}>
      <Tally end={score} size={58}/><T color={white} size={19}>/ 100</T>
     </View>

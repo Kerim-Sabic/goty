@@ -12,11 +12,12 @@ export function useTimeline(length:number,active=true,loop=false,fps=60){
  const {reduced}=useScreen(),[value,set]=useState(0)
  useEffect(()=>{
     if(!active||reduced)return
-    let id=0,last=0,base=performance.now()
+    let id=0,last=-1,base=performance.now()
     function frame(t:number){
        const elapsed=Math.max(0,t-base)
        if(!loop&&elapsed>=length){set(1);return}
-       if(t-last>=1000/fps-1){set(elapsed%length/length);last=t}
+       const slot=Math.floor(elapsed*fps/1000)
+       if(fps>=60||slot!==last){set(elapsed%length/length);last=slot}
        id=requestAnimationFrame(frame)
     }
     id=requestAnimationFrame(frame)

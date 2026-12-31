@@ -4,6 +4,7 @@ import Animated,{useAnimatedStyle,useSharedValue,withTiming} from 'react-native-
 import {GestureDetector,usePanGesture} from 'react-native-gesture-handler'
 import {ids,type GameId} from '../packages/game-core/common'
 import {nextHex,canScout,canAttack,scout,inspectHex,defense,type World} from '../packages/game-core/world'
+import type {Focus} from './Camera'
 import {current,crewNames,local} from './campaign'
 import {titles,games} from './Arcade'
 import {SkyWorld,WorldTitle,realms} from './Realms'
@@ -15,11 +16,11 @@ import {fx} from './sound'
 
 export type MapActions={
  state:World,update:(w:World)=>void,world:number,setWorld:(n:number)=>void,go:(v:string)=>void,
- start:(id:number,kind:'attack'|'boss'|'practice')=>void,highlight?:number,notice:string,victory:boolean,preference?:GameId,
- skin?:string
+ start:(id:number,kind:'attack'|'boss'|'practice',from?:Focus)=>void,highlight?:number,notice:string,victory:boolean,preference?:GameId,
+ share?:()=>void,skin?:string
 }
 const distance=(q:number,r:number)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))
-export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin}:MapActions){
+export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,share}:MapActions){
  const {w:width,h,reduced}=useScreen()
  const short=h<745,me=w.players[local],c=w.crews[me.crew]
  const [detail,setDetail]=useState(notice)
@@ -41,7 +42,9 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  const shift=(n:number)=>{
   const a=aims(n),near=c.visible.map(id=>w.tiles[id]).filter(u=>distance(u.q-w.tiles[n].q,u.r-w.tiles[n].r)<=2)
   const av=near.reduce((p,t)=>({x:p.x+project(t.q,t.r).x,y:p.y+project(t.q,t.r).y}),{x:0,y:0})
-  const cx=near.length?(a.x*.45+.55*av.x/near.length):a.x
+  const spreadX=near.map(u=>project(u.q,u.r).x)
+  const middle=near.length?(Math.max(...spreadX)+Math.min(...spreadX))/2:a.x
+  const cx=near.length&&Math.max(...spreadX)-Math.min(...spreadX)+size*.91<width?middle:near.length?(a.x*.45+.55*av.x/near.length):a.x
   const cy=near.length?(a.y*.45+.55*av.y/near.length):a.y
   return {x:far?0:bW/2-cx,y:far?0:bH/2-cy}
  }
@@ -74,9 +77,13 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
     flip:victory&&!reduced&&home?Math.abs(Math.cos(Math.PI*wave)):1,
     lift:victory&&!reduced&&u.owner===c.id?Math.sin(Math.PI*wave)*(home?25:10):0}
  })
+ function fly(id:number,kind:'attack'|'boss'|'practice'){
+   const p=tiles[id]
+   start(id,kind,{x:p.x+(width-bW)/2+x.value,y:p.y+(h-bH)/2-12+y.value,side:size,art:p.cloud?'icons/cloud1':'realm/'+((p.variant??0)*8+p.land)})
+ }
  function focus(id:number){
    if(id===selected&&!far){
-    if(atk&&!showCloud&&canPlay){start(id,'attack');return}
+    if(atk&&!showCloud&&canPlay){fly(id,boss?'boss':'attack');return}
     const to=shift(id)
     x.value=withTiming(to.x);y.value=withTiming(to.y)
    }
@@ -92,10 +99,10 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
     const after=scout(now,local,t.id,now.now)
     fx('cloud-clears');update(after)
     setDetail(t.feature==='relic'?'Relic +'+(after.crews[c.id].gold-c.gold)+' gold':t.feature==='shortcut'?'Shortcut':'')
-   }else if(boss&&canPlay)start(t.id,'boss')
-   else if(atk&&canPlay)start(t.id,'attack')
+   }else if(boss&&canPlay)fly(t.id,'boss')
+   else if(atk&&canPlay)fly(t.id,'attack')
    else if(t.capital&&t.owner===c.id)go('Capital')
-   else if(t.owner===c.id&&canPlay)start(t.id,'practice')
+   else if(t.owner===c.id&&canPlay)fly(t.id,'practice')
    else if(next!==null&&next!==selected)focus(next)
    else go('Play')
  }
@@ -108,7 +115,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
    heading={<><WorldTitle world={world} set={setWorld}/>
     <View style={{...spread,paddingHorizontal:11}}>
      {shortcut(far?'Close up':'All '+w.tiles.length,()=>zoom(!far),'overview')}
-     {showCloud&&atk&&canPlay?shortcut('Road attack',()=>start(t.id,'attack'),'road-attack'):shortcut('Frontier',()=>focus(next??c.capital),'frontier')}
+     {share&&detail?shortcut('Share',share,'share-war'):showCloud&&atk&&canPlay?shortcut('Road attack',()=>start(t.id,'attack'),'road-attack'):shortcut('Frontier',()=>focus(next??c.capital),'frontier')}
      {shortcut('Home',()=>go('Islands'),'islands')}
     </View></>}
    land={name} score={t.score} details={detail||info} primary={label} start={act} go={go}

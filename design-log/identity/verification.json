@@ -1,0 +1,100 @@
+{
+  "variant": "a",
+  "adaptive_bg": "#1369C4",
+  "files": {
+    "app-icon.png": {
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 897746,
+      "corners_rgb": [
+        [
+          4,
+          80,
+          103
+        ],
+        [
+          3,
+          86,
+          101
+        ],
+        [
+          0,
+          54,
+          72
+        ],
+        [
+          1,
+          51,
+          71
+        ]
+      ]
+    },
+    "play-icon.png": {
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 235565
+    },
+    "adaptive.png": {
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 265277,
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        287,
+        264,
+        736,
+        759
+      ],
+      "edge_margins": [
+        287,
+        264,
+        288,
+        265
+      ],
+      "max_radius": 296.28,
+      "applied_scale": 0.9505,
+      "safe_limit_radius": 312.89
+    },
+    "favicon.png": {
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGB",
+      "bytes": 6809
+    },
+    "feature.png": {
+      "size": [
+        1024,
+        500
+      ],
+      "mode": "RGB",
+      "bytes": 457903,
+      "title_bbox": [
+        164,
+        167,
+        473,
+        222
+      ],
+      "tagline_bbox": [
+        166,
+        263,
+        448,
+        284
+      ],
+      "text_inside_15pct_safe": true
+    }
+  }
+}

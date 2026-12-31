@@ -11,7 +11,7 @@ import {Top} from './Top'
 import {line} from '../packages/game-core/line'
 import {Line} from './Line'
 import {perfect} from '../packages/game-core/perfect'
-import {scale,chain} from '../packages/game-core/scale'
+import {scale,newComparison,chain} from '../packages/game-core/scale'
 import type {PlayProps} from './play'
 import {Nobody} from './Nobody'
 import {Perfect} from './Perfect'
@@ -45,6 +45,7 @@ export function parseTicket(query:URLSearchParams):Ticket|undefined{
 }
 export function generateRound(ticket:Ticket){
  const {id,seed,difficulty,locale,mode,variant}=ticket
+ if(id==='scale'&&variant&&/^step-[0-6]$/.test(variant))return newComparison(+variant.slice(-1),seed,difficulty,mode)
  if(id==='line')return line.generate(seed,difficulty,locale,mode,variant)
  if(id==='lockpick')return lockpick.generate(seed,difficulty,locale,mode,variant)
  if(id==='perfect')return perfect.generate(seed,difficulty,locale,mode,variant as any)

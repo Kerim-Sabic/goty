@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["WitlandsClipModule"] },
+  "android": { "modules": ["expo.modules.witlandsclip.WitlandsClipModule"] }
+}

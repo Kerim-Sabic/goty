@@ -17,5 +17,5 @@ export const products:Product[]=[
 export const tiers=Array.from({length:40},(_,i)=>({
  id:i+1,xp:(i+1)*60,free:(i+1)%4===0,
  title:['Banner','Tower','Trail','Companion','Crest'][i%5]+' of '+['Dawn','Ash','Frost','Tides','Blossom','Clockwork','Moonlight','Daybreak'][Math.floor(i/5)],
- art:'realm/'+(8+i)
+ art:'regalia/'+(i+1)
 }))

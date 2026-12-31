@@ -1,0 +1,2754 @@
+{
+ "version": "2026-12-31.1",
+ "domains": [
+  "animals",
+  "food",
+  "nature",
+  "things",
+  "culture",
+  "people"
+ ],
+ "en": [
+  {
+   "id": "birds",
+   "domain": "animals",
+   "name": "Birds",
+   "words": [
+    "eagle",
+    "falcon",
+    "heron",
+    "owl",
+    "parrot",
+    "pigeon",
+    "sparrow",
+    "stork"
+   ],
+   "also": [
+    "rook"
+   ],
+   "clash": []
+  },
+  {
+   "id": "fish",
+   "domain": "animals",
+   "name": "Fish",
+   "words": [
+    "anchovy",
+    "carp",
+    "cod",
+    "herring",
+    "mackerel",
+    "sardine",
+    "trout",
+    "tuna"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "insects",
+   "domain": "animals",
+   "name": "Insects",
+   "words": [
+    "ant",
+    "bee",
+    "beetle",
+    "hornet",
+    "locust",
+    "moth",
+    "termite",
+    "wasp"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "reptiles",
+   "domain": "animals",
+   "name": "Reptiles",
+   "words": [
+    "cobra",
+    "gecko",
+    "iguana",
+    "lizard",
+    "python",
+    "snake",
+    "turtle",
+    "viper"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "farm",
+   "domain": "animals",
+   "name": "Farm animals",
+   "words": [
+    "cow",
+    "donkey",
+    "goat",
+    "horse",
+    "mule",
+    "ox",
+    "pig",
+    "sheep"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "forest",
+   "domain": "animals",
+   "name": "Forest animals",
+   "words": [
+    "bear",
+    "beaver",
+    "boar",
+    "deer",
+    "fox",
+    "lynx",
+    "otter",
+    "wolf"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "fruit",
+   "domain": "food",
+   "name": "Fruit",
+   "words": [
+    "apple",
+    "apricot",
+    "banana",
+    "cherry",
+    "fig",
+    "grape",
+    "mango",
+    "melon",
+    "pear",
+    "quince"
+   ],
+   "also": [],
+   "clash": [
+    "trees"
+   ]
+  },
+  {
+   "id": "vegetables",
+   "domain": "food",
+   "name": "Vegetables",
+   "words": [
+    "cabbage",
+    "carrot",
+    "celery",
+    "garlic",
+    "leek",
+    "lettuce",
+    "onion",
+    "potato",
+    "radish",
+    "spinach",
+    "turnip"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "spices",
+   "domain": "food",
+   "name": "Herbs and spices",
+   "words": [
+    "cinnamon",
+    "cumin",
+    "dill",
+    "nutmeg",
+    "oregano",
+    "paprika",
+    "parsley",
+    "saffron",
+    "thyme",
+    "turmeric",
+    "vanilla"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "sweets",
+   "domain": "food",
+   "name": "Sweets",
+   "words": [
+    "cake",
+    "caramel",
+    "cookie",
+    "donut",
+    "fudge",
+    "muffin",
+    "nougat",
+    "pudding",
+    "toffee",
+    "waffle"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "drinks",
+   "domain": "food",
+   "name": "Drinks",
+   "words": [
+    "cider",
+    "cocoa",
+    "coffee",
+    "juice",
+    "lemonade",
+    "milk",
+    "smoothie",
+    "soda",
+    "tea",
+    "water"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "nuts",
+   "domain": "food",
+   "name": "Nuts",
+   "words": [
+    "almond",
+    "cashew",
+    "chestnut",
+    "hazelnut",
+    "peanut",
+    "pecan",
+    "walnut"
+   ],
+   "also": [],
+   "clash": [
+    "trees"
+   ]
+  },
+  {
+   "id": "trees",
+   "domain": "nature",
+   "name": "Trees",
+   "words": [
+    "beech",
+    "birch",
+    "cedar",
+    "cypress",
+    "elm",
+    "larch",
+    "linden",
+    "maple",
+    "oak",
+    "poplar",
+    "spruce",
+    "willow"
+   ],
+   "also": [],
+   "clash": [
+    "fruit",
+    "nuts"
+   ]
+  },
+  {
+   "id": "flowers",
+   "domain": "nature",
+   "name": "Flowers",
+   "words": [
+    "crocus",
+    "dahlia",
+    "daisy",
+    "jasmine",
+    "lotus",
+    "orchid",
+    "peony",
+    "poppy",
+    "rose",
+    "tulip"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "weather",
+   "domain": "nature",
+   "name": "Weather",
+   "words": [
+    "blizzard",
+    "breeze",
+    "drizzle",
+    "fog",
+    "frost",
+    "hail",
+    "mist",
+    "rain",
+    "sleet",
+    "snow",
+    "thunder"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "planets",
+   "domain": "nature",
+   "name": "Planets",
+   "words": [
+    "earth",
+    "jupiter",
+    "mars",
+    "neptune",
+    "saturn",
+    "uranus",
+    "venus"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "metals",
+   "domain": "nature",
+   "name": "Metals",
+   "words": [
+    "bronze",
+    "cobalt",
+    "copper",
+    "gold",
+    "iron",
+    "nickel",
+    "platinum",
+    "silver",
+    "tin",
+    "titanium",
+    "zinc"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "gems",
+   "domain": "nature",
+   "name": "Gemstones",
+   "words": [
+    "agate",
+    "amethyst",
+    "diamond",
+    "emerald",
+    "garnet",
+    "onyx",
+    "opal",
+    "pearl",
+    "quartz",
+    "ruby",
+    "sapphire",
+    "topaz"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "furniture",
+   "domain": "things",
+   "name": "Furniture",
+   "words": [
+    "armchair",
+    "bed",
+    "bench",
+    "chair",
+    "couch",
+    "desk",
+    "dresser",
+    "shelf",
+    "sofa",
+    "stool",
+    "table",
+    "wardrobe"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "kitchen",
+   "domain": "things",
+   "name": "In the kitchen",
+   "words": [
+    "colander",
+    "fork",
+    "grater",
+    "kettle",
+    "ladle",
+    "sieve",
+    "skillet",
+    "spatula",
+    "spoon",
+    "teapot",
+    "whisk"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "tools",
+   "domain": "things",
+   "name": "Tools",
+   "words": [
+    "anvil",
+    "axe",
+    "chisel",
+    "clamp",
+    "crowbar",
+    "hammer",
+    "mallet",
+    "pickaxe",
+    "pliers",
+    "shovel",
+    "trowel",
+    "wrench"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "clothes",
+   "domain": "things",
+   "name": "Clothes",
+   "words": [
+    "apron",
+    "blouse",
+    "glove",
+    "hoodie",
+    "jacket",
+    "mitten",
+    "raincoat",
+    "scarf",
+    "shirt",
+    "skirt",
+    "sweater",
+    "trousers"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "vehicles",
+   "domain": "things",
+   "name": "Vehicles",
+   "words": [
+    "bicycle",
+    "bus",
+    "moped",
+    "scooter",
+    "subway",
+    "taxi",
+    "tractor",
+    "tram",
+    "truck",
+    "van",
+    "wagon"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "boats",
+   "domain": "things",
+   "name": "Boats",
+   "words": [
+    "barge",
+    "canoe",
+    "dinghy",
+    "ferry",
+    "kayak",
+    "raft",
+    "sailboat",
+    "schooner",
+    "trawler",
+    "tugboat",
+    "yacht"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "instruments",
+   "domain": "culture",
+   "name": "Instruments",
+   "words": [
+    "banjo",
+    "cello",
+    "clarinet",
+    "flute",
+    "guitar",
+    "mandolin",
+    "oboe",
+    "piano",
+    "trombone",
+    "trumpet",
+    "tuba",
+    "ukulele",
+    "violin"
+   ],
+   "also": [
+    "triangle"
+   ],
+   "clash": []
+  },
+  {
+   "id": "sports",
+   "domain": "culture",
+   "name": "Sports",
+   "words": [
+    "archery",
+    "baseball",
+    "boxing",
+    "curling",
+    "football",
+    "golf",
+    "handball",
+    "hockey",
+    "judo",
+    "karate",
+    "rugby",
+    "tennis"
+   ],
+   "also": [
+    "canoe",
+    "kayak"
+   ],
+   "clash": []
+  },
+  {
+   "id": "chess",
+   "domain": "culture",
+   "name": "Chess pieces",
+   "words": [
+    "bishop",
+    "king",
+    "knight",
+    "pawn",
+    "queen",
+    "rook"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "colours",
+   "domain": "culture",
+   "name": "Colours",
+   "words": [
+    "black",
+    "blue",
+    "brown",
+    "green",
+    "grey",
+    "pink",
+    "purple",
+    "red",
+    "white",
+    "yellow"
+   ],
+   "also": [
+    "bronze",
+    "chestnut",
+    "copper",
+    "emerald",
+    "gold",
+    "rose",
+    "ruby",
+    "silver"
+   ],
+   "clash": []
+  },
+  {
+   "id": "shapes",
+   "domain": "culture",
+   "name": "Shapes",
+   "words": [
+    "circle",
+    "cone",
+    "cube",
+    "cylinder",
+    "hexagon",
+    "oval",
+    "prism",
+    "pyramid",
+    "rhombus",
+    "sphere",
+    "square",
+    "triangle"
+   ],
+   "also": [
+    "diamond"
+   ],
+   "clash": []
+  },
+  {
+   "id": "dances",
+   "domain": "culture",
+   "name": "Dances",
+   "words": [
+    "ballet",
+    "foxtrot",
+    "mambo",
+    "polka",
+    "rumba",
+    "samba",
+    "tango",
+    "waltz"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "body",
+   "domain": "people",
+   "name": "Body parts",
+   "words": [
+    "ankle",
+    "cheek",
+    "chin",
+    "elbow",
+    "finger",
+    "heel",
+    "knee",
+    "neck",
+    "shoulder",
+    "thumb",
+    "wrist"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "family",
+   "domain": "people",
+   "name": "Family",
+   "words": [
+    "aunt",
+    "brother",
+    "cousin",
+    "daughter",
+    "father",
+    "grandma",
+    "husband",
+    "mother",
+    "nephew",
+    "niece",
+    "sister",
+    "uncle"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "jobs",
+   "domain": "people",
+   "name": "Jobs",
+   "words": [
+    "baker",
+    "barber",
+    "dentist",
+    "farmer",
+    "lawyer",
+    "miner",
+    "nurse",
+    "painter",
+    "plumber",
+    "sailor",
+    "teacher",
+    "welder"
+   ],
+   "also": [
+    "bishop"
+   ],
+   "clash": []
+  }
+ ],
+ "bs": [
+  {
+   "id": "birds",
+   "domain": "animals",
+   "name": "Ptice",
+   "words": [
+    "galeb",
+    "golub",
+    "lasta",
+    "orao",
+    "papagaj",
+    "roda",
+    "sova",
+    "vrabac",
+    "čaplja"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "fish",
+   "domain": "animals",
+   "name": "Ribe",
+   "words": [
+    "bakalar",
+    "jegulja",
+    "losos",
+    "skuša",
+    "som",
+    "tuna",
+    "šaran",
+    "štuka"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "insects",
+   "domain": "animals",
+   "name": "Insekti",
+   "words": [
+    "bubamara",
+    "komarac",
+    "leptir",
+    "mrav",
+    "muha",
+    "osa",
+    "pčela",
+    "skakavac",
+    "stršljen"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "reptiles",
+   "domain": "animals",
+   "name": "Gmizavci",
+   "words": [
+    "aligator",
+    "gušter",
+    "iguana",
+    "kameleon",
+    "kobra",
+    "kornjača",
+    "krokodil",
+    "piton",
+    "poskok",
+    "zmija"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "farm",
+   "domain": "animals",
+   "name": "Domaće životinje",
+   "words": [
+    "bik",
+    "konj",
+    "koza",
+    "krava",
+    "magarac",
+    "mazga",
+    "ovca",
+    "svinja",
+    "tele"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "forest",
+   "domain": "animals",
+   "name": "Šumske životinje",
+   "words": [
+    "dabar",
+    "jelen",
+    "jež",
+    "lisica",
+    "medvjed",
+    "ris",
+    "vepar",
+    "vidra",
+    "vuk",
+    "zec"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "fruit",
+   "domain": "food",
+   "name": "Voće",
+   "words": [
+    "breskva",
+    "dinja",
+    "grožđe",
+    "jabuka",
+    "jagoda",
+    "kruška",
+    "malina",
+    "smokva",
+    "trešnja",
+    "šljiva"
+   ],
+   "also": [],
+   "clash": [
+    "trees"
+   ]
+  },
+  {
+   "id": "vegetables",
+   "domain": "food",
+   "name": "Povrće",
+   "words": [
+    "blitva",
+    "celer",
+    "grašak",
+    "kelj",
+    "krompir",
+    "kupus",
+    "mrkva",
+    "repa",
+    "rotkvica",
+    "tikva",
+    "špinat"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "spices",
+   "domain": "food",
+   "name": "Začini",
+   "words": [
+    "anis",
+    "biber",
+    "bosiljak",
+    "cimet",
+    "kim",
+    "kopar",
+    "kurkuma",
+    "origano",
+    "peršun",
+    "ruzmarin",
+    "đumbir",
+    "šafran"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "sweets",
+   "domain": "food",
+   "name": "Slatkiši",
+   "words": [
+    "baklava",
+    "halva",
+    "karamela",
+    "keks",
+    "kolač",
+    "krofna",
+    "puding",
+    "sladoled",
+    "torta",
+    "čokolada",
+    "štrudla"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "drinks",
+   "domain": "food",
+   "name": "Pića",
+   "words": [
+    "boza",
+    "jogurt",
+    "kafa",
+    "kakao",
+    "kefir",
+    "limunada",
+    "mlijeko",
+    "sok",
+    "voda",
+    "čaj"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "nuts",
+   "domain": "food",
+   "name": "Orašasti plodovi",
+   "words": [
+    "badem",
+    "kesten",
+    "kikiriki",
+    "lješnjak",
+    "orah",
+    "pekan",
+    "pinjol",
+    "pistać"
+   ],
+   "also": [],
+   "clash": [
+    "trees"
+   ]
+  },
+  {
+   "id": "trees",
+   "domain": "nature",
+   "name": "Drveće",
+   "words": [
+    "bor",
+    "breza",
+    "brijest",
+    "bukva",
+    "hrast",
+    "jasen",
+    "javor",
+    "lipa",
+    "topola",
+    "vrba",
+    "čempres"
+   ],
+   "also": [],
+   "clash": [
+    "fruit",
+    "nuts"
+   ]
+  },
+  {
+   "id": "flowers",
+   "domain": "nature",
+   "name": "Cvijeće",
+   "words": [
+    "božur",
+    "jasmin",
+    "jorgovan",
+    "karanfil",
+    "lala",
+    "ljiljan",
+    "lotos",
+    "mak",
+    "maslačak",
+    "narcis",
+    "neven",
+    "orhideja",
+    "ruža",
+    "visibaba",
+    "zumbul"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "weather",
+   "domain": "nature",
+   "name": "Vrijeme",
+   "words": [
+    "grom",
+    "inje",
+    "kiša",
+    "magla",
+    "mećava",
+    "mraz",
+    "munja",
+    "oblak",
+    "oluja",
+    "pljusak",
+    "rosa",
+    "snijeg",
+    "vjetar"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "planets",
+   "domain": "nature",
+   "name": "Planete",
+   "words": [
+    "jupiter",
+    "mars",
+    "merkur",
+    "neptun",
+    "saturn",
+    "uran",
+    "venera",
+    "zemlja"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "metals",
+   "domain": "nature",
+   "name": "Metali",
+   "words": [
+    "bakar",
+    "bronza",
+    "cink",
+    "kobalt",
+    "olovo",
+    "platina",
+    "srebro",
+    "zlato",
+    "čelik",
+    "željezo"
+   ],
+   "also": [
+    "uran"
+   ],
+   "clash": []
+  },
+  {
+   "id": "gems",
+   "domain": "nature",
+   "name": "Drago kamenje",
+   "words": [
+    "ahat",
+    "ametist",
+    "biser",
+    "dijamant",
+    "granat",
+    "kvarc",
+    "oniks",
+    "opal",
+    "rubin",
+    "safir",
+    "smaragd",
+    "topaz"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "furniture",
+   "domain": "things",
+   "name": "Namještaj",
+   "words": [
+    "fotelja",
+    "kauč",
+    "klupa",
+    "komoda",
+    "krevet",
+    "ormar",
+    "polica",
+    "regal",
+    "sofa",
+    "stolica",
+    "vitrina"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "kitchen",
+   "domain": "things",
+   "name": "U kuhinji",
+   "words": [
+    "kašika",
+    "kutlača",
+    "lonac",
+    "nož",
+    "oklagija",
+    "rende",
+    "sito",
+    "tanjir",
+    "tava",
+    "tepsija",
+    "čajnik",
+    "šolja"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "tools",
+   "domain": "things",
+   "name": "Alat",
+   "words": [
+    "bušilica",
+    "dlijeto",
+    "grablje",
+    "kliješta",
+    "kramp",
+    "lopata",
+    "malj",
+    "motika",
+    "nakovanj",
+    "pila",
+    "sjekira",
+    "turpija",
+    "čekić"
+   ],
+   "also": [
+    "rende"
+   ],
+   "clash": []
+  },
+  {
+   "id": "clothes",
+   "domain": "things",
+   "name": "Odjeća",
+   "words": [
+    "bluza",
+    "džemper",
+    "haljina",
+    "jakna",
+    "kapa",
+    "kaput",
+    "košulja",
+    "kravata",
+    "majica",
+    "marama",
+    "prsluk",
+    "rukavica",
+    "suknja",
+    "čarapa",
+    "šal",
+    "šešir"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "vehicles",
+   "domain": "things",
+   "name": "Vozila",
+   "words": [
+    "auto",
+    "autobus",
+    "bicikl",
+    "džip",
+    "kamion",
+    "kombi",
+    "kočija",
+    "metro",
+    "skuter",
+    "taksi",
+    "traktor",
+    "tramvaj",
+    "voz"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "boats",
+   "domain": "things",
+   "name": "Plovila",
+   "words": [
+    "barka",
+    "brod",
+    "galija",
+    "gondola",
+    "jahta",
+    "kajak",
+    "kanu",
+    "parobrod",
+    "splav",
+    "trajekt",
+    "čamac"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "instruments",
+   "domain": "culture",
+   "name": "Instrumenti",
+   "words": [
+    "bubanj",
+    "flauta",
+    "frula",
+    "gajde",
+    "gitara",
+    "gusle",
+    "harfa",
+    "klarinet",
+    "klavir",
+    "oboa",
+    "orgulje",
+    "tambura",
+    "trombon",
+    "truba",
+    "violina"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "sports",
+   "domain": "culture",
+   "name": "Sportovi",
+   "words": [
+    "atletika",
+    "boks",
+    "džudo",
+    "fudbal",
+    "golf",
+    "hokej",
+    "karate",
+    "košarka",
+    "kuglanje",
+    "odbojka",
+    "plivanje",
+    "ragbi",
+    "rukomet",
+    "skijanje",
+    "tenis",
+    "veslanje"
+   ],
+   "also": [
+    "kajak",
+    "kanu"
+   ],
+   "clash": []
+  },
+  {
+   "id": "chess",
+   "domain": "culture",
+   "name": "Šahovske figure",
+   "words": [
+    "kralj",
+    "kraljica",
+    "lovac",
+    "pješak",
+    "skakač",
+    "top"
+   ],
+   "also": [
+    "konj"
+   ],
+   "clash": []
+  },
+  {
+   "id": "colours",
+   "domain": "culture",
+   "name": "Boje",
+   "words": [
+    "bež",
+    "bijela",
+    "bordo",
+    "crna",
+    "crvena",
+    "plava",
+    "roza",
+    "siva",
+    "smeđa",
+    "zelena",
+    "žuta"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "shapes",
+   "domain": "culture",
+   "name": "Oblici",
+   "words": [
+    "elipsa",
+    "kocka",
+    "krug",
+    "kugla",
+    "kvadrat",
+    "oval",
+    "piramida",
+    "prizma",
+    "romb",
+    "trapez",
+    "trougao",
+    "valjak"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "dances",
+   "domain": "culture",
+   "name": "Plesovi",
+   "words": [
+    "balet",
+    "fokstrot",
+    "mambo",
+    "polka",
+    "rumba",
+    "samba",
+    "tango",
+    "valcer"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "body",
+   "domain": "people",
+   "name": "Dijelovi tijela",
+   "words": [
+    "brada",
+    "koljeno",
+    "kuk",
+    "lakat",
+    "leđa",
+    "nos",
+    "obraz",
+    "oko",
+    "palac",
+    "prst",
+    "rame",
+    "stopalo",
+    "uho",
+    "usna",
+    "vrat",
+    "zglob",
+    "šaka"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "family",
+   "domain": "people",
+   "name": "Porodica",
+   "words": [
+    "baka",
+    "brat",
+    "djed",
+    "majka",
+    "muž",
+    "otac",
+    "rođak",
+    "sestra",
+    "sin",
+    "stric",
+    "svekar",
+    "tetka",
+    "ujak",
+    "unuk",
+    "zet"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "jobs",
+   "domain": "people",
+   "name": "Zanimanja",
+   "words": [
+    "konobar",
+    "kovač",
+    "krojač",
+    "mesar",
+    "mornar",
+    "pekar",
+    "pilot",
+    "poštar",
+    "ribar",
+    "rudar",
+    "slikar",
+    "stolar",
+    "učitelj",
+    "vozač",
+    "zidar",
+    "zubar"
+   ],
+   "also": [
+    "lovac"
+   ],
+   "clash": []
+  }
+ ],
+ "hr": [
+  {
+   "id": "birds",
+   "domain": "animals",
+   "name": "Ptice",
+   "words": [
+    "galeb",
+    "golub",
+    "lasta",
+    "orao",
+    "papiga",
+    "roda",
+    "sova",
+    "vrabac",
+    "čaplja"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "fish",
+   "domain": "animals",
+   "name": "Ribe",
+   "words": [
+    "bakalar",
+    "jegulja",
+    "losos",
+    "skuša",
+    "som",
+    "tuna",
+    "šaran",
+    "štuka"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "insects",
+   "domain": "animals",
+   "name": "Kukci",
+   "words": [
+    "bubamara",
+    "komarac",
+    "leptir",
+    "mrav",
+    "muha",
+    "osa",
+    "pčela",
+    "skakavac",
+    "stršljen"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "reptiles",
+   "domain": "animals",
+   "name": "Gmazovi",
+   "words": [
+    "aligator",
+    "gušter",
+    "iguana",
+    "kameleon",
+    "kobra",
+    "kornjača",
+    "krokodil",
+    "piton",
+    "poskok",
+    "zmija"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "farm",
+   "domain": "animals",
+   "name": "Domaće životinje",
+   "words": [
+    "bik",
+    "konj",
+    "koza",
+    "krava",
+    "magarac",
+    "mazga",
+    "ovca",
+    "svinja",
+    "tele"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "forest",
+   "domain": "animals",
+   "name": "Šumske životinje",
+   "words": [
+    "dabar",
+    "jelen",
+    "jež",
+    "lisica",
+    "medvjed",
+    "ris",
+    "vepar",
+    "vidra",
+    "vuk",
+    "zec"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "fruit",
+   "domain": "food",
+   "name": "Voće",
+   "words": [
+    "breskva",
+    "dinja",
+    "grožđe",
+    "jabuka",
+    "jagoda",
+    "kruška",
+    "malina",
+    "smokva",
+    "trešnja",
+    "šljiva"
+   ],
+   "also": [],
+   "clash": [
+    "trees"
+   ]
+  },
+  {
+   "id": "vegetables",
+   "domain": "food",
+   "name": "Povrće",
+   "words": [
+    "blitva",
+    "celer",
+    "grašak",
+    "kelj",
+    "krumpir",
+    "kupus",
+    "mrkva",
+    "repa",
+    "rotkvica",
+    "tikva",
+    "špinat"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "spices",
+   "domain": "food",
+   "name": "Začini",
+   "words": [
+    "anis",
+    "bosiljak",
+    "cimet",
+    "kim",
+    "kopar",
+    "kurkuma",
+    "origano",
+    "papar",
+    "peršin",
+    "ruzmarin",
+    "đumbir",
+    "šafran"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "sweets",
+   "domain": "food",
+   "name": "Slatkiši",
+   "words": [
+    "baklava",
+    "halva",
+    "karamela",
+    "keks",
+    "kolač",
+    "krafna",
+    "puding",
+    "sladoled",
+    "torta",
+    "čokolada",
+    "štrudla"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "drinks",
+   "domain": "food",
+   "name": "Pića",
+   "words": [
+    "boza",
+    "jogurt",
+    "kakao",
+    "kava",
+    "kefir",
+    "limunada",
+    "mlijeko",
+    "sok",
+    "voda",
+    "čaj"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "nuts",
+   "domain": "food",
+   "name": "Orašasti plodovi",
+   "words": [
+    "badem",
+    "kesten",
+    "kikiriki",
+    "lješnjak",
+    "orah",
+    "pekan",
+    "pinjol"
+   ],
+   "also": [],
+   "clash": [
+    "trees"
+   ]
+  },
+  {
+   "id": "trees",
+   "domain": "nature",
+   "name": "Drveće",
+   "words": [
+    "bor",
+    "breza",
+    "brijest",
+    "bukva",
+    "hrast",
+    "jasen",
+    "javor",
+    "lipa",
+    "topola",
+    "vrba",
+    "čempres"
+   ],
+   "also": [],
+   "clash": [
+    "fruit",
+    "nuts"
+   ]
+  },
+  {
+   "id": "flowers",
+   "domain": "nature",
+   "name": "Cvijeće",
+   "words": [
+    "božur",
+    "jasmin",
+    "jorgovan",
+    "karanfil",
+    "ljiljan",
+    "lotos",
+    "mak",
+    "maslačak",
+    "narcis",
+    "neven",
+    "orhideja",
+    "ruža",
+    "tulipan",
+    "visibaba",
+    "zumbul"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "weather",
+   "domain": "nature",
+   "name": "Vrijeme",
+   "words": [
+    "grom",
+    "inje",
+    "kiša",
+    "magla",
+    "mećava",
+    "mraz",
+    "munja",
+    "oblak",
+    "oluja",
+    "pljusak",
+    "rosa",
+    "snijeg",
+    "vjetar"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "planets",
+   "domain": "nature",
+   "name": "Planeti",
+   "words": [
+    "jupiter",
+    "mars",
+    "merkur",
+    "neptun",
+    "saturn",
+    "uran",
+    "venera",
+    "zemlja"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "metals",
+   "domain": "nature",
+   "name": "Metali",
+   "words": [
+    "bakar",
+    "bronza",
+    "cink",
+    "kobalt",
+    "olovo",
+    "platina",
+    "srebro",
+    "zlato",
+    "čelik",
+    "željezo"
+   ],
+   "also": [
+    "uran"
+   ],
+   "clash": []
+  },
+  {
+   "id": "gems",
+   "domain": "nature",
+   "name": "Drago kamenje",
+   "words": [
+    "ahat",
+    "ametist",
+    "biser",
+    "dijamant",
+    "granat",
+    "kvarc",
+    "oniks",
+    "opal",
+    "rubin",
+    "safir",
+    "smaragd",
+    "topaz"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "furniture",
+   "domain": "things",
+   "name": "Namještaj",
+   "words": [
+    "fotelja",
+    "kauč",
+    "klupa",
+    "komoda",
+    "krevet",
+    "ormar",
+    "polica",
+    "regal",
+    "sofa",
+    "stol",
+    "stolica",
+    "vitrina"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "kitchen",
+   "domain": "things",
+   "name": "U kuhinji",
+   "words": [
+    "kutlača",
+    "lonac",
+    "nož",
+    "oklagija",
+    "ribež",
+    "sito",
+    "tanjur",
+    "tava",
+    "tepsija",
+    "čajnik",
+    "šalica",
+    "žlica"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "tools",
+   "domain": "things",
+   "name": "Alat",
+   "words": [
+    "bušilica",
+    "dlijeto",
+    "grablje",
+    "kliješta",
+    "kramp",
+    "lopata",
+    "malj",
+    "motika",
+    "nakovanj",
+    "pila",
+    "sjekira",
+    "turpija",
+    "čekić"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "clothes",
+   "domain": "things",
+   "name": "Odjeća",
+   "words": [
+    "bluza",
+    "džemper",
+    "haljina",
+    "jakna",
+    "kapa",
+    "kaput",
+    "košulja",
+    "kravata",
+    "majica",
+    "marama",
+    "prsluk",
+    "rukavica",
+    "suknja",
+    "čarapa",
+    "šal",
+    "šešir"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "vehicles",
+   "domain": "things",
+   "name": "Vozila",
+   "words": [
+    "auto",
+    "autobus",
+    "bicikl",
+    "džip",
+    "kamion",
+    "kombi",
+    "kočija",
+    "metro",
+    "skuter",
+    "taksi",
+    "traktor",
+    "tramvaj",
+    "vlak"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "boats",
+   "domain": "things",
+   "name": "Plovila",
+   "words": [
+    "barka",
+    "brod",
+    "galija",
+    "gondola",
+    "jahta",
+    "kajak",
+    "kanu",
+    "parobrod",
+    "splav",
+    "trajekt",
+    "čamac"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "instruments",
+   "domain": "culture",
+   "name": "Instrumenti",
+   "words": [
+    "bubanj",
+    "flauta",
+    "frula",
+    "gajde",
+    "gitara",
+    "gusle",
+    "harfa",
+    "klarinet",
+    "klavir",
+    "oboa",
+    "orgulje",
+    "tambura",
+    "trombon",
+    "truba",
+    "violina"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "sports",
+   "domain": "culture",
+   "name": "Sportovi",
+   "words": [
+    "atletika",
+    "boks",
+    "džudo",
+    "golf",
+    "hokej",
+    "karate",
+    "košarka",
+    "kuglanje",
+    "nogomet",
+    "odbojka",
+    "plivanje",
+    "ragbi",
+    "rukomet",
+    "skijanje",
+    "tenis",
+    "veslanje"
+   ],
+   "also": [
+    "kajak",
+    "kanu"
+   ],
+   "clash": []
+  },
+  {
+   "id": "chess",
+   "domain": "culture",
+   "name": "Šahovske figure",
+   "words": [
+    "kralj",
+    "kraljica",
+    "lovac",
+    "pješak",
+    "skakač",
+    "top"
+   ],
+   "also": [
+    "konj"
+   ],
+   "clash": []
+  },
+  {
+   "id": "colours",
+   "domain": "culture",
+   "name": "Boje",
+   "words": [
+    "bež",
+    "bijela",
+    "bordo",
+    "crna",
+    "crvena",
+    "plava",
+    "roza",
+    "siva",
+    "smeđa",
+    "zelena",
+    "žuta"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "shapes",
+   "domain": "culture",
+   "name": "Oblici",
+   "words": [
+    "elipsa",
+    "kocka",
+    "krug",
+    "kugla",
+    "kvadrat",
+    "oval",
+    "piramida",
+    "prizma",
+    "romb",
+    "trapez",
+    "trokut",
+    "valjak"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "dances",
+   "domain": "culture",
+   "name": "Plesovi",
+   "words": [
+    "balet",
+    "fokstrot",
+    "mambo",
+    "polka",
+    "rumba",
+    "samba",
+    "tango",
+    "valcer"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "body",
+   "domain": "people",
+   "name": "Dijelovi tijela",
+   "words": [
+    "brada",
+    "koljeno",
+    "kuk",
+    "lakat",
+    "leđa",
+    "nos",
+    "obraz",
+    "oko",
+    "palac",
+    "prst",
+    "rame",
+    "stopalo",
+    "uho",
+    "usna",
+    "vrat",
+    "zglob",
+    "šaka"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "family",
+   "domain": "people",
+   "name": "Obitelj",
+   "words": [
+    "baka",
+    "brat",
+    "djed",
+    "majka",
+    "muž",
+    "otac",
+    "rođak",
+    "sestra",
+    "sin",
+    "stric",
+    "svekar",
+    "tetka",
+    "ujak",
+    "unuk",
+    "zet"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "jobs",
+   "domain": "people",
+   "name": "Zanimanja",
+   "words": [
+    "konobar",
+    "kovač",
+    "krojač",
+    "mesar",
+    "mornar",
+    "pekar",
+    "pilot",
+    "poštar",
+    "ribar",
+    "rudar",
+    "slikar",
+    "stolar",
+    "učitelj",
+    "vozač",
+    "zidar",
+    "zubar"
+   ],
+   "also": [
+    "lovac"
+   ],
+   "clash": []
+  }
+ ],
+ "sr": [
+  {
+   "id": "birds",
+   "domain": "animals",
+   "name": "Птице",
+   "words": [
+    "врабац",
+    "галеб",
+    "голуб",
+    "ласта",
+    "орао",
+    "папагај",
+    "рода",
+    "сова",
+    "чапља"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "fish",
+   "domain": "animals",
+   "name": "Рибе",
+   "words": [
+    "бакалар",
+    "лосос",
+    "скуша",
+    "сом",
+    "туна",
+    "шаран",
+    "штука",
+    "јегуља"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "insects",
+   "domain": "animals",
+   "name": "Инсекти",
+   "words": [
+    "бубамара",
+    "комарац",
+    "лептир",
+    "мрав",
+    "мува",
+    "оса",
+    "пчела",
+    "скакавац",
+    "стршљен"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "reptiles",
+   "domain": "animals",
+   "name": "Гмизавци",
+   "words": [
+    "алигатор",
+    "гуштер",
+    "змија",
+    "игуана",
+    "камелеон",
+    "кобра",
+    "корњача",
+    "крокодил",
+    "питон",
+    "поскок"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "farm",
+   "domain": "animals",
+   "name": "Домаће животиње",
+   "words": [
+    "бик",
+    "коза",
+    "коњ",
+    "крава",
+    "магарац",
+    "мазга",
+    "овца",
+    "свиња",
+    "теле"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "forest",
+   "domain": "animals",
+   "name": "Шумске животиње",
+   "words": [
+    "вепар",
+    "видра",
+    "вук",
+    "дабар",
+    "зец",
+    "лисица",
+    "медвед",
+    "рис",
+    "јеж",
+    "јелен"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "fruit",
+   "domain": "food",
+   "name": "Воће",
+   "words": [
+    "бресква",
+    "грожђе",
+    "диња",
+    "крушка",
+    "малина",
+    "смоква",
+    "трешња",
+    "шљива",
+    "јабука",
+    "јагода"
+   ],
+   "also": [],
+   "clash": [
+    "trees"
+   ]
+  },
+  {
+   "id": "vegetables",
+   "domain": "food",
+   "name": "Поврће",
+   "words": [
+    "блитва",
+    "грашак",
+    "кељ",
+    "кромпир",
+    "купус",
+    "репа",
+    "ротквица",
+    "тиква",
+    "целер",
+    "шпинат"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "spices",
+   "domain": "food",
+   "name": "Зачини",
+   "words": [
+    "анис",
+    "бибер",
+    "босиљак",
+    "ким",
+    "копар",
+    "куркума",
+    "оригано",
+    "першун",
+    "рузмарин",
+    "цимет",
+    "шафран",
+    "ђумбир"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "sweets",
+   "domain": "food",
+   "name": "Слаткиши",
+   "words": [
+    "баклава",
+    "карамела",
+    "кекс",
+    "колач",
+    "крофна",
+    "пудинг",
+    "сладолед",
+    "торта",
+    "халва",
+    "чоколада",
+    "штрудла"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "drinks",
+   "domain": "food",
+   "name": "Пића",
+   "words": [
+    "боза",
+    "вода",
+    "какао",
+    "кафа",
+    "кефир",
+    "лимунада",
+    "млеко",
+    "сок",
+    "чај",
+    "јогурт"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "nuts",
+   "domain": "food",
+   "name": "Орашасти плодови",
+   "words": [
+    "бадем",
+    "кестен",
+    "кикирики",
+    "лешник",
+    "орах",
+    "пекан",
+    "пистаћ",
+    "пињол"
+   ],
+   "also": [],
+   "clash": [
+    "trees"
+   ]
+  },
+  {
+   "id": "trees",
+   "domain": "nature",
+   "name": "Дрвеће",
+   "words": [
+    "бор",
+    "бреза",
+    "брест",
+    "буква",
+    "врба",
+    "липа",
+    "топола",
+    "храст",
+    "чемпрес",
+    "јавор",
+    "јасен"
+   ],
+   "also": [],
+   "clash": [
+    "fruit",
+    "nuts"
+   ]
+  },
+  {
+   "id": "flowers",
+   "domain": "nature",
+   "name": "Цвеће",
+   "words": [
+    "божур",
+    "висибаба",
+    "зумбул",
+    "каранфил",
+    "лала",
+    "лотос",
+    "мак",
+    "маслачак",
+    "нарцис",
+    "невен",
+    "орхидеја",
+    "ружа",
+    "јасмин",
+    "јоргован",
+    "љиљан"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "weather",
+   "domain": "nature",
+   "name": "Време",
+   "words": [
+    "ветар",
+    "гром",
+    "иње",
+    "киша",
+    "магла",
+    "мећава",
+    "мраз",
+    "муња",
+    "облак",
+    "олуја",
+    "пљусак",
+    "роса",
+    "снег"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "planets",
+   "domain": "nature",
+   "name": "Планете",
+   "words": [
+    "венера",
+    "земља",
+    "марс",
+    "меркур",
+    "нептун",
+    "сатурн",
+    "уран",
+    "јупитер"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "metals",
+   "domain": "nature",
+   "name": "Метали",
+   "words": [
+    "бакар",
+    "бронза",
+    "гвожђе",
+    "злато",
+    "кобалт",
+    "олово",
+    "платина",
+    "сребро",
+    "цинк",
+    "челик"
+   ],
+   "also": [
+    "уран"
+   ],
+   "clash": []
+  },
+  {
+   "id": "gems",
+   "domain": "nature",
+   "name": "Драго камење",
+   "words": [
+    "аметист",
+    "ахат",
+    "бисер",
+    "гранат",
+    "дијамант",
+    "кварц",
+    "оникс",
+    "опал",
+    "рубин",
+    "сафир",
+    "смарагд",
+    "топаз"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "furniture",
+   "domain": "things",
+   "name": "Намештај",
+   "words": [
+    "витрина",
+    "кауч",
+    "клупа",
+    "комода",
+    "кревет",
+    "ормар",
+    "полица",
+    "регал",
+    "софа",
+    "столица",
+    "фотеља"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "kitchen",
+   "domain": "things",
+   "name": "У кухињи",
+   "words": [
+    "кашика",
+    "кутлача",
+    "лонац",
+    "нож",
+    "оклагија",
+    "ренде",
+    "сито",
+    "тањир",
+    "тепсија",
+    "тигањ",
+    "чајник",
+    "шоља"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "tools",
+   "domain": "things",
+   "name": "Алат",
+   "words": [
+    "бушилица",
+    "грабље",
+    "длето",
+    "клешта",
+    "крамп",
+    "лопата",
+    "маљ",
+    "мотика",
+    "наковањ",
+    "секира",
+    "тестера",
+    "турпија",
+    "чекић"
+   ],
+   "also": [
+    "ренде"
+   ],
+   "clash": []
+  },
+  {
+   "id": "clothes",
+   "domain": "things",
+   "name": "Одећа",
+   "words": [
+    "блуза",
+    "капа",
+    "капут",
+    "кошуља",
+    "кравата",
+    "марама",
+    "мајица",
+    "прслук",
+    "рукавица",
+    "сукња",
+    "хаљина",
+    "чарапа",
+    "шал",
+    "шешир",
+    "јакна",
+    "џемпер"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "vehicles",
+   "domain": "things",
+   "name": "Возила",
+   "words": [
+    "ауто",
+    "аутобус",
+    "бицикл",
+    "воз",
+    "камион",
+    "комби",
+    "кочија",
+    "метро",
+    "скутер",
+    "такси",
+    "трактор",
+    "трамвај",
+    "џип"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "boats",
+   "domain": "things",
+   "name": "Пловила",
+   "words": [
+    "барка",
+    "брод",
+    "галија",
+    "гондола",
+    "кану",
+    "кајак",
+    "пароброд",
+    "сплав",
+    "трајект",
+    "чамац",
+    "јахта"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "instruments",
+   "domain": "culture",
+   "name": "Инструменти",
+   "words": [
+    "бубањ",
+    "виолина",
+    "гајде",
+    "гитара",
+    "гусле",
+    "клавир",
+    "кларинет",
+    "обоа",
+    "оргуље",
+    "тамбура",
+    "тромбон",
+    "труба",
+    "флаута",
+    "фрула",
+    "харфа"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "sports",
+   "domain": "culture",
+   "name": "Спортови",
+   "words": [
+    "атлетика",
+    "бокс",
+    "веслање",
+    "голф",
+    "карате",
+    "кошарка",
+    "куглање",
+    "одбојка",
+    "пливање",
+    "рагби",
+    "рукомет",
+    "скијање",
+    "тенис",
+    "фудбал",
+    "хокеј",
+    "џудо"
+   ],
+   "also": [
+    "кану",
+    "кајак"
+   ],
+   "clash": []
+  },
+  {
+   "id": "chess",
+   "domain": "culture",
+   "name": "Шаховске фигуре",
+   "words": [
+    "краљ",
+    "краљица",
+    "ловац",
+    "пешак",
+    "скакач",
+    "топ"
+   ],
+   "also": [
+    "коњ"
+   ],
+   "clash": []
+  },
+  {
+   "id": "colours",
+   "domain": "culture",
+   "name": "Боје",
+   "words": [
+    "беж",
+    "бела",
+    "бордо",
+    "браон",
+    "жута",
+    "зелена",
+    "плава",
+    "розе",
+    "сива",
+    "црвена",
+    "црна"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "shapes",
+   "domain": "culture",
+   "name": "Облици",
+   "words": [
+    "ваљак",
+    "елипса",
+    "квадрат",
+    "коцка",
+    "круг",
+    "кугла",
+    "овал",
+    "пирамида",
+    "призма",
+    "ромб",
+    "трапез",
+    "троугао"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "dances",
+   "domain": "culture",
+   "name": "Плесови",
+   "words": [
+    "балет",
+    "валцер",
+    "мамбо",
+    "полка",
+    "румба",
+    "самба",
+    "танго",
+    "фокстрот"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "body",
+   "domain": "people",
+   "name": "Делови тела",
+   "words": [
+    "брада",
+    "врат",
+    "зглоб",
+    "колено",
+    "кук",
+    "лакат",
+    "леђа",
+    "нос",
+    "образ",
+    "око",
+    "палац",
+    "прст",
+    "раме",
+    "стопало",
+    "уво",
+    "усна",
+    "шака"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "family",
+   "domain": "people",
+   "name": "Породица",
+   "words": [
+    "бака",
+    "брат",
+    "деда",
+    "зет",
+    "мајка",
+    "муж",
+    "отац",
+    "рођак",
+    "свекар",
+    "сестра",
+    "син",
+    "стриц",
+    "тетка",
+    "унук",
+    "ујак"
+   ],
+   "also": [],
+   "clash": []
+  },
+  {
+   "id": "jobs",
+   "domain": "people",
+   "name": "Занимања",
+   "words": [
+    "возач",
+    "зидар",
+    "зубар",
+    "ковач",
+    "конобар",
+    "кројач",
+    "месар",
+    "морнар",
+    "пекар",
+    "пилот",
+    "поштар",
+    "рибар",
+    "рудар",
+    "сликар",
+    "столар",
+    "учитељ"
+   ],
+   "also": [
+    "ловац"
+   ],
+   "clash": []
+  }
+ ]
+}

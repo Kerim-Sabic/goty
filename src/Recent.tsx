@@ -25,7 +25,7 @@ export function Recent({w,since,close,choose}:{w:World,since:number,close:()=>vo
   <Pic name={known?'realm/'+index:'icons/cloud1'} size={width*.65}/>
   <T color={white} title size={22}>{crewNames[e.to]} · Bot</T>
   <T color={gold} size={18}>{known?'Took '+titles[tile.game]+' with '+e.score:'Captured land under cloud'}</T>
-  {loss&&<CTA label={'Take back hex '+loss.id} onPress={()=>choose(loss.id)} style={{alignSelf:'stretch',marginTop:20}}/>}
+  {loss&&<CTA testID="revenge" label={'Take back hex '+loss.id} onPress={()=>choose(loss.id)} style={{alignSelf:'stretch',marginTop:20}}/>}
   <Tap label="Close replay" style={{...center,marginTop:18}} onPress={close}><T color={white} title size={20}>Back to map</T></Tap>
  </View>
 }

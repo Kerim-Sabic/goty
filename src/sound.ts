@@ -5,6 +5,7 @@ import * as haptics from 'expo-haptics'
 import {bank} from './bank'
 
 const web=Platform.OS==='web'
+const media=new Map<number,HTMLAudioElement>()
 const native=new Map<number,AudioPlayer>()
 const decoded=new Map<number,Promise<AudioBuffer>>()
 const playing=new Set<AudioBufferSourceNode>()
@@ -28,6 +29,16 @@ function buffer(id:number){
   }
   return decoded.get(id)!
 }
+function element(id:number){
+ let p=media.get(id)
+ if(!p){
+   if(media.size>=36)for(const [key,clip] of media)if(clip.paused&&!clip.loop){media.delete(key);break}
+   p=new Audio(Asset.fromModule(id).uri)
+   p.preload='auto'
+   media.set(id,p)
+ }
+ return p
+}
 function player(id:number){
   if(!native.has(id)){
     if(native.size>=30){
@@ -38,15 +49,15 @@ function player(id:number){
   return native.get(id)!
 }
 export function warm(){
- if(web&&!ctx&&typeof AudioContext!=='undefined')ctx=new AudioContext({latencyHint:'interactive'})
+ if(web&&!ctx&&typeof AudioContext!=='undefined')try{ctx=new AudioContext({latencyHint:'interactive'})}catch{}
  if(!web)void setAudioModeAsync({playsInSilentMode:false,interruptionMode:'mixWithOthers',shouldPlayInBackground:false,allowsRecording:false}).catch(()=>{})
  for (const name of ['button','stretching','object-lands','camera-out','hex-flips','score-tick','score-lands','territory-ripple','great-hit','good-hit','miss','camera-dive']){
-    for(const id of bank[name]||[])if(web){if(ctx)void buffer(id).catch(()=>{})}else player(id)
+    for(const id of bank[name]||[])if(web){if(ctx)void buffer(id).catch(()=>{});else if(typeof Audio!=='undefined')element(id)}else player(id)
  }
 }
 export function configureAudio(sound:boolean,hapticsOn:boolean){
  audible=sound;buzz=hapticsOn
- if(!sound){epoch++;ambient('');for(const s of playing)s.stop();for(const p of native.values())p.pause()}
+ if(!sound){epoch++;ambient('');for(const s of playing)s.stop();for(const p of native.values())p.pause();for(const p of media.values())p.pause()}
 }
 function play(name:string,rate:number,loop=false){
  const takes=bank[name]
@@ -60,9 +71,18 @@ function play(name:string,rate:number,loop=false){
  const id=takes[index]
  picked[name]=index
  if(web){
-   if(!ctx)warm()
+   if(!ctx&&typeof AudioContext!=='undefined')warm()
    const ac=ctx
-   if(!ac)return ()=>{}
+   if(!ac){
+     if(typeof Audio==='undefined')return ()=>{}
+     const p=element(id)
+     p.loop=loop;p.preservesPitch=false;p.volume=volume;p.playbackRate=rate
+     if(p.currentTime)p.currentTime=0
+     let stopped=false
+     const resume=()=>{if(!stopped&&audible)void p.play().catch(()=>{})}
+     void p.play().catch(()=>{if(loop&&!stopped)window.addEventListener('pointerdown',resume,{once:true})})
+     return ()=>{stopped=true;window.removeEventListener('pointerdown',resume);p.pause();p.loop=false}
+   }
    if(ac.state==='suspended')void ac.resume().catch(()=>{})
    let cancelled=false
    const source=ac.createBufferSource(),ver=epoch

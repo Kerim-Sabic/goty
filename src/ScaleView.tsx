@@ -4,6 +4,7 @@ import Animated,{useSharedValue,useAnimatedStyle,withTiming,withSequence,withSpr
 import {scheduleOnRN} from 'react-native-worklets'
 import {GestureDetector,usePanGesture,usePinchGesture,useSimultaneousGestures} from 'react-native-gesture-handler'
 import {LinearGradient} from 'expo-linear-gradient'
+import {translate} from './words'
 import {chain,scaleScore,type ScaleRound} from '../packages/game-core/scale'
 import {Pic,T,CTA,Tap,useScreen,ink,white,center,spread,row,fill,gold} from './ui'
 import {Back,navy} from './Chrome'
@@ -26,7 +27,7 @@ function dimensions(id:string){
 }
 type Props={round:ScaleRound,intro?:boolean,exit:()=>void,finish:(guess:number)=>void,target?:number,step?:number,world?:number}
 export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:Props){
- const {w,h,reduced,large}=useScreen()
+ const {w,h,reduced,large,locale}=useScreen()
  const left=chain[round.reference],item=chain[round.piece]
  const [settling,settle]=useState(false)
  const [guess,remember]=useState(round.start)
@@ -131,6 +132,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
  },[])
  const points=scaleScore(guess,truth)
  const name=item.id==='cat'?'Pip':item.id==='tv'?'TV':item.name
+ const subject=name==='TV'?name:name.toLowerCase().replace(/^the /,'')
  const shortName=left.id==='cat'?'Pip':left.id==='tv'?'TV':left.name
  const hasStage=!!art['scale/stage']&&world===0
  return <View testID="scale" style={{flex:1,backgroundColor:navy}}>
@@ -144,8 +146,8 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
      <View style={{width:44,...row}}>{(target!==undefined||intro)&&<><Pic name="icons/banner" size={26}/><T size={17} title color={white}>{target??42}</T></>}</View>
     </View>
     <View style={{...center,paddingHorizontal:12,marginTop:compact?0:short?6:18,gap:3}}>
-      <T title color={white} size={Math.min(name.length>10?29:44,short?32:w*.113)} style={{textShadowColor:'#492C54',textShadowRadius:3,textShadowOffset:{width:0,height:3}}}>
-        {settling?(points===100?'Spot on!':points>=80?'Sharp eye!':guess<truth?'A little small':'A little big'):item.id==='cat'?'Size up Pip':'Size the '+(item.id==='tv'?'TV':item.name.toLowerCase())}
+      <T title color={white} size={Math.min(name.length>=10?Math.floor(w*(large?.069:.081)):44,short?32:w*.113)} style={{textShadowColor:'#492C54',textShadowRadius:3,textShadowOffset:{width:0,height:3}}}>
+        {settling?(points===100?'Spot on!':points>=80?'Sharp eye!':guess<truth?'A little small':'A little big'):item.id==='cat'?'Size up Pip':'Size the '+subject}
       </T>
       <T title color={white} size={short?17:19} style={{textShadowRadius:4,textShadowColor:ink,textShadowOffset:{width:0,height:1}}}>
        {settling?'You chose '+guess+' '+item.unit:item.id==='cat'&&left.id==='ball'?'How tall is he next to the ball?':item.id==='fridge'&&left.id==='tv'?'How tall is it next to the TV?':'Match the real '+(item.axis==='diameter'?'size':item.axis)}
@@ -188,7 +190,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
       <View style={spread}>
         <Tap label="Smaller" onPress={()=>nudge(-1)} style={{...center}}><T title size={32} color={white}>−</T></Tap>
         <GestureDetector gesture={track} touchAction="none">
-         <View accessible accessibilityRole="adjustable" accessibilityLabel={'Resize '+name} accessibilityValue={{min:lo,max:hi,now:guess}} testID="ruler" accessibilityActions={[{name:'increment'},{name:'decrement'}]}
+         <View accessible accessibilityRole="adjustable" accessibilityLabel={translate(locale??'en','Resize '+name)} accessibilityValue={{min:lo,max:hi,now:guess}} testID="ruler" accessibilityActions={[{name:'increment'},{name:'decrement'}]}
           onAccessibilityAction={e=>nudge(e.nativeEvent.actionName==='increment'?1:-1)}
           style={{width:trackWidth,height:52,justifyContent:'center'}}>
            <View style={{marginHorizontal:14,height:9,backgroundColor:'#485F7B',borderRadius:6,overflow:'hidden'}}>
@@ -202,7 +204,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
         <Tap label="Larger" onPress={()=>nudge(1)} style={{...center}}><T title size={32} color={white}>+</T></Tap>
       </View>
       <CTA label={settling?points+' / 100':'Lock size'} onPress={answer} testID="drop" disabled={settling}/>
-      {!compact&&<T size={15} color="#C2D9EF">{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+(name==='TV'?'TV':name.toLowerCase()))}</T>}
+      {!compact&&<T size={15} color="#C2D9EF">{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+subject)}</T>}
     </LinearGradient>
  </View>
 }
