@@ -2,7 +2,7 @@
   "expo": {
     "name": "Witlands",
     "slug": "witlands",
-    "icon": "./assets/identity/app-icon.png",
+    "icon": "./assets/identity/pip/ios.png",
     "scheme": "witlands",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -24,13 +24,15 @@
         "android.permission.RECORD_AUDIO"
       ],
       "adaptiveIcon": {
-        "foregroundImage": "./assets/identity/adaptive.png",
+        "foregroundImage": "./assets/identity/pip/foreground.png",
+        "backgroundImage": "./assets/identity/pip/background.png",
+        "monochromeImage": "./assets/identity/pip/monochrome.png",
         "backgroundColor": "#1369C4"
       }
     },
     "web": {
       "bundler": "metro",
-      "favicon": "./assets/identity/favicon.png",
+      "favicon": "./assets/identity/pip/favicon.png",
       "output": "single",
       "name": "Witlands",
       "shortName": "Witlands",
@@ -42,7 +44,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#101A2B",
-          "image": "./assets/identity/adaptive.png",
+          "image": "./assets/identity/pip/splash.png",
           "imageWidth": 196,
           "resizeMode": "contain"
         }

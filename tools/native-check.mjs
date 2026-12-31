@@ -38,6 +38,18 @@ assert.match(xml,/android:allowBackup="false"/)
 assert.ok(xml.includes('android:scheme="'+build.scheme+'"'))
 const icons=readdirSync(join(directory,main,'res'),{recursive:true}).filter(f=>f.endsWith('splashscreen_logo.png'))
 assert.ok(icons.length>=5)
+const resources=readdirSync(join(directory,main,'res'),{recursive:true})
+const launcherLayers=['foreground','background','monochrome']
+for(const name of ['ic_launcher','ic_launcher_round']){
+ const declaration=read(main+'res/mipmap-anydpi-v26/'+name+'.xml')
+ for(const layer of launcherLayers){
+  const key='ic_launcher_'+layer
+  assert.ok(declaration.includes('@mipmap/'+key+'"'),name+' lacks '+layer)
+  for(const dpi of ['mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi']){
+   assert.ok(resources.includes(join('mipmap-'+dpi,key+'.webp')),key+' missing density '+dpi)
+  }
+ }
+}
 assert.ok(read(main+'res/values/colors.xml').includes('name="splashscreen_background">'+build.backgroundColor))
 const gradle=read('android/app/build.gradle')
 assert.ok(gradle.includes("applicationId '"+android.package+"'"))
@@ -49,7 +61,7 @@ const report={
  app:build.name,version:build.version,
  ios:{id:ios.bundleIdentifier,build:ios.buildNumber,storyboard:plist.UILaunchStoryboardName,
    permissionPrompts:Object.keys(plist).filter(x=>x.endsWith('UsageDescription'))},
- android:{id:android.package,versionCode:android.versionCode,template:sdk,launcherDensities:icons.length,
+ android:{id:android.package,versionCode:android.versionCode,template:sdk,splashDensities:icons.length,launcherLayers,
    removed:unused,requestedAtPrebuild:permissions.filter(tag=>!tag.includes('tools:node="remove"')).map(t=>t.split('"')[1]),
    templateUsesDebugKey:/release\s*\{[^}]*signingConfig signingConfigs\.debug/.test(gradle)},
  remaining:['Android merged manifest, native bundle and signing','iOS archive, entitlements and signed SDK privacy report','physical device launch']

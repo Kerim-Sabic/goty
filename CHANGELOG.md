@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Pip on the home screen after 80607a8
+
+- [Compared three launcher studies with the original](design-log/launcher/comparison.png). Pip's asymmetric ears and bright eyes survive the smallest examples. The [selected face](design-log/launcher/selected.png) appears on the splash, launcher and favicon. The Play listing export is separate.
+- All five image checks passed. The generated Android project contains all five density variants of foreground, background and monochrome art. Expo exported Android and iOS JavaScript bundles locally. Signing, final manifests and real launcher and store rendering are unverified.
+
 ## 2026-12-31 · The first map frame after a370cb4
 
 - [Map recordings](design-log/atmosphere/README.md) show scores held until the terrain is ready, with warmed art for the dock. Browser atlas constructions fell from 39 to 3 over an initial 390 px visit and twelve returns. The software cache budgets cover reusable sheets. They exclude active scenes and GPU allocations.

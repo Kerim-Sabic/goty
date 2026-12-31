@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 13:30:13 UTC · Wall time elapsed 0h 58m 0s · Remaining 47h 2m 0s
+Checkpoint 2026-12-31 13:39:41 UTC · Wall time elapsed 1h 7m 28s · Remaining 46h 52m 32s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -18,6 +18,7 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 
 
+
 ## Latest verified checkpoint
 
-Remote checked at `a370cb4`. The [sky and cold-entry checks](design-log/atmosphere/README.md) passed in Chromium and WebKit. The latest Chromium recording had 583 checked frames and 71 playback starts. Next connect rewards on the direct three-game route, verify the equipped hero across previews and shares, then validate the portable archive.
+Remote checked at `80607a8`. Five launcher checks and the source-side Android prebuild passed. Both mobile platforms exported Hermes bundles. These exports have no signing credentials. The first Keeper reward now passes the direct three-game route in both browsers and all locales. Next verify off-line retry, share card fit and the portable playtest.
