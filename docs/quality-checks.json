@@ -834,10 +834,10 @@
     "visual": "",
     "audio": "",
     "performance": "",
-    "a11y": "Tested large Serbian text and Croatian keyboard operation. Screen reader review remains open.",
-    "open_issues": "",
+    "a11y": "Tested large Serbian text and Croatian keyboard operation.",
+    "open_issues": "Screen reader review and physical device testing remain open.",
     "evidence": "tests/lantern-personal.mjs",
-    "docs": "design-log/lantern-fair/README.md"
+    "docs": "docs/lantern-fair-play.md"
   },
   {
     "id": "fair-duels-join",

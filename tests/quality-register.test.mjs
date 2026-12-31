@@ -11,6 +11,29 @@ import {parseCsv} from '../tools/studio-core.mjs'
 
 const live = await buildLive(), col = n => COLUMNS.indexOf(n), rows = live.rows
 
+// The published desk deliberately reads HEAD. Check the editor's input separately
+// so a bad observation cannot hide behind a previous, valid version of the file.
+function verifyPending(checks) {
+  const seen = new Set()
+  for (const r of checks) {
+    assert.ok(r.id && !seen.has(r.id), 'duplicate or absent check id ' + r.id)
+    seen.add(r.id)
+    assert.match(r.git, /^[a-f0-9]{7,40}$/)
+    assert.ok(r.automated?.trim() && r.open_issues?.trim(), 'missing evidence or limits for ' + r.id)
+    assert.match(r.evidence, /^tests\//)
+    for (const p of [r.evidence, r.docs].flatMap(cell => cell.split('; '))) {
+      assert.ok(/^(?:docs\/|tests\/|CHANGELOG)/.test(p) && !p.split('/').includes('..') && existsSync(join(ROOT,p)), 'unavailable evidence for ' + r.id + ' in ' + p)
+    }
+  }
+}
+test('pending observations include results, limitations and accessible evidence', () => {
+  const current = JSON.parse(readFileSync(join(ROOT, 'docs/quality-checks.json'), 'utf8'))
+  verifyPending(current)
+  assert.throws(() => verifyPending([{...current[0], open_issues:' '}]), /missing evidence or limits/)
+  assert.throws(() => verifyPending([{...current[0], docs:'design-log/lantern-fair/README.md'}]), /unavailable evidence/)
+  assert.throws(() => verifyPending([current[0],current[0]]), /duplicate/)
+})
+
 test('every frozen id 001-742 appears once, under a durable key, and keys are unique', () => {
   const ids = rows.map(r => r[col('base_id')]).filter(Boolean)
   assert.equal(new Set(ids).size, 742)
