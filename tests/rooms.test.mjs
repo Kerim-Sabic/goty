@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createRooms,roomStore} from '../server/rooms.ts'
+import {roomJournal} from '../src/roomReceipts.ts'
 import {ids} from '../packages/game-core/common.ts'
 import {chain,scale} from '../packages/game-core/scale.ts'
 import {registry,deal} from '../server/registry.ts'
@@ -125,8 +126,17 @@ test('all eight games use the same host-language duel deal for both seats',async
   const moves=JSON.parse(JSON.stringify(solve[game](round)))
   tick(30000)
   const expected=entry.plugin.score({round,moves,elapsedMs:30000})
-  const result=await run(guest,'finish',{moves})
+  const {room}=await run(guest,'state')
+  let file
+  const reopen=()=>roomJournal(()=>({getItem:()=>file,setItem:(_,raw)=>{file=raw},removeItem:()=>{file=undefined}}),()=>base+30000)
+  const first=reopen().remember(guest,room,{ticket:t,moves,round})
+  assert.ok(first.stored)
+  const recovered=reopen().restore(guest,room)
+  assert.deepEqual(recovered,first.ask)
+  const result=await run(guest,'finish',recovered)
   assert.equal(result.ok,true,game+' '+locale+' '+result.error)
+  assert.equal(reopen().restore(guest,result.room),undefined)
+  assert.equal(file,undefined)
   assert.equal(result.room.standings[0].score,expected)
   assert.ok(expected>0)
  }

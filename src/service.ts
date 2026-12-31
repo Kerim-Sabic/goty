@@ -29,7 +29,7 @@ export class RuleError extends Error {
 export type Request=<A extends Ask>(body:A)=>Promise<Answers[A['op']] & {ok:true,now:number}>
 // Let the UI offer a manual retry with the original ticket if the connection
 // disappears during a save. Do not replay writes on a timer.
-function withDeadline<T>(call:Promise<T>):Promise<T>{
+export function withDeadline<T>(call:Promise<T>):Promise<T>{
  return new Promise<T>((resolve,reject)=>{
    const timeout=setTimeout(()=>reject(Error('Connection interrupted')),12000)
    call.then(v=>{clearTimeout(timeout);resolve(v)},e=>{clearTimeout(timeout);reject(e)})

@@ -47,6 +47,7 @@ import {Crew} from './Crew'
 import {translate} from './words'
 import {Duels} from './Duels'
 import {Rooms} from './Rooms'
+import {roomReceipts} from './roomReceipts'
 import {RuleError,useService} from './service'
 import type {Duel} from '../server/contract'
 import {useLookSync} from './PublicLook'
@@ -468,6 +469,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  // Use the current device journey, never the snapshot shown on the old form.
  const latestJourney=useRef(j)
  function clearPendingFinishes(user:string){
+   roomReceipts.forget(user)
    const clear=(v:Journey)=>({...v,unconfirmed:forgetFinishes(v.unconfirmed,user)})
    const next=clear(latestJourney.current)
    const issue=slot.write(next)
@@ -810,7 +812,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     </ScrollView>
   </View>
   if((page==='Duels'||page==='Rooms')&&net.user&&!net.hello&&net.connected)return <View style={{...center,flex:1,backgroundColor:navy}}><Pic name="icons/crew" size={120}/><T color={gold} title>Connecting…</T></View>
-  if(page==='Rooms'&&net.hello)return <Rooms key={groupCode} {...hub} initial={initial} code={groupCode}/>
+  if(page==='Rooms'&&owner)return <Rooms key={owner+'/'+(groupCode??'')} owner={owner} {...hub} initial={initial} code={groupCode}/>
   if(page==='Duels'||page==='Rooms')return net.hello?<Duels {...hub} game={initial} net={net} duel={room} code={invite} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Connect')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
   if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
   if(page==='Results'&&result)return <Results {...hub} result={result} unlocked={awardedCollections(result.priorCollections,save)} again={()=>result.ticket.visit?session(result.ticket):result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>

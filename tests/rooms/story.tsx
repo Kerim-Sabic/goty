@@ -16,7 +16,7 @@ function Story(){
  const q=new URLSearchParams(window.location.search),locale=q.get('locale') as Locale
  const {Rooms}=require('../../src/Rooms') as typeof import('../../src/Rooms')
  return <Screen.Provider value={{w,h,locale,reduced:true,calm:false,large:q.has('large'),tap:()=>{}}}>
-  {exit?<Text testID="exit">{exit}</Text>:<Rooms save={init(locale)} set={()=>{throw Error('No rewards')}} initial="scale" code={q.get('room')??undefined} go={go}/>}
+  {exit?<Text testID="exit">{exit}</Text>:<Rooms owner="fixture" save={init(locale)} set={()=>{throw Error('No rewards')}} initial="scale" code={q.get('room')??undefined} go={go}/>}
  </Screen.Provider>
 }
 prepareRenderer(()=>registerRootComponent(Story))

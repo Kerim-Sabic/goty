@@ -10,12 +10,13 @@ import {games,PlaySession,titles} from './Arcade'
 import {Character,type Hub} from './Lodge'
 import {SkyWorld} from './Realms'
 import {backend,configured} from './cloud'
-import {hostedTest} from './service'
+import {hostedTest,withDeadline} from './service'
+import {roomReceipts,type RoomFinish} from './roomReceipts'
 import {translate} from './words'
 import {Face,heroName,outfitName,useLookSheet} from './PublicLook'
 import {T,Tap,Pic,CTA,ArrowFace,row,center,spread,fill,white,ink,gold,useScreen,Screen} from './ui'
 
-type Props=Hub&{initial:GameId,code?:string}
+type Props=Hub&{initial:GameId,code?:string,owner:string}
 const night='#091C37',cream='#FFF0BD',mist='#C2DCF7'
 type Line=[string,string,string,string]
 const copy={
@@ -46,6 +47,9 @@ const copy={
  playing:['Playing','Igra','Igra','Игра'],
  ready:['Ready','Spremno','Spremno','Спремно'],
  sent:['Checking moves…','Provjera poteza…','Provjera poteza…','Провера потеза…'],
+ check:['Check result','Provjeri rezultat','Provjeri rezultat','Провери резултат'],
+ held:['Your answer is on this device. Send it again to finish.','Odgovor je na ovom uređaju. Pošalji ga ponovo za kraj runde.','Odgovor je na ovom uređaju. Pošalji ga ponovno za kraj runde.','Одговор је на овом уређају. Пошаљи га поново за крај рунде.'],
+ temporary:['Keep this screen open to retry.','Ne zatvaraj ovaj ekran prije ponovnog pokušaja.','Ne zatvaraj ovaj zaslon prije ponovnog pokušaja.','Не затварај овај екран пре поновног покушаја.'],
  retry:['Retry','Pokušaj ponovo','Pokušaj ponovno','Покушај поново'],
  local:['Local multiplayer','Lokalna igra za više igrača','Lokalna igra za više igrača','Локална игра за више играча'],
  online:['Online','Na mreži','Na mreži','На мрежи'],
@@ -69,7 +73,7 @@ const errors:Record<RoomError,Line>={
  network:['Connection interrupted','Veza je prekinuta','Veza je prekinuta','Веза је прекинута'],
 }
 
-async function request(body:RoomAsk):Promise<RoomReply>{
+async function dispatch(body:RoomAsk,owner:string):Promise<RoomReply>{
  const ask={...body,supports:{scale:[...CLIENT_SCALE_REVS]}}
  try{
   if(hostedTest){
@@ -79,7 +83,7 @@ async function request(body:RoomAsk):Promise<RoomReply>{
   }
   if(!configured)return {ok:false,error:'auth'}
   const client=backend()
-  if(!(await client.auth.getSession()).data.session)return {ok:false,error:'auth'}
+  if((await client.auth.getSession()).data.session?.user.id!==owner)return {ok:false,error:'auth'}
   const {data,error}=await client.functions.invoke('rooms',{body:ask})
   if(!error&&data)return data
   if(error?.context?.status===401)return {ok:false,error:'auth'}
@@ -99,10 +103,14 @@ function Control({id,label,press,disabled,secondary}:{id:string,label:string,pre
 }
 const clean=(code:string)=>code.toUpperCase().replace(/[\s-]/g,'')
 // The room a player was looking at when an outfit took them to the shop. It opens again on the way back.
-let reopen:string|undefined
+let reopen:{code:string,owner:string}|undefined
 const locales:Locale[]=['en','bs','hr','sr']
 const names=['English','Bosanski','Hrvatski','Српски']
-export function Rooms({save,go,code,initial}:Props){
+export function Rooms({save,go,code,initial,owner}:Props){
+ async function request(body:RoomAsk):Promise<RoomReply>{
+  try{return await withDeadline(dispatch(body,owner))}
+  catch{return {ok:false,error:'network'}}
+ }
  const attempts=useInviteAttempt()
  const screen=useScreen(),{w,h}=screen,short=h<700
  const locale=save.locale,i=locales.indexOf(locale)
@@ -115,6 +123,8 @@ export function Rooms({save,go,code,initial}:Props){
  const [room,update]=useState<RoomView>()
  const [ticket,launch]=useState<RoomTicket>()
  const [recent,list]=useState<string[]>([])
+ const [checks,mark]=useState<string[]>([])
+ const showRecent=(codes:string[])=>{list(codes);mark(roomReceipts.waiting(owner,codes))}
  const [busy,block]=useState(false),[problemCode,problem]=useState<RoomError>()
  const [interrupted,remember]=useState<Extract<RoomAsk,{op:'create'}>>()
  // A successful background list refresh tells us nothing about a lost creation
@@ -122,7 +132,8 @@ export function Rooms({save,go,code,initial}:Props){
  const retryCreate=!room&&interrupted?.game===game&&interrupted.locale===locale&&interrupted.capacity===capacity
  const error=problemCode??(retryCreate?'network':undefined)
  const [notice,say]=useState('')
- const [pending,hold]=useState<Extract<RoomAsk,{op:'finish'}>>()
+ const [pending,hold]=useState<RoomFinish>()
+ const [temporary,setTemporary]=useState(false)
  const [foreground,visible]=useState(true)
  const lock=useRef(false),generation=useRef(0)
  const back=()=>{generation.current++;go('Play')}
@@ -140,13 +151,19 @@ export function Rooms({save,go,code,initial}:Props){
     if(ask.op==='create')remember(undefined)
     problem(reply.error)
    }
-   if(reply.error==='moves'||reply.error==='expired')hold(undefined)
+   if('code' in ask&&(reply.error==='expired'||ask.op==='finish'&&reply.error==='moves')){
+     roomReceipts.forget(owner,ask.code)
+     mark(old=>old.filter(c=>c!==ask.code))
+     hold(undefined)
+     if(reply.error==='expired')update(undefined)
+   }
    return
   }
   if('room' in reply){
    remember(undefined)
-   update(reply.room);launch(reply.ticket);hold(undefined)
-  }else list(reply.recent)
+   const saved=roomReceipts.restore(owner,reply.room)
+   update(reply.room);launch(saved?undefined:reply.ticket);hold(saved);setTemporary(false)
+  }else showRecent(reply.recent)
  }
  useEffect(()=>{
   const sub=AppState.addEventListener('change',s=>visible(s==='active'))
@@ -155,9 +172,9 @@ export function Rooms({save,go,code,initial}:Props){
  useEffect(()=>{
   const last=reopen
   reopen=undefined
-  if(last)void send({op:'state',code:last})
+  if(last?.owner===owner)void send({op:'state',code:last.code})
  },[])
- const {sheet,inspect}=useLookSheet(locale,page=>{reopen=room?.code;go(page)})
+ const {sheet,inspect}=useLookSheet(locale,page=>{reopen=room?{code:room.code,owner}:undefined;go(page)})
  useEffect(()=>{
   if(!foreground||ticket||pending||room?.phase==='done')return
   let live=true,polling=false
@@ -168,10 +185,16 @@ export function Rooms({save,go,code,initial}:Props){
    const reply=await request(room?{op:'state',code:room.code}:{op:'recent'})
    polling=false
    if(!live||generation.current!==n)return
-   if(!reply.ok){problem(reply.error);return}
+   if(!reply.ok){
+    if(room&&reply.error==='expired'){
+     roomReceipts.forget(owner,room.code)
+     update(undefined)
+    }
+    problem(reply.error);return
+   }
    problem(e=>e==='network'||e==='auth'?undefined:e)
    if('room' in reply)update(reply.room)
-   else list(reply.recent)
+   else showRecent(reply.recent)
   }
   if(!room)void poll()
   const timer=setInterval(poll,room?2000:15000)
@@ -188,9 +211,10 @@ export function Rooms({save,go,code,initial}:Props){
   }catch(e){if((e as Error).name!=='AbortError')say(t('yourCode'))}
  }
  if(ticket&&room&&games[ticket.id])return <Screen.Provider value={{...screen,locale:ticket.id==='scale'?ticket.locale:undefined}}>
-  <PlaySession ticket={ticket} exit={()=>launch(undefined)} complete={({moves})=>{
-   const finish={op:'finish',code:room.code,moves} as const
-   launch(undefined);hold(finish);void send(finish)
+  <PlaySession ticket={ticket} exit={()=>launch(undefined)} complete={result=>{
+   // Commit before dispatch, including when the user reloads mid-request.
+   const {ask,stored}=roomReceipts.remember(owner,room,result)
+   launch(undefined);hold(ask);setTemporary(!stored);void send(ask)
   }}/>
  </Screen.Provider>
  const move=(n:number)=>pick(available[(available.indexOf(game)+n+available.length)%available.length])
@@ -264,7 +288,7 @@ export function Rooms({save,go,code,initial}:Props){
     <T verbatim size={16} color={white}>{t('single')} {t('guests')}</T>
     <T verbatim size={15} color={mist}>{t('rules')} · {t('ttl')}</T>
     {!!recent.length&&<T verbatim title color={white}>{t('recent')}</T>}
-    {recent.map(k=><Control key={k} secondary id={'recent-'+k} label={k} disabled={busy} press={()=>join(k)}/>)}
+    {recent.map(k=><Control key={k} secondary id={'recent-'+k} label={checks.includes(k)?t('check')+' · '+k:k} disabled={busy} press={()=>join(k)}/>)}
    </>:<>
     {invite&&<View style={{...center,backgroundColor:'#123659',borderRadius:17,padding:9,gap:2}}>
      <T verbatim color={mist} size={15}>{t('code')}</T>
@@ -274,7 +298,11 @@ export function Rooms({save,go,code,initial}:Props){
     {!!notice&&<T verbatim color={cream}>{notice}</T>}
     {invite&&room.me===1&&<Control id="start" label={t('start')} disabled={busy||room.standings.length<2} press={()=>void send({op:'start',code:room.code})}/>}
     {invite&&<T verbatim size={16} color={white}>{room.me===1?(room.standings.length<2?errors.invite[i]:t('single')):t('waiting')}</T>}
-    {pending?(busy?<T verbatim color={gold}>{t('sent')}</T>:<Control id="retry" label={t('retry')} press={()=>void send(pending)}/>):
+    {pending?(busy?<T verbatim color={gold}>{t('sent')}</T>:<>
+      <T verbatim size={16} color={cream} testID="room-held">{t(temporary?'temporary':'held')}</T>
+      <Control id="retry" label={t('retry')} press={()=>void send(pending)}/>
+      <T verbatim size={15} color={mist}>{t('timing')}</T>
+    </>):
      !invite&&self?.score===null&&<>
       <Control id="play" disabled={busy||!games[room.game]} label={self.started?t('resume'):t('play')}
        press={()=>void send({op:'play',code:room.code})}/>

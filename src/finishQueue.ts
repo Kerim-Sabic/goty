@@ -33,17 +33,18 @@ export function readQueue(items:unknown,last?:string,now=Date.now()):Unconfirmed
  })
  return queue.length?queue:undefined
 }
+// Keep the scored, reviewed answer only, even if a player typed extra text.
+export function retryMoves(r:Finished):unknown{
+ if(r.ticket.id!=='nobody')return r.moves
+ const answers=(r.moves as NobodyMoves).answers.map(({id,text,ms},i)=>({
+   id,ms,text:nobodyResult(r.round,i,text)?.pick?.name??null,
+ }))
+ return {answers}
+}
 export function rememberFinish(r:Finished,user:string|undefined,at=Date.now()):Unconfirmed|undefined{
  const {ticket,elapsedMs}=r
  if(!user||!validTicket(ticket))return
- let moves=r.moves
- if(ticket.id==='nobody'){
-   const answers=(moves as NobodyMoves).answers.map(({id,text,ms},i)=>({
-     id,ms,text:nobodyResult(r.round,i,text)?.pick?.name??null,
-   }))
-   moves={answers}
- }
- const receipt={ticket,moves,elapsedMs,at,owner:tag(user,ticket.key)}
+ const receipt={ticket,moves:retryMoves(r),elapsedMs,at,owner:tag(user,ticket.key)}
  return valid(receipt,at)?receipt:undefined
 }
 export function addFinish(queue:Unconfirmed[]|undefined,entry:Unconfirmed){

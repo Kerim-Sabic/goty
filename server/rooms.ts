@@ -21,7 +21,7 @@ interface Store {
 // look: the hero and outfit this player lets others see, already checked against the shop's record.
 // Missing when the player never chose one: draw fallbackLook(seat-1). A room never keeps looks itself.
 export type RoomView={
- code:string,game:GameId,locale:Locale,capacity:5|20,expires:number,me:number,phase:'invite'|'playing'|'done',
+ checksSeat?:true,code:string,game:GameId,locale:Locale,capacity:5|20,expires:number,me:number,phase:'invite'|'playing'|'done',
  standings:{seat:number,started:boolean,score:number|null,ms:number|null,look?:PublicLook}[]
 }
 /** Checked looks by player, from server/looks.ts (local.looks, or lookResolver over play_looks). */
@@ -31,7 +31,7 @@ export type RoomError='auth'|'invalid'|'expired'|'full'|'closed'|'host'|'invite'
 export type RoomReply={ok:false,error:RoomError}|{ok:true,room:RoomView,ticket?:RoomTicket}|{ok:true,recent:string[]}
 // supports: what this build can play, on any ask (see Supports in contract.ts). Capabilities, never a choice of rules.
 export type RoomAsk=({op:'recent'}|{op:'create',game:GameId,locale:Locale,capacity:5|20,attempt?:string}|
- {op:'join'|'state'|'start'|'play',code:string}|{op:'finish',code:string,moves:unknown})&{supports?:{scale?:string[]}}
+ {op:'join'|'state'|'start'|'play',code:string}|{op:'finish',code:string,moves:unknown,expectedSeat?:number})&{supports?:{scale?:string[]}}
 
 export function roomStore(rpc:Rpc):Store{
  return {
@@ -76,7 +76,7 @@ function view(doc:Document,me:Seat,looks?:ReadonlyMap<string,PublicLook>):RoomVi
   return {seat,started:start!==null,score,ms,...(look?{look:{role:look.role,skin:look.skin}}:{})}
  })
  standings.sort((a,b)=>(b.score??-1)-(a.score??-1)||(a.ms??0)-(b.ms??0)||a.seat-b.seat)
- return {code,game,locale,capacity,expires,me:me.seat,standings,
+ return {checksSeat:true,code,game,locale,capacity,expires,me:me.seat,standings,
    phase:!doc.running?'invite':standings.every(s=>s.score!==null)?'done':'playing'}
 }
 const fail=(error:RoomError)=>({ok:false as const,error})
@@ -112,7 +112,7 @@ export function createRooms(options:{store?:Store,now?:()=>number,plusFixture?:R
   if(!ask||typeof ask!=='object'||Array.isArray(ask))return fail('invalid')
   const a=ask as RoomAsk
   const fields=a.op==='create'?['op','game','locale','capacity','attempt']:a.op==='recent'?['op']:
-   a.op==='finish'?['op','code','moves']:['op','code']
+   a.op==='finish'?['op','code','moves','expectedSeat']:['op','code']
   if(Object.keys(a).some(k=>!fields.includes(k)&&k!=='supports'))return fail('invalid')
   if(a.supports!==undefined&&(!a.supports||typeof a.supports!=='object'||Array.isArray(a.supports)))return fail('invalid')
   const client=parseClientRevs(a.supports?.scale)
@@ -164,6 +164,9 @@ export function createRooms(options:{store?:Store,now?:()=>number,plusFixture?:R
     if(me.start===null){me.start=now;dirty=true}
     ticket={id:doc.game,seed:doc.seed,locale:doc.locale,difficulty:'medium',mode:'duel',...(doc.scaleRev?{scaleRev:doc.scaleRev as 'sight-1'}:{})}
    }
+   // A cookie or account can change between reading the board and sending a
+   // saved answer. A seat is a precondition only, never a way to select a user.
+   if(a.op==='finish'&&a.expectedSeat!==undefined&&a.expectedSeat!==me.seat)return fail('auth')
    if(a.op==='finish'&&me.score===null){
     if(!doc.running||me.start===null)return fail('wait')
     const ms=now-me.start
