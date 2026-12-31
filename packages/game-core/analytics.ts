@@ -6,6 +6,8 @@ export const CLIENT_EVENTS = [
   'second_round_started',
   'second_round_adjusted',
   'bridge_completed',
+  'crossing_chosen',
+  'crossing_adjusted',
   'crossing_locked',
   'garden_watered',
   'market_opened',

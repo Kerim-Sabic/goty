@@ -10,6 +10,7 @@ const labels = {
  last:['Size the fridge','Izmjeri frižider','Izmjeri hladnjak','Измери фрижидер'],
  start:['Size up Pip','Izmjeri Pipa','Izmjeri Pipa','Измери Пипа'],
  bridge:['Bridge','Most','Most','Мост'],
+ pipBridge:['Pip’s bridge','Pipov most','Pipov most','Пипов мост'],
  complete:['Bridge open','Most je otvoren','Most je otvoren','Мост је отворен'],
  continue:['Continue','Nastavi','Nastavi','Настави'],
  map:['Explore map','Istraži mapu','Istraži kartu','Истражи мапу'],

@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Discover Petalreach on the first map after 8ca62ee
+
+- [Pip’s bridge](design-log/canal/README.md) brings the canal, garden, market and first free Keeper within reach of the normal opening. Back preserves the capture. Choosing to play, moving the ruler and committing the measurement have separate local, optional events. Eight browser journeys verified the choice and recovery.
+- Rebuilt the billows in day and dusk light. The two background plates use 6,166 fewer bytes. All 222 fixed comparison rectangles matched.
+
 ## 2026-12-31 · Small subjects and direct interaction after 6b3a2bd
 
 - The [camera comparison and crossing](design-log/canal/README.md) show a labelled practice magnifier, post-lock koi and Pip's arrival pose. All 3,402,174 projected configurations kept both subjects proportional and clear of the inset.

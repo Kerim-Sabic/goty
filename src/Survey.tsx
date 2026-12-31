@@ -17,7 +17,7 @@ const bound=(i:number)=>Math.max(10,Math.min(85,Math.round(i)))
 type Geometry={seed:number,span:number,reference:number}
 type SurveyProps={
  locale:Locale,spec:Geometry,finish:Finish,back:()=>void,next:()=>void,
- onLock:(record:CrossingRecord)=>void,previous?:CrossingRecord,
+ onAdjust?:()=>void,onLock:(record:CrossingRecord)=>void,previous?:CrossingRecord,
  actions?:(record:CrossingRecord)=>React.ReactNode
  challenge?:boolean, garden?:()=>void, gardenLabel?:string
 }
@@ -80,7 +80,7 @@ function BrassRuler({width,ticks,change,locale}:{width:number,ticks:number,chang
   </View>
  </View>
 }
-export function Survey({locale:l,spec,finish,back,next,onLock,previous,actions,challenge,garden,gardenLabel}:SurveyProps){
+export function Survey({locale:l,spec,finish,back,next,onAdjust,onLock,previous,actions,challenge,garden,gardenLabel}:SurveyProps){
  const {w,h,reduced,large,calm}=useScreen(),t=wordsFor(l),short=h<720||large&&h<780
  const {seed,span,reference}=spec
  const [ticks,show]=useState(previous?previous.guess*10:30)
@@ -88,11 +88,12 @@ export function Survey({locale:l,spec,finish,back,next,onLock,previous,actions,c
  const [record,reveal]=useState(previous)
  const locked=useRef(!!previous)
  const [animate,roll]=useState(false)
- const lastCue=useRef(0)
+ const lastCue=useRef(0),moved=useRef(false)
  const measure=(n:number)=>decimal(n,l,1)+' m'
  const adjust=(i:number)=>{
    const next=bound(i)
    if(locked.current||next===value.current)return
+   if(!moved.current){moved.current=true;onAdjust?.()}
    value.current=next
    show(next)
    if(Date.now()-lastCue.current>62){fx('dial-turn',.84+next/220);lastCue.current=Date.now()}

@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 13:54:20 UTC · Wall time elapsed 1h 22m 7s · Remaining 46h 37m 53s
+Checkpoint 2026-12-31 14:05:31 UTC · Wall time elapsed 1h 33m 18s · Remaining 46h 26m 42s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,4 +16,4 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-Remote checked at `c3362a7`. The detached web playtest from 1c39819 has 705 files and SHA-256 eace16b1157cb8e4241f3e6f35fa44fd1eb7a3bd43bfa326581e19890bbdc5f1. Rebuilt byte for byte, tested with a second profile and no app dependencies, and refused a checkout fixture export. Studio and listing work is on GitHub. The synthetic cohort replay passed all five tests and ran to day 365. Next check the practice camera, map control access and solo prestige.
+Remote checked at `8ca62ee`. The map and lens tests passed in Chromium and WebKit. Both engines completed the new first-capture route in four languages, including Back, opt-out and reload. The last PostgreSQL run passed 489 of 489 checks. Next rerun backup and mastery tests, inspect the quieter rail and recapture the portable game with the new skies.

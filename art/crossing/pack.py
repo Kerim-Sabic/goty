@@ -78,4 +78,16 @@ def main():
     scene('cedar',0,True).save(work/'opening.png')
     paths=[out/(name+'.webp') for name in (*parts,*sprites,'canal','canal-water','dusk','dusk-water','mini')]
     print('PASS',len(paths),'WebP',sum(p.stat().st_size for p in paths),'bytes')
-if __name__=='__main__': main()
+def sky_plates():
+    images={name:read('sky/sunwash-'+name) for name in ('canal','dusk')}
+    for im in images.values():
+        assert im.size==(1500,1020) and im.getchannel('A').getextrema()==(255,255)
+    for name,im in images.items():
+        save(name,im)
+        print(name,(out/(name+'.webp')).stat().st_size,'bytes')
+
+if __name__=='__main__':
+    import sys
+    if sys.argv[1:]==['sky']: sky_plates()
+    elif len(sys.argv)==1: main()
+    else: raise SystemExit('usage: pack.py [sky]')

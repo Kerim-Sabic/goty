@@ -127,6 +127,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [direct]=useState(()=>url.get('expedition'))
  const welcome=direct==='1'||direct==='relative'
  const [arrival,arrive]=useState(false)
+ const fromGrove=useRef(false)
  const [crossSeed,freshCrossing]=useState(save.bridge?.last?.seed??0)
  const petalOrigin=useRef('Expedition')
  const petalPreview=useRef<number|undefined>(undefined)
@@ -220,6 +221,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  },[page])
  function go(where:string){
    tabFocus.current=Platform.OS==='web'&&document.activeElement?.getAttribute('data-testid')==='tab-'+where?where:undefined
+   if(where==='Survey'){
+     fromGrove.current=page==='Map'
+     if(fromGrove.current){runCapture(false);setPage('Survey');return}
+   }
    if(page==='Expedition')arrive(false)
    if(where==='PetalWardrobe'||/^PetalWardrobe\/[0-3]$/.test(where)){
      petalOrigin.current=page
@@ -275,9 +280,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(page==='Play'||page==='Hero'||page==='Crew'){go('Map');return true}
      if(page==='PetalWardrobe'){go(petalOrigin.current);return true}
      if(page==='CanalArrival'){closeCanal();return true}
-     if(page==='Survey'&&challenge){go('CanalArrival');return true}
+     if(page==='Survey'){leaveSurvey();return true}
      if(page==='Market'){go('Garden');return true}
-     if(page==='RouteRound'||page==='Survey'||page==='Garden'){go('Expedition');return true}
+     if(page==='RouteRound'||page==='Garden'){go('Expedition');return true}
      if(page==='Expedition'){go('Islands');return true}
      if(page==='Visit'){go(save.started?'Map':'Round');return true}
      if(page==='Postcard'){go('Hero');return true}
@@ -545,6 +550,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     setScore(null);rerun(n=>n+1);setPage('Round')
  }
  // The lock is the only settlement point. Closing a reveal only changes the camera.
+ function leaveSurvey(){
+   if(challenge){go('CanalArrival');return}
+   if(fromGrove.current&&!save.bridge?.last){setPage('Map');return}
+   go('Expedition')
+ }
  function beginRoute(){
     const step=stepOf(save.bridge)
     if(step===3){go('Expedition');return}
@@ -609,9 +619,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     const book=save.bridge??newBook(save.locale)
     const spec=crossing(challenge?.seed??crossSeed)
     const l=challenge?.locale??save.locale
-    const leave=()=>go(challenge?'CanalArrival':'Expedition')
+    const leave=leaveSurvey
     return <Survey key={challenge?.token??crossSeed} locale={l} spec={spec} finish={book.finish}
      previous={!challenge&&book.last?.seed===crossSeed?book.last:undefined}
+     onAdjust={()=>{if(!challenge)track('crossing_adjusted',{game:'scale',mode:'practice'})}}
      back={leave} next={challenge?leave:()=>freshCrossing(n=>n+1)} challenge={!!challenge}
      garden={challenge?undefined:()=>go(book.water?'Market':'Garden')} gardenLabel={wordsFor(l)(book.water?'festival':'garden')}
      actions={localCrossings?record=><CrossingInvite locale={l} record={record} challenge={challenge} play={openCanal}
@@ -901,6 +912,7 @@ function FirstMap({allScores,toggleScores,best,replay,score,start,go,state,world
  const words=wordsFor(traveller.locale)
  const project=world===1&&!!traveller.bridge
  if(project)tiles[7]={...tiles[7],name:words('bridge')}
+ const offer=world===1&&!project&&score!=null
  const scoreMode=allScores||world!==1
  // Timing comes from the same list as the visual ripple. A new owner should
  // never see the opposite side of the island jump before its nearer tiles.
@@ -942,12 +954,20 @@ function FirstMap({allScores,toggleScores,best,replay,score,start,go,state,world
    </Island>
   </View>}>
    <View style={{...spread,paddingHorizontal:split||w<360?7:14}}>
-   {world===1&&project?<Tap face={allScores?'gold':'slate'} selected={allScores} testID="map-scores" label={words('scores')} onPress={()=>toggleScores(!allScores)} style={{paddingHorizontal:9}}><T verbatim title size={15} color={allScores?ink:white}>{words('scores')}</T></Tap>:<Tap face="blue" label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,paddingHorizontal:10,gap:4}}>{!split&&w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>}
+   {offer?<Tap face="blue" testID="first-lock" label="Lockpick" onPress={()=>pick(13)} style={{width:48}}><Pic name="games/locked" size={31}/></Tap>:world===1&&project?<Tap face={allScores?'gold':'slate'} selected={allScores} testID="map-scores" label={words('scores')} onPress={()=>toggleScores(!allScores)} style={{paddingHorizontal:9}}><T verbatim title size={15} color={allScores?ink:white}>{words('scores')}</T></Tap>:<Tap face="blue" label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,paddingHorizontal:10,gap:4}}>{!split&&w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>}
+   {offer&&<Tap testID="map-canal" label={words('pipBridge')} verbatim hint={words('measure')} face="blue" onPress={()=>{
+     track('crossing_chosen',{game:'scale',mode:'practice'});go('Survey')
+   }} style={{paddingHorizontal:9}}>
+     <View style={{...row,gap:3}}>
+      {w>=360&&!split&&<PetalStage width={50} compact finish="jade" progress={3}/>}
+      <T color="#A4FFEE" title verbatim size={w<360?15:16}>{words('pipBridge')}</T>
+     </View>
+   </Tap>}
    {score==null&&world===1&&<Tap face="blue" testID="map-expedition" label={words(built(traveller.bridge)===3?'visit':'title')} onPress={()=>go('Expedition')} style={{paddingHorizontal:10}}><T verbatim title color={white} size={15}>{words('bridge')}{project?' '+built(traveller.bridge)+'/3':''}</T></Tap>}
    {score!=null&&<Tap face="blue" label="Share" testID="share-win" onPress={()=>go('Share')} style={center}><View style={{...center,paddingHorizontal:12}}><T color={white} title size={16}>Share</T></View></Tap>}
    <Tap face="blue" testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
     <View style={{...row,paddingHorizontal:10,gap:4}}>
-     {!split&&w>=360&&<Pic name="icons/map" size={25}/>}<T title color={white} size={16}>War map</T>
+     {(offer||!split&&w>=360)&&<Pic name="icons/map" size={offer?30:25}/>}{(!offer||w>=500)&&<T title color={white} size={16}>War map</T>}
     </View>
    </Tap></View>
   </Compass></View>

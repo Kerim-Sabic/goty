@@ -24,7 +24,7 @@ Open [the survey](http://127.0.0.1:8150/?expedition=survey) to measure the canal
 
 ## The first five minutes
 
-1. **To Scale** starts with Pip and a football. Resize the right object and press **Lock size**. Beat 42 to capture the grove. Press **Play again** to size a TV, then use the TV as a reference for the fridge.
+1. **To Scale** starts with Pip and a football. Resize the right object and press **Lock size**. Beat 42 to capture the grove. Choose **Pip’s bridge** for [the crossing](design-log/canal/README.md) or press **Play again** to size a TV, then use the TV as a reference for the fridge.
 2. **Play** opens eight games. Find an unusual answer in Nobody Said That, turn letter dials in Lockpick, fill the board in One Line, steer a landing in Touchdown, group words in Lasso, try three precision challenges in Perfect or follow the shrinking gaps in Top That. Try [the flightless bird round](http://127.0.0.1:8150/?game=nobody&seed=25&mode=endless&locale=en).
 3. **Hero** shows a named outfit chest after three completed games. Wear the reward and find the hero on the highest terrace. The Atlas keeps discoveries. Settings offers English, Bosnian, Croatian, Serbian Cyrillic, Calm, larger text, reduced motion and separate feedback controls.
 4. **Map** switches between [six realms](design-log/summit-realms/). The opening island is personal. **War map** opens a 28-day campaign with scouting, buildings and captures. **Crew** leads to Siege. Players can invite friends to a round, start a duel or agree to fill an open Siege lobby with labeled bots.

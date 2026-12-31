@@ -17,7 +17,7 @@ water=-.92
 petal=('FF4981','FF81A0','FF9AB4','FFD0CE')
 moss=('47BE74','69CA67','91DA5B','008776')
 
-def sky(dusk):
+def sky(dusk,bank=None):
     # Camera-facing physical cyclorama, shelves of clouds and distant garden islands.
     mat=material('!FFFFF4')
     tree=mat.node_tree
@@ -44,6 +44,7 @@ def sky(dusk):
     with place(*discpos,rx=pi/2-P):
         disc('!FFF4AF',0,0,0,.52,.04,n=80)
         ring('!FFF6C6',0,0,.038,.594,.014,72)
+    if bank: cast()
     for i in range(42):
         x=u(-5.2,5.2)
         v=choose((u(1.43,2.48),u(-3.84,-2.56)))
@@ -51,6 +52,11 @@ def sky(dusk):
             p=point(x+u(-.48,.48),v-u(0,.13),u(8,9.1))
             a=u(.093,.223)
             ball('FFE8C8' if v>0 else 'FFBED6',*p,a*2,a,a)
+    if bank:
+        # Retain the original bounce, reflections and seeded sequence for garden().
+        for obj in cast(): obj.visible_camera=False
+        import billows
+        billows.install(dusk,bank)
     for x,v,k in ((-2.05,1.89,.52),(-.04,1.4,.32),(2.58,1.92,.44)):
         with place(*point(x,v,7.75),s=k):
             disc('6C69AE',0,0,-.879,.39,.85,1.09,7)
@@ -251,8 +257,9 @@ def render():
     preview='quick' in sys.argv
     sc=studio(9 if preview else 36)
     dusk='dusk' in sys.argv
+    choice=next((name for name in ('drift','sail') if name in sys.argv),'sunwash')
     if not mini:
-        sky(dusk)
+        sky(dusk,choice)
         cast()
     garden()
     for x in (-3.,3.): pennon(x,POST_Y,0)
@@ -279,6 +286,12 @@ def render():
         m=material('=FE2552').node_tree.nodes['Principled BSDF']
         m.inputs['Emission Color'].default_value=rgb('FF410B')
         m.inputs['Emission Strength'].default_value=1.77
+    if 'plate' in sys.argv:
+        assert not mini
+        (WORK/'sky').mkdir(parents=True,exist_ok=True)
+        frame(sc,10,6.8,78 if preview else 150,v=-.35)
+        shot(sc,'sky/'+choice+'-'+tag+('-draft' if preview else ''))
+        return
     if mini:
         if 'cpu' in sys.argv:
             sc.cycles.device='CPU'
