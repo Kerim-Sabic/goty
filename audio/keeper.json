@@ -1,0 +1,393 @@
+{
+  "rate": 48000,
+  "kbps": 96,
+  "channels": 1,
+  "timelineMs": 1670,
+  "level": 0.33,
+  "names": [
+    "Reed Marshal",
+    "Lotus Cartographer",
+    "Koi Courier",
+    "Lockmaster"
+  ],
+  "bytes": 166248,
+  "overlapPeakDb": -16.684,
+  "takes": [
+    {
+      "file": "keeper-0-0.mp3",
+      "bytes": 20781,
+      "sha256": "cb39b4f23f74cf19dff463a76931e1f7ead57272bb2269ff734dcebcc6574882",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 40.604,
+      "peakDb": -9.412,
+      "truePeakDb": -9.41,
+      "k50Db": -18.288,
+      "rmsDb": -29.567,
+      "dc": 1.1e-07,
+      "edgeDb": -128.82,
+      "look": 0,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "paddle",
+          "atMs": 203,
+          "peakMs": 214.71,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 3,
+          "action": "toes",
+          "atMs": 482,
+          "peakMs": 492.0,
+          "k50Db": -23.13
+        },
+        {
+          "frame": 6,
+          "action": "reeds",
+          "atMs": 899,
+          "peakMs": 907.33,
+          "k50Db": -22.87
+        },
+        {
+          "frame": 10,
+          "action": "landing",
+          "atMs": 1456,
+          "peakMs": 1464.88,
+          "k50Db": -22.62
+        }
+      ]
+    },
+    {
+      "file": "keeper-0-1.mp3",
+      "bytes": 20781,
+      "sha256": "4cd30a5a611b84584c8cb8883fcbbfdd2608a369ff8fe6cab2b5640277e8d1d5",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 41.771,
+      "peakDb": -9.199,
+      "truePeakDb": -9.197,
+      "k50Db": -18.282,
+      "rmsDb": -29.094,
+      "dc": 1.33e-06,
+      "edgeDb": -128.527,
+      "look": 0,
+      "take": 1,
+      "atDefaultK50Db": -30.07,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "paddle",
+          "atMs": 203,
+          "peakMs": 219.69,
+          "k50Db": -18.28
+        },
+        {
+          "frame": 3,
+          "action": "toes",
+          "atMs": 482,
+          "peakMs": 488.81,
+          "k50Db": -23.31
+        },
+        {
+          "frame": 6,
+          "action": "reeds",
+          "atMs": 899,
+          "peakMs": 910.17,
+          "k50Db": -22.48
+        },
+        {
+          "frame": 10,
+          "action": "landing",
+          "atMs": 1456,
+          "peakMs": 1468.1,
+          "k50Db": -23.0
+        }
+      ]
+    },
+    {
+      "file": "keeper-1-0.mp3",
+      "bytes": 20781,
+      "sha256": "1da783318fe8e3f4034eedc7548304805040f43c44e0462e28ee7de2f252fc2d",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 111.0,
+      "peakDb": -10.131,
+      "truePeakDb": -10.131,
+      "k50Db": -18.291,
+      "rmsDb": -28.207,
+      "dc": -9.3e-07,
+      "edgeDb": -166.905,
+      "look": 1,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "chart",
+          "atMs": 342,
+          "peakMs": 351.81,
+          "k50Db": -21.31
+        },
+        {
+          "frame": 4,
+          "action": "trail",
+          "atMs": 621,
+          "peakMs": 629.6,
+          "k50Db": -20.85
+        },
+        {
+          "frame": 6,
+          "action": "bubble",
+          "atMs": 899,
+          "peakMs": 917.44,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 9,
+          "action": "dip",
+          "atMs": 1317,
+          "peakMs": 1327.08,
+          "k50Db": -20.5
+        }
+      ]
+    },
+    {
+      "file": "keeper-1-1.mp3",
+      "bytes": 20781,
+      "sha256": "19aab906e02c037ed7ead322750db2cb87630dcf5cec91244eef3300dec6cb88",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 103.646,
+      "peakDb": -10.793,
+      "truePeakDb": -10.77,
+      "k50Db": -18.287,
+      "rmsDb": -27.764,
+      "dc": -1.34e-06,
+      "edgeDb": -164.665,
+      "look": 1,
+      "take": 1,
+      "atDefaultK50Db": -30.07,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "chart",
+          "atMs": 342,
+          "peakMs": 354.9,
+          "k50Db": -20.93
+        },
+        {
+          "frame": 4,
+          "action": "trail",
+          "atMs": 621,
+          "peakMs": 627.98,
+          "k50Db": -20.06
+        },
+        {
+          "frame": 6,
+          "action": "bubble",
+          "atMs": 899,
+          "peakMs": 921.23,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 9,
+          "action": "dip",
+          "atMs": 1317,
+          "peakMs": 1329.38,
+          "k50Db": -20.48
+        }
+      ]
+    },
+    {
+      "file": "keeper-2-0.mp3",
+      "bytes": 20781,
+      "sha256": "aa6bdaafd059830fcf697fef6052ab80b5a7d60912ec046a7c52e7b3677c3f21",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 122.938,
+      "peakDb": -9.169,
+      "truePeakDb": -9.169,
+      "k50Db": -18.293,
+      "rmsDb": -29.757,
+      "dc": 1.36e-06,
+      "edgeDb": -190.671,
+      "look": 2,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "case",
+          "atMs": 203,
+          "peakMs": 209.69,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 4,
+          "action": "tail",
+          "atMs": 621,
+          "peakMs": 641.79,
+          "k50Db": -22.34
+        },
+        {
+          "frame": 6,
+          "action": "turn",
+          "atMs": 899,
+          "peakMs": 916.23,
+          "k50Db": -27.15
+        },
+        {
+          "frame": 9,
+          "action": "wake",
+          "atMs": 1317,
+          "peakMs": 1330.65,
+          "k50Db": -24.27
+        }
+      ]
+    },
+    {
+      "file": "keeper-2-1.mp3",
+      "bytes": 20781,
+      "sha256": "515fb99bf32bdf83f59f77b5242632a57943bf945a8b04945ccf8f37b03c3b1f",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 124.0,
+      "peakDb": -9.369,
+      "truePeakDb": -9.364,
+      "k50Db": -18.306,
+      "rmsDb": -29.31,
+      "dc": 1.05e-06,
+      "edgeDb": -156.834,
+      "look": 2,
+      "take": 1,
+      "atDefaultK50Db": -30.09,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "case",
+          "atMs": 203,
+          "peakMs": 209.19,
+          "k50Db": -18.31
+        },
+        {
+          "frame": 4,
+          "action": "tail",
+          "atMs": 621,
+          "peakMs": 643.21,
+          "k50Db": -22.05
+        },
+        {
+          "frame": 6,
+          "action": "turn",
+          "atMs": 899,
+          "peakMs": 913.48,
+          "k50Db": -26.56
+        },
+        {
+          "frame": 9,
+          "action": "wake",
+          "atMs": 1317,
+          "peakMs": 1338.92,
+          "k50Db": -24.88
+        }
+      ]
+    },
+    {
+      "file": "keeper-3-0.mp3",
+      "bytes": 20781,
+      "sha256": "5c1044625fc56799e75a7efffd601af5ee2b429367cad153c9546d3be57b4859",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 114.271,
+      "peakDb": -9.762,
+      "truePeakDb": -9.76,
+      "k50Db": -18.284,
+      "rmsDb": -27.667,
+      "dc": -7.2e-07,
+      "edgeDb": -161.216,
+      "look": 3,
+      "take": 0,
+      "atDefaultK50Db": -30.07,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "key",
+          "atMs": 342,
+          "peakMs": 348.12,
+          "k50Db": -19.88
+        },
+        {
+          "frame": 3,
+          "action": "push",
+          "atMs": 482,
+          "peakMs": 495.31,
+          "k50Db": -22.27
+        },
+        {
+          "frame": 6,
+          "action": "otter",
+          "atMs": 899,
+          "peakMs": 913.85,
+          "k50Db": -20.67
+        },
+        {
+          "frame": 10,
+          "action": "paws",
+          "atMs": 1456,
+          "peakMs": 1463.96,
+          "k50Db": -18.28
+        }
+      ]
+    },
+    {
+      "file": "keeper-3-1.mp3",
+      "bytes": 20781,
+      "sha256": "b5e2fc6d406fb93a7a2138c713384d1966e4682714858b03e9389f12c674f9fe",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 128.312,
+      "peakDb": -10.774,
+      "truePeakDb": -10.774,
+      "k50Db": -18.301,
+      "rmsDb": -28.256,
+      "dc": -1.86e-06,
+      "edgeDb": -159.453,
+      "look": 3,
+      "take": 1,
+      "atDefaultK50Db": -30.09,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "key",
+          "atMs": 342,
+          "peakMs": 347.85,
+          "k50Db": -21.32
+        },
+        {
+          "frame": 3,
+          "action": "push",
+          "atMs": 482,
+          "peakMs": 493.56,
+          "k50Db": -22.72
+        },
+        {
+          "frame": 6,
+          "action": "otter",
+          "atMs": 899,
+          "peakMs": 901.58,
+          "k50Db": -21.27
+        },
+        {
+          "frame": 10,
+          "action": "paws",
+          "atMs": 1456,
+          "peakMs": 1464.6,
+          "k50Db": -18.3
+        }
+      ]
+    }
+  ]
+}

@@ -7,8 +7,10 @@ import assert from 'node:assert/strict'
 
 const manifest=async bank=>JSON.parse(await readFile(new URL('../audio/'+bank+'.json',import.meta.url),'utf8'))
 export async function playBank(bank,world){
-  const [port='8414',engine='chromium']=process.argv.slice(2)
-  const family='family-'+world
+  const defaultPort=bank==='keeper'||bank==='harbor'?'8419':'8414'
+  const [port=defaultPort,engine='chromium']=process.argv.slice(2)
+  const family=world==='petalreach'?'petal-canal':'family-'+world
+  const sheetDir=world==='petalreach'?world:world+'-wear'
   assert.ok(/^[1-9]\d{0,4}$/.test(port)&&+port<=65535)
   assert.ok(['chromium','webkit'].includes(engine))
   const host='http://127.0.0.1:'+port+'/'
@@ -34,7 +36,7 @@ export async function playBank(bank,world){
   async function tour(){
     await p.goto(host)
     await id('drop').waitFor()
-    await p.evaluate(({bank,world})=>{
+    await p.evaluate(({bank,sheetDir})=>{
       const active=new Set()
       const media=new Set()
       window.mediaFiles=()=>[...media].map(m=>m.src)
@@ -62,18 +64,19 @@ export async function playBank(bank,world){
       }
       let prev
       function sample(){
-        const img=document.querySelector('img[src*="'+world+'-wear/"][src*="-cheer."]')
+        const img=document.querySelector('img[src*="/'+sheetDir+'/"][src*="-cheer."]')
         let cell=-1
         if(img?.complete&&img.naturalWidth){
           const s=img.parentElement.style
           cell=Math.round(-parseFloat(s.left)*4/parseFloat(s.width))+4*Math.round(-parseFloat(s.top)*3/parseFloat(s.height))
         }
-        if(cell!==prev)framesSeen.push({at:performance.now(),cell})
+        if(cell!==prev)framesSeen.push({at:performance.now(),cell,
+          sheet:img?.src.split('/').pop().split('.')[0]})
         prev=cell
         requestAnimationFrame(sample)
       }
       sample()
-    },{bank,world})
+    },{bank,sheetDir})
     const count=()=>p.evaluate(()=>voices().length)
     const quiet=async n=>{
       await p.waitForTimeout(310)
@@ -107,7 +110,9 @@ export async function playBank(bank,world){
         assert.ok(cue.name.startsWith(bank+'-'+i+'-'))
         assert.ok(Math.abs(cue.level-meta.level*.78)<.0001&&cue.rate===1)
         const take=meta.takes.find(t=>t.file===cue.name+'.mp3')
-        const cells=frames.filter(f=>f.cell>=0).map(f=>f.cell)
+        const visible=frames.filter(f=>f.cell>=0)
+        assert.ok(visible.every(f=>f.sheet===i+'-cheer'),'voice must match the visible outfit')
+        const cells=visible.map(f=>f.cell)
         const accents=take.accents.map(a=>{
           const hit=cue.at+a.peakMs
           const frame=frames.find(f=>f.cell===a.frame)
@@ -154,7 +159,7 @@ export async function playBank(bank,world){
     // WebKit can finish the selection click's play promise after the tap resolves.
     await quiet(11)
     await cheer()
-    await tap('petal-canal')
+    await tap(family==='petal-canal'?'petal-cloud':'petal-canal')
     await quiet(12)
     await tap(family)
     await tap('petal-0')
@@ -189,7 +194,7 @@ export async function playBank(bank,world){
     await quiet(13)
     assert.deepEqual(errors,[])
     const foreign=await p.evaluate(bank=>played.filter(e=>
-      /^(ridge|station|kiln|winter)-\d-\d$/.test(e.name)&&!e.name.startsWith(bank+'-')),bank)
+      /^(ridge|station|kiln|winter|keeper|harbor)-\d-\d$/.test(e.name)&&!e.name.startsWith(bank+'-')),bank)
     assert.deepEqual(foreign,[])
     const accents=checks.flatMap(x=>x.accents)
     console.log('On intended cell',accents.filter(a=>a.expected===a.atPeak).length,'of',accents.length)

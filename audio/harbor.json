@@ -1,0 +1,393 @@
+{
+  "rate": 48000,
+  "kbps": 96,
+  "channels": 1,
+  "timelineMs": 1670,
+  "level": 0.33,
+  "names": [
+    "Buoy Warden",
+    "Reef Botanist",
+    "Shell Scout",
+    "Dockmaster"
+  ],
+  "bytes": 166248,
+  "overlapPeakDb": -15.914,
+  "takes": [
+    {
+      "file": "harbor-0-0.mp3",
+      "bytes": 20781,
+      "sha256": "ff45d0b782d08405d9d6fbed3182c931f7be782e06b6d10343723da27c5d374a",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 64.188,
+      "peakDb": -10.574,
+      "truePeakDb": -10.572,
+      "k50Db": -18.296,
+      "rmsDb": -30.364,
+      "dc": 1.74e-06,
+      "edgeDb": -138.095,
+      "look": 0,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "buoy",
+          "atMs": 203,
+          "peakMs": 211.65,
+          "k50Db": -18.3
+        },
+        {
+          "frame": 4,
+          "action": "balance",
+          "atMs": 621,
+          "peakMs": 629.48,
+          "k50Db": -26.93
+        },
+        {
+          "frame": 6,
+          "action": "wings",
+          "atMs": 899,
+          "peakMs": 914.94,
+          "k50Db": -25.91
+        },
+        {
+          "frame": 9,
+          "action": "head dip",
+          "atMs": 1317,
+          "peakMs": 1320.96,
+          "k50Db": -26.88
+        }
+      ]
+    },
+    {
+      "file": "harbor-0-1.mp3",
+      "bytes": 20781,
+      "sha256": "fd287821ad828eef2262c14ea583d01172ca7a7269a1e77e334cf9fc17462558",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 62.229,
+      "peakDb": -10.476,
+      "truePeakDb": -10.476,
+      "k50Db": -18.297,
+      "rmsDb": -30.571,
+      "dc": 4e-07,
+      "edgeDb": -147.85,
+      "look": 0,
+      "take": 1,
+      "atDefaultK50Db": -30.09,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "buoy",
+          "atMs": 203,
+          "peakMs": 211.23,
+          "k50Db": -18.3
+        },
+        {
+          "frame": 4,
+          "action": "balance",
+          "atMs": 621,
+          "peakMs": 634.0,
+          "k50Db": -27.87
+        },
+        {
+          "frame": 6,
+          "action": "wings",
+          "atMs": 899,
+          "peakMs": 926.38,
+          "k50Db": -26.62
+        },
+        {
+          "frame": 9,
+          "action": "head dip",
+          "atMs": 1317,
+          "peakMs": 1321.71,
+          "k50Db": -27.19
+        }
+      ]
+    },
+    {
+      "file": "harbor-1-0.mp3",
+      "bytes": 20781,
+      "sha256": "9494fb4b52622e8eb0083a869392930fa584fca4e98657a6985dec008dc7f1e4",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 74.146,
+      "peakDb": -9.751,
+      "truePeakDb": -9.739,
+      "k50Db": -18.296,
+      "rmsDb": -27.167,
+      "dc": 1.41e-06,
+      "edgeDb": -149.441,
+      "look": 1,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "fronds",
+          "atMs": 342,
+          "peakMs": 347.12,
+          "k50Db": -19.81
+        },
+        {
+          "frame": 4,
+          "action": "shoot",
+          "atMs": 621,
+          "peakMs": 630.69,
+          "k50Db": -18.3
+        },
+        {
+          "frame": 6,
+          "action": "leaf",
+          "atMs": 899,
+          "peakMs": 920.38,
+          "k50Db": -19.12
+        },
+        {
+          "frame": 8,
+          "action": "crown",
+          "atMs": 1177,
+          "peakMs": 1184.29,
+          "k50Db": -20.63
+        }
+      ]
+    },
+    {
+      "file": "harbor-1-1.mp3",
+      "bytes": 20781,
+      "sha256": "7530b09b82bb77912e41adac0f8772b070d19d40c71a614fbeaee1932d8a5fc0",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 91.562,
+      "peakDb": -8.565,
+      "truePeakDb": -8.565,
+      "k50Db": -18.321,
+      "rmsDb": -26.781,
+      "dc": 1.87e-06,
+      "edgeDb": -156.456,
+      "look": 1,
+      "take": 1,
+      "atDefaultK50Db": -30.11,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "fronds",
+          "atMs": 342,
+          "peakMs": 350.56,
+          "k50Db": -19.85
+        },
+        {
+          "frame": 4,
+          "action": "shoot",
+          "atMs": 621,
+          "peakMs": 638.42,
+          "k50Db": -18.32
+        },
+        {
+          "frame": 6,
+          "action": "leaf",
+          "atMs": 899,
+          "peakMs": 911.1,
+          "k50Db": -19.78
+        },
+        {
+          "frame": 8,
+          "action": "crown",
+          "atMs": 1177,
+          "peakMs": 1194.08,
+          "k50Db": -19.3
+        }
+      ]
+    },
+    {
+      "file": "harbor-2-0.mp3",
+      "bytes": 20781,
+      "sha256": "0bc5cb06132115e10b574a8470af59aaa18a0a3d025e5d25c2cdcd0f5bce67eb",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 201.583,
+      "peakDb": -10.374,
+      "truePeakDb": -10.371,
+      "k50Db": -18.296,
+      "rmsDb": -29.478,
+      "dc": -3.3e-07,
+      "edgeDb": -161.927,
+      "look": 2,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 3,
+          "action": "satchel",
+          "atMs": 482,
+          "peakMs": 493.9,
+          "k50Db": -23.93
+        },
+        {
+          "frame": 5,
+          "action": "shell",
+          "atMs": 760,
+          "peakMs": 778.88,
+          "k50Db": -18.3
+        },
+        {
+          "frame": 8,
+          "action": "claw",
+          "atMs": 1177,
+          "peakMs": 1183.48,
+          "k50Db": -27.89
+        },
+        {
+          "frame": 10,
+          "action": "return",
+          "atMs": 1456,
+          "peakMs": 1464.77,
+          "k50Db": -20.99
+        }
+      ]
+    },
+    {
+      "file": "harbor-2-1.mp3",
+      "bytes": 20781,
+      "sha256": "3bef33a4ea450e200fc1b6b546969a09043d204f59073b74f96a414e5b1cc342",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 200.708,
+      "peakDb": -10.513,
+      "truePeakDb": -10.504,
+      "k50Db": -18.298,
+      "rmsDb": -29.391,
+      "dc": 1.9e-07,
+      "edgeDb": -173.985,
+      "look": 2,
+      "take": 1,
+      "atDefaultK50Db": -30.09,
+      "accents": [
+        {
+          "frame": 3,
+          "action": "satchel",
+          "atMs": 482,
+          "peakMs": 492.67,
+          "k50Db": -23.46
+        },
+        {
+          "frame": 5,
+          "action": "shell",
+          "atMs": 760,
+          "peakMs": 778.5,
+          "k50Db": -18.3
+        },
+        {
+          "frame": 8,
+          "action": "claw",
+          "atMs": 1177,
+          "peakMs": 1174.83,
+          "k50Db": -28.05
+        },
+        {
+          "frame": 10,
+          "action": "return",
+          "atMs": 1456,
+          "peakMs": 1464.79,
+          "k50Db": -20.77
+        }
+      ]
+    },
+    {
+      "file": "harbor-3-0.mp3",
+      "bytes": 20781,
+      "sha256": "e23c31ce46ecc638f007e6a193359f8dc3505e44547a9a71452a1bf7a40fffb2",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 122.083,
+      "peakDb": -9.47,
+      "truePeakDb": -9.47,
+      "k50Db": -18.278,
+      "rmsDb": -30.066,
+      "dc": -1.9e-07,
+      "edgeDb": -162.125,
+      "look": 3,
+      "take": 0,
+      "atDefaultK50Db": -30.07,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "rope",
+          "atMs": 342,
+          "peakMs": 348.52,
+          "k50Db": -25.25
+        },
+        {
+          "frame": 4,
+          "action": "bill",
+          "atMs": 621,
+          "peakMs": 632.12,
+          "k50Db": -24.98
+        },
+        {
+          "frame": 7,
+          "action": "net",
+          "atMs": 1038,
+          "peakMs": 1052.21,
+          "k50Db": -18.28
+        },
+        {
+          "frame": 10,
+          "action": "retrieve",
+          "atMs": 1456,
+          "peakMs": 1469.54,
+          "k50Db": -25.25
+        }
+      ]
+    },
+    {
+      "file": "harbor-3-1.mp3",
+      "bytes": 20781,
+      "sha256": "539e62b92c7cbf7c1aec8f4005131ba9080de2b53556b59d2442014a9bda0f5c",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 120.062,
+      "peakDb": -10.411,
+      "truePeakDb": -10.411,
+      "k50Db": -18.324,
+      "rmsDb": -30.544,
+      "dc": 1.8e-07,
+      "edgeDb": -165.583,
+      "look": 3,
+      "take": 1,
+      "atDefaultK50Db": -30.11,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "rope",
+          "atMs": 342,
+          "peakMs": 350.79,
+          "k50Db": -26.74
+        },
+        {
+          "frame": 4,
+          "action": "bill",
+          "atMs": 621,
+          "peakMs": 630.4,
+          "k50Db": -25.91
+        },
+        {
+          "frame": 7,
+          "action": "net",
+          "atMs": 1038,
+          "peakMs": 1048.06,
+          "k50Db": -18.32
+        },
+        {
+          "frame": 10,
+          "action": "retrieve",
+          "atMs": 1456,
+          "peakMs": 1462.15,
+          "k50Db": -26.69
+        }
+      ]
+    }
+  ]
+}

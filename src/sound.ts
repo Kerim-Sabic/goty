@@ -11,6 +11,14 @@ import {scoreForeground,lowerScore} from './score'
 import {onAudioRetry,sustain} from './audioRecovery'
 
 const cheers:Record<string,number[]>={
+ 'keeper-0':[require('../assets/keeper/keeper-0-0.mp3'),require('../assets/keeper/keeper-0-1.mp3')],
+ 'keeper-1':[require('../assets/keeper/keeper-1-0.mp3'),require('../assets/keeper/keeper-1-1.mp3')],
+ 'keeper-2':[require('../assets/keeper/keeper-2-0.mp3'),require('../assets/keeper/keeper-2-1.mp3')],
+ 'keeper-3':[require('../assets/keeper/keeper-3-0.mp3'),require('../assets/keeper/keeper-3-1.mp3')],
+ 'harbor-0':[require('../assets/harbor/harbor-0-0.mp3'),require('../assets/harbor/harbor-0-1.mp3')],
+ 'harbor-1':[require('../assets/harbor/harbor-1-0.mp3'),require('../assets/harbor/harbor-1-1.mp3')],
+ 'harbor-2':[require('../assets/harbor/harbor-2-0.mp3'),require('../assets/harbor/harbor-2-1.mp3')],
+ 'harbor-3':[require('../assets/harbor/harbor-3-0.mp3'),require('../assets/harbor/harbor-3-1.mp3')],
  'kiln-0':[require('../assets/kiln/kiln-0-0.mp3'),require('../assets/kiln/kiln-0-1.mp3')],
  'kiln-1':[require('../assets/kiln/kiln-1-0.mp3'),require('../assets/kiln/kiln-1-1.mp3')],
  'kiln-2':[require('../assets/kiln/kiln-2-0.mp3'),require('../assets/kiln/kiln-2-1.mp3')],
