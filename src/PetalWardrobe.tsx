@@ -4,8 +4,9 @@ import {LinearGradient} from 'expo-linear-gradient'
 import type {Save} from '../packages/game-core/progress'
 import {canEquipPetal,petalLook,petalLooks,type PetalLook} from '../packages/game-core/petalLooks'
 import {cloudLook,cloudLooks,type CloudLook} from '../packages/game-core/cloudLooks'
+import {emberLook,emberLooks,type EmberLook} from '../packages/game-core/emberLooks'
 import {meridianLook,meridianLooks,type MeridianLook} from '../packages/game-core/meridianLooks'
-import {ridgeEarned,ridgeProgress,stationProgress} from '../packages/game-core/expedition'
+import {ridgeEarned,ridgeProgress,stationProgress,kilnEarned,kilnGoal} from '../packages/game-core/expedition'
 import {prepareCheer,playCheer} from './sound'
 import {CostumePose} from './CostumePose'
 import {horizonSource} from './Realms'
@@ -14,25 +15,26 @@ import {Frame,useTimeline} from './Motion'
 import {art} from './art'
 import {T,Pic,Tap,CTA,row,center,spread,fill,white,gold,ink,useScreen} from './ui'
 
-type Outfit=PetalLook|CloudLook|MeridianLook
-type Family=0|1|2
+type Outfit=PetalLook|CloudLook|MeridianLook|EmberLook
+type Family=0|1|2|3
 const sets=[
  {title:'Cloudbreak',id:'petal-cloud',looks:cloudLooks},
  {title:'Petalreach',id:'petal-canal',looks:petalLooks},
  {title:'Meridian',id:'family-meridian',looks:meridianLooks},
+ {title:'Emberfall',id:'family-emberfall',looks:emberLooks},
 ] as const
 type Props = {save:Save,initial?:number,collection:Family,setCollection:(on:Family)=>void,earned:boolean,equipped?:string,equip:(id:string)=>void,back:()=>void}
 const copy={
- en:{station:'Sky Station',concert:'Clockwork Concert',played:'games',or:'or',ridge:'Ridge Post',stratosphere:'Stratosphere',games:'Different games',keepers:'Canal Keepers',festival:'Festival of Lights',reward:'Repair the bridge',earned:'Earned',preview:'Preview only',
+ en:{kiln:'Kiln Workshop',eclipse:'Glass Eclipse',rounds:'Rounds',station:'Sky Station',concert:'Clockwork Concert',played:'games',or:'or',ridge:'Ridge Post',stratosphere:'Stratosphere',games:'Different games',keepers:'Canal Keepers',festival:'Festival of Lights',reward:'Repair the bridge',earned:'Earned',preview:'Preview only',
    cheer:'Cheer',compare:'Compare',pet:'Buddy',solo:'Solo',hero:'Hero',rest:'Rest',wear:'Wear outfit',worn:'Equipped',
    close:'Close wardrobe',done:'Done',knight:'Knight',mage:'Mage',rogue:'Rogue',barbarian:'Barbarian'},
- bs:{station:'Stanica',concert:'Koncert zupčanika',played:'igara',or:'ili',ridge:'Gorska pošta',stratosphere:'Stratosfera',games:'Razne igre',keepers:'Čuvari kanala',festival:'Festival svjetla',reward:'Popravi most',earned:'Osvojeno',preview:'Samo proba',
+ bs:{kiln:'Keramika',eclipse:'Pomračenje',rounds:'Runde',station:'Stanica',concert:'Koncert zupčanika',played:'igara',or:'ili',ridge:'Gorska pošta',stratosphere:'Stratosfera',games:'Razne igre',keepers:'Čuvari kanala',festival:'Festival svjetla',reward:'Popravi most',earned:'Osvojeno',preview:'Samo proba',
    cheer:'Slavi',compare:'Uporedi',pet:'Pratilac',solo:'Jedan',hero:'Junak',rest:'Miruj',wear:'Obuci',worn:'Na junaku',
    close:'Zatvori garderobu',done:'Gotovo',knight:'Vitez',mage:'Čarobnjak',rogue:'Odmetnik',barbarian:'Barbar'},
- hr:{station:'Postaja',concert:'Koncert zupčanika',played:'igara',or:'ili',ridge:'Gorska pošta',stratosphere:'Stratosfera',games:'Razne igre',keepers:'Čuvari kanala',festival:'Festival svjetla',reward:'Popravi most',earned:'Osvojeno',preview:'Samo proba',
+ hr:{kiln:'Keramika',eclipse:'Pomrčina',rounds:'Runde',station:'Postaja',concert:'Koncert zupčanika',played:'igara',or:'ili',ridge:'Gorska pošta',stratosphere:'Stratosfera',games:'Razne igre',keepers:'Čuvari kanala',festival:'Festival svjetla',reward:'Popravi most',earned:'Osvojeno',preview:'Samo proba',
    cheer:'Slavi',compare:'Usporedi',pet:'Pratitelj',solo:'Jedan',hero:'Junak',rest:'Miruj',wear:'Odjeni',worn:'Na junaku',
    close:'Zatvori ormar',done:'Gotovo',knight:'Vitez',mage:'Čarobnjak',rogue:'Odmetnik',barbarian:'Barbar'},
- sr:{station:'Станица',concert:'Концерт зупчаника',played:'игара',or:'или',ridge:'Горска пошта',stratosphere:'Стратосфера',games:'Разне игре',keepers:'Чувари канала',festival:'Фестивал светла',reward:'Поправи мост',earned:'Освојено',preview:'Само проба',
+ sr:{kiln:'Керамика',eclipse:'Помрачење',rounds:'Рунде',station:'Станица',concert:'Концерт зупчаника',played:'игара',or:'или',ridge:'Горска пошта',stratosphere:'Стратосфера',games:'Разне игре',keepers:'Чувари канала',festival:'Фестивал светла',reward:'Поправи мост',earned:'Освојено',preview:'Само проба',
    cheer:'Слави',compare:'Упореди',pet:'Пратилац',solo:'Један',hero:'Јунак',rest:'Мируј',wear:'Обуци',worn:'На јунаку',
    close:'Затвори гардеробу',done:'Готово',knight:'Витез',mage:'Чаробњак',rogue:'Одметник',barbarian:'Варвар'},
 }
@@ -56,7 +58,7 @@ function Stage({look,mode,height,play,locale,pick}:{
  const labelHeight=paired?(large?48:42):0
  const size=Math.floor(Math.min(span*.98,(height-labelHeight)*.89))
  const deck=size*1.01
- const world=look.set==='station'||look.set==='concert'?2:look.set==='ridge'||look.set==='stratosphere'?0:1
+ const world=look.set==='kiln'||look.set==='eclipse'?3:look.set==='station'||look.set==='concert'?2:look.set==='ridge'||look.set==='stratosphere'?0:1
  const family=sets[world].looks
  const left=family[look.index%4]
  const roster=paired?[left,family[left.index+4]]:[look]
@@ -92,11 +94,11 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
  const locale=save.locale,c=copy[locale],short=h<700
  const family=sets[collection].looks
  const station=stationProgress(save.stats)
- const earned=collection===2?station.earned:collection===0?ridgeEarned(save.stats):canalEarned
+ const earned=collection===3?kilnEarned(save.rounds):collection===2?station.earned:collection===0?ridgeEarned(save.stats):canalEarned
  const path='70+ · '+Math.min(3,station.high)+'/3 '+c.or+' '+station.played+'/8 '+c.played
- const reward=collection===2?path:collection===0?c.games+' '+Math.min(4,ridgeProgress(save.stats))+'/4':save.bridge?.last?({en:'Open the market',bs:'Otvori pijacu',hr:'Otvori tržnicu',sr:'Отвори пијацу'}[locale]):c.reward
+ const reward=collection===3?c.rounds+' '+Math.min(kilnGoal,save.rounds)+'/'+kilnGoal:collection===2?path:collection===0?c.games+' '+Math.min(4,ridgeProgress(save.stats))+'/4':save.bridge?.last?({en:'Open the market',bs:'Otvori pijacu',hr:'Otvori tržnicu',sr:'Отвори пијацу'}[locale]):c.reward
  const worn=equipped
- const [slot,show]=useState(()=>initial??(meridianLook(worn)??cloudLook(worn)??petalLook(worn))?.index??family.find(x=>x.role===save.role)?.index??0)
+ const [slot,show]=useState(()=>initial??(emberLook(worn)??meridianLook(worn)??cloudLook(worn)??petalLook(worn))?.index??family.find(x=>x.role===save.role)?.index??0)
  const look=family[slot]
  const [mode,view]=useState<ViewMode>('solo')
  const [cheer,play]=useState(0)
@@ -110,7 +112,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
    if(voice!==undefined&&cheer&&fresh)return playCheer(voice)
  },[cheer,voice])
  const compare=mode==='pair',pet=mode==='pet'
- const on=look.id===worn,wearable=look.set==='ridge'||look.set==='station'?earned:canEquipPetal(look.id,earned)
+ const on=look.id===worn,wearable=look.set==='ridge'||look.set==='station'||look.set==='kiln'?earned:canEquipPetal(look.id,earned)
  const inset=short?9:14,gap=short?4:8
  const tile=Math.min((w-2*inset-3*gap)/4,short?59:Math.floor(h*.104),105)
  const head=short?56:66,foot=short?62:78,tools=short?46:54
@@ -137,18 +139,20 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
    <Pic name={pet?look.art:look.pet} size={44}/>
   </View>
   <View style={{...row,height:46,paddingHorizontal:inset,gap:4}}>
-   {([1,0,2] as const).map(world=>{
+   {([1,0,2,3] as const).map(world=>{
      const active=world===collection
      const {title:label,id,looks}=sets[world]
-     const roomy=w>=(large?520:438)
+     const compact=w<(large?512:432)
+     const roomy=w>=(large?650:570)
+     const mascot=looks[[1,2,1,0][world]].pet
      return <Tap key={label} testID={id} label={label} selected={active}
        onPress={()=>{if(!active){setCollection(world);play(0)}}}
-       feedback="confirm" quiet={active} style={{flex:1,height:44,justifyContent:'center',overflow:'hidden',
+       feedback="confirm" quiet={active} style={{flex:compact&&active?2.25:1,height:44,justifyContent:'center',overflow:'hidden',
          borderTopLeftRadius:12,borderTopRightRadius:12,backgroundColor:active?'#15466A':'#0A203F'}}>
        <LinearGradient colors={active?['#286A86','#124565']:['#163657','#102A49']} style={{...row,gap:5,height:44,
          borderBottomWidth:3,borderBottomColor:active?gold:'#214564'}}>
-         {roomy&&<Pic name={looks[world===1?2:1].pet} size={28}/>}
-         <T title size={w<360?14:w<412||large?15:17} color={active?gold:pale}>{label}</T>
+         {(roomy||compact&&!active)&&<Pic name={mascot} size={compact?36:28}/>}
+         {(!compact||active)&&<T title size={large||w<480?15:17} color={active?gold:pale}>{label}</T>}
        </LinearGradient>
      </Tap>
    })}
@@ -165,7 +169,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
      {tool('companion',pet?c.hero:c.pet,pet,()=>setView(pet?'solo':'pet'))}
     </View>
     {[family[0].set,family[4].set].map(set=>{
-     const keep=set==='keepers'||set==='ridge'||set==='station'
+     const keep=set==='keepers'||set==='ridge'||set==='station'||set==='kiln'
      const note=keep?(on?c.worn:earned?c.earned:reward):c.preview
      return <View key={set}>
       <View style={{...spread,minHeight:line,paddingHorizontal:3,gap:4}}>

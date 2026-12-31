@@ -3,6 +3,7 @@ import {type Locale,seedFor,ids} from './common.ts'
 import {petalLook,canEquipPetal} from './petalLooks.ts'
 import {validCanal,ornaments,type Ornament} from './garden.ts'
 import type {Save} from './progress.ts'
+import {emberLook} from './emberLooks.ts'
 import {meridianLook} from './meridianLooks.ts'
 import {cloudLook} from './cloudLooks.ts'
 
@@ -23,7 +24,7 @@ export const stepOf=(book?:BridgeBook):Step=>(book?.steps.length??0) as Step
 // Completing one never invents attempts, captures or XP in the other.
 export const keepersEarned=(book?:BridgeBook)=>stepOf(book)===3||
  !!(book?.last&&book.flower&&ornaments.includes(book.flower)&&validCanal(book.water))
-type LocalLook=Pick<Save,'role'|'skin'|'bridge'|'ridgeOutfit'|'stationOutfit'>&Partial<Pick<Save,'stats'>>
+type LocalLook=Pick<Save,'role'|'skin'|'bridge'|'ridgeOutfit'|'stationOutfit'|'realmOutfit'>&Partial<Pick<Save,'stats'|'rounds'>>
 export const ridgeProgress=(stats?:Save['stats'])=>ids.filter(game=>{
  const count=stats?.[game]?.count
  return count!==undefined&&Number.isSafeInteger(count)&&count>0
@@ -39,7 +40,15 @@ export function stationProgress(stats?:Save['stats']){
  }).length
  return {played,high,earned:high>=3||played===ids.length}
 }
-export function wornKeeper({role,skin,bridge,ridgeOutfit,stationOutfit,stats}:LocalLook){
+export const kilnGoal=12
+export function kilnEarned(rounds=0){return Number.isSafeInteger(rounds)&&rounds>=kilnGoal}
+export function wornKeeper({role,skin,bridge,ridgeOutfit,stationOutfit,realmOutfit,stats,rounds}:LocalLook){
+ if(realmOutfit!==undefined){
+   if(stationOutfit!==undefined||ridgeOutfit!==undefined||bridge?.outfit||skin!==0)return
+   const look=emberLook(realmOutfit)
+   if(look?.role===role&&look.set==='kiln'&&kilnEarned(rounds))return look
+   return
+ }
  if(stationOutfit!==undefined){
    const station=meridianLook(stationOutfit)
    if(ridgeOutfit===undefined&&!bridge?.outfit&&skin===0&&station?.role===role&&station.set==='station'&&stationProgress(stats).earned)return station
@@ -55,13 +64,13 @@ export function wornKeeper({role,skin,bridge,ridgeOutfit,stationOutfit,stats}:Lo
 }
 // Build the patch from the current save, including its independent bridge record.
 export function wearLook(save:Save,id:string):Partial<Save>|undefined{
- const look=meridianLook(id)??cloudLook(id)??petalLook(id)
+ const look=emberLook(id)??meridianLook(id)??cloudLook(id)??petalLook(id)
  if(!look||wornKeeper(save)?.id===id)return
- const hero={role:look.role,skin:0,chosen:true,ridgeOutfit:undefined,stationOutfit:undefined}
- if((look.set==='ridge'&&ridgeEarned(save.stats))||(look.set==='station'&&stationProgress(save.stats).earned)){
-   const bridge=save.bridge?.outfit?{...save.bridge,outfit:undefined}:save.bridge
-   return look.set==='ridge'?{...hero,ridgeOutfit:id,bridge}:{...hero,stationOutfit:id,bridge}
- }
+ const hero={role:look.role,skin:0,chosen:true,ridgeOutfit:undefined,stationOutfit:undefined,realmOutfit:undefined}
+ const bridge=save.bridge?.outfit?{...save.bridge,outfit:undefined}:save.bridge
+ if(look.set==='ridge'&&ridgeEarned(save.stats))return {...hero,ridgeOutfit:id,bridge}
+ if(look.set==='station'&&stationProgress(save.stats).earned)return {...hero,stationOutfit:id,bridge}
+ if(look.set==='kiln'&&kilnEarned(save.rounds))return {...hero,realmOutfit:id,bridge}
  if(save.bridge&&canEquipPetal(look.id,keepersEarned(save.bridge)))
    return {...hero,bridge:{...save.bridge,outfit:id}}
 }

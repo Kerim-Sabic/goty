@@ -17,6 +17,7 @@ export type Save={
  // A free private look. Never mirrored into the paid or public inventory.
  ridgeOutfit?:string
  stationOutfit?:string
+ realmOutfit?:string
  events?:import('./events.ts').EventRecord
  wishlist?:string[],
  emblem?:{mark:number,ink:number},

@@ -48,6 +48,7 @@ export function shapeOfBackup(value:unknown):value is Copy{
  const j=value as Copy,s=j?.save
  return s?.version===2&&validBook(s.bridge)&&(s.ridgeOutfit===undefined||wornKeeper(s)?.id===s.ridgeOutfit)
    &&(s.stationOutfit===undefined||wornKeeper(s)?.id===s.stationOutfit)
+   &&(s.realmOutfit===undefined||wornKeeper(s)?.id===s.realmOutfit)
    &&roles.includes(s.role)&&Number.isInteger(s.world)&&s.world>=0&&s.world<6
    &&['en','bs','hr','sr'].includes(s.locale)&&s.settings!=null&&s.stats!=null&&s.daily!=null
    &&Number.isSafeInteger(s.xp)&&s.xp>=0&&Number.isSafeInteger(s.rounds)&&s.rounds>=0
