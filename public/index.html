@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>%WEB_TITLE%</title>
+  <style>
+    html,body{height:100%;margin:0;background:#101a2b}
+    body{overflow:hidden}
+    #root{display:flex;height:100%;flex:1}
+    #first-light{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;
+      overflow:auto;padding:1.25rem;box-sizing:border-box;color:#fff7e2;background:radial-gradient(ellipse at 50% 44%,#204573,#111f39 47%,#101a2b 82%);
+      font:600 1rem/1.5 system-ui,sans-serif}
+    #first-light img{width:64px;height:64px;border-radius:22%;border:3px solid #ffdb78;
+      box-shadow:0 3px 0 #ab5824,0 9px 24px #08121e99}
+    #first-light h1{font-size:clamp(2.1rem,10vw,3.3rem);letter-spacing:-.055em;line-height:1.1;
+      margin:20px 0 8px;text-shadow:0 3px 0 #0a142d}
+    #first-light p{max-width:22rem;margin:.35rem 0;color:#d6e9ff}
+    #first-light button{margin-top:1rem;cursor:pointer;border:0;border-radius:14px;border-bottom:4px solid #b56319;
+      padding:12px 26px;font:800 1.1rem/1.4 system-ui,sans-serif;background:#ffcb40;color:#101a2b}
+    #first-light button:focus-visible{outline:3px solid white;outline-offset:4px}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <main id="first-light">
+    <img src="/pip.png" width="64" height="64" alt="" onerror="this.hidden=true">
+    <h1>Witlands</h1>
+    <div id="boot-status">
+      <p role="status" aria-live="polite"></p>
+      <button hidden type="button"></button>
+    </div>
+    <noscript>Enable JavaScript to play Witlands.</noscript>
+  </main>
+  <script>
+    (() => {
+      const language = (new URLSearchParams(location.search).get('locale') || navigator.language).toLowerCase().split('-')[0]
+      const words = {
+        en: ['Loading the islands…', 'Still loading…', 'Couldn’t load the islands. Check your connection.', 'Try again'],
+        bs: ['Učitavanje otoka…', 'Učitavanje još traje…', 'Nije moguće učitati otoke. Provjeri vezu.', 'Pokušaj ponovo'],
+        hr: ['Učitavanje otoka…', 'Učitavanje još traje…', 'Nije moguće učitati otoke. Provjeri vezu.', 'Pokušaj ponovno'],
+        sr: ['Учитавање острва…', 'Учитавање још траје…', 'Није могуће учитати острва. Провери везу.', 'Покушај поново']
+      }
+      const locale = Object.hasOwn(words, language) ? language : 'en'
+      const [loading, waiting, error, retry] = words[locale]
+      const shell = document.getElementById('first-light')
+      shell.lang = locale
+      const text = shell.querySelector('p'), button = shell.querySelector('button')
+      text.textContent = loading
+      button.textContent = retry
+      button.onclick = () => location.reload()
+      function offer(message) {
+        clearTimeout(timer)
+        text.parentElement.id = 'witlands-recovery'
+        text.setAttribute('role', 'alert')
+        text.textContent = message
+        button.hidden = false
+      }
+      const timer = setTimeout(() => offer(waiting), 18000)
+      const fail = () => offer(error)
+      const failedScript = event => { if (event.target instanceof HTMLScriptElement) fail() }
+      window.addEventListener('error', failedScript, true)
+      const root = document.getElementById('root')
+      const observer = new MutationObserver(() => {
+        // Safe-area measurement mounts wrappers before the first screen.
+        // Story entries use their own controls in place of the game stage.
+        if (!root.querySelector('#witlands-stage,[data-testid]')) return
+        observer.disconnect()
+        clearTimeout(timer)
+        window.removeEventListener('error', failedScript, true)
+        shell.remove()
+        delete window.witlandsBoot
+      })
+      observer.observe(root, {childList:true, subtree:true})
+      // Begin this transfer while the deferred game script downloads. The renderer
+      // consumes the same response, even in browsers that don't preload fetches.
+      window.witlandsBoot = {graphics: fetch('/canvaskit.wasm').catch(() => null), fail}
+    })()
+  </script>
+</body>
+</html>

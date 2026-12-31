@@ -20,7 +20,7 @@ def check_client(data):
         raise ValueError("Build with a clean environment. Connected clients and test fixtures must stay out of the portable archive.")
 
 sources = [
-    "tools/host.mjs", "store/PLAY.md", "store/OBSERVE.md", "art/benchmarks/sizes.json",
+    "tools/host.mjs", "tools/webTransfer.mjs", "store/PLAY.md", "store/OBSERVE.md", "art/benchmarks/sizes.json",
     "content/nobody/prompts.json", "content/nobody/rulings.json",
     "content/lockpick/words.json", "content/touchdown/places.json",
     "content/touchdown/LICENSE.md", "content/top/panels.json", "content/lasso/groups.json",
@@ -60,7 +60,7 @@ def package(folder, out=root/"dist"):
                     raise ValueError(dest)
                 data = f.read_bytes()
                 # Public notices are copied by Expo directly from the checkout.
-                if dest.as_posix() in ("privacy.html", "delete-account.html", "notice.css"):
+                if dest.as_posix() in ("index.html", "privacy.html", "delete-account.html", "notice.css"):
                     data = data.replace(b"\r\n", b"\n")
                 if f.suffix in {".js", ".html", ".json"}:
                     check_client(data)

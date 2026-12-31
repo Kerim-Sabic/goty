@@ -477,7 +477,23 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    lastWarning.current=issue
  },[j])
  const phase=useDayPhase()
+ const width=availableWidth??screen.w
+ const wide=Platform.OS==='web'&&width>=550&&screen.h<530
+ const split=wide&&(page==='Map'&&!j.territory||page==='Session'&&ticket?.id==='lockpick')
+ const w=split?Math.min(width,990):screen.w
+ // Leave visual-viewport resizing to the text entry game. Other portrait
+ // boards on a shallow window can scroll instead of hiding their controls.
+ const compact=Platform.OS==='web'&&screen.h<530&&!(page==='Session'&&ticket?.id==='nobody')
+ const h=compact?(split?Math.max(320,screen.h):568):screen.h
+ const mapLarge=settings.large||screen.large
  const firstPuzzle=!save.rounds&&intro&&(page==='Round'||page==='RouteRound'&&round.piece===0)
+ // Warm the grove during Pip's first turn. Start the terrain before the
+ // nonessential menu artwork, without gating any puzzle input on the map.
+ const expectsIsland=page==='Survey'||page==='Expedition'||
+    (page==='Round'||page==='RouteRound')&&round.piece===0
+ useEffect(()=>{
+   if(expectsIsland)return warmIsland(save.world,w,h,mapLarge,horizonSource(save.world,phase))
+ },[expectsIsland,save.world,w,h,mapLarge,phase])
  useEffect(()=>{prepareArt(save,page)},[page,save.world,save.role,save.skin,save.bridge?.outfit,save.ridgeOutfit,save.stationOutfit,save.realmOutfit])
  useEffect(()=>{
    warm()
@@ -917,24 +933,13 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   return <FirstMap {...props} allScores={allScores} toggleScores={toggleScores} traveller={save} selection={selectedPlot} choose={choosePlot} best={save.started?(save.stats.scale?.best??0):0} score={score} replay={replay} start={()=>start(round.piece===0?1:0)} preview={j.preview}
     play={(n,id,from)=>{choosePlot(n);origin.current=from;marker.current=n;session({id,mode:'endless',difficulty:'easy',locale:save.locale,seed:seedFor(Date.now(),n),target:frontierScore(n,j.preview)})}}/>
  }
- const width=availableWidth??screen.w
- const wide=Platform.OS==='web'&&width>=550&&screen.h<530
- const split=wide&&(page==='Map'&&!j.territory||page==='Session'&&ticket?.id==='lockpick')
- const w=split?Math.min(width,990):screen.w
- // Leave visual-viewport resizing to the text entry game. Other portrait
- // boards on a shallow window can scroll instead of hiding their controls.
- const compact=Platform.OS==='web'&&screen.h<530&&!(page==='Session'&&ticket?.id==='nobody')
- const h=compact?(split?Math.max(320,screen.h):568):screen.h
  const scroller=useRef<React.ComponentRef<typeof View>>(null)
  // Connectivity reports belong on menus. Local boards work offline and
  // their exit control, clock and instructions must remain unobstructed.
  const offlinePractice=net.problem==='Connection interrupted'&&(
    page==='Session'&&ticket?.mode==='endless'&&!ticket.key||
    page==='Round'||page==='RouteRound'||page==='Survey'&&!challenge||page==='Garden'||page==='Market')
- const mapLarge=settings.large||screen.large
- useEffect(()=>{
-   if(page==='Survey'||page==='Expedition')return warmIsland(save.world,w,h,mapLarge,horizonSource(save.world,phase))
- },[page,save.world,w,h,mapLarge,phase])
+
  useEffect(()=>releaseIslandTextures,[])
  useLayoutEffect(()=>{
    if(Platform.OS==='web'&&scroller.current)(scroller.current as unknown as HTMLElement).scrollTop=0

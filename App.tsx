@@ -33,7 +33,7 @@ function Stage(){
  const h=height-safe.top-safe.bottom,w=Math.round(Math.min(width-safe.left-safe.right,Math.max(420,h*.615),650))
  const query=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
  const study=!native&&['127.0.0.1','localhost','[::1]'].includes(window.location.hostname)&&query.has('gate')
- return <View style={{flex:1,...center,marginTop:safe.top,marginBottom:safe.bottom,marginLeft:safe.left,marginRight:safe.right}}>
+ return <View nativeID="witlands-stage" style={{flex:1,...center,marginTop:safe.top,marginBottom:safe.bottom,marginLeft:safe.left,marginRight:safe.right}}>
   <Screen.Provider value={{w,h,reduced:true,large:query.has('large'),calm:false,tap:()=>{}}}>
    <View style={{width:study?w:width-safe.left-safe.right,height:h,overflow:'hidden',backgroundColor:ink}}>
     {study?<Gate query={query}/>:<Game availableWidth={width-safe.left-safe.right}/>}

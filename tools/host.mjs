@@ -4,6 +4,7 @@ import {createServer} from 'node:http'
 import {createReadStream} from 'node:fs'
 import {stat,readFile,realpath} from 'node:fs/promises'
 import {randomUUID} from 'node:crypto'
+import {coding,encoded} from './webTransfer.mjs'
 import {resolve,sep,extname} from 'node:path'
 import {readScaleSchedule} from '../packages/game-core/scaleRevision.ts'
 import {createRooms} from '../server/rooms.ts'
@@ -66,6 +67,17 @@ const server=createServer(async(req,res)=>{
    if(!info.isFile())return send(404)
    res.setHeader('Content-Type',mime)
    res.setHeader('Cache-Control','private, max-age=1800')
+   if(['.js','.wasm','.ttf'].includes(extname(file))){
+     res.setHeader('Vary','Accept-Encoding')
+     const method=coding(req.headers['accept-encoding'])
+     if(method==='none')return send(406)
+     if(!req.headers.range&&method!=='identity'){
+       const compressed=await encoded(file,info,method)
+       res.setHeader('Content-Encoding',method)
+       res.setHeader('Content-Length',compressed.length)
+       return send(200,req.method==='HEAD'?'':compressed)
+     }
+   }
    res.setHeader('Accept-Ranges','bytes')
    const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
    const start=range?Number(range[1]):0,end=range?.[2]?Math.min(info.size-1,Number(range[2])):info.size-1

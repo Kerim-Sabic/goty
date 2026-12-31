@@ -418,7 +418,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
            {[-1,1].map(side=><LandingDust key={side} side={side} burst={burst} size={Math.max(18,Math.min(47,unit*b.width*.39))}/>)}
           </View>}
         </Animated.View>
-          {intro&&hesitated&&!settling&&<Animated.View testID="scale-hint" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          {intro&&images.phase==='ready'&&hesitated&&!settling&&<Animated.View testID="scale-hint" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
              style={[{position:'absolute',left:second-86,width:172,bottom:floor+unit*b.height*round.start/truth+12,...center},cue]}>
             <View style={{...row,gap:4,paddingHorizontal:10,paddingVertical:5,backgroundColor:navy,borderRadius:19,borderWidth:1.5,borderColor:gold}}>
               <Pic name="icons/back" size={21} style={{transform:[{rotate:'90deg'}]}}/>
@@ -488,7 +488,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
        {(expedition||practice)&&<T verbatim color={gold} title size={15}>{t('skip')}</T>}
       </View></Tap>:<CTA label="Lock size" disabled={!images.ready()} onPress={answer} testID="drop"/>}
       {practice&&!compact&&<T verbatim size={15} color="#C2D9EF">{settling?t('actual')+' · '+translate(lang,truth+' '+item.unit):(fine?fineHint:dragText)+' · ±'+precision}</T>}
-      {!compact&&!practice&&<T size={15} color="#C2D9EF">{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+subject)}</T>}
+      {!compact&&!practice&&<T size={15} color="#C2D9EF" style={images.phase==='ready'?undefined:{opacity:0}}>{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+subject)}</T>}
     </LinearGradient>
  </View>
 }

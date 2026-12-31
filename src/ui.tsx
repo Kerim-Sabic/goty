@@ -34,9 +34,11 @@ function controlUrl(source:number){
   return url
 }
 export function Pic({name,size=36,style,fit='contain'}:{name:string,size?:number,style?:ViewStyle,fit?:'contain'|'cover'|'stretch'}){
-  if(Platform.OS==='web'&&art[name]&&(name.startsWith('controls/')||name.startsWith('icons/'))){
-    return <View style={{width:size,height:size,overflow:'hidden',...style}}>
+  if(Platform.OS==='web'&&art[name]&&(name.startsWith('controls/')||name.startsWith('icons/')||name==='games/locked')){
+    return <View key={name} {...{dataSet:{witlandsPending:name}}} style={{width:size,height:size,overflow:'hidden',...style}}>
       <img alt="" draggable={false} src={controlUrl(art[name])}
+        onLoad={event=>event.currentTarget.parentElement?.removeAttribute('data-witlands-pending')}
+        onError={event=>{event.currentTarget.style.visibility='hidden'}}
         style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:fit==='stretch'?'fill':fit,pointerEvents:'none'}}/>
     </View>
   }
@@ -50,6 +52,11 @@ export function CastingFace({name}:{name:Casting}){
  </View>
 }
 export type ButtonTone='gold'|'blue'|'slate'|'danger'|'disabled'
+// The lettering must work even if a button texture never arrives. Paint a
+// slightly inset core behind all three slices so it stays inside the bevel.
+const buttonBases:Record<ButtonTone,string>={
+ gold:'#FFCA38',blue:'#233E65',slate:'#2D4359',danger:'#922E44',disabled:'#ADBFCE',
+}
 // Forged hardware is lit in Blender with the same sky as the island props.
 // Keep the two end caps at full resolution. Only the undecorated middle
 // scales horizontally, including at larger accessibility text sizes.
@@ -62,7 +69,8 @@ export function ButtonSurface({tone='blue',primary=false}:{tone?:ButtonTone,prim
  if(Platform.OS==='web'){
    const paint:React.CSSProperties={backgroundImage:'url("'+controlUrl(source)+'")',backgroundRepeat:'no-repeat'}
    const cap={...paint,width:'22%',maxWidth:edge,backgroundSize:'900% 100%'}
-   return <div aria-hidden style={{position:'absolute',inset:0,display:'flex',pointerEvents:'none'}}>
+   const base:React.CSSProperties&{'--face':string}={'--face':buttonBases[tone]}
+   return <div className="witlands-button" aria-hidden style={{...base,position:'absolute',inset:0,display:'flex',pointerEvents:'none'}}>
      <div style={cap}/>
      <div style={{...paint,flex:1,margin:'0 -0.65px',backgroundPosition:'center',backgroundSize:'128.5714% 100%'}}/>
      <div style={{...cap,backgroundPosition:'right'}}/>

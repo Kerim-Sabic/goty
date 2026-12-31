@@ -27,12 +27,13 @@ def check(export, out):
     for path in [*game.rglob("*.ts"),game / "tools/host.mjs",game / "docs/credits.md",game / "web/privacy.html",
                  game / "web/delete-account.html",game / "web/notice.css"]:
         assert b"\r\n" not in path.read_bytes(), f"Checkout-specific line endings in {path}"
-    for path in ("tools/host.mjs", "server/crossing.ts", "server/looks.ts", "server/rooms.ts",
+    for path in ("tools/host.mjs", "tools/webTransfer.mjs", "server/crossing.ts", "server/looks.ts", "server/rooms.ts",
                  "PLAY.md", "docs/credits.md", "web/privacy.html", "web/delete-account.html"):
         assert (game / path).is_file(), path
     assert not (game / "node_modules").exists()
     # Resolve and load the host's entire static dependency graph without binding a port.
-    probe = """import {createLocal} from './server/local.ts'
+    probe = """import {coding} from './tools/webTransfer.mjs'
+import {createLocal} from './server/local.ts'
 import {createGifts} from './server/gifts.ts'
 import {createCrossings} from './server/crossing.ts'
 import {createRooms} from './server/rooms.ts'
