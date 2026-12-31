@@ -23,6 +23,17 @@ The helper uses the installed Expo CLI with external maps, a process-local cache
 
 Run `node --test tests/mobile-export.test.mjs` with `MOBILE_EXPORT_DIR` set to a finished export for the additional scan. The optional `--platform ios` and `--platform android` flags restrict the export. No signing or installation takes place. Inspect the final signed applications separately, including their native libraries and notices.
 
+## Rebuild with the source kit · 1 January 2027
+
+For `a97cad5` the full checkout and [separate kit](mobile-kit.md) produced the same 813 files. The combined payload measured 77,517,799 bytes. Its aggregate SHA-256 was `dec3836e358c640ffad1e7ad64a93abcca9c586d55d36133db7d0d4cf510709a`. The two Hermes programs measured 8,138,212 bytes for Android and 7,654,032 for iOS. All media matched at 61,620,509 bytes. Each ZIP member was read back and matched to the second run.
+
+| Preserved input | ZIP bytes | SHA-256 |
+| --- | ---: | --- |
+| Build source, 1,157 files | 66,469,060 | `b55c599f7a85c4811a244a0c5975325438320c9ede70aea055d2bc2dfc82c0e6` |
+| Exported payload, 813 files | 67,610,035 | `471fac64de0b948c473b6bec53fc6485240c7b0dbc8d5f6512672993d8aa2dca` |
+
+The source omitted 209,856,296 bytes of tracked material. Both clean installations passed TypeScript. The full checkout passed 761 tests with PostgreSQL and no skips. Both native prebuilds and the clip module discovery checks passed on the smaller tree. The generated iOS project rejected nine deliberate changes. No signing, cloud build or device installation was attempted.
+
 ## Clean build on 31 December 2026
 
 The two commands above ran against the same clean Windows checkout of `bb79e25` with Node 24 and a locked offline install. Both comparisons matched. The scan found no matching path markers and detected no source edits during either run.

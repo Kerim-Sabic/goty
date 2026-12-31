@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2027-01-01 · Verified playtest a97cad5
+
+- Three identical web ZIPs and two matching [mobile exports](docs/mobile-export.md). A clean checkout passed 761 checks with PostgreSQL. The extracted game passed 76 browser cases across input, returning play, competing tabs, storage and credits.
+
 ## 2027-01-01 · Lasso input
 
 - [A new contact or rotation](design-log/lasso-input/README.md) cancels the unfinished rope without changing earlier choices. Short sweeps keep their starting word. New words settle before input returns, with no change to scoring or the timer.

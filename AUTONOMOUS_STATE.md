@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 23:30:13 UTC · Wall time elapsed 10h 58m · Remaining 37h 02m
+Checkpoint 2026-12-31 23:38:13 UTC · Wall time elapsed 11h 06m · Remaining 36h 54m
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,14 +16,14 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-GitHub main, the verified source bundle and the 899-file playtest match `bb79e25`. A clean offline checkout passed 761 tests with PostgreSQL and the exported mobile assets. Two independent offline runs produced identical Hermes executables, metadata and 810 media files. The extracted playtest passed the sixteen two-tab scenarios, six storage-pressure checks, four return and cache checks and eight offline credits profiles. The review register has 1,273 rows. Signed builds, physical-device verification, live services, purchases and store submission remain open.
+GitHub main, the complete history bundle and the verified 899-file playtest match `a97cad5`. A clean checkout passed 761 tests with PostgreSQL and the mobile exports. A [smaller source kit](docs/mobile-kit.md) reproduced the two Hermes executables, metadata and 810 media files. The extracted build passed 24 Lockpick, eight Lasso, 16 competing tab, six storage-pressure, six late-reply, eight interrupted and returning guest, and eight offline credits cases. The review register has 1,273 rows. Signing, physical devices, hosted services, live payment tests and submission remain open.
 
 ## Current development checks
 
-- The [mobile source kit](docs/mobile-kit.md) reproduced both exports and passed both prebuild inspections. [Lasso](docs/lasso-touch.md) passed eight mobile browser journeys with regular and reduced motion on 8516. Include in the clean candidate.
+- The platform prebuilds from the kit passed source and template checks. Review iOS privacy manifests and final native dependencies separately.
 
-- [Lockpick controls](design-log/lockpick-input/README.md) passed eight standard and sixteen short-window profiles. The overlapping thumb tests use Chromium. Recheck on the extracted package and reserve native confirmation for real phones.
-- [Late round replies](docs/tab-late-reply.md) reproduced an obsolete retry prompt on the stable package. Build 8510 passed six late cases, sixteen concurrent tab journeys and six storage-pressure scenarios. Repeat in a clean archive.
+- [Lockpick controls](design-log/lockpick-input/README.md) passed eight standard and sixteen short-window profiles. The overlapping thumb tests use Chromium. The archive also passed [eight Lasso profiles](docs/lasso-touch.md). Verify both on phones.
+- [Late round replies](docs/tab-late-reply.md) reproduced an obsolete retry prompt on the stable package. Build 8510 passed six late cases, sixteen concurrent tab journeys and six storage-pressure scenarios. The extracted archive passed these again at port 8517.
 - [Credits and licenses](design-log/credits/README.md) are available offline once the game loads. Eight UI profiles and six [package checks](docs/native-notice-review.md) verified the catalogue and platform-specific notices. Inspect transitive inputs in signed builds before distribution.
 - Seven [Android notices](docs/native-upstream.md) were checked as complete strings in a fresh export. The [prebuilt code inventory](docs/native-notice-evidence.md) still needs release binaries, resolved native dependencies and the exact Skia revision. Keep 20 uncertain texts separate.
 - [Lantern Fair](design-log/lantern-fair/README.md) is playable in personal and shared capitals. Seven lights in two browsers cost exactly 350 shared gold. The four-language personal journey passed all eight profiles. A complete run with PostgreSQL passed 747 tests. Check a clean archive before promotion.
