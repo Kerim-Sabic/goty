@@ -21,6 +21,7 @@ import {Perfect} from './Perfect'
 import {dealScale,resolveScale,sightScale} from '../packages/game-core/scaleRevision'
 import {scalePractice,usesScalePractice,parseScaleRevision} from '../packages/game-core/scalePresentation'
 import {ScaleView} from './ScaleView'
+import {warmSpecimen} from './ScaleArt'
 import {Tap,T,CTA,useScreen,center,ink,white,gold} from './ui'
 import {Tally} from './Motion'
 import {fx} from './sound'
@@ -93,8 +94,10 @@ function warmReplay(id:GameId){
    if(cached.has(name))continue
    cached.add(name)
    try{
-    if(!await Image.prefetch(Asset.fromModule(art[name]).uri))cached.delete(name)
-   }catch{cached.delete(name)}
+    if(id==='scale')await warmSpecimen(name)
+    else if(await Image.prefetch(Asset.fromModule(art[name]).uri))continue
+   }catch{/* A later round can try again. */}
+   cached.delete(name)
   }
  }
  const frame=requestAnimationFrame(()=>{void next();void next();void next()})

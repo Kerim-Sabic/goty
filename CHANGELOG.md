@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · To Scale artwork recovery after df74fa4
+
+- [Guarded the first comparison and both ruler revisions](docs/scale-loading.md) against missing objects. Retry respects the original ruler and issued ticket. A failed download can be retried automatically on reconnect or by hand. All 12 interrupted guest cases blocked blind submissions.
+- Retained compressed objects for web Endless replay. [Two-host checks](docs/scale-wire-play.md) covered an interrupted Daily, a shared board from before the cutover, and a fresh offline retry in both configurations. The ranked deployment switch remains off.
+
 ## 2026-12-31 · Versioned Scale after d89ea0e
 
 - Server-issued tickets, duels and private rooms can use an independent ruler. Legacy saves keep their score and original rules. Shared copies use the same seed, language, starting size and difficulty without revealing a room or ticket key. [Archive and retry behavior](docs/scale-history.md).

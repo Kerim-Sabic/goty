@@ -26,3 +26,9 @@ Screenshots stay under `.cache/quality/mesa/scale-wire/<port>/`. Room codes, ses
 The paired run passed 10 connected submissions, seven offline link completions and two local retries. Both guests saw the same Daily on each host. The upright piano started at 88 cm with legacy rules and 25.25 cm with sight-1. One upward step scored 56 and 0 respectively. Opening the legacy Daily query on 8388 reproduced the 88 cm ruler. Both mixed-client refusals and both unsupported-link screens passed. The separate server and history tests passed 11/11.
 
 Disconnecting at ruler mount before images finished loading produced an empty stage in an earlier routed WebKit run. Playwright request routing disables HTTP caching. This test establishes offline scoring after asset load and local retry logic only. It does not certify cold offline startup, newly fetched artwork after disconnection, native devices, production hosts or a live schedule change.
+
+## Missing artwork and issued tickets
+
+Run `node tests/scale-wire-play.mjs --loss` against two current exports. The loopback test on 8395 and 8396 forced both specimens to fail on four Daily tickets across both engines and both revisions. The clients recorded no finish before recovery. Each used a single start, and the finish key matched that start. Ten connected submissions, seven offline links and two retries passed.
+
+A newly dealt retry can need different objects. The test cuts the network on the historical link after all 22 files have reached the in-memory cache. It verifies the new board loads both from retained bytes and matches replay. Before the cache change, WebKit stopped on a missing object when browser HTTP caching was disabled. Use `--baseline` only for old builds without the in-memory cache. None of these tests assume new objects can download offline.

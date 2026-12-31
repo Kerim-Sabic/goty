@@ -22,11 +22,12 @@ async function guest(browser,base,sr){
  const width=sr?320:390,height=sr?568:844,locale=sr?'sr':'en'
  const ctx=await browser.newContext({viewport:{width,height},locale,hasTouch:true,isMobile:true,serviceWorkers:'block',reducedMotion:'reduce'})
  const errors=[],traffic=[]
- let strip=false
+ let strip=false,blockSubjects=false
  await ctx.routeWebSocket('**/*',s=>{errors.push('unexpected socket');s.close()})
  await ctx.route('**/*',async r=>{
   const req=r.request(),u=new URL(req.url())
   if(u.origin!==new URL(base).origin){errors.push('external request');return r.abort()}
+  if(blockSubjects&&/\/scale\/(?!stage\.)[^/]+\.webp$/.test(u.pathname))return r.abort('failed')
   if(['/_play','/_rooms'].includes(u.pathname)){
    const body=req.postDataJSON()
    traffic.push(body.op)
@@ -39,6 +40,14 @@ async function guest(browser,base,sr){
   await r.continue()
  })
  await ctx.addInitScript(()=>{
+  const create=URL.createObjectURL.bind(URL),release=URL.revokeObjectURL.bind(URL)
+  window.props=new Map()
+  URL.createObjectURL=blob=>{
+   const uri=create(blob)
+   if(blob.type==='image/webp')window.props.set(uri,blob.size)
+   return uri
+  }
+  URL.revokeObjectURL=uri=>{window.props.delete(uri);release(uri)}
   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copied=text}}})
  })
  const p=await ctx.newPage(),tag=browser.browserType().name()+'-'+locale
@@ -123,7 +132,22 @@ async function guest(browser,base,sr){
   console.log(tag,label,t.mode,t.scaleRev??'legacy','score',body.score)
  }
  async function issue(mode,button,revision){
+  const loss=process.argv.includes('--loss')&&mode==='daily'
+  const before=await save(),n=traffic.length
+  blockSubjects=loss
   const {ask,body}=await wire('round.start',button)
+  if(loss){
+   await id('scale-art-problem').waitFor()
+   await p.keyboard.press('Enter')
+   assert.equal((await save()).rounds,before.rounds)
+   assert.equal(traffic.slice(n).includes('round.finish'),false)
+   await shot('pending-art')
+   console.log(tag,'blocked missing art on the issued Daily')
+   blockSubjects=false
+   await tap('scale-art-retry')
+   await artReady()
+   assert.equal(traffic.slice(n).filter(x=>x==='round.start').length,1)
+  }
   assert.equal(ask.mode,mode)
   assert.equal(ask.game,'scale')
   const t=body.ticket
@@ -229,6 +253,13 @@ async function run(base,revision,prior){
    const replay={id:'scale',mode:t.scaleRev?'endless':t.mode,seed:t.seed,locale:t.locale,difficulty:t.difficulty,scaleRev:t.scaleRev}
    await b.id('ruler').waitFor()
    await b.artReady()
+   // Retry picks new objects. Disconnect after this page has received those files.
+   if(label==='historical'&&!process.argv.includes('--baseline')){
+    await b.p.waitForFunction(n=>window.props.size>=n,chain.length)
+    const sizes=await b.p.evaluate(()=>Array.from(window.props.values()))
+    assert.equal(sizes.length,chain.length)
+    assert.ok(sizes.reduce((a,b)=>a+b,0)<=2*1024*1024)
+   }
    await b.ctx.setOffline(true)
    try{
     const guess=await b.board(replay,label)
@@ -243,6 +274,9 @@ async function run(base,revision,prior){
      await b.tap('retry')
      await b.id('size-fine').waitFor()
      const start=Number(await b.id('ruler').getAttribute('aria-valuenow'))
+     await b.artReady()
+     if(!process.argv.includes('--baseline'))assert.equal(await b.p.evaluate(()=>['target','reference'].every(side=>
+       document.querySelector('[data-testid="scale-'+side+'"] img')?.src.startsWith('blob:'))),true)
      await b.tap('drop')
      await b.id('results').waitFor()
      await b.p.waitForFunction(([k,n])=>JSON.parse(localStorage.getItem(k)).save.rounds===n,[storage,before+2])
@@ -270,7 +304,7 @@ async function run(base,revision,prior){
  }catch(e){
   for(const g of guests){
    await g.shot('error').catch(()=>{})
-   console.error(g.tag,g.errors,g.traffic.slice(-12),await g.p.locator('[data-testid]').evaluateAll(els=>els.map(e=>e.dataset.testid).slice(-14)))
+   console.error(g.tag,g.errors,g.traffic.slice(-12),await g.p.evaluate(()=>window.props?.size),await g.p.locator('[data-testid]').evaluateAll(els=>els.map(e=>e.dataset.testid).slice(-14)))
   }
   throw e
  }finally{await Promise.all(browsers.map(b=>b.close()))}

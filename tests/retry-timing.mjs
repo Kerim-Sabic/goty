@@ -169,7 +169,10 @@ async function exercise(b,game,small){
        const layout=target!=='tile-0'||[...document.querySelectorAll('[data-testid^="tile-"]')].every(opaque)
        const pair=target!=='drop'||imgsReady()
        function imgsReady(){
-        return new Set([...document.images].filter(i=>i.src.includes('/scale/')&&!i.src.includes('/stage.')&&i.complete&&i.naturalWidth).map(i=>i.src)).size>=2
+        return ['scale-reference','scale-target'].every(side=>{
+         const img=find(side)?.querySelector('img')
+         return !!img?.complete&&img.naturalWidth>0
+        })&&e?.getAttribute('aria-disabled')!=='true'
        }
        if(e)mounted??=ms
        const visible=e&&r.width&&r.height&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))

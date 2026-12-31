@@ -14,6 +14,7 @@ import {SkyWorld} from './Realms'
 import {art} from './art'
 import {fx} from './sound'
 import {wordsFor,difference,decimal} from './bridgeCopy'
+import {useScaleArt,MissingScaleArt,ScaleImage} from './ScaleArt'
 import {Tally} from './Motion'
 
 const web=Platform.OS==='web'
@@ -64,7 +65,7 @@ function Detail({view,initial,reference,target,pad}:{initial:Projection,view:{re
    ...(factor<0?{left:pad}:{right:pad}),...center,width:76,backgroundColor:navy,gap:2,
    borderColor:gold,borderWidth:1.5,borderRadius:16,paddingBottom:6}}>
    <LinearGradient colors={['#FFF1CB','#FFC976']} style={{marginTop:3,borderRadius:12}}>
-    <Animated.View style={image}><Pic name={'scale/'+(factor<0?reference:target)} size={68}/></Animated.View>
+    <Animated.View style={image}><ScaleImage key={factor<0?reference:target} name={'scale/'+(factor<0?reference:target)} size={68}/></Animated.View>
    </LinearGradient>
    <T title verbatim size={14} color={gold}>×{Math.abs(factor)}</T>
  </View>
@@ -93,6 +94,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
    settleRef.current(guess)
  }
  const left=chain[round.reference],item=chain[round.piece]
+ const images=useScaleArt()
  const [settling,settle]=useState(false)
  const [guess,remember]=useState(round.start)
  const busy=useRef(false)
@@ -319,7 +321,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
   return ()=>{clearTimeout(timer.current);clearTimeout(wait)}
  },[])
  function answer(){
-   if(busy.current||drag.current)return
+   if(!images.ready()||busy.current||drag.current)return
    const chosen=snap(value.value)
    busy.current=true;locked.value=true;remember(chosen);settle(true)
    onLock?.(chosen)
@@ -337,6 +339,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
  useLayoutEffect(()=>{
   if(!web)return
   const key=(e:KeyboardEvent)=>{
+    if(!images.ready())return
     if(practice&&e.key==='Escape')cancelDrag()
     if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||busy.current||drag.current)return
     const ruler=document.activeElement?.getAttribute('data-testid')==='ruler'
@@ -354,6 +357,8 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
   document.addEventListener('visibilitychange',cancelDrag)
   return ()=>{window.removeEventListener('keydown',key);window.removeEventListener('blur',cancelDrag);document.removeEventListener('visibilitychange',cancelDrag)}
  },[])
+ useEffect(()=>{if(images.phase==='failed')cancelDrag()},[images.phase])
+ if(images.phase==='failed')return <MissingScaleArt world={world} retry={images.retry} leave={exit}/>
  const points=scaleScore(guess,truth)
  const name=item.id==='cat'?'Pip':item.id==='tv'?'TV':item.name
  const subject=name==='TV'?name:name.toLowerCase().replace(/^the /,'')
@@ -401,13 +406,13 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
         </View>:<Pic name="icons/dais" size={size*1.07} style={{height:size*.571,position:'absolute',bottom:-size*.077,left:-size*.035}}/>}
         <Animated.View style={[{position:'absolute',bottom:floor-size*.165,width:size,height:size},lens]}>
           <Animated.View testID="scale-reference" style={[{position:'absolute',left:practice?0:first-refSize*.5,bottom:size*.165-(practice?size:refSize)*.06},leftStyle]}>
-           <Pic name={'scale/'+left.id} size={practice?size:refSize}/>
+           {images.subject(1,left.id,practice?size:refSize)}
           </Animated.View>
           {settling&&!practice&&<View testID="attempt-outline" style={{position:'absolute',opacity:.33,left:second-mySize*guess/truth*.5,bottom:size*.165-mySize*guess/truth*.06}}>
-            <Pic name={'scale/'+item.id} size={mySize*guess/truth}/>
+            <ScaleImage name={'scale/'+item.id} size={mySize*guess/truth}/>
           </View>}
           <Animated.View testID="scale-target" style={[{position:'absolute',left:practice?0:second-mySize*.5,bottom:size*.165-(practice?size:mySize)*.06},rightStyle]}>
-           <Pic name={'scale/'+item.id} size={practice?size:mySize}/>
+           {images.subject(2,item.id,practice?size:mySize)}
           </Animated.View>
           {settling&&!reduced&&<View style={{position:'absolute',left:practice?size/2+frame(truth).objX:second,bottom:size*.165}}>
            {[-1,1].map(side=><LandingDust key={side} side={side} burst={burst} size={Math.max(18,Math.min(47,unit*b.width*.39))}/>)}
@@ -421,12 +426,12 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
             </View>
             <View style={{position:'absolute',bottom:-4,width:10,height:10,backgroundColor:navy,borderRightWidth:1.5,borderBottomWidth:1.5,borderColor:gold,transform:[{rotate:'45deg'}]}}/>
           </Animated.View>}
-        {inset&&!practice&&<View testID="scale-magnifier" style={{position:'absolute',left:size*.025,bottom:floor+size*.135,backgroundColor:ink,borderWidth:1.5,borderRadius:14,borderColor:gold,padding:4,...center}}>
-            <Pic name={'scale/'+left.id} size={refSize*zoom}/>
+        {inset&&!practice&&images.phase==='ready'&&<View testID="scale-magnifier" style={{position:'absolute',left:size*.025,bottom:floor+size*.135,backgroundColor:ink,borderWidth:1.5,borderRadius:14,borderColor:gold,padding:4,...center}}>
+            <ScaleImage name={'scale/'+left.id} size={refSize*zoom}/>
             <T color={white} title size={15}>×{zoom}</T>
         </View>}
        </View>
-       {practice&&<Detail view={view} initial={frame(round.start)} reference={left.id} target={item.id} pad={pad}/>}
+       {practice&&images.phase==='ready'&&<Detail view={view} initial={frame(round.start)} reference={left.id} target={item.id} pad={pad}/>}
      </View>
      </InputArea>
     <LinearGradient colors={['#0B203900','#0C213EF8',navy]} locations={[0,.21,1]}
@@ -481,7 +486,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
        {expedition||practice?<T title size={35} testID="result-score" color={gold}>{points}</T>:<Tally end={points} size={35} quiet={reduced||points<=42}/>}
        <T color={white} title size={22}>/ 100</T>
        {(expedition||practice)&&<T verbatim color={gold} title size={15}>{t('skip')}</T>}
-      </View></Tap>:<CTA label="Lock size" onPress={answer} testID="drop"/>}
+      </View></Tap>:<CTA label="Lock size" disabled={!images.ready()} onPress={answer} testID="drop"/>}
       {practice&&!compact&&<T verbatim size={15} color="#C2D9EF">{settling?t('actual')+' · '+translate(lang,truth+' '+item.unit):(fine?fineHint:dragText)+' · ±'+precision}</T>}
       {!compact&&!practice&&<T size={15} color="#C2D9EF">{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+subject)}</T>}
     </LinearGradient>
