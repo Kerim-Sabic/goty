@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { AppState, ScrollView, View } from 'react-native'
+import { AppState, Modal, ScrollView, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import type { Ask, Call, Fault, Match, Reply } from '../server/contract.ts'
 import type { Locale } from '../packages/game-core/common.ts'
@@ -8,7 +8,7 @@ import type { PublicLook } from '../packages/game-core/publicLook.ts'
 import { Siege } from './Siege'
 import { Frame, useTimeline } from './Motion'
 import { Clock, navy } from './Chrome'
-import { Screen, Pic, T, Tap, CTA, center, row, spread, fill, useScreen, white, gold } from './ui'
+import { Screen, Pic, T, Tap, CTA, ArrowFace, center, row, spread, fill, useScreen, white, gold } from './ui'
 import { liveCopy, type LiveLabel } from './liveSiegeCopy'
 import { Face, Seat, lookText, useLookSheet } from './PublicLook'
 import { translate } from './words'
@@ -224,7 +224,8 @@ type Actions = ReturnType<typeof session>
 function Castles({ height }: { height: number }) {
   const { w, reduced } = useScreen()
   const t = useTimeline(3000, true, true, 12)
-  const k = Math.min(w / 1200, height / 720)
+  // In a short lobby keep the flags and towers full width, cropping the lower cliffs.
+  const k = Math.min(w / 1200, height / 360)
   return <View pointerEvents="none" style={{ height, overflow: 'hidden' }}>
     <LinearGradient colors={['#2688DB', '#BDEDFE', navy]} style={fill}/>
     <View style={{ width: 1200*k, alignSelf: 'center' }}>
@@ -317,9 +318,10 @@ function Result({ match, outcome, locale, inspect, next }: {
 }
 
 function Minor({ label, id, press, disabled }: { label: string; id: string; press: () => void; disabled?: boolean }) {
-  return <Tap label={label} onPress={press} testID={id} disabled={disabled} quiet
-    style={{...center,paddingHorizontal:6,minHeight:48}}>
-    <T title color="#B8E4FF" size={18}>{label}</T>
+  return <Tap label={label} onPress={press} testID={id} disabled={disabled}
+    face={id==='live-confirm'?'danger':id==='live-fill'?'blue':'slate'}
+    style={{paddingHorizontal:14,paddingVertical:8,minHeight:50}}>
+    <T title color={white} size={18}>{label}</T>
   </Tap>
 }
 
@@ -332,6 +334,7 @@ function Room({ lobby, props, actions, back, inspect }: {
   const size = match?.size ?? (props.crew ? 5 : props.size)
   const crew = !!match?.crews || props.crew
   const compact = h < 680 || (large && h < 750)
+  const primary = compact ? {size:19,style:{minHeight:56}} : {}
   const idle = phase === 'idle', waiting = phase === 'lobby', error = phase === 'error'
   const network = phase === 'network'
   const countdown = waiting && match?.status === 'live'
@@ -356,9 +359,9 @@ function Room({ lobby, props, actions, back, inspect }: {
         <T title size={compact ? 25 : 32} color={white} style={{transform:[{skewX:'-8deg'}]}}>{c.title}</T>
       </View>
       <T title color="#FFDC6A" size={16} style={{letterSpacing:1.1}}>{size+'v'+size+'   ·   1:00'}</T>
-      <Tap label={waiting ? c.leave : c.back} testID="live-back" onPress={back} disabled={lobby.busy}
+      <Tap label={waiting ? c.leave : c.back} testID="live-back" feedback="back" onPress={back} disabled={lobby.busy}
         style={{position:'absolute',left:9,...center}}>
-        <Pic name="icons/back" size={36} style={{alignSelf:'center'}}/>
+        <ArrowFace/>
       </Tap>
     </LinearGradient>
     <Castles height={artH}/>
@@ -373,19 +376,19 @@ function Room({ lobby, props, actions, back, inspect }: {
         {sub ? <T size={17} color="#C7E1FA" style={{maxWidth:364}}>{sub}</T> : null}
       </View>
       {match && waiting && <Roster match={match} c={c} locale={props.locale} inspect={inspect}/>}
-      <View style={{gap:compact ? 0 : 7}}>
-        {idle && <CTA testID="live-join" label={c.join} icon="icons/crew" onPress={()=>actions.current?.join(false)}/>}
+      <View style={{gap:compact ? 6 : 9}}>
+        {idle && <CTA {...primary} testID="live-join" label={c.join} icon="icons/crew" onPress={()=>actions.current?.join(false)}/>}
         {canFill && <Minor id="live-fill" label={botLabel} press={()=>actions.current?.join(true)}/>}
         {waiting && !countdown && match && <>
           {consent > 0 && <T title testID="live-consent" color={gold}>{c.vote+'   '+consent+' / '+match.humans}</T>}
-          {!agreed && <CTA testID="live-consent-button" disabled={lobby.busy} label={c.agree} onPress={()=>actions.current?.join(true)}/>}
+          {!agreed && <CTA {...primary} testID="live-consent-button" disabled={lobby.busy} label={c.agree} onPress={()=>actions.current?.join(true)}/>}
         </>}
         {waiting && <Minor id="live-leave" label={c.leave} press={back} disabled={lobby.busy}/>}
         {network && <>
-          <CTA testID="live-retry" label={c.retry} onPress={()=>actions.current?.retry()}/>
+          <CTA {...primary} testID="live-retry" label={c.retry} onPress={()=>actions.current?.retry()}/>
           {match && <Minor id="live-leave" label={c.leave} press={back} disabled={lobby.busy}/>}
         </>}
-        {error && <CTA testID="live-close" label={c.close} onPress={()=>actions.current?.close()}/>}
+        {error && <CTA {...primary} testID="live-close" label={c.close} onPress={()=>actions.current?.close()}/>}
         {!idle && !waiting && !network && !error && <T color={gold} size={17}>{c.checking}</T>}
       </View>
     </View>
@@ -443,14 +446,17 @@ function Front(props: LiveSiegeProps) {
           inspect={(look, who) => inspect(look, who, false)}/>}
       </View>
       {sheet}
-      {modal && <View accessibilityViewIsModal style={{...fill,backgroundColor:'#040F24BB',justifyContent:'flex-end'}}>
-        <View style={{backgroundColor:navy,padding:20,paddingBottom:28,gap:13,borderTopWidth:2,borderColor:gold}}>
-          <T title size={27} color={white}>{c.question}</T>
-          <T color="#D2EAFF">{c.running}</T>
-          <CTA label={c.stay} testID="live-stay" onPress={()=>ask(false)}/>
-          <Minor label={c.confirmLeave} id="live-confirm" press={()=>{ ask(false);actions.current?.close() }}/>
+      {modal && <Modal transparent visible animationType="none" onRequestClose={()=>ask(false)}>
+        <View accessibilityViewIsModal style={{flex:1,backgroundColor:'#040F24BB',justifyContent:'flex-end',alignItems:'center'}}>
+          <ScrollView style={{width:'100%',maxWidth:540,flexGrow:0,backgroundColor:navy,borderTopWidth:2,borderColor:gold}}
+            contentContainerStyle={{padding:20,paddingBottom:34,gap:13}}>
+            <T title size={27} color={white}>{c.question}</T>
+            <T color="#D2EAFF">{c.running}</T>
+            <CTA label={c.stay} testID="live-stay" onPress={()=>ask(false)}/>
+            <Minor label={c.confirmLeave} id="live-confirm" press={()=>{ ask(false);actions.current?.close() }}/>
+          </ScrollView>
         </View>
-      </View>}
+      </Modal>}
     </View>
   </Screen.Provider>
 }

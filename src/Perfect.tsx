@@ -31,6 +31,7 @@ import {
   useScreen,
   white,
 } from './ui'
+import { canonicalCut, onSlate, sliceOffset } from '../packages/game-core/slicePresentation'
 import type { Locale } from '../packages/game-core/common'
 import {
   STOPWATCH_TARGET_MS,
@@ -560,7 +561,9 @@ function feedbackText(ev: TestEvaluation, c: Copy): string {
   }
 }
 
-export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
+type PerfectProps = PlayProps<PerfectRound, PerfectMoves> & { archive?: boolean; visit?: boolean }
+
+export function Perfect(props: PerfectProps) {
   const { round, locale, variant } = props
   return (
     <PerfectSession
@@ -570,7 +573,7 @@ export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
   )
 }
 
-function PerfectSession(props: PlayProps<PerfectRound, PerfectMoves>) {
+function PerfectSession(props: PerfectProps) {
   const { round, difficulty, locale, exit, finish, variant, target, progress } = props
   const { w, h, reduced, large, calm } = useScreen()
   const c = COPY[locale] ?? COPY.en
@@ -826,6 +829,7 @@ function PerfectSession(props: PlayProps<PerfectRound, PerfectMoves>) {
         {currentTest.kind === 'slice' && (
           <SliceCraft
             key={`slice-${step}`}
+            offset={sliceOffset(currentTest, { ...round, archive: props.archive, visit: props.visit, target })}
             test={currentTest}
             size={boardSize}
             difficulty={difficulty}
@@ -1475,6 +1479,7 @@ function StopwatchCraft({
 
 function SliceCraft({
   test,
+  offset,
   size,
   difficulty,
   evaluation,
@@ -1484,6 +1489,7 @@ function SliceCraft({
   onCommit,
 }: {
   test: SliceTest
+  offset: Point
   size: number
   difficulty: PerfectRound['difficulty']
   evaluation: SliceEvaluation | null
@@ -1532,9 +1538,9 @@ function SliceCraft({
         onHintRef.current(c.resliceHint)
         return
       }
-      const move: PerfectMove = { kind: 'slice', a, b }
-      const ev = evaluateSlice(testRef.current, move, diffRef.current)
-      if (!ev.crossed) {
+      const move = canonicalCut(a, b, offset)
+      const ev = move && evaluateSlice(testRef.current, move, diffRef.current)
+      if (!move || !ev?.crossed) {
         dragRef.current = null
         setDrag(null)
         onHintRef.current(c.resliceHint)
@@ -1547,7 +1553,11 @@ function SliceCraft({
   )
 
   const mat = MATERIAL_GRADIENTS[test.material] ?? MATERIAL_GRADIENTS.terracotta
-  const wholePath = useMemo(() => polySvg(test.vertices, inner), [test.vertices, inner])
+  const ox = offset.x * inner, oy = offset.y * inner
+  const floating = ox !== 0 || oy !== 0
+  const wholePath = useMemo(() => polySvg(test.vertices, inner, ox, oy), [test.vertices, inner, ox, oy])
+  const shadow = useMemo(() => polySvg(test.vertices, inner, ox, oy + 6), [test.vertices, inner, ox, oy])
+  const edge = useMemo(() => polySvg(test.vertices, inner, ox, oy + 3), [test.vertices, inner, ox, oy])
 
   const sep = useMemo(() => {
     if (!evaluation || !drag || reduced) return { ax: 0, ay: 0, bx: 0, by: 0 }
@@ -1562,23 +1572,38 @@ function SliceCraft({
   }, [evaluation, drag, reduced])
 
   const pathA = useMemo(
-    () => (evaluation ? polySvg(evaluation.polyA, inner, sep.ax, sep.ay) : ''),
-    [evaluation, inner, sep],
+    () => (evaluation ? polySvg(evaluation.polyA, inner, ox + sep.ax, oy + sep.ay) : ''),
+    [evaluation, inner, sep, ox, oy],
   )
   const pathB = useMemo(
-    () => (evaluation ? polySvg(evaluation.polyB, inner, sep.bx, sep.by) : ''),
-    [evaluation, inner, sep],
+    () => (evaluation ? polySvg(evaluation.polyB, inner, ox + sep.bx, oy + sep.by) : ''),
+    [evaluation, inner, sep, ox, oy],
   )
 
   const idealSvg = useMemo(() => {
     if (!evaluation) return ''
-    const { a, b } = evaluation.idealLine
+    const a = onSlate(evaluation.idealLine.a, offset)
+    const b = onSlate(evaluation.idealLine.b, offset)
     return `M ${(a.x * inner).toFixed(1)} ${(a.y * inner).toFixed(1)} L ${(b.x * inner).toFixed(1)} ${(b.y * inner).toFixed(1)}`
-  }, [evaluation, inner])
+  }, [evaluation, inner, offset])
 
   const dragSvg = drag
     ? `M ${(drag.a.x * inner).toFixed(1)} ${(drag.a.y * inner).toFixed(1)} L ${(drag.b.x * inner).toFixed(1)} ${(drag.b.y * inner).toFixed(1)}`
     : ''
+
+  const badges = evaluation ? [
+    { pt: evaluation.centroidA, dx: sep.ax, dy: sep.ay, pct: evaluation.ratioA },
+    { pt: evaluation.centroidB, dx: sep.bx, dy: sep.by, pct: evaluation.ratioB },
+  ].map(({pt,dx,dy,pct}) => ({
+    left: clampN(pt.x * inner + ox + dx - 30, 3, inner - 63),
+    top: clampN(pt.y * inner + oy + dy - 13, 3, inner - 30), pct,
+  })) : []
+  if (badges.length && Math.abs(badges[0].left - badges[1].left) < 62 &&
+      Math.abs(badges[0].top - badges[1].top) < 30) {
+    const [upper, lower] = [...badges].sort((a,b) => a.top - b.top)
+    upper.top = clampN((upper.top + lower.top) / 2 - 15, 3, inner - 60)
+    lower.top = upper.top + 30
+  }
 
   return (
     <View
@@ -1595,19 +1620,22 @@ function SliceCraft({
       <GestureDetector gesture={pan} touchAction="none">
         <View
           testID="slice-pad"
-            accessibilityLabel={c.titles.slice}
-            {...keyboard}
+          accessibilityLabel={c.titles.slice}
+          {...keyboard}
           collapsable={false}
           style={{ position: 'absolute', left: off, top: off, width: inner, height: inner }}
         >
           <Canvas style={{ width: inner, height: inner }} pointerEvents="none">
             {!evaluation ? (
               <>
-                <Path path={wholePath} color="rgba(5,12,24,0.42)" />
+                {floating && <>
+                  <Path path={shadow} color="rgba(5,12,24,0.48)" />
+                  <Path path={edge} color={mat.lo} />
+                </>}
                 <Path path={wholePath}>
                   <SkiaGradient
-                    start={vec(inner * 0.2, inner * 0.15)}
-                    end={vec(inner * 0.85, inner * 0.85)}
+                    start={vec(ox + inner * 0.2, oy + inner * 0.15)}
+                    end={vec(ox + inner * 0.85, oy + inner * 0.85)}
                     colors={[mat.hi, mat.mid, mat.lo]}
                   />
                 </Path>
@@ -1617,16 +1645,16 @@ function SliceCraft({
               <>
                 <Path path={pathA}>
                   <SkiaGradient
-                    start={vec(inner * 0.2, inner * 0.15)}
-                    end={vec(inner * 0.85, inner * 0.85)}
+                    start={vec(ox + inner * 0.2, oy + inner * 0.15)}
+                    end={vec(ox + inner * 0.85, oy + inner * 0.85)}
                     colors={[mat.hi, mat.mid, mat.lo]}
                   />
                 </Path>
                 <Path path={pathA} color={mat.rim} style="stroke" strokeWidth={2} strokeJoin="round" />
                 <Path path={pathB}>
                   <SkiaGradient
-                    start={vec(inner * 0.2, inner * 0.15)}
-                    end={vec(inner * 0.85, inner * 0.85)}
+                    start={vec(ox + inner * 0.2, oy + inner * 0.15)}
+                    end={vec(ox + inner * 0.85, oy + inner * 0.85)}
                     colors={[mat.hi, mat.mid, mat.lo]}
                   />
                 </Path>
@@ -1656,22 +1684,16 @@ function SliceCraft({
             {nib}
           </Canvas>
 
-          {evaluation &&
-            [
-              { pt: evaluation.centroidA, ox: sep.ax, oy: sep.ay, pct: evaluation.ratioA },
-              { pt: evaluation.centroidB, ox: sep.bx, oy: sep.by, pct: evaluation.ratioB },
-            ].map((half, i) => {
-              const lx = clampN(half.pt.x * inner + half.ox - 28, 4, inner - 58)
-              const ly = clampN(half.pt.y * inner + half.oy - 13, 4, inner - 26)
-              return (
+          {badges.map((half, i) => (
                 <View
                   key={i}
+                  testID={`slice-ratio-${i}`}
                   pointerEvents="none"
                   style={{
                     position: 'absolute',
-                    left: lx,
-                    top: ly,
-                    width: 56,
+                    left: half.left,
+                    top: half.top,
+                    width: 60,
                     paddingVertical: 2,
                     borderRadius: 8,
                     backgroundColor: 'rgba(13,32,59,0.88)',
@@ -1680,10 +1702,11 @@ function SliceCraft({
                     ...center,
                   }}
                 >
-                  <Text
+                  <Text numberOfLines={1} adjustsFontSizeToFit
                     style={{
                       fontFamily: 'Onest',
                       fontSize: 15,
+                      lineHeight: 20,
                       fontWeight: '700',
                       color: white,
                       fontVariant: ['tabular-nums'],
@@ -1692,8 +1715,7 @@ function SliceCraft({
                     {(half.pct * 100).toFixed(1)}%
                   </Text>
                 </View>
-              )
-            })}
+            ))}
         </View>
       </GestureDetector>
     </View>

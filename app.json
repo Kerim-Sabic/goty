@@ -10,10 +10,19 @@
     "backgroundColor": "#101A2B",
     "ios": {
       "bundleIdentifier": "game.witlands.app",
+      "buildNumber": "1",
       "supportsTablet": true
     },
     "android": {
       "package": "game.witlands.app",
+      "versionCode": 1,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/identity/adaptive.png",
         "backgroundColor": "#1369C4"
@@ -29,6 +38,15 @@
       "description": "Win the game. Take the land."
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#101A2B",
+          "image": "./assets/identity/adaptive.png",
+          "imageWidth": 196,
+          "resizeMode": "contain"
+        }
+      ],
       "expo-system-ui",
       "expo-font",
       [

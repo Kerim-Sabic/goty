@@ -8,7 +8,7 @@ import {Emblem} from './Plus'
 import {translate} from './words'
 import {Pin} from './Pin'
 import {titles} from './Arcade'
-import {Pic,Tap,T,CTA,useScreen,spread,center,fill,row,ink,gold,white} from './ui'
+import {Pic,Tap,T,CTA,IconFace,useScreen,spread,center,fill,row,gold,white} from './ui'
 import {SkyWorld,realms} from './Realms'
 import {navy,Tabs} from './Chrome'
 import {Titlebar,Option,cap,type Hub} from './Lodge'
@@ -22,6 +22,14 @@ const reactions=['bravo','oops','wow','respect']
 const copy=['Attack','Defend','Scout','Build','Thanks','Good game']
 const benefits=['Preview nearby targets','Reach across two friendly hexes','Add 3 defense in a land','Earn 20% more gold','Cross water','Lose 4 defense daily at borders']
 const marks=[1,13,0,9,3,6]
+function Choice({label,id,active,pick,board=false}:{label:string,id?:string,active:boolean,pick:()=>void,board?:boolean}){
+ const {large,w}=useScreen()
+ return <Tap label={label} testID={id} selected={active} face={active?'blue':'slate'}
+   style={{width:'49%',minHeight:49,paddingHorizontal:8,paddingVertical:7}} onPress={pick}>
+   <T title size={w<370||large?16:18} color={white}>{label}</T>
+   {active&&<Pic name={board?'icons/map':'icons/banner'} size={23} style={{position:'absolute',left:-14,top:-13}}/>}
+ </Tap>
+}
 export function Reaction({id,large=false}:{id:number,large?:boolean}){
  const {calm}=useScreen(),t=useTimeline(1000,!calm,large,14)
  return <Frame name={'divine/'+reactions[id]} index={Math.min(11,Math.floor(12*t))} size={large?100:58}/>
@@ -36,7 +44,9 @@ function when(at:number){
  return day+two(d.getHours())+':'+two(d.getMinutes())
 }
 export function Crew({save,go,state:w,online,update,join,capital=false,looks,captures}:CrewProps){
- const {w:width,h}=useScreen()
+ const {w:width,h,large}=useScreen()
+ const narrow=width<370||large
+ const compact=h<710
  const {sheet,inspect}=useLookSheet(save.locale,go)
  const me=w.players[local],team=w.crews[me.crew],live=!!online?.active,solo=!live&&save.crew==null
  const [picked,pick]=useState(0),[preview,setPreview]=useState<Building>('watchtower')
@@ -48,6 +58,8 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
  const number=buildings.indexOf(preview)
  const owned=team.buildings.includes(preview)
  const full=team.buildings.length>=3
+ const invite=online?.joined?'Return to shared realm':'Join a shared realm'
+ const joinLabel='Join '+crewNames[picked]
  const war=siegePairs(w).find(pair=>pair.includes(me.crew))
  function construct(){
   if(live){online!.construct(preview,region);return}
@@ -64,13 +76,19 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
  }
  return <View style={{backgroundColor:navy,flex:1}}>
   <SkyWorld world={save.world} flight={false}/>
-  <LinearGradient style={fill} colors={['#0A1B3342','#0D203B22',navy,navy]} locations={[0,.12,.38,1]}/>
+  <LinearGradient style={fill} colors={['#0A1B3342',compact?'#0D203BCD':'#0D203B22',navy,navy]} locations={[0,.12,.38,1]}/>
   <Titlebar label={text} back={()=>go(capital?'Crew':'Map')}/>
-  <ScrollView contentContainerStyle={{paddingHorizontal:18,paddingBottom:15,gap:10}} testID="crew-content">
-   <View style={center}>
-    <View><Pic name={capital?'realm/'+marks[number]:'realm/'+realms[save.world].page*8} size={Math.min(h*.265,width*.58)}/>{!capital&&<View style={{position:'absolute',bottom:0,left:0}}><Emblem save={save} size={61}/></View>}<Pin save={save}/></View>
-    <T title color={white} size={29}>{capital?cap(preview):solo?'Pick a banner':w.landmark}</T>
-    <T color={gold} size={17}>{capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':solo?'Local crew practice · solo map kept':team.members.length+' / '+w.limit+(live?' members':' members · local practice')}</T>
+  <ScrollView contentContainerStyle={{paddingHorizontal:compact?14:18,paddingBottom:15,gap:compact?6:10}} testID="crew-content">
+   <View style={compact?{...row,gap:7}:center}>
+    <View>
+     <Pic name={capital?'realm/'+marks[number]:'realm/'+realms[save.world].page*8} size={compact?(capital?68:84):Math.min(h*.265,width*.58)}/>
+     {!capital&&<View style={{position:'absolute',bottom:0,left:0}}><Emblem save={save} size={compact?30:61}/></View>}
+     <Pin save={save} size={compact?34:62}/>
+    </View>
+    <View style={compact?{flex:1}:undefined}>
+     <T title color={white} size={compact?20:29}>{capital?cap(preview):solo?'Pick a banner':w.landmark}</T>
+     <T color={gold} size={compact?15:17}>{capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':solo?'Local crew practice · solo map kept':team.members.length+' / '+w.limit+(live?' members':' members · local practice')}</T>
+    </View>
    </View>
    {live&&!capital&&<View testID="crew-members" style={{...row,flexWrap:'wrap',gap:6}}>
     {team.members.map((name,i)=>{
@@ -79,40 +97,54 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
      return <Face key={name} look={look} size={50} who={who} locale={save.locale} id={'crew-face-'+i} active={own} press={()=>inspect(look,who,!own)}/>
     })}
    </View>}
-   {capital?<><View style={{...row,justifyContent:'space-around',flexWrap:'wrap'}}>
-     {buildings.map((k,i)=><Tap key={k} testID={'building-'+k} label={k} onPress={()=>setPreview(k)} style={{...center,width:'32%',paddingVertical:6,borderBottomWidth:2,borderColor:k===preview?gold:'#375973'}}>
-       <Pic name={'realm/'+marks[i]} size={62} style={{alignSelf:'center'}}/>
+   {capital?<><View style={{...spread,flexWrap:'wrap',rowGap:8,alignItems:'stretch'}}>
+     {buildings.map((k,i)=><Tap key={k} testID={'building-'+k} label={k} selected={preview===k} onPress={()=>setPreview(k)} style={{width:'32%'}}>
+       <IconFace size={compact?57:68} active={k===preview}><Pic name={'realm/'+marks[i]} size={compact?47:55}/></IconFace>
        <T title size={15} color={k===preview?gold:white}>{cap(k)}</T>
      </Tap>)}
     </View>
-    <T size={18} color={white}>{benefits[number]}</T>
-    {preview==='wall'&&<Tap label="Select region" onPress={()=>chooseRegion(ids[(ids.indexOf(region)+1)%ids.length])} style={center}><T color={gold} title>{titles[team.wall??region]} · Next</T></Tap>}
+    <T size={compact?16:18} color={white}>{benefits[number]}</T>
+    {preview==='wall'&&(team.wall?<T color={gold} title>{titles[team.wall]}</T>:
+     <Tap face="blue" label="Select region" hint={translate(save.locale,titles[region])}
+       onPress={()=>chooseRegion(ids[(ids.indexOf(region)+1)%ids.length])} style={{minHeight:52,paddingHorizontal:12,paddingVertical:7}}>
+      <View style={{...row,gap:8}}>
+       <T color={white} title style={{flexShrink:1}}>{titles[region]} · Next</T>
+       <Pic name="icons/back" size={22} style={{transform:[{rotate:'180deg'}]}}/>
+      </View>
+     </Tap>)}
     <T size={16} color={gold}>{team.buildings.length} / 3 built   {team.buildings.map(cap).join(' · ')}</T>
-    <CTA label={owned?'Built':full?'All slots full':(costs[preview]>team.gold?'Costs ':'Build · ')+costs[preview]+' gold'} disabled={owned||full||costs[preview]>team.gold} onPress={construct}/>
+    <CTA size={narrow?18:23} style={{minHeight:compact?54:64}} label={owned?'Built':full?'All slots full':(costs[preview]>team.gold?'Costs ':'Build · ')+costs[preview]+' gold'} disabled={owned||full||costs[preview]>team.gold} onPress={construct}/>
    </>:<>
-    {online&&!live&&small&&<Option tid="crew-live" label={online.joined?'Return to shared realm':'Join a shared realm'} note={online.localTest?'Local multiplayer':'Online'} icon="icons/crew" action={()=>online.enter(picked)}/>}
+    {online&&!live&&small&&(compact?<Tap testID="crew-live" face="blue" label={invite} style={{paddingHorizontal:12,paddingVertical:9,minHeight:60}} onPress={()=>online.enter(picked)}>
+     <T title color={white} size={17}>{invite}</T>
+     <T color="#D9EFFF" size={15}>{online.localTest?'Local multiplayer':'Online'}</T>
+    </Tap>:<Option tid="crew-live" tone="blue" label={invite} note={online.localTest?'Local multiplayer':'Online'} icon="icons/crew" action={()=>online.enter(picked)}/>)}
     {live&&<Option tid="crew-offline" label="Solo campaign" note="Keep both maps" action={online!.exit}/>}
     {solo&&<>
-    <View style={{...row,gap:4,backgroundColor:'#132E51',borderRadius:14,padding:3}}>
-     {[true,false].map(s=><Tap key={String(s)} testID={'board-'+(s?91:169)} label={(s?'91':'169')+' hexes'} style={{...center,flex:1,backgroundColor:small===s?'#285381':'transparent',borderRadius:11}} onPress={()=>{pick(0);changeSize(s)}}>
-      <T color={small===s?gold:white} title size={17}>{s?'91 hexes':'169 hexes'}</T></Tap>)}
+    <View style={{...spread,alignItems:'stretch'}}>
+     {[true,false].map(s=><Choice key={String(s)} board id={'board-'+(s?91:169)} label={(s?'91':'169')+' hexes'} active={small===s} pick={()=>{pick(0);changeSize(s)}}/>)}
     </View>
-    <View style={{...spread,flexWrap:'wrap'}}>
-     {crewNames.slice(0,small?4:6).map((name,i)=><Tap label={name} style={{...center,width:'49%',borderBottomWidth:2,borderColor:picked===i?gold:'#33537B'}} key={name} onPress={()=>pick(i)}>
-      <T color={picked===i?gold:white} title size={18}>{name}</T>
-     </Tap>)}
-    </View><CTA testID="join" label={'Join '+crewNames[picked]} onPress={()=>join(picked,small)}/></>}
-    <Option label={solo?'Solo campaign':'Crew territory'} icon="icons/map" tid="campaign" note={w.tiles.length+' hexes · '+team.visible.length+' explored'} action={()=>go('War')}/>
+    <View style={{...spread,flexWrap:'wrap',rowGap:6,alignItems:'stretch'}}>
+     {crewNames.slice(0,small?4:6).map((name,i)=><Choice key={name} label={name} active={picked===i} pick={()=>pick(i)}/>)}
+    </View><CTA testID="join" size={narrow?19:23} accessibilityLabel={joinLabel}
+      label={narrow?translate(save.locale,joinLabel).replace(' · ','\n'):joinLabel} onPress={()=>join(picked,small)}/></>}
+    <Option label={solo?'Solo campaign':'Crew territory'} tone={solo?'slate':'blue'} icon="icons/map" tid="campaign" note={w.tiles.length+' hexes · '+team.visible.length+' explored'} action={()=>go('War')}/>
     <Option label="Build at the capital" tid="capital" icon="realm/0" note={team.gold+' gold · '+team.buildings.length+' / 3 slots'} action={()=>go('Capital')}/>
     <Option label="Siege" icon="siege/heavy" note={war?'Saturday flag battle':'Catapult practice · 1v1 or 5v5'} action={()=>go('Siege')}/>
     <Option label="Golden hex" icon="icons/crown" note={'#'+w.golden+' · held '+Math.floor(w.hold[team.id]/60000)+' minutes today'} action={()=>go('Golden')}/>
     <T title color={white} size={22}>Crew signals</T>
     <T size={15} color={gold}>{live?'Quick messages':solo?'Try a reaction':'Quick messages on this device'}</T>
     <View style={spread}>
-     {reactions.map((id,i)=><Tap key={id} label={id} testID={'emote-'+id} onPress={()=>phrase(i+6)}><Reaction id={i}/></Tap>)}
+     {reactions.map((id,i)=><Tap key={id} label={id} testID={'emote-'+id} onPress={()=>phrase(i+6)}>
+       <IconFace active={emote===i} size={Math.min(74,(width-54)/4)}><Reaction id={i}/></IconFace>
+     </Tap>)}
     </View>
     {emote!=null&&<View style={center}><Reaction key={nonce} id={emote} large/></View>}
-    <View style={{...row,flexWrap:'wrap'}}>{copy.map((v,i)=><Tap key={v} label={v} style={{...center,width:'33%'}} onPress={()=>phrase(i)}><T color={white} title size={16}>{v}</T></Tap>)}</View>
+    <View style={{...spread,flexWrap:'wrap',rowGap:6,alignItems:'stretch'}}>
+     {copy.map((v,i)=><Tap key={v} label={v} face="slate" style={{width:narrow?'49%':'32%',minHeight:48,padding:7}} onPress={()=>phrase(i)}>
+      <T color={white} title size={16}>{v}</T>
+     </Tap>)}
+    </View>
     {w.chat.filter(m=>m.crew===team.id).slice(-4).reverse().map((m,i)=>{
       const n=phrases.indexOf(m.code)
       return <T size={16} verbatim color={gold} key={i}>{m.player===local?translate(save.locale,'You'):m.player} · {translate(save.locale,copy[n]??cap(reactions[n-6]))}</T>

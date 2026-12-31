@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Platform checks and practice after 3597ce1
+
+- [Native preflight](RELEASE_READINESS.md) checks the actual generated Android sources and iOS config. Replaced the white splash screen, blocked unused permissions, limited the study menu to loopback, added a font timeout, and kept the safe area clear on both sides.
+- [Strategy lab](docs/skill-lab.md) exercises eight games. [Perfect practice](docs/perfect-presentation.md) now places the full tile at an offset. On 10,000 paired boards the blind horizontal centre cut reached 80 on 432 boards, down from 9,043. Centroid-informed scores stayed constant. No ranked scorer changes.
+- In private matches the Siege dialog retains keyboard focus and both tied-duel actions fit at 320 with large Serbian text. Integrated the sculpted controls on Crew, Rooms, Duels and Live Siege.
+
 ## 2026-12-31 · Playable integration after bebe7cc
 
 - Chose Pier after the five-way trial, gave the compact icons more space and removed unused studies from the runtime index. Added depth to the clouds, distinct lighting, aspect-aware horizons and static Calm compositions.

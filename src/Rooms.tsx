@@ -12,7 +12,7 @@ import {backend,configured} from './cloud'
 import {hostedTest} from './service'
 import {translate} from './words'
 import {Face,heroName,outfitName,useLookSheet} from './PublicLook'
-import {T,Tap,Pic,row,center,spread,fill,white,ink,gold,useScreen,Screen} from './ui'
+import {T,Tap,Pic,CTA,ArrowFace,row,center,spread,fill,white,ink,gold,useScreen,Screen} from './ui'
 
 type Props=Hub&{initial:GameId,code?:string}
 const night='#091C37',cream='#FFF0BD',mist='#C2DCF7'
@@ -85,11 +85,12 @@ async function request(ask:RoomAsk):Promise<RoomReply>{
 }
 
 function Control({id,label,press,disabled,secondary}:{id:string,label:string,press:()=>void,disabled?:boolean,secondary?:boolean}){
- return <Tap testID={'room-'+id} label={label} disabled={disabled} onPress={press}>
-  <View style={{backgroundColor:secondary?'#0A315A':'#A35804',paddingBottom:4,borderRadius:17}}>
-   <LinearGradient colors={secondary?['#285C91','#174271']:['#FFE997',gold,'#FFB609']} style={{...center,minHeight:48,padding:8,borderRadius:16,borderWidth:2,borderColor:secondary?'#5C92C3':'#FFE997'}}>
-    <T verbatim title size={19} color={secondary?white:ink}>{label}</T>
-   </LinearGradient>
+ const props={testID:'room-'+id,label,disabled,onPress:press}
+ if(!secondary&&id!=='join')return <CTA {...props} size={20} style={{minHeight:58}}/>
+ return <Tap {...props} face={id.startsWith('recent-')?'slate':'blue'} style={{minHeight:50,minWidth:84}}>
+  <View style={{...row,gap:7,paddingHorizontal:14,paddingVertical:7}}>
+   {id==='share'&&<Pic name="icons/banner" size={30}/>}
+   <T verbatim title size={18} color={white} style={{flexShrink:1}}>{label}</T>
   </View>
  </Tap>
 }
@@ -209,22 +210,22 @@ export function Rooms({save,go,code,initial}:Props){
   <SkyWorld world={save.world} flight={false}/>
   <LinearGradient colors={['#071831CC','#07183155',night,night]} locations={[0,.15,.43,1]} style={fill}/>
   <View style={{...spread,paddingHorizontal:8,paddingVertical:5}}>
-   <Tap label={tr('Back')} testID="room-back" style={center} onPress={back}><Pic name="icons/back" size={36}/></Tap>
-   <T verbatim title color={white} size={22} style={{flexShrink:1}}>{heading}</T>
+   <Tap label={tr('Back')} testID="room-back" feedback="back" style={center} onPress={back}><ArrowFace/></Tap>
+   <T verbatim title color={white} size={w<360&&screen.large?18:22} style={{flexShrink:1}}>{heading}</T>
    <View style={{width:44}}/>
   </View>
   <ScrollView key={room?.phase??'home'} keyboardShouldPersistTaps="handled"
    contentContainerStyle={{paddingHorizontal:short?14:20,paddingBottom:22,flexGrow:1,gap:short?8:13}}>
    {!room?<View style={{...spread,gap:4}}>
     <Tap label={tr('Previous game')} testID="room-prev" style={center} onPress={()=>move(-1)}>
-     <Pic name="icons/back" size={37}/>
+     <ArrowFace/>
     </Tap>
     <View style={{...center,flex:1}}>
      <Pic name={'realm/'+ids.indexOf(game)} size={size}/>
      <T verbatim title color={white} size={23}>{tr(titles[game])}</T>
     </View>
     <Tap label={tr('Next game')} testID="room-next" style={center} onPress={()=>move(1)}>
-     <Pic name="icons/back" size={37} style={{transform:[{scaleX:-1}]}}/>
+     <ArrowFace forward/>
     </Tap>
    </View>:<View style={{...center,gap:3}}>
     {done&&top?<Tap testID="room-winner" label={seatName(top)+' · '+outfitName(lookAt(top),locale)} onPress={()=>open(top)}>
@@ -246,10 +247,11 @@ export function Rooms({save,go,code,initial}:Props){
     </View>
     <View style={{...row,marginTop:6,gap:9}}>
      {([5,20] as const).map(n=><Tap key={n} label={(n===5?t('free'):'Plus')+' · '+n+' '+t('seats')} testID={'room-cap-'+n}
-      style={{flex:1}} onPress={()=>choose(n)}>
-      <View style={{...center,minHeight:66,borderWidth:2,borderColor:n===capacity?gold:'#3B5C83',backgroundColor:n===capacity?'#214673':'#152D4C',borderRadius:16,padding:5}}>
-       <T verbatim title color={n===capacity?gold:white} size={18}>{n===5?t('free'):'Plus'}</T>
-       <T verbatim color={white} size={16}>{n} {t('seats')}</T>
+      selected={capacity===n} face={capacity===n?'blue':'slate'} style={{flex:1,minHeight:68,paddingVertical:9}} onPress={()=>choose(n)}>
+      <T verbatim title color={white} size={18}>{n===5?t('free'):'Plus'}</T>
+      <View style={{...row,gap:3}}>
+       {capacity===n&&<Pic name="icons/banner" size={20}/>}
+       <T verbatim color={cream} size={16}>{n} {t('seats')}</T>
       </View>
      </Tap>)}
     </View>

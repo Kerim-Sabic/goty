@@ -86,7 +86,10 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
  }
  const done=d?.state==='done'
  const {w,h,large,reduced}=useScreen(),compact=h<715
- const size=Math.min(w*.325,h*.177)
+ const primary=compact?{size:20,style:{minHeight:56}}:{}
+ const join=()=>{if(!busy&&entry.trim())void send({op:'duel.join',code:entry.trim()})}
+ const inline=compact&&done
+ const size=Math.min(w*.325,h*(inline?.112:.177))
  const [pose,raise]=useState(0)
  const celebration=useTimeline(1000,!!done,false,12)
  const won=done&&d?.winner===d?.seat
@@ -98,28 +101,32 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
  const mine=d?.me.look??lookOf(save),theirs=d?.rival?d.rival.look??fallbackLook(1-d.seat):undefined
  const face=compact?46:54
  return <View testID="duels" style={{flex:1,backgroundColor:navy}}>
-   <SkyWorld world={save.world} flight={false}/><LinearGradient colors={['#071B3560','#0D203B66',navy,navy]} locations={[0,.14,.45,1]} style={fill}/>
+   <SkyWorld world={save.world} flight={false}/><LinearGradient colors={['#071B3560',inline?'#0D203BC2':'#0D203B66',navy,navy]} locations={[0,.14,.45,1]} style={fill}/>
    <Titlebar label={heading} back={back}/>
-   <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',gap:compact?8:13,paddingHorizontal:compact?15:21,paddingBottom:18}}>
-    <View style={center}>
+   <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',gap:compact?6:13,paddingHorizontal:compact?15:21,paddingBottom:compact?8:18}}>
+    <View style={inline?{...row,gap:26,paddingHorizontal:9,paddingBottom:size*.22}:center}>
       {done?<View style={center}>
         <Pic name="icons/dais" size={size*1.8} style={{height:size*.88,position:'absolute',bottom:-size*.2}}/>
         <Tap label="Celebrate" onPress={()=>raise(pose+1)}>
          <Character key={pose} role={mine.role} skin={mine.skin} width={size*1.52} cheer={!!won||pose>0}/>
         </Tap>
-        <View style={{position:'absolute',right:-size*.41,top:0,transform:[{rotate:'10deg'}]}} pointerEvents="none">
+        <View style={{position:'absolute',right:-size*(inline?.28:.41),top:0,transform:[{rotate:'10deg'}]}} pointerEvents="none">
          <Frame name={'divine/'+(won?'bravo':'respect')} size={size*.68} index={reduced?5:Math.min(11,Math.floor(celebration*12))}/>
         </View>
-       </View>:<Pic name={'realm/'+ids.indexOf(active)} size={Math.min(w*.63,h*(compact?.225:.255))}/>}
-      {done&&<View style={{height:size*.22}}/>}
-      <T color={white} title size={28}>{titles[active]}</T>
-      <T color={gold} size={15}>{net.hostedTest?'Local multiplayer':'Online'}</T>
+       </View>:<Pic name={'realm/'+ids.indexOf(active)} size={Math.min(w*.63,h*(compact?(large?.155:.19):.255))}/>}
+      {done&&!inline&&<View style={{height:size*.22}}/>}
+      <View style={inline?{flex:1}:undefined}>
+       <T color={white} title size={inline?20:compact?23:28}>{titles[active]}</T>
+       <T color={gold} size={15}>{net.hostedTest?'Local multiplayer':'Online'}</T>
+      </View>
     </View>
-    {!d?<><CTA label="Race live" testID="duel-live" disabled={busy} onPress={()=>send({op:'duel.create',game,locale:save.locale,sync:true})}/>
-     <Option label="Play later" tid="duel-later" action={()=>send({op:'duel.create',game,locale:save.locale,sync:false})} icon="icons/play"/>
+    {!d?<><CTA {...primary} label="Race live" testID="duel-live" disabled={busy} onPress={()=>send({op:'duel.create',game,locale:save.locale,sync:true})}/>
+     <Option label="Play later" tid="duel-later" tone="blue" disabled={busy} action={()=>send({op:'duel.create',game,locale:save.locale,sync:false})} icon="icons/play"/>
      <View style={{...row,gap:8}}>
-       <TextInput accessibilityLabel={translate(save.locale,'Room code')} testID="duel-entry" style={{backgroundColor:white,padding:13,fontSize:18,fontFamily:'Onest',borderRadius:12,color:ink,flex:1,width:0,minWidth:0}} value={entry} onChangeText={write} maxLength={32} placeholder="ABC123" autoCapitalize="characters" autoCorrect={false}/>
-       <CTA label="Join" testID="duel-join" disabled={!entry.trim()||busy} onPress={()=>send({op:'duel.join',code:entry.trim()})}/>
+       <TextInput accessibilityLabel={translate(save.locale,'Room code')} testID="duel-entry" style={{backgroundColor:white,height:50,paddingHorizontal:13,fontSize:18,fontFamily:'Onest',borderRadius:12,color:ink,flex:1,width:0,minWidth:0}} value={entry} onChangeText={write} onSubmitEditing={join} maxLength={32} placeholder="ABC123" placeholderTextColor="#546479" autoCapitalize="characters" autoCorrect={false}/>
+       <Tap face="blue" label="Join" testID="duel-join" disabled={!entry.trim()||busy} onPress={join} style={{minHeight:50,minWidth:86,paddingHorizontal:14}}>
+        <T title size={18} color={white}>Join</T>
+       </Tap>
      </View>
      <Option tid="friends" label="Play with friends" icon="icons/crew" action={()=>go('Rooms')}/>
      {recent.map(r=><Option key={r.id} label={titles[r.game]} note={r.code+' · '+r.state} action={()=>select(r)}/>)}
@@ -135,8 +142,8 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
            <Pic name="icons/crew" size={36} style={{marginTop:face*.5-23}}/>}
          </View>
          <T title size={19} color={white}>{i?'Rival':'You'}</T>
-         <T title size={done?44:large?21:26} color={win?'#FFF59B':white} testID={i?'duel-rival':'duel-me'}>{s?.score??(s?.ready?'Ready':'–')}</T>
-         {s?.ms!=null&&<T size={17} color="#EFF8FF" verbatim>{(s.ms/1000).toFixed(3)} s</T>}
+         <T title size={inline?36:done?44:large?21:26} color={win?'#FFF59B':white} testID={i?'duel-rival':'duel-me'}>{s?.score??(s?.ready?'Ready':'–')}</T>
+         {s?.ms!=null&&<T size={17} color="#EFF8FF" verbatim>{(s.ms/1000).toFixed(3).replace('.',save.locale==='en'?'.':',')}{save.locale==='sr'?' с':' s'}</T>}
         </LinearGradient>
        })}
      </View>
@@ -145,11 +152,11 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
        <T color="#CBE3F2">{d.rival?'Both players joined':'Room code'}</T>
        <T title size={32} color={white} verbatim testID="duel-code">{d.code}</T>
        {d.sync&&!d.me.done?(d.me.ready?<T color={gold}>Waiting for both players</T>:
-       <CTA label="Ready" testID="duel-ready" disabled={busy} onPress={()=>send({op:'duel.ready',duel:d.id})}/>):
-       !d.me.done?<CTA label="Start round" testID="duel-start" disabled={busy} onPress={()=>send({op:'duel.start',duel:d.id,locale:save.locale})}/>:<T color={gold}>Waiting for your rival</T>}
-       <Option label="Share room" tid="duel-share" action={share} icon="icons/banner"/>
+       <CTA {...primary} label="Ready" testID="duel-ready" disabled={busy} onPress={()=>send({op:'duel.ready',duel:d.id})}/>):
+       !d.me.done?<CTA {...primary} label="Start round" testID="duel-start" disabled={busy} onPress={()=>send({op:'duel.start',duel:d.id,locale:save.locale})}/>:<T color={gold}>Waiting for your rival</T>}
+       <Option label="Share room" tid="duel-share" tone="blue" action={share} icon="icons/banner"/>
      </>}
-     {done&&<><CTA label="Play again" testID="duel-again" onPress={back}/><Tap label="Back to map" style={center} onPress={()=>go('Map')}><T color={white} title>Back to map</T></Tap></>}
+     {done&&<><CTA {...primary} label="Play again" testID="duel-again" onPress={back}/><Tap face="slate" label="Back to map" style={{minHeight:50,paddingHorizontal:12}} onPress={()=>go('Map')}><T color={white} title>Back to map</T></Tap></>}
     </>}
     {!!message&&<T testID="duel-message" color={gold}>{message}</T>}
    </ScrollView>
