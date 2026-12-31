@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Recover a shared round
+
+- A saved move can survive a reload after an interrupted [room](docs/room-return.md), [duel](docs/duel-return.md) or [territory attack](docs/war-return.md). The player can check their result without starting a new puzzle. Nobody Said That stores only accepted spellings.
+- Clean checkout `a67b6ed` passed all 630 tests with PostgreSQL. The unpacked game passed 12 room cases, ten duels, four frontier recoveries, 30 connected rounds, 32 solo interruption cases, 22 rapid or expired turns and nine return journeys. An initial WebKit timeout after Later did not recur in six additional live races or the full rerun.
+- Three packaging runs produced identical archives of 65,901,443 bytes. Ten cold-launch scenarios passed. The first move was ready at 5.81 seconds on the simulated 8 Mbps link. Android and iOS each exported 804 media assets. Signed applications and real devices remain unverified.
+
 ## 2026-12-31 · Reproducible local package
 
 - The clean `0eccaa3` checkout passed 612 tests including PostgreSQL. Three builds produced the same 65,899,371-byte archive. The extracted game passed 32 lost finishes, 30 connected rounds, nine return cases, 22 timing and expiry cases and ten graphics storage checks in Chromium and WebKit.

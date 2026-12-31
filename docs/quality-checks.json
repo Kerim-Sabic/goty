@@ -334,5 +334,47 @@
     "open_issues": "Browser storage can be evicted. Account, gameplay and other assets stay outside this record.",
     "evidence": "tests/renderer-store.mjs",
     "docs": "docs/return-play.md"
+  },
+  {
+    "id": "room-return",
+    "name": "Return to an interrupted room",
+    "git": "a67b6ed",
+    "family": "",
+    "automated": "12 cases in Chromium and WebKit. Recovered the original estimate or approved spelling. Verified closed rooms and already delivered answers.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Two seats per room in these browser cases. The host still decides whether time remains.",
+    "evidence": "tests/room-return.mjs",
+    "docs": "docs/room-return.md"
+  },
+  {
+    "id": "duel-return",
+    "name": "Recover a live or asynchronous duel",
+    "git": "a67b6ed",
+    "family": "",
+    "automated": "Ten matches passed on the packaged host, plus six compact WebKit repeats. Every credited result preserved its score and time.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "One earlier WebKit rejoin after Later timed out. Six focused repeats and a full rerun passed. The cause of the first timeout is unknown.",
+    "evidence": "tests/duel-return.mjs",
+    "docs": "docs/duel-return.md"
+  },
+  {
+    "id": "war-return",
+    "name": "Return to a contested frontier",
+    "git": "a67b6ed",
+    "family": "",
+    "automated": "Four web journeys recovered a single attack. Memory and PostgreSQL checked deadlines, scout use and repeating a committed result for war and raids.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Local database and browser coverage. Live staging and real devices remain open.",
+    "evidence": "tests/war-return.mjs",
+    "docs": "docs/war-return.md"
   }
 ]

@@ -35,3 +35,7 @@ On 31 December 2026 the revised build passed ten strict profiles. Eight interrup
 The interrupted player can also go to Play and check their saved round. If a new invitation is opened first, that invitation has priority. Each saved finish still belongs to the player and ticket that created it.
 
 The [shared recovery suite](../tests/shared-recovery.test.mjs) covers the deadline with both the memory store and PostgreSQL. A recorded result remains available after the deadline. A first submission after it ends cannot earn a scout. See the [compact screenshots](../design-log/shared-recovery/README.md).
+
+## Repeating the packaged check
+
+The clean package from `a67b6ed` passed the ten-match matrix in Chromium and WebKit. In the first pass one WebKit player timed out while returning through Later. Six targeted synchronous matches and the full rerun settled with the right awards. No answer loss recurred. The original timeout had no stored control state, so its cause is unresolved. Failure diagnostics now record only known control names, seat number and request counts.

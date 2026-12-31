@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 17:11:44 UTC · Wall time elapsed 4h 39m 31s · Remaining 43h 20m 29s
+Checkpoint 2026-12-31 17:50:50 UTC · Wall time elapsed 5h 18m 37s · Remaining 42h 41m 23s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,4 +16,4 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-Remote checked at `0eccaa3`. GitHub main, the 891-file ZIP and a verified full-history Git bundle match. Clean checkout passed 612 tests with PostgreSQL. Both mobile exports matched 804 files. The extracted package passed cold launch, 30 connected rounds, 32 interrupted finishes, 22 rapid-action cases, ten renderer storage profiles and nine return cases. First lock ready at 5.92 seconds on a simulated 8 Mbps link with 150 ms latency. Next check shared play interruptions and the native release path. Signed device builds, live services, purchases and store submission remain open.
+Remote checked at `a67b6ed`. GitHub main and the verified Git bundle match the 891-file local playtest. A clean checkout passed all 630 tests with PostgreSQL. Both mobile exports matched the 804 assets. Inside the extracted game, 12 room, 10 duel and four territory journeys passed in two browsers. One initial WebKit duel timed out after Later. Six focused repeats and the full matrix passed. [Recovery evidence](design-log/shared-recovery/README.md) covers lost requests and replies. Next verify sharing, cancellation and local file cleanup on both native implementations. Signed builds, live services, purchases and store submission remain open.

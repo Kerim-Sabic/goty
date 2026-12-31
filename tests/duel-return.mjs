@@ -30,7 +30,18 @@ async function exercise(browser,name){
    contexts.push(ctx)
    const p=await ctx.newPage()
    p.setDefaultTimeout(12000)
-   const id=k=>p.getByTestId(k),see=k=>id(k).waitFor(),click=k=>id(k).click()
+   const id=k=>p.getByTestId(k)
+   const interact=async(k,action)=>{
+     try{await action(id(k))}
+     catch(e){
+       // Only fixed control names and counts. Invitations and tickets are private.
+       const controls=await p.evaluate(()=>Array.from(document.querySelectorAll('[data-testid]'))
+         .map(el=>el.getAttribute('data-testid')).filter(k=>/^(duels|duel-(entry|join|resume|start|me|ready|again)|guess|recover-finish|retry-finish|navigation|finish-later)$/.test(k))).catch(()=>[])
+       console.error(tag,'seat',seat,'expected',k,'visible screen controls',controls.join(','),'issues',x.starts.length,'finishes',x.finishes.length)
+       throw e
+     }
+   }
+   const see=k=>interact(k,el=>el.waitFor()),click=k=>interact(k,el=>el.click())
    const x={id,see,click,p,seat,finishes:[],starts:[],views:[],hellos:0}
    x.state=()=>p.evaluate(k=>{
      const j=JSON.parse(localStorage.getItem(k))
@@ -237,7 +248,9 @@ async function exercise(browser,name){
          if(sync){
            // An incoming invitation has priority over a generic boot prompt.
            // On a live race, rejoining must not restart the timer or the puzzle.
+           stage='invite after deferral'
            await a.load(invitation())
+           stage='rejoin after deferral'
            await a.join('duel-resume')
            await a.shot('return')
            check(await a.id('guess').count()===0&&a.starts.length===1,'dealt again')
