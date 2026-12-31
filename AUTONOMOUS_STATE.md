@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 14:40:07 UTC · Wall time elapsed 2h 7m 54s · Remaining 45h 52m 6s
+Checkpoint 2026-12-31 14:46:28 UTC · Wall time elapsed 2h 14m 15s · Remaining 45h 45m 45s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,4 +16,4 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-Remote checked at `22e0c79`. GitHub main and development both reached this verified release of the local playtest. Clean checkout, 500 PostgreSQL-backed and other tests, portable ZIP extraction, Chromium and WebKit first sessions, rematches and 165 audio checks passed. Complete Git history bundled separately. The Cloudbreak assets passed the art review. Verify wardrobe audio, private ownership and a server-stamped Scale cutover in isolation. Keep production activation off.
+Remote checked at `d89ea0e`. Stable main is 22e0c79. GitHub has the private Cloudbreak wardrobe and sound. Browser profiles verified all four languages and eight gesture files. The versioned Scale candidate passed 525 tests, including the disposable PostgreSQL migration. Local hosts verified the legacy and sight rulers. Guard against offline art failure before promotion. The hosted schedule remains disabled. Next assess the eight Meridian concepts.

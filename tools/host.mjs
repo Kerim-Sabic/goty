@@ -5,6 +5,7 @@ import {createReadStream} from 'node:fs'
 import {stat,readFile,realpath} from 'node:fs/promises'
 import {randomUUID} from 'node:crypto'
 import {resolve,sep,extname} from 'node:path'
+import {readScaleSchedule} from '../packages/game-core/scaleRevision.ts'
 import {createRooms} from '../server/rooms.ts'
 import {createCrossings} from '../server/crossing.ts'
 import {createGifts} from '../server/gifts.ts'
@@ -14,7 +15,8 @@ const root=await realpath(resolve(process.argv[2]||'dist'))
 const auto=process.argv[3]==='auto'
 let port=auto?8150:Number(process.argv[3]||8150)
 if(!Number.isSafeInteger(port)||port<1024||port>65535)throw Error('Invalid port')
-const local=createLocal(),rooms=createRooms({looks:local.looks}),gifts=createGifts({local}),crossings=createCrossings({local})
+const scaleSchedule=readScaleSchedule(process.env)
+const local=createLocal({scaleSchedule}),rooms=createRooms({looks:local.looks,scaleSchedule}),gifts=createGifts({local}),crossings=createCrossings({local})
 let origin='http://127.0.0.1:'+port
 const types={'.webp':'image/webp','.ico':'image/x-icon','.html':'text/html;charset=UTF-8','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.wasm':'application/wasm','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2'}
 let cookie='witlands_play_'+port

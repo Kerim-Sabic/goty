@@ -12,7 +12,8 @@ import {
 } from '../packages/game-core/world.ts'
 import {WIRE, type Capture, type DailyGame, type Duel, type Fault, type Feed, type Finish, type Match, type Me, type Realm, type Reply, type Report, type Seat, type Ticket} from './contract.ts'
 import {lookResolver, type Looks} from './looks.ts'
-import {deal, registry as standard, type Registry} from './registry.ts'
+import {deal, pluginOf, registry as standard, type Registry} from './registry.ts'
+import {OFF, clientSupports, parseClientRevs, scaleSchedule, stampScale, type IssueInput, type ScaleSchedule} from '../packages/game-core/scaleRevision.ts'
 import {withoutPlayer, type Batch, type Commit, type Doc, type ReportRow, type Store, type TicketRow} from './store.ts'
 
 export const LIMIT_MS = {daily: 15 * 60_000, endless: 15 * 60_000, duel: 10 * 60_000, war: 10 * 60_000, raid: 10 * 60_000}
@@ -52,6 +53,8 @@ type DuelData = {
   attempt?: string
   code: string, game: GameId, seed: number, difficulty: Difficulty, variant: string | null, sync: boolean, cutoff: number | null
   createdAt: number, expiresAt: number, startAt: number | null, seats: DuelSeat[], over: boolean
+  /** To Scale rules stamped at creation. Absent: legacy, forever. */
+  scaleRev?: string
 }
 type SiegeData = {
   size: 1 | 5, status: 'lobby' | 'live' | 'done', queue: string, createdAt: number, startAt: number | null
@@ -191,6 +194,7 @@ function duelView(id: string, d: DuelData, user: string, looks?: Looks): Duel {
     score: s.done && (own || open) ? s.score : null, ms: s.done && (own || open) ? s.ms : null,
     ...(looks?.has(s.user) ? {look: looks.get(s.user)!} : {})})
   return {id, code: d.code, game: d.game, difficulty: d.difficulty, ...(d.variant ? {variant: d.variant} : {}), sync: d.sync,
+    ...(d.scaleRev ? {scaleRev: d.scaleRev as Duel['scaleRev']} : {}),
     state: decided(d) ? 'done' : d.seats.length < 2 ? 'open' : d.sync && d.startAt === null ? 'ready' : 'live',
     startAt: d.startAt, expiresAt: d.expiresAt, seat, me: show(d.seats[seat], true), rival: rival ? show(rival, false) : null, winner: winner(d)}
 }
@@ -224,10 +228,23 @@ export type EngineOptions = {
   onError?: (error: unknown) => void
   /** How long a resolved look is remembered, in ms. The default suits a polled lobby. */
   lookTtl?: number
+  /** When To Scale revisions apply (scaleRevision.ts). The host reads it with readScaleSchedule(env). Default: off. */
+  scaleSchedule?: ScaleSchedule
 }
 
 export function createEngine(o: EngineOptions) {
   const store = o.store, registry = o.registry ?? standard, now = o.now ?? Date.now, random = o.random ?? dice
+  const schedule = o.scaleSchedule ? scaleSchedule(o.scaleSchedule) : OFF
+  /** The stamp for a new ticket or duel, from the schedule and what the client declared it supports. */
+  const stamp = (i: Omit<IssueInput, 'client'>, ask: any): {scaleRev?: string} => {
+    const s = stampScale({...i, client: parseClientRevs(ask?.supports?.scale)}, schedule)
+    if (s.ok) return s.scaleRev ? {scaleRev: s.scaleRev} : {}
+    return s.reason === 'upgrade' ? refuse('upgrade', {need: 'scale:' + s.need}) : refuse('rule', {reason: 'The size ladder is not played against others'})
+  }
+  /** A stamped round or duel goes only to a client that declared support for its stamp. */
+  const handOver = (stamped: {scaleRev?: string}, ask: any) => {
+    if (!clientSupports(parseClientRevs(ask?.supports?.scale), stamped.scaleRev)) refuse('upgrade', {need: 'scale:' + stamped.scaleRev})
+  }
   const id = (n: number) => Array.from({length: n}, () => alphabet[Math.floor(random() * alphabet.length)]).join('')
   const seed32 = () => Math.floor(random() * 4294967296) >>> 0
 
@@ -305,7 +322,8 @@ export function createEngine(o: EngineOptions) {
     return {key: t.key, kind: t.kind, id: t.game, mode: t.mode, seed: t.seed, difficulty: t.difficulty, locale: t.locale,
       ...(t.variant ? {variant: t.variant} : {}), ...(typeof t.meta?.target === 'number' ? {target: t.meta.target} : {}),
       ...(typeof t.meta?.hex === 'number' ? {hex: t.meta.hex} : {}), ...(t.kind === 'duel' && t.ref ? {duel: t.ref} : {}),
-      ...(t.kind === 'daily' ? {day: t.day} : {}), issuedAt: t.issuedAt, expiresAt: t.expiresAt, ...(snapshot ? {snapshot} : {})}
+      ...(t.kind === 'daily' ? {day: t.day} : {}), issuedAt: t.issuedAt, expiresAt: t.expiresAt, ...(snapshot ? {snapshot} : {}),
+      ...(t.scaleRev ? {scaleRev: t.scaleRev as Ticket['scaleRev']} : {})}
   }
   async function start(user: string, ask: any) {
     const game = oneOf(ask.game, ids), mode = oneOf(ask.mode, ['daily', 'endless'] as const), locale = oneOf(ask.locale, locales)
@@ -313,7 +331,8 @@ export function createEngine(o: EngineOptions) {
     const at = now()
     if (mode === 'endless') {
       const level = ask.difficulty === undefined ? 'easy' : oneOf(ask.difficulty, levels)
-      const t = row(user, 'endless', game, mode, seed32(), level, locale, variantOf(game, mode, ask.variant), at)
+      const variant = variantOf(game, mode, ask.variant)
+      const t = row(user, 'endless', game, mode, seed32(), level, locale, variant, at, stamp({game, kind: 'endless', issuedAt: at, variant}, ask))
       if (await store.commit({issue: [t]}) !== 'ok') refuse('conflict')
       return {ticket: await ticketFor(t)}
     }
@@ -322,8 +341,9 @@ export function createEngine(o: EngineOptions) {
     const day = utcDate(at)
     for (let i = 0; i < 2; i++) {
       const dealt = (await store.dailies(user, day)).find(t => t.game === game)
-      if (dealt) return dealt.settledAt !== null || at > dealt.expiresAt ? refuse('daily_used') : {ticket: await ticketFor(dealt)}
-      const t = row(user, 'daily', game, mode, dailySeed(game, day), 'medium', locale, null, at)
+      if (dealt && (dealt.settledAt !== null || at > dealt.expiresAt)) return refuse('daily_used')
+      if (dealt) { handOver(dealt, ask); return {ticket: await ticketFor(dealt)} }
+      const t = row(user, 'daily', game, mode, dailySeed(game, day), 'medium', locale, null, at, stamp({game, kind: 'daily', day, issuedAt: at}, ask))
       const done = await store.commit({issue: [t]})
       if (done === 'ok') return {ticket: await ticketFor(t)}
       if (done !== 'daily_used') refuse('conflict')
@@ -391,9 +411,11 @@ export function createEngine(o: EngineOptions) {
         const elapsedMs = at - t.issuedAt
         if (elapsedMs < 0 || elapsedMs < (entry.floor?.(moves) ?? 0)) refuse('too_fast')
         const snapshot = entry.snapshot && t.cutoffMs !== null ? await snapshotFor(t.locale, t.cutoffMs) : undefined
+        // The ticket's own stamped rules, forever. A stamp this build does not know throws here: a 500, logged, never scored.
+        const plugin = pluginOf(entry, t)
         const input = {round: deal(entry, t, snapshot), moves, elapsedMs}
         let score = -1
-        try { if (entry.plugin.validate(input)) score = entry.plugin.score(input) } catch { /* malformed moves are invalid moves */ }
+        try { if (plugin.validate(input)) score = plugin.score(input) } catch { /* malformed moves are invalid moves */ }
         if (score === -1) refuse('invalid_moves')
         if (!Number.isInteger(score) || score < 0 || score > 100) refuse('server')
         const out: Finish = {score, elapsedMs}, kept: Record<string, unknown> = {}
@@ -540,7 +562,9 @@ export function createEngine(o: EngineOptions) {
           const open = player.war ? await store.ticket(player.war) : null
           if (open && open.settledAt === null) {
             if (!canReopen(open, at)) throw new Late(open)
-            return open.kind === kind && open.meta.hex === hex ? {ticket: await ticketFor(open)} : refuse('busy')
+            if (open.kind !== kind || open.meta.hex !== hex) return refuse('busy')
+            handOver(open, ask)
+            return {ticket: await ticketFor(open)}
           }
           const w = step(rdoc.data.world as World, at)
           if (!w.players[user]) return refuse('no_realm')
@@ -548,10 +572,12 @@ export function createEngine(o: EngineOptions) {
           if (kind === 'war') {
             const issued = rule(() => attackTicket(w, user, hex, w.now))
             const target = inspectHex(w, w.players[user].crew, hex).score
-            t = row(user, kind, issued.game, 'war', issued.seed, issued.difficulty, locale, null, at, {ref: rdoc.id, meta: {hex, issued, target}})
+            t = row(user, kind, issued.game, 'war', issued.seed, issued.difficulty, locale, null, at,
+              {ref: rdoc.id, meta: {hex, issued, target}, ...stamp({game: issued.game, kind, issuedAt: at}, ask)})
           } else {
             rule(() => raid(w, user, hex, 0, w.now))      // refuses unless this is a scouted, standing ruin
-            t = row(user, kind, w.tiles[hex].game, 'war', seed32(), 'hard', locale, null, at, {ref: rdoc.id, meta: {hex, target: BOSS}})
+            t = row(user, kind, w.tiles[hex].game, 'war', seed32(), 'hard', locale, null, at,
+              {ref: rdoc.id, meta: {hex, target: BOSS}, ...stamp({game: w.tiles[hex].game, kind, issuedAt: at}, ask)})
           }
           if (!registry[t.game]) return refuse('game')
           tx.batch.issue = [t]
@@ -615,6 +641,7 @@ export function createEngine(o: EngineOptions) {
           const old = closeDuel(doc.data, at)
           if (old.game !== game || old.sync !== sync || old.difficulty !== level || old.variant !== variant ||
               old.seats[0].locale !== locale) return bad()
+          handOver(old, ask)
           return {duel: await showDuel(did, old, user)}
         }
         if (doc && !decided(closeDuel(doc.data, at))) live.push(did)
@@ -625,6 +652,8 @@ export function createEngine(o: EngineOptions) {
       const d: DuelData = {code, game, seed: seed32(), difficulty: level, variant, sync,
         ...(attempt ? {attempt} : {}),
         cutoff: registry[game]?.snapshot ? Date.parse(utcDate(at)) : null, createdAt: at,
+        // Stamped once, here. Seats joining or starting later keep it whatever the schedule says by then.
+        ...stamp({game, kind: 'duel', issuedAt: at, createdAt: at, variant}, ask),
         expiresAt: at + (sync ? DUEL_SYNC_MS : DUEL_OPEN_MS), startAt: null, seats: [seatFor(user, locale)], over: false}
       const did = id(12)
       tx.put('duel', did, d, 'code:' + code, null)
@@ -640,6 +669,7 @@ export function createEngine(o: EngineOptions) {
       const d = closeDuel(ddoc.data as DuelData, at)
       if (d.seats.some(s => s.user === user)) return {duel: await showDuel(ddoc.id, d, user)}
       if (d.over || d.seats.length > 1 || at > d.expiresAt) return refuse('duel')
+      handOver(d, ask)
       const {doc: pdoc, data: player} = await playerOf(user)
       const joined = {...d, seats: [...d.seats, seatFor(user, d.seats[0].locale)]}
       tx.put('duel', ddoc.id, joined, ddoc.tag, ddoc)
@@ -655,6 +685,7 @@ export function createEngine(o: EngineOptions) {
       if (!d.sync || d.over) return refuse('duel')
       // A second tap, or a request sent again after a lost reply, changes nothing and tells nobody.
       if (d.seats.some(s => s.user === user && s.ready)) return {duel: await showDuel(ddoc.id, d, user)}
+      handOver(d, ask)
       let seats = d.seats.map(s => s.user === user ? {...s, ready: true} : s), startAt = d.startAt
       if (startAt === null && seats.length === 2 && seats.every(s => s.ready)) {
         startAt = at + COUNTDOWN_MS
@@ -670,13 +701,14 @@ export function createEngine(o: EngineOptions) {
     return atomically(async tx => {
       const {ddoc, d} = await duelOf(user, ask), at = now(), seat = d.seats.find(s => s.user === user)!
       const dealt = seat.key ? await store.ticket(seat.key) : null
-      if (dealt) return {duel: await showDuel(ddoc.id, d, user), ticket: await ticketFor(dealt)}
+      if (dealt) { handOver(dealt, ask); return {duel: await showDuel(ddoc.id, d, user), ticket: await ticketFor(dealt)} }
       // No round is dealt once the duel is over, this seat let its round run out, or the time to get going has passed.
       if (d.over || seat.done || at > d.expiresAt && seat.due === null) return refuse('duel')
       if (d.sync && (d.startAt === null || at < d.startAt)) return refuse('wait', d.startAt === null ? {} : {startAt: d.startAt})
+      handOver(d, ask)
       const locale = ask.locale === undefined ? seat.locale : oneOf(ask.locale, locales), rival = d.seats.find(s => s.user !== user)
       const t = row(user, 'duel', d.game, 'duel', d.seed, d.difficulty, locale, d.variant, d.sync ? d.startAt! : at,
-        {ref: ddoc.id, cutoffMs: d.cutoff, meta: !d.sync && rival?.done ? {target: rival.score} : null})
+        {ref: ddoc.id, cutoffMs: d.cutoff, meta: !d.sync && rival?.done ? {target: rival.score} : null, ...(d.scaleRev ? {scaleRev: d.scaleRev} : {})})
       const next = {...d, seats: d.seats.map(s => s.user === user ? {...s, locale, key: t.key, due: t.expiresAt} : s)}
       tx.batch.issue = [t]
       tx.put('duel', ddoc.id, next, ddoc.tag, ddoc)
@@ -875,6 +907,7 @@ export function createEngine(o: EngineOptions) {
       (open.kind === 'war' || open.kind === 'raid') && typeof open.meta?.hex === 'number'
       ? {hex: open.meta.hex as number, kind: open.kind, expiresAt: open.expiresAt} : null
     return {user, day: utcDate(at), realm: player.realm, siege: seated ? match!.id : null, duels, feed: await store.feedHead(user), wire: WIRE,
+      ...(schedule.length ? {scaleSchedule:schedule} : {}),
       ...(war ? {war} : {})}
   }
 

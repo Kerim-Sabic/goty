@@ -7,13 +7,18 @@ import {line} from '../packages/game-core/line.ts'
 import {lockpick} from '../packages/game-core/lockpick.ts'
 import {matchNobody, nobody, type NobodyMoves, type NobodyRound, type NobodySnapshot} from '../packages/game-core/nobody.ts'
 import {perfect} from '../packages/game-core/perfect.ts'
-import {newComparison, scale} from '../packages/game-core/scale.ts'
+import {scale} from '../packages/game-core/scale.ts'
+import {dealScale, pluginForScale} from '../packages/game-core/scaleRevision.ts'
 import {top} from '../packages/game-core/top.ts'
 import {touchdown} from '../packages/game-core/touchdown.ts'
 
-export type Deal = {game: GameId, seed: number, difficulty: Difficulty, locale: Locale, mode: Mode, variant: string | null}
+export type Deal = {game: GameId, seed: number, difficulty: Difficulty, locale: Locale, mode: Mode, variant: string | null,
+  /** To Scale only: the ticket's stamp. Absent: legacy. */
+  scaleRev?: string | null}
 export type Entry = {
   plugin: Plugin<any, any>
+  /** The plugin for this deal when it depends on a stamp. Throws rather than pick one for a stamp it does not know. */
+  pluginFor?: (deal: Deal) => Plugin<any, any>
   /** How the round is built from a ticket. Must equal generateRound in src/Arcade.tsx. */
   round?: (deal: Deal, snapshot?: NobodySnapshot) => unknown
   /** Variants a player may ask for in endless play and duels. 'calm' is untimed and endless only. */
@@ -47,8 +52,8 @@ export const registry: Registry = {
   },
   scale: {
     plugin: scale, variants: /^step-[0-6]$/,
-    round: d => d.variant ? newComparison(+d.variant.slice(-1), d.seed, d.difficulty, d.mode)
-      : scale.generate(d.seed, d.difficulty, d.locale, d.mode),
+    // Unstamped deals are the legacy rules, exactly as before revisions.
+    round: d => dealScale(d), pluginFor: d => pluginForScale(d),
     floor: () => 250,
   },
   touchdown: {plugin: touchdown, floor: () => 250},
@@ -72,6 +77,10 @@ export const registry: Registry = {
   top: {plugin: top, floor: m => 120 * count(m?.picks)},
 }
 
+/** The plugin that validates and scores this deal. */
+export function pluginOf(entry: Entry, d: Deal): Plugin<any, any> {
+  return entry.pluginFor ? entry.pluginFor(d) : entry.plugin
+}
 export function deal(entry: Entry, d: Deal, snapshot?: NobodySnapshot) {
   return entry.round ? entry.round(d, snapshot) : entry.plugin.generate(d.seed, d.difficulty, d.locale, d.mode)
 }

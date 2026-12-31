@@ -9,7 +9,7 @@ export type Role=typeof roles[number]
 export const outfits=['Cloudbreak','Emberfall','Frostveil','Sunken Crown','Celestial']
 export const prizeNames=['Emberfall','Frostveil','Sunken Crown']
 export type Stat={count:number,best:number,xp:number,total:number}
-export type Entry={game:GameId,seed:number,mode:Mode,day:string,score:number,ms:number}
+export type Entry={scaleRev?:'sight-1',game:GameId,seed:number,mode:Mode,day:string,score:number,ms:number}
 export const blank:Stat={count:0,best:0,xp:0,total:0}
 export type Card={id:string,name:string,art?:string,description?:string}
 export type Save={
@@ -23,6 +23,8 @@ export type Save={
  version:2,locale:Locale,started:boolean,xp:number,rounds:number,scouts:number,role:Role,skin:number,
  chosen:boolean,world:number,heroSkins:string[],opened:number,owned:string[],landmark?:string,
  atlas:Card[],stats:Partial<Record<GameId,Stat>>,history:Entry[],
+ // Unlike history, this index survives the 512-entry activity limit.
+ scaleDays?:Record<string,'sight-1'>,
  daily:Record<string,number>,streak:number,lastDaily?:string,
  settings:{sound:boolean,haptics:boolean,reduced:boolean,large:boolean,calm:boolean,music:boolean,score:boolean,alerts:boolean},
  crew:number|null
@@ -84,6 +86,7 @@ export function reward(s:Save,entry:Entry,cards:Card[]=[]):Save{
   const key=day+'/'+game
   if(s.daily[key]!==-1)throw Error('Daily not open')
   next.daily={...s.daily,[key]:score}
+  if(game==='scale'&&entry.scaleRev==='sight-1')next.scaleDays={...s.scaleDays,[day]:entry.scaleRev}
   if(!s.settings.calm&&s.lastDaily!==day){
    const gap=s.lastDaily?(Date.parse(day)-Date.parse(s.lastDaily))/86400000:Infinity
    next.streak=gap<=3?s.streak+1:1

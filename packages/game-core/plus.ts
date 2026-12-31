@@ -1,3 +1,4 @@
+import {revisionOn,OFF,type ScaleSchedule} from './scaleRevision.ts'
 import {dailySeed,ids,utcDate,type GameId} from './common.ts'
 import type {Entry,Save} from './progress.ts'
 import {hasPlus} from './achievements.ts'
@@ -21,11 +22,14 @@ export function archiveMonth(save:Save,offset=0,now=Date.now()){
 }
 
 /** Preserve Daily generation. Callers must bypass Daily consumption and settlement. */
-export function archiveRound(save:Save,game:GameId,day:string,now=Date.now()){
+export function archiveRound(save:Save,game:GameId,day:string,now=Date.now(),schedule:ScaleSchedule=OFF){
   if(!hasPlus(save)||!ids.includes(game)||typeof day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(day))return
   const stamp=Date.parse(day+'T00:00:00Z')
   if(!Number.isFinite(stamp)||utcDate(stamp)!==day||stamp<launch||!(stamp+dayMs<=now&&Number.isFinite(now)))return
-  return {id:game,day,mode:'daily',difficulty:'medium',seed:dailySeed(game,day),locale:save.locale,archive:true,unranked:true} as const
+  // A saved Daily owns its revision, including the absence of a stamp.
+  // For a missed day use the schedule supplied by the host.
+  const rev=game==='scale'?(save.scaleDays?.[day]??(save.daily?.[day+'/scale']==null?revisionOn(schedule,day):undefined)):undefined
+  return {...(rev?{scaleRev:rev}:{}),id:game,day,mode:'daily',difficulty:'medium',seed:dailySeed(game,day),locale:save.locale,archive:true,unranked:true} as const
 }
 
 const validScore=(score:number)=>Number.isInteger(score)&&score>=0&&score<=100

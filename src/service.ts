@@ -1,6 +1,7 @@
 import {Platform,AppState} from 'react-native'
 import {useEffect,useRef,useState,useCallback} from 'react'
 import type {Ask,Answers,Call,Realm,Ticket,Reply} from '../server/contract'
+import {CLIENT_SCALE_REVS} from '../packages/game-core/scaleRevision'
 import {WIRE,topics} from '../server/contract'
 import {backend,configured} from './cloud'
 import {local} from './campaign'
@@ -20,7 +21,7 @@ export class RuleError extends Error {
  fault:string
  startAt?:number
  constructor(response:{error:string,reason?:string,startAt?:number}){
-  const labels:Record<string,string>={limit:'Daily limit reached',invalid_moves:'Round rejected',expired:'Round expired',wait:'Waiting for both players',busy:'Finish the open round first',too_fast:'Moves arrived too early',auth:'Sign in through Save your land',duel:'Check your duel code',daily_used:'Daily already played',no_realm:'Join a crew first',conflict:'The world changed. Try again.',game:'Game unavailable'}
+  const labels:Record<string,string>={upgrade:'Update Witlands to reconnect',limit:'Daily limit reached',invalid_moves:'Round rejected',expired:'Round expired',wait:'Waiting for both players',busy:'Finish the open round first',too_fast:'Moves arrived too early',auth:'Sign in through Save your land',duel:'Check your duel code',daily_used:'Daily already played',no_realm:'Join a crew first',conflict:'The world changed. Try again.',game:'Game unavailable'}
   super(labels[response.error]??response.reason??'Round unavailable')
   this.fault=response.error;this.startAt=response.startAt
  }
@@ -51,7 +52,8 @@ export function useService(){
  const call=hostedTest?development:cloud
  const request:Request=useCallback(async <A extends Ask>(body:A)=>{
     const id=generation.current
-    const result=await withDeadline(call(body))
+    const supported=body.op==='round.start'||body.op==='war.attack'||body.op==='war.raid'||body.op.startsWith('duel.')
+    const result=await withDeadline(call(supported?{...body,supports:{scale:[...CLIENT_SCALE_REVS]}}:body))
     if(id!==generation.current)throw Error('Account changed')
     if(!result.ok)throw new RuleError(result)
     return result

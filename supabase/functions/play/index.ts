@@ -9,6 +9,7 @@
 // calling. The player id comes from the verified token, never from the body.
 import {createClient} from 'npm:@supabase/supabase-js@2.121.0'
 import {corsHeaders} from 'npm:@supabase/supabase-js@2.121.0/cors'
+import {readScaleSchedule} from '../../../packages/game-core/scaleRevision.ts'
 import {createEngine} from '../../../server/engine.ts'
 import {createHandler} from '../../../server/http.ts'
 import {sqlStore, viaSupabase} from '../../../server/supabase.ts'
@@ -26,6 +27,7 @@ function secret() {
 
 const admin = createClient(env('SUPABASE_URL'), secret(), {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false}})
 const engine = createEngine({
+  scaleSchedule: readScaleSchedule({SCALE_REV_SCHEDULE: env('SCALE_REV_SCHEDULE')}),
   store: sqlStore(viaSupabase(admin)),
   onError: error => console.error('play', error instanceof Error ? error.stack ?? error.message : error),
 })

@@ -18,6 +18,7 @@ import {scale,newComparison,chain} from '../packages/game-core/scale'
 import type {PlayProps} from './play'
 import {Nobody} from './Nobody'
 import {Perfect} from './Perfect'
+import {dealScale,resolveScale,sightScale} from '../packages/game-core/scaleRevision'
 import {scalePractice,usesScalePractice,parseScaleRevision} from '../packages/game-core/scalePresentation'
 import {ScaleView} from './ScaleView'
 import {Tap,T,CTA,useScreen,center,ink,white,gold} from './ui'
@@ -27,7 +28,7 @@ import {art} from './art'
 import {translate} from './words'
 
 export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
-export type Ticket={scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
+export type Ticket={incompatible?:boolean,scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  touchdown:{game:touchdown,Screen:Touchdown},
@@ -46,7 +47,8 @@ export function parseTicket(query:URLSearchParams):Ticket|undefined{
  const seed=Number(query.get('seed')??25)>>>0
  const date=query.get('day')
  const day=query.get('mode')==='daily'&&date&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&dailySeed(id,date)===seed?date:undefined
- return {id,seed,day,scaleRev:parseScaleRevision(query),
+ const scaleRev=parseScaleRevision(query)
+ return {id,seed,day,scaleRev,...(query.has('scaleRev')&&!scaleRev?{incompatible:true}:{}),
   difficulty:value('difficulty',['easy','medium','hard'],'easy'),
   mode:value('mode',['daily','endless','duel','war'],'endless'),
   locale:value('locale',['en','bs','hr','sr'],'en'),
@@ -62,6 +64,7 @@ export function replayVariant(id:GameId,variant?:string){
 }
 export function generateRound(ticket:Ticket){
  const {id,seed,difficulty,locale,mode,variant}=ticket
+ if(ticket.scaleRev!=null)return dealScale(ticket)
  if(usesScalePractice(ticket))return scalePractice.generate(seed,difficulty,locale,mode)
  if(id==='scale'&&variant&&/^step-[0-6]$/.test(variant))return newComparison(+variant.slice(-1),seed,difficulty,mode)
  if(id==='nobody')return nobody.generate(seed,difficulty,locale,mode,ticket.snapshot)
@@ -103,12 +106,13 @@ export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(c
  useEffect(()=>{
   if(ticket.mode==='endless'&&!ticket.archive&&!ticket.visit)return warmReplay(ticket.id)
  },[ticket.mode,ticket.archive,ticket.visit,ticket.id])
- const [round]=useState(()=>generateRound(ticket))
+ const [round]=useState(()=>ticket.incompatible||!resolveScale(ticket).ok?undefined:generateRound(ticket))
  const locked=useRef(false)
  const {game:legacy,Screen:original}=games[ticket.id]!
- const practice=usesScalePractice(ticket)
+ const sight=ticket.id==='scale'&&ticket.scaleRev==='sight-1'
+ const practice=sight||usesScalePractice(ticket)
  const Screen=practice?SightScale:original
- const game=practice?scalePractice:legacy
+ const game=sight?sightScale:practice?scalePractice:legacy
  const [error,fail]=useState(false)
  function finish(moves:any){
   if(locked.current)return
@@ -117,6 +121,10 @@ export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(c
   if(!game.validate(input)){fail(true);return}
   complete({...input,ticket,score:game.score(input)})
  }
+ if(!round)return <View testID="unsupported-round" style={{...center,flex:1,padding:20,gap:19}}>
+   <T verbatim title color={white} size={24}>{translate(ticket.locale,'Update Witlands to reconnect')}</T>
+   <CTA label={translate(ticket.locale,'Back')} onPress={exit}/>
+ </View>
  if(error)return <View style={{...center,flex:1,padding:20,gap:19}}><T verbatim title color={white} size={24}>{translate(ticket.locale,'Round rejected')}</T><CTA label={translate(ticket.locale,'Return')} onPress={exit}/></View>
  return <Screen {...ticket} round={round} startedAt={started} finish={finish} progress={progress} report={report} exit={exit}/>
 }

@@ -4,6 +4,7 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {ids,type GameId,type Locale} from '../packages/game-core/common'
 import {fallbackLook,lookOf,type PublicLook} from '../packages/game-core/publicLook'
 import {useInviteAttempt} from './inviteAttempt'
+import {CLIENT_SCALE_REVS} from '../packages/game-core/scaleRevision'
 import type {RoomAsk,RoomReply,RoomError,RoomView,RoomTicket} from '../server/rooms'
 import {games,PlaySession,titles} from './Arcade'
 import {Character,type Hub} from './Lodge'
@@ -52,6 +53,7 @@ const copy={
  unavailable:['Rooms need an online connection.','Za sobe je potrebna veza s internetom.','Za sobe je potrebna internetska veza.','За собе је потребна интернет веза.'],
 } satisfies Record<string,Line>
 const errors:Record<RoomError,Line>={
+ upgrade:['Update Witlands to join this round.','Ažuriraj Witlands za ovu rundu.','Ažuriraj Witlands za ovu rundu.','Ажурирај Witlands за ову рунду.'],
  auth:['Sign in to play with friends.','Prijavi se za igru s prijateljima.','Prijavi se za igru s prijateljima.','Пријави се за игру с пријатељима.'],
  invalid:['Check the eight-character code.','Provjeri kod od osam znakova.','Provjeri kod od osam znakova.','Провери код од осам знакова.'],
  expired:['Room closed or code not found.','Soba je zatvorena ili kod ne postoji.','Soba je zatvorena ili kod ne postoji.','Соба је затворена или код не постоји.'],
@@ -67,7 +69,8 @@ const errors:Record<RoomError,Line>={
  network:['Connection interrupted','Veza je prekinuta','Veza je prekinuta','Веза је прекинута'],
 }
 
-async function request(ask:RoomAsk):Promise<RoomReply>{
+async function request(body:RoomAsk):Promise<RoomReply>{
+ const ask={...body,supports:{scale:[...CLIENT_SCALE_REVS]}}
  try{
   if(hostedTest){
    const response=await fetch('/_rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)})

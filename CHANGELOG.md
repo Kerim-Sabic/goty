@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Versioned Scale after d89ea0e
+
+- Server-issued tickets, duels and private rooms can use an independent ruler. Legacy saves keep their score and original rules. Shared copies use the same seed, language, starting size and difficulty without revealing a room or ticket key. [Archive and retry behavior](docs/scale-history.md).
+- The [new room migration](supabase/migrations/20270101013000_room_scale_revision.sql) passed a disposable PostgreSQL upgrade from a populated legacy table. The test harness now decodes SQL text replies correctly.
+- 525 automated tests passed with no skips. [Browser rehearsal](docs/scale-wire-play.md) covered ten connected submissions, seven offline links and two retries. Interrupted artwork requests remain under investigation. No production activation or migration.
+
 ## 2026-12-31 · Island wardrobe after 84be63b
 
 - Four different games earn Ridge Post. Eight Cloudbreak previews share a stage with Canal Keepers and Festival of Lights. [Before and after](design-log/cloudbreak/README.md) show the corrected costume heights and compact controls.

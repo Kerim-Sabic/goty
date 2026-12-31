@@ -77,8 +77,11 @@ function shareChallengeLink(ticket:Ticket){
  const base=Platform.OS==='web'?window.location.origin+window.location.pathname:process.env.EXPO_PUBLIC_WEB_URL||'witlands://play'
  const q=new URLSearchParams({game:ticket.id,mode:ticket.mode,locale:ticket.locale,difficulty:ticket.difficulty,seed:String(ticket.seed)})
  if(ticket.variant)q.set('variant',ticket.variant)
- if(usesScalePractice(ticket))q.set('scaleRev','sight-1')
- if(ticket.mode==='daily'&&ticket.day)q.set('day',ticket.day)
+ // Shared copies are always private attempts. A room or Daily key never leaves the device.
+ if(usesScalePractice(ticket)||ticket.scaleRev==='sight-1'){
+   q.set('mode','endless')
+   q.set('scaleRev','sight-1')
+ }else if(ticket.mode==='daily'&&ticket.day)q.set('day',ticket.day)
  return base+'?'+q
 }
 export function Game({availableWidth}:{availableWidth?:number}={}){
@@ -364,7 +367,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    saveJourney(j=>{
      if(j.lastSettlement===t.key)return j
      const s=t.mode==='daily'?{...j.save,daily:{...j.save.daily,[day+'/'+t.id]:-1}}:j.save
-     const newSave=reward(s,{game:t.id,score,ms:elapsedMs,mode:t.mode,day,seed:t.seed},cards)
+     const newSave=reward(s,{game:t.id,score,ms:elapsedMs,mode:t.mode,day,seed:t.seed,...(t.scaleRev?{scaleRev:t.scaleRev}:{})},cards)
      if(daily&&!newSave.settings.calm)newSave.streak=daily.streak
      // Server settlement already awards its own crew a scout. The personal
      // campaign has its own world ledger. Keep the displayed reward there too.
@@ -743,7 +746,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     return ids
   }:undefined}/>
   if(page==='Plus')return <Plus {...hub} lastReplay={replayOwner.current===net.user&&result?.ticket.archive&&result.ticket.day?{game:result.ticket.id,day:result.ticket.day,score:result.score,ms:result.elapsedMs}:undefined} archive={(id,day)=>{
-    const t=archiveRound(save,id,day)
+    const t=archiveRound(save,id,day,Date.now(),net.hello?.scaleSchedule)
     if(t&&games[id])session(t)
   }}/>
   if(page==='Pass')return <Season {...hub} world={world} player={local}/>

@@ -178,7 +178,9 @@ async function connect() {
     for (const key of keys) if (!types[key]) throw new Error(`public.${fn} has no argument ${key}`)
     const list = keys.map((key, i) => `${key} => $${i + 1}::text::${types[key]}`)
     const values = keys.map(key => args[key] == null ? null : /json/.test(types[key]) ? JSON.stringify(args[key]) : String(args[key]))
-    const {rows: [row]} = await db.query(`select public.${fn}(${list.join(', ')})::text as out`, values)
+    // Rooms return SQL text ('ok', 'conflict'), while other RPCs return JSONB.
+    // Serialize the SQL value itself, as PostgREST does for either return type.
+    const {rows: [row]} = await db.query(`select to_jsonb(public.${fn}(${list.join(', ')}))::text as out`, values)
     return row.out === null ? null : JSON.parse(row.out)
   }
   const rpc = rpcOn(service)

@@ -1,5 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.121.0'
 import {lookResolver,type LookResolver} from '../../../server/looks.ts'
+import {readScaleSchedule} from '../../../packages/game-core/scaleRevision.ts'
 import {createRooms,roomStore} from '../../../server/rooms.ts'
 import {sqlLooks,viaSupabase} from '../../../server/supabase.ts'
 
@@ -12,6 +13,7 @@ const respond=(body:object,status=200)=>Response.json(body,{status,headers})
 // The looks of the players in a room: what each chose through the play function, shown only as far as
 // the shop's record proves. Remembered for a few seconds across the polls of a warm function.
 let looks:LookResolver|undefined
+const scaleSchedule=readScaleSchedule({SCALE_REV_SCHEDULE:Deno.env.get('SCALE_REV_SCHEDULE')})
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response(null,{headers})
  if(req.method!=='POST')return respond({ok:false,error:'invalid'},405)
@@ -35,7 +37,7 @@ Deno.serve(async req=>{
   let ask:unknown
   try{ask=JSON.parse(body+decoder.decode())}catch{return respond({ok:false,error:'invalid'})}
   looks??=lookResolver(sqlLooks(viaSupabase(db)),{onError:e=>console.error('rooms looks',e instanceof Error?e.message:e)})
-  const rooms=createRooms({store:roomStore(viaSupabase(db)),looks:looks.of})
+  const rooms=createRooms({scaleSchedule,store:roomStore(viaSupabase(db)),looks:looks.of})
   return respond(await rooms.call(data.user.id,ask))
  }catch{return respond({ok:false,error:'network'},503)}
 })

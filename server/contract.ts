@@ -11,6 +11,8 @@ import type {Building, Phrase, World} from '../packages/game-core/world.ts'
 
 // Version 2 requires the same cross-list answer matcher on client and server.
 // Public looks (op look.set and the look fields below) are optional on both sides, so the number stays.
+// To Scale revisions (supports, scaleRev, 'upgrade') are optional too: an old client sends no supports and
+// is refused only while a revision is scheduled.
 export const WIRE = 2
 
 /** The hero and outfit a player lets others see: {role, skin} and nothing else. A missing look means the
@@ -38,7 +40,14 @@ export type Ticket = {
   expiresAt: number
   /** Nobody Said That only: frozen answer counts. Pass to nobody.generate as its fifth argument. */
   snapshot?: NobodySnapshot
+  /** To Scale rules this round was stamped with at issue. Absent: legacy. Deal it with dealScale from
+   * packages/game-core/scaleRevision.ts. A stamp the client does not know must not be played. */
+  scaleRev?: 'sight-1'
 }
+
+/** What a client build can play, sent on any ask. Capabilities only: the server alone picks the rules.
+ * A To Scale ticket or duel stamped with a revision missing here is refused with 'upgrade'. */
+export type Supports = {supports?: {scale?: string[]}}
 
 export type Me = {id: string, crew: number, banners: number, scouts: number}
 /** A capture as everybody in the realm may see it: the hex, the crew that took it, and what its captor wore
@@ -55,6 +64,8 @@ export type Realm = {
 export type Seat = {ready: boolean, started: boolean, done: boolean, progress: number, score: number | null, ms: number | null, look?: PublicLook}
 export type Duel = {
   id: string, code: string, game: GameId, difficulty: Difficulty, variant?: string, sync: boolean
+  /** To Scale rules stamped when the duel was created. Absent: legacy. Every seat's ticket carries the same. */
+  scaleRev?: 'sight-1'
   state: 'open' | 'ready' | 'live' | 'done'
   /** Synchronous duels only: both rounds are timed from this server instant. */
   startAt: number | null
@@ -89,7 +100,7 @@ export type Feed = {id: number, at: number, type: 'war' | 'duel' | 'siege' | 're
 export type Report = {id: string, prompt: string, locale: Locale, text: string, day: string, status: 'pending' | 'accepted'}
 export type DailyGame = {state: 'open' | 'started' | 'done', score?: number}
 
-export type Ask =
+export type Ask = Supports & (
   | {op: 'hello'}
   | {op: 'sync', after: number}
   | {op: 'daily.status'}
@@ -116,6 +127,7 @@ export type Ask =
   | {op: 'siege.move', match: string, move: SiegeMove}
   | {op: 'siege.leave', match: string}
   | {op: 'look.set', look: PublicLook}
+)
 
 export type Finish = {
   score: number
@@ -130,6 +142,7 @@ export type Finish = {
 
 export type Answers = {
   'hello': {
+    scaleSchedule?: import('../packages/game-core/scaleRevision.ts').ScaleSchedule
     user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number
     /** This player's own unfinished attack or ruin round in the current realm, while it can still be finished.
      * Ask war.attack or war.raid for the same hex to get its ticket back. Absent otherwise. */
@@ -183,12 +196,13 @@ export const errors = [
   'duel',          // unknown, full or finished duel
   'match',         // unknown match, or not seated in it
   'limit',         // daily report allowance used
+  'upgrade',       // this build cannot play the rules this round needs, see need (for example 'scale:sight-1')
 ] as const
 export type Fault = typeof errors[number]
 
 export type Reply<T = unknown> =
   | ({ok: true, now: number} & T)
-  | {ok: false, now: number, error: Fault, reason?: string, startAt?: number}
+  | {ok: false, now: number, error: Fault, reason?: string, startAt?: number, need?: string}
 export type Call = <A extends Ask>(ask: A) => Promise<Reply<Answers[A['op']]>>
 
 /** Private Realtime Broadcast topics, cloud only. Call client.realtime.setAuth() first. */
