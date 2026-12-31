@@ -1,0 +1,212 @@
+{
+  "runDate": "2026-12-31",
+  "target": "Automated browser inputs on a Windows workstation using local HTTP. Both browsers ran the extracted ZIP.",
+  "zipSha256": "35c7d9faa6f47cb6b589565eb5ad942bcd16517eb8adffabece1c75f51f13084",
+  "movieSha256": "1c70c7de137225b782383b6a3a10daa39a4265192126a524465bb06de0d39e3b",
+  "node": {
+    "tests": 254,
+    "pass": 254,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "postgresql": 50
+  },
+  "calendar": {
+    "days": 90,
+    "passed": 2610,
+    "review": 52
+  },
+  "season": {
+    "runs": 16,
+    "sizes": [
+      91,
+      169
+    ],
+    "finalWeekRegularRivalCaptures": [
+      111,
+      118,
+      137,
+      135,
+      103,
+      139,
+      130,
+      110,
+      297,
+      311,
+      336,
+      303,
+      291,
+      312,
+      322,
+      297
+    ]
+  },
+  "browsers": {
+    "chromium": {
+      "opening": {
+        "1366-light": {
+          "height": 768,
+          "captureMs": 1935.8,
+          "nextBoardMs": 85.7,
+          "guess": "30 cm"
+        },
+        "360-dark": {
+          "height": 740,
+          "captureMs": 1954.1,
+          "nextBoardMs": 101.5,
+          "guess": "30 cm"
+        },
+        "390-light": {
+          "height": 844,
+          "captureMs": 1997.5,
+          "nextBoardMs": 110.9,
+          "guess": "30 cm"
+        },
+        "430-dark": {
+          "height": 932,
+          "captureMs": 1954.5,
+          "nextBoardMs": 114.7,
+          "guess": "30 cm"
+        }
+      },
+      "restartMs": {
+        "chain": 49,
+        "nobody": 48,
+        "lockpick": 49,
+        "top": 48,
+        "touchdown": 48,
+        "perfect": 48,
+        "lasso": 49,
+        "lineDrag": 50,
+        "line": 47
+      },
+      "multiplayer": {
+        "errors": [],
+        "daily": {
+          "lostResponse": true,
+          "retryCount": 1,
+          "awardedOnce": true,
+          "score": 54
+        },
+        "duelCreationRetries": 2,
+        "async": [
+          "44",
+          "44"
+        ],
+        "live": [
+          "53",
+          "50"
+        ],
+        "war": {
+          "members": 2,
+          "banners": 4,
+          "resumed": true,
+          "emoteReceived": true
+        },
+        "siege": {
+          "size": 1,
+          "humans": 2,
+          "bots": 0,
+          "restored": true
+        }
+      },
+      "invitation": {
+        "engine": "chromium",
+        "retryKeptCode": true,
+        "invitePrefilled": true,
+        "rejoined": true,
+        "scores": [
+          "53",
+          "53"
+        ],
+        "fields": [
+          [
+            "code",
+            "moves",
+            "op"
+          ],
+          [
+            "code",
+            "moves",
+            "op"
+          ]
+        ],
+        "errors": []
+      }
+    },
+    "webkit": {
+      "opening": {
+        "390-light": {
+          "height": 844,
+          "captureMs": 2334,
+          "nextBoardMs": 99,
+          "guess": "30 cm"
+        }
+      },
+      "restartMs": {
+        "chain": 91,
+        "nobody": 60,
+        "lockpick": 105,
+        "top": 63,
+        "touchdown": 96,
+        "perfect": 97,
+        "lasso": 59,
+        "lineDrag": 80,
+        "line": 72
+      },
+      "multiplayer": {
+        "errors": [],
+        "daily": {
+          "lostResponse": true,
+          "retryCount": 1,
+          "awardedOnce": true,
+          "score": 54
+        },
+        "duelCreationRetries": 2,
+        "async": [
+          "48",
+          "48"
+        ],
+        "live": [
+          "46",
+          "44"
+        ],
+        "war": {
+          "members": 2,
+          "banners": 4,
+          "resumed": true,
+          "emoteReceived": true
+        },
+        "siege": {
+          "size": 5,
+          "humans": 2,
+          "bots": 8,
+          "restored": true
+        }
+      },
+      "invitation": {
+        "engine": "webkit",
+        "retryKeptCode": true,
+        "invitePrefilled": true,
+        "rejoined": true,
+        "scores": [
+          "47",
+          "47"
+        ],
+        "fields": [
+          [
+            "code",
+            "moves",
+            "op"
+          ],
+          [
+            "code",
+            "moves",
+            "op"
+          ]
+        ],
+        "errors": []
+      }
+    }
+  }
+}

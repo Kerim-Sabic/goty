@@ -69,6 +69,8 @@ export function Game(){
  const url=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
  const [size,players]=useState<1|5>(url.get('size')==='5'?5:1)
  const [siegeSeed,startSiege]=useState(()=>Number(url.get('seed'))||Date.now()%2**31)
+ const [practiceLocale,clearPracticeLocale]=useState(()=>url.get('game')==='siege'?
+   (['en','bs','hr','sr'] as const).find(l=>l===url.get('locale')):undefined)
  const [outcome,mark]=useState('')
  const [groupCode,group]=useState<string|undefined>(()=>url.get('room')?.slice(0,16))
  const [page,setPage]=useState(url.get('account')==='delete'?'Manage':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':save.started?'Map':'Round')
@@ -371,8 +373,8 @@ export function Game(){
   if(page==='LiveSiege')return <LiveSiege call={net.call} active={resume} size={size} crew={crewSiege} locale={save.locale} exit={()=>{go('Siege');void net.bootstrap()}} finish={res=>{
     markPractice(false);mark(res??'');go('Siege');void net.bootstrap()
   }}/>
-  if(page==='SiegeMatch')return <Siege size={size} seed={siegeSeed} locale={save.locale} exit={()=>go('Siege')} finish={res=>{
-    markPractice(true);mark(res);const w=current(world);update(finishRound(w,local,w.now));go('Siege')
+  if(page==='SiegeMatch')return <Siege size={size} seed={siegeSeed} locale={practiceLocale??save.locale} exit={()=>{clearPracticeLocale(undefined);go('Siege')}} finish={res=>{
+    clearPracticeLocale(undefined);markPractice(true);mark(res);const w=current(world);update(finishRound(w,local,w.now));go('Siege')
   }}/>
   if(page==='Siege')return <View testID="siege-lobby" style={{flex:1,justifyContent:'space-between',backgroundColor:navy,paddingVertical:15}}>
    <View style={{...spread,paddingHorizontal:14}}><Back onPress={()=>go('Crew')}/><T title size={34} color={white}>Siege</T><View style={{width:44}}/></View>

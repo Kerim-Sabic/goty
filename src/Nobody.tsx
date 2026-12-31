@@ -48,7 +48,7 @@ function About({strings:s,sample,clock,close}:{strings:Strings,sample:number,clo
     <Pressable style={fill} accessible={false} onPress={close}/>
     <View accessibilityViewIsModal style={{width:Math.min(w-24,430),maxHeight:h*.94,overflow:'hidden',
        backgroundColor:'#102A4E',borderRadius:24,borderWidth:2,borderColor:'#D39D47'}}>
-      <ScrollView contentContainerStyle={{gap:11,padding:18}} testID="nobody-about">
+      <ScrollView style={{flexShrink:1}} contentContainerStyle={{gap:11,padding:18,paddingBottom:12}} testID="nobody-about">
         <View style={spread}>
          <T title color={gold} size={23} style={{flexShrink:1,textAlign:'left'}}>{s.about}</T>
          {clock&&<T title color={white} size={19}>{clock}</T>}
@@ -60,8 +60,11 @@ function About({strings:s,sample,clock,close}:{strings:Strings,sample:number,clo
           <T color="#D6E8FF" size={16}>{s.weight}</T>
         </View>
         <T color={white} size={16} style={{textAlign:'left'}}>{calm?s.calm:s.rules}</T>
-        <CTA label={s.close} testID="nobody-about-close" onPress={close}/>
       </ScrollView>
+      {/* The way out stays in view while a long explanation scrolls above it. */}
+      <View style={{paddingHorizontal:18,paddingTop:10,paddingBottom:16,borderTopWidth:1,borderTopColor:'#2A4D7C'}}>
+        <CTA label={s.close} testID="nobody-about-close" onPress={close}/>
+      </View>
     </View>
   </View>
  </Modal>

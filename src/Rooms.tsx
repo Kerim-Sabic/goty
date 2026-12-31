@@ -108,7 +108,12 @@ export function Rooms({save,go,code,initial}:Props){
  const [room,update]=useState<RoomView>()
  const [ticket,launch]=useState<RoomTicket>()
  const [recent,list]=useState<string[]>([])
- const [busy,block]=useState(false),[error,problem]=useState<RoomError>()
+ const [busy,block]=useState(false),[problemCode,problem]=useState<RoomError>()
+ const [interrupted,remember]=useState<Extract<RoomAsk,{op:'create'}>>()
+ // A successful background list refresh tells us nothing about a lost creation
+ // reply. Keep its retry visible on the same game and room size.
+ const retryCreate=!room&&interrupted?.game===game&&interrupted.locale===locale&&interrupted.capacity===capacity
+ const error=problemCode??(retryCreate?'network':undefined)
  const [notice,say]=useState('')
  const [pending,hold]=useState<Extract<RoomAsk,{op:'finish'}>>()
  const [foreground,visible]=useState(true)
@@ -123,11 +128,16 @@ export function Rooms({save,go,code,initial}:Props){
   if(n!==generation.current)return
   lock.current=false;block(false)
   if(!reply.ok){
-   problem(reply.error)
+   if(ask.op==='create'&&reply.error==='network')remember(ask)
+   else {
+    if(ask.op==='create')remember(undefined)
+    problem(reply.error)
+   }
    if(reply.error==='moves'||reply.error==='expired')hold(undefined)
    return
   }
   if('room' in reply){
+   remember(undefined)
    update(reply.room);launch(reply.ticket);hold(undefined)
   }else list(reply.recent)
  }
@@ -230,7 +240,7 @@ export function Rooms({save,go,code,initial}:Props){
       </View>
      </Tap>)}
     </View>
-    <Control id="create" label={t('create')} disabled={busy||unavailable}
+    <Control id="create" label={t(retryCreate?'retry':'create')} disabled={busy||unavailable}
      press={()=>void send({op:'create',game,locale,capacity})}/>
     {error==='plus'&&<Control secondary id="plus" label="Witlands Plus" press={()=>go('Plus')}/>}
     <T verbatim size={16} color={white}>{t('single')} {t('guests')}</T>

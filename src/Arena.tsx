@@ -101,21 +101,41 @@ type ArenaProps={
  noAnswer?:'skip'|'timeout',feedback?:React.ReactNode,dispute?:React.ReactNode,announce?:string
 }
 
-function Marquee({text,color,width,compact=false}:{text:string,color:string,width:number,compact?:boolean}){
- const terms=text.split(' ')
- let lines=[text]
- if(text.length>14&&terms.length>1){
-   let best=Infinity
-   for(let i=1;i<terms.length;i++){
-     const a=terms.slice(0,i).join(' '),b=terms.slice(i).join(' ')
-     const cost=Math.max(a.length,b.length)
-     if(cost<best){best=cost;lines=[a,b]}
+// The words in so many lines that the longest line is as short as it can be, and of those
+// the most even split, so that no line is left with a single short word.
+function balance(terms:string[],count:number){
+ let best=[terms.join(' ')],cost=Infinity
+ const walk=(from:number,left:number,lines:string[])=>{
+   if(left===1){
+     const all=[...lines,terms.slice(from).join(' ')]
+     const uneven=Math.max(...all.map(l=>l.length))+all.reduce((sum,l)=>sum+l.length*l.length,0)/1e5
+     if(uneven<cost){cost=uneven;best=all}
+     return
    }
+   for(let i=from+1;i<=terms.length-left+1;i++)walk(i,left-1,[...lines,terms.slice(from,i).join(' ')])
  }
- const density=/[\u0400-\u04ff]/.test(text)?1.70:1.83
- const size=Math.min(compact?22:width*(lines.length===1?.135:.109),width*density/Math.max(...lines.map(l=>l.length)))
- const font=Math.max(compact?14:12,Math.floor(size))
- return <T testID="arena-marquee" title lines={compact?3:2} color={color}
+ if(count>1&&terms.length>=count)walk(0,count,[])
+ return best
+}
+// A sign reads in two lines while its letters stay a readable size. A long question on a
+// narrow phone takes a third line instead of shrinking. room is the height the letters may fill.
+function fitSign(text:string,width:number,compact:boolean,large:boolean,room=Infinity){
+ const terms=text.split(' ')
+ const density=/[Ѐ-ӿ]/.test(text)?1.70:1.83
+ const size=(lines:string[])=>Math.min(compact?(large?25:22):width*(lines.length===1?.135:.109),
+   width*density/Math.max(...lines.map(l=>l.length)),room/(lines.length*1.09))
+ let lines=text.length>14&&terms.length>1?balance(terms,2):[text]
+ if(size(lines)<(compact?17:15)+(large?2:0)&&terms.length>2){
+   const three=balance(terms,3)
+   if(size(three)>size(lines))lines=three
+ }
+ return {lines,font:Math.max(compact?14:12,Math.floor(size(lines)))}
+}
+function Marquee({text,color,width,compact=false,room}:{text:string,color:string,width:number,compact?:boolean,room?:number}){
+ const {large}=useScreen()
+ const {lines,font}=fitSign(text,width,compact,large,room)
+ // One line to spare beside the clock, where a wide line may still wrap.
+ return <T testID="arena-marquee" title lines={compact?lines.length+1:Math.max(2,lines.length)} color={color}
     style={{fontSize:font,lineHeight:Math.ceil(font*1.07),letterSpacing:-font*.028,
     textShadowColor:ink,textShadowRadius:2,textShadowOffset:{width:0,height:2}}}>{lines.join('\n')}</T>
 }
@@ -175,7 +195,9 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
  // A short reveal keeps the lit sign beside the score. Crop the original
  // grandstand precisely around the bulbs so the image stays in proportion.
  const mini=compact&&reveal&&height>=190?Math.min(w-102,260):0
- const signHeight=mini?Math.ceil(mini*.291):50
+ // Beside the clock the sign is as tall as its lines, and the stand below gives way.
+ const asked=compact&&!mini?fitSign(banner,w-112,true,large):null
+ const signHeight=mini?Math.ceil(mini*.291):asked?Math.max(50,asked.lines.length*Math.ceil(asked.font*1.07)+6):50
  const sign=compact?<View style={{...row,paddingHorizontal:10,gap:7,minHeight:signHeight}}>
     {mini?<View style={{...center,width:mini,height:signHeight,overflow:'hidden',borderRadius:6}}>
       <Pic name="grandstand/arena" size={mini} style={{position:'absolute',height:mini*1.5,top:-mini*.096}}/>
@@ -206,7 +228,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
      {hands===0&&<Ovation clock={t} size={s} still={reduced}/>}
      {reveal&&!noAnswer&&!reduced&&!calm&&<SignLight size={s}/>}
      <Animated.View style={{position:'absolute',top:s*.148,left:s*.182,width:s*.636,height:s*.186,...center,transform:[{scale:hands===0?pulse:1}]}}>
-       <Marquee text={banner} color={reveal?gold:white} width={s*.62}/>
+       <Marquee text={banner} color={reveal?gold:white} width={s*.62} room={s*.167}/>
      </Animated.View>
      <View style={{position:'absolute',top:s*.343,alignSelf:'center'}}>{clockView}</View>
     </>}
@@ -265,7 +287,7 @@ export function AnswerEntry({text,onText,onSubmit,label='Show hands',placeholder
     <TextInput value={text} testID="answer" accessibilityLabel={placeholder} placeholder={placeholder} onChangeText={onText}
      onSubmitEditing={onSubmit} submitBehavior="submit" selectTextOnFocus onFocus={()=>focused(true)} onBlur={()=>focused(false)}
      maxLength={64} returnKeyType="done" spellCheck={false} autoCorrect={false} autoComplete="off"
-     placeholderTextColor="#516172" style={{minWidth:0,flex:1,fontFamily:'Onest',fontSize:large?23:20,color:ink,height:compact?43:49,paddingVertical:0,outlineWidth:0,outlineColor:'transparent'}}/>
+     placeholderTextColor="#516172" style={{minWidth:0,flex:1,fontFamily:'Onest',fontSize:large?23:20,color:ink,height:compact?44:49,paddingVertical:0,outlineWidth:0,outlineColor:'transparent'}}/>
    </View>
    {onSkip&&skip&&<Tap quiet label={skip} testID="nobody-skip" onPress={onSkip} style={center}><T color="#CDE8FF" size={15}>{skip}</T></Tap>}
    {compact&&<Tap label={label} disabled={disabled} onPress={onSubmit} testID="answer-submit" style={{...center,backgroundColor:gold,borderRadius:13,width:55,height:47}}>

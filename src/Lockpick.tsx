@@ -19,6 +19,8 @@ const PLATE={x:56/256,y:120/400,w:144/256,h:160/400}
 const KEYHOLE={x:585,y:243,r:81}
 // The framed dial window alone, used once per lock in the four-lock rack.
 const BAND={x:22,y:462,w:1126,h:410,r:46}
+// The same window without its frame, for a rack that has little height: the dials come out a quarter larger.
+const GLASS={x:62,y:506,w:1046,h:324,r:34}
 const native=Platform.OS!=='web'
 const violet='#6C4DF6'
 
@@ -107,7 +109,8 @@ function Dial({width,face,turn,hop,cursor,tags,motion,label,testID}:{
   const glyph=face.letter?lockpickGlyph(face.letter):''
   const size=width*106/DRUM.w*(glyph.length>1?.6:1)
   const plate={position:'absolute' as const,left:width*PLATE.x,top:height*PLATE.y,width:width*PLATE.w,height:height*PLATE.h}
-  const tagSize=Math.max(13,Math.min(15,width*.24)),pill=tagSize+5
+  // A small drum has room for two letters at a readable size.
+  const tagSize=15,pill=tagSize+5,tagRoom=width<46?2:3
   return <Animated.View testID={testID} accessible accessibilityLabel={label} style={{width,height,transform:[
     {translateY:v.jump.interpolate({inputRange:[0,1],outputRange:[0,-height*.09]})},
     {translateX:v.shake.interpolate({inputRange:[-1,1],outputRange:[-width*.06,width*.06]})},
@@ -128,7 +131,7 @@ function Dial({width,face,turn,hop,cursor,tags,motion,label,testID}:{
     {!!tags?.length&&<View pointerEvents="none" style={{position:'absolute',left:0,right:0,top:height*.805-pill/2,alignItems:'center'}}>
       <View style={{...row,height:pill,borderRadius:pill/2,paddingHorizontal:5,gap:3,backgroundColor:'#24125A',borderWidth:1,borderColor:'#B9A6FF'}}>
         <Text allowFontScaling={false} numberOfLines={1} style={{fontFamily:'Onest',fontWeight:'700',fontSize:tagSize,lineHeight:tagSize+3,color:'#EDE7FF',includeFontPadding:false}}>
-          {tags.slice(0,3).map(lockpickGlyph).join(' ')+(tags.length>3?'…':'')}</Text>
+          {tags.slice(0,tagRoom).map(lockpickGlyph).join(' ')+(tags.length>tagRoom?'…':'')}</Text>
       </View>
     </View>}
   </Animated.View>
@@ -163,16 +166,18 @@ function Vault({width,faces,labels,turn,hop,cursor,tags,open,motion}:{
   </View>
 }
 
-function Strip({width,index,faces,labels,turn,hop,motion,opened}:{width:number,index:number,faces:Face[],labels:string[],turn:number[],hop:number,motion:boolean,opened:boolean}){
-  const s=width/BAND.w,height=BAND.h*s
+function Strip({width,band,index,faces,labels,turn,hop,motion,opened}:{width:number,band:typeof BAND,index:number,faces:Face[],labels:string[],turn:number[],hop:number,motion:boolean,opened:boolean}){
+  const s=width/band.w,height=band.h*s
   // Only the picture is cropped. The dials sit beside the crop, not inside it.
-  return <View style={{width,height,borderRadius:BAND.r*s,boxShadow:opened?'0 0 0 2px #FFD95A':'0 5px 10px rgba(3,9,22,0.5)'}}>
-    <View pointerEvents="none" style={{position:'absolute',width,height,borderRadius:BAND.r*s,overflow:'hidden'}}>
-      <Image accessible={false} source={art['games/vault']} fadeDuration={0} style={{position:'absolute',left:-BAND.x*s,top:-BAND.y*s,width:VAULT.w*s,height:VAULT.h*s}}/>
+  return <View style={{width,height,borderRadius:band.r*s,boxShadow:opened?'0 0 0 2px #FFD95A':'0 5px 10px rgba(3,9,22,0.5)'}}>
+    <View pointerEvents="none" style={{position:'absolute',width,height,borderRadius:band.r*s,overflow:'hidden'}}>
+      <Image accessible={false} source={art['games/vault']} fadeDuration={0} style={{position:'absolute',left:-band.x*s,top:-band.y*s,width:VAULT.w*s,height:VAULT.h*s}}/>
     </View>
-    {faces.map((face,i)=><View key={i} style={{position:'absolute',left:(DRUM.x+DRUM.pitch*i-BAND.x)*s,top:(DRUM.y-BAND.y)*s}}>
+    {faces.map((face,i)=><View key={i} style={{position:'absolute',left:(DRUM.x+DRUM.pitch*i-band.x)*s,top:(DRUM.y-band.y)*s}}>
       <Dial width={DRUM.w*s} face={face} turn={turn[i]} hop={hop} cursor={false} motion={motion} label={labels[i]} testID={'dial-'+index+'-'+i}/>
     </View>)}
+    {/* The bare glass gets a brass edge in place of the frame that was cut away. */}
+    {band===GLASS&&<View pointerEvents="none" style={{position:'absolute',width,height,borderRadius:band.r*s,borderWidth:1.5,borderColor:'#D9A441'}}/>}
   </View>
 }
 
@@ -186,13 +191,32 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
   letter:string,width:number,height:number,tone:Mark|'idle',pips?:(Mark|null|undefined)[],label:string,onPress:()=>void,disabled:boolean
 }){
   const {reduced}=useScreen()
-  const sink=useRef(new Animated.Value(0)).current,early=useRef(false)
+  const sink=useRef(new Animated.Value(0)).current
+  // typed: this press has put its letter down. down and lifted tell a press that is on the
+  // glass, or has just left it, from an older touch that never ended in a press.
+  const hand=useRef({typed:false,down:false,lifted:0,touched:0}).current
   const c=tones[tone],glyph=lockpickGlyph(letter)
-  // The letter lands on touch-down. A screen reader sends only the press, so that types too.
+  const land=()=>{
+    hand.typed=true;hand.down=true
+    onPress()
+    if(!reduced)Animated.timing(sink,{toValue:3,duration:35,useNativeDriver:native}).start()
+  }
+  const lift=()=>{
+    hand.down=false;hand.lifted=Date.now()
+    Animated.spring(sink,{toValue:0,speed:40,bounciness:6,useNativeDriver:native}).start()
+  }
+  // The letter lands on touch-down. Two thumbs overlap: the next key goes down before the last
+  // one is up, and only one view can hold the responder, so a key also takes its own touch.
+  // A mouse has no touch and types on press-in. A screen reader sends only the press.
   return <Pressable testID={'key-'+letter} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} focusable={false}
-    onPressIn={()=>{early.current=true;onPress();if(!reduced)Animated.timing(sink,{toValue:3,duration:35,useNativeDriver:native}).start()}}
-    onPress={()=>{if(!early.current)onPress();early.current=false}}
-    onPressOut={()=>Animated.spring(sink,{toValue:0,speed:40,bounciness:6,useNativeDriver:native}).start()}
+    onTouchStart={()=>{if(disabled)return;hand.touched=Date.now();land()}} onTouchEnd={lift} onTouchCancel={lift}
+    onPressIn={()=>{if(Date.now()-hand.touched>900)land()}}
+    onPress={()=>{
+      const done=hand.typed&&(hand.down||Date.now()-hand.lifted<900)
+      hand.typed=false
+      if(!done)onPress()
+    }}
+    onPressOut={lift}
     hitSlop={{top:3,bottom:3,left:2,right:2}} style={{width,height}}>
     <Animated.View style={{flex:1,borderRadius:8,backgroundColor:c.lip,paddingBottom:tone==='none'?1:4,transform:[{translateY:sink}]}}>
       <LinearGradient colors={[c.top,c.base]} style={{flex:1,borderRadius:7,borderWidth:1,borderColor:c.edge,...center,paddingBottom:pips?8:0}}>
@@ -220,6 +244,9 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
   const [turn,setTurn]=useState<number[]>(()=>Array(LOCKPICK_DIALS).fill(0))
   const [hop,setHop]=useState(0)
   const [stage,setStage]=useState({w,h:h-(short?48:56)-(short?270:300)})
+  // The first hint can need a third line on a narrow phone. The row keeps the tallest height it
+  // has had at this width, so the vault never changes size in the middle of a round.
+  const [line,setLine]=useState({w,h:0})
   const timers=useRef<ReturnType<typeof setTimeout>[]>([]),ended=useRef(0)
   const view=useMemo(()=>lockpickView(round,guesses)!,[round,guesses])
   const before=useMemo(()=>lockpickView(round,guesses.slice(0,-1))!,[round,guesses])
@@ -351,11 +378,16 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
     return ()=>window.removeEventListener('keydown',down,true)
   },[])
 
+  // Four locks show the word being typed beside the status. Until the first letter the hint has
+  // the row to itself. Beside the boxes only one short sentence fits, on a narrow phone none.
+  const blank=phase==='typing'&&!guesses.length&&slots.every(i=>entry[i]===null)
+  const boxes=four&&phase!=='done'&&!blank
+  const first=(text:string)=>text.slice(0,text.indexOf('.')+1)||text
   const status=phase==='done'?(view.solved?c.open:four?c.lost:c.was(word(lockpickLetters(round.secrets[0],locale)))):
-    phase==='typing'&&!guesses.length?(four?c.hintFour:c.hint):
+    phase==='typing'&&!guesses.length?(!four?c.hint:blank?c.hintFour:w<380?' ':first(c.hintFour)):
     phase==='turning'?' ':(()=>{
       const fresh=view.count-before.count,loose=view.locks.reduce((sum,lock)=>sum+(lock.opened||!lock.marks?0:lock.marks.filter(m=>m==='rattle').length),0)
-      return fresh+loose?c.heard(view.count,loose):c.still
+      return fresh+loose?c.heard(view.count,loose):four?first(c.still):c.still
     })()
   useEffect(()=>{if(Platform.OS==='ios'&&status.trim())AccessibilityInfo.announceForAccessibility(status)},[status])
 
@@ -368,10 +400,22 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
     return marks.includes('rattle')?'rattle':marks.includes('lock')?'lock':marks.every(m=>m==='none')?'none':'idle'
   }
   const columns=10,gap=short?4:5
-  const board=Math.min(w-12,560),keyW=(board-(columns-1)*gap)/columns,keyH=(short?44:50)+(large?4:0)
+  // The shortest phones need every row of the screen for the vault: the keys stay finger height
+  // and do not grow with large type.
+  const cramped=h<600
+  const board=Math.min(w-12,560),keyW=(board-(columns-1)*gap)/columns,keyH=(short?44:50)+(large&&!cramped?4:0)
   const top=short?48:56
-  const vaultW=Math.max(210,Math.min(stage.w-12,(stage.h-8)*VAULT.w/VAULT.h,540))
-  const stripW=Math.max(170,Math.min(stage.w-92,((stage.h-10)/4-6)*BAND.w/BAND.h,470))
+  const vaultW=Math.max(150,Math.min(stage.w-12,(stage.h-8)*VAULT.w/VAULT.h,540))
+  // The whole rack fits the stage: four windows and the gaps between them.
+  const rackGap=cramped?4:6,stripH=(stage.h-(cramped?6:10)-3*rackGap)/4
+  // A window too small to read loses its frame, which leaves more of its height to the dials.
+  const band=stripH*BAND.w/BAND.h<190?GLASS:BAND
+  const stripW=Math.max(110,Math.min(stage.w-92,stripH*band.w/band.h,470))
+  // The narrowest phones cannot hold the name, the tries and the points in one row. The points
+  // are measured at three digits so that the name does not come and go with the score.
+  const scale=large?1.16:1,letter={en:8.8,bs:9.4,hr:9.4,sr:10.5}[locale]??10.5
+  const pipW=four?9:13,pipsW=round.tries*pipW+(round.tries-1)*3
+  const named=44+27+[...c.title].length*(letter*scale+1.2)+8+pipsW+42+25.5*scale+8<=w-16
   const single=faces(0)
   const cursor=phase==='turning'||phase==='done'?-1:next??-1
 
@@ -382,10 +426,10 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
     <View style={{...spread,paddingTop:short?2:8,paddingHorizontal:8,minHeight:top}}>
       <Back onPress={exit}/>
       <View accessible accessibilityLabel={c.title+'. '+c.tryOf(Math.min(view.tried+1,round.tries),round.tries)} testID="lockpick-tries"
-        style={{...row,gap:8,backgroundColor:navy,paddingHorizontal:12,paddingVertical:5,borderRadius:13,borderWidth:1.5,borderColor:'#FCF4D1'}}>
-        <T title color={gold} size={15} style={{letterSpacing:1.2}}>{c.title}</T>
+        style={{...row,gap:8,minHeight:32,backgroundColor:navy,paddingHorizontal:12,paddingVertical:5,borderRadius:13,borderWidth:1.5,borderColor:'#FCF4D1'}}>
+        {named&&<T title color={gold} size={15} style={{letterSpacing:1.2}}>{c.title}</T>}
         <View style={{...row,gap:3}}>
-          {Array.from({length:round.tries},(_,i)=><View key={i} style={{width:four?9:13,height:13,borderRadius:4,
+          {Array.from({length:round.tries},(_,i)=><View key={i} style={{width:pipW,height:13,borderRadius:4,
             backgroundColor:i<view.tried?'#8FA3BF':i===view.tried&&!view.over?gold:'#2C425E',
             borderWidth:i===view.tried&&!view.over?1.5:1,borderColor:i===view.tried&&!view.over?white:'#102038'}}/>)}
         </View>
@@ -403,11 +447,11 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
       const {width,height}=event.nativeEvent.layout
       if(width>80&&height>80&&(Math.abs(width-stage.w)>1||Math.abs(height-stage.h)>1))setStage({w:width,h:height})
     }}>
-      {four?<View style={{gap:6}}>
+      {four?<View style={{gap:rackGap}}>
         {view.locks.map((lock,n)=>{
           const list=faces(n),opened=lock.opened>0&&(phase!=='turning'||before.locks[n].opened>0)
           return <View key={n} style={{...row,gap:8}}>
-            <Strip width={stripW} index={n} faces={list} labels={labels(n,list)} turn={turn} hop={opened?1:0} motion={motion} opened={opened}/>
+            <Strip width={stripW} band={band} index={n} faces={list} labels={labels(n,list)} turn={turn} hop={opened?1:0} motion={motion} opened={opened}/>
             <View accessible accessibilityLabel={c.lock(n+1)+(opened?', '+c.marks.opened:lock.loose.length?': '+word(lock.loose):'')}
               style={{width:72,flexDirection:'row',flexWrap:'wrap',gap:3,alignItems:'center'}}>
               {opened?<View style={{...center,width:30,height:30,borderRadius:15,backgroundColor:'#17B890',borderWidth:2,borderColor:'#B8F5DE'}}>
@@ -423,23 +467,26 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
         tags={phase==='turning'?before.locks[0].tags:view.locks[0].tags} open={phase==='done'&&view.solved} motion={motion}/>}
     </View>
 
-    <LinearGradient colors={['#0D203B00',navy,ink]} locations={[0,.16,1]} style={{paddingHorizontal:6,paddingTop:short?8:12,paddingBottom:short?8:14,gap:short?6:8}}>
-      <View style={{...row,gap:10,minHeight:large?48:40,paddingHorizontal:6}}>
-        {four&&phase!=='done'&&<View style={{...row,gap:3}}>
+    <LinearGradient colors={['#0D203B00',navy,ink]} locations={[0,.16,1]} style={{paddingHorizontal:6,paddingTop:cramped?4:short?8:12,paddingBottom:cramped?6:short?8:14,gap:short?6:8}}>
+      <View style={{...row,gap:10,minHeight:Math.max(large?48:40,line.w===w?line.h:0),paddingHorizontal:6}} onLayout={event=>{
+        const tall=Math.ceil(event.nativeEvent.layout.height)
+        if(line.w!==w||tall>line.h)setLine({w,h:tall})
+      }}>
+        {boxes&&<View style={{...row,gap:3}}>
           {[0,1,2,3,4].map(i=><View key={i} style={{...center,width:30,height:36,borderRadius:7,backgroundColor:typed[i]?'#FFF4D8':'#16294A',
             borderWidth:i===cursor?2:1,borderColor:i===cursor?gold:'#3A5682'}}>
             <T title size={typed[i]&&lockpickGlyph(typed[i]!).length>1?15:19} color={ink} style={{lineHeight:24}}>{typed[i]?lockpickGlyph(typed[i]!):''}</T>
           </View>)}
         </View>}
         <View aria-live="polite" style={{flexShrink:1}}>
-          <T size={15} color={phase==='done'&&view.solved?gold:white} lines={2} testID="lockpick-status" style={{textAlign:four&&phase!=='done'?'left':'center'}}>{status}</T>
+          <T size={15} color={phase==='done'&&view.solved?gold:white} lines={3} testID="lockpick-status" style={{textAlign:boxes?'left':'center'}}>{status}</T>
         </View>
       </View>
-      {phase==='done'?<View style={{gap:short?8:12,minHeight:3*keyH+2*gap+74,justifyContent:'center',paddingHorizontal:10}}>
+      {phase==='done'?<View style={{gap:short?8:12,minHeight:3*keyH+2*gap+(short?6:8)+62,justifyContent:'center',paddingHorizontal:10}}>
         {four&&!view.solved&&<T title size={19} color={white} lines={2}>{round.secrets.filter((_,n)=>!view.locks[n].opened).map(secret=>word(lockpickLetters(secret,locale))).join(' · ')}</T>}
         <View style={{...row,gap:10}}>
           <Pic name="icons/medal" size={40}/>
-          <T title size={46} color={gold} testID="lockpick-score" style={{lineHeight:52}}>{view.score}</T>
+          <T title size={46} color={gold} testID="lockpick-score" style={{lineHeight:large?62:52}}>{view.score}</T>
           <T size={16} color="#B6D6EA" style={{textAlign:'left'}}>{c.tryOf(view.tried,round.tries)}</T>
         </View>
         <CTA label={c.next} testID="lockpick-continue" onPress={leave}/>

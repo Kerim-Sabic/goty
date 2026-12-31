@@ -41,6 +41,11 @@ try{
  await a.p.getByRole('button',{name:'Play',exact:true}).first().tap()
  await a.tap('pick-scale');await a.tap('play-room');await a.tap('room-cap-5');await a.tap('room-create')
  await a.id('room-error').waitFor()
+ // The background listing can succeed while the creation reply is missing.
+ await a.id('room-recent-'+codes[0]).waitFor()
+ assert.equal(await a.id('room-error').innerText(),'Connection interrupted')
+ assert.equal(await a.id('room-create').innerText(),'Retry')
+ await a.image('retry')
  await a.tap('room-create')
  const code=await a.id('room-code').innerText()
  assert.deepEqual(codes,[code,code])

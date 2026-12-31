@@ -95,6 +95,30 @@ function lookup(id:string,locale:Locale='en',day=''){
  return result
 }
 
+// Questions of one kind share their wrong answers: Iceland is a country but not in the
+// EU, Mandela has a Nobel but not the one for economics. A real name from a sister list
+// is another answer, never a misspelling of a neighbour here, unless it is that
+// neighbour's own name without the initials (Robert Wilson for Robert B. Wilson).
+const kinds=[['countries','eu','africa','south_america'],['capitals','eu_capitals'],
+ ['actor','actress','support_actor','support_actress','direction'],
+ ['literature','peace','physics','chemistry','medicine','economics']]
+const sisters=new Map<string,Map<string,string|null>>()
+function elsewhere(id:string){
+ let names=sisters.get(id)
+ if(names)return names
+ names=new Map()
+ for(const other of kinds.find(kind=>kind.includes(id))??[]){
+   if(other===id)continue
+   for(const a of bank.get(other)?.answers??[])for(const term of [...locales.map(l=>a[l]),...a.aliases??[]]){
+     const key=foldNobody(term)
+     names.set(key,names.has(key)&&names.get(key)!==a.qid?null:a.qid)
+   }
+ }
+ sisters.set(id,names)
+ return names
+}
+const plain=(name:string)=>foldNobody(name.split(/\s+/u).filter(word=>!/^\p{L}\.?$/u.test(word)).join(' '))
+
 // A single missing/extra character, substitution or adjacent transposition.
 function oneEdit(a:string,b:string){
  if(a.length>b.length)return oneEdit(b,a)
@@ -123,7 +147,13 @@ export function matchNobody(id:string,text:string,locale:Locale='en',day=''){
      found=qid
    }
  }
- return found?{qid:found,corrected:true}:null
+ if(!found)return null
+ const real=elsewhere(id).get(query)
+ if(real!==undefined&&real!==found){
+   const own=reviewedRoster(id,locale,day).find(a=>a.qid===found)
+   if(!own||![...locales.map(l=>own[l]),...own.aliases??[]].some(name=>plain(name)===query))return null
+ }
+ return {qid:found,corrected:true}
 }
 
 const record=(a:unknown):a is Record<string,unknown>=>!!a&&typeof a==='object'&&!Array.isArray(a)
