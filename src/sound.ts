@@ -9,6 +9,7 @@ import {fieldSource} from './fieldScore'
 import {createFieldLayer} from './fieldLayer'
 import {scoreForeground,lowerScore} from './score'
 import {onAudioRetry,sustain} from './audioRecovery'
+import {createEffectCache} from './effectCache'
 
 const cheers:Record<string,number[]>={
  'keeper-0':[require('../assets/keeper/keeper-0-0.mp3'),require('../assets/keeper/keeper-0-1.mp3')],
@@ -40,11 +41,6 @@ const bank={...effects,...contact,...cheers}
 const web=Platform.OS==='web'
 const media=new Map<number,HTMLAudioElement>()
 const native=new Map<number,AudioPlayer>()
-const decoded=new Map<number,Promise<AudioBuffer>>()
-// Only the 33 small physical contacts have a synchronous playback path.
-// Keep these out of the large clips cache, which rotates the map ambience.
-const instant=new Map<number,AudioBuffer>()
-const longClips=new Set<number>()
 const playing=new Set<AudioBufferSourceNode>()
 const keyed=new Map<string,()=>void>()
 let bedVolume:((v:number)=>void)|undefined
@@ -68,27 +64,13 @@ export function mix(effects:number,ambience:number){
   }
 }
 let bed='',requested='',accelerated=false,stopBed=()=>{},epoch=0
-function buffer(id:number,field=false){
+// The 33 small physical contacts stay synchronous once decoded.
+const {buffer,instant}=createEffectCache(async id=>{
   const ac=ctx!
-  if(!decoded.has(id)){
-   const uri=Asset.fromModule(id).uri
-   decoded.set(id,fetch(uri).then(r=>{
-     if(!r.ok)throw new Error('Audio unavailable')
-     return r.arrayBuffer()
-   }).then(data=>ac.decodeAudioData(data)).then(clip=>{
-     // Do not retain all 33 long takes as uncompressed PCM after a tour of the arcade.
-     if(field||clip.duration>5){
-       longClips.add(id)
-       if(longClips.size>3){
-         const oldest=longClips.values().next().value!
-         longClips.delete(oldest);decoded.delete(oldest)
-       }
-     }
-     return clip
-   }).catch(e=>{decoded.delete(id);throw e}))
-  }
-  return decoded.get(id)!
-}
+  const response=await fetch(Asset.fromModule(id).uri)
+  if(!response.ok)throw new Error('Audio unavailable')
+  return ac.decodeAudioData(await response.arrayBuffer())
+},new Set(Object.values(contact).flat()),new Set(Object.values(cheers).flat()))
 // Keep the ambient accents outside the effects pool. The effects switch
 // must not stop a stream or a distant bird. Release each temporary player.
 const fields=createFieldLayer((event,level,started)=>{
@@ -192,8 +174,7 @@ export function prepareContacts(page:string){
   :['Map','Hero','Play','Crew'].includes(page)?['nav-map','nav-play','nav-crew','nav-hero']:[]
  for(const key of groups){
    if(web&&ctx){
-     for(const id of contact[key])if(!instant.has(id))
-       void buffer(id).then(clip=>{instant.set(id,clip)}).catch(()=>{})
+     for(const id of contact[key])if(!instant(id))void buffer(id).catch(()=>{})
    }else if(picked[key]===undefined){
      const index=firstTake.get(key)??Math.floor(Math.random()*contact[key].length)
      firstTake.set(key,index)
@@ -321,7 +302,7 @@ function play(name:string,rate:number,loop=false,step?:number){
        source.stop(time+.18)
      }
    }
-   const clip=instant.get(id)
+   const clip=instant(id)
    if(clip)begin(clip)
    else void buffer(id).then(begin).catch(release)
    return ()=>{
