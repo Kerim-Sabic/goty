@@ -36,6 +36,6 @@ Use `npx playwright install chromium webkit` after installing the project. On ea
 | `tools/invites.mjs` | [Extracted ZIP](../box-check/check.json) with two independent browser profiles, prefilled room invite and rejoin. |
 | `tools/account-proof.mjs` | [Local mock instructions](../../docs/environment.md). Two accounts, a single confirmed upload, verified plan wording and no cross-account overwrite. |
 
-These captures record the earlier milestone. The [latest packaged run](../finish/) passed `npm run check` and all 254 tests, including 50 PostgreSQL checks. The 16 default 28-day simulations passed. In an extended 256-season run, one crew briefly held 45 of 83 dry cells on day 17 in a 91-cell world. No crew exceeded half of the full grid. No score caps or interventions were applied to the simulations.
+These captures record the earlier milestone. The [latest packaged run](../finish/) passed `npm run check` and all 256 tests, including 51 PostgreSQL checks. The 16 default 28-day simulations passed. In an extended 256-season run, one crew briefly held 45 of 83 dry cells on day 17 in a 91-cell world. No crew exceeded half of the full grid. No score caps or interventions were applied to the simulations.
 
 Physical device frame times, store payments and live cloud delivery require [additional checks](../../NEEDED.md).

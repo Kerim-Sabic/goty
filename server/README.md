@@ -78,10 +78,13 @@ In the dashboard turn off Realtime Settings, "Allow public access".
 
 ## Account deletion
 
-`supabase/functions/account-delete` needs no change. Trigger `play_user_gone` on
-`auth.users` calls `public.play_forget(id)`: the player's rows go, and their id is taken
-out of their realm, duels and Siege seats. It never blocks the deletion. Op
-`account.forget` does the same without deleting the account.
+The account screen asks for confirmation before calling `supabase/functions/account-delete`.
+After verification the function deletes the authenticated account. Trigger `play_user_gone`
+on `auth.users` calls `public.play_forget(id)` to remove the player's records and clear
+their realm, duel and Siege seats. The database reserves this operation for the service.
+The game endpoint rejects `account.forget` so an active account cannot reset Daily entries
+or the five-banner limit. Tests simulate deletion through the internal store and check
+the database trigger separately.
 
 ## Tests
 

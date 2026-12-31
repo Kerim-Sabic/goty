@@ -854,8 +854,6 @@ export function createEngine(o: EngineOptions) {
     'siege.state': siegeState,
     'siege.move': siegeMove,
     'siege.leave': siegeLeave,
-    // Leave the realm, the duels and the Siege seat, then drop every row kept for this player.
-    'account.forget': async user => { await store.forget(user); return {} },
   }
 
   /** user is the verified player id, or null without a session. Never throws. */

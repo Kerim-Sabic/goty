@@ -97,7 +97,6 @@ export type Ask =
   | {op: 'siege.state', match: string}
   | {op: 'siege.move', match: string, move: SiegeMove}
   | {op: 'siege.leave', match: string}
-  | {op: 'account.forget'}
 
 export type Finish = {
   score: number
@@ -141,7 +140,6 @@ export type Answers = {
   'siege.state': {match: Match}
   'siege.move': {match: Match, accepted: boolean}
   'siege.leave': {}
-  'account.forget': {}
 }
 
 /** HTTP 200 unless noted. A refusal changes nothing on the server. */

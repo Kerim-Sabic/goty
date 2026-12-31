@@ -37,7 +37,7 @@ python audio/verify_bank.py
 
 The last command requires FFmpeg and FFprobe. The [server guide](server/README.md) explains which database tests skip without a disposable PostgreSQL fixture. The [calendar](content/calendar/README.md) separates automatic checks from editorial review. For browser tests install the Playwright Chromium and WebKit binaries, set `GAME_URL` to a local test build and use [the capture and verification guide](design-log/launch/README.md).
 
-On 31 December 2026 all 254 tests passed, including 50 PostgreSQL checks. Both mobile JavaScript bundles exported. See the [latest playtest evidence](design-log/finish/), [anonymous observation sheet](store/OBSERVE.md) and [release checklist](NEEDED.md) for device, service, store and editorial checks.
+On 31 December 2026 all 256 tests passed, including 51 PostgreSQL checks. Both mobile JavaScript bundles exported. See the [latest playtest evidence](design-log/finish/), [anonymous observation sheet](store/OBSERVE.md) and [release checklist](NEEDED.md) for device, service, store and editorial checks.
 
 ## Source guides
 

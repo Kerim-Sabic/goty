@@ -34,3 +34,4 @@
 - Prime one local variation of the opening effects when web audio must fall back to media elements. Measure scheduling in the browser separately from acoustic latency. Keep the physical-device test open.
 - Fetch the short Siege challenges’ artwork when entering Siege. A live reconnect can open directly on a timed challenge. Accept a locale on a practice link for that round only.
 - Show Retry after a lost room creation reply even when the background room list succeeds. Let the host use the recovered room or repeat the original request. Distinguish known answers on other word lists from ordinary spelling slips.
+- Keep account erasure in the confirmed deletion flow. A game request that wiped only the active player's records also reset the daily entry and banner budget, so the play endpoint no longer accepts that operation.

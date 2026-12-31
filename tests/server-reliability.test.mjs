@@ -132,7 +132,7 @@ await onEachStore(test, (it, store) => {
     const open = (await ann({op: 'duel.create', game: 'top', locale: 'en'})).duel
     await bob({op: 'duel.join', code: open.code})
     const tb = (await bob({op: 'duel.start', duel: open.id})).ticket
-    await ann({op: 'account.forget'})
+    await s.store.forget(u.ann)
     const mid = (await bob({op: 'duel.state', duel: open.id})).duel
     assert.deepEqual([mid.state, mid.winner], ['live', null], 'not decided while the remaining player is in their round')
     assert.ok((await bob({op: 'hello'})).duels.includes(open.id), 'and the app still leads back to it')
@@ -145,7 +145,7 @@ await onEachStore(test, (it, store) => {
     const cy = s.as(u.cy), last = (await cy({op: 'duel.create', game: 'top', locale: 'en'})).duel
     await bob({op: 'duel.join', code: last.code})
     await cy({op: 'duel.start', duel: last.id})
-    await cy({op: 'account.forget'})
+    await s.store.forget(u.cy)
     const told = (await bob({op: 'duel.state', duel: last.id})).duel
     assert.deepEqual([told.state, told.winner], ['done', null])
     s.clock.tick(11 * MIN)                                  // past the time the abandoned round had
@@ -234,6 +234,20 @@ await onEachStore(test, (it, store) => {
     const lobby = (await ann({...ask, bots: false})).match
     assert.deepEqual([lobby.id !== go.id, lobby.status, lobby.size], [true, 'lobby', 5], 'and this week can still be played')
   }, {at: SATURDAY})
+
+  it('keeps today’s banner balance and Daily entry when a game client tries to purge its active player', async s => {
+    const ann = s.as(u.ann)
+    const {realm} = await ann({op:'war.join', crew:0})
+    const hex = starter(await truth(s, realm), 0)
+    const attempt = (await ann({op:'war.attack',hex})).ticket
+    assert.equal((await s.play(u.ann,attempt,100)).war.me.banners,4)
+    const day = {op:'round.start',game:'top',mode:'daily',locale:'en'}
+    await s.play(u.ann,(await ann(day)).ticket,81)
+    const response = await ann({op:'account.forget'})
+    assert.equal((await ann({op:'war.join',crew:0})).me.banners,4)
+    assert.equal((await ann(day)).error,'daily_used')
+    assert.equal(response.error,'unknown_op')
+  })
 
   it('forfeits the open attack of a player who leaves a realm, and gives no banners back that day', async s => {
     const ann = s.as(u.ann), {realm} = await ann({op: 'war.join', crew: 0}), hex = starter(await truth(s, realm), 0)
@@ -460,7 +474,7 @@ async function traffic(s, seed, bursts) {
       const ms = Math.max(100, s.clock.now() - v.startAt - p.round.started)
       return {op: 'siege.move', match: m.match, move: {type: 'answer', seq: p.seq, value: chance(.8) ? solve(p.round.flash, ms) : int(4)}}
     }
-    return {op: 'account.forget'}
+    return {op: 'fixture.deleteUser'}
   }
 
   /** Once a player was shown a finished duel, its result stays what they were shown. Replies of one
@@ -480,7 +494,7 @@ async function traffic(s, seed, bursts) {
   }
   function learn(user, sent, reply, mine) {
     const m = mem[user]
-    if (sent.op === 'account.forget' && reply.ok) { Object.assign(m, {tickets: [], duels: [], match: null, view: null, todo: []}); banners.delete(user); return }
+    if (sent.op === 'fixture.deleteUser' && reply.ok) { Object.assign(m, {tickets: [], duels: [], match: null, view: null, todo: []}); banners.delete(user); return }
     // A key answers one result for ever: nothing is played or paid twice, and a settled round never turns into
     // a refusal. Requests that cross the deletion of their own account prove nothing either way.
     if (sent.op === 'round.finish' && !gone.has(user)) {
@@ -586,8 +600,10 @@ async function traffic(s, seed, bursts) {
     const calls = []
     for (let k = 1 + int(chance(.2) ? 8 : 3); k > 0; k--) {
       const user = pick(users), sent = await ask(user), mine = sent.op === 'round.finish' && mem[user].tickets.some(t => t.key === sent.key)
-      if (sent.op === 'account.forget') gone.add(user)
-      calls.push(s.as(user)(sent).then(reply => learn(user, sent, reply, mine)))
+      if (sent.op === 'fixture.deleteUser') {
+        gone.add(user)
+        calls.push(s.store.forget(user).then(() => learn(user, sent, {ok:true}, mine)))
+      } else calls.push(s.as(user)(sent).then(reply => learn(user, sent, reply, mine)))
     }
     await Promise.all(calls)
     gone.clear()

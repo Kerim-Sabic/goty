@@ -1,15 +1,15 @@
 {
   "runDate": "2026-12-31",
   "target": "Automated browser inputs on a Windows workstation using local HTTP. Both browsers ran the extracted ZIP.",
-  "zipSha256": "35c7d9faa6f47cb6b589565eb5ad942bcd16517eb8adffabece1c75f51f13084",
+  "zipSha256": "8365af8b1508076bd7675ecf16c4d20096cc91b1ac1f43e4aba438694b2ed9ec",
   "movieSha256": "1c70c7de137225b782383b6a3a10daa39a4265192126a524465bb06de0d39e3b",
   "node": {
-    "tests": 254,
-    "pass": 254,
+    "tests": 256,
+    "pass": 256,
     "fail": 0,
     "skipped": 0,
     "cancelled": 0,
-    "postgresql": 50
+    "postgresql": 51
   },
   "calendar": {
     "days": 90,
@@ -46,39 +46,39 @@
       "opening": {
         "1366-light": {
           "height": 768,
-          "captureMs": 1935.8,
-          "nextBoardMs": 85.7,
+          "captureMs": 1915.7,
+          "nextBoardMs": 85.4,
           "guess": "30 cm"
         },
         "360-dark": {
           "height": 740,
-          "captureMs": 1954.1,
-          "nextBoardMs": 101.5,
+          "captureMs": 1925.2,
+          "nextBoardMs": 105.9,
           "guess": "30 cm"
         },
         "390-light": {
           "height": 844,
-          "captureMs": 1997.5,
-          "nextBoardMs": 110.9,
+          "captureMs": 2018.8,
+          "nextBoardMs": 92.3,
           "guess": "30 cm"
         },
         "430-dark": {
           "height": 932,
-          "captureMs": 1954.5,
-          "nextBoardMs": 114.7,
+          "captureMs": 1924.9,
+          "nextBoardMs": 114.5,
           "guess": "30 cm"
         }
       },
       "restartMs": {
-        "chain": 49,
+        "chain": 50,
         "nobody": 48,
-        "lockpick": 49,
+        "lockpick": 48,
         "top": 48,
         "touchdown": 48,
         "perfect": 48,
-        "lasso": 49,
-        "lineDrag": 50,
-        "line": 47
+        "lasso": 51,
+        "lineDrag": 48,
+        "line": 49
       },
       "multiplayer": {
         "errors": [],
@@ -90,12 +90,12 @@
         },
         "duelCreationRetries": 2,
         "async": [
-          "44",
-          "44"
+          "62",
+          "62"
         ],
         "live": [
-          "53",
-          "50"
+          "58",
+          "62"
         ],
         "war": {
           "members": 2,
@@ -116,8 +116,8 @@
         "invitePrefilled": true,
         "rejoined": true,
         "scores": [
-          "53",
-          "53"
+          "64",
+          "64"
         ],
         "fields": [
           [
@@ -138,21 +138,21 @@
       "opening": {
         "390-light": {
           "height": 844,
-          "captureMs": 2334,
-          "nextBoardMs": 99,
+          "captureMs": 2275,
+          "nextBoardMs": 91,
           "guess": "30 cm"
         }
       },
       "restartMs": {
-        "chain": 91,
-        "nobody": 60,
-        "lockpick": 105,
-        "top": 63,
-        "touchdown": 96,
-        "perfect": 97,
-        "lasso": 59,
-        "lineDrag": 80,
-        "line": 72
+        "chain": 61,
+        "nobody": 78,
+        "lockpick": 106,
+        "top": 42,
+        "touchdown": 95,
+        "perfect": 99,
+        "lasso": 60,
+        "lineDrag": 57,
+        "line": 74
       },
       "multiplayer": {
         "errors": [],
@@ -164,12 +164,12 @@
         },
         "duelCreationRetries": 2,
         "async": [
-          "48",
-          "48"
+          "58",
+          "58"
         ],
         "live": [
-          "46",
-          "44"
+          "66",
+          "66"
         ],
         "war": {
           "members": 2,
@@ -190,8 +190,8 @@
         "invitePrefilled": true,
         "rejoined": true,
         "scores": [
-          "47",
-          "47"
+          "49",
+          "49"
         ],
         "fields": [
           [
