@@ -1,0 +1,24 @@
+DRAFT App Review notes (Apple, max 4000 bytes) / access notes (Google). Fill the [PENDING] items before use.
+
+Witlands is a collection of eight short puzzle and arcade games. No account is needed to play. Everything except the optional cloud save works without signing in.
+
+How to test
+1. Open the app. The first screen is a size-estimate round with the character Pip. Drag to resize, then lock the guess to see the real measurement.
+2. Open Play to try the eight games. A chest unlocks under Hero after three completed rounds.
+3. Settings has language (English, Bosnian, Croatian, Serbian), Calm mode and larger text.
+
+Accounts
+- An optional cloud save uses an email address and a one-time code sent to that address. No password is used.
+- Reviewer access: [PENDING: reviewer email and a way to receive the code, or a demo account, created in the release backend. Do not put credentials in the repository.]
+- Account deletion: [PENDING: confirm the exact menu path in the release build] The in-app path starts in the account screen and ends with "Permanently delete cloud account". Deleting removes the cloud save and the account. Web deletion link: [PENDING: HTTPS URL on the studio domain].
+
+Purchases
+- Optional cosmetic items and a subscription-style Plus plan are handled through the store's purchase system and RevenueCat. [PENDING: confirm products, price display and restore flow on sandbox before listing them here.]
+- No purchase changes score or combat strength.
+
+Data and permissions
+- No advertising SDK and no tracking. The app does not ask for camera, microphone, location, contacts or photos.
+- Optional notifications are local reminders for the daily puzzle set; they are scheduled on the device.
+- Usage insights are stored on the device only, are off by default and are never sent. [PENDING: confirm after final SDK audit.]
+
+Contact: [PENDING: support email or page on the studio domain]

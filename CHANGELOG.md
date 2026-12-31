@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Purchase recovery after ef4c5b7
+
+- Reproduced a lost hold after a store problem, cancellation mislabelled as pending and a payment prompt with failed storage. The [checkout tests](docs/checkout-safety.md) cover six injected conditions and the normal simulated journey on both browser engines. A competing tab cannot queue a second payment on Web Locks browsers.
+- Verified draft metadata constraints in the [listing kit](store/listing/README.md). Updated the service setup and release checks for the current migration count, dated seasons and disabled public gifting.
+
 ## 2026-12-31 · Sound and navigation after dcfe97e
 
 - Mixed the first drag and expedition theme, 18 field events, 12 navigation sounds and 18 character and water contacts. The [hinge sequence](design-log/petalreach/bridge-contact.png) and walking poses drive their own contact cues. The animation has no effect on settlement.

@@ -68,7 +68,13 @@ const {prices,checkout,refreshRights,billingPortal,storeMessage,purchasePending,
 if(original===undefined)delete process.env[env]
 else process.env[env]=original
 after(()=>{hooks.deregister();delete globalThis.__witlandsStore})
-beforeEach(()=>{state={user:owner,offers:[cosmetic,monthly],calls:[],verifications:[],owned:[],link:'https://example.invalid/manage'}})
+beforeEach(t=>{
+ const prior=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),disk=new Map()
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+   setItem:(k,v)=>disk.set(k,v),getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k)
+ }})
+ t.after(()=>{if(prior)Object.defineProperty(globalThis,'localStorage',prior);else delete globalThis.localStorage})
+ state={user:owner,offers:[cosmetic,monthly],calls:[],verifications:[],owned:[],link:'https://example.invalid/manage'}})
 
 test('the founder set is eligible, no charge for unfinished previews or stale store terms',async()=>{
  assert.deepEqual(products.filter(p=>deliverable(p.id)).map(p=>p.id),[
@@ -193,6 +199,38 @@ test('an interrupted sale reconciles on retry and cancellation does not reveal S
  assert.equal(storeMessage(Error('provider details')),'Preview only · store connection unavailable')
  state.owned=[sku,{}]
  await assert.rejects(refreshRights(owner),/pending/)
+})
+
+test('a store problem can follow payment, and only verified proof releases the hold',async()=>{
+ for(const code of ['2',2,'6',20]){
+   state.calls=[];state.owned=[]
+   state.purchase=async()=>{throw {code,message:'private provider details'}}
+   await assert.rejects(checkout(owner,sku,quote),/pending/)
+   assert.equal(purchasePending(owner,sku),true)
+   assert.deepEqual(await checkout(owner,sku,quote),[])
+   assert.equal(state.calls.length,1)
+   state.owned=[sku]
+   assert.deepEqual(await refreshRights(owner),[sku])
+   assert.equal(purchasePending(owner,sku),false)
+ }
+})
+
+test('cancelled SDK code alone clears the hold and preserves a deliberate retry',async()=>{
+ state.purchase=async()=>{throw {code:'1'}}
+ await assert.rejects(checkout(owner,sku,quote),/Cancelled/)
+ assert.equal(purchasePending(owner,sku),false)
+ state.purchase=undefined
+ assert.deepEqual(await checkout(owner,sku,quote),[sku])
+})
+
+test('an unwritable purchase marker blocks the sheet while restore remains available',async()=>{
+ for(const write of [()=>{throw Error('quota')},()=>{}]){
+   localStorage.setItem=write
+   await assert.rejects(checkout(owner,sku,quote),/Allow storage/)
+ }
+ assert.equal(state.calls.length,0)
+ assert.deepEqual(await checkout(owner),[])
+ assert.deepEqual(state.calls,[['restore',owner]])
 })
 
 test('delayed positive proof never opens another payment sheet for either Plus period',async()=>{

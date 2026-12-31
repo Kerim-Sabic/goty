@@ -1,0 +1,43 @@
+{
+  "status": "DRAFT for review. Native-speaker review of bs, hr and sr is still required. Nothing here has been submitted.",
+  "checkedAgainst": "README.md and PLAY.md of the 31 December 2026 playtest build; limits from Apple and Google primary pages (see README.md).",
+  "app": { "name": "Witlands", "nameNote": "Provisional. Confirm availability on both stores before reserving it." },
+  "locales": {
+    "en": {
+      "storeUse": { "apple": "English (U.S.) primary listing", "google": "English default listing" },
+      "subtitle": "Eight quick games, one sky",
+      "promo": "Size up Pip, crack a five-letter lock, steer a landing and group four words. A fresh set of puzzles is ready each day.",
+      "keywords": "puzzle,word,guess,estimate,daily,lock,brain,casual,quick,arcade,landing,lasso,siege,hero,mini",
+      "short": "Eight quick games: guess sizes, crack locks, steer landings and group words.",
+      "long": "Witlands is a collection of eight short games set in one sky of floating islands.\n\nPLAY\n• To Scale: resize Pip next to a football, lock in your guess and see the real measurement. Then try a fridge next to a TV.\n• Nobody Said That: find an answer almost nobody else would think of.\n• Lockpick: turn five letter dials to open the lock.\n• Touchdown: steer a landing.\n• Lasso: draw a rope around four words that belong together.\n• One Line: fill the board with a single line.\n• Perfect: three precision challenges.\n• Top That: follow the shrinking gaps.\n\nCome back for a fresh set of puzzles and chase a personal best. A chest unlocks after three completed rounds, and you can see the outfit before you open it.\n\nEXPLORE\nTravel between six realms on the map and defend a castle in Siege.\n\nMADE TO BE COMFORTABLE\nChoose Calm mode or larger text in Settings. Witlands is available in English, Bosnian, Croatian and Serbian."
+    },
+    "bs": {
+      "storeUse": { "apple": "NOT an App Store Connect locale. Use the Croatian listing; keep this text for the website and in-app copy.", "google": "NOT in the Play Console language list as of the check. Use hr or sr, or add when Google lists bs." },
+      "subtitle": "Osam kratkih igara, jedno nebo",
+      "promo": "Procijeni Pipovu visinu, otključaj bravu s pet slova, usmjeri slijetanje i grupiši četiri riječi. Svaki dan te čeka novi set zagonetki.",
+      "keywords": null,
+      "short": "Osam kratkih igara: procjene, brave, slijetanja i grupe riječi.",
+      "long": "Witlands je zbirka od osam kratkih igara na jednom nebu s plutajućim ostrvima.\n\nIGRAJ\n• To Scale: promijeni Pipovu visinu pored fudbalske lopte, potvrdi procjenu i vidi stvarnu mjeru. Zatim uporedi frižider s televizorom.\n• Nobody Said That: pronađi odgovor kojeg se skoro niko ne bi sjetio.\n• Lockpick: okreni pet slovnih točkića i otvori bravu.\n• Touchdown: usmjeri slijetanje.\n• Lasso: nacrtaj uže oko četiri riječi koje idu zajedno.\n• One Line: popuni ploču jednom linijom.\n• Perfect: tri izazova preciznosti.\n• Top That: prati sve uže razmake.\n\nVrati se po novi set zagonetki i obori lični rekord. Škrinja se otključava nakon tri završene runde, a odjeću vidiš prije nego što je otvoriš.\n\nISTRAŽUJ\nPutuj između šest svjetova na mapi i brani dvorac u Opsadi.\n\nPRILAGOĐENO ZA UDOBNOST\nU Postavkama odaberi Mirni način ili veći tekst. Witlands je dostupan na engleskom, bosanskom, hrvatskom i srpskom."
+    },
+    "hr": {
+      "storeUse": { "apple": "Croatian (hr) listing. Shown as an additional language in the Croatia, Bosnia and Herzegovina and Serbia storefronts.", "google": "Croatian (hr) listing." },
+      "subtitle": "Osam kratkih igara, jedno nebo",
+      "promo": "Procijeni Pipovu visinu, otključaj bravu s pet slova, usmjeri slijetanje i grupiraj četiri riječi. Svaki dan te čeka novi niz zagonetki.",
+      "keywords": "zagonetke,riječi,procjena,brave,dnevni,igre,kratke,slagalica,mozgalica,lasso,opsada,junak",
+      "short": "Osam kratkih igara: procjene, brave, slijetanja i grupiranje riječi.",
+      "long": "Witlands je zbirka od osam kratkih igara na jednom nebu s plutajućim otocima.\n\nIGRAJ\n• To Scale: promijeni Pipovu visinu pokraj nogometne lopte, potvrdi procjenu i vidi stvarnu mjeru. Zatim usporedi hladnjak s televizorom.\n• Nobody Said That: pronađi odgovor kojeg se gotovo nitko ne bi sjetio.\n• Lockpick: okreni pet slovnih kotačića i otvori bravu.\n• Touchdown: usmjeri slijetanje.\n• Lasso: nacrtaj uže oko četiri riječi koje idu zajedno.\n• One Line: popuni ploču jednom linijom.\n• Perfect: tri izazova preciznosti.\n• Top That: prati sve uže razmake.\n\nVrati se po novi niz zagonetki i obori osobni rekord. Škrinja se otključava nakon tri završene runde, a odjeću vidiš prije nego što je otvoriš.\n\nISTRAŽUJ\nPutuj između šest svjetova na karti i brani dvorac u Opsadi.\n\nPRILAGOĐENO ZA UDOBNOST\nU Postavkama odaberi Mirni način ili veći tekst. Witlands je dostupan na engleskom, bosanskom, hrvatskom i srpskom."
+    },
+    "sr": {
+      "storeUse": { "apple": "NOT an App Store Connect locale. Use the Croatian listing; keep this text for the website and in-app copy.", "google": "Serbian (sr) listing. The console lists one 'Serbian – sr' code; confirm in the console that Cyrillic is accepted and shown." },
+      "subtitle": "Осам кратких игара, једно небо",
+      "promo": "Процени Пипову висину, откључај браву са пет слова, усмери слетање и групиши четири речи. Сваког дана те чека нови сет загонетки.",
+      "keywords": null,
+      "short": "Осам кратких игара: процене, браве, слетања и групе речи.",
+      "long": "Witlands је збирка од осам кратких игара на једном небу с плутајућим острвима.\n\nИГРАЈ\n• To Scale: промени Пипову висину поред фудбалске лопте, потврди процену и види стварну меру. Затим упореди фрижидер с телевизором.\n• Nobody Said That: пронађи одговор којег се скоро нико не би сетио.\n• Lockpick: окрени пет словних точкића и отвори браву.\n• Touchdown: усмери слетање.\n• Lasso: нацртај уже око четири речи које иду заједно.\n• One Line: попуни таблу једном линијом.\n• Perfect: три изазова прецизности.\n• Top That: прати све ужи размаке.\n\nВрати се по нови сет загонетки и обори лични рекорд. Ковчег се откључава након три завршене рунде, а одећу видиш пре него што га отвориш.\n\nИСТРАЖУЈ\nПутуј између шест светова на мапи и брани дворац у Опсади.\n\nПРИЛАГОЂЕНО ЗА УДОБНОСТ\nУ Подешавањима изабери Мирни режим или већи текст. Witlands је доступан на енглеском, босанском, хрватском и српском."
+    }
+  },
+  "heldBack": {
+    "reason": "Claims that depend on connected services or unverified purchases. Add to the listing only after the matching release gate in RELEASE_READINESS.md / NEEDED.md passes.",
+    "en": "Play with friends: invite them to the same round. Optional purchases add animated looks and capitals; they give no score or combat bonus."
+  }
+}

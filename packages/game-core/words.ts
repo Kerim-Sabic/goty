@@ -483,6 +483,8 @@ export const labels:Phrase[]=[
  ['No gameplay advantage','Bez prednosti u igri','Bez prednosti u igri','Без предности у игри'],
  ['Preview only · purchases unavailable','Samo pregled · kupovina nije dostupna','Samo pregled · kupnja nije dostupna','Само преглед · куповина није доступна'],
  ['Preview only · store connection unavailable','Samo pregled · nema veze s prodavnicom','Samo pregled · nema veze s trgovinom','Само преглед · нема везе с продавницом'],
+ ['Checkout is open in another tab.','Plaćanje je otvoreno u drugoj kartici.','Plaćanje je otvoreno na drugoj kartici.','Плаћање је отворено на другој картици.'],
+ ['Purchase paused. Allow storage or free up space, then try again.','Kupovina je pauzirana. Omogući pohranu ili oslobodi prostor pa pokušaj ponovo.','Kupnja je pauzirana. Omogući pohranu ili oslobodi prostor pa pokušaj ponovno.','Куповина је паузирана. Омогући чување или ослободи простор па покушај поново.'],
  ['Store price changed. Reopen the shop to review it.','Cijena se promijenila. Ponovo otvori prodavnicu i provjeri je.','Cijena se promijenila. Ponovno otvori trgovinu i provjeri je.','Цена се променила. Поново отвори продавницу и провери је.'],
  ['Store verification pending. Restore to check again.','Čeka se potvrda prodavnice. Za novu provjeru obnovi kupovine.','Čeka se potvrda trgovine. Za novu provjeru obnovi kupnje.','Чека се потврда продавнице. За нову проверу обнови куповине.'],
  ['Restore','Obnovi','Obnovi','Обнови'],

@@ -29,9 +29,9 @@ Only the following public fields belong in the client. Supply them in the build 
 | `EXPO_PUBLIC_WEB_URL` | Confirmed HTTPS root for invitations, the privacy page and shared challenges |
 | `EXPO_PUBLIC_REVENUECAT_IOS`, `EXPO_PUBLIC_REVENUECAT_ANDROID`, `EXPO_PUBLIC_REVENUECAT_WEB` | Platform SDK keys for a sandbox offering |
 
-Apply the four versioned migrations in order in an isolated Supabase environment. Check [email code templates](https://supabase.com/docs/guides/auth/auth-email-passwordless) for sign-ins and new accounts. The UI expects a code using `{{ .Token }}`. Confirm email delivery, rate limits and account recovery with test identities. The account deletion entry is `/?account=delete`. Host the privacy and deletion pages from `public/` at the web root after reviewing the text.
+Apply all nine [versioned migrations](../supabase/migrations/) in order in an isolated Supabase environment. Check [email code templates](https://supabase.com/docs/guides/auth/auth-email-passwordless) for sign-ins and new accounts. The UI expects a code using `{{ .Token }}`. Confirm email delivery, rate limits and account recovery with test identities. The account deletion entry is `/?account=delete`. Host the privacy and deletion pages from `public/` at the web root after reviewing the text.
 
-The four Edge Functions use `SUPABASE_URL` and server-only `SUPABASE_SERVICE_ROLE_KEY`. The play handler also supports the project's default secret key. Keep secrets out of source, build logs and client variables. [Function configuration](../supabase/config.toml) retains the platform JWT check for play, rooms and account deletion. Purchases needs the independent webhook authorization path. It verifies the configured header or the signed-in user inside the handler, then pulls a fresh subscriber record. See [Supabase authorization layers](https://supabase.com/docs/guides/functions/auth-headers).
+The hosted gifts handler always returns 403. Only the local test host implements gift transfers and crossing challenges. The four other Edge Functions use `SUPABASE_URL` and server-only `SUPABASE_SERVICE_ROLE_KEY`. The play handler also supports the project's default secret key. Keep secrets out of source, build logs and client variables. [Function configuration](../supabase/config.toml) retains the platform JWT check for play, rooms and account deletion. Purchases needs the independent webhook authorization path. It verifies the configured header or the signed-in user inside the handler, then pulls a fresh subscriber record. See [Supabase authorization layers](https://supabase.com/docs/guides/functions/auth-headers).
 
 For Realtime, require authenticated private channels and test both a permitted and an unrelated player with the policies in the migrations. Run a staging load test for Siege polling and reconnects. Review the 35-day default cleanup in `public.play_sweep()`, its separate 400-day Daily ticket retention and the retention of expired friend rooms. No cleanup job has been scheduled. Agree on retention before enabling a job.
 
@@ -44,7 +44,10 @@ Use `REVENUECAT_REST_V1` and a separate `REVENUECAT_WEBHOOK_AUTH` only in the pu
 | Celestial heroes | `divine-knight`, `divine-mage`, `divine-rogue`, `divine-barbarian` as non-subscriptions |
 | Capitals | `capital-sun`, `capital-moon` as non-subscriptions |
 | Plus | `plus-month` with `P1M` or `plus-year` with `P1Y` |
-| Season | `season` as a non-subscription. Confirm the access window before listing it. A non-expiring grant currently carries forward. |
+| Collections | `starter` and `dominion` as non-subscriptions. Suppress the latter for a partial collection. |
+| Season | Use the exact `season-YYYY-MM-DD` issued by `seasonSku()` for the current 28-day UTC season. Retain legacy receipts for restoration. The undated `season` grants no pass tiers. |
+
+Use the [checkout fault suite](checkout-safety.md) before sandbox tests. To test optional ledger writes on an isolated backend, set a stable server-only `COMMERCE_LEDGER_KEY` of at least 32 characters on the purchases function. Keep it out of local fixtures and client settings. With no key, the handler skips recording sale events.
 
 Only expose these eligible products after sandbox testing. The other cards are design previews. The UI checks category, period and current storefront price. Verify renewals, cancellation, entitlement loss, account switching and restored items against each storefront. No products, credentials, webhooks or deployments were created by this build.
 

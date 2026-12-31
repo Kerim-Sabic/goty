@@ -15,6 +15,12 @@ Google's [target API policy](https://support.google.com/googleplay/android-devel
 
 The defaults exposed a white launch surface and unrelated permissions. We used [Expo's splash plugin](https://docs.expo.dev/versions/latest/sdk/splash-screen/) with the existing original helmet on ink, and [permission removals](https://docs.expo.dev/guides/permissions/) in app.json. Verify the splash-to-first-frame transition on a native release build. Follow [Expo's privacy manifest guidance](https://docs.expo.dev/guides/apple-privacy/) for the final linked libraries. Do not select reason codes speculatively.
 
+## Current evidence
+
+- The integrated tree exported Hermes bundles for both platforms. Deno type checked play, rooms, account deletion, gifts and purchases. Browser fixtures cover [checkout failures](docs/checkout-safety.md), account changes and grant removal. Signing, cloud deployment, store sandbox and physical testing remain open.
+- The [four-language listing kit](store/listing/README.md) lists supported storefront locales and contains draft review notes. Supply real support and deletion endpoints. Check [Apple's account deletion requirement](https://developer.apple.com/support/offering-account-deletion-in-your-app/) and [Google's account and data deletion instructions](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) against the signed build.
+- Inspect the Android billing dependency resolved in release mode. The [Play Billing schedule](https://developer.android.com/google/play/billing/deprecation-faq) lists 31 August 2027 for version 8. Recheck against the actual upload date and the merged app.
+
 ## Before distributing
 
 1. Resolve package ownership and build access. Check [service configuration](docs/environment.md), approved payment entitlements, safety, target audience, support, privacy and account deletion URLs against the actual release environment.

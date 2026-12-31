@@ -1,4 +1,6 @@
-# Witlands listing drafts
+# Earlier Witlands listing drafts
+
+Use the [current submission kit](listing/README.md) for store fields. This archive mentions features that still require connected verification.
 
 Use the localized copy below for review. Confirm service availability, public pricing, privacy, support links, age information and the native screenshots before submission. The [web captures](../design-log/launch/README.md) illustrate the proposed order. Native speakers should review each language in context.
 

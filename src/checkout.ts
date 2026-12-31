@@ -14,11 +14,9 @@ class StoreError extends Error{}
 // marker per account and SKU. Both Plus periods share one purchase decision.
 const logical=(id:string)=>id.startsWith('season-')?'season':id
 const pendingKey=(owner:string,id:string)=>'witlands.purchase.1.'+encodeURIComponent(owner)+'.'+(id.startsWith('plus-')?'plus':logical(id))
-const fallback=new Map<string,string>()
-let sheet:{owner:string,deleted:boolean}|undefined
+const storageError='Purchase paused. Allow storage or free up space, then try again.'
 function awaiting(owner:string,id:string){
  const key=pendingKey(owner,id)
- if(fallback.has(key))return fallback.get(key)
  try{return localStorage.getItem(key)}catch{return undefined}
 }
 export function purchasePending(owner:string|undefined,id:string){
@@ -29,18 +27,22 @@ export function purchasePending(owner:string|undefined,id:string){
 }
 function mark(owner:string,id:string){
  const key=pendingKey(owner,id)
- try{localStorage.setItem(key,id)}catch{fallback.set(key,id)}
+ // A memory-only marker disappears on a killed app or a closed tab.
+ // Verify the durable write before presenting a payment prompt.
+ try{
+  localStorage.setItem(key,id)
+  if(localStorage.getItem(key)===id)return
+ }catch{}
+ throw new StoreError(storageError)
 }
 function forget(owner:string,id:string){
  const key=pendingKey(owner,id)
- fallback.delete(key)
  try{localStorage.removeItem(key)}catch{/* Keep a failed removal conservative on reload. */}
 }
 // Only confirmed account deletion may discard unresolved purchases. Sign-out
 // and empty server snapshots must leave them intact, including after restart.
 export function clearPendingPurchases(owner:string){
  if(passQuote?.owner===owner)passQuote=undefined
- if(sheet?.owner===owner)sheet.deleted=true
  for(const {id} of products)if(deliverable(id))forget(owner,id)
 }
 // Provider errors can contain personal information. Only show known copy.
@@ -133,6 +135,14 @@ export async function dominionQuote(owner:string,locale:string){
  return withStore(owner,async rc=>compareDominion((await offers(rc)).map(o=>o.product),locale))
 }
 
+// RevenueCat 12.5.2 exposes string codes. A store problem can follow a
+// charge. Do not turn an uncertain outcome into a second payment prompt.
+function outcome(error:unknown){
+ const e=error as {userCancelled?:boolean,code?:string|number}
+ const code=String(e?.code)
+ if(code==='2'||code==='6'||code==='20')return 'reconcile'
+ return code==='1'||e?.userCancelled===true?'cancel':'failed'
+}
 export async function checkout(owner:string,id?:string,price?:string,reviewing=()=>true):Promise<string[]>{
  if(transacting)throw new StoreError('Store verification pending')
  transacting=true
@@ -144,7 +154,7 @@ export async function checkout(owner:string,id?:string,price?:string,reviewing=(
    if(id==='season'&&(sku!==seasonSku()||passQuote?.owner!==owner||passQuote?.sku!==sku||passQuote?.price!==price))throw new StoreError(changed)
   }
   reviewQuote()
-  return await withStore(owner,async(rc,check)=>{
+  const transact=()=>withStore(owner,async(rc,check)=>{
    const restore=id===undefined
    if(!reviewing())throw new StoreError('Cancelled')
    if(restore||sku===undefined)await rc.restorePurchases()
@@ -160,26 +170,28 @@ export async function checkout(owner:string,id?:string,price?:string,reviewing=(
     if(!reviewing())throw new StoreError('Cancelled')
     if(purchasePending(owner,id))return reconcile(owner,false)
     reviewQuote()
-    sheet={owner,deleted:false}
-    try{
-     // Retain a hold if the app is killed in a native approval sheet. A
-     // provider-reported cancellation releases it. A deferred payment or
-     // already-owned product must go through reconciliation instead.
-     mark(owner,sku)
-     try{await rc.purchasePackage(offer)}
-     catch(error){
-      const reason=error as {userCancelled?:boolean,code?:string}
-      if(reason?.userCancelled||!['6','20'].includes(String(reason?.code)))forget(owner,sku)
+    mark(owner,sku)
+    try{await rc.purchasePackage(offer)}
+    catch(error){
+      if(outcome(error)!=='reconcile')forget(owner,sku)
       throw error
-     }
-    }finally{sheet=undefined}
+    }
    }
    await check()
    return reconcile(owner,restore)
   })
+  // Hold through the ownership check and verification. A stale second review
+  // must never queue behind a payment or reuse an earlier empty snapshot.
+  if(id&&Platform.OS==='web'&&typeof window!=='undefined'&&window.navigator.locks){
+   return await window.navigator.locks.request('witlands-checkout',{ifAvailable:true},async lock=>{
+    if(!lock)throw new StoreError('Checkout is open in another tab.')
+    return transact()
+   })
+  }
+  return await transact()
  }catch(error){
   if(error instanceof StoreError)throw error
-  if((error as {userCancelled?:boolean})?.userCancelled===true)throw new StoreError('Cancelled')
+  if(outcome(error)==='cancel')throw new StoreError('Cancelled')
   throw new StoreError(pending)
  }finally{transacting=false}
 }

@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 13:13:47 UTC · Wall time elapsed 0h 41m 34s · Remaining 47h 18m 26s
+Checkpoint 2026-12-31 13:25:11 UTC · Wall time elapsed 0h 52m 58s · Remaining 47h 7m 2s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,6 +16,7 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 
 
+
 ## Latest verified checkpoint
 
-Remote checked at `dcfe97e`. The integrated suite ran 434 tests with PostgreSQL including new studio checks in the working tree. All passed with zero skips. Both engines played all four navigation sounds, the field layer and 20 paw contacts. Skipping and reduced motion suppressed the walk sounds. The recorded take used Chromium with a Web Audio capture tap. Next address the first cold map frame, then verify the night sky and the store delivery paths. [Release checks](RELEASE_READINESS.md).
+Remote checked at `ef4c5b7`. TypeScript passed. The integrated tree passed 464 Node tests including PostgreSQL with zero skips. A separate local fixture passed six checkout fault cases and one purchase, restore, refund and account-switch flow in each of Chromium and WebKit. No live sales. Next integrate map loading and night lighting and record a fresh [Petalreach take](CURRENT_STATUS.md).
