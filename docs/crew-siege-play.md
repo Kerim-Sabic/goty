@@ -2,6 +2,8 @@
 
 Run from the repository root with Node 24 and Playwright Chromium and WebKit.
 
+To check simultaneous public joins on an extracted package, run `node tests/siege-arrivals.mjs <extraction-directory>`. The check starts and closes its own loopback process. It retains each guest cookie only in memory. On the package built from `fb2dfd8`, ten arrivals filled five duels. Waves of 10, 30 and 60 fresh arrivals filled one, three and six 5v5 matches respectively. All 110 guests kept distinct seats in the correct match through another join and state read. This local check makes no claim about hosted throughput.
+
 ```powershell
 $env:SIEGE_ROOT='.cache/old-playtest'
 $env:GAME_URL='http://127.0.0.1:8463/'

@@ -24,7 +24,7 @@ type Tab='track'|'mastery'|'seasons'
 // The reward screen is a regalia stand: the hero wears one piece of each kind, the
 // forty tiers sit below as a cabinet of five columns (one per kind), and the piece
 // picked in the cabinet is tried on the hero before it is worn.
-export function Season({save,set,go,world,player='traveller',now:clock}:Hub&{world?:World,player?:string,now?:number}){
+export function Season({save,set,go,world,sharedCrew,player='traveller',now:clock}:Hub&{world?:World,sharedCrew?:number,player?:string,now?:number}){
  const {w,h,calm}=useScreen(),short=h<700
  useUtcDay()
  const now=clock??Date.now()
@@ -124,7 +124,7 @@ export function Season({save,set,go,world,player='traveller',now:clock}:Hub&{wor
     </Tap>)}
    </View>
    <ScrollView key={tab} testID="season-tiers" contentContainerStyle={{paddingHorizontal:12,paddingBottom:14,gap:8}}>
-    {tab==='mastery'?<MasteryTab save={save} world={world} player={player} now={now} go={go}/>
+    {tab==='mastery'?<MasteryTab save={save} sharedCrew={sharedCrew} world={world} player={player} now={now} go={go}/>
     :tab==='seasons'?<SeasonsTab save={save} now={now}/>:<>
      {!short&&turn}
      {waiting>0&&<Tap face="blue" verbatim label={c.waiting(waiting)+'. '+c.waitingNote} testID="season-pass-offer" onPress={()=>go('Shop/season')} style={{minHeight:54}}>

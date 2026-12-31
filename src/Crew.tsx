@@ -119,7 +119,7 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
      <T title color={white} size={17}>{invite}</T>
      <T color="#D9EFFF" size={15}>{online.localTest?'Local multiplayer':'Online'}</T>
     </Tap>:<Option tid="crew-live" tone="blue" label={invite} note={online.localTest?'Local multiplayer':'Online'} icon="icons/crew" action={()=>online.enter(picked)}/>)}
-    {live&&<Option tid="crew-offline" label="Solo campaign" note="Keep both maps" action={online!.exit}/>}
+    {live&&<Option tid="crew-offline" label="Return to personal map" note="Keep both maps" action={online!.exit}/>}
     {solo&&<>
     <View style={{...spread,alignItems:'stretch'}}>
      {[true,false].map(s=><Choice key={String(s)} board id={'board-'+(s?91:169)} label={(s?'91':'169')+' hexes'} active={small===s} pick={()=>{pick(0);changeSize(s)}}/>)}

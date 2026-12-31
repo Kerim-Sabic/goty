@@ -3,7 +3,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {onEachStore, u} from '../server/testkit.mjs'
-import {LOBBY_SEAT_MS, LOBBY_CREW_MS} from '../server/engine.ts'
+import {createEngine, LOBBY_SEAT_MS, LOBBY_CREW_MS} from '../server/engine.ts'
+import {init} from '../packages/game-core/progress.ts'
+import {seasonDates, seasonSku} from '../packages/game-core/seasons.ts'
+import {challenges, MASTERY_XP} from '../packages/game-core/mastery.ts'
+import {sharedBoard, creditSharedHonors} from '../src/sharedHonors.ts'
 import {SIEGE_MS} from '../packages/game-core/siege.ts'
 import {siegePairs} from '../packages/game-core/world.ts'
 
@@ -99,6 +103,38 @@ await onEachStore(test,it=>{
     assert.deepEqual(siegePairs(w),[[0,1]])
     assert.equal((await s.as(people[3])(join(2))).ok,false)
     assert.equal((await s.as(people[3])(join(1))).match.id,other.match.id)
+  },{at:saturday})
+
+  it('a fresh host returns the same flag to playing and absent teammates after settlement',async s=>{
+    const realm=await neighbors(s)
+    const left=s.as(people[0]), right=s.as(people[10])
+    await right(join(0))
+    await left(join(2))
+    await left({...join(2),bots:true})
+    const match=(await right({...join(0),bots:true})).match
+    assert.equal(match.status,'live')
+    const now=s.clock.set(match.startAt+SIEGE_MS)
+    const result=await left({op:'siege.state',match:match.id})
+    const winner=result.match.flagWinner
+    assert.ok([0,2].includes(winner),'fixture must have one flag')
+    const {start}=seasonDates(now), sku=seasonSku(now)
+    const flag=challenges(start).find(c=>c.kind==='flags').id
+    const fresh=createEngine({store:s.store,now:s.clock.now})
+    const before=(await s.store.doc('realm',realm)).v
+    for(const [index,user] of people.slice(0,15).entries()){
+      const {body:hello}=await fresh.handle(user,{op:'hello'})
+      const {body:board}=await fresh.handle(user,{op:'war.state',as:'traveller'})
+      const world=sharedBoard(user,hello,board,'traveller')
+      assert.equal(world.flags.length,1)
+      assert.equal(world.flags[0].winner,winner)
+      assert.equal(world.players.traveller.crew,Math.floor(index/5))
+      const base={...init(),keepsakes:{xp:MASTERY_XP,start,goldDays:[],earned:[]}}
+      const got=creditSharedHonors(base,world,'traveller')
+      const count=got.keepsakes.marks?.[sku]?.filter(m=>m===flag).length??0
+      assert.equal(count,Number(Math.floor(index/5)===winner))
+      assert.equal(creditSharedHonors(got,world,'traveller'),got)
+    }
+    assert.equal((await s.store.doc('realm',realm)).v,before,'credit did not write the world')
   },{at:saturday})
 
   it('ten concurrent crew seats respect each side and start exactly once',async s=>{

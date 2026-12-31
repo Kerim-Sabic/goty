@@ -46,6 +46,9 @@ export function useService(){
  const [foreground,visible]=useState(true)
  const generation=useRef(0)
  const revision=useRef(0)
+ // The hosted guest uses an HttpOnly cookie. It can change while the UI is
+ // mounted even though the hook's local transport name stays the same.
+ const sessionUser=useRef<string|undefined>(undefined)
  const changeWar=useCallback((war?:Answers['hello']['war'])=>{
    ++revision.current
    welcome(prev=>prev&&{...prev,war})
@@ -70,10 +73,16 @@ export function useService(){
  const daily=useCallback(async()=>{remember(await request({op:'daily.status'}))},[request])
  const bootstrap=useCallback(async()=>{
    if(!user)return
-   const id=generation.current,version=++revision.current
+   let id=generation.current
+   const version=++revision.current
    try{
     const info=await request({op:'hello'})
-    if(version!==revision.current)return
+    if(version!==revision.current||id!==generation.current)return
+    if(sessionUser.current!==undefined&&sessionUser.current!==info.user){
+      id=++generation.current
+      keep(undefined);remember(undefined)
+    }
+    sessionUser.current=info.user
     if(info.wire!==WIRE){
       welcome(undefined);keep(undefined);remember(undefined)
       reach(false);warn('Update Witlands to reconnect')
@@ -82,7 +91,7 @@ export function useService(){
     welcome(info)
     if(!info.realm)keep(undefined)
     await Promise.all([daily(),info.realm?refresh():null])
-    reach(true);warn('')
+    if(id===generation.current&&version===revision.current){reach(true);warn('')}
    }catch{if(id===generation.current&&version===revision.current){reach(false);warn('Connection interrupted')}}
  },[request,user,daily,refresh])
  useEffect(()=>{
@@ -117,6 +126,7 @@ export function useService(){
  useEffect(()=>{
    generation.current++
    welcome(undefined);keep(undefined);remember(undefined)
+   sessionUser.current=undefined
    if(user)void bootstrap()
    else warn('')
    return ()=>{generation.current++}

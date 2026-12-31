@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Shared Mastery
+
+- A [shared crew victory](design-log/shared-mastery/README.md) counts toward the current season once, including when a teammate reaches tier 40 later. Crew goals name the current crew and last all season. A solo solution still awards the same mark.
+- Returning to the personal map preserves its crew and campaign. The service discards a previous guest’s board when the session changes.
+- The extracted `fb2dfd8` host passed all 110 public seat checks. Two isolated stores supplied matching flag results to 15 players after a fresh engine started. Eight browser profiles checked the corrected Mastery flow, including a Daily that crossed the tier gate in both engines.
+
 ## 2026-12-31 · Crew battles
 
 - [Choose your rival](design-log/crew-battles/README.md) when your crew borders several others on Saturday. Both rosters show the crew names. Both sides see the same flag winner after a recorded victory.

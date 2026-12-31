@@ -301,7 +301,7 @@ try{
      // What a screen reader is given: the goal, its state, the route and the solo progress.
      const said=await card.ariaSnapshot()
      const target={ground:12,golden:3,flags:1}[kind]
-     ok(said.includes(s.c.feats[kind](target))&&said.includes(want?s.c.done:s.c.live)&&(!want||said.includes(s.c.route[want]))&&said.includes('progressbar'),
+     ok(said.includes(s.c.feats[kind](target))&&said.includes(want?s.c.done:s.c.seasonLive)&&(!want||said.includes(s.c.route[want]))&&said.includes('progressbar'),
       name+' '+locale+': '+kind+' reads in full ('+said.replace(/\s+/g,' ').slice(0,160)+')')
      const box=await card.boundingBox()
      ok(box&&box.x>=0&&box.x+box.width<=320.5,name+' '+locale+': '+kind+' fits 320')
@@ -309,7 +309,7 @@ try{
     if(name==='crew'||name==='both')ok(await s.id('goal-ground').getByText('12 / 12',{exact:true}).count()===1,name+' '+locale+': the crew count is the realm count')
     if(name==='recorded'){
      ok(await s.p.locator('[data-testid=season-tiers]').getByText(s.c.ended,{exact:true}).count()>=1,'recorded '+locale+': an ended, unmet week says so')
-     ok(await s.id('goal-golden').getByText(s.c.live,{exact:true}).count()===1,'recorded '+locale+': a goal with no record stays open')
+     ok(await s.id('goal-golden').getByText(s.c.seasonLive,{exact:true}).count()===1,'recorded '+locale+': a goal with no record stays open')
      let reached=false
      for(let i=0;i<60&&!reached;i++){await s.p.keyboard.press('Tab');reached=await s.p.evaluate(()=>document.activeElement?.closest?.('[data-testid=mastery-crew]')!=null)}
      ok(reached,'recorded '+locale+': the crew button is reachable with Tab')

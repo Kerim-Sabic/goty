@@ -3,6 +3,7 @@ import {View,ScrollView,AccessibilityInfo,AppState,BackHandler,Platform} from 'r
 import {dailySeed,seedFor,utcDate,ids,type GameId,type Mode} from '../packages/game-core/common'
 import * as Linking from 'expo-linking'
 import {goals,takeIsland,frontierScore} from '../packages/game-core/achievements'
+import {sharedBoard,creditSharedHonors} from './sharedHonors'
 import {reward,consumeDaily,type Save} from '../packages/game-core/progress'
 import {attackTicket,inspectHex,canAttack,type World} from '../packages/game-core/world'
 import {prepareArt} from './prepareArt'
@@ -105,6 +106,15 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [practice,markPractice]=useState(true)
  const [waiting,busy]=useState(false),lock=useRef(false),[retry,hold]=useState<Finished>()
  const owner=net.hostedTest||net.hello?.user===net.user?net.hello?.user:undefined
+ const joinedBoard=sharedBoard(owner,net.hello,net.realm,local)
+ const seasonBoard=shared||save.crew==null?joinedBoard:undefined
+ useEffect(()=>{
+    if(!joinedBoard)return
+    saveJourney(j=>{
+      const credited=creditSharedHonors(j.save,joinedBoard,local)
+      return credited===j.save?j:{...j,save:credited}
+    })
+ },[joinedBoard,owner,save.keepsakes])
  const waitingFor=(matches?:(t:Unconfirmed['ticket'])=>boolean)=>nextFinish(j.unconfirmed,owner,Date.now(),matches)
  const unconfirmed=waitingFor()
  const duelFinish=room?waitingFor(t=>t.kind==='duel'&&t.duel===room.id):undefined
@@ -924,7 +934,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     const t=archiveRound(save,id,day,Date.now(),net.hello?.scaleSchedule)
     if(t&&games[id])session(t)
   }}/>
-  if(page==='Pass')return <Season {...hub} world={world} player={local}/>
+  if(page==='Pass')return <Season {...hub} world={seasonBoard??world} player={local} sharedCrew={seasonBoard?.players[local].crew}/>
   if(page==='Checkout'&&checkoutItem){
     const item=products.find(p=>p.id===checkoutItem)!
     return <View style={{flex:1,backgroundColor:navy}} testID="shop-auth">
@@ -960,7 +970,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     saveJourney(v=>({...v,save:mirrorRights(v.save,ids)}))
   }} focus={page.split('/')[1]}/>
   if(page==='Crew'||page==='Capital')return <Crew key={page} {...hub} looks={liveRealm?.looks} captures={liveRealm?.captures} state={liveRealm?.world??world} online={net.hello?{
-    active:!!liveRealm,joined:!!net.realm,localTest:net.hostedTest,enter:startShared,exit:()=>{selectMap(false);join(null)},
+    active:!!liveRealm,joined:!!net.realm,localTest:net.hostedTest,enter:startShared,exit:()=>{selectMap(false);go('War')},
     construct:(building,region)=>void transact(async()=>{net.update(await net.request({op:'war.build',as:local,building,region}));fx('hex-flips')}),
     chat:code=>void transact(async()=>net.update(await net.request({op:'war.chat',as:local,code})))
   }:undefined} capital={page==='Capital'} join={join} update={update}/>

@@ -266,6 +266,7 @@ export const labels:Phrase[]=[
  ['Quick messages on this device','Brze poruke na ovom uređaju','Brze poruke na ovom uređaju','Брзе поруке на овом уређају'],
  ['Return to solo','Vrati se na solo igru','Vrati se na solo igru','Врати се на соло игру'],
  ['Keep both maps','Obje mape ostaju','Obje karte ostaju','Обе мапе остају'],
+ ['Return to personal map','Nazad na svoju mapu','Natrag na svoju kartu','Назад на своју мапу'],
  ['Victory','Pobjeda','Pobjeda','Победа'],
  ['Wall fell','Zid je pao','Zid je pao','Зид је пао'],
  ['Draw','Neriješeno','Neriješeno','Нерешено'],

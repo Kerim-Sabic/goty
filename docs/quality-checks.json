@@ -558,5 +558,61 @@
     "open_issues": "Connected means the local playtest host with guest profiles. No hosted accounts or external service.",
     "evidence": "tests/eight-finishes.mjs",
     "docs": "docs/eight-finishes.md"
+  },
+  {
+    "id": "flags-simultaneous",
+    "name": "Fresh guest groups on the extracted server",
+    "git": "fb2dfd8",
+    "family": "",
+    "automated": "110 guests kept their individual seats on repeated joins and state reads in 15 matches. A separate ten-seat race passed in memory and PostgreSQL.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "All requests used loopback or a scratch database. Hosted throughput is unknown.",
+    "evidence": "tests/siege-arrivals.mjs",
+    "docs": "docs/crew-siege-play.md"
+  },
+  {
+    "id": "flags-selection",
+    "name": "Rival selection with a second eligible border",
+    "git": "fb2dfd8",
+    "family": "",
+    "automated": "Two browsers selected reciprocal rivals and saw one flag. The other border stayed open. On Sunday both borders closed and the next Saturday they returned.",
+    "visual": "Reviewed the opponent control, lobby and result at 390 English and 320 Serbian with large text.",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "The clock and roster were fixtures. The personal Mastery card still read the wrong crew in this revision.",
+    "evidence": "tests/crew-siege-play.mjs",
+    "docs": "docs/crew-siege-play.md"
+  },
+  {
+    "id": "flags-baseline-honors",
+    "name": "Saturday flag on the personal rewards screen before integration",
+    "git": "fb2dfd8",
+    "family": "",
+    "automated": "All three eligible winners missed the flag mark. One return also deselected the personal crew.",
+    "visual": "At 320 px in Serbian the winner saw 0 / 1 on the shared screen.",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Baseline regression demonstrated here. The follow-up tests include later arrival at tier 40.",
+    "evidence": "tests/shared-mastery-play.mjs",
+    "docs": "docs/shared-mastery-play.md"
+  },
+  {
+    "id": "flags-archive",
+    "name": "Interrupted play and media on the opponent selection package",
+    "git": "fb2dfd8",
+    "family": "",
+    "automated": "32 interrupted submissions, 12 room, ten duel and four attack cases passed. Seven movies played to completion in both browser engines.",
+    "visual": "",
+    "audio": "",
+    "performance": "At 8 Mbps and 150 ms emulated round trip, the first lock was ready in 5.86 s and plots appeared 100 ms after the map.",
+    "a11y": "",
+    "open_issues": "No matched phone measurements or hosted-service credentials.",
+    "evidence": "tests/first-play.mjs",
+    "docs": "docs/first-play.md"
   }
 ]

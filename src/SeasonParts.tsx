@@ -6,6 +6,8 @@ import {ledger,mastery} from '../packages/game-core/achievements'
 import {standing,type Standing} from '../packages/game-core/mastery'
 import {T,Tap,Pic,row,white,gold} from './ui'
 import {pinArt} from './Pin'
+import {crewNames} from './campaign'
+import {translate} from './words'
 import {seasonCopy,rangeText,routeOf} from './SeasonCopy'
 
 export const mint='#7BFFDC',soft='#C2DDF7',honey='#FFDF85',card='#132C4B',raised='#1A3B62',line='#32557D',rim='#DBAC52'
@@ -62,9 +64,13 @@ function Goal({head,dates,title,count,target,state,tone,quiet=false,alt,route,te
  </View>
 }
 /** After tier 40: weekly goals and crew-or-solo goals, their marks and the prestige rank they give. */
-export function MasteryTab({save,world,player,now,go}:{save:Save,world?:World,player:string,now:number,go:(v:string)=>void}){
+export function MasteryTab({save,world,sharedCrew,player,now,go}:{save:Save,world?:World,sharedCrew?:number,player:string,now:number,go:(v:string)=>void}){
  const locale=save.locale,c=seasonCopy[locale]
- const m=mastery(save,world,player,now)
+ // This view alone follows the active shared crew. The personal map selection
+ // stays on the save, including when this player has no personal crew.
+ const m=mastery(sharedCrew==null?save:{...save,crew:sharedCrew},world,player,now)
+ const selectedCrew=sharedCrew??save.crew
+ const crewTitle=m.crew&&selectedCrew!=null&&crewNames[selectedCrew]?translate(locale,crewNames[selectedCrew]):undefined
  const weeks=m.list.filter(v=>v.challenge.scope==='week'),crew=m.list.filter(v=>v.challenge.scope==='crew')
  const feat=(v:Standing)=>c.feats[v.challenge.kind](v.challenge.target,v.challenge.min)
  return <View style={{gap:9}}>
@@ -91,7 +97,7 @@ export function MasteryTab({save,world,player,now,go}:{save:Save,world?:World,pl
    state={v.done?c.done:v.live?c.live:v.open?c.ended:c.soon} tone={v.done?mint:v.live?gold:soft} quiet={!v.live&&!v.done}/>)}
   <T verbatim title size={17} color={gold} style={{...left,marginTop:3}}>{c.pathGoals}</T>
   <T verbatim size={15} color={soft} style={left}>{c.pathNote}</T>
-  {save.crew==null?<View style={{backgroundColor:card,borderRadius:14,borderWidth:1,borderColor:line,padding:11,gap:8}}>
+  {sharedCrew==null&&save.crew==null?<View style={{backgroundColor:card,borderRadius:14,borderWidth:1,borderColor:line,padding:11,gap:8}}>
     <T verbatim size={16} color={white} style={left}>{c.joinCrew}</T>
     <Tap face="blue" label="Crew" testID="mastery-crew" onPress={()=>go('Crew')} style={{minHeight:48,alignSelf:'flex-start',paddingHorizontal:14}}>
      <View style={{...row,gap:7}}><Pic name="icons/crew" size={28}/><T title size={17} color={white}>Crew</T></View>
@@ -103,8 +109,8 @@ export function MasteryTab({save,world,player,now,go}:{save:Save,world?:World,pl
    const twin=v.challenge.solo,solo=seen.solo
    const crewMet=m.crew&&seen.count>=v.challenge.target,route=routeOf(v.done,crewMet,!!solo?.done)
    const alt=twin&&solo?{label:c.orSolo,title:c.feats[twin.kind](twin.target,twin.min),count:solo.count,target:twin.target,done:solo.done}:undefined
-   return <Goal key={v.challenge.id} testID={'goal-'+v.challenge.kind} title={feat(v)} count={m.crew?seen.count:undefined} target={v.challenge.target}
-    state={v.done?c.done:c.live} tone={v.done?mint:gold} quiet={save.crew==null&&!v.done} alt={alt} route={route&&c.route[route]}/>
+   return <Goal key={v.challenge.id} head={crewTitle} testID={'goal-'+v.challenge.kind} title={feat(v)} count={m.crew?seen.count:undefined} target={v.challenge.target}
+    state={v.done?c.done:c.seasonLive} tone={v.done?mint:gold} quiet={selectedCrew==null&&!v.done} alt={alt} route={route&&c.route[route]}/>
   })}
  </View>
 }

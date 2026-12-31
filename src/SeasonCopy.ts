@@ -60,7 +60,7 @@ type Copy={
  pathGoals:string,pathNote:string,orSolo:string,
  route:Record<Route,string>,
  week:(n:number)=>string,
- done:string,live:string,ended:string,soon:string,
+ done:string,live:string,seasonLive:string,ended:string,soon:string,
  feats:Record<WeekFeat|CrewFeat|SoloFeat,(target:number,min?:number)=>string>,
  joinCrew:string,shared:string,onMap:string,
  seasons:string,kept:string,now:string,
@@ -96,7 +96,7 @@ export const seasonCopy:Record<Locale,Copy>={
   pathGoals:'Crew or solo goals',pathNote:'Each counts once: with your crew on the map, or on your own in any game.',orSolo:'Or on your own',
   route:{crew:'Earned by your crew',solo:'Earned on your own',both:'Earned by your crew and on your own',recorded:'Recorded earlier · by crew or on your own'},
   week:n=>`Week ${n}`,
-  done:'Done',live:'This week',ended:'Ended',soon:'Upcoming',
+  done:'Done',live:'This week',seasonLive:'This season',ended:'Ended',soon:'Upcoming',
   feats:{
    variety:t=>`Play ${t} different games`,
    peak:(t,min)=>`Score ${min} or more in ${t} different games`,
@@ -141,7 +141,7 @@ export const seasonCopy:Record<Locale,Copy>={
   pathGoals:'Ciljevi ekipe ili samostalni',pathNote:'Svaki se broji jednom: s ekipom na mapi ili samostalno u bilo kojoj igri.',orSolo:'Ili samostalno',
   route:{crew:'Ostvareno s ekipom',solo:'Ostvareno samostalno',both:'Ostvareno s ekipom i samostalno',recorded:'Zabilježeno ranije · s ekipom ili samostalno'},
   week:n=>`Sedmica ${n}`,
-  done:'Ispunjeno',live:'Ova sedmica',ended:'Završeno',soon:'Uskoro',
+  done:'Ispunjeno',live:'Ova sedmica',seasonLive:'Ova sezona',ended:'Završeno',soon:'Uskoro',
   feats:{
    variety:t=>`Odigraj ${t} ${form(t,'igru','različite igre','različitih igara')}`,
    peak:(t,min)=>`Osvoji ${min} ili više u ${t} ${form(t,'igri','različite igre','različitih igara')}`,
@@ -186,7 +186,7 @@ export const seasonCopy:Record<Locale,Copy>={
   pathGoals:'Ciljevi ekipe ili samostalni',pathNote:'Svaki se broji jednom: s ekipom na karti ili samostalno u bilo kojoj igri.',orSolo:'Ili samostalno',
   route:{crew:'Ostvareno s ekipom',solo:'Ostvareno samostalno',both:'Ostvareno s ekipom i samostalno',recorded:'Zabilježeno ranije · s ekipom ili samostalno'},
   week:n=>`Tjedan ${n}`,
-  done:'Ispunjeno',live:'Ovaj tjedan',ended:'Završeno',soon:'Uskoro',
+  done:'Ispunjeno',live:'Ovaj tjedan',seasonLive:'Ova sezona',ended:'Završeno',soon:'Uskoro',
   feats:{
    variety:t=>`Odigraj ${t} ${form(t,'igru','različite igre','različitih igara')}`,
    peak:(t,min)=>`Osvoji ${min} ili više u ${t} ${form(t,'igri','različite igre','različitih igara')}`,
@@ -231,7 +231,7 @@ export const seasonCopy:Record<Locale,Copy>={
   pathGoals:'Циљеви екипе или самостални',pathNote:'Сваки се броји једном: са екипом на мапи или самостално у било којој игри.',orSolo:'Или самостално',
   route:{crew:'Остварено са екипом',solo:'Остварено самостално',both:'Остварено са екипом и самостално',recorded:'Забележено раније · са екипом или самостално'},
   week:n=>`Недеља ${n}`,
-  done:'Испуњено',live:'Ова недеља',ended:'Завршено',soon:'Ускоро',
+  done:'Испуњено',live:'Ова недеља',seasonLive:'Ова сезона',ended:'Завршено',soon:'Ускоро',
   feats:{
    variety:t=>`Одиграј ${t} ${form(t,'игру','различите игре','различитих игара')}`,
    peak:(t,min)=>`Освоји ${min} или више у ${t} ${form(t,'игри','различите игре','различитих игара')}`,
