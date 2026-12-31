@@ -14,6 +14,8 @@ export const blank:Stat={count:0,best:0,xp:0,total:0}
 export type Card={id:string,name:string,art?:string,description?:string}
 export type Save={
  bridge?:import('./expedition.ts').BridgeBook
+ // A free private look. Never mirrored into the paid or public inventory.
+ ridgeOutfit?:string
  events?:import('./events.ts').EventRecord
  wishlist?:string[],
  emblem?:{mark:number,ink:number},

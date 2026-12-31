@@ -10,7 +10,13 @@ import {createFieldLayer} from './fieldLayer'
 import {scoreForeground,lowerScore} from './score'
 import {onAudioRetry,sustain} from './audioRecovery'
 
-const bank={...effects,...contact}
+const ridge:Record<string,number[]>={
+ 'ridge-0':[require('../assets/ridge/ridge-0-0.mp3'),require('../assets/ridge/ridge-0-1.mp3')],
+ 'ridge-1':[require('../assets/ridge/ridge-1-0.mp3'),require('../assets/ridge/ridge-1-1.mp3')],
+ 'ridge-2':[require('../assets/ridge/ridge-2-0.mp3'),require('../assets/ridge/ridge-2-1.mp3')],
+ 'ridge-3':[require('../assets/ridge/ridge-3-0.mp3'),require('../assets/ridge/ridge-3-1.mp3')],
+}
+const bank={...effects,...contact,...ridge}
 const web=Platform.OS==='web'
 const media=new Map<number,HTMLAudioElement>()
 const native=new Map<number,AudioPlayer>()
@@ -176,6 +182,19 @@ export function prepareContacts(page:string){
    }
  }
 }
+// Load only the two sounds for the currently selected Ridge Post pose.
+// Eight mono cues together need about 2.5 MiB once decoded at 48 kHz.
+export function prepareRidge(index:number){
+ if(!foreground||!audible)return
+ for(const id of ridge['ridge-'+index]??[]){
+   if(web&&ctx)void buffer(id).catch(()=>{})
+   else if(!web)player(id)
+   else if(typeof Audio!=='undefined')element(id)
+ }
+}
+export function ridgeCheer(index:number){
+ return play('ridge-'+index,1)
+}
 export function configureAudio(sound:boolean,hapticsOn:boolean){
  buzz=hapticsOn
  if(audible&&!sound)silence(true)
@@ -205,7 +224,7 @@ function play(name:string,rate:number,loop=false,step?:number){
  if(!loop&&since<(cooldowns[name]??25))return ()=>{}
  last[name]=now
  const paw=name==='pip-paw'&&step!==undefined?pawMix(step):undefined
- const base=name==='rail-tick'&&since<=180?.14:paw?.level??levels[name]??(loop?.56:.87)
+ const base=ridge[name]?0.33:name==='rail-tick'&&since<=180?.14:paw?.level??levels[name]??(loop?.56:.87)
  const volume=base*(loop?ambienceGain:effectGain)
  const slot=name.startsWith('nav-')?'navigation':name
  const repeat=!loop&&/^(dial-turn|rail-tick|stretching|score-tick|button|territory-ripple|navigation|pip-paw|water-step)$/.test(slot)
@@ -223,7 +242,9 @@ function play(name:string,rate:number,loop=false,step?:number){
      const p=element(id)
      p.loop=loop;p.preservesPitch=false;p.volume=volume;p.playbackRate=rate
      if(p.error)p.load()
-     else if(p.currentTime)p.currentTime=0
+     // play() already rewinds a completed cue. On WebKit, seeking to zero
+     // while the ended event is settling can resolve play() and then pause.
+     else if(p.currentTime&&!p.ended)p.currentTime=0
      if(loop){
        bedVolume=v=>{p.volume=base*v}
        const playback=sustain(p,()=>foreground&&ambienceGain>0)
@@ -261,7 +282,7 @@ function play(name:string,rate:number,loop=false,step?:number){
    const release=()=>{playing.delete(source);source.disconnect();gain.disconnect();pan?.disconnect()}
    source.onended=release
    const begin=(b:AudioBuffer)=>{
-     const late=!loop&&performance.now()-now>(contact[name]?110:240)
+     const late=!loop&&performance.now()-now>(ridge[name]?85:contact[name]?110:240)
      if(cancelled||(!loop&&ver!==epoch)||late){release();return}
      source.buffer=b;playing.add(source);source.start()
    }
@@ -284,7 +305,13 @@ function play(name:string,rate:number,loop=false,step?:number){
    const clip=instant.get(id)
    if(clip)begin(clip)
    else void buffer(id).then(begin).catch(release)
-   return ()=>{cancelled=true;if(playing.has(source))source.stop()}
+   return ()=>{
+     cancelled=true
+     if(playing.has(source)){
+       gain.gain.setTargetAtTime(.0001,ac.currentTime,.008)
+       source.stop(ac.currentTime+.035)
+     }
+   }
  }
  const p=player(id)
  if(loop)bedVolume=v=>{p.volume=base*v}

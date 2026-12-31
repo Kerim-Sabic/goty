@@ -1,8 +1,9 @@
 import {chain,scale,scaleScore,newComparison} from './scale.ts'
-import {type Locale,seedFor} from './common.ts'
+import {type Locale,seedFor,ids} from './common.ts'
 import {petalLook,canEquipPetal} from './petalLooks.ts'
 import {validCanal,ornaments,type Ornament} from './garden.ts'
 import type {Save} from './progress.ts'
+import {cloudLook} from './cloudLooks.ts'
 
 export type Finish='cedar'|'jade'
 export type Step=0|1|2|3
@@ -21,9 +22,32 @@ export const stepOf=(book?:BridgeBook):Step=>(book?.steps.length??0) as Step
 // Completing one never invents attempts, captures or XP in the other.
 export const keepersEarned=(book?:BridgeBook)=>stepOf(book)===3||
  !!(book?.last&&book.flower&&ornaments.includes(book.flower)&&validCanal(book.water))
-export function wornKeeper({role,skin,bridge}:Pick<Save,'role'|'skin'|'bridge'>){
+type LocalLook=Pick<Save,'role'|'skin'|'bridge'|'ridgeOutfit'>&Partial<Pick<Save,'stats'>>
+export const ridgeProgress=(stats?:Save['stats'])=>ids.filter(game=>{
+ const count=stats?.[game]?.count
+ return count!==undefined&&Number.isSafeInteger(count)&&count>0
+}).length
+export const ridgeEarned=(stats?:Save['stats'])=>ridgeProgress(stats)>=4
+export function wornKeeper({role,skin,bridge,ridgeOutfit,stats}:LocalLook){
+ if(ridgeOutfit!==undefined){
+   const ridge=cloudLook(ridgeOutfit)
+   if(!bridge?.outfit&&skin===0&&ridge?.role===role&&ridge.set==='ridge'&&ridgeEarned(stats))return ridge
+   return
+ }
  const look=petalLook(bridge?.outfit)
  if(look&&look.role===role&&skin===0&&canEquipPetal(look.id,keepersEarned(bridge)))return look
+}
+// Build the patch from the current save, including its independent bridge record.
+export function wearLook(save:Save,id:string):Partial<Save>|undefined{
+ const look=cloudLook(id)??petalLook(id)
+ if(!look||wornKeeper(save)?.id===id)return
+ const hero={role:look.role,skin:0,chosen:true}
+ if(look.set==='ridge'&&ridgeEarned(save.stats)){
+   const bridge=save.bridge?.outfit?{...save.bridge,outfit:undefined}:save.bridge
+   return {...hero,ridgeOutfit:id,bridge}
+ }
+ if(save.bridge&&canEquipPetal(look.id,keepersEarned(save.bridge)))
+   return {...hero,ridgeOutfit:undefined,bridge:{...save.bridge,outfit:id}}
 }
 export const built=(book?:BridgeBook):Step=>book?.last?3:stepOf(book)
 export const routeSeed=(piece:number)=>piece===0?0:seedFor(bridgeId,'chain-v1',piece)

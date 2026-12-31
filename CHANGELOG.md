@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Island wardrobe after 84be63b
+
+- Four different games earn Ridge Post. Eight Cloudbreak previews share a stage with Canal Keepers and Festival of Lights. [Before and after](design-log/cloudbreak/README.md) show the corrected costume heights and compact controls.
+- [Ten browser journeys](docs/cloud-journey.md) verified previews, 50 Ridge Post equips, clearing the active choice, reload and both guests who had no bridge. [Private backup checks](tests/ridge-identity.test.mjs) preserve badges, paid inventory and bridge sections.
+- Eight original [Ridge Post gestures](docs/ridge-audio.md) follow manual cheer poses. WebKit now reuses completed cues without a second seek. Native timing and physical speaker output remain open.
+
 ## 2026-12-31 · Cloudbreak artwork after 22e0c79
 
 Eight [Blender outfits and companions](docs/cloud-looks.md) use four classes, two collections and four languages. The 24 WebPs contain 96 articulated cheer poses, eight portraits and eight companion views. All 112 transparency planes matched the source renders. Runtime placement, sound and the progression check follow separately.

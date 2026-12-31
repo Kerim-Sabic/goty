@@ -1,25 +1,31 @@
-import React,{useState} from 'react'
-import {ScrollView,View} from 'react-native'
+import React,{useState,useEffect,useRef} from 'react'
+import {Image,ScrollView,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import type {Save} from '../packages/game-core/progress'
 import {canEquipPetal,petalLook,petalLooks,type PetalLook} from '../packages/game-core/petalLooks'
+import {cloudLook,cloudLooks,type CloudLook} from '../packages/game-core/cloudLooks'
+import {ridgeEarned,ridgeProgress} from '../packages/game-core/expedition'
+import {prepareRidge,ridgeCheer} from './sound'
+import {CostumePose} from './CostumePose'
+import {horizonSource} from './Realms'
 import {Back,navy} from './Chrome'
 import {Frame,useTimeline} from './Motion'
 import {art} from './art'
 import {T,Pic,Tap,CTA,row,center,spread,fill,white,gold,ink,useScreen} from './ui'
 
-type Props = {save:Save,initial?:number,earned:boolean,equipped?:string,equip:(id:string)=>void,back:()=>void}
+type Outfit=PetalLook|CloudLook
+type Props = {save:Save,initial?:number,ridge:boolean,setRidge:(on:boolean)=>void,earned:boolean,equipped?:string,equip:(id:string)=>void,back:()=>void}
 const copy={
- en:{keepers:'Canal Keepers',festival:'Festival of Lights',reward:'Repair the bridge',earned:'Earned',preview:'Preview only',
+ en:{ridge:'Ridge Post',stratosphere:'Stratosphere',games:'Different games',keepers:'Canal Keepers',festival:'Festival of Lights',reward:'Repair the bridge',earned:'Earned',preview:'Preview only',
    cheer:'Cheer',compare:'Compare',pet:'Buddy',solo:'Solo',hero:'Hero',rest:'Rest',wear:'Wear outfit',worn:'Equipped',
    close:'Close wardrobe',done:'Done',knight:'Knight',mage:'Mage',rogue:'Rogue',barbarian:'Barbarian'},
- bs:{keepers:'Čuvari kanala',festival:'Festival svjetla',reward:'Popravi most',earned:'Osvojeno',preview:'Samo proba',
+ bs:{ridge:'Gorska pošta',stratosphere:'Stratosfera',games:'Razne igre',keepers:'Čuvari kanala',festival:'Festival svjetla',reward:'Popravi most',earned:'Osvojeno',preview:'Samo proba',
    cheer:'Slavi',compare:'Uporedi',pet:'Pratilac',solo:'Jedan',hero:'Junak',rest:'Miruj',wear:'Obuci',worn:'Na junaku',
    close:'Zatvori garderobu',done:'Gotovo',knight:'Vitez',mage:'Čarobnjak',rogue:'Odmetnik',barbarian:'Barbar'},
- hr:{keepers:'Čuvari kanala',festival:'Festival svjetla',reward:'Popravi most',earned:'Osvojeno',preview:'Samo proba',
+ hr:{ridge:'Gorska pošta',stratosphere:'Stratosfera',games:'Razne igre',keepers:'Čuvari kanala',festival:'Festival svjetla',reward:'Popravi most',earned:'Osvojeno',preview:'Samo proba',
    cheer:'Slavi',compare:'Usporedi',pet:'Pratitelj',solo:'Jedan',hero:'Junak',rest:'Miruj',wear:'Odjeni',worn:'Na junaku',
    close:'Zatvori ormar',done:'Gotovo',knight:'Vitez',mage:'Čarobnjak',rogue:'Odmetnik',barbarian:'Barbar'},
- sr:{keepers:'Чувари канала',festival:'Фестивал светла',reward:'Поправи мост',earned:'Освојено',preview:'Само проба',
+ sr:{ridge:'Горска пошта',stratosphere:'Стратосфера',games:'Разне игре',keepers:'Чувари канала',festival:'Фестивал светла',reward:'Поправи мост',earned:'Освојено',preview:'Само проба',
    cheer:'Слави',compare:'Упореди',pet:'Пратилац',solo:'Један',hero:'Јунак',rest:'Мируј',wear:'Обуци',worn:'На јунаку',
    close:'Затвори гардеробу',done:'Готово',knight:'Витез',mage:'Чаробњак',rogue:'Одметник',barbarian:'Варвар'},
 }
@@ -27,7 +33,7 @@ const pale='#BBE7FF'
 type ViewMode='solo'|'pair'|'pet'
 
 // Replay restarts the pose only. Keep the backdrop and comparison controls mounted.
-function Pose({look,size,play}:{look:PetalLook,size:number,play:boolean}){
+function Pose({look,size,play}:{look:Outfit,size:number,play:boolean}){
  const {calm,reduced}=useScreen(),still=calm||reduced
  const t=useTimeline(1670,play&&!still,false,30)
  const pose=!play?-1:still?6:t>=1?-1:Math.floor(t*12)
@@ -35,7 +41,7 @@ function Pose({look,size,play}:{look:PetalLook,size:number,play:boolean}){
 }
 
 function Stage({look,mode,height,play,locale,pick}:{
-  look:PetalLook,mode:ViewMode,height:number,play:number,locale:Save['locale'],pick:(x:PetalLook)=>void
+  look:Outfit,mode:ViewMode,height:number,play:number,locale:Save['locale'],pick:(x:Outfit)=>void
 }){
  const {w,large}=useScreen()
  const paired=mode==='pair',pet=mode==='pet'
@@ -43,21 +49,25 @@ function Stage({look,mode,height,play,locale,pick}:{
  const labelHeight=paired?(large?48:42):0
  const size=Math.floor(Math.min(span*.98,(height-labelHeight)*.89))
  const deck=size*1.01
- const left=petalLooks[look.index%4]
- const roster=paired?[left,petalLooks[left.index+4]]:[look]
+ const ridge=look.set==='ridge'||look.set==='stratosphere'
+ const family=ridge?cloudLooks:petalLooks
+ const left=family[look.index%4]
+ const roster=paired?[left,family[left.index+4]]:[look]
  return <View style={{...row,height,overflow:'hidden'}}>
   {roster.map(x=>{
-   const day=x.set==='keepers',selected=x.id===look.id
+   const day=x.index<4,selected=x.id===look.id
    const scene=<View pointerEvents="none" style={{...center,width:span,height,overflow:'hidden'}}>
-    <Pic name={day?'crossing/canal':'crossing/dusk'} size={span} fit="cover"
-      style={{position:'absolute',height:Math.max(span*.68,height)*1.19,top:0}}/>
+    {ridge?<Image source={horizonSource(0,day?'noon':'night')} resizeMode="cover"
+       style={{position:'absolute',width:span,height,top:0}}/>:
+     <Pic name={day?'crossing/canal':'crossing/dusk'} size={span} fit="cover"
+      style={{position:'absolute',height:Math.max(span*.68,height)*1.19,top:0}}/>}
     <LinearGradient colors={[navy+'9A',day?'#A6F3FF49':'#40366557','#00204811',navy]}
        locations={[0,.3,.72,1]} style={fill}/>
     <View style={{...center,height:height-labelHeight,width:span}}>
      <View style={{...center,width:size,height:size,marginBottom:size*.101}}>
       <Pic name="petalreach/plinth" size={deck} style={{position:'absolute',height:deck*.375,top:size*.776}}/>
       {pet?<Pic name={x.pet} size={size*.86} style={{marginTop:size*.14}}/>:
-       <Pose key={play} look={x} size={size} play={play>0}/>}
+       <CostumePose art={x.art} size={size}><Pose key={play} look={x} size={size} play={play>0}/></CostumePose>}
      </View>
     </View>
     {paired&&<View style={{...center,width:span,height:labelHeight,backgroundColor:navy,paddingHorizontal:3}}>
@@ -70,27 +80,40 @@ function Stage({look,mode,height,play,locale,pick}:{
  </View>
 }
 
-export function PetalWardrobe({save,initial,earned,equipped,equip,back}:Props){
+export function PetalWardrobe({save,initial,ridge,setRidge,earned:canalEarned,equipped,equip,back}:Props){
  const {w,h,large,calm,reduced}=useScreen()
  const locale=save.locale,c=copy[locale],short=h<700
- const reward=save.bridge?.last?({en:'Open the market',bs:'Otvori pijacu',hr:'Otvori tržnicu',sr:'Отвори пијацу'}[locale]):c.reward
- const worn=earned&&petalLook(equipped)?.set==='keepers'?equipped:undefined
- const [look,show]=useState(()=>(initial==null?undefined:petalLooks[initial])??petalLook(worn)??petalLooks.find(x=>x.role===save.role)??petalLooks[0])
+ const family=ridge?cloudLooks:petalLooks
+ const earned=ridge?ridgeEarned(save.stats):canalEarned
+ const reward=ridge?c.games+' '+Math.min(4,ridgeProgress(save.stats))+'/4':save.bridge?.last?({en:'Open the market',bs:'Otvori pijacu',hr:'Otvori tržnicu',sr:'Отвори пијацу'}[locale]):c.reward
+ const worn=equipped
+ const [slot,show]=useState(()=>initial??(cloudLook(worn)??petalLook(worn))?.index??family.find(x=>x.role===save.role)?.index??0)
+ const look=family[slot]
  const [mode,view]=useState<ViewMode>('solo')
  const [cheer,play]=useState(0)
+ const lastCheer=useRef(0)
+ const still=calm||reduced
+ const voice=look.set==='ridge'&&!still?look.index:undefined
+ useEffect(()=>{if(voice!==undefined)prepareRidge(voice)},[voice])
+ useEffect(()=>{
+   const fresh=cheer!==lastCheer.current
+   lastCheer.current=cheer
+   if(voice!==undefined&&cheer&&fresh)return ridgeCheer(voice)
+ },[cheer,voice])
  const compare=mode==='pair',pet=mode==='pet'
- const on=look.id===worn,wearable=canEquipPetal(look.id,earned)
+ const on=look.id===worn,wearable=look.set==='ridge'?earned:canEquipPetal(look.id,earned)
  const inset=short?9:14,gap=short?4:8
  const tile=Math.min((w-2*inset-3*gap)/4,short?59:Math.floor(h*.104),105)
  const head=short?56:66,foot=short?62:78,tools=short?46:54
  const line=short?26:34
- const height=Math.max(184,h-head-foot-tools-2*(tile+line)-gap*3)
+ const height=Math.max(152,h-head-foot-tools-2*(tile+line)-gap*3-46)
  const subtitle=pet?look.name[locale]:w<(large?390:335)?c[look.role]:c[look.role]+' · '+look.companion[locale]
  const staticPose=(calm||reduced)&&cheer>0
  const setView=(next:ViewMode)=>{view(next);play(0)}
- const pick=(x:PetalLook)=>{show(x);play(0)}
+ const pick=(x:Outfit)=>{show(x.index);play(0)}
  function tool(id:string,title:string,active:boolean|undefined,run:()=>void){
-  return <Tap key={id} testID={'petal-'+id} label={title} verbatim selected={active} onPress={run}
+  return <Tap key={id} testID={'petal-'+id} label={title} verbatim selected={active} feedback="confirm"
+    quiet={id==='cheer'&&voice!==undefined} onPress={run}
     face={active?'gold':'blue'} style={{flex:1,minHeight:tools,paddingHorizontal:5}}>
     <T verbatim title size={short||w<370?15:17} color={active?ink:white}>{title}</T>
    </Tap>
@@ -104,6 +127,22 @@ export function PetalWardrobe({save,initial,earned,equipped,equip,back}:Props){
    </View>
    <Pic name={pet?look.art:look.pet} size={44}/>
   </View>
+  <View style={{...row,height:46,paddingHorizontal:inset,gap:4}}>
+   {[false,true].map(cloud=>{
+     const active=cloud===ridge
+     const label=cloud?'Cloudbreak':'Petalreach'
+     return <Tap key={label} testID={cloud?'petal-cloud':'petal-canal'} label={label} selected={active}
+       onPress={()=>{if(!active){setRidge(cloud);play(0)}}}
+       feedback="confirm" quiet={active} style={{flex:1,height:44,justifyContent:'center',overflow:'hidden',
+         borderTopLeftRadius:12,borderTopRightRadius:12,backgroundColor:active?'#15466A':'#0A203F'}}>
+       <LinearGradient colors={active?['#286A86','#124565']:['#163657','#102A49']} style={{...row,gap:5,height:44,
+         borderBottomWidth:3,borderBottomColor:active?gold:'#214564'}}>
+         <Pic name={cloud?'cloudbreak-wear/1-pet':'petalreach/2-pet'} size={short?27:31}/>
+         <T title size={short||w<370?15:17} color={active?gold:pale}>{label}</T>
+       </LinearGradient>
+     </Tap>
+   })}
+  </View>
   <ScrollView contentContainerStyle={{paddingBottom:gap}} bounces={false}>
    <Stage {...{look,mode,height,locale,pick}} play={cheer}/>
    <View style={{paddingHorizontal:inset}}>
@@ -115,8 +154,8 @@ export function PetalWardrobe({save,initial,earned,equipped,equip,back}:Props){
      })}
      {tool('companion',pet?c.hero:c.pet,pet,()=>setView(pet?'solo':'pet'))}
     </View>
-    {(['keepers','festival'] as const).map(set=>{
-     const keep=set==='keepers'
+    {[family[0].set,family[4].set].map(set=>{
+     const keep=set==='keepers'||set==='ridge'
      const note=keep?(on?c.worn:earned?c.earned:reward):c.preview
      return <View key={set}>
       <View style={{...spread,minHeight:line,paddingHorizontal:3,gap:4}}>
@@ -124,7 +163,7 @@ export function PetalWardrobe({save,initial,earned,equipped,equip,back}:Props){
        <T verbatim color={keep&&earned?'#8CEFC9':pale} size={15} style={{flexShrink:1,textAlign:'right'}}>{note}</T>
       </View>
       <View style={{...row,gap}}>
-       {petalLooks.filter(x=>x.set===set).map(x=>{
+       {family.filter(x=>x.set===set).map(x=>{
         const active=x.id===look.id,wearing=x.id===worn
         return <Tap testID={'petal-'+x.index} key={x.id} verbatim selected={active}
           label={[x.name[locale],c[x.role],x.companion[locale],wearing?c.worn:keep&&earned?c.earned:note].join(', ')}
@@ -145,7 +184,7 @@ export function PetalWardrobe({save,initial,earned,equipped,equip,back}:Props){
   <View style={{...center,minHeight:foot,paddingHorizontal:inset}}>
    {wearable?<CTA testID="petal-equip" size={short?19:22} style={{width:'100%',minHeight:short?54:64}}
     label={on?c.done:c.wear} accessibilityLabel={on?c.worn+'. '+c.done:c.wear+', '+look.name[locale]}
-    onPress={()=>{if(on)back();else if(canEquipPetal(look.id,earned))equip(look.id)}}/>:
+    onPress={()=>{if(on)back();else if(wearable)equip(look.id)}}/>:
     <Tap testID="petal-return" verbatim label={c.close} onPress={back} face="slate"
      style={{width:'100%',minHeight:short?49:56}}><T verbatim title size={18} color={white}>{c.close}</T></Tap>}
   </View>

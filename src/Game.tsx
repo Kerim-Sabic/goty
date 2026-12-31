@@ -12,7 +12,7 @@ import {newComparison,scale,chain,type ScaleRound} from '../packages/game-core/s
 import {useScreen,Screen,Pic,T,CTA,Tap,fill,white,ink,row,center,gold,spread} from './ui'
 import {usesScalePractice} from '../packages/game-core/scalePresentation'
 import {ScaleView} from './ScaleView'
-import {addSection,built,newBook,routeRound,routeSeed,stepOf,keepersEarned,wornKeeper} from '../packages/game-core/expedition'
+import {addSection,built,newBook,routeRound,routeSeed,stepOf,keepersEarned,wornKeeper,wearLook} from '../packages/game-core/expedition'
 import {wordsFor} from './bridgeCopy'
 import {Expedition} from './Expedition'
 import {crossing,crossingToken} from '../packages/game-core/crossing'
@@ -20,7 +20,6 @@ import {CrossingInvite,CrossingArrival,localCrossings,type CrossingChallenge} fr
 import {Garden,Market} from './Garden'
 import {Survey} from './Survey'
 import {PetalWardrobe} from './PetalWardrobe'
-import {canEquipPetal,petalLook} from '../packages/game-core/petalLooks'
 import {PetalStage} from './PetalStage'
 import {scoreScene,finishOpening,GARDEN_THEME,OPENING} from './score'
 import {useDayPhase} from './daylight'
@@ -130,6 +129,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const fromGrove=useRef(false)
  const [crossSeed,freshCrossing]=useState(save.bridge?.last?.seed??0)
  const petalOrigin=useRef('Expedition')
+ const [ridge,setRidge]=useState(false)
  const petalPreview=useRef<number|undefined>(undefined)
  const intentional=useRef(false)
  const lockedRoute=useRef<number|undefined>(undefined)
@@ -204,6 +204,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  function set(p:Partial<Save>){
    saveJourney(j=>{
     const save={...j.save,...p}
+    if(!p.ridgeOutfit&&save.ridgeOutfit&&(p.skin!=null||p.role!=null))save.ridgeOutfit=undefined
     if(!p.bridge&&save.bridge?.outfit&&(p.skin!=null||p.role!=null))save.bridge={...save.bridge,outfit:undefined}
     return {...j,save}
    })
@@ -228,6 +229,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    if(page==='Expedition')arrive(false)
    if(where==='PetalWardrobe'||/^PetalWardrobe\/[0-3]$/.test(where)){
      petalOrigin.current=page
+     setRidge(page==='Hero'&&(!save.bridge||wornKeeper(save)?.set==='ridge'))
      petalPreview.current=where==='PetalWardrobe'?undefined:Number(where.slice(-1))
      where='PetalWardrobe'
    }
@@ -390,7 +392,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  },[j])
  const phase=useDayPhase()
  const firstPuzzle=!save.rounds&&intro&&(page==='Round'||page==='RouteRound'&&round.piece===0)
- useEffect(()=>{prepareArt(save,page)},[page,save.world,save.role,save.skin,save.bridge?.outfit])
+ useEffect(()=>{prepareArt(save,page)},[page,save.world,save.role,save.skin,save.bridge?.outfit,save.ridgeOutfit])
  useEffect(()=>{
    warm()
    const w=worldOf(j),v=current(w)
@@ -410,10 +412,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  useEffect(()=>{
    const map=['Map','Hero','Play','Crew','Capital','Settings','Pass','Events'].includes(page)
    const visit=page==='Expedition'||page==='PetalWardrobe'||page==='Market'
-   const theme=firstPuzzle?OPENING:visit?GARDEN_THEME:map?save.world:undefined
+   const theme=firstPuzzle?OPENING:page==='PetalWardrobe'&&ridge?0:visit?GARDEN_THEME:map?save.world:undefined
    scoreScene(theme,settings.score,settings.calm||phase==='night')
    landscape(page==='Map'?save.world:undefined,phase==='night',settings.calm)
- },[settings.score,settings.calm,save.world,page,phase,firstPuzzle])
+ },[settings.score,settings.calm,save.world,page,phase,firstPuzzle,ridge])
  useLayoutEffect(()=>{
    if(page==='SiegeMatch'||page==='LiveSiege')ambient('')
  },[page])
@@ -658,11 +660,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
       if(bridge.flower&&!book.flower)track('market_opened',{game:'nobody',mode:'practice'})
     }} go={go}/>
   }
-  if(page==='PetalWardrobe')return <PetalWardrobe save={save} initial={petalPreview.current} earned={keepersEarned(save.bridge)}
+  if(page==='PetalWardrobe')return <PetalWardrobe save={save} ridge={ridge} setRidge={setRidge} initial={petalPreview.current} earned={keepersEarned(save.bridge)}
    equipped={wornKeeper(save)?.id} back={()=>go(petalOrigin.current)} equip={id=>{
-     const look=petalLook(id)
-     if(!look||!save.bridge||!canEquipPetal(id,keepersEarned(save.bridge))||id===wornKeeper(save)?.id)return
-     set({role:look.role,skin:0,chosen:true,bridge:{...save.bridge,outfit:id}})
+     const patch=wearLook(save,id)
+     if(!patch)return
+     set(patch)
      fx('pin-lands')
    }}/>
   if(page==='Expedition')return <Expedition save={save} book={save.bridge??newBook(save.locale)} go={go} begin={beginRoute} change={bridge=>set({bridge})} arrival={arrival}/>
@@ -718,7 +720,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      const plots=islandPlots(card.world,w,middle,side,0,{},-1,card.crew,card.landmark)
      const tiles=plots.map(tile=>({...tile,owner:card.held&(1<<tile.id)?card.crew:undefined}))
      // The visitor's personal bridge and outfit never describe the host.
-     const look={...save,bridge:undefined,role:card.role,skin:card.skin}
+     const look={...save,bridge:undefined,ridgeOutfit:undefined,role:card.role,skin:card.skin}
      return <Island tiles={tiles} side={side} badges={false}>
       {card.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={tiles[7]}/>}
       {(card.world?[0,10,11]:[0]).map(id=><Terrace key={id} traveller={look} tile={tiles[id]} side={side}/>)}

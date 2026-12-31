@@ -1,4 +1,4 @@
-import {validBook} from './expedition.ts'
+import {validBook,wornKeeper} from './expedition.ts'
 import {roles,readSettings,atlasCards,type Save} from './progress.ts'
 import {ids} from './common.ts'
 import {mirrorRights} from './receipts.ts'
@@ -46,7 +46,8 @@ function localMap(w:World){
 // An opt-in personal backup can never grant a paid entitlement or settle a match.
 export function shapeOfBackup(value:unknown):value is Copy{
  const j=value as Copy,s=j?.save
- return s?.version===2&&validBook(s.bridge)&&roles.includes(s.role)&&Number.isInteger(s.world)&&s.world>=0&&s.world<6
+ return s?.version===2&&validBook(s.bridge)&&(s.ridgeOutfit===undefined||wornKeeper(s)?.id===s.ridgeOutfit)
+   &&roles.includes(s.role)&&Number.isInteger(s.world)&&s.world>=0&&s.world<6
    &&['en','bs','hr','sr'].includes(s.locale)&&s.settings!=null&&s.stats!=null&&s.daily!=null
    &&Number.isSafeInteger(s.xp)&&s.xp>=0&&Number.isSafeInteger(s.rounds)&&s.rounds>=0
    &&Array.isArray(s.atlas)&&s.atlas.every(c=>typeof c?.name==='string'&&typeof c?.id==='string'

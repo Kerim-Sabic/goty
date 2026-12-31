@@ -22,15 +22,16 @@ import prompts from '../content/nobody/prompts.json'
 export type Hub={save:Save,set:(p:Partial<Save>)=>void,go:(v:string)=>void}
 export const cap=(s:string)=>s.slice(0,1).toUpperCase()+s.slice(1)
 import {heroSelection,type HeroChoice} from '../packages/game-core/petalLooks'
+import {CostumePose} from './CostumePose'
 import {wornKeeper} from '../packages/game-core/expedition'
-import {wordsFor} from './bridgeCopy'
 export const heroPic=outfitAsset
 export function Character({role,skin,width,cheer=false,portrait=false,custom}:{custom?:string,role:Role,skin:number,width:number,cheer?:boolean,portrait?:boolean}){
  if(portrait&&skin===17)return <View pointerEvents="none" style={{...center,width,height:width}}>
   <Character role={role} width={width*.76} skin={skin} cheer={cheer}/>
   <View style={fill}><FounderFrame size={width}/></View>
  </View>
- return <Pose custom={custom} role={role} skin={skin} width={width} cheer={cheer}/>
+ const pose=<Pose custom={custom} role={role} skin={skin} width={width} cheer={cheer}/>
+ return custom?<CostumePose art={custom} size={width}>{pose}</CostumePose>:pose
 }
 function Pose({role,skin,width,cheer,custom}:{custom?:string,role:Role,skin:number,width:number,cheer:boolean}){
  const {reduced,calm}=useScreen()
@@ -135,7 +136,7 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
        <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={ready?'Ready to open':save.opened===12?'Collection complete':until} action={()=>go('Treasure')}/>
        <CollectionLink icon="icons/map" label="The Atlas" tid="atlas" note={save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')} action={()=>go('Atlas')}/>
       </View>
-      {save.bridge&&<Option icon={keeper?.art??"petalreach/0"} label={wordsFor(save.locale)('wardrobe')} note={keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>}
+      <Option icon={keeper?.art??(save.bridge?"petalreach/0":"cloudbreak-wear/0")} label={({en:'Island wardrobe',bs:'Otočka garderoba',hr:'Otočni ormar',sr:'Острвска гардероба'})[save.locale]} note={keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>
       <Option icon="icons/medal" label="My ranks" note={save.rounds+(save.rounds===1?' round played':' rounds played')} action={()=>go('Ranks')}/>
       <Option icon="icons/crown" label="Season rewards" note={pin?.title} action={()=>go('Pass')}/>
       <Option icon="icons/banner" label="Events" tid="hero-events" action={()=>go('Events')}/>
