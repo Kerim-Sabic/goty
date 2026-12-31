@@ -52,10 +52,10 @@ export function Settings({save,set,go,back,restore,manage,initialAccount,account
  </View>
 }
 const shopCopy={
- en:{remove:'Remove style',using:'On your map',season:'Earn 10 free pins to keep. Unlock 30 pass pins with this season’s XP.',cancelled:'Purchase cancelled',retry:'Refresh prices'},
- bs:{remove:'Ukloni izgled',using:'Na tvojoj mapi',season:'Osvoji 10 trajnih znački. Za još 30 trebaju propusnica i XP ove sezone.',cancelled:'Kupovina otkazana',retry:'Osvježi cijene'},
- hr:{remove:'Ukloni izgled',using:'Na tvojoj karti',season:'Osvoji 10 trajnih znački. Za još 30 trebaju propusnica i XP ove sezone.',cancelled:'Kupnja otkazana',retry:'Osvježi cijene'},
- sr:{remove:'Уклони изглед',using:'На твојој мапи',season:'Освој 10 трајних значки. За још 30 требају пропусница и XP ове сезоне.',cancelled:'Куповина отказана',retry:'Освежи цене'}
+ en:{remove:'Remove style',using:'On your map',season:'Keep the 10 free pins you earn. The other 30 require an active pass and this season’s XP.',cancelled:'Purchase cancelled',retry:'Refresh prices'},
+ bs:{remove:'Ukloni izgled',using:'Na tvojoj mapi',season:'Zadrži 10 besplatnih znački koje osvojiš. Za još 30 trebaju aktivna propusnica i XP ove sezone.',cancelled:'Kupovina otkazana',retry:'Osvježi cijene'},
+ hr:{remove:'Ukloni izgled',using:'Na tvojoj karti',season:'Zadrži 10 besplatnih znački koje osvojiš. Za još 30 trebaju aktivna propusnica i XP ove sezone.',cancelled:'Kupnja otkazana',retry:'Osvježi cijene'},
+ sr:{remove:'Уклони изглед',using:'На твојој мапи',season:'Задржи 10 бесплатних значки које освојиш. За још 30 требају активна пропусница и XP ове сезоне.',cancelled:'Куповина отказана',retry:'Освежи цене'}
 }
 const interval=(id:string)=>id==='plus-month'?'Monthly plan':id==='plus-year'?'Annual plan':undefined
 const checkPurchase={en:'Check purchase',bs:'Provjeri kupovinu',hr:'Provjeri kupnju',sr:'Провери куповину'}

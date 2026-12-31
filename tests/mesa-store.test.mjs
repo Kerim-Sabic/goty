@@ -87,6 +87,15 @@ test('nine eligible products, no charge for previews or stale store terms',async
  assert.deepEqual(state.calls,[])
 })
 
+test('a valid quote cannot open pass sales, but an existing pass restores',async()=>{
+ state.offers.push({...cosmetic,identifier:'season'})
+ assert.equal((await prices(owner)).season,undefined)
+ await assert.rejects(checkout(owner,'season',quote),/Preview only/)
+ state.owned=['season']
+ assert.deepEqual(await checkout(owner),['season'])
+ assert.deepEqual(state.calls,[['restore',owner]])
+})
+
 test('purchase only mirrors the server, double taps and retries never repurchase',async()=>{
  const first=checkout(owner,sku,quote)
  await assert.rejects(checkout(owner,sku,quote),/pending/)

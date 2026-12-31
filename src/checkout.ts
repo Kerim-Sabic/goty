@@ -103,9 +103,12 @@ export async function billingPortal(owner:string){
  })
 }
 
+// Keep existing pass entitlements restorable while renewal and restore terms
+// are unresolved. A valid provider quote alone must not reopen pass sales.
+const saleOpen=(id:string)=>id!=='season'&&deliverable(id)
 async function offers(rc:Client){
  const list=(await rc.getOfferings()).current?.availablePackages??[]
- return list.filter(({product:p})=>typeof p?.priceString==='string'&&matchesProduct(p))
+ return list.filter(({product:p})=>typeof p?.priceString==='string'&&saleOpen(p.identifier)&&matchesProduct(p))
 }
 export async function prices(owner:string):Promise<Record<string,string>>{
  if(!canBuy||!owner)return {}
@@ -114,10 +117,10 @@ export async function prices(owner:string):Promise<Record<string,string>>{
 
 export async function checkout(owner:string,id?:string,price?:string,reviewing=()=>true):Promise<string[]>{
  if(transacting)throw new StoreError('Store verification pending')
- if(id!==undefined&&!deliverable(id))throw new StoreError('Preview only · purchases unavailable')
  transacting=true
  try{
   if(id&&purchasePending(owner,id))return await reconcile(owner,false)
+  if(id!==undefined&&!saleOpen(id))throw new StoreError('Preview only · purchases unavailable')
   return await withStore(owner,async(rc,check)=>{
    const restore=id===undefined
    if(!reviewing())throw new StoreError('Cancelled')

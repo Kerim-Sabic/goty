@@ -14,17 +14,21 @@ The [run record](measurements.json) identifies the extracted ZIP by SHA-256. The
 
 ## Measurements
 
-Both browser engines ran on the same Windows workstation over local HTTP. Tests started in clean profiles. The opening script moves Pip to 30 cm, presses Lock size and records elapsed time from navigation until the map and canvas appear. It also checks for the capture confirmation. In four Chromium viewports the capture took 1.94–2.00 seconds. WebKit at 390 × 844 took 2.28 seconds. These are scripted timings. A first-time player has to discover the interaction.
+Both browser engines ran on the same Windows workstation over local HTTP. Tests started in clean profiles. The opening script moves Pip to 30 cm, presses Lock size and records elapsed time from navigation until the map and canvas appear. It also checks for the capture confirmation. In four Chromium viewports the capture took 1.94–2.00 seconds. WebKit at 390 × 844 took 2.37 seconds. These are scripted timings. A first-time player has to discover the interaction.
 
 Across the eight arcade games, the retry script measures pointer release through the first painted, enabled board control, including the round-start request. Chromium took 47–50 ms and WebKit took 59–105 ms. One Line was tested by keyboard and by drag. Read the individual observations in [measurements.json](measurements.json). The five-person check uses the [observer sheet](../../store/OBSERVE.md).
 
 ## Checks and boundaries
 
-- All 256 tests passed with no skips. The 51 SQL checks used disposable PostgreSQL with stand-ins for the hosted auth and Realtime schemas. A player could previously reset Daily entry and earn back spent banners by wiping their game data. The play service now rejects this request. Confirmed account deletion still removes the player from the database. Four concurrent room creation requests produced one room and one seat. A lost Daily reply resulted in one credited round. A reconnect restored the same War attack and spent one banner on settlement.
+- All 257 tests passed with no skips. The 51 SQL checks used disposable PostgreSQL with stand-ins for the hosted auth and Realtime schemas. A player could previously reset Daily entry and earn back spent banners by wiping their game data. The play service now rejects this request. Confirmed account deletion still removes the player from the database. Four concurrent room creation requests produced one room and one seat. A lost Daily reply resulted in one credited round. A reconnect restored the same War attack and spent one banner on settlement.
 - In two separate player profiles, 1v1 Siege used two human seats controlled by the browser scripts. For 5v5 both seats agreed to eight labeled bots. Tests covered joining, replaying requests and rejoining. A match with ten real people on separate devices remains open.
 - Each game passed at least 10,000 generated cases. All 16 standard seasons stayed active on each day in week four. Ordinary rival captures ranged from 103 to 336 in the final week. See [the earlier extended run](../launch/README.md) for a dry-land majority in one stress case.
 - The 90-day calendar passed 2,610 checks, with 52 items left for editors. The bank contains 46 sounds in three takes each. The verifier found zero clipped samples and 17.97 dB between effects and ambience. The [film frames](cut-sheet.png) and [cuts](boundaries.png) belong to the separate fifteen-second [gameplay edit](../launch/README.md).
 - Account and purchase tests used local doubles. After a simulated successful checkout and empty verification, retries, changing Plus terms, restoring and reloading did not call the purchase sheet twice. A confirmed account deletion cleared its pending state. See [release needs](../../NEEDED.md) for the live sandbox and hardware checks.
+
+## Season Pass
+
+The store fixture supplied a valid Season Pass quote. The checkout test observed zero purchase requests and one successful restore of the existing pass. The guest shop kept all 40 tiers accessible and showed no purchase button. Both browser engines passed at 320 ? 568 with large text in [English](season-en.png), [Bosnian](season-bs.png), [Croatian](season-hr.png) and [Serbian](season-sr.png). Live purchases remain disabled.
 
 ## Repeat locally
 
@@ -37,6 +41,7 @@ node tools/multiplayer.mjs multiplayer-check
 node tools/invites.mjs rooms-check
 node tools/journey-proof.mjs journey-check
 node tools/layout-proof.mjs
+node tests/shop-pass.mjs
 node tests/siege-art.mjs
 node tests/audio-fallback.mjs
 ```

@@ -35,3 +35,4 @@
 - Fetch the short Siege challenges’ artwork when entering Siege. A live reconnect can open directly on a timed challenge. Accept a locale on a practice link for that round only.
 - Show Retry after a lost room creation reply even when the background room list succeeds. Let the host use the recovered room or repeat the original request. Distinguish known answers on other word lists from ordinary spelling slips.
 - Keep account erasure in the confirmed deletion flow. A game request that wiped only the active player's records also reset the daily entry and banner budget, so the play endpoint no longer accepts that operation.
+- Separate eligibility to restore from eligibility to buy. Recognize all nine supported entitlements. Hold new Season Pass purchases even if the provider sends a valid quote. Earned free pins stay in the collection. The other 30 require both an active pass and enough XP this season.
