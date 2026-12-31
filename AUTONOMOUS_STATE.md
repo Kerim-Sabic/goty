@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 15:14:16 UTC · Wall time elapsed 2h 42m 3s · Remaining 45h 17m 57s
+Checkpoint 2026-12-31 15:33:00 UTC · Wall time elapsed 3h 0m 47s · Remaining 44h 59m 13s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,4 +16,4 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-Remote checked at `311f118`. Meridian and Station sounds verified remotely on development. The latest local integration ran 561 tests with PostgreSQL, including uncommitted trial and Emberfall checks. The two new server handlers passed an interleaved renewal and transfer rehearsal. All five edge functions passed Deno type checking. Four browser profiles exercised 114 intercepted requests. No provider or production writes. Next work covers Emberfall, gameplay capture, and blind strategy calibration. Main is d1498ce with 525 tests from a clean checkout.
+Remote checked at `90ac1fe`. The development branch includes the erasure gates in e9945fa, Emberfall and the canal surround. Ten wardrobe journeys checked 160 equipment changes. Twelve interrupted surveys in two browsers held the answer until the art was ready. All 280 measured coordinates matched. Two sets of 80 browser layout captures passed local checks. Current focus is clean release verification, Frostveil, Sunken Crown and a separate Scale calibration. No rule change or commerce deployment. Main is d1498ce with 525 tests from a clean checkout.

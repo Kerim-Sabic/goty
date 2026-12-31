@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Emberfall and the canal
+
+- [Emberfall](design-log/emberfall/README.md) in 842cd6a and 465a808 adds eight outfits, eight companions and 96 poses. Four outfits are earnable after twelve completed rounds. The second set is preview-only.
+- [The canal](design-log/canal-frame/README.md) in 90ac1fe gains a continuous waterfall, day and night scenery and recovery for missing art and interrupted drags. The original measurement and player targets are unchanged.
+- The [layout capture tool](docs/store-scenes.md) exercises guest play in four languages and four viewport profiles. It records internal QA material. Store assets from signed builds remain outstanding.
+
 ## 2026-12-31 · Customer identity after 311f118
 
 - [Account erasure](docs/erasure-gate.md) now detaches an active store session before the deletion request. The opt-in server flow checks provider identity and aliases, protects pending customers from late events, and requires confirmation before removing the auth account.

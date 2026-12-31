@@ -9,6 +9,8 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | Area | State | Evidence and next gate |
 | --- | --- | --- |
 | Three comparisons, map, material choice | Functionally verified on web | Chromium and WebKit. A miss advances construction. Reload after the first lock keeps one step. Check one-handed use on phones. |
+| Canal survey | Browser recovery and visual inspection passed | [Day, night and interrupted downloads](design-log/canal-frame/README.md), [store layout journeys](docs/store-scenes.md). Ten recovered, two safe exits, unchanged controls. |
+| Emberfall | Implemented and inspected on web | [Kiln Workshop and Glass Eclipse](design-log/emberfall/README.md). Twelve completed rounds unlock four looks. [160 equipment transitions](docs/ember-journey.md). |
 | Meridian | Implemented and inspected on web | [Sky Station and Clockwork Concert](design-log/meridian/README.md). Four earned looks and four previews. [128 swaps in ten profiles](docs/meridian-journey.md). Guest identity stays private. |
 | To Scale loading | Automated verification passed | [Twenty image checks](docs/scale-loading.md), including withheld and failed asset requests, plus [two isolated hosts](docs/scale-wire-play.md). Ranked changes are disabled by default. |
 | Cloudbreak | Visually inspected and verified on web | [Ridge Post and Stratosphere](design-log/cloudbreak/README.md), [96 poses](design-log/cloudbreak/cheers.png) and [ten journeys](docs/cloud-journey.md). Four distinct games unlock Ridge Post. Preview, backup and restore checks passed. Private art only. |
