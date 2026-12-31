@@ -1,6 +1,6 @@
 # Witlands playtest status
 
-## 31 December 2026 · Petalreach integration
+## 1 January 2027 · Petalreach integration
 
 [Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `bb79e25`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
 
@@ -44,7 +44,7 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | Solo mastery | Verified in simulation and browser fixtures | [Three paths to credit and saved marks](docs/solo-prestige.md). A solo player can reach prestige 3. Membership dates are unavailable. |
 | Accounts | Verified in browser fixtures | [Consent and recovery](docs/account-journey.md). Provider requests are intercepted. Staging and processor deletion are still open. |
 | Shop, rooms, seasons | Verified in isolated fixtures | [Checkout](docs/checkout-safety.md) handles a competing tab, blocked storage, cancellation and delayed proof. Private rooms use a local host. Store sandbox, cloud and devices are open. |
-| Credits | Verified in the extracted playtest | [Interactive credits](design-log/credits/README.md) work offline once the app has loaded. The [notice checks](docs/native-notice-review.md) found 57 web, 66 iOS and 65 Android packages. Only the Android runtime includes the 63 billing entries. Check the final signed apps. |
+| Credits | Web verified in the extracted playtest, Android additions verified in bytecode | [Interactive credits](design-log/credits/README.md) work offline after launch. [Bundle checks](docs/native-notice-review.md) found 57 web, 66 iOS and 65 Android packages. Android also includes [seven upstream library notices](docs/native-upstream.md) and 63 billing entries. Check the final signed apps. |
 | Navigation and skies | Visually inspected on web | [Pier](design-log/navigation/README.md) chosen from five working designs. [Four phases across six realms](design-log/navigation/skies.png). [Controls](docs/interface-gate.md) and [web performance](docs/navigation-cost.md) checked. [Terrain timeout and return](design-log/returning/README.md) recovered with the saved score. Handset safe areas remain open. |
 | Music, effects and vibration | Browser playback verified | [Eight music files](AUDIO_DIRECTION.md), 138 original bank files, 33 contacts, 48 wardrobe sounds and 18 field sounds. The 581-frame crossing recording reached −10.2 dBTP. The [decoded audio cache](docs/mix-retention.md) retained 40% fewer bytes in a six-collection tour. Failed initial requests and WebKit loop recovery verified. Test physical output and native interruptions. |
 | Clean install | Verified on Windows | A clean checkout of `bb79e25` passed 761 tests including PostgreSQL and the actual mobile export. The extracted 899-file archive passed returning guest, two-tab, storage interruption and credits checks. Repacking reproduced SHA-256 `8e0462e0fd0e4804c2762c1b1bf0bd73cce844f7a4a493601a4425f9765bc2e7`. |

@@ -49,6 +49,11 @@ class Notices(unittest.TestCase):
             billing = json.loads((APP / "billing.json").read_text("utf8"))
             for title in billing["packages"]:
                 self.assertEqual(title["title"].encode() in raw, os == "android", title["title"])
+            native = json.loads((APP / "android.json").read_text("utf8"))
+            for entry in native:
+                self.assertEqual(entry["title"].encode() in raw, os == "android", entry["title"])
+                if os == "android":
+                    self.assertTrue(entry["body"].encode() in raw, entry["title"])
             self.assertEqual(any(s.endswith("src/billingCredits.android.ts") for s in sources), os == "android")
 
     def test_unmapped_chunk_and_wrong_platform(self):

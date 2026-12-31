@@ -1,0 +1,499 @@
+{
+  "description": "Upstream notice texts for prebuilt native code. linked: an exact revision follows from pinned local inputs. candidate: a plausible revision that local inputs do not prove. Pins are recorded by tools/native-upstream.py --record after review.",
+  "components": [
+    {
+      "id": "hermes",
+      "name": "Hermes 260318099.0.5 (libhermesvm.so)",
+      "basis": [
+        "The local AAR SHA-1 equals the SHA-1 Maven Central publishes for com.facebook.hermes:hermes-android:260318099.0.5.",
+        "React Native 0.88.2 names the release tag hermes-v260318099.0.5 in sdks/.hermesv1version.",
+        "The tag resolves to one commit. The binary itself does not record a Hermes commit, so the link rests on the release tag."
+      ],
+      "local": [
+        {
+          "check": "sha1",
+          "file": ".cache/android-inputs/hermes-android-260318099.0.5-release.aar",
+          "expect": "2c00394386ada5c339810ceae02c547218970061"
+        },
+        {
+          "check": "text",
+          "file": "node_modules/react-native/sdks/.hermesv1version",
+          "expect": "hermes-v260318099.0.5"
+        }
+      ],
+      "meta": [
+        {
+          "id": "hermes-aar-sha1",
+          "url": "https://repo1.maven.org/maven2/com/facebook/hermes/hermes-android/260318099.0.5/hermes-android-260318099.0.5-release.aar.sha1",
+          "prefix": "2c00394386ada5c339810ceae02c547218970061",
+          "sha256": "1b189bc7be40485281d804cf658a5fb9fbb9d2ed97c09fd864c5afc70ffd2e1b"
+        },
+        {
+          "id": "hermes-tag",
+          "url": "https://api.github.com/repos/facebook/hermes/git/ref/tags/hermes-v260318099.0.5",
+          "json": "object.sha",
+          "expect": "9a115f15785851f4ff2747ebb090ddd066fc8ad2"
+        }
+      ],
+      "notices": [
+        {
+          "id": "hermes-license",
+          "status": "linked",
+          "url": "https://raw.githubusercontent.com/facebook/hermes/9a115f15785851f4ff2747ebb090ddd066fc8ad2/LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+          "passage_sha256": "e90536a1a9ae60c6a980bb5390bdd9ea8c76d968e94b810dd8678ec00980e371"
+        },
+        {
+          "id": "hermes-llvh",
+          "status": "candidate",
+          "why": "In the source tree at the linked commit; inclusion in the stripped library is not observable.",
+          "url": "https://raw.githubusercontent.com/facebook/hermes/9a115f15785851f4ff2747ebb090ddd066fc8ad2/external/llvh/LICENSE.txt",
+          "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+          "passage_sha256": "f87cb5c5544a33bf3e2a1dce0e85c5737960d977e346784b9138d4968f1e365a"
+        },
+        {
+          "id": "hermes-regex",
+          "status": "candidate",
+          "why": "In the source tree at the linked commit; inclusion not observable.",
+          "url": "https://raw.githubusercontent.com/facebook/hermes/9a115f15785851f4ff2747ebb090ddd066fc8ad2/include/hermes/Regex/LICENSE.TXT",
+          "sha256": "c1938c0e9e90639d1e8f5a7f6bebaab83a3642e0ee44295a4c69934686d0bda8",
+          "passage_sha256": "411c297a717f332e0a3d1340a6375db3d277061b895586788de82cc96c32f963"
+        },
+        {
+          "id": "hermes-asmjit",
+          "status": "candidate",
+          "why": "In the source tree at the linked commit; use in the Android build not established.",
+          "url": "https://raw.githubusercontent.com/facebook/hermes/9a115f15785851f4ff2747ebb090ddd066fc8ad2/external/asmjit/asmjit/LICENSE.md",
+          "sha256": "c8d30b463d35bd5a14b868bae5d8345a1a77cbc6b4a94669f437c619f2ebef61",
+          "passage_sha256": "5f0958fa5b54a85dce887ad20fab72585110ac91e41f5d6859a20850a1222b07"
+        },
+        {
+          "id": "hermes-boost",
+          "status": "candidate",
+          "why": "In the source tree at the linked commit; inclusion not observable.",
+          "url": "https://raw.githubusercontent.com/facebook/hermes/9a115f15785851f4ff2747ebb090ddd066fc8ad2/external/boost/boost_1_86_0/LICENSE_1_0.txt",
+          "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+          "passage_sha256": "82f56a6cc3525749c4d54a4ea2049a8e59b6273e4db8b54c9a217c58c50a4fac"
+        }
+      ]
+    },
+    {
+      "id": "fbjni",
+      "name": "fbjni 0.7.0 (libfbjni.so)",
+      "basis": [
+        "The local AAR SHA-1 equals the SHA-1 Maven Central publishes for com.facebook.fbjni:fbjni:0.7.0.",
+        "React Native 0.88.2 pins fbjni 0.7.0 in gradle/libs.versions.toml. Release tag v0.7.0 resolves to one commit."
+      ],
+      "local": [
+        {
+          "check": "sha1",
+          "file": ".cache/android-inputs/fbjni-0.7.0.aar",
+          "expect": "582cf77f05905c93da7cdc2bce0f8f208611473e"
+        },
+        {
+          "check": "toml",
+          "file": "node_modules/react-native/gradle/libs.versions.toml",
+          "key": "fbjni",
+          "expect": "0.7.0"
+        }
+      ],
+      "meta": [
+        {
+          "id": "fbjni-aar-sha1",
+          "url": "https://repo1.maven.org/maven2/com/facebook/fbjni/fbjni/0.7.0/fbjni-0.7.0.aar.sha1",
+          "prefix": "582cf77f05905c93da7cdc2bce0f8f208611473e",
+          "sha256": "50291ada69ce16fcf4e3d93c811feb57706ee1a8899927ab3e067e2b8a5b9069"
+        },
+        {
+          "id": "fbjni-tag",
+          "url": "https://api.github.com/repos/facebookincubator/fbjni/git/ref/tags/v0.7.0",
+          "json": "object.sha",
+          "expect": "474795fa9ff0dda60b838871171be935432bae16"
+        }
+      ],
+      "notices": [
+        {
+          "id": "fbjni-license",
+          "status": "linked",
+          "url": "https://raw.githubusercontent.com/facebookincubator/fbjni/474795fa9ff0dda60b838871171be935432bae16/LICENSE",
+          "sha256": "f62d190c08e2b300b45780f0b3cabcacc78d0e373f7a0de79d31f82b084d35ea",
+          "passage_sha256": "0572c8625b542e36872198f7023c6ab2e3cb9441444b329cda7091b6f892d3d7"
+        }
+      ]
+    },
+    {
+      "id": "libcxx",
+      "name": "LLVM libc++ and libc++abi (libc++_shared.so)",
+      "basis": [
+        "The shipped libc++_shared.so in both the fbjni and React Native AARs records toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262 in its .comment section."
+      ],
+      "local": [
+        {
+          "check": "zip",
+          "file": ".cache/android-inputs/fbjni-0.7.0.aar",
+          "member": "jni/arm64-v8a/libc++_shared.so",
+          "expect": "toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262"
+        },
+        {
+          "check": "zip",
+          "file": ".cache/android-inputs/react-android-0.88.2-release.aar",
+          "member": "jni/arm64-v8a/libc++_shared.so",
+          "expect": "toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262"
+        }
+      ],
+      "meta": [],
+      "notices": [
+        {
+          "id": "libcxx-license",
+          "status": "linked",
+          "url": "https://android.googlesource.com/toolchain/llvm-project/+/d8003a456d14a3deb8054cdaa529ffbf02d9b262/libcxx/LICENSE.TXT?format=TEXT",
+          "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+          "passage_sha256": "d4ec200f923ba2ccc645158ebb64349bc4fa7a63f3d29c692296d032f732d3f0"
+        },
+        {
+          "id": "libcxxabi-license",
+          "status": "linked",
+          "url": "https://android.googlesource.com/toolchain/llvm-project/+/d8003a456d14a3deb8054cdaa529ffbf02d9b262/libcxxabi/LICENSE.TXT?format=TEXT",
+          "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+          "passage_sha256": "d4ec200f923ba2ccc645158ebb64349bc4fa7a63f3d29c692296d032f732d3f0"
+        }
+      ]
+    },
+    {
+      "id": "rn-deps",
+      "name": "Libraries compiled into React Native 0.88.2 (libreactnative.so, libjsi.so)",
+      "basis": [
+        "The local AAR SHA-1 equals the SHA-1 Maven Central publishes for com.facebook.react:react-android:0.88.2.",
+        "React Native 0.88.2's ReactAndroid build downloads Folly, glog and double-conversion at the versions in gradle/libs.versions.toml, and the shipped libraries define their symbols.",
+        "fmt, fast_float and Boost are declared in the same file, but their symbols are not exported, so they remain candidates."
+      ],
+      "local": [
+        {
+          "check": "sha1",
+          "file": ".cache/android-inputs/react-android-0.88.2-release.aar",
+          "expect": "74754fbdca33824536e20581736a2afaeaf03b62"
+        },
+        {
+          "check": "toml",
+          "file": "node_modules/react-native/gradle/libs.versions.toml",
+          "key": "folly",
+          "expect": "2024.11.18.00"
+        },
+        {
+          "check": "toml",
+          "file": "node_modules/react-native/gradle/libs.versions.toml",
+          "key": "glog",
+          "expect": "0.3.5"
+        },
+        {
+          "check": "toml",
+          "file": "node_modules/react-native/gradle/libs.versions.toml",
+          "key": "doubleconversion",
+          "expect": "1.1.6"
+        },
+        {
+          "check": "toml",
+          "file": "node_modules/react-native/gradle/libs.versions.toml",
+          "key": "fmt",
+          "expect": "12.1.0"
+        },
+        {
+          "check": "toml",
+          "file": "node_modules/react-native/gradle/libs.versions.toml",
+          "key": "fastFloat",
+          "expect": "8.0.0"
+        },
+        {
+          "check": "toml",
+          "file": "node_modules/react-native/gradle/libs.versions.toml",
+          "key": "boost",
+          "expect": "1_83_0"
+        },
+        {
+          "check": "text",
+          "file": "node_modules/react-native/ReactAndroid/build.gradle.kts",
+          "expect": "val FOLLY_VERSION = libs.versions.folly.get()"
+        },
+        {
+          "check": "zip",
+          "file": ".cache/android-inputs/react-android-0.88.2-release.aar",
+          "member": "jni/arm64-v8a/libreactnative.so",
+          "expect": "_ZN5folly"
+        },
+        {
+          "check": "zip",
+          "file": ".cache/android-inputs/react-android-0.88.2-release.aar",
+          "member": "jni/arm64-v8a/libreactnative.so",
+          "expect": "_ZN6google10LogMessage"
+        },
+        {
+          "check": "zip",
+          "file": ".cache/android-inputs/react-android-0.88.2-release.aar",
+          "member": "jni/arm64-v8a/libreactnative.so",
+          "expect": "_ZN17double_conversion"
+        }
+      ],
+      "meta": [
+        {
+          "id": "rn-aar-sha1",
+          "url": "https://repo1.maven.org/maven2/com/facebook/react/react-android/0.88.2/react-android-0.88.2-release.aar.sha1",
+          "prefix": "74754fbdca33824536e20581736a2afaeaf03b62",
+          "sha256": "7bda88977ef26f18ade90c66844118716878038d119a2485520522a1a6ac3e53"
+        },
+        {
+          "id": "folly-tag",
+          "url": "https://api.github.com/repos/facebook/folly/git/ref/tags/v2024.11.18.00",
+          "json": "object.sha",
+          "expect": "0660ead5b610047a279cc291129e98e3f2a1fc37"
+        },
+        {
+          "id": "glog-tag",
+          "url": "https://api.github.com/repos/google/glog/git/ref/tags/v0.3.5",
+          "json": "object.sha",
+          "expect": "a6a166db069520dbbd653c97c2e5b12e08a8bb26"
+        },
+        {
+          "id": "double-conversion-tag",
+          "url": "https://api.github.com/repos/google/double-conversion/git/ref/tags/v1.1.6",
+          "json": "object.sha",
+          "expect": "361924fb61c043627d4179e941a102d543f6efa0"
+        }
+      ],
+      "notices": [
+        {
+          "id": "folly-license",
+          "status": "linked",
+          "url": "https://raw.githubusercontent.com/facebook/folly/0660ead5b610047a279cc291129e98e3f2a1fc37/LICENSE",
+          "sha256": "2206c00af7013581ae0d7c8c8a0089f02fab621913daac019b32336bd4d1e1db",
+          "passage_sha256": "51378247d6da83ac6ef6fd51a8d9be2ca56a77187593a21295393ade421eed52"
+        },
+        {
+          "id": "glog-copying",
+          "status": "linked",
+          "url": "https://raw.githubusercontent.com/google/glog/a6a166db069520dbbd653c97c2e5b12e08a8bb26/COPYING",
+          "sha256": "0fc497129c5c69ff6f22da6933c7e4aaef082fde8437fd57680c2780100772a4",
+          "passage_sha256": "0646fcbd413c1ccc3e66a8b282180606b2cedacaddad7ac2c0172c4904736384"
+        },
+        {
+          "id": "double-conversion-license",
+          "status": "linked",
+          "url": "https://raw.githubusercontent.com/google/double-conversion/361924fb61c043627d4179e941a102d543f6efa0/LICENSE",
+          "sha256": "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca",
+          "passage_sha256": "ff974c1c04773df0ab771320c921434d42b0d675e594c0fd86911d27f6d0f938"
+        },
+        {
+          "id": "fmt-license",
+          "status": "candidate",
+          "why": "Declared by the build file; no exported fmt symbols.",
+          "url": "https://raw.githubusercontent.com/fmtlib/fmt/407c905e45ad75fc29bf0f9bb7c5c2fd3475976f/LICENSE",
+          "sha256": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+          "passage_sha256": "7c51326b459f3b917ca3dfab5227eed96cddbbf693cf586f59f094391a4fee7b"
+        },
+        {
+          "id": "fast-float-license-mit",
+          "status": "candidate",
+          "why": "Declared by the build file; header-only, not observable. Upstream offers several license files.",
+          "url": "https://raw.githubusercontent.com/fastfloat/fast_float/77cc847c842c49e7e3477c1e95da2b6540166d66/LICENSE-MIT",
+          "sha256": "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6",
+          "passage_sha256": "759524c5715eb9817c6b0aa350d35d69c36d3f44fd19911ef0f7bc3696bc547d"
+        },
+        {
+          "id": "boost-license",
+          "status": "candidate",
+          "why": "Declared by the build file; no exported Boost symbols.",
+          "url": "https://raw.githubusercontent.com/boostorg/boost/564e2ac16907019696cdaba8a93e3588ec596062/LICENSE_1_0.txt",
+          "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+          "passage_sha256": "82f56a6cc3525749c4d54a4ea2049a8e59b6273e4db8b54c9a217c58c50a4fac"
+        }
+      ]
+    },
+    {
+      "id": "skia",
+      "name": "Skia m154 (react-native-skia-android and react-native-skia-apple-ios 154.0.0)",
+      "basis": [
+        "The local Skia headers say milestone 154, and all files in include/core match chrome/m154 at 45acf92b3bd0b7ceffe1ae5180e79e3c097ab66f by git blob hash.",
+        "No local file or publisher metadata records the commit that was built. Shopify's skia-m154 tag points externals/skia at 2a9b593bab4b2fd019fa494c8d401ff1fab0b883, whose milestone is 152.",
+        "Both commits pin the same third-party revisions in DEPS. Every Skia notice is therefore a candidate."
+      ],
+      "local": [
+        {
+          "check": "json",
+          "file": "node_modules/react-native-skia-android/package.json",
+          "key": "version",
+          "expect": "154.0.0"
+        },
+        {
+          "check": "json",
+          "file": "node_modules/react-native-skia-apple-ios/package.json",
+          "key": "version",
+          "expect": "154.0.0"
+        },
+        {
+          "check": "text",
+          "file": "node_modules/@shopify/react-native-skia/cpp/skia/include/core/SkMilestone.h",
+          "expect": "#define SK_MILESTONE 154"
+        },
+        {
+          "check": "blobs",
+          "dir": "node_modules/@shopify/react-native-skia/cpp/skia/include/core",
+          "listing": "skia-m154-include-core"
+        }
+      ],
+      "meta": [
+        {
+          "id": "skia-m154-head",
+          "url": "https://skia.googlesource.com/skia/+/refs/heads/chrome/m154?format=JSON",
+          "json": "commit",
+          "expect": "45acf92b3bd0b7ceffe1ae5180e79e3c097ab66f",
+          "sha256": "ab92b35cebaf522f06bb80c71dbff851e2dec733a9545cab682e018d3d411f3c"
+        },
+        {
+          "id": "skia-m154-include-core",
+          "url": "https://skia.googlesource.com/skia/+/45acf92b3bd0b7ceffe1ae5180e79e3c097ab66f/include/core?format=JSON",
+          "json": "id",
+          "sha256": "b4d801b3039097127b036d543f1a38b8527bbf873588cb941bd613bc18cbf349"
+        },
+        {
+          "id": "skia-deps",
+          "url": "https://skia.googlesource.com/skia/+/45acf92b3bd0b7ceffe1ae5180e79e3c097ab66f/DEPS?format=TEXT",
+          "contains": [
+            "libexpat.git@6154446fccefbf3ca644894f598969113b0c7bcd",
+            "freetype2.git@264b5fbf5b912b39f98d038bf75d39be0a73f21b",
+            "harfbuzz.git@9cb1fee51069b206effb4736e443b038d230789d",
+            "libgrapheme/@c0cab63c5300fa12284194fbef57aa2ed62a94c0",
+            "libjpeg_turbo.git@e14cbfaa85529d47f9f55b0f104a579c1061f9ad",
+            "libpng.git@d5515b5b8be3901aac04e5bd8bd5c89f287bcd33",
+            "libwebp.git@845d5476a866141ba35ac133f856fa62f0b7445f",
+            "wuffs-mirror-release-c.git@e3f919ccfe3ef542cfc983a82146070258fb57f8",
+            "third_party/zlib@646b7f569718921d7d4b5b8e22572ff6c76f2596"
+          ],
+          "sha256": "ebb0e737f98dab08499afcf0f0ed87f9de0c6e8c25a31fc4fb5283baab42a9d6"
+        },
+        {
+          "id": "skia-deps-tagged",
+          "url": "https://skia.googlesource.com/skia/+/2a9b593bab4b2fd019fa494c8d401ff1fab0b883/DEPS?format=TEXT",
+          "contains": [
+            "libexpat.git@6154446fccefbf3ca644894f598969113b0c7bcd",
+            "freetype2.git@264b5fbf5b912b39f98d038bf75d39be0a73f21b",
+            "harfbuzz.git@9cb1fee51069b206effb4736e443b038d230789d",
+            "libgrapheme/@c0cab63c5300fa12284194fbef57aa2ed62a94c0",
+            "libjpeg_turbo.git@e14cbfaa85529d47f9f55b0f104a579c1061f9ad",
+            "libpng.git@d5515b5b8be3901aac04e5bd8bd5c89f287bcd33",
+            "libwebp.git@845d5476a866141ba35ac133f856fa62f0b7445f",
+            "wuffs-mirror-release-c.git@e3f919ccfe3ef542cfc983a82146070258fb57f8",
+            "third_party/zlib@646b7f569718921d7d4b5b8e22572ff6c76f2596"
+          ],
+          "sha256": "64f2de8c70b8cb3770b0a315df064ca2247fb07844268e81de108512d033aeec"
+        }
+      ],
+      "notices": [
+        {
+          "id": "skia-license",
+          "status": "candidate",
+          "why": "Built commit unknown; header-matched branch head.",
+          "url": "https://skia.googlesource.com/skia/+/45acf92b3bd0b7ceffe1ae5180e79e3c097ab66f/LICENSE?format=TEXT",
+          "sha256": "5f787c1dee3c56547f09ccc2906ab5f5293c4d8dd6c8654e573216c38e908dbd",
+          "passage_sha256": "c08c59d6ff754c1f86cac8d6bf6a9de81c69ecb3ad105a89e76a30274d704e17"
+        },
+        {
+          "id": "expat-copying",
+          "status": "candidate",
+          "why": "Revision from candidate DEPS; Expat symbols defined in libskia.a.",
+          "url": "https://chromium.googlesource.com/external/github.com/libexpat/libexpat/+/6154446fccefbf3ca644894f598969113b0c7bcd/expat/COPYING?format=TEXT",
+          "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+          "passage_sha256": "1519117a40e07b2dd989b71bf30c750e2b239dc7b574b1c5b0bd3319ad5cad7f"
+        },
+        {
+          "id": "freetype-license",
+          "status": "candidate",
+          "attribution": false,
+          "why": "Revision from candidate DEPS; FreeType defined on Android. FreeType offers two licenses, recorded unchanged.",
+          "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/LICENSE.TXT?format=TEXT",
+          "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b",
+          "passage_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "freetype-ftl",
+          "status": "candidate",
+          "why": "Same revision as freetype-license.",
+          "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/docs/FTL.TXT?format=TEXT",
+          "sha256": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f",
+          "passage_sha256": "f0fb7a77c5c7a28c44ef12d94db61ce618fed8843a8c708be79a30e28ef5e376"
+        },
+        {
+          "id": "harfbuzz-copying",
+          "status": "candidate",
+          "why": "Revision from candidate DEPS; HarfBuzz defined in libskshaper.a.",
+          "url": "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz/+/9cb1fee51069b206effb4736e443b038d230789d/COPYING?format=TEXT",
+          "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64",
+          "passage_sha256": "335b07672c3e2848813db11a0fd704d64e7dc511a922b86376635adf5a578c3d"
+        },
+        {
+          "id": "libgrapheme-license",
+          "status": "candidate",
+          "why": "Revision from candidate DEPS; defined in the iOS archive.",
+          "url": "https://skia.googlesource.com/external/github.com/FRIGN/libgrapheme/+/c0cab63c5300fa12284194fbef57aa2ed62a94c0/LICENSE?format=TEXT",
+          "sha256": "35d4a3ecb4c641cef56fcf983d8addb31069603142a93179884164dad78457e2",
+          "passage_sha256": "b6a9a6f377cb31922b0e7b683e18987253a6fce7c121b77af6f630e1a42cc90b"
+        },
+        {
+          "id": "libjpeg-turbo-license",
+          "status": "candidate",
+          "why": "Revision from candidate DEPS; defined in libskia.a.",
+          "url": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo/+/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/LICENSE.md?format=TEXT",
+          "sha256": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430",
+          "passage_sha256": "3b9256341abdb52caf15f77920e1c57ca6fa54bf253ee0084b940856fd6cd2e1"
+        },
+        {
+          "id": "libjpeg-turbo-ijg",
+          "status": "candidate",
+          "why": "Same revision as libjpeg-turbo-license.",
+          "url": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo/+/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/README.ijg?format=TEXT",
+          "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6",
+          "passage_sha256": "c1a3d192adb5ebd3fdf3c08e4cef6b023c40529641172e95db286d6e563270e2"
+        },
+        {
+          "id": "libpng-license",
+          "status": "candidate",
+          "why": "Revision from candidate DEPS; defined in libskia.a.",
+          "url": "https://skia.googlesource.com/third_party/libpng/+/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33/LICENSE?format=TEXT",
+          "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526",
+          "passage_sha256": "47c8288cecb29e74a4bd97f38dd81bf384b044761ad7c9507a865db4d8e0563e"
+        },
+        {
+          "id": "libwebp-copying",
+          "status": "candidate",
+          "why": "Revision from candidate DEPS; defined in libskia.a.",
+          "url": "https://chromium.googlesource.com/webm/libwebp/+/845d5476a866141ba35ac133f856fa62f0b7445f/COPYING?format=TEXT",
+          "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+          "passage_sha256": "5be4efcebe51331afae836441037d18b4f357e0afa4ad24c1c2c9ee7601d55c8"
+        },
+        {
+          "id": "libwebp-patents",
+          "status": "candidate",
+          "attribution": false,
+          "why": "Same revision as libwebp-copying.",
+          "url": "https://chromium.googlesource.com/webm/libwebp/+/845d5476a866141ba35ac133f856fa62f0b7445f/PATENTS?format=TEXT",
+          "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+          "passage_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "wuffs-license",
+          "status": "candidate",
+          "why": "Revision from candidate DEPS; defined in libskia.a.",
+          "url": "https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c/+/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE?format=TEXT",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "passage_sha256": "1678cfbe70b91a526b6cff00535bb63f5fc6ac4b36808254f9e1999c9c546469"
+        },
+        {
+          "id": "zlib-license",
+          "status": "candidate",
+          "why": "Revision from candidate DEPS; defined in libskia.a.",
+          "url": "https://chromium.googlesource.com/chromium/src/third_party/zlib/+/646b7f569718921d7d4b5b8e22572ff6c76f2596/LICENSE?format=TEXT",
+          "sha256": "e1cfcc55c325b3f78cf55df9664abaa066e2271dffe8213347d9fccdfbac8f2c",
+          "passage_sha256": "f97037f24c39d83353c1334c38d829ac98d333b6286cede6e4f19c672edf2f70"
+        }
+      ]
+    }
+  ]
+}

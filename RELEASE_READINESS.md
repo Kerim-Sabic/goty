@@ -20,7 +20,7 @@ The defaults exposed a white launch surface and unrelated permissions. After [th
 - The integrated tree exported Hermes bundles for both platforms. Deno type checked play, rooms, account deletion, gifts and purchases. Browser fixtures cover [checkout failures](docs/checkout-safety.md), account changes and grant removal. Signing, cloud deployment, store sandbox and physical testing remain open.
 - The [four-language listing kit](store/listing/README.md) lists supported storefront locales and contains draft review notes. Supply real support and deletion endpoints. Check [Apple's account deletion requirement](https://developer.apple.com/support/offering-account-deletion-in-your-app/) and [Google's account and data deletion instructions](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) against the signed build.
 - The [pinned Android inputs](docs/android-inputs.md) resolve from the purchases wrapper to Billing 9.2.1. Verify the actual dependency graph and merged manifest against the [Play Billing schedule](https://developer.android.com/google/play/billing/deprecation-faq) for the upload date.
-- [In-game credits](docs/native-notice-review.md) include the Metro exports, direct native links, selected source headers and billing notices. Compare against the native release binaries and publish any additional required notices with the release.
+- [In-game credits](docs/native-notice-review.md) include the Metro exports, direct native links, selected source headers, seven [linked Android library notices](docs/native-upstream.md) and billing notices. Compare against the native release binaries and publish any additional required notices with the release.
 
 ## Before distributing
 

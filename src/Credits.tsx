@@ -6,12 +6,16 @@ import {T,Tap,Pic,center,spread,row,white,gold,useScreen} from './ui'
 import {art} from './art'
 import {creditText} from './CreditCopy'
 import data from '../licenses/in-app/notices.json'
-import {billing} from './billingCredits'
+import {androidLibraries,billing} from './billingCredits'
 
 type Item={title:string,body:string}
 const libraries:Item[]=data.packages.filter(item=>item.platforms.includes(Platform.OS)).map(item=>({
  title:item.title,body:(item.note?item.note+'\n\n':'')+data.bodies[item.body]
 }))
+if(androidLibraries.length){
+ libraries.push(...androidLibraries)
+ libraries.sort((a,b)=>a.title.toLowerCase().localeCompare(b.title.toLowerCase()))
+}
 const play:Item[]=billing?billing.packages.map(item=>({title:item.title,body:billing!.bodies[item.body]})):[]
 const accent='#C3DFF1'
 const wrap=Platform.OS==='web'?{overflowWrap:'anywhere'} as const:{}

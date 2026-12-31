@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2027-01-01 · Android library credits
+
+- The Android library list now includes [seven notices traced to pinned upstream sources](docs/native-upstream.md). Checks found all seven full texts in Android bytecode and no Android-only titles in web or iOS. Twenty candidate texts remain outside the catalogue.
+- The [local native inventory](docs/native-notice-evidence.md) compares archive pins consistently on Windows and Linux and separates missing inputs from unresolved license evidence.
+
 ## 2027-01-01 · Late round replies
 
 - An older tab now recognises when a newer round has replaced a closed one. [Back to Play](design-log/tab-progress/README.md) shows current progress without the obsolete Retry action. A stale press sent no request. Six [controlled browser cases](docs/tab-late-reply.md) preserved both rewards and the sound preference.

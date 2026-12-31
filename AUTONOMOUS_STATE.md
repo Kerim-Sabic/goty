@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 22:58:13 UTC · Wall time elapsed 10h 26m · Remaining 37h 34m
+Checkpoint 2026-12-31 23:13:13 UTC · Wall time elapsed 10h 41m · Remaining 37h 19m
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -23,6 +23,7 @@ GitHub main, the verified source bundle and the 899-file playtest match `bb79e25
 - [Lockpick controls](design-log/lockpick-input/README.md) passed eight standard and sixteen short-window profiles. The overlapping thumb tests use Chromium. Recheck on the extracted package and reserve native confirmation for real phones.
 - [Late round replies](docs/tab-late-reply.md) reproduced an obsolete retry prompt on the stable package. Build 8510 passed six late cases, sixteen concurrent tab journeys and six storage-pressure scenarios. Repeat in a clean archive.
 - [Credits and licenses](design-log/credits/README.md) are available offline once the game loads. Eight UI profiles and six [package checks](docs/native-notice-review.md) verified the catalogue and platform-specific notices. Inspect transitive inputs in signed builds before distribution.
+- Seven [Android notices](docs/native-upstream.md) were checked as complete strings in a fresh export. The [prebuilt code inventory](docs/native-notice-evidence.md) still needs release binaries, resolved native dependencies and the exact Skia revision. Keep 20 uncertain texts separate.
 - [Lantern Fair](design-log/lantern-fair/README.md) is playable in personal and shared capitals. Seven lights in two browsers cost exactly 350 shared gold. The four-language personal journey passed all eight profiles. A complete run with PostgreSQL passed 747 tests. Check a clean archive before promotion.
 - The dff9743 archive confirmed [one debit when two teammates build](design-log/crew-offers/README.md) and 734 tests. It also exposed an [intermittent WebKit miss on Join](design-log/duel-arrival/README.md). The new lobby kept Join still while recent results arrived, and six further live rejoin attempts recovered the pending result.
 - [Android dependency checks](docs/android-inputs.md) covered 18 packaged native library inputs. Final bundle and physical device checks remain open. A [crew economy study](docs/crew-investment.md) measured the three-slot cap on 120 synthetic seasons. It changes no game prices or rewards.
