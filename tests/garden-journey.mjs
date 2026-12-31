@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {chromium,webkit} from 'playwright'
+import {petalLooks} from '../packages/game-core/petalLooks.ts'
 import {canal} from '../packages/game-core/garden.ts'
 import {solveLine} from '../packages/game-core/line.ts'
 const url=process.env.GAME_URL||'http://127.0.0.1:8348/'
@@ -90,10 +91,26 @@ try{
    await tap('market-done')
    await id('installed-koi').waitFor()
    await snap('return')
+   const keeper=variants.findIndex(row=>row[2]===locale)
+   const lineup=width>=390
+   const prompt=lineup?'route-keeper-'+keeper:'route-next'
+   await tap(prompt)
+   await id('petal-wardrobe').waitFor()
+   if(lineup)assert.equal(await id('petal-title').textContent(),petalLooks[keeper].name[locale])
+   await tap('petal-'+(keeper+4))
+   assert.equal(await id('petal-equip').count(),0)
+   await tap('petal-'+keeper)
+   await tap('petal-equip')
+   await page.waitForFunction(id=>JSON.parse(localStorage.getItem('witlands.journey.2')).save.bridge.outfit===id,petalLooks[keeper].id)
+   await tap('petal-back')
+   assert.deepEqual((await save()).bridge.steps,[])
+   await snap('wardrobe-return')
    await page.reload()
    await tap('survey-back')
    await id('installed-koi').waitFor()
    assert.equal((await save()).bridge.flower,'koi')
+   assert.equal((await save()).bridge.outfit,petalLooks[keeper].id)
+   assert.equal((await save()).rounds,0)
    assert.deepEqual((await save()).bridge.water,route)
    assert.deepEqual(errors,[])
    console.log(locale,width,input,'blocked wall, undo, 25 cells, word or icon, preview, equip, change, reload')

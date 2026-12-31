@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 13:39:41 UTC · Wall time elapsed 1h 7m 28s · Remaining 46h 52m 32s
+Checkpoint 2026-12-31 13:42:27 UTC · Wall time elapsed 1h 10m 14s · Remaining 46h 49m 46s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -19,6 +19,7 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 
 
+
 ## Latest verified checkpoint
 
-Remote checked at `80607a8`. Five launcher checks and the source-side Android prebuild passed. Both mobile platforms exported Hermes bundles. These exports have no signing credentials. The first Keeper reward now passes the direct three-game route in both browsers and all locales. Next verify off-line retry, share card fit and the portable playtest.
+Remote checked at `ecbddd6`. Local PostgreSQL and Node passed 467 tests with zero skips in the integration tree. Both browsers passed the garden and comparison journeys, retained equipped portraits and exported still cards. Chromium also encoded a vertical H.264 share clip after interruption. Next isolate a portable archive, rerun a crossing with two profiles from that archive and verify the store draft and studio evidence against this source.

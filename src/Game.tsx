@@ -12,7 +12,7 @@ import {newComparison,scale,chain,type ScaleRound} from '../packages/game-core/s
 import {useScreen,Screen,Pic,T,CTA,Tap,fill,white,ink,row,center,gold,spread} from './ui'
 import {usesScalePractice} from '../packages/game-core/scalePresentation'
 import {ScaleView} from './ScaleView'
-import {addSection,built,newBook,routeRound,routeSeed,stepOf,wornKeeper} from '../packages/game-core/expedition'
+import {addSection,built,newBook,routeRound,routeSeed,stepOf,keepersEarned,wornKeeper} from '../packages/game-core/expedition'
 import {wordsFor} from './bridgeCopy'
 import {Expedition} from './Expedition'
 import {crossing,crossingToken} from '../packages/game-core/crossing'
@@ -129,6 +129,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [arrival,arrive]=useState(false)
  const [crossSeed,freshCrossing]=useState(save.bridge?.last?.seed??0)
  const petalOrigin=useRef('Expedition')
+ const petalPreview=useRef<number|undefined>(undefined)
  const intentional=useRef(false)
  const lockedRoute=useRef<number|undefined>(undefined)
  const [island,visit]=useState(()=>readIsland(url.get('visit')))
@@ -147,7 +148,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [score,setScore]=useState<number|null>(null)
  const [replay,runCapture]=useState(false)
  const [selectedPlot,choosePlot]=useState(7)
- const [allScores,toggleScores]=useState(!welcome&&!save.bridge)
+ const [allScores,toggleScores]=useState(!welcome&&direct!=='survey'&&!save.bridge)
  const claimed=useRef<number|undefined>(undefined)
  const openedCanal=useRef<string|undefined>(undefined)
  useEffect(()=>{
@@ -220,7 +221,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  function go(where:string){
    tabFocus.current=Platform.OS==='web'&&document.activeElement?.getAttribute('data-testid')==='tab-'+where?where:undefined
    if(page==='Expedition')arrive(false)
-   if(where==='PetalWardrobe')petalOrigin.current=page
+   if(where==='PetalWardrobe'||/^PetalWardrobe\/[0-3]$/.test(where)){
+     petalOrigin.current=page
+     petalPreview.current=where==='PetalWardrobe'?undefined:Number(where.slice(-1))
+     where='PetalWardrobe'
+   }
    if(where==='Treasure'&&page==='Hero')firstChest.current=undefined
    if(where==='Try/starter'&&page==='Treasure')firstChest.current=save.role
    if((where==='Shop'||where.startsWith('Shop/')||where.startsWith('Try/'))&&!/^(Shop|Try|Checkout)(\/|$)/.test(page))shopOrigin.current=page==='LiveSiege'?'Siege':page
@@ -380,7 +385,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  },[j])
  const phase=useDayPhase()
  const firstPuzzle=!save.rounds&&intro&&(page==='Round'||page==='RouteRound'&&round.piece===0)
- useEffect(()=>{prepareArt(save,page)},[page,save.world,save.role,save.skin])
+ useEffect(()=>{prepareArt(save,page)},[page,save.world,save.role,save.skin,save.bridge?.outfit])
  useEffect(()=>{
    warm()
    const w=worldOf(j),v=current(w)
@@ -465,7 +470,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    if(mode==='war'){go('War');prefer(id);return}
    variant=mode==='endless'?replayVariant(id,variant):undefined
    if(settings.calm&&['line','perfect','lasso'].includes(id)&&mode==='endless')variant='calm'
-   if(net.hello&&(mode!=='endless'||net.connected)){
+   // A prior hello can outlive the connection. Never spend the transport
+   // deadline waiting for an unranked practice round while offline.
+   const offline=Platform.OS==='web'&&typeof navigator!=='undefined'&&navigator.onLine===false
+   if(net.hello&&(mode!=='endless'||net.connected&&!offline)){
      if(mode==='duel'){pick(id);selectRoom(undefined);inviteTo(undefined);setPage('Duels');return}
      const appearance=id==='nobody'?variant:undefined
      void transact(async()=>{
@@ -623,10 +631,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
       if(bridge.flower&&!book.flower)track('market_opened',{game:'nobody',mode:'practice'})
     }} go={go}/>
   }
-  if(page==='PetalWardrobe')return <PetalWardrobe save={save} earned={stepOf(save.bridge)===3}
+  if(page==='PetalWardrobe')return <PetalWardrobe save={save} initial={petalPreview.current} earned={keepersEarned(save.bridge)}
    equipped={wornKeeper(save)?.id} back={()=>go(petalOrigin.current)} equip={id=>{
      const look=petalLook(id)
-     if(!look||!save.bridge||!canEquipPetal(id,stepOf(save.bridge)===3)||id===wornKeeper(save)?.id)return
+     if(!look||!save.bridge||!canEquipPetal(id,keepersEarned(save.bridge))||id===wornKeeper(save)?.id)return
      set({role:look.role,skin:0,chosen:true,bridge:{...save.bridge,outfit:id}})
      fx('pin-lands')
    }}/>
@@ -641,7 +649,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='Duels'||page==='Rooms')return net.hello?<Duels {...hub} game={initial} net={net} duel={room} code={invite} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Connect')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
   if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
   if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>result.ticket.visit?session(result.ticket):result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
-  if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={shareChallengeLink(result.ticket)} world={save.world} hero={heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
+  if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={shareChallengeLink(result.ticket)} world={save.world} hero={wornKeeper(save)?.art??heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
   if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView onAdjust={()=>{finishOpening();if(save.rounds===1&&firstReplay.current)track('second_round_adjusted',{game:'scale',mode:'endless'})}} world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
   if(page==='LiveSiege')return <LiveSiege go={go} call={net.call} active={resume} size={size} crew={crewSiege} locale={save.locale} exit={()=>{go('Siege');void net.bootstrap()}} finish={res=>{
     markPractice(false);mark(res??'');go('Siege');void net.bootstrap()
@@ -682,7 +690,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     renderIsland={(side,middle)=>{
      const plots=islandPlots(card.world,w,middle,side,0,{},-1,card.crew,card.landmark)
      const tiles=plots.map(tile=>({...tile,owner:card.held&(1<<tile.id)?card.crew:undefined}))
-     const look={...save,role:card.role,skin:card.skin}
+     // The visitor's personal bridge and outfit never describe the host.
+     const look={...save,bridge:undefined,role:card.role,skin:card.skin}
      return <Island tiles={tiles} side={side} badges={false}>
       {card.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={tiles[7]}/>}
       {(card.world?[0,10,11]:[0]).map(id=><Terrace key={id} traveller={look} tile={tiles[id]} side={side}/>)}
@@ -771,6 +780,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const compact=Platform.OS==='web'&&screen.h<530&&!(page==='Session'&&ticket?.id==='nobody')
  const h=compact?(split?Math.max(320,screen.h):568):screen.h
  const scroller=useRef<React.ComponentRef<typeof View>>(null)
+ // Connectivity reports belong on menus. Local boards work offline and
+ // their exit control, clock and instructions must remain unobstructed.
+ const offlinePractice=net.problem==='Connection interrupted'&&(
+   page==='Session'&&ticket?.mode==='endless'&&!ticket.key||
+   page==='Round'||page==='RouteRound'||page==='Survey'&&!challenge||page==='Garden'||page==='Market')
  const mapLarge=settings.large||screen.large
  useEffect(()=>{
    if(page==='Survey'||page==='Expedition')return warmIsland(save.world,w,h,mapLarge,horizonSource(save.world,phase))
@@ -784,7 +798,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   <View ref={scroller} testID="playfield" style={{width:w,alignSelf:'center',height:screen.h,overflow:h>screen.h?'scroll':'hidden',backgroundColor:ink}}>
   <View style={{height:h,overflow:'hidden'}}>{view()}
    {waiting&&page!=='Verify'&&<View style={{...fill,...center,backgroundColor:'#03122740'}}><T color={white} title>Connecting…</T></View>}
-   {net.problem!==''&&page!=='Verify'&&<Tap label={translate(save.locale,'Dismiss')} onPress={()=>net.warn('')} style={{position:'absolute',top:8,alignSelf:'center',backgroundColor:navy,borderColor:gold,borderWidth:1,padding:12,borderRadius:12}}><T verbatim color={gold}>{translate(save.locale,net.problem)}  ×</T></Tap>}
+   {net.problem!==''&&page!=='Verify'&&!offlinePractice&&<Tap testID="network-notice" label={translate(save.locale,net.problem)+' · '+translate(save.locale,'Dismiss')} onPress={()=>net.warn('')} style={{position:'absolute',top:8,alignSelf:'center',backgroundColor:navy,borderColor:gold,borderWidth:1,padding:12,borderRadius:12}}><T verbatim color={gold}>{translate(save.locale,net.problem)}  ×</T></Tap>}
    {page==='Map'&&!liveRealm&&whileAway!=null&&<Recent w={world} since={whileAway} close={()=>since(undefined)} choose={id=>{since(undefined);go('War');battle(id,'attack')}}/>}
    {warning&&<Tap testID="storage-warning" label={translate(save.locale,saveNotices[warning])+' · '+translate(save.locale,'Dismiss')} quiet onPress={()=>showWarning(undefined)}
     style={{justifyContent:'center',position:'absolute',top:6,left:8,right:8,backgroundColor:ink,padding:10,borderColor:gold,borderWidth:1.5,borderRadius:13}}>
@@ -863,7 +877,7 @@ function Fitting({state,product,close,pair}:{state:Journey,product:string,close:
    </View>
    <View style={{marginTop:'auto',paddingHorizontal:16,paddingBottom:small?10:20,gap:small?8:13}}>
      <Tap label="Celebrate" testID="try-cheer" style={{...center,alignSelf:'center'}} onPress={()=>{again(n=>n+1);fx('good-hit')}}>
-       <Character portrait key={product+skin+pose} role={role} skin={skin} width={size} cheer/>
+       <Character portrait custom={wornKeeper(look)?.art} key={product+skin+pose} role={role} skin={skin} width={size} cheer/>
      </Tap>
      <View style={{...row,padding:3,borderRadius:18,backgroundColor:navy,borderWidth:1.5,borderColor:'#7CABC5'}}>
        {[false,true].map(on=><Tap key={String(on)} label={on?'Try it on':'Your look'} testID={on?'fitting-after':'fitting-before'}
@@ -915,7 +929,7 @@ function FirstMap({allScores,toggleScores,best,replay,score,start,go,state,world
  const details=atHome?(score==null?'Best '+best:replay?'Grove captured  ·  '+score:'Score '+score):preview[selection]>goals[selection]?'Best '+preview[selection]:'Beat '+tiles[selection].score
  return <View style={{flex:1}} testID="map"><Compass panel={split?w-mapWidth:undefined} name={realms[world].name} sky={<SkyWorld world={world} flight={!split}/>}
   heading={<WorldTitle world={world} set={setWorld}/>} phase="noon" tiles={tiles} size={side} banners={me.banners} scouts={me.scouts} coins={team.gold}
-  land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':details} primary={atHome&&project?(built(traveller.bridge)===3?words('title'):words('continue')):atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
+  land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':details} primary={atHome&&project?(built(traveller.bridge)===3?words('visit'):words('continue')):atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
   content={<View style={{...fill,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(h/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[],opacity:1}}>
    <Island tiles={scoreMode?tiles:tiles.map(p=>p.id===selection||p.id===7?p:{...p,score:undefined})} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}>
     {traveller.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={replay&&(reduced||phase>395)?tiles[captured]:undefined}/>}
@@ -927,7 +941,7 @@ function FirstMap({allScores,toggleScores,best,replay,score,start,go,state,world
   </View>}>
    <View style={{...spread,paddingHorizontal:split||w<360?7:14}}>
    {world===1&&project?<Tap face={allScores?'gold':'slate'} selected={allScores} testID="map-scores" label={words('scores')} onPress={()=>toggleScores(!allScores)} style={{paddingHorizontal:9}}><T verbatim title size={15} color={allScores?ink:white}>{words('scores')}</T></Tap>:<Tap face="blue" label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,paddingHorizontal:10,gap:4}}>{!split&&w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>}
-   {score==null&&world===1&&<Tap face="blue" testID="map-expedition" label={words('title')} onPress={()=>go('Expedition')} style={{paddingHorizontal:10}}><T verbatim title color={white} size={15}>{words('bridge')}{project?' '+built(traveller.bridge)+'/3':''}</T></Tap>}
+   {score==null&&world===1&&<Tap face="blue" testID="map-expedition" label={words(built(traveller.bridge)===3?'visit':'title')} onPress={()=>go('Expedition')} style={{paddingHorizontal:10}}><T verbatim title color={white} size={15}>{words('bridge')}{project?' '+built(traveller.bridge)+'/3':''}</T></Tap>}
    {score!=null&&<Tap face="blue" label="Share" testID="share-win" onPress={()=>go('Share')} style={center}><View style={{...center,paddingHorizontal:12}}><T color={white} title size={16}>Share</T></View></Tap>}
    <Tap face="blue" testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
     <View style={{...row,paddingHorizontal:10,gap:4}}>

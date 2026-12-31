@@ -21,6 +21,7 @@ import prompts from '../content/nobody/prompts.json'
 
 export type Hub={save:Save,set:(p:Partial<Save>)=>void,go:(v:string)=>void}
 export const cap=(s:string)=>s.slice(0,1).toUpperCase()+s.slice(1)
+import {heroSelection,type HeroChoice} from '../packages/game-core/petalLooks'
 import {wornKeeper} from '../packages/game-core/expedition'
 import {wordsFor} from './bridgeCopy'
 export const heroPic=outfitAsset
@@ -69,26 +70,25 @@ function CollectionLink({label,icon,note,tid,action,ready=false}:{label:string,i
  </Tap>
 }
 export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boolean,distinction?:React.ReactNode}){
- const {w,h,large}=useScreen()
- const [role,choose]=useState(save.role),[preview,wear]=useState<number>(),[pose,cheer]=useState(0)
+ const {w,h,large,calm,reduced}=useScreen()
+ const [role,choose]=useState(save.role),[preview,wear]=useState<HeroChoice>(),[pose,cheer]=useState(0)
  const compact=h<690&&!picking,size=Math.min(w*.69,h*(picking?.35:compact?.20:.274))
  const monthly=wearableMonths(save,role)
  const looks=[0,1,2,3,4,...monthly,...(save.owned.includes('starter')?[17]:[])]
- const current=role===save.role&&looks.includes(save.skin)?save.skin:0
- const skin=preview!=null&&looks.includes(preview)?preview:current
- const step=(by:number)=>wear(prev=>{
-  const index=looks.indexOf(prev??current)
-  return looks[((index<0?0:index)+looks.length+by)%looks.length]
- })
+ const keeper=wornKeeper(save)
+ const {skin,wearing,equipped,choice}=heroSelection(save,keeper,role,looks,preview)
+ const [held,hold]=useState(false)
+ const still=wearing&&(calm||reduced)
+ function step(by:1|-1){
+  hold(false)
+  wear(prev=>heroSelection(save,keeper,role,looks,prev).step(by))
+ }
  const ready=!!nextPrize(save),pin=worn(save)
  const count=3-save.rounds%3
  const remaining=translate(save.locale,count+(count===1?' round':' rounds'))
  const until=save.locale==='en'?remaining+' left':(save.locale==='sr'?'Још ':'Još ')+remaining
  const unlock=skin===17?save.owned.includes('starter'):skin>=5?monthly.includes(skin):save.heroSkins.includes(role+'-'+skin)
  const owned=skin===4?save.owned.includes('divine-'+role):unlock
- const keeper=wornKeeper(save)
- const wearing=role===save.role&&preview===undefined?keeper:undefined
- const equipped=role===save.role&&save.skin===skin&&(!keeper||!!wearing)
  function act(){
    if(wearing){if(picking)go('War');return}
    if(!owned){if(skin===4)go('Shop/divine-'+role);return}
@@ -107,13 +107,15 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
     </View>
     <View style={{...center,gap:1}}>
      <T color={gold} title size={17} style={{textShadowColor:ink,textShadowOffset:{width:0,height:1},textShadowRadius:4}}>LEVEL {levels}   ·   {save.xp%250} / 250 XP</T>
-     <Tap label="Celebrate" onPress={()=>{cheer(pose+1);fx('good-hit')}}>
-      <Character portrait custom={wearing?.art} key={role+skin+pose} role={role} skin={skin} cheer={pose>0} width={size}/><Pin save={save} size={size*.32}/>
+     <Tap testID="hero-pose" label={still&&held?{en:'Rest',bs:'Miruj',hr:'Miruj',sr:'Мируј'}[save.locale]:'Celebrate'}
+       selected={still?held:undefined} onPress={()=>{if(still)hold(v=>!v);else cheer(pose+1);fx('good-hit')}}>
+      {still&&held&&artwork[wearing.cheer]?<Frame name={wearing.cheer} index={6} size={size}/>:
+       <Character portrait custom={wearing?.art} key={role+'-'+choice+'-'+pose} role={role} skin={skin} cheer={pose>0} width={size}/>}<Pin save={save} size={size*.32}/>
       {distinction&&<View pointerEvents="none" style={{position:'absolute',top:0,right:-15}}>{distinction}</View>}
      </Tap>
      <T color={white} title size={compact?20:large?24:31} style={{textShadowColor:ink,textShadowOffset:{width:0,height:2},textShadowRadius:5}}>{cap(role)}</T>
      <View style={{...row,gap:9,marginVertical:compact?3:6}}>
-      {roles.map(r=><Tap key={r} label={cap(r)} selected={r===role} onPress={()=>{choose(r);wear(undefined);cheer(pose+1)}}>
+      {roles.map(r=><Tap key={r} label={cap(r)} selected={r===role} onPress={()=>{choose(r);hold(false);wear(undefined);cheer(pose+1)}}>
         <IconFace active={role===r} size={w*.18}>
           <Pic name={r===save.role&&keeper?keeper.art:heroPic(r,r===save.role?save.skin:0)} size={w*.146}/>
         </IconFace>
@@ -133,7 +135,7 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
        <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={ready?'Ready to open':save.opened===12?'Collection complete':until} action={()=>go('Treasure')}/>
        <CollectionLink icon="icons/map" label="The Atlas" tid="atlas" note={save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')} action={()=>go('Atlas')}/>
       </View>
-      {save.bridge&&<Option icon="petalreach/0" label={wordsFor(save.locale)('wardrobe')} note={keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>}
+      {save.bridge&&<Option icon={keeper?.art??"petalreach/0"} label={wordsFor(save.locale)('wardrobe')} note={keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>}
       <Option icon="icons/medal" label="My ranks" note={save.rounds+(save.rounds===1?' round played':' rounds played')} action={()=>go('Ranks')}/>
       <Option icon="icons/crown" label="Season rewards" note={pin?.title} action={()=>go('Pass')}/>
       <Option icon="icons/banner" label="Events" tid="hero-events" action={()=>go('Events')}/>

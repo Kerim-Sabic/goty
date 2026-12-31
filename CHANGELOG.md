@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Two routes to the Canal Keepers after ecbddd6
+
+- Complete either [Petalreach route](docs/petal-identity.md) to choose one of four Keepers. The equipped style survives cycling, results, local comparison and a private share preview. A visitor's outfit no longer appears on the host. The two routes preserve separate attempt counts.
+- On the share screen, the compact actions fit Serbian labels and play one contact sound. Interrupting clip production invalidates a late encoder result. Two engines exported a 720 × 1280 PNG. Chromium exported an H.264 clip after cancellation and exit tests.
+- [Offline retries](docs/retry-timing.md) avoid requesting a new Endless round from an unreachable web host. Warmed alternate art in To Scale and Perfect. Shortened the Endless Lasso deal. Server-issued scores and settlement are unchanged.
+
 ## 2026-12-31 · Pip on the home screen after 80607a8
 
 - [Compared three launcher studies with the original](design-log/launcher/comparison.png). Pip's asymmetric ears and bright eyes survive the smallest examples. The [selected face](design-log/launcher/selected.png) appears on the splash, launcher and favicon. The Play listing export is separate.

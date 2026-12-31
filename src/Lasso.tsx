@@ -578,7 +578,7 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
         const spot=spots[i],state=spot.row>=0?'bundled':picked.includes(i)?'roped':'free'
         return <Tile key={i} index={i} word={word} x={spot.x} y={spot.y} w={tw} h={th} u={u} font={font(word)} cyrillic={cyrillic} layout={layout}
           state={state} hot={hot.includes(i)} pull={tug[i]} shake={shakes[i]} z={spot.row>=0?(spot.row===rows.length-1?3:1):state==='roped'?3:2}
-          wait={i*14} motion={motion} locked={phase!=='play'} label={word+(state==='roped'?', '+c.roped:'')} onPress={press}/>
+          wait={i*(round.mode==='endless'?5:14)} motion={motion} locked={phase!=='play'} label={word+(state==='roped'?', '+c.roped:'')} onPress={press}/>
       })}
       {rows.map((g,r)=><Bundle key={'rope'+g} layer="rope" x={ox} y={oy+r*(th+gapY)} w={bw} h={th} u={u} name={round.groups[g].name} hue={hues[g%hues.length]}
         wait={170} motion={motion} cheer={cheer?1+r*80:0} label={round.groups[g].name+': '+round.groups[g].members.map(i=>round.words[i]).join(', ')}/>)}

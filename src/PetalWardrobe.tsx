@@ -8,7 +8,7 @@ import {Frame,useTimeline} from './Motion'
 import {art} from './art'
 import {T,Pic,Tap,CTA,row,center,spread,fill,white,gold,ink,useScreen} from './ui'
 
-type Props = {save:Save,earned:boolean,equipped?:string,equip:(id:string)=>void,back:()=>void}
+type Props = {save:Save,initial?:number,earned:boolean,equipped?:string,equip:(id:string)=>void,back:()=>void}
 const copy={
  en:{keepers:'Canal Keepers',festival:'Festival of Lights',reward:'Repair the bridge',earned:'Earned',preview:'Preview only',
    cheer:'Cheer',compare:'Compare',pet:'Buddy',solo:'Solo',hero:'Hero',rest:'Rest',wear:'Wear outfit',worn:'Equipped',
@@ -70,11 +70,12 @@ function Stage({look,mode,height,play,locale,pick}:{
  </View>
 }
 
-export function PetalWardrobe({save,earned,equipped,equip,back}:Props){
+export function PetalWardrobe({save,initial,earned,equipped,equip,back}:Props){
  const {w,h,large,calm,reduced}=useScreen()
  const locale=save.locale,c=copy[locale],short=h<700
+ const reward=save.bridge?.last?({en:'Open the market',bs:'Otvori pijacu',hr:'Otvori tržnicu',sr:'Отвори пијацу'}[locale]):c.reward
  const worn=earned&&petalLook(equipped)?.set==='keepers'?equipped:undefined
- const [look,show]=useState(()=>petalLook(worn)??petalLooks.find(x=>x.role===save.role)??petalLooks[0])
+ const [look,show]=useState(()=>(initial==null?undefined:petalLooks[initial])??petalLook(worn)??petalLooks.find(x=>x.role===save.role)??petalLooks[0])
  const [mode,view]=useState<ViewMode>('solo')
  const [cheer,play]=useState(0)
  const compare=mode==='pair',pet=mode==='pet'
@@ -116,7 +117,7 @@ export function PetalWardrobe({save,earned,equipped,equip,back}:Props){
     </View>
     {(['keepers','festival'] as const).map(set=>{
      const keep=set==='keepers'
-     const note=keep?(on?c.worn:earned?c.earned:c.reward):c.preview
+     const note=keep?(on?c.worn:earned?c.earned:reward):c.preview
      return <View key={set}>
       <View style={{...spread,minHeight:line,paddingHorizontal:3,gap:4}}>
        <T verbatim title color={white} size={short||w<370?15:18} style={{flexShrink:1,textAlign:'left'}}>{c[set]}</T>

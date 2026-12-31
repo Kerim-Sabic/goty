@@ -1,8 +1,9 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {View,Animated,Platform,ScrollView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
+import {petalLooks} from '../packages/game-core/petalLooks'
 import type {Ornament} from '../packages/game-core/garden'
-import {built,stepOf,sectionResult,type BridgeBook} from '../packages/game-core/expedition'
+import {built,stepOf,wornKeeper,keepersEarned,sectionResult,type BridgeBook} from '../packages/game-core/expedition'
 import {nextPrize,type Save} from '../packages/game-core/progress'
 import {PetalStage} from './PetalStage'
 import {Back,navy} from './Chrome'
@@ -36,7 +37,9 @@ export function Expedition({save,book,go,begin,change,arrival}:Props){
  const short=h<690||large&&h<775
  const ready=n===3,prize=nextPrize(save)
  const zoom=useRef(new Animated.Value(animate?1.33:1)).current
- const width=Math.min(w-20,h*(short?.58:.64))
+ const [space,measure]=useState<number>()
+ // Keep a gap between the count, the brass rim and the row of finishes.
+ const width=Math.min(w-20,h*(short?.58:.64),space==null?w:Math.max(60,(space-19)/.68))
  const close=()=>go('Islands')
  useEffect(()=>{
    if(!animate||reduced||calm){zoom.setValue(1);return}
@@ -45,32 +48,49 @@ export function Expedition({save,book,go,begin,change,arrival}:Props){
    const end=setTimeout(()=>roll(false),ready?3280:1120)
    return ()=>{move.stop();clearTimeout(end)}
  },[animate,reduced,calm])
- const next=step===0?'start':step===1?'next':step===2?'last':!book.last?'measure':!book.water?'garden':book.flower?'edit':'festival'
+ const choose=!!book.flower&&keepersEarned(book)&&!wornKeeper(save)
+ const displayKeepers=choose&&!inspect&&space!==undefined&&space-width*.68>92
+ const training=step===0?'start':step===1?'next':'last'
+ const next=book.last?(!book.water?'garden':!book.flower?'festival':choose?'chooseLook':'edit'):step===3?'measure':training
+ function advance(){
+  if(inspect)open(false)
+  else if(choose)go('PetalWardrobe')
+  else if(book.last)go(book.water?'Market':'Garden')
+  else if(step===3)go('Survey')
+  else begin()
+ }
  const detail=r?decimal(r.guess,l)+' cm   ·   '+difference(r.guess,r.truth,'cm',l):''
  return <View testID="expedition" style={{flex:1}}>
   <StageSky/>
   <View style={{...spread,zIndex:2,paddingHorizontal:12,paddingTop:short?2:12}}>
     <View style={{width:short?64:80,alignItems:'flex-start'}}><Back testID="route-back" onPress={inspect?()=>open(false):close}/></View>
-    <T title verbatim color={white} size={short?16:22} style={{...shade,flex:1}}>{t('title')}</T>
+    <T title verbatim color={white} size={short?16:22} style={{...shade,flex:1}}>{ready?'Petalreach':t('title')}</T>
     <View style={{width:short?64:80,alignItems:'flex-end'}}>{animate?<Tap testID="route-skip" label={t('skip')} onPress={()=>roll(false)} style={center}>
       <T title verbatim size={short?12:15} color={gold}>{t('skip')}</T></Tap>:null}</View>
   </View>
   <View style={{...center,marginTop:short?1:14,gap:short?2:5,zIndex:2}} accessibilityLiveRegion="polite">
    <T testID="route-status" verbatim title color={white} size={short?24:32} style={shade}>
-    {ready?t('complete'):step===1&&book.captured?t('flag'):'Petalreach'}
+    {book.flower?t('finished'):book.water?t('grow'):ready?t('complete'):step===1&&book.captured?t('flag'):'Petalreach'}
    </T>
    <View style={{...row,gap:7,backgroundColor:'#10223DED',paddingHorizontal:13,paddingVertical:5,borderRadius:16}}>
     <T verbatim size={15} title color={ready?aqua:gold} testID="route-count">{t('bridge')} {n}/3</T>
     {[1,2,3].map(i=><View key={i} style={{height:10,width:23,borderRadius:5,borderWidth:1.5,borderColor:n>=i?'#B3FFE8':'#6D8EAB',backgroundColor:n>=i?'#21B795':'#16304B'}}/>)}
    </View>
   </View>
-  <View style={{...center,flex:1,minHeight:0}}>
+  <View onLayout={e=>measure(Math.round(e.nativeEvent.layout.height))} style={{...center,flex:1,minHeight:0,paddingBottom:displayKeepers?66:0}}>
    <Animated.View testID="route-stage" pointerEvents="none" style={{position:'absolute',borderRadius:20,overflow:'hidden',borderWidth:2,borderColor:'#FFDC98',backgroundColor:'#132D47',transform:[{scale:zoom}]}}>
     <PetalStage width={width} progress={n} finish={trial?'lantern':book.finish} animate={animate}/>
     {!!book.water&&<MarketGift item={book.flower??'lotus'} size={width}/>}
     <LinearGradient colors={['#366CA240','#366CA200']} style={{position:'absolute',left:0,right:0,top:-1,height:width*.05}}/>
     <LinearGradient colors={['#10264100','#102641A0']} style={{position:'absolute',left:0,right:0,bottom:-1,height:width*.126}}/>
    </Animated.View>
+   {displayKeepers&&<View testID="route-lineup" style={{...row,position:'absolute',bottom:5,gap:9}}>
+    {petalLooks.slice(0,4).map(look=><Tap key={look.id} verbatim testID={'route-keeper-'+look.index}
+     label={look.name[l]} onPress={()=>go('PetalWardrobe/'+look.index)} style={{...center,width:64,height:62}}>
+      <View style={{position:'absolute',width:58,height:54,borderRadius:30,backgroundColor:'#122943',borderWidth:1.5,borderColor:'#4F7496'}}/>
+      <Pic name={look.art} size={61}/>
+    </Tap>)}
+   </View>}
   </View>
   <LinearGradient colors={['#0D203B00','#0D203BFA',navy]} locations={[0,.18,1]} style={{paddingHorizontal:16,paddingTop:12,paddingBottom:short?9:18,gap:short?4:10}}>
    {inspect?<ScrollView style={{maxHeight:h*.32}} contentContainerStyle={{gap:6}}>
@@ -84,6 +104,8 @@ export function Expedition({save,book,go,begin,change,arrival}:Props){
            </View><T title color={gold}>{v.score}</T>
          </View>
        })}
+       {book.last&&step<3&&<Tap face="blue" testID="route-comparison" label={t(training)} onPress={begin} style={{paddingHorizontal:9}}>
+         <T title verbatim color={white}>{t(training)}</T></Tap>}
        {book.best&&<T color={gold} verbatim title>{t('best')} · {book.best.score}/100</T>}
     </ScrollView>:<>
     {!!r&&!ready&&<View testID="route-answer" style={{...center,gap:3}}>
@@ -107,10 +129,10 @@ export function Expedition({save,book,go,begin,change,arrival}:Props){
       <T title size={short?17:21} verbatim color={white}>{step===1?'Pip  →  TV':'TV  →  '+(l==='en'?'Fridge':l==='hr'?'Hladnjak':l==='sr'?'Фрижидер':'Frižider')}</T>
     </View>}
    </>}
-   <CTA testID="route-next" label={inspect?t('done'):t(next)} size={short?20:24} onPress={()=>{if(inspect)open(false);else if(step===3)go(!book.last?'Survey':book.water?'Market':'Garden');else begin()}}/>
+   <CTA testID="route-next" label={inspect?t('done'):t(next)} size={short?20:24} onPress={advance}/>
    {!inspect&&ready&&<View style={{...row,gap:6}}>
-     <Tap testID="route-outfits" label={t('wardrobe')} face="blue" style={{flex:1,paddingHorizontal:9}} onPress={()=>go('PetalWardrobe')}>
-      <T verbatim title size={16} color={white}>{t('wardrobe')}</T>
+     <Tap testID={choose?'route-edit':'route-outfits'} label={t(choose?'edit':'wardrobe')} face="blue" style={{flex:1,paddingHorizontal:9}} onPress={()=>go(choose?'Market':'PetalWardrobe')}>
+      <T verbatim title size={16} color={white}>{t(choose?'edit':'wardrobe')}</T>
      </Tap>
      {!!book.last&&<Tap face="blue" testID="route-survey" label={t('measure')} style={{width:54}} onPress={()=>go('Survey')}><Pic name="games/scales" size={35}/></Tap>}
      {!!prize&&<Tap testID="route-chest" label="Outfit chest" face="blue" style={{width:68}} onPress={()=>go('Treasure')}><Pic name="treasure/closed" size={38}/></Tap>}

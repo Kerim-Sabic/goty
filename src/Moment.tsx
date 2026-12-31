@@ -21,7 +21,6 @@ import {
 } from './clip'
 import { Frame, useTimeline } from './Motion'
 import { SkyWorld } from './Realms'
-import { fx } from './sound'
 import { CTA, Pic, T, Tap, center, fill, gold, ink, mint, row, spread, useScreen, white } from './ui'
 
 export type MomentProps = {
@@ -58,6 +57,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
   const { w, h, reduced, calm, large } = useScreen()
   const isWeb = Platform.OS === 'web'
   const compact = h < 760
+  const narrow = w < (large ? 405 : 355)
   const copy = useMemo(() => getMomentCopy(locale), [locale])
   const chrome = useMemo(() => getMomentCopy(ui ?? locale), [ui, locale])
   const heroSpec = useMemo(() => resolveHeroSprite(hero), [hero])
@@ -81,11 +81,11 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
   const assetRef = useRef<ClipAsset | null>(null)
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const sharingRef = useRef(false)
-  assetRef.current = asset
 
   useEffect(() => {
     return () => {
       abortRef.current?.abort()
+      abortRef.current = null
       revokeClipAsset(assetRef.current)
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
     }
@@ -93,8 +93,13 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
 
   // Clear previously rendered clip if the input payload changes.
   useEffect(() => {
+    abortRef.current?.abort()
+    abortRef.current = null
+    setRecording(false)
+    setProgress(0)
     if (assetRef.current) {
       revokeClipAsset(assetRef.current)
+      assetRef.current = null
       setAsset(null)
     }
     setStatus('')
@@ -157,7 +162,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
   async function onSharePress() {
     // One share at a time. A second tap while the sheet is open is refused by the browser,
     // and would otherwise fall through to overwriting the clipboard behind it.
-    if (sharingRef.current) return
+    if (sharingRef.current || abortRef.current) return
     sharingRef.current = true
     try {
       await shareOnce()
@@ -167,7 +172,6 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
   }
 
   async function shareOnce() {
-    fx('button')
     if (!isWeb && !asset) {
       try {
         const result = await Share.share(
@@ -203,8 +207,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
   }
 
   async function onClipPress() {
-    if (recording) return
-    fx('button')
+    if (recording || abortRef.current || sharingRef.current) return
     if (asset) {
       if (!isWeb) {await onSharePress();return}
       const ok = downloadClipAsset(asset)
@@ -221,8 +224,16 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
     const result = await exportClip(input, {
       resolveAssetUrl,
       signal: controller.signal,
-      onProgress: (p) => setProgress(p.ratio),
-    })
+      onProgress: (p) => {
+        if (abortRef.current === controller) setProgress(p.ratio)
+      },
+    }).catch(() => ({ ok: false, reason: 'failed' } as const))
+    // Native encoders can complete after cancellation. Never download or
+    // open a system share sheet for an abandoned card.
+    if (abortRef.current !== controller || controller.signal.aborted) {
+      if (result.ok) revokeClipAsset(result.asset)
+      return
+    }
     abortRef.current = null
     setRecording(false)
 
@@ -234,24 +245,36 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
     }
 
     if (assetRef.current) revokeClipAsset(assetRef.current)
+    assetRef.current = result.asset
     setAsset(result.asset)
     setProgress(1)
     if (!isWeb) {
-      const native = await shareMomentWeb(input, result.asset)
-      setStatus(native.status==='shared'?chrome.statusShared:native.status==='dismissed'?chrome.statusDismissed:chrome.statusFailed)
+      sharingRef.current = true
+      try {
+        const native = await shareMomentWeb(input, result.asset)
+        if (assetRef.current === result.asset) setStatus(native.status==='shared'?chrome.statusShared:native.status==='dismissed'?chrome.statusDismissed:chrome.statusFailed)
+      } finally {
+        sharingRef.current = false
+      }
       return
     }
-    downloadClipAsset(result.asset)
+    if (!downloadClipAsset(result.asset)) {
+      setStatus(chrome.statusFailed)
+      return
+    }
     setStatus(result.fallbackUsed ? chrome.statusFallbackCard : chrome.statusDownloaded(result.asset.ext))
   }
 
   function onCancelClip() {
-    fx('back')
-    abortRef.current?.abort()
+    if (!abortRef.current) return
+    abortRef.current.abort()
+    abortRef.current = null
+    setRecording(false)
+    setProgress(0)
+    setStatus(chrome.statusCancelled)
   }
 
   async function onCopyPress() {
-    fx('button')
     const ok = await copyShareLink(payload.url || payload.text)
     if (ok) {
       setCopied(true)
@@ -284,14 +307,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
           paddingHorizontal: 12,
         }}
       >
-        <Tap
-          label={chrome.back}
-          testID="moment-exit"
-          onPress={exit}
-          style={{ ...center, width: 44, height: 44 }}
-        >
-          <Pic name="icons/back" size={34} style={{ alignSelf: 'center' }} />
-        </Tap>
+        <Back testID="moment-exit" onPress={exit}/>
         <View accessibilityRole="header" style={{ flexShrink: 1 }}>
           <T title size={compact ? 19 : 22} color={white} lines={1}>
             {chrome.screenTitle}
@@ -581,14 +597,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
               label={chrome.cancel}
               testID="moment-cancel"
               onPress={onCancelClip}
-              style={{
-                ...center,
-                paddingHorizontal: 12,
-                borderRadius: 12,
-                borderWidth: 1.5,
-                borderColor: '#8CAED6',
-                backgroundColor: '#102542',
-              }}
+              face="slate" feedback="back" style={{ ...center, paddingHorizontal: 14 }}
             >
               <T title size={15} color={white}>
                 {chrome.cancel}
@@ -599,7 +608,8 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
 
         <CTA
           label={shareLabel}
-          icon="icons/banner"
+          icon={narrow ? undefined : 'icons/banner'}
+          size={narrow ? 20 : 24}
           testID="moment-share"
           onPress={onSharePress}
           disabled={recording}
@@ -612,20 +622,12 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
               testID="moment-clip"
               onPress={onClipPress}
               disabled={recording}
-              style={{
-                flex: 1,
-                ...center,
-                borderRadius: 14,
-                borderWidth: 1.5,
-                borderColor: asset ? mint : '#6C94C4',
-                backgroundColor: '#132B4C',
-                paddingHorizontal: 10,
-                paddingVertical: 8,
-              }}
+              face="blue"
+              style={{ flex: 1, ...center, minHeight: 48, paddingHorizontal: 8 }}
             >
-              <View style={{ ...row, gap: 6 }}>
-                <Pic name={asset ? 'icons/medal' : 'icons/play'} size={20} />
-                <T title size={16} color={white} lines={1} style={{ flexShrink: 1 }}>
+              <View style={{ ...row, width:'100%', gap: 5 }}>
+                {!narrow && <Pic name={asset ? 'icons/medal' : 'icons/play'} size={20} />}
+                <T verbatim title size={narrow ? 15 : 16} color={white} lines={2} style={{ flexShrink: 1 }}>
                   {recording ? chrome.recording(pct) : clipLabel}
                 </T>
               </View>
@@ -635,18 +637,10 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
               label={copied ? chrome.copied : chrome.copyLink}
               testID="moment-copy"
               onPress={onCopyPress}
-              style={{
-                flex: 1,
-                ...center,
-                borderRadius: 14,
-                borderWidth: 1.5,
-                borderColor: copied ? mint : '#6C94C4',
-                backgroundColor: copied ? '#0E483C' : '#132B4C',
-                paddingHorizontal: 10,
-                paddingVertical: 8,
-              }}
+              face={copied ? 'gold' : 'blue'}
+              style={{ flex: 1, ...center, minHeight: 48, paddingHorizontal: 8 }}
             >
-              <T title size={16} color={copied ? '#CFFCEB' : white} lines={1} style={{ flexShrink: 1 }}>
+              <T verbatim title size={narrow ? 15 : 16} color={copied ? ink : white} lines={2} style={{ flexShrink: 1 }}>
                 {copied ? chrome.copied : chrome.copyLink}
               </T>
             </Tap>}

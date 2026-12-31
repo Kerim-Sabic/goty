@@ -1,3 +1,4 @@
+import {wornKeeper} from '../packages/game-core/expedition'
 import React from 'react'
 import {View} from 'react-native'
 import type {Entry,Save} from '../packages/game-core/progress'
@@ -83,7 +84,7 @@ export function WeeklyProfile({save,emblem,edit,label}:{save:Save,emblem:React.R
   <View style={{...row,gap:10}}>
    <Tap label={label} onPress={edit} testID="plus-profile">
     <View style={{...center,width:size,height:size}}>
-     <IconFace size={size}><Character role={save.role} skin={save.skin} width={size*.78} portrait cheer/></IconFace>
+     <IconFace size={size}><Character custom={wornKeeper(save)?.art} role={save.role} skin={save.skin} width={size*.78} portrait cheer/></IconFace>
      <View style={{position:'absolute',bottom:-2,right:-4}}>{emblem}</View>
     </View>
    </Tap>

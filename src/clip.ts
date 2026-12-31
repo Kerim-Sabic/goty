@@ -395,9 +395,11 @@ export function displayHost(href: string): string {
 export function resolveHeroSprite(hero: string): HeroSpriteSpec {
   const raw = String(hero ?? '').trim().toLowerCase()
   const wardrobe = /^wardrobe\/(knight|mage|rogue|barbarian)-([0-3])$/.exec(raw)
-  // Monthly and First Flight outfits ship the same 4×3 cheer sheet as the wardrobe.
+  // Only earned Canal Keepers can appear in a share. Their animation has
+  // twelve poses timed to the same cycle as the local wardrobe.
+  const keeper = /^petalreach\/[0-3]$/.test(raw)
   if (
-    wardrobe ||
+    keeper || wardrobe ||
     /^monthly\/(?:[0-9]|1[01])$/.test(raw) ||
     /^first-flight\/(knight|mage|rogue|barbarian)$/.test(raw)
   ) {
@@ -409,8 +411,8 @@ export function resolveHeroSprite(hero: string): HeroSpriteSpec {
       columns: 4,
       rows: 3,
       frames: 12,
-      fps: 10,
-      durationMs: 1200,
+      fps: keeper ? 12 / 1.67 : 10,
+      durationMs: keeper ? 1670 : 1200,
     }
   }
   const divine = /^divine\/(knight|mage|rogue|barbarian)$/.exec(raw)

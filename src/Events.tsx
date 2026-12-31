@@ -1,3 +1,4 @@
+import {wornKeeper} from '../packages/game-core/expedition'
 import React,{useMemo,useRef,useState} from 'react'
 import {Animated,Platform,Pressable,ScrollView,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -862,7 +863,7 @@ export function Events({save,set,go,play,now}:EventsProps){
    contentContainerStyle={{width:'100%',maxWidth:maxContentWidth,alignSelf:'center',paddingHorizontal:compact?10:14,paddingTop:4,paddingBottom:20,gap:12}}>
    <View style={{...row,backgroundColor:'#0D223ED8',borderRadius:18,borderWidth:1,borderColor:line,padding:compact?8:10,gap:10,justifyContent:'space-between'}}>
     <View style={{width:heroSize,height:heroSize,...center}}>
-     <Character role={save.role} skin={save.skin} width={heroSize} portrait/>
+     <Character custom={wornKeeper(save)?.art} role={save.role} skin={save.skin} width={heroSize} portrait/>
      {shownDistinction&&<View style={{position:'absolute',right:-2,bottom:-2}}><EventCrestPreview distinction={shownDistinction} size={Math.round(heroSize*0.44)} subtle/></View>}
     </View>
     <View style={{flex:1,minWidth:0,gap:4}}>

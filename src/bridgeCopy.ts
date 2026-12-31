@@ -1,6 +1,8 @@
 import type {Locale} from '../packages/game-core/common'
 const labels = {
  title:['The Broken Bridge','Slomljeni most','Slomljeni most','Сломљени мост'],
+ visit:['Visit the bridge','Posjeti most','Posjeti most','Посети мост'],
+ chooseLook:['Choose a Keeper','Odaberi čuvara','Odaberi čuvara','Изабери чувара'],
  first:['How tall is Pip?','Koliko je Pip visok?','Koliko je Pip visok?','Колико је Пип висок?'],
  football:['Use the football as your ruler.','Uporedi ga s loptom.','Usporedi ga s loptom.','Упореди га с лоптом.'],
  flag:['Grove captured','Lug je tvoj','Lug je tvoj','Гај је твој'],

@@ -1,3 +1,4 @@
+import {wornKeeper} from '../packages/game-core/expedition'
 import React,{useEffect,useRef,useState} from 'react'
 import {AppState,Keyboard,KeyboardAvoidingView,Platform,ScrollView,TextInput,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -37,7 +38,7 @@ function Showcase({save,kind,wearing,celebrate,compact,portrait}:{save:Hub['save
   <Pic name={kind==='festival'?'realm/sky/meridian':'realm/sky/petalreach'} fit="cover" size={w} style={{position:'absolute',top:0,height:w*1.28}}/>
   <LinearGradient colors={['#10233B77','#10233B00','#10233B11',navy]} locations={[0,.3,.65,1]} style={fill}/>
   {portrait?<View>
-    <Character portrait role={save.role} skin={save.skin} width={size*.95} cheer={celebrate}/>
+    <Character custom={wornKeeper(save)?.art} portrait role={save.role} skin={save.skin} width={size*.95} cheer={celebrate}/>
     {wearing&&<View style={{position:'absolute',right:0,bottom:size*.05}}><Crest kind={wearing} size={badge*.81}/></View>}
    </View>:<>
     {celebrate&&!calm&&!reduced?<Frame size={size} name={'treasure/reveal-'+Math.floor(frame/9)} columns={3} rows={3} index={frame%9}/>:

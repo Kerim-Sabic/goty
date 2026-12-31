@@ -1,3 +1,4 @@
+import {wornKeeper} from '../packages/game-core/expedition'
 import React,{useState} from 'react'
 import {Platform,Pressable,ScrollView,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -88,7 +89,7 @@ function Panorama({choice,size,profile}:{choice:EmblemChoice,size:number,profile
   <Pic name="realm/sky/meridian" size={skyWidth} style={{position:'absolute',height:skyHeight,left:-.014*w,top:height*.5-skyHeight*.182}}/>
   <LinearGradient colors={[night,'transparent','transparent',night]} locations={[0,.24,.71,1]} style={fill}/>
   {profile?<View style={row} testID="plus-portrait">
-   <Character role={profile.role} skin={profile.skin} width={size*1.39} cheer portrait/>
+   <Character custom={wornKeeper(profile)?.art} role={profile.role} skin={profile.skin} width={size*1.39} cheer portrait/>
    <View style={{marginLeft:-size*.21,marginTop:size*.46}}><Coin size={size*.8} choice={choice}/></View>
   </View>:<Coin size={size} choice={choice}/>}
  </View>

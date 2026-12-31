@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {View} from 'react-native'
+import {Image,Platform,View} from 'react-native'
+import {Asset} from 'expo-asset'
 import {ids,dailySeed,type GameId,type Difficulty,type Mode,type Locale,type Plugin} from '../packages/game-core/common'
 import {nobody} from '../packages/game-core/nobody'
 import {lockpick} from '../packages/game-core/lockpick'
@@ -74,8 +75,34 @@ export type Finished={score:number,elapsedMs:number,round:any,moves:any,ticket:T
 function SightScale(props:PlayProps<any,{guess:number}>){
  return <ScaleView practice round={props.round} target={props.target} exit={props.exit} finish={guess=>props.finish({guess})}/>
 }
+// A replay can draw different props from the first board. Fill the web
+// image cache while playing, without holding decoded atlases or blocking input.
+const cached=new Set<string>()
+const replayArt={scale:chain.map(piece=>'scale/'+piece.id),
+ perfect:['games/slate','games/chalk','games/stopwatch']}
+function warmReplay(id:GameId){
+ if(Platform.OS!=='web'||(id!=='scale'&&id!=='perfect'))return
+ const queue=replayArt[id].filter(name=>art[name]&&!cached.has(name))
+ let stopped=false
+ async function next(){
+  while(!stopped&&queue.length){
+   const name=queue.shift()!
+   if(cached.has(name))continue
+   cached.add(name)
+   try{
+    if(!await Image.prefetch(Asset.fromModule(art[name]).uri))cached.delete(name)
+   }catch{cached.delete(name)}
+  }
+ }
+ const frame=requestAnimationFrame(()=>{void next();void next();void next()})
+ return ()=>{stopped=true;cancelAnimationFrame(frame)}
+}
+
 export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(count:number)=>void,ticket:Ticket,exit:()=>void,complete:(result:Finished)=>void,report?:(prompt:string,text:string)=>void}){
  const [started]=useState(Date.now)
+ useEffect(()=>{
+  if(ticket.mode==='endless'&&!ticket.archive&&!ticket.visit)return warmReplay(ticket.id)
+ },[ticket.mode,ticket.archive,ticket.visit,ticket.id])
  const [round]=useState(()=>generateRound(ticket))
  const locked=useRef(false)
  const {game:legacy,Screen:original}=games[ticket.id]!

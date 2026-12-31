@@ -1,3 +1,4 @@
+import {wornKeeper} from '../packages/game-core/expedition'
 import React from 'react'
 import {Animated,View,type ViewStyle} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -95,7 +96,7 @@ export function Stage({save,p,compare,month}:StageProps){
  const sky=starter?'meridian':p.id==='capital-sun'?'emberfall':plus?'petalreach':'frostveil'
  // The home island's capital is the first tile on the current realm's page.
  const island='realm/'+((realms[save.world]?.page??0)*8)
- const left=capital?(save.landmark==='moon'?'celestial/moon':save.landmark==='sun'?'celestial/sun':island):heroPic(save.role,save.skin)
+ const left=capital?(save.landmark==='moon'?'celestial/moon':save.landmark==='sun'?'celestial/sun':island):(wornKeeper(save)?.art??heroPic(save.role,save.skin))
  return <View testID="shop-stage" style={{...center,minHeight:scale+10,overflow:'hidden'}}>
    <Pic name={'realm/sky/'+sky} fit="cover" size={w} style={{position:'absolute',top:starter?-Math.round(w*.113):0,height:Math.round(w*1.25)}}/>
    <LinearGradient colors={starter?['#0D203B88','#0D203B35','#0D203B44','#0D203B']:['#0D203B55','#0D203B00','#0D203B00','#0D203B']} locations={[0,.27,.62,1]} style={fill}/>

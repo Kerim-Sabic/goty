@@ -1,3 +1,4 @@
+import {wornKeeper} from '../packages/game-core/expedition'
 import React,{useState} from 'react'
 import {ScrollView,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -118,7 +119,7 @@ function Compare({save,go,role,capital,pending}:{save:Save,go:Hub['go'],pending:
  return <View style={{paddingHorizontal:12,gap:8}} testID="dominion-list">
   <View style={{...row,gap:3,alignItems:'flex-start'}}>
    {[false,true].map(offered=><View key={String(offered)} style={{...center,flex:1,gap:6}}>
-    <Pair hero={offered?'divine/'+role:outfitAsset(save.role,save.skin)} land={offered?'celestial/'+capital:land} size={size} moving={false}/>
+    <Pair hero={offered?'divine/'+role:(wornKeeper(save)?.art??outfitAsset(save.role,save.skin))} land={offered?'celestial/'+capital:land} size={size} moving={false}/>
     <T title verbatim color={offered?honey:ice} size={17}>{offered?c.pick:c.yours}</T>
    </View>)}
   </View>

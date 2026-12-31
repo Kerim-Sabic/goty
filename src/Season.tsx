@@ -1,3 +1,4 @@
+import {wornKeeper} from '../packages/game-core/expedition'
 import React,{useState} from 'react'
 import {View,ScrollView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -96,7 +97,7 @@ export function Season({save,set,go,world,player='traveller',now:clock}:Hub&{wor
     <View testID="season-stand" accessible={!!wearing} accessibilityRole="image" accessibilityLabel={wearing||undefined} style={{width:stand,height:stand*1.13}}>
      <Pic name="icons/dais" size={stand*.6} style={{position:'absolute',height:stand*.6*.578,left:stand*.2,top:stand*.804}}/>
      <View style={{width:stand,height:stand}}>
-      <Character portrait role={save.role} skin={save.skin} width={stand}/>
+      <Character custom={wornKeeper(save)?.art} portrait role={save.role} skin={save.skin} width={stand}/>
       <Kit items={active?worn:{...worn,[kind]:id}} size={stand*.32} rank={bestRank(save)} focus={active?undefined:kind} ghost/>
      </View>
     </View>

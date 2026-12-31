@@ -155,7 +155,17 @@ test('hero sprite resolution covers all 16 wardrobe, 4 divine, 2 realm heroes, a
     assert.equal(rSpec.frames, 12)
   }
 
-  for (const unknown of ['', 'unknown/hero', 'wardrobe/knight-9', '../etc/passwd']) {
+  for (let i=0; i<4; i++) {
+    const name='petalreach/'+i
+    const spec=nativeClip.resolveHeroSprite(name)
+    assert.deepEqual(spec,webClip.resolveHeroSprite(name))
+    assert.equal(spec.portraitKey,name)
+    assert.equal(spec.animKey,name+'-cheer')
+    assert.equal(spec.columns*spec.rows,12)
+    assert.equal(spec.durationMs,1670)
+    assert.equal(Math.round(spec.durationMs/1000*spec.fps),12)
+  }
+  for (const unknown of ['', 'petalreach/4', 'petalreach/7', 'unknown/hero', 'wardrobe/knight-9', '../etc/passwd']) {
     const fb = nativeClip.resolveHeroSprite(unknown)
     assert.equal(fb.heroKey, 'wardrobe/knight-0')
     assert.equal(fb.animKey, 'wardrobe/knight-0-cheer')

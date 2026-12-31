@@ -34,3 +34,19 @@ export const petalLooks:readonly PetalLook[]=[
 ]
 export function petalLook(id?:string){return petalLooks.find(x=>x.id===id)}
 export function canEquipPetal(id:string,earned:boolean){return earned===true&&petalLook(id)?.set==='keepers'}
+
+// Only the local picker sees this key. The saved numeric skin, including
+// base skin zero, remains independent of the validated expedition outfit.
+export type HeroChoice = number|'keeper'
+export function heroSelection(save:{role:Role,skin:number},keeper:PetalLook|undefined,
+ role:Role,skins:readonly number[],preview?:HeroChoice){
+ const same=save.role===role
+ const active=same&&save.skin===0&&keeper?.role===role&&keeper.set==='keepers'?keeper:undefined
+ const options:HeroChoice[]=active?['keeper',...skins]:[...skins]
+ const current:HeroChoice=active?'keeper':same&&skins.includes(save.skin)?save.skin:0
+ const choice=preview!==undefined&&options.includes(preview)?preview:current
+ const skin=choice==='keeper'?0:choice
+ return {choice,skin,wearing:choice==='keeper'?active:undefined,
+  equipped:same&&choice===current&&skin===save.skin,
+  step:(by:1|-1)=>options[(options.indexOf(choice)+options.length+by)%options.length]}
+}

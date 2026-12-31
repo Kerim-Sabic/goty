@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {canal,validCanal,channel,festivalAnswer,ornaments} from '../packages/game-core/garden.ts'
-import {newBook,validBook} from '../packages/game-core/expedition.ts'
+import {petalLooks} from '../packages/game-core/petalLooks.ts'
+import {newBook,validBook,keepersEarned,wornKeeper} from '../packages/game-core/expedition.ts'
 import {solveLine,line,extendPathToCell} from '../packages/game-core/line.ts'
 import {reviewedRoster} from '../packages/game-core/nobody.ts'
 test('garden follows the pinned One Line footprint and admits a real continuous route',()=>{
@@ -16,6 +17,23 @@ test('garden follows the pinned One Line footprint and admits a real continuous 
  assert.equal(validBook({...book,last:undefined}),false)
  assert.equal(validBook({...book,flower:'raw text'}),false)
  assert.equal(extendPathToCell(canal,[10],15).action,'blocked')
+})
+test('the three-game route earns a Keeper without inventing comparison attempts',()=>{
+ const start=newBook('en'),survey={...start,last:{seed:0,guess:5,score:100}}
+ const garden={...survey,water:solveLine(canal)}
+ const market={...garden,flower:'lotus'}
+ for(const b of [start,survey,garden,{...market,water:[]},{...market,flower:'unchecked'}]){
+   assert.equal(keepersEarned(b),false)
+   assert.equal(validBook({...b,outfit:petalLooks[0].id}),false)
+ }
+ for(const look of petalLooks){
+   const bridge={...market,outfit:look.id}
+   const earned=look.set==='keepers'
+   assert.equal(validBook(bridge),earned)
+   assert.equal(wornKeeper({role:look.role,skin:0,bridge})?.id,earned?look.id:undefined)
+   assert.equal(wornKeeper({role:look.role,skin:4,bridge}),undefined)
+   assert.deepEqual(bridge.steps,[])
+ }
 })
 test('each channel opening faces a neighbouring channel',()=>{
  const path=solveLine(canal)
