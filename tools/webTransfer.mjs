@@ -1,5 +1,7 @@
 // Compress only public, immutable game files. This module never sees cookies or API replies.
 import {readFile} from 'node:fs/promises'
+import {createReadStream} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {promisify} from 'node:util'
 import {brotliCompress,constants,gzip} from 'node:zlib'
 const br=promisify(brotliCompress),gz=promisify(gzip)
@@ -20,8 +22,36 @@ export function coding(header=''){
   return identity===0?'none':'identity'
 }
 
+const cacheKey=(file,stat,method)=>[method,stat.size,stat.mtimeMs,stat.ctimeMs,stat.ino,file].join(' ')
+const tags=new Map()
+
+// The zip includes names that never change (notably canvaskit.wasm) alongside
+// hashed Expo names. Check stable names on every reuse across game updates.
+export function staticPolicy(path){
+  return /[.-][a-f0-9]{32}\.(?:js|ttf|woff2|webp|mp3|wav|png)$/i.test(path)
+    ?'private, max-age=31536000, immutable':'private, no-cache'
+}
+export function notModified(header,tag){
+  return !!header&&(header.trim()==='*'||header.split(',').some(x=>x.trim().replace(/^W\//,'')===tag))
+}
+export function fileTag(file,stat,method){
+  const key=cacheKey(file,stat,method)
+  if(tags.has(key))return tags.get(key)
+  const task=(async()=>{
+    const hash=createHash('sha256')
+    if(method==='identity'){
+      for await(const chunk of createReadStream(file))hash.update(chunk)
+    }else hash.update(await encoded(file,stat,method))
+    return '"'+hash.digest('base64url')+'"'
+  })()
+  if(tags.size>=1024)tags.delete(tags.keys().next().value)
+  tags.set(key,task)
+  task.catch(()=>{if(tags.get(key)===task)tags.delete(key)})
+  return task
+}
+
 export async function encoded(file,stat,method){
-  const key=method+' '+stat.size+' '+stat.mtimeMs+' '+file
+  const key=cacheKey(file,stat,method)
   const prior=cache.get(key)
   if(prior)return prior
   const task=readFile(file).then(data=>method==='br'

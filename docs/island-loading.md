@@ -65,6 +65,8 @@ from a held Meridian request to Petalreach before releasing that response.
 The harness checks for no detached controls. It tolerates missing terrain
 during the injected failure.
 
+A slow entry shows a localized status after 500 ms. A web request that takes ten seconds including its body is cancelled and the island offers a retry. Its other successful sheets remain available. [Return checks](return-play.md) include stalled responses, partial downloads and switching builds.
+
 A direct entry without prewarming, a browser without bitmap support or
 a slower network can show the sky alone while the first sheets arrive.
 The frame-boundary signal cannot establish GPU health after WebGL context

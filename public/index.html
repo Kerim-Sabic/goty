@@ -72,9 +72,58 @@
         delete window.witlandsBoot
       })
       observer.observe(root, {childList:true, subtree:true})
-      // Begin this transfer while the deferred game script downloads. The renderer
-      // consumes the same response, even in browsers that don't preload fetches.
-      window.witlandsBoot = {graphics: fetch('/canvaskit.wasm').catch(() => null), fail}
+      // The local package identifies its one public renderer by content.
+      // A plain static export without the digest starts its normal fetch.
+      const version = document.querySelector('meta[name="witlands-renderer"]')?.content
+      const key = '/canvaskit.wasm'
+      let reused = false
+      function rendererSlot(bytes) {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open('witlands-renderer', 1)
+          request.onupgradeneeded = () => request.result.createObjectStore('asset')
+          request.onerror = request.onblocked = () => reject()
+          request.onsuccess = () => {
+            const db = request.result
+            try {
+              const tx = db.transaction('asset', bytes ? 'readwrite' : 'readonly')
+              const store = tx.objectStore('asset')
+              const operation = bytes ? store.put({version, bytes}, key) : store.get(key)
+              tx.oncomplete = () => resolve(operation.result)
+              tx.onabort = () => reject()
+            } catch (error) { reject(error) } finally { db.close() }
+          }
+        })
+      }
+      async function readRenderer() {
+        const saved = await rendererSlot()
+        if (!saved || saved.version !== version || !(saved.bytes instanceof ArrayBuffer)) return null
+        const {bytes} = saved
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+        const tag = btoa(String.fromCharCode(...digest)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+        if (tag !== version) return null
+        return new Response(bytes, {headers:{'Content-Type':'application/wasm'}})
+      }
+      async function graphics() {
+        if (!version) return fetch('/canvaskit.wasm')
+        let timer
+        try {
+          const saved = await Promise.race([
+            readRenderer(),
+            new Promise(resolve => { timer = setTimeout(() => resolve(null), 250) })
+          ])
+          if (saved) { reused = true; return saved }
+        } catch {} finally { clearTimeout(timer) }
+        return fetch(key + '?v=' + version)
+      }
+      // Write only after a successful initialization. Replacing the same key
+      // keeps one copy even after upgrades. No game or account data goes here.
+      async function remember(source) {
+        if (!version || reused) return
+        try {
+          await rendererSlot(await source.arrayBuffer())
+        } catch {}
+      }
+      window.witlandsBoot = {graphics: graphics().catch(() => null), fail, remember}
     })()
   </script>
 </body>

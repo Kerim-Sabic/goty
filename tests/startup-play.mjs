@@ -10,9 +10,9 @@ assert.match(root,/^http:\/\/127\.0\.0\.1:[0-9]+\/$/)
 const dir='.cache/quality/startup/'+new URL(root).port
 await mkdir(dir,{recursive:true})
 
-function raw(path,accept,method='GET',range){
+function raw(path,accept,method='GET',range,extra={}){
   return new Promise((resolve,reject)=>{
-    const headers={'accept-encoding':accept,...(range?{range}:{})}
+    const headers={'accept-encoding':accept,...(range?{range}:{}),...extra}
     const req=request(root+path.slice(1),{method,headers},res=>{
       const chunks=[]
       res.on('data',chunk=>chunks.push(chunk))
@@ -28,12 +28,17 @@ const index=await raw('/','br')
 assert.equal(index.status,200)
 assert.equal(index.headers['content-encoding'],undefined)
 assert.equal(index.headers['cache-control'],'no-store')
+assert.equal(index.headers.etag,undefined)
+assert.equal((await raw('/','br','GET',null,{'if-none-match':'*'})).status,200)
 const entry=index.body.toString().match(/<script src="(\/_expo\/static\/js\/web\/[^"]+\.js)"/)?.[1]
 assert.ok(entry)
 for(const path of [entry,'/canvaskit.wasm']){
   const original=await raw(path,'identity')
   assert.equal(original.status,200)
   assert.equal(original.headers.vary,'Accept-Encoding')
+  const tag=original.headers.etag
+  assert.ok(tag)
+  assert.match(original.headers['cache-control'],path===entry?/immutable/:/no-cache/)
   const sizes={raw:original.body.length}
   for(const [accept,decode] of [['br',brotliDecompressSync],['gzip',gunzipSync]]){
     const result=await raw(path,accept)
@@ -45,10 +50,29 @@ for(const path of [entry,'/canvaskit.wasm']){
     assert.equal(head.body.length,0)
     assert.equal(+head.headers['content-length'],result.body.length)
     assert.equal(head.headers['content-encoding'],accept)
+    assert.notEqual(result.headers.etag,tag)
+    assert.equal(result.headers.etag,head.headers.etag)
+    for(const method of ['GET','HEAD']){
+      const match=await raw(path,accept,method,null,{'if-none-match':tag+', W/'+result.headers.etag})
+      assert.equal(match.status,304)
+      assert.equal(match.body.length,0)
+      assert.equal(match.headers.etag,result.headers.etag)
+      assert.equal(match.headers.vary,'Accept-Encoding')
+    }
+    const mismatch=await raw(path,accept,'HEAD',null,{'if-none-match':tag})
+    assert.equal(mismatch.status,200)
     sizes[accept]=result.body.length
   }
   const segment=await raw(path,'br','GET','bytes=3-81')
   assert.equal(segment.status,206)
+  assert.equal(segment.headers.etag,tag)
+  const current=await raw(path,'identity','GET','bytes=0-31',{'if-range':tag})
+  assert.equal(current.status,206)
+  assert.deepEqual(current.body,original.body.subarray(0,32))
+  const changed=await raw(path,'identity','GET','bytes=0-31',{'if-range':'"old"'})
+  assert.equal(changed.status,200)
+  assert.deepEqual(changed.body,original.body)
+  assert.equal((await raw(path,'br','GET',null,{'if-none-match':'*'})).status,304)
   assert.equal(segment.headers['content-encoding'],undefined)
   assert.deepEqual(segment.body,original.body.subarray(3,82))
   assert.equal((await raw(path,'*;q=0')).status,406)

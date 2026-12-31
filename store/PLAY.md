@@ -18,6 +18,8 @@ To compare estimates, choose **Invite a friend** on a locked crossing. Copy the 
 
 Use two independent browser profiles or different browsers. Two tabs in a single profile share a seat. In Play, select a game, tap **Play with friends** and create a five-seat room. Open its invite on the other profile and join. The host starts the round. Both profiles must connect to the same local host. Keep the server running through the match.
 
+If you see **Loading island…** for ten seconds, use **Reload island** when your connection returns. The browser can keep one local copy of the graphics engine (about 8 MB) to speed up return visits. You still need the local server to play.
+
 Local multiplayer uses a temporary cookie and in-memory match data. Stopping the server ends shared sessions. The personal map, wardrobe and history stay in each browser profile. Stop the server with Ctrl+C. Use a fresh browser profile to start over safely. No sign-up, public hosting or live checkout is required.
 
 This is a private, local test build. See [credits](../docs/credits.md).

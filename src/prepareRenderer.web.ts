@@ -26,7 +26,7 @@ function retryScreen(){
   document.body.append(screen)
 }
 
-type Boot = {graphics:Promise<Response|null>,fail:()=>void}
+type Boot = {graphics:Promise<Response|null>,fail:()=>void,remember?:(source:Blob)=>Promise<void>}
 const boot=()=>(window as Window&{witlandsBoot?:Boot}).witlandsBoot
 async function bootGraphics(){
   // Fetch first so an interrupted request is handled before the Wasm runtime
@@ -38,6 +38,7 @@ async function bootGraphics(){
   if(bytes[0]!==0||bytes[1]!==97||bytes[2]!==115||bytes[3]!==109)throw Error('Invalid graphics response')
   const url=URL.createObjectURL(source.type==='application/wasm'?source:new Blob([source],{type:'application/wasm'}))
   try{await LoadSkiaWeb({locateFile:()=>url})}finally{URL.revokeObjectURL(url)}
+  void boot()?.remember?.(source)
 }
 // Keep icon-only actions identifiable even during a slow or interrupted
 // download. The browser drops these small local silhouettes on image load.

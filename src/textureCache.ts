@@ -33,6 +33,18 @@ export function releaseIslandTextures(){
   trim()
 }
 
+// A stalled atlas can leave every plot disabled. Bound the whole HTTP
+// transfer, including a body that stops after a successful response header.
+async function fetchSheet(uri:string){
+  const controller=new AbortController()
+  const alarm=setTimeout(()=>controller.abort(),10000)
+  try{
+    const response=await fetch(uri,{signal:controller.signal})
+    if(!response.ok)throw Error('Island load failed')
+    return await response.arrayBuffer()
+  }finally{clearTimeout(alarm)}
+}
+
 // A half-size first-paint copy is only useful for prewarmed base sheets.
 // Reuse the response bytes, never fetch twice for the two renderers.
 async function load(entry:Entry,preview:boolean){
@@ -41,9 +53,7 @@ async function load(entry:Entry,preview:boolean){
   if(!source)throw Error('Missing island sheet')
   const uri=web?Asset.fromModule(source).uri:Image.resolveAssetSource(source)?.uri
   if(!uri)throw Error('Missing island URI')
-  const response=web?await fetch(uri):null
-  if(response&&!response.ok)throw Error('Island load failed')
-  const bytes=response?await response.arrayBuffer():undefined
+  const bytes=web?await fetchSheet(uri):undefined
   const data=bytes?Skia.Data.fromBytes(new Uint8Array(bytes)):await Skia.Data.fromURI(uri)
   try{
     const image=Skia.Image.MakeImageFromEncoded(data)

@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Returning to an island
+
+- The [returning guest checks](docs/return-play.md) exercise missing or interrupted terrain, real browser caching and build changes. A slow map shows a loading message. After a ten-second web download timeout the guest can retry the missing artwork without losing the current score.
+- Static assets support conditional reads and partial downloads. The local playtest stores one verified copy of CanvasKit when available. Reload in WebKit fell from 3,492,219 to 317,304 response-body bytes in the paired browser checks.
+- The [review register](docs/quality-register.md) at `23232e3` contains 1,216 rows, including 21 measured observations. Both browsers passed editing, export, import and error checks.
+
 ## 2026-12-31 · Retry and expiry
 
 - A quick Next in Top That keeps the comparison visible for 160 ms and accepts one advance. [Rapid rounds](docs/quick-turns.md) cover accidental repetition, recoverable timing refusals, delayed replies and expiry.

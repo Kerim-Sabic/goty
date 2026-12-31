@@ -199,10 +199,16 @@ function Surface({tiles,side,select,badges=true,route,children,size,manifest}:Pr
  const [attempt,retry]=React.useReducer(n=>n+1,0)
  const [data,update]=React.useState<{key:string,images?:Sheets}>()
  const [drawn,mark]=React.useState<Sheets>()
+ const [slow,showLoading]=React.useState(false)
  React.useLayoutEffect(()=>{
    report?.(false)
-   return acquireSheets(manifest?manifest.split(','):[],size==='128',
-     images=>update({key:manifest,images}),()=>update({key:manifest}))
+   showLoading(false)
+   update(undefined)
+   const delay=setTimeout(()=>showLoading(true),500)
+   const release=acquireSheets(manifest?manifest.split(','):[],size==='128',
+     images=>{clearTimeout(delay);update({key:manifest,images})},
+     ()=>{clearTimeout(delay);update({key:manifest})})
+   return ()=>{clearTimeout(delay);release()}
  },[manifest,size,attempt,report])
  const images=data?.key===manifest?data.images:undefined
  const visible=!!images&&drawn===images
@@ -226,6 +232,13 @@ function Surface({tiles,side,select,badges=true,route,children,size,manifest}:Pr
       page={images.get(sheet(p,size))!} mask={images.get(mask(p))} mist={badges?.64:.86}/>)}
     {images&&<Recorded notify={notify}/>}
    </Canvas>
+   {slow&&!images&&<View pointerEvents="none" style={{...fill,...center}}>
+     <View testID="island-loading" accessibilityLiveRegion="polite" style={{backgroundColor:'#0B203EF2',borderRadius:18,paddingVertical:10,paddingHorizontal:18}}>
+       <T verbatim title size={17} color={white}>
+         {{en:'Loading island…',bs:'Učitavanje otoka…',hr:'Učitavanje otoka…',sr:'Учитавање острва…'}[locale??'en']}
+       </T>
+     </View>
+   </View>}
    {visible&&<>
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {children}
