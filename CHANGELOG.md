@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2026-12-31 · Ranked ruler calibration after 733b757
+
+[Paired Scale trials](docs/scale-calibration.md) used 10,000 separate training and evaluation rounds per difficulty and both real scoring functions. A fixed 48% position averaged 95.60 on legacy Hard. The best blind mean fell from 97.7 to 28.7 under sight-1, but one unit still has only one answer. The simulated 0.3-octave estimator averaged 76 with either rule. No ranked activation or progression changes.
+
 ## 2026-12-31 · Reproducible archive after 6816998
 
 The same client bundle gave different ZIPs across two Windows checkouts. Normalizing only the source text and public notices removed 62 differences. The two 711-file packages now have SHA-256 `7a43698ae3db02a595f6024ce277d8ea4057b6328146bdcc05b503d503412e8d`. The [packaging test](tests/portable.py) checks line endings, isolated host imports and five rejected inputs. This hash identifies the 6816998 playtest repacked with that fix.
