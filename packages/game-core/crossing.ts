@@ -122,8 +122,8 @@ export type CrossingView = {
   answered?: boolean,
   /** After this player's own lock, never before: the gap, the own estimate, and the other one once it exists. */
   span?: number, mine?: Estimate, theirs?: Estimate,
-  /** The rematch, once one of the two asked for it. */
-  next?: string,
+  /** The rematch, once one of the two asked for it. nextDone: this player's estimate is already in it. */
+  next?: string, nextDone?: boolean,
 }
 export type CrossingReply = {ok: true, test: true, crossing: CrossingView} | {ok: false, error: CrossingFault}
 
@@ -170,7 +170,10 @@ export function readCrossingReply(value: unknown): CrossingReply {
   view.seed = c.seed
   view.reference = c.reference
   view.answered = c.answered === true
-  if (validToken(c.next)) view.next = c.next
+  if (validToken(c.next)) {
+    view.next = c.next
+    if (c.nextDone === true) view.nextDone = true
+  }
   if (c.revision !== CROSSING_REVISION || crossing(c.seed).reference !== c.reference) return {ok: true, test: true, crossing: view}   // another rule set: nothing to compare
   const mine = c.mine === undefined ? undefined : readEstimate(c.seed, c.mine)
   if (mine) {

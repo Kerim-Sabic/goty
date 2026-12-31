@@ -6,6 +6,7 @@ import {GestureDetector,usePanGesture,usePinchGesture,useSimultaneousGestures,us
 import {LinearGradient} from 'expo-linear-gradient'
 import {translate} from './words'
 import {chain,scaleScore,type ScaleRound} from '../packages/game-core/scale'
+import {band,fraction,shiftSize,tick,exactSize} from '../packages/game-core/scalePresentation'
 import {Pic,T,CTA,Tap,IconFace,useScreen,ink,white,center,spread,row,fill,gold} from './ui'
 import {Back,navy} from './Chrome'
 import {SkyWorld} from './Realms'
@@ -58,8 +59,8 @@ function LandingDust({burst,side,size}:{burst:SharedValue<number>,side:number,si
    <Pic name={side>0?'icons/cloud1':'icons/cloud0'} size={size} style={{height:size*.6}}/>
  </Animated.View>
 }
-type Props={round:ScaleRound,expedition?:boolean,relative?:boolean,landmark?:React.ReactNode,onAdjust?:()=>void,onLock?:(guess:number)=>void,intro?:boolean,exit:()=>void,finish:(guess:number)=>void,target?:number,step?:number,world?:number}
-export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,expedition=false,relative=false,landmark,onAdjust,onLock}:Props){
+type Props={practice?:boolean,round:ScaleRound,expedition?:boolean,relative?:boolean,landmark?:React.ReactNode,onAdjust?:()=>void,onLock?:(guess:number)=>void,intro?:boolean,exit:()=>void,finish:(guess:number)=>void,target?:number,step?:number,world?:number}
+export function ScaleView({round,practice=false,intro=false,exit,finish,target,step=0,world=1,expedition=false,relative=false,landmark,onAdjust,onLock}:Props){
  const {w,h,reduced,large,locale}=useScreen()
  const lang=locale??'en',t=wordsFor(lang)
  const [hesitated,cueAfter]=useState(!expedition)
@@ -74,7 +75,17 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
  const [settling,settle]=useState(false)
  const [guess,remember]=useState(round.start)
  const busy=useRef(false)
- const {truth,lo,hi,step:delta}=item
+ const {truth}=item
+ const {lo,hi,step:delta}=practice?band(item.unit):item
+ const [fine,setFine]=useState(false)
+ const slow=useSharedValue(false)
+ const fineText={en:'Fine',bs:'Precizno',hr:'Precizno',sr:'Прецизно'}[lang]
+ const dragText={en:'Drag to resize',bs:'Povuci za veličinu',hr:'Povuci za veličinu',sr:'Повуци за величину'}[lang]
+ function toggleFine(){
+   if(busy.current||drag.current)return
+   slow.value=!slow.value
+   setFine(slow.value)
+ }
  const a=dimensions(left.id),b=dimensions(item.id)
  const short=h<744,compact=h<660||short&&large
  // Preserve the reference's scale and ground line through the reveal,
@@ -114,6 +125,10 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
    const ms=performance.now()
    if(ms-lastAudio.current>164){lastAudio.current=ms;fx('stretching',.8+.32*v)}
  }
+ function position(n:number){
+   'worklet'
+   return practice?fraction(n,lo,hi):(n-lo)/deltaScale
+ }
  function move(next:number){
    'worklet'
    if(locked.value)return
@@ -121,13 +136,14 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
    if(clamped===value.value)return
    value.value=clamped
    adjusted.value=true
-   const ratio=(value.value-lo)/deltaScale
+   const ratio=position(value.value)
    const mark=Math.floor(ratio*7)
    if(lastMark.value!==mark){lastMark.value=mark;scheduleOnRN(detent,ratio)}
  }
+
  function snap(n:number){
    'worklet'
-   return Math.round(Math.max(lo,Math.min(hi,Math.round(n/delta)*delta))*100)/100
+   return tick(n,lo,hi,delta)
  }
  function release(){
    'worklet'
@@ -147,10 +163,12 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
  }
  function dragSize(start:number,x:number,y:number){
    'worklet'
+   if(practice)return move(shiftSize(start,(x-y)/size,slow.value,lo,hi))
    move(start+deltaScale*(x*.68-y)/(size*.72))
  }
- function slide(x:number){
+ function slide(x:number,from:number,dx:number){
    'worklet'
+   if(practice)return move(shiftSize(from,dx/(trackWidth-28),slow.value,lo,hi))
    move(lo+deltaScale*(x-14)/(trackWidth-28))
  }
  // One pointer stream owns the whole web gesture. Use the down position so
@@ -167,7 +185,9 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
    if(!d?.points.has(e.pointerId))return
    d.points.set(e.pointerId,e)
    if(d.rail){
-     slide((e.clientX-d.rail.left)*trackWidth/d.rail.width)
+     const dx=e.clientX-d.start.clientX
+     if(!practice||Math.abs(dx)>=3||value.value!==d.before)
+       slide((e.clientX-d.rail.left)*trackWidth/d.rail.width,d.before,dx*trackWidth/d.rail.width)
    }else if(d.points.size===2){
      const [a,b]=d.points.values()
      if(d.span>0)move(d.base*span(a,b)/d.span)
@@ -185,7 +205,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
          const before=value.value
          drag.current={start:e,before,base:before,span:0,wasAdjusted:adjusted.value,
            points:new Map([[e.pointerId,e]]),rail:rail?el.getBoundingClientRect():undefined}
-         if(rail)pointerMove(event)
+         if(rail&&!practice)pointerMove(event)
        }else{
          const d=drag.current
          if(rail||d.rail||d.points.size!==1)return
@@ -238,19 +258,35 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
  })
  const gestures=useSimultaneousGestures(pan,pinch)
  const scrub=usePanGesture({
-   minDistance:0,maxPointers:1,onBegin:e=>begin(e.absoluteX,e.absoluteY),
-   onActivate:e=>slide(e.x),onUpdate:e=>slide(e.x),onDeactivate:e=>end(e.canceled)
+   minDistance:practice?3:0,maxPointers:1,onBegin:e=>begin(e.absoluteX,e.absoluteY),
+   onActivate:e=>slide(e.x,start.value.before,e.absoluteX-start.value.x),onUpdate:e=>slide(e.x,start.value.before,e.absoluteX-start.value.x),onDeactivate:e=>end(e.canceled)
  })
- const tap=useTapGesture({onActivate:e=>{slide(e.x);release()}})
+ const tap=useTapGesture({onActivate:e=>{if(!practice){slide(e.x,0,0);release()}}})
  const track=useExclusiveGestures(scrub,tap)
  const lens=useAnimatedStyle(()=>{
   const zoom=1+(1-display.value)*(step===0?.04:.38)
   return {opacity:.9+.1*display.value,transform:[{translateY:(1-zoom)*size*.335},{scale:zoom}]}
  })
+ // Common camera follows both silhouettes continuously. Their contact
+ // points stay on the same floor, even at the ends of a wide unit band.
+ function frame(n:number){
+   'worklet'
+   const ratio=n/truth
+   const px=Math.min(size*.84/(a.width+b.width*ratio),size*.58/Math.max(a.height,b.height*ratio))
+   return {refX:-(gap+b.width*ratio*px)/2,objX:(gap+a.width*px)/2,ref:a.size*px,obj:b.size*ratio*px}
+ }
  const leftStyle=useAnimatedStyle(()=>{
+   if(practice){
+     const f=frame(value.value)
+     return {transform:[{translateX:f.refX},{translateY:(size-f.ref)*.44},{scale:f.ref/size}]}
+   }
    return {transform:[{translateX:step>0?(1-display.value)*size*.23:0}]}
  })
  const rightStyle=useAnimatedStyle(()=>{
+   if(practice){
+     const f=frame(value.value)
+     return {opacity:1,transform:[{translateX:f.objX},{translateY:(size-f.obj)*.44+drop.value},{scale:f.obj/size}]}
+   }
    const ratio=value.value/truth
    return {opacity:Math.min(1,display.value*1.7),transform:[{translateY:(1-ratio)*mySize*.44+drop.value},{scale:ratio}]}
  })
@@ -258,8 +294,8 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
    opacity:adjusted.value?0:display.value,
    transform:[{translateY:(1-display.value)*10}]
  }))
- const thumb=useAnimatedStyle(()=>({transform:[{translateX:(value.value-lo)/deltaScale*(trackWidth-28)}]}))
- const meter=useAnimatedStyle(()=>({transform:[{translateX:((value.value-lo)/deltaScale-1)*(trackWidth-28)}]}))
+ const thumb=useAnimatedStyle(()=>({transform:[{translateX:position(value.value)*(trackWidth-28)}]}))
+ const meter=useAnimatedStyle(()=>({transform:[{translateX:(position(value.value)-1)*(trackWidth-28)}]}))
  useEffect(()=>{
   display.value=withTiming(1,{duration:reduced?0:340,easing:Easing.out(Easing.cubic)})
   const wait=expedition&&intro?setTimeout(()=>cueAfter(true),1250):undefined
@@ -284,15 +320,22 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
  useLayoutEffect(()=>{
   if(!web)return
   const key=(e:KeyboardEvent)=>{
+    if(practice&&e.key==='Escape')cancelDrag()
     if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||busy.current||drag.current)return
     const ruler=document.activeElement?.getAttribute('data-testid')==='ruler'
-    if(e.key.startsWith('Arrow')){e.preventDefault();nudge(e.key==='ArrowUp'||e.key==='ArrowRight'?1:-1)}
+    if(practice&&ruler){
+      if(e.key==='PageUp'||e.key==='PageDown'){e.preventDefault();nudge((e.key==='PageUp'?1:-1)*100)}
+      if(!e.repeat&&e.key.toLowerCase()==='r')nudge((round.start-value.value)/delta)
+      if(!e.repeat&&e.key.toLowerCase()==='f')toggleFine()
+    }
+    if(e.key.startsWith('Arrow')){e.preventDefault();nudge((e.key==='ArrowUp'||e.key==='ArrowRight'?1:-1)*(practice&&e.shiftKey?10:1))}
     if(ruler&&(e.key==='Home'||e.key==='End')){e.preventDefault();nudge((e.key==='Home'?-1:1)*deltaScale/delta)}
     if(e.key==='Enter'&&!e.repeat&&(ruler||document.activeElement===document.body)){e.preventDefault();answer()}
   }
   window.addEventListener('keydown',key)
   window.addEventListener('blur',cancelDrag)
-  return ()=>{window.removeEventListener('keydown',key);window.removeEventListener('blur',cancelDrag)}
+  document.addEventListener('visibilitychange',cancelDrag)
+  return ()=>{window.removeEventListener('keydown',key);window.removeEventListener('blur',cancelDrag);document.removeEventListener('visibilitychange',cancelDrag)}
  },[])
  const points=scaleScore(guess,truth)
  const name=item.id==='cat'?'Pip':item.id==='tv'?'TV':item.name
@@ -303,7 +346,11 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
  const shortName=left.id==='cat'?'Pip':left.id==='tv'?'TV':left.name
  const hasStage=!!art['scale/stage']&&world===0
  const reading=settling?truth:guess
- const adjust=(by:number)=><Tap label={by<0?'Smaller':'Larger'} disabled={settling} onPress={()=>nudge(by)} style={center}>
+ const shownUnit=lang==='sr'?({'cm':'см','m':'м','km':'км'}[item.unit]??item.unit):item.unit
+ const detail=difference(guess,truth,practice?shownUnit:item.unit,lang)
+ const precision=decimal(delta,lang)+' '+shownUnit
+ const fineHint={en:'Drag more slowly',bs:'Sporija promjena',hr:'Sporija promjena',sr:'Спорија промена'}[lang]
+ const adjust=(by:number)=><Tap testID={by<0?'size-minus':'size-plus'} label={by<0?'Smaller':'Larger'} hint={practice?precision:undefined} disabled={settling} onPress={()=>nudge(by)} style={{...center,minWidth:44,minHeight:44}}>
     <IconFace size={42}>
      <T title size={27} color={white} style={{lineHeight:31,textShadowColor:ink,textShadowRadius:2,textShadowOffset:{width:0,height:1}}}>{by<0?'−':'+'}</T>
     </IconFace>
@@ -312,7 +359,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
     <SkyWorld world={world} flight={false}/>
     <LinearGradient colors={['#111D3AC4','#101A2B00']} style={{...fill,height:h*.221}}/>
     <View style={{...spread,marginHorizontal:14,paddingTop:compact?3:short?8:17}}>
-     {intro?<View style={{width:44}}/>:<Back onPress={()=>settling?leave(guess):exit()}/>}
+     {intro&&!expedition?<View style={{width:44}}/>:<Back onPress={()=>settling?leave(guess):exit()}/>}
      <View style={{...row,gap:4}}>
       <T title verbatim={expedition} color="#FFDA64" size={expedition?15:17} style={{letterSpacing:expedition?.4:2,textShadowColor:ink,textShadowRadius:4}}>{expedition?t('title'):'TO SCALE'}</T>
      </View>
@@ -320,11 +367,11 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
     </View>
     <View onLayout={e=>{if(!settling)layout.current.header=e.nativeEvent.layout.height}}
        style={{...center,minHeight:settling?layout.current.header:0,paddingHorizontal:12,marginTop:compact?0:short?6:18,gap:3}}>
-      <T title color={white} size={font} style={{textShadowColor:'#492C54',textShadowRadius:3,textShadowOffset:{width:0,height:3}}}>
-        {settling?(expedition?difference(guess,truth,item.unit,lang):Math.round((guess-truth)*100)===0?'Spot on!':points>=80?'Sharp eye!':guess<truth?'A little small':'A little big'):prompt}
+      <T title color={white} verbatim={practice&&settling} size={practice&&settling?Math.min(font,(w-26)/(.74*detail.length)):font} style={{textShadowColor:'#492C54',textShadowRadius:3,textShadowOffset:{width:0,height:3}}}>
+        {settling?(expedition||practice?detail:exactSize(guess,truth)?'Spot on!':points>=80?'Sharp eye!':guess<truth?'A little small':'A little big'):prompt}
       </T>
-      <T title color={white} size={short?17:19} style={{textShadowRadius:4,textShadowColor:ink,textShadowOffset:{width:0,height:1}}}>
-       {expedition&&settling?t('you')+' '+decimal(guess,lang)+' '+item.unit+'  ·  '+t('actual')+' '+decimal(truth,lang)+' '+item.unit:expedition&&item.id==='cat'?t('football'):settling?'You chose '+guess+' '+item.unit:item.id==='cat'&&left.id==='ball'?'How tall is he next to the ball?':item.id==='fridge'&&left.id==='tv'?'How tall is it next to the TV?':'Match the real '+(item.axis==='diameter'?'size':item.axis)}
+      <T title color={white} size={practice&&settling&&short?14:short?17:19} style={{textShadowRadius:4,textShadowColor:ink,textShadowOffset:{width:0,height:1}}}>
+       {practice&&settling?t('you')+' '+decimal(guess,lang)+' '+shownUnit+'  ·  '+t('actual')+' '+decimal(truth,lang)+' '+shownUnit:expedition&&settling?t('you')+' '+decimal(guess,lang)+' '+item.unit+'  ·  '+t('actual')+' '+decimal(truth,lang)+' '+item.unit:expedition&&item.id==='cat'?t('football'):settling?'You chose '+guess+' '+item.unit:item.id==='cat'&&left.id==='ball'?'How tall is he next to the ball?':item.id==='fridge'&&left.id==='tv'?'How tall is it next to the TV?':'Match the real '+(item.axis==='diameter'?'size':item.axis)}
       </T>
     </View>
      <InputArea gesture={gestures}>
@@ -336,16 +383,16 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
          <Pic name="scale/stage" size={stageW} style={{height:stageH}}/>
         </View>:<Pic name="icons/dais" size={size*1.07} style={{height:size*.571,position:'absolute',bottom:-size*.077,left:-size*.035}}/>}
         <Animated.View style={[{position:'absolute',bottom:floor-size*.165,width:size,height:size},lens]}>
-          <Animated.View testID="scale-reference" style={[{position:'absolute',left:first-refSize*.5,bottom:size*.165-refSize*.06},leftStyle]}>
-           <Pic name={'scale/'+left.id} size={refSize}/>
+          <Animated.View testID="scale-reference" style={[{position:'absolute',left:practice?0:first-refSize*.5,bottom:size*.165-(practice?size:refSize)*.06},leftStyle]}>
+           <Pic name={'scale/'+left.id} size={practice?size:refSize}/>
           </Animated.View>
-          {settling&&<View testID="attempt-outline" style={{position:'absolute',opacity:.33,left:second-mySize*guess/truth*.5,bottom:size*.165-mySize*guess/truth*.06}}>
+          {settling&&!practice&&<View testID="attempt-outline" style={{position:'absolute',opacity:.33,left:second-mySize*guess/truth*.5,bottom:size*.165-mySize*guess/truth*.06}}>
             <Pic name={'scale/'+item.id} size={mySize*guess/truth}/>
           </View>}
-          <Animated.View testID="scale-target" style={[{position:'absolute',left:second-mySize*.5,bottom:size*.165-mySize*.06},rightStyle]}>
-           <Pic name={'scale/'+item.id} size={mySize}/>
+          <Animated.View testID="scale-target" style={[{position:'absolute',left:practice?0:second-mySize*.5,bottom:size*.165-(practice?size:mySize)*.06},rightStyle]}>
+           <Pic name={'scale/'+item.id} size={practice?size:mySize}/>
           </Animated.View>
-          {settling&&!reduced&&<View style={{position:'absolute',left:second,bottom:size*.165}}>
+          {settling&&!reduced&&<View style={{position:'absolute',left:practice?size/2+frame(truth).objX:second,bottom:size*.165}}>
            {[-1,1].map(side=><LandingDust key={side} side={side} burst={burst} size={Math.max(18,Math.min(47,unit*b.width*.39))}/>)}
           </View>}
         </Animated.View>
@@ -357,7 +404,11 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
             </View>
             <View style={{position:'absolute',bottom:-4,width:10,height:10,backgroundColor:navy,borderRightWidth:1.5,borderBottomWidth:1.5,borderColor:gold,transform:[{rotate:'45deg'}]}}/>
           </Animated.View>}
-        {inset&&<View testID="scale-magnifier" style={{position:'absolute',left:size*.025,bottom:floor+size*.135,backgroundColor:ink,borderWidth:1.5,borderRadius:14,borderColor:gold,padding:4,...center}}>
+        {practice&&item.unit==='km'&&<View testID="scale-magnifier" style={{position:'absolute',left:0,top:0,backgroundColor:ink,borderWidth:1.5,borderRadius:14,borderColor:gold,padding:4,...center}}>
+           <Pic name={'scale/'+left.id} size={size*.17}/>
+           <T color={white} title size={14}>{left.truth} {left.unit}</T>
+        </View>}
+        {inset&&!practice&&<View testID="scale-magnifier" style={{position:'absolute',left:size*.025,bottom:floor+size*.135,backgroundColor:ink,borderWidth:1.5,borderRadius:14,borderColor:gold,padding:4,...center}}>
             <Pic name={'scale/'+left.id} size={refSize*zoom}/>
             <T color={white} title size={15}>×{zoom}</T>
         </View>}
@@ -384,17 +435,17 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
             onPress={()=>nudge((round.start-value.value)/delta)} style={{flex:1,marginHorizontal:10}}>
             <T verbatim size={16} color={white} title>{t('reset')} · {decimal(round.start,lang)} {item.unit}</T>
          </Tap>:<InputArea gesture={track}>
-          <View {...pointers(true)} accessible accessibilityRole="adjustable" accessibilityLabel={translate(locale??'en','Resize '+name)}
+          <View {...pointers(true)} accessible accessibilityHint={practice?dragText:undefined} accessibilityRole="adjustable" accessibilityLabel={translate(locale??'en','Resize '+name)}
            accessibilityValue={{min:lo,max:hi,now:reading}} accessibilityState={{disabled:settling}} tabIndex={settling?-1:0}
            aria-valuemin={lo} aria-valuemax={hi} aria-valuenow={reading} aria-valuetext={translate(locale??'en',reading+' '+item.unit)}
            testID="ruler" accessibilityActions={[{name:'increment'},{name:'decrement'}]}
            onAccessibilityAction={e=>nudge(e.nativeEvent.actionName==='increment'?1:-1)}
-           style={{width:trackWidth,height:52,justifyContent:'center',...dragStyle}}>
+           style={{width:trackWidth,height:practice&&compact?44:52,justifyContent:'center',...dragStyle}}>
            <View style={{marginHorizontal:14,height:9,backgroundColor:'#485F7B',borderRadius:6,overflow:'hidden'}}>
              <Animated.View style={[{height:9,backgroundColor:'#33D5A7',borderRadius:6},meter]}/>
              {[1,2,3,4,5,6,7,8,9].map(i=><View key={i} style={{position:'absolute',left:(trackWidth-28)*i/10-1,top:2,height:5,width:2,borderRadius:1,backgroundColor:'#081A3480'}}/>)}
            </View>
-           {settling&&<View style={{position:'absolute',left:8+(guess-lo)/deltaScale*(trackWidth-28),height:12,width:12,borderRadius:6,borderWidth:2,borderColor:navy,backgroundColor:white}}/>}
+           {settling&&<View style={{position:'absolute',left:8+position(guess)*(trackWidth-28),height:12,width:12,borderRadius:6,borderWidth:2,borderColor:navy,backgroundColor:white}}/>}
            <Animated.View style={[{position:'absolute',left:-5,width:38,height:38,...center},thumb]}>
              <Pic name="controls/coin-gold" size={38} style={{position:'absolute'}}/>
              <View style={{...row,gap:3,paddingBottom:3}}>{[0,1,2].map(i=><View key={i} style={{width:2,height:12,borderRadius:1,backgroundColor:'#784200'}}/>)}</View>
@@ -403,13 +454,22 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1,e
          </InputArea>}
          {adjust(1)}
       </View>
+      {practice&&<View style={{...row,gap:8}}>
+        <Tap testID="size-fine" face={fine?'gold':'blue'} verbatim label={fineText} hint={fineHint} selected={fine} disabled={settling} onPress={toggleFine} style={{flex:1,minHeight:46,...center}}>
+          <T title verbatim color={fine&&!settling?ink:white} size={16}>{fine?'✓ ':''}{fineText}</T>
+        </Tap>
+        <Tap testID="size-reset" face="slate" verbatim label={t('reset')} disabled={settling||guess===round.start} onPress={()=>nudge((round.start-value.value)/delta)} style={{flex:1,minHeight:46,...center}}>
+          <T title verbatim color={white} size={16}>{t('reset')}</T>
+        </Tap>
+      </View>}
       {settling?<Tap testID="reveal-skip" verbatim label={t('skip')} quiet onPress={()=>leave(guess)}><View testID="scale-stamp" accessible accessibilityLabel={points+' / 100'} style={{...row,height:64,gap:7}}>
        {points>=80&&<Pic name="icons/medal" size={42}/>}
-       {expedition?<T title size={35} testID="result-score" color={gold}>{points}</T>:<Tally end={points} size={35} quiet={reduced||points<=42}/>}
+       {expedition||practice?<T title size={35} testID="result-score" color={gold}>{points}</T>:<Tally end={points} size={35} quiet={reduced||points<=42}/>}
        <T color={white} title size={22}>/ 100</T>
-       {expedition&&<T verbatim color={gold} title size={15}>{t('skip')}</T>}
+       {(expedition||practice)&&<T verbatim color={gold} title size={15}>{t('skip')}</T>}
       </View></Tap>:<CTA label="Lock size" onPress={answer} testID="drop"/>}
-      {!compact&&<T size={15} color="#C2D9EF">{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+subject)}</T>}
+      {practice&&!compact&&<T verbatim size={15} color="#C2D9EF">{settling?t('actual')+' · '+translate(lang,truth+' '+item.unit):(fine?fineHint:dragText)+' · ±'+precision}</T>}
+      {!compact&&!practice&&<T size={15} color="#C2D9EF">{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+subject)}</T>}
     </LinearGradient>
  </View>
 }

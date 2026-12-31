@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · The lotus canal and estimation practice after a1e6a4a
+
+- A locked survey opens the garden. Follow six checkpoints through all 25 tiles, then decorate the crossing using a reviewed animal category or a picture. Progress survives reload. Guesses stay private in the local friend challenge until both participants lock.
+- The [sight-1 trial](docs/scale-presentation.md) keeps the same scoring formula while separating the control range from the target. At a fixed 48% on 10,000 Easy Endless seeds, mean score fell from 95.58 to 18.05. The simulated ±5% estimates averaged 96.39. Competitive, saved and unversioned challenges retain their previous rules.
+- Browser captures show [To Scale](design-log/petalreach/sight-sr.png) and [Perfect](design-log/petalreach/slice-sr.png) at 320 px with large Serbian text. A clean launch test now covers the first round to catch initialization failures in optimized bundles.
+
 ## 2026-12-31 · Platform checks and practice after 3597ce1
 
 - [Native preflight](RELEASE_READINESS.md) checks the actual generated Android sources and iOS config. Replaced the white splash screen, blocked unused permissions, limited the study menu to loopback, added a font timeout, and kept the safe area clear on both sides.

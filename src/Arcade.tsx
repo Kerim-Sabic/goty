@@ -17,6 +17,7 @@ import {scale,newComparison,chain} from '../packages/game-core/scale'
 import type {PlayProps} from './play'
 import {Nobody} from './Nobody'
 import {Perfect} from './Perfect'
+import {scalePractice,usesScalePractice,parseScaleRevision} from '../packages/game-core/scalePresentation'
 import {ScaleView} from './ScaleView'
 import {Tap,T,CTA,useScreen,center,ink,white,gold} from './ui'
 import {Tally} from './Motion'
@@ -25,7 +26,7 @@ import {art} from './art'
 import {translate} from './words'
 
 export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
-export type Ticket={key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
+export type Ticket={scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  touchdown:{game:touchdown,Screen:Touchdown},
@@ -35,7 +36,7 @@ export const games:Partial<Record<GameId,Match>>={
  lockpick:{game:lockpick,Screen:Lockpick},
  nobody:{game:nobody,Screen:Nobody},
  perfect:{game:perfect,Screen:Perfect},
- scale:{game:scale,Screen:({round,exit,finish,target})=><ScaleView round={round} target={target} exit={exit} finish={guess=>finish({guess})}/>}
+ scale:{game:scale,Screen:props=><ScaleView round={props.round} target={props.target} exit={props.exit} finish={guess=>props.finish({guess})}/>}
 }
 export function parseTicket(query:URLSearchParams):Ticket|undefined{
  const id=query.get('game') as GameId
@@ -44,7 +45,7 @@ export function parseTicket(query:URLSearchParams):Ticket|undefined{
  const seed=Number(query.get('seed')??25)>>>0
  const date=query.get('day')
  const day=query.get('mode')==='daily'&&date&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&dailySeed(id,date)===seed?date:undefined
- return {id,seed,day,
+ return {id,seed,day,scaleRev:parseScaleRevision(query),
   difficulty:value('difficulty',['easy','medium','hard'],'easy'),
   mode:value('mode',['daily','endless','duel','war'],'endless'),
   locale:value('locale',['en','bs','hr','sr'],'en'),
@@ -60,6 +61,7 @@ export function replayVariant(id:GameId,variant?:string){
 }
 export function generateRound(ticket:Ticket){
  const {id,seed,difficulty,locale,mode,variant}=ticket
+ if(usesScalePractice(ticket))return scalePractice.generate(seed,difficulty,locale,mode)
  if(id==='scale'&&variant&&/^step-[0-6]$/.test(variant))return newComparison(+variant.slice(-1),seed,difficulty,mode)
  if(id==='nobody')return nobody.generate(seed,difficulty,locale,mode,ticket.snapshot)
  if(id==='lasso')return lasso.generate(seed,difficulty,locale,mode,variant)
@@ -69,11 +71,17 @@ export function generateRound(ticket:Ticket){
  return games[id]!.game.generate(seed,difficulty,locale,mode)
 }
 export type Finished={score:number,elapsedMs:number,round:any,moves:any,ticket:Ticket,captured?:boolean,newCards?:number}
+function SightScale(props:PlayProps<any,{guess:number}>){
+ return <ScaleView practice round={props.round} target={props.target} exit={props.exit} finish={guess=>props.finish({guess})}/>
+}
 export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(count:number)=>void,ticket:Ticket,exit:()=>void,complete:(result:Finished)=>void,report?:(prompt:string,text:string)=>void}){
  const [started]=useState(Date.now)
  const [round]=useState(()=>generateRound(ticket))
  const locked=useRef(false)
- const {game,Screen}=games[ticket.id]!
+ const {game:legacy,Screen:original}=games[ticket.id]!
+ const practice=usesScalePractice(ticket)
+ const Screen=practice?SightScale:original
+ const game=practice?scalePractice:legacy
  const [error,fail]=useState(false)
  function finish(moves:any){
   if(locked.current)return

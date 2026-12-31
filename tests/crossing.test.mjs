@@ -129,6 +129,9 @@ test('what a host answers is read as numbers and known words, and worked out aga
   // A host that lies about a score or a difference is not believed: both come from the estimates.
   assert.deepEqual(read({...view, span: 99, mine: {guess: 4.6, score: 100, delta: 0, name: 'x'}, theirs: {guess: 5.4, score: 1, delta: 9}, note: '<b>hi</b>', next: TOKEN}).crossing,
     {...view, span: 5, mine: {guess: 4.6, score: 88, delta: -0.4}, theirs: {guess: 5.4, score: 89, delta: 0.4}, next: TOKEN})
+  assert.equal(read({...view, next: TOKEN, nextDone: true}).crossing.nextDone, true)
+  assert.deepEqual(read({...view, next: TOKEN, nextDone: 'yes'}).crossing, {...view, next: TOKEN})
+  assert.deepEqual(read({...view, nextDone: true}).crossing, view, 'no rematch, nothing done in it')
   // Nobody's estimate is shown before the reader's own.
   assert.deepEqual(read({...view, theirs: {guess: 5.4}, span: 5}).crossing, view)
   // A visitor is told that the invite exists, and nothing of the canal.

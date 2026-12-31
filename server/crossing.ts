@@ -88,13 +88,13 @@ export function createCrossings(o: Options = {}) {
     const seat = c.seats.indexOf(user)
     const base = {token: c.token, revision: c.revision, locale: c.locale, expires: c.expires, round: c.round, joined: !!c.seats[1]}
     if (seat < 0) return {...base, role: 'visitor'}
-    const own = c.guesses[seat], other = c.guesses[1 - seat]
+    const own = c.guesses[seat], other = c.guesses[1 - seat], next = c.next ? challenges.get(c.next) : undefined
     const mine = own === undefined ? undefined : estimate(c.pinned.seed, own)
     const theirs = mine && other !== undefined ? estimate(c.pinned.seed, other) : undefined
     return {
       ...base, role: seat ? 'friend' : 'sender', seed: c.pinned.seed, reference: c.pinned.reference, answered: other !== undefined,
       ...(mine ? {span: c.pinned.span, mine} : {}), ...(theirs ? {theirs} : {}),
-      ...(c.next && challenges.has(c.next) ? {next: c.next} : {}),
+      ...(next ? {next: next.token, ...(next.guesses[seat] !== undefined ? {nextDone: true} : {})} : {}),
     }
   }
   const ok = (c: Challenge, user: string): CrossingReply => ({ok: true, test: true, crossing: view(c, user)})

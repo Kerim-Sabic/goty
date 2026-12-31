@@ -25,8 +25,12 @@ foreach ($file in 'pip','bridge','garden') {
 & $blender -b --factory-startup -t 4 --python-exit-code 1 -P art/crossing/garden.py -- mini cpu
 & $blender -b --factory-startup -t 4 --python-exit-code 1 -P art/crossing/garden.py -- mini dusk cpu
 python -B art/crossing/pack.py
+& $blender -b --factory-startup -t 6 --python-exit-code 1 -P art/crossing/market.py
+node tools/art-index.mjs
 node tests/crossing-art.mjs
 ```
+
+The market pass writes eight more WebPs for the channel pieces, dam, pool and three festival decorations. Use `tests/garden-journey.mjs` against a playtest host to inspect their placement.
 
 The test exports a local Expo fixture and runs Chromium and WebKit at 127.0.0.1 on port 8331. Screenshots, frame samples, gate.png and map.png go to `.cache/quality/amrudin`. The renderer never contacts a game service. Layout measurements use CSS pixels. Final rasterization still snaps to device pixels.
 

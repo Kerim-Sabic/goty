@@ -1,6 +1,7 @@
 import {chain,scale,scaleScore,newComparison} from './scale.ts'
 import {type Locale,seedFor} from './common.ts'
 import {petalLook,canEquipPetal} from './petalLooks.ts'
+import {validCanal,ornaments,type Ornament} from './garden.ts'
 import type {Save} from './progress.ts'
 
 export type Finish='cedar'|'jade'
@@ -11,7 +12,7 @@ export type BridgeBook={
  v:1, id:'petalreach.bridge', locale:Locale, steps:Comparison[], finish:Finish,
  captured?:boolean, best?:CrossingRecord, last?:CrossingRecord,
  // Private garden decorations. Never treated as server-issued entitlements.
- water?:number[], flower?:'lotus'|'lantern'|'koi', outfit?:string
+ water?:number[], flower?:Ornament, outfit?:string
 }
 export const bridgeId='petalreach.bridge'
 export const newBook=(locale:Locale):BridgeBook=>({v:1,id:bridgeId,locale,steps:[],finish:'cedar'})
@@ -42,7 +43,7 @@ export function validBook(b:BridgeBook|undefined){
  if(!Array.isArray(b.steps)||b.steps.length>3||!b.steps.every((s,i)=>s&&typeof s.adjusted==='boolean'&&s.key===routeKey(i)
   &&scale.validate({round:routeRound(i),moves:{guess:s.guess},elapsedMs:1200})))return false
  if(b.outfit!==undefined&&!canEquipPetal(b.outfit,stepOf(b)===3))return false
- if(b.flower!==undefined&&!['lotus','lantern','koi'].includes(b.flower))return false
- if(b.water!==undefined&&(!Array.isArray(b.water)||b.water.length>49||!b.water.every(n=>Number.isInteger(n)&&n>=0&&n<49)))return false
+ if(b.flower!==undefined&&(!b.water||!ornaments.includes(b.flower)))return false
+ if(b.water!==undefined&&(!b.last||!validCanal(b.water)))return false
  return [b.last,b.best].every(r=>r===undefined||!!r&&Number.isSafeInteger(r.seed)&&r.seed>=0&&Number.isInteger(r.score)&&r.score>=0&&r.score<=100&&Number.isFinite(r.guess)&&r.guess>=1&&r.guess<=8.5&&Number.isInteger(r.guess*10))
 }

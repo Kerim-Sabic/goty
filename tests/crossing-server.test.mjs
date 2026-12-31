@@ -105,15 +105,21 @@ test('a rematch is a fresh canal that both measure blind', async () => {
   assert.ok(blind(other))
   assert.equal((await view(BEN, {op: 'rematch', token})).token, next.token)
   assert.equal((await view(ANN, {op: 'state', token})).next, next.token)
+  assert.equal((await view(ANN, {op: 'state', token})).nextDone, undefined, 'the rematch still waits for this player')
   assert.equal(crossings.size(), 2)
   // The first to lock sees the gap and waits; the second sees both.
   const span = crossing(next.seed).span
   const early = await view(ANN, {op: 'lock', token: next.token, guess: 3})
+  assert.deepEqual([(await view(ANN, {op: 'state', token})).nextDone, (await view(BEN, {op: 'state', token})).nextDone], [true, undefined])
   assert.deepEqual([early.span, early.mine.guess, early.answered, early.theirs], [span, 3, false, undefined])
   assert.ok(blind(await view(BEN, {op: 'state', token: next.token})), 'which tells the other player nothing')
   const late = await view(BEN, {op: 'lock', token: next.token, guess: 3.2})
   assert.deepEqual([late.span, late.mine.guess, late.theirs.guess], [span, 3.2, 3])
   assert.equal((await view(ANN, {op: 'state', token: next.token})).theirs.guess, 3.2)
+  // The old invite says who has already measured the rematch, and nothing of what was measured.
+  const old = await view(ANN, {op: 'state', token})
+  assert.deepEqual([old.next, old.nextDone, old.span, old.theirs.guess], [next.token, true, 5, 5.4])
+  assert.equal((await view(BEN, {op: 'state', token})).nextDone, true)
 })
 
 test('every rematch in a chain is fresh after the canal before it, up to the cap', async () => {

@@ -19,6 +19,7 @@ type SurveyProps={
  locale:Locale,spec:Geometry,finish:Finish,back:()=>void,next:()=>void,
  onLock:(record:CrossingRecord)=>void,previous?:CrossingRecord,
  actions?:(record:CrossingRecord)=>React.ReactNode
+ challenge?:boolean, garden?:()=>void, gardenLabel?:string
 }
 function BrassRuler({width,ticks,change,locale}:{width:number,ticks:number,change:(tick:number)=>void,locale:Locale}){
  const {large}=useScreen(),[focus,setFocus]=useState(false)
@@ -79,7 +80,7 @@ function BrassRuler({width,ticks,change,locale}:{width:number,ticks:number,chang
   </View>
  </View>
 }
-export function Survey({locale:l,spec,finish,back,next,onLock,previous,actions}:SurveyProps){
+export function Survey({locale:l,spec,finish,back,next,onLock,previous,actions,challenge,garden,gardenLabel}:SurveyProps){
  const {w,h,reduced,large,calm}=useScreen(),t=wordsFor(l),short=h<720||large&&h<780
  const {seed,span,reference}=spec
  const [ticks,show]=useState(previous?previous.guess*10:30)
@@ -166,7 +167,12 @@ export function Survey({locale:l,spec,finish,back,next,onLock,previous,actions}:
    </>}
    {record?<>
      {actions?.(record)}
-     <CTA label={t('again')} testID="survey-next" onPress={next} size={short?20:23}/>
+     {garden?<View style={{...row,gap:6}}>
+      <Tap face="slate" label={t('again')} testID="survey-next" onPress={next} style={{flex:1,minHeight:54}}>
+       <T title color={white} size={short?15:18} verbatim>{t('again')}</T>
+      </Tap>
+      <CTA label={gardenLabel??t('garden')} testID="survey-garden" onPress={garden} style={{flex:1.7,minHeight:58}} size={short?16:20}/>
+     </View>:<CTA label={challenge?t('done'):t('again')} testID="survey-next" onPress={next} size={short?20:23}/>}
    </>:<View style={{...row,gap:6}}>
      <Tap face="slate" label={t('reset')} testID="survey-reset" disabled={ticks===30} onPress={()=>adjust(30)} quiet style={{paddingHorizontal:12,minHeight:52}}>
       <T title verbatim size={short?14:17} color={white}>{t('reset')}</T>

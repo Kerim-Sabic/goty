@@ -50,7 +50,7 @@ afterEach(() => {
   else delete globalThis.fetch
 })
 
-test('opt-in default off, records all 12 client events, rejects commerce and unknown events, zero network', () => {
+test('opt-in default off, records every listed client event, rejects commerce and unknown events, zero network', () => {
   const store = makeMemoryStorage()
   store.setItem('witlands.journey.2', '{"save":{"rounds":3}}')
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: store })
@@ -75,7 +75,7 @@ test('opt-in default off, records all 12 client events, rejects commerce and unk
   }
 
   const events = readLocalEvents()
-  assert.equal(events.length, 18)
+  assert.equal(events.length, CLIENT_EVENTS.length)
   assert.deepEqual(events.map(e=>e.name), [...CLIENT_EVENTS])
   assert.equal(events[0].collection, 'for-you')
 

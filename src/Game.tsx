@@ -10,11 +10,14 @@ import {FlyInto,type Focus} from './Camera'
 import {Recent} from './Recent'
 import {newComparison,scale,chain,type ScaleRound} from '../packages/game-core/scale'
 import {useScreen,Screen,Pic,T,CTA,Tap,fill,white,ink,row,center,gold,spread} from './ui'
+import {usesScalePractice} from '../packages/game-core/scalePresentation'
 import {ScaleView} from './ScaleView'
 import {addSection,built,newBook,routeRound,routeSeed,stepOf,wornKeeper} from '../packages/game-core/expedition'
 import {wordsFor} from './bridgeCopy'
 import {Expedition} from './Expedition'
-import {crossing} from '../packages/game-core/crossing'
+import {crossing,crossingToken} from '../packages/game-core/crossing'
+import {CrossingInvite,CrossingArrival,localCrossings,type CrossingChallenge} from './CrossingInvite'
+import {Garden,Market} from './Garden'
 import {Survey} from './Survey'
 import {PetalWardrobe} from './PetalWardrobe'
 import {canEquipPetal,petalLook} from '../packages/game-core/petalLooks'
@@ -69,10 +72,11 @@ const saveNotices:Record<SaveNotice,string>={
  newer:'Newer save found. Update Witlands to keep saving.',
  blocked:'Storage unavailable. Session only.'
 }
-function challenge(ticket:Ticket){
+function shareChallengeLink(ticket:Ticket){
  const base=Platform.OS==='web'?window.location.origin+window.location.pathname:process.env.EXPO_PUBLIC_WEB_URL||'witlands://play'
  const q=new URLSearchParams({game:ticket.id,mode:ticket.mode,locale:ticket.locale,difficulty:ticket.difficulty,seed:String(ticket.seed)})
  if(ticket.variant)q.set('variant',ticket.variant)
+ if(usesScalePractice(ticket))q.set('scaleRev','sight-1')
  if(ticket.mode==='daily'&&ticket.day)q.set('day',ticket.day)
  return base+'?'+q
 }
@@ -95,6 +99,29 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [returnTo,returnAfterSharing]=useState('Results')
  const [result,showResult]=useState<Finished>()
  const url=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
+ const [arrivalToken,acceptLink]=useState(()=>crossingToken(url.get('crossing')))
+ const [challenge,playCanal]=useState<CrossingChallenge>()
+ const [sent,remember]=useState(()=>{
+   if(localCrossings)try{return crossingToken(sessionStorage.getItem('witlands.crossing'))}catch{}
+ })
+ function keepLink(token?:string){
+   remember(token)
+   if(localCrossings)try{
+     if(token)sessionStorage.setItem('witlands.crossing',token)
+     else sessionStorage.removeItem('witlands.crossing')
+   }catch{}
+ }
+ function openCanal(next:CrossingChallenge){
+   if(next.round>0)track('crossing_rematch_started',{game:'scale',mode:'practice'})
+   playCanal(next);acceptLink(next.token)
+   if(localCrossings)try{window.history.replaceState(null,'','?crossing='+next.token)}catch{}
+   go('Survey')
+ }
+ function closeCanal(){
+   if(localCrossings)try{window.history.replaceState(null,'',window.location.pathname)}catch{}
+   playCanal(undefined);acceptLink(undefined)
+   go(save.started||save.bridge?'Map':'Round')
+ }
  const [direct]=useState(()=>url.get('expedition'))
  const welcome=direct==='1'||direct==='relative'
  const [arrival,arrive]=useState(false)
@@ -111,7 +138,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [outcome,mark]=useState('')
  const [giftCode,gift]=useState<string|undefined>(()=>url.get('gift')?.slice(0,36))
  const [groupCode,group]=useState<string|undefined>(()=>url.get('room')?.slice(0,16))
- const [page,setPage]=useState(url.get('account')==='delete'?'Manage':island?'Visit':giftCode?'Gifts':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':direct==='survey'?'Survey':welcome?save.bridge?'Expedition':'RouteRound':save.started||save.bridge?'Map':'Round')
+ const [page,setPage]=useState(url.get('account')==='delete'?'Manage':arrivalToken?'CanalArrival':island?'Visit':giftCode?'Gifts':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':direct==='survey'?'Survey':welcome?save.bridge?'Expedition':'RouteRound':save.started||save.bridge?'Map':'Round')
  const [intro,first]=useState(!save.started)
  const [round,setRound]=useState<ScaleRound>(()=>scale.generate(0,'easy'))
  const [nonce,rerun]=useState(0)
@@ -120,6 +147,13 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [selectedPlot,choosePlot]=useState(7)
  const [allScores,toggleScores]=useState(!welcome&&!save.bridge)
  const claimed=useRef<number|undefined>(undefined)
+ const openedCanal=useRef<string|undefined>(undefined)
+ useEffect(()=>{
+   if(arrivalToken&&page==='CanalArrival'&&openedCanal.current!==arrivalToken){
+     openedCanal.current=arrivalToken
+     track('crossing_invite_opened',{game:'scale',mode:'practice'})
+   }
+ },[arrivalToken,page])
  const [warning,showWarning]=useState<SaveNotice|undefined>(slot.notice)
  const lastWarning=useRef(slot.notice)
  const [preference,prefer]=useState<GameId>()
@@ -222,7 +256,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{
      if(page==='Play'||page==='Hero'||page==='Crew'){go('Map');return true}
      if(page==='PetalWardrobe'){go(petalOrigin.current);return true}
-     if(page==='RouteRound'||page==='Survey'||page==='Garden'||page==='Market'){go('Expedition');return true}
+     if(page==='CanalArrival'){closeCanal();return true}
+     if(page==='Survey'&&challenge){go('CanalArrival');return true}
+     if(page==='Market'){go('Garden');return true}
+     if(page==='RouteRound'||page==='Survey'||page==='Garden'){go('Expedition');return true}
      if(page==='Expedition'){go('Islands');return true}
      if(page==='Visit'){go(save.started?'Map':'Round');return true}
      if(page==='Postcard'){go('Hero');return true}
@@ -234,8 +271,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      return false
    })
    return ()=>subscription.remove()
- },[page,checkoutItem,save.owned,save.started])
- const inbound=useRef(island||giftCode||url.has('room')||url.has('account')?null:url.get('duel'))
+ },[page,checkoutItem,save.owned,save.started,challenge,save.bridge])
+ const inbound=useRef(arrivalToken||island||giftCode||url.has('room')||url.has('account')?null:url.get('duel'))
  useEffect(()=>{
    if(!net.user){selectMap(false);selectRoom(undefined)}
    if(replayOwner.current!==net.user&&result?.ticket.archive){
@@ -344,7 +381,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  },[settings.sound,settings.haptics,settings.music])
  useEffect(()=>{
    const map=['Map','Hero','Play','Crew','Capital','Settings','Pass','Events'].includes(page)
-   const visit=page==='Expedition'||page==='PetalWardrobe'
+   const visit=page==='Expedition'||page==='PetalWardrobe'||page==='Market'
    const world=visit?1:map?save.world:undefined
    const hour=new Date().getHours()
    scoreScene(world,settings.score,settings.calm||hour<5||hour>=21)
@@ -354,7 +391,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  },[page])
  useEffect(()=>{
    const sky=new Date().getHours()
-   const bed=page==='Round'||page==='RouteRound'||page==='Survey'?'land-scale':page==='Session'?'land-'+ticket?.id:sky<5||sky>=21?'night':'sky'
+   const bed=page==='Round'||page==='RouteRound'||page==='Survey'?'land-scale':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:sky<5||sky>=21?'night':'sky'
    if(!['LiveSiege','SiegeMatch'].includes(page))ambient(bed)
    const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld({...j,save:mirrorRights(j.save,j.save.owned)},current(worldOf(j))))}
    const b=AppState.addEventListener('change',s=>{
@@ -389,6 +426,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const open=(url:string|null)=>{
      if(!mounted||!url||!url.includes('?')||url.length>2048)return
      const q=new URLSearchParams(url.slice(url.indexOf('?')+1).split('#')[0])
+     const canal=crossingToken(q.get('crossing'))
+     if(canal){acceptLink(canal);playCanal(undefined);go('CanalArrival');return}
      if(q.get('expedition')==='survey'){go('Survey');return}
      if(q.get('expedition')==='1'){go('Expedition');return}
      const card=readIsland(q.get('visit'))
@@ -540,16 +579,32 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      landmark={<PetalStage width={Math.min(100,screen.w*.225)} compact progress={round.piece as 0|1|2} finish={save.bridge?.finish??'cedar'}/>}
      exit={()=>go('Expedition')} onAdjust={()=>{intentional.current=true;if(save.rounds===1)track('second_round_adjusted',{game:'scale',mode:'endless'})}}
      onLock={lockRoute} finish={()=>{arrive(true);setPage('Expedition');fx('camera-out')}}/>
+  if(page==='CanalArrival'&&arrivalToken)return <CrossingArrival key={arrivalToken} token={arrivalToken} locale={save.locale} play={openCanal} back={closeCanal}/>
   if(page==='Survey'){
     const book=save.bridge??newBook(save.locale)
-    const spec=crossing(crossSeed)
-    return <Survey key={crossSeed} locale={save.locale} spec={spec} finish={book.finish}
-     previous={book.last?.seed===crossSeed?book.last:undefined}
-     back={()=>go('Expedition')} next={()=>freshCrossing(n=>n+1)}
+    const spec=crossing(challenge?.seed??crossSeed)
+    const l=challenge?.locale??save.locale
+    const leave=()=>go(challenge?'CanalArrival':'Expedition')
+    return <Survey key={challenge?.token??crossSeed} locale={l} spec={spec} finish={book.finish}
+     previous={!challenge&&book.last?.seed===crossSeed?book.last:undefined}
+     back={leave} next={challenge?leave:()=>freshCrossing(n=>n+1)} challenge={!!challenge}
+     garden={challenge?undefined:()=>go(book.water?'Market':'Garden')} gardenLabel={wordsFor(l)(book.water?'festival':'garden')}
+     actions={localCrossings?record=><CrossingInvite locale={l} record={record} challenge={challenge} play={openCanal}
+       invite={challenge?undefined:sent} onInvite={keepLink} onComplete={()=>track('crossing_invite_completed',{game:'scale',mode:'practice'})}/>:undefined}
      onLock={result=>{
+      if(challenge)return
+      keepLink(undefined)
       set({bridge:{...book,last:result,best:!book.best||result.score>book.best.score?result:book.best}})
       track('crossing_locked',{game:'scale',mode:'endless'})
      }}/>
+  }
+  if((page==='Garden'||page==='Market')&&save.bridge?.last){
+    const book=save.bridge,Stage=page==='Garden'||!book.water?Garden:Market
+    return <Stage locale={save.locale} book={book} save={bridge=>{
+      set({bridge})
+      if(bridge.water&&!book.water)track('garden_watered',{game:'line',mode:'practice'})
+      if(bridge.flower&&!book.flower)track('market_opened',{game:'nobody',mode:'practice'})
+    }} go={go}/>
   }
   if(page==='PetalWardrobe')return <PetalWardrobe save={save} earned={stepOf(save.bridge)===3}
    equipped={wornKeeper(save)?.id} back={()=>go(petalOrigin.current)} equip={id=>{
@@ -569,7 +624,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='Duels'||page==='Rooms')return net.hello?<Duels {...hub} game={initial} net={net} duel={room} code={invite} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Connect')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
   if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
   if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>result.ticket.visit?session(result.ticket):result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
-  if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={challenge(result.ticket)} world={save.world} hero={heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
+  if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={shareChallengeLink(result.ticket)} world={save.world} hero={heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
   if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView onAdjust={()=>{if(save.rounds===1&&firstReplay.current)track('second_round_adjusted',{game:'scale',mode:'endless'})}} world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
   if(page==='LiveSiege')return <LiveSiege go={go} call={net.call} active={resume} size={size} crew={crewSiege} locale={save.locale} exit={()=>{go('Siege');void net.bootstrap()}} finish={res=>{
     markPractice(false);mark(res??'');go('Siege');void net.bootstrap()

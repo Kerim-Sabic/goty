@@ -10,7 +10,9 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | --- | --- | --- |
 | Three comparisons, map, material choice | Functionally verified on web | Chromium and WebKit. A miss advances construction. Reload after the first lock keeps one step. Check one-handed use on phones. |
 | Canal Keepers | Functionally verified on web | Four earned outfits, four private festival previews. Check recognisability at actual room size before extending public identity. |
-| Survey | Functionally verified on web | Local locking and replay use the shared revision. Connect the private rematch screen. |
+| Survey | Functionally verified on web | Replays use a new span and rail. Private challenge transport is confined to the loopback host. Verify two browsers before enabling it elsewhere. |
+| Garden and festival | Visually inspected and verified on web | [One Line](design-log/petalreach/water.png) fills the waterway. An approved category or a picture selects the [festival float](design-log/petalreach/lantern.png). [Saved result](design-log/petalreach/festival-sr.png). |
+| Local Endless | Verified on web | [To Scale](docs/scale-presentation.md) uses independent ranges, fine movement and versioned sharing. [Perfect](docs/perfect-presentation.md) offsets the slice. Measure transfer before any ranked change. |
 | Shop, rooms, seasons | Implemented | The host uses test sessions. Unit and browser simulations cover grants and revocations. A connected store and two phones are outstanding. |
 | Navigation and skies | Visually inspected on web | [Pier](design-log/navigation/README.md) chosen from five working designs. [Four phases across six realms](design-log/navigation/skies.png). Test safe areas on phones. |
 | Music, effects and vibration | Browser playback verified | [Six cues](AUDIO_DIRECTION.md), saved controls, 138 effects. Verify combined peak, hardware and interruption recovery. |
