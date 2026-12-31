@@ -14,6 +14,8 @@ import {navy} from './Chrome'
 import {translate} from './words'
 import {titles} from './Arcade'
 import {useInviteAttempt} from './inviteAttempt'
+import {fallbackLook,lookOf} from '../packages/game-core/publicLook'
+import {Face,useLookSheet} from './PublicLook'
 
 type Props=Hub&{net:Connection,game:GameId,duel?:Duel,select:(d?:Duel)=>void,start:(t:Ticket)=>void,code?:string}
 export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
@@ -90,6 +92,11 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
  const won=done&&d?.winner===d?.seat
  useEffect(()=>{if(done&&won)fx('great-hit')},[done,won])
  const heading=done?(d.winner==='draw'?'Draw':d.winner===d.seat?'Victory':'Rival wins'):d?.me.done?'Round complete':d?.sync?'Live race':d?'Play later':'Duel'
+ // Both players as the server shows them to each other. Without a look from the server (an older server, or a
+ // rival who never chose) the player sees the hero of this device and the rival the hero of their seat.
+ const {sheet,inspect}=useLookSheet(save.locale,go)
+ const mine=d?.me.look??lookOf(save),theirs=d?.rival?d.rival.look??fallbackLook(1-d.seat):undefined
+ const face=compact?46:54
  return <View testID="duels" style={{flex:1,backgroundColor:navy}}>
    <SkyWorld world={save.world} flight={false}/><LinearGradient colors={['#071B3560','#0D203B66',navy,navy]} locations={[0,.14,.45,1]} style={fill}/>
    <Titlebar label={heading} back={back}/>
@@ -98,7 +105,7 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
       {done?<View style={center}>
         <Pic name="icons/dais" size={size*1.8} style={{height:size*.88,position:'absolute',bottom:-size*.2}}/>
         <Tap label="Celebrate" onPress={()=>raise(pose+1)}>
-         <Character key={pose} role={save.role} skin={save.skin} width={size*1.52} cheer={!!won||pose>0}/>
+         <Character key={pose} role={mine.role} skin={mine.skin} width={size*1.52} cheer={!!won||pose>0}/>
         </Tap>
         <View style={{position:'absolute',right:-size*.41,top:0,transform:[{rotate:'10deg'}]}} pointerEvents="none">
          <Frame name={'divine/'+(won?'bravo':'respect')} size={size*.68} index={reduced?5:Math.min(11,Math.floor(celebration*12))}/>
@@ -117,11 +124,16 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
      <Option tid="friends" label="Play with friends" icon="icons/crew" action={()=>go('Rooms')}/>
      {recent.map(r=><Option key={r.id} label={titles[r.game]} note={r.code+' · '+r.state} action={()=>select(r)}/>)}
     </>:<>
-     <View style={{...spread,gap:12,paddingTop:8}}>
+     <View style={{...spread,gap:12,paddingTop:face*.5-6+(done?20:0)}}>
       {[d.me,d.rival].map((s,i)=>{
        const win=done&&d.winner===(i===0?d.seat:1-d.seat)
-       return <LinearGradient key={i} colors={i?['#2A72BE','#193F76']:['#B8464E','#802745']} style={{...center,flex:1,paddingTop:15,paddingBottom:12,borderRadius:18,borderWidth:2,borderBottomWidth:5,borderColor:win?'#FFE99A':i?'#4188C6':'#CD6671',borderBottomColor:win?'#D08D15':i?'#0C2A57':'#541735'}}>
-         <Pic name={win?'icons/crown':i?'icons/crew':'icons/banner'} size={win?52:36} style={{position:'absolute',top:win?-34:-23}}/>
+       const look=i?theirs:mine,who=translate(save.locale,i?'Rival':'You')
+       return <LinearGradient key={i} colors={i?['#2A72BE','#193F76']:['#B8464E','#802745']} style={{...center,flex:1,paddingTop:face*.5+4,paddingBottom:12,borderRadius:18,borderWidth:2,borderBottomWidth:5,borderColor:win?'#FFE99A':i?'#4188C6':'#CD6671',borderBottomColor:win?'#D08D15':i?'#0C2A57':'#541735'}}>
+         {win&&<Pic name="icons/crown" size={30} style={{position:'absolute',top:-face*.5-21}}/>}
+         <View style={{position:'absolute',top:-face*.5}}>
+          {look?<Face look={look} size={face} who={who} locale={save.locale} active={!!win} id={i?'duel-face-rival':'duel-face-me'} press={()=>inspect(look,who,!!i)}/>:
+           <Pic name="icons/crew" size={36} style={{marginTop:face*.5-23}}/>}
+         </View>
          <T title size={19} color={white}>{i?'Rival':'You'}</T>
          <T title size={done?44:large?21:26} color={win?'#FFF59B':white} testID={i?'duel-rival':'duel-me'}>{s?.score??(s?.ready?'Ready':'–')}</T>
          {s?.ms!=null&&<T size={17} color="#EFF8FF" verbatim>{(s.ms/1000).toFixed(3)} s</T>}
@@ -141,5 +153,6 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
     </>}
     {!!message&&<T testID="duel-message" color={gold}>{message}</T>}
    </ScrollView>
+   {sheet}
  </View>
 }

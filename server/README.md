@@ -26,6 +26,8 @@ online view and displays an update prompt before asking for a round.
 | `../supabase/migrations/20261231100000_play_authority.sql` | Tables, row level security, the transactional functions, Realtime. |
 | `rooms.ts`, `../supabase/functions/rooms/index.ts` | Private rooms, timed play, standings and reconnect. |
 | `../supabase/migrations/20261231220000_rooms.sql`, `20261231230000_room_attempt.sql` | Room and seat storage plus host-scoped recovery for creation retries. |
+| `looks.ts`, `../packages/game-core/publicLook.ts` | What one player sees of another: the stored choice, checked against the shop's record. |
+| `../supabase/migrations/20270101003000_public_looks.sql` | `play_looks(players)`: the one read behind it, for `service_role` only. |
 
 ## Calling it
 
@@ -63,6 +65,30 @@ so `functions.invoke` reports those in `error`. Every reply carries the server c
   fill seats only when every seated player asked for them, and are listed in `bots`.
   Bots and timeouts advance when someone asks, so the app polls `siege.state` during play.
 
+## Public looks
+
+Other players see a hero and an outfit, `{role, skin}`, and nothing else of a player: no id,
+name, save or inventory. Wire stays 2; every field below is optional and left out when nobody
+chose a look, and a screen then shows the default hero of the seat.
+
+- The app sends `look.set {look: {role, skin}}` when the account or the wardrobe choice
+  changes. Any other key is `bad_request`. The server keeps it as a claim in that player's
+  own document and answers the look others will see.
+- A claim is checked every time a view is built (`publicLook`). Outfits 0–3 are free and
+  pass as chosen. 4 (`divine-<role>`), 5–16 (`monthly-N`, or the month's look with Plus)
+  and 17 (`starter`) are shown only while `store_snapshots` says the player owns them; a
+  Plus look also needs that record confirmed within 24 hours. Otherwise the same hero is
+  shown in the first outfit. A refund or a deleted account takes effect with the next read.
+- Where it appears: `duel.me.look` and `duel.rival.look`, `match.looks[seat]`,
+  `realm.looks[alias]`, `realm.captures[]` (`{at, hex, crew, look?}`, newest last, 12 at
+  most, this season only, what the captor wore then and no word on who it was) and room
+  `standings[].look`.
+- Reads are remembered for 10 seconds per process. After a failed read nobody is asked for
+  30 seconds and no looks are shown meanwhile; play is never refused over a look. A
+  database without `play_looks` means no looks, quietly.
+- `createLocal({rights})` and `memoryStore({rights})` take a stand-in for the shop. Without
+  one nobody owns anything, so a local host shows free outfits only.
+
 ## Recovering a connection
 
 An interrupted `duel.create` or room `create` can include an optional `attempt` of 12–64 ASCII letters, digits, hyphens or underscores. Keep it for retries of that invitation. The current screen retains it until a successful response. A new invitation gets a fresh value. Changing rules while reusing an attempt is rejected. Only the authenticated host can recover the invitation. The value grants no access. For rooms, `room_create_once` runs in one transaction and enforces uniqueness per host. If the screen has been closed, use recent rooms or the duel list.
@@ -94,7 +120,8 @@ the database trigger separately.
 ## Tests
 
 ```
-node --test tests/server*.test.mjs
+node --test tests/server*.test.mjs tests/public-looks.test.mjs
+node tests/looks/hosted.mjs     # two browsers and two scripted guests on 127.0.0.1:8285, needs a web export
 node_modules/.bin/tsc -p .cache/server-check/tsconfig.json     # {"extends":"../../tsconfig.json","include":["../../server/**/*.ts"]}
 .cache/tools/node_modules/.bin/deno check --node-modules-dir=manual supabase/functions/play/index.ts
 ```
@@ -112,6 +139,9 @@ client config in `.cache/postgres/local.json` (or the file named by `PLAY_PG`) w
   deploy bundles the imports from `server/` and `packages/` outside `supabase/functions`.
 - Realtime delivery. The tests prove which rows are broadcast and who passes the policies,
   against stand-ins for `auth` and `realtime`, not against Supabase's own schemas.
+- Public looks ran on the memory store, on scratch PostgreSQL and in two browsers against the
+  local host. Not run: `play_looks` through real PostgREST, the two Edge Functions with it,
+  and a real purchase reaching `store_snapshots`.
 - Production readiness and full infrastructure review remain open. Local reviews covered settlement, retries, attack limits and late Siege results.
 
 ## Before going live

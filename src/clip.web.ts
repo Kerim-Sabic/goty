@@ -393,7 +393,12 @@ export function displayHost(href: string): string {
 export function resolveHeroSprite(hero: string): HeroSpriteSpec {
   const raw = String(hero ?? '').trim().toLowerCase()
   const wardrobe = /^wardrobe\/(knight|mage|rogue|barbarian)-([0-3])$/.exec(raw)
-  if (wardrobe || /^monthly\/(?:[0-9]|1[01])$/.test(raw)) {
+  // Monthly and First Flight outfits ship the same 4×3 cheer sheet as the wardrobe.
+  if (
+    wardrobe ||
+    /^monthly\/(?:[0-9]|1[01])$/.test(raw) ||
+    /^first-flight\/(knight|mage|rogue|barbarian)$/.test(raw)
+  ) {
     const base = raw
     return {
       heroKey: base,
@@ -484,11 +489,11 @@ export function buildSharePayload(input: MomentInput): SharePayload {
   const gameTitle = cleanSingleLine(input.title, copy.games[input.game] ?? 'Witlands')
   const url = sanitizeHref(input.href)
   const host = displayHost(url)
+  // Only the day the round carries is shown. A daily opened from a link without a day, or with a day
+  // that does not belong to its seed, is never dated today: that would pass it off as today's daily.
   const day =
-    input.mode === 'daily'
-      ? (/^\d{4}-\d{2}-\d{2}$/.test(String(input.day ?? '').trim())
-          ? String(input.day).trim()
-          : new Date().toISOString().slice(0, 10))
+    input.mode === 'daily' && /^\d{4}-\d{2}-\d{2}$/.test(String(input.day ?? '').trim())
+      ? String(input.day).trim()
       : undefined
   const callout = copy.beatCallout(score)
   const pipBar = `${'◆'.repeat(pips)}${'◇'.repeat(5 - pips)}`
@@ -1209,7 +1214,8 @@ async function loadMomentArt(
     flight,
     atlas,
     gameIcon,
-    heroPortrait,
+    // Like the card on screen: an outfit whose art is missing is drawn as the first knight, never as an empty dais.
+    heroPortrait: heroPortrait ?? (await get('wardrobe/knight-0')),
     heroAnim,
     dais,
     seal,
@@ -1306,13 +1312,16 @@ async function recordWithMime(
       recorder.onstop = () => resolve()
     })
 
+    // Set by the frame loop below. Cancel has to end that loop: only marking it finished here left it
+    // waiting forever, with the screen stuck on "Recording" and Share switched off.
+    let endLoop: (() => void) | null = null
     const onAbort = () => {
-      finished = true
       try {
         if (recorder && recorder.state !== 'inactive') recorder.stop()
       } catch {
         // Ignore stop errors during abort.
       }
+      endLoop?.()
     }
     signal?.addEventListener('abort', onAbort, { once: true })
 
@@ -1345,6 +1354,7 @@ async function recordWithMime(
           resolveLoop()
         }, 60)
       }
+      endLoop = finishLoop
 
       const tick = () => {
         if (finished) return

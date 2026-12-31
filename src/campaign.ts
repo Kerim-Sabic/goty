@@ -7,17 +7,18 @@ import {touchdownCards} from '../packages/game-core/touchdown'
 import {topCards} from '../packages/game-core/top'
 import {lassoView,type LassoRound} from '../packages/game-core/lasso'
 import {chain} from '../packages/game-core/scale'
-import {init, reward,type Save,type Card} from '../packages/game-core/progress'
+import {init, reward,atlasCards,type Save,type Card} from '../packages/game-core/progress'
+import {shapeOfBackup} from '../packages/game-core/backup'
+import {openSave} from './saveSlot'
 import type {Finished,Ticket} from './Arcade'
 import {getLocales} from 'expo-localization'
 
 export const local='traveller'
-export const storageKey='witlands.journey.2'
 export const crewNames=['Greenfinches','Red Foxes','Kingfishers','Night Owls','Wildcats','Sea Wolves']
 export type Journey={lastSettlement?:string,reserves?:Record<string,World>,save:Save,solo:World,realm?:World,preview:Record<number,number>,territory:boolean}
 export function worldOf(j:Journey){return j.save.crew==null?j.solo:j.realm!}
 export function putWorld(j:Journey,w:World):Journey {
- return {...j,[j.save.crew==null?'solo':'realm']:w,save:{...j.save,keepsakes:settleSeason(j.save,w,local),world:worldOf(j).season!==w.season?(j.save.world+1)%6:j.save.world,scouts:w.players[local].scouts}}
+ return {...j,[j.save.crew==null?'solo':'realm']:w,save:{...j.save,keepsakes:settleSeason(j.save,w,local,Date.now()),world:worldOf(j).season!==w.season?(j.save.world+1)%6:j.save.world,scouts:w.players[local].scouts}}
 }
 export function current(w:World,clock=Date.now()){
  const now=Math.max(w.now,clock)
@@ -26,25 +27,26 @@ export function current(w:World,clock=Date.now()){
 export function newWorld(crew=0,small=true,now=Date.now()){
  return opponents(joinCrew(createWorld(seedFor('Cloud fleet',small?1:0),small,now),local,crew,now),local)
 }
-export function loadJourney():Journey {
+export function loadJourney(){
  const code=getLocales()[0]?.languageCode
  const fresh=init(code==='bs'||code==='hr'||code==='sr'?code:'en')
- const empty={save:fresh,solo:newWorld(),preview:{},territory:false}
- try {
-  const file=JSON.parse(localStorage.getItem(storageKey)??'null')
-  if(file?.save?.version===2&&file.solo?.players?.[local]){
-   file.save={...fresh,...file.save,settings:{...fresh.settings,...file.save.settings}}
-   if(!file.realm?.players?.[local])file.save.crew=null
-   return file
-  }
-  const v1=JSON.parse(localStorage.getItem('witlands.save.1')??'null')
-  if(v1){
-   fresh.started=!!v1.captured
-   for(const key of ['sound','haptics','reduced','calm','large'] as const)if(typeof v1[key]==='boolean')fresh.settings[key]=v1[key]
-   if(v1.attempts>0)fresh.stats.scale={best:v1.best,xp:v1.best,count:v1.attempts,total:v1.best}
-  }
- }catch{}
- return empty
+ return openSave<Journey>(()=>localStorage,file=>{
+   if(file?.save?.version!==2)return
+   const save={...fresh,...file.save,settings:{...fresh.settings,...file.save.settings}}
+   if(!file.realm?.players?.[local])save.crew=null
+   const v={...file,save,preview:file.preview??{},territory:!!file.territory}
+   if(!shapeOfBackup(v))return
+   save.atlas=atlasCards(save.atlas)
+   return v
+ },v1=>{
+   if(v1){
+     fresh.started=!!v1.captured
+     for(const key of ['sound','haptics','reduced','calm','large'] as const)if(typeof v1[key]==='boolean')fresh.settings[key]=v1[key]
+     if(Number.isSafeInteger(v1.attempts)&&v1.attempts>0&&Number.isInteger(v1.best)&&v1.best>=0&&v1.best<=100)
+      fresh.stats.scale={best:v1.best,xp:v1.best,count:v1.attempts,total:v1.best}
+   }
+   return {save:fresh,solo:newWorld(),preview:{},territory:false}
+ })
 }
 export function discoveries({ticket,round,moves}:Finished):Card[]{
  if(ticket.id==='touchdown')return touchdownCards(round,moves)
@@ -58,7 +60,7 @@ export function discoveries({ticket,round,moves}:Finished):Card[]{
  }
  if(ticket.id==='scale')return [round.piece,round.reference].map(n=>{
   const o=chain[n]
-  return {id:o.qid,name:o.name,art:'scale/'+o.id,description:o.truth+' '+o.unit+' · '+o.axis}
+  return {id:'scale:'+o.qid,name:o.name,art:'scale/'+o.id,description:o.truth+' '+o.unit+' · '+o.axis}
  })
  if(ticket.id==='nobody')return (moves as NobodyMoves).answers.flatMap((x,i)=>{
   const r=nobodyResult(round,i,x.text)

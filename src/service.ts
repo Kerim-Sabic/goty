@@ -84,8 +84,28 @@ export function useService(){
  },[request,user,daily,refresh])
  useEffect(()=>{
     if(hostedTest||!configured)return
-    const sub=backend().auth.onAuthStateChange((event,session)=>identify(session?.user.id))
-    return ()=>sub.data.subscription.unsubscribe()
+    const auth=backend().auth
+    let version=0
+    const sub=auth.onAuthStateChange((_event,session)=>{version++;identify(session?.user.id)})
+    // A second tab may have signed out even when BroadcastChannel is absent.
+    // Never infer authentication from another tab's event payload.
+    const reconcile=()=>{
+      const check=++version
+      void auth.getSession().then(({data,error})=>{
+        if(check===version)identify(error?undefined:data.session?.user.id)
+      }).catch(()=>{if(check===version)identify(undefined)})
+    }
+    if(Platform.OS==='web'){
+      window.addEventListener('storage',reconcile)
+      window.addEventListener('focus',reconcile)
+    }
+    return ()=>{
+      version++;sub.data.subscription.unsubscribe()
+      if(Platform.OS==='web'){
+        window.removeEventListener('storage',reconcile)
+        window.removeEventListener('focus',reconcile)
+      }
+    }
  },[])
  useEffect(()=>{
     const handle=AppState.addEventListener('change',state=>visible(state==='active'))

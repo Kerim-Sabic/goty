@@ -5,11 +5,18 @@
 // Every reply carries the server clock. The client only ever sends moves, never a score or a time.
 import type {Difficulty, GameId, Locale, Mode} from '../packages/game-core/common.ts'
 import type {NobodySnapshot} from '../packages/game-core/nobody.ts'
+import type {PublicLook} from '../packages/game-core/publicLook.ts'
 import type {SiegeMove, SiegeOutcome, SiegeState} from '../packages/game-core/siege.ts'
 import type {Building, Phrase, World} from '../packages/game-core/world.ts'
 
 // Version 2 requires the same cross-list answer matcher on client and server.
+// Public looks (op look.set and the look fields below) are optional on both sides, so the number stays.
 export const WIRE = 2
+
+/** The hero and outfit a player lets others see: {role, skin} and nothing else. A missing look means the
+ * player never chose one (an older app): draw fallbackLook(seat) from packages/game-core/publicLook.ts.
+ * A paid outfit is only ever sent while the shop's record proves it is owned. */
+export type {PublicLook}
 
 /** Assignable to the Ticket in src/Arcade.tsx: id is the game, key is the server's one-use round key. */
 export type Ticket = {
@@ -34,10 +41,18 @@ export type Ticket = {
 }
 
 export type Me = {id: string, crew: number, banners: number, scouts: number}
+/** A capture as everybody in the realm may see it: the hex, the crew that took it, and what its captor wore
+ * at that moment. It names nobody. Newest last, this season only, at most twelve. */
+export type Capture = {at: number, hex: number, crew: number, look?: PublicLook}
 /** A World safe for one crew: hidden hexes, rival stores and other player ids are masked. */
-export type Realm = {realm: string, v: number, world: World, me: Me}
+export type Realm = {
+  realm: string, v: number, world: World, me: Me
+  /** Looks by the same names as world.players and crews[].members: your own key, aliases for everyone else. */
+  looks?: Record<string, PublicLook>
+  captures?: Capture[]
+}
 
-export type Seat = {ready: boolean, started: boolean, done: boolean, progress: number, score: number | null, ms: number | null}
+export type Seat = {ready: boolean, started: boolean, done: boolean, progress: number, score: number | null, ms: number | null, look?: PublicLook}
 export type Duel = {
   id: string, code: string, game: GameId, difficulty: Difficulty, variant?: string, sync: boolean
   state: 'open' | 'ready' | 'live' | 'done'
@@ -66,6 +81,8 @@ export type Match = {
   state: SiegeState
   outcome: SiegeOutcome | null
   crews?: [number, number]
+  /** By seat: the look of the player sitting there, null for an empty seat or a bot. Absent from an older server. */
+  looks?: (PublicLook | null)[]
 }
 
 export type Feed = {id: number, at: number, type: 'war' | 'duel' | 'siege' | 'report', data: Record<string, unknown>}
@@ -98,6 +115,7 @@ export type Ask =
   | {op: 'siege.state', match: string}
   | {op: 'siege.move', match: string, move: SiegeMove}
   | {op: 'siege.leave', match: string}
+  | {op: 'look.set', look: PublicLook}
 
 export type Finish = {
   score: number
@@ -141,6 +159,8 @@ export type Answers = {
   'siege.state': {match: Match}
   'siege.move': {match: Match, accepted: boolean}
   'siege.leave': {}
+  /** The look as other players see it right now: a paid outfit without proof comes back as outfit 0. */
+  'look.set': {look: PublicLook}
 }
 
 /** HTTP 200 unless noted. A refusal changes nothing on the server. */

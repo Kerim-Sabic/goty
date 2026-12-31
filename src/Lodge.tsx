@@ -1,27 +1,42 @@
-import React,{useEffect,useRef,useState} from 'react'
-import {View,ScrollView,Switch,TextInput,Platform} from 'react-native'
+import React,{useEffect,useMemo,useRef,useState} from 'react'
+import {View,ScrollView,FlatList,TextInput,Platform,KeyboardAvoidingView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {ids,type Locale} from '../packages/game-core/common'
 import {gameRank,heroLevel,roles,outfits,nextPrize,collect,type Role,type Save,type Card} from '../packages/game-core/progress'
-import {T,Tap,CTA,Pic,row,center,spread,white,ink,gold,fill,useScreen} from './ui'
+import {ArrowFace,IconFace,T,Tap,CTA,Pic,row,center,spread,white,ink,gold,fill,useScreen} from './ui'
 import {Back,navy,Tabs} from './Chrome'
 import {Frame,useTimeline} from './Motion'
 import {SkyWorld} from './Realms'
 import {translate} from './words'
-import {outfitAsset,activeMonthly,monthlyNames} from '../packages/game-core/monthly'
+import {outfitAsset,wearableMonths,monthlyNames} from '../packages/game-core/monthly'
 import {Pin} from './Pin'
 import {fx} from './sound'
+import {FounderFrame} from './FirstFlight'
+import {track} from './analytics'
 import {titles} from './Arcade'
+import {art as artwork} from './art'
+import {worn} from '../packages/game-core/achievements'
+import {foldNobody} from '../packages/game-core/nobody'
+import prompts from '../content/nobody/prompts.json'
 
 export type Hub={save:Save,set:(p:Partial<Save>)=>void,go:(v:string)=>void}
 export const cap=(s:string)=>s.slice(0,1).toUpperCase()+s.slice(1)
+import {wornKeeper} from '../packages/game-core/expedition'
+import {wordsFor} from './bridgeCopy'
 export const heroPic=outfitAsset
-export function Character({role,skin,width,cheer=false}:{role:Role,skin:number,width:number,cheer?:boolean}){
+export function Character({role,skin,width,cheer=false,portrait=false,custom}:{custom?:string,role:Role,skin:number,width:number,cheer?:boolean,portrait?:boolean}){
+ if(portrait&&skin===17)return <View pointerEvents="none" style={{...center,width,height:width}}>
+  <Character role={role} width={width*.76} skin={skin} cheer={cheer}/>
+  <View style={fill}><FounderFrame size={width}/></View>
+ </View>
+ return <Pose custom={custom} role={role} skin={skin} width={width} cheer={cheer}/>
+}
+function Pose({role,skin,width,cheer,custom}:{custom?:string,role:Role,skin:number,width:number,cheer:boolean}){
  const {reduced,calm}=useScreen()
- const t=useTimeline(skin===4?1600:1670,cheer||skin===4,skin===4,skin===4?10:24)
- const name=heroPic(role,skin)
+ const t=useTimeline(skin===4?1600:1670,!calm&&(cheer||skin===4),skin===4,skin===4?10:24)
+ const name=custom??heroPic(role,skin)
  if(!reduced&&!calm&&skin===4)return <Frame name={name+'-loop'} size={width} rows={4} index={Math.min(15,Math.floor(t*16))}/>
- if(!reduced&&!calm&&cheer&&t<1)return <Frame name={name+'-cheer'} size={width} index={Math.min(11,Math.floor(t*12))}/>
+ if(!reduced&&!calm&&cheer&&t<1&&artwork[name+'-cheer'])return <Frame name={name+'-cheer'} size={width} index={Math.min(11,Math.floor(t*12))}/>
  return <Pic name={name} size={width}/>
 }
 export function Titlebar({label,back,tail}:{label:string,back:()=>void,tail?:React.ReactNode}){
@@ -31,75 +46,109 @@ export function Titlebar({label,back,tail}:{label:string,back:()=>void,tail?:Rea
    {tail??<View style={{width:44}}/>}
  </View>
 }
-export function Option({label,action,note,icon,tid}:{label:string,action:()=>void,note?:string,icon?:string,tid?:string}){
- return <Tap label={label} testID={tid} onPress={action}>
-   <View style={{...spread,paddingVertical:12,gap:11,borderTopWidth:1,borderColor:'#33506F'}}>
-    {icon&&<Pic name={icon} size={43}/>}
-    <View style={{flex:1,gap:2}}>
-      <T size={19} title color={white} style={{textAlign:'left'}}>{label}</T>
-      {note&&<T size={15} color="#B3D2E6" style={{textAlign:'left'}}>{note}</T>}
+export function Option({label,action,note,icon,tid,disabled,tone='slate'}:{label:string,action:()=>void,note?:string,icon?:string,tid?:string,disabled?:boolean,tone?:'blue'|'slate'|'danger'}){
+ return <Tap face={tone} label={label} testID={tid} onPress={action} disabled={disabled} style={{minHeight:54,marginVertical:2}}>
+   <View style={{...spread,width:'100%',paddingHorizontal:15,paddingTop:note?11:7,paddingBottom:note?17:10,gap:10}}>
+    {icon&&<Pic name={icon} size={40}/>}
+    <View style={{flex:1,minWidth:0,gap:1}}>
+      <T size={18} title color={white} style={{textAlign:'left'}}>{label}</T>
+      {note&&<T size={15} color={tone==='danger'?white:'#D9EFFF'} style={{textAlign:'left'}}>{note}</T>}
     </View>
-    <Pic name="icons/back" size={22} style={{transform:[{rotate:'180deg'}]}}/>
+    <Pic name="icons/back" size={21} style={{transform:[{rotate:'180deg'}]}}/>
    </View>
  </Tap>
 }
-export function Hero({save,set,go,picking=false}:Hub&{picking?:boolean}){
+function CollectionLink({label,icon,note,tid,action,ready=false}:{label:string,icon:string,note:string,tid:string,action:()=>void,ready?:boolean}){
+ const {h}=useScreen(),small=h<690
+ return <Tap face={ready?'gold':'blue'} label={label} testID={tid} onPress={action} style={{flex:1,justifyContent:'flex-start'}}>
+   <View style={{...center,width:'100%',paddingHorizontal:8,paddingBottom:small?19:20,gap:1}}>
+     <Pic name={icon} size={small?44:54} style={{marginTop:small?-12:-14}}/>
+     <T title color={ready?ink:white} size={small?16:18}>{label}</T>
+     <T color={ready?ink:'#E2F2FF'} size={15}>{note}</T>
+   </View>
+ </Tap>
+}
+export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boolean,distinction?:React.ReactNode}){
  const {w,h,large}=useScreen()
- const [role,choose]=useState(save.role),[skin,wear]=useState(save.skin),[pose,cheer]=useState(0)
- const size=Math.min(w*.69,h*(picking?.35:.274))
- const special=activeMonthly(save,role),looks=special?[0,1,2,3,4,special.skin]:[0,1,2,3,4]
- const step=(by:number)=>wear(looks[(looks.indexOf(skin)+looks.length+by)%looks.length])
- const unlock=skin>=5?special?.skin===skin:save.heroSkins.includes(role+'-'+skin)
+ const [role,choose]=useState(save.role),[preview,wear]=useState<number>(),[pose,cheer]=useState(0)
+ const compact=h<690&&!picking,size=Math.min(w*.69,h*(picking?.35:compact?.20:.274))
+ const monthly=wearableMonths(save,role)
+ const looks=[0,1,2,3,4,...monthly,...(save.owned.includes('starter')?[17]:[])]
+ const current=role===save.role&&looks.includes(save.skin)?save.skin:0
+ const skin=preview!=null&&looks.includes(preview)?preview:current
+ const step=(by:number)=>wear(prev=>{
+  const index=looks.indexOf(prev??current)
+  return looks[((index<0?0:index)+looks.length+by)%looks.length]
+ })
+ const ready=!!nextPrize(save),pin=worn(save)
+ const count=3-save.rounds%3
+ const remaining=translate(save.locale,count+(count===1?' round':' rounds'))
+ const until=save.locale==='en'?remaining+' left':(save.locale==='sr'?'Још ':'Još ')+remaining
+ const unlock=skin===17?save.owned.includes('starter'):skin>=5?monthly.includes(skin):save.heroSkins.includes(role+'-'+skin)
  const owned=skin===4?save.owned.includes('divine-'+role):unlock
- const equipped=role===save.role&&save.skin===skin
+ const keeper=wornKeeper(save)
+ const wearing=role===save.role&&preview===undefined?keeper:undefined
+ const equipped=role===save.role&&save.skin===skin&&(!keeper||!!wearing)
  function act(){
+   if(wearing){if(picking)go('War');return}
    if(!owned){if(skin===4)go('Shop/divine-'+role);return}
-   set({role,skin,chosen:true});fx('level-up');cheer(pose+1)
+   set({role,skin,chosen:true});wear(undefined);fx('level-up');cheer(pose+1)
+   if(skin===17||skin===4)track('cosmetic_equipped',{product:skin===17?'starter':'divine-'+role})
    if(picking)go('War')
  }
  const levels=heroLevel(save.xp)
  return <View style={{flex:1,backgroundColor:navy}}>
    <SkyWorld world={skin===4?4:save.world} flight={false}/>
    <LinearGradient colors={['#0A192144','#0D203B00',navy,navy]} locations={[0,.21,.59,1]} style={fill}/>
-   <Titlebar label={picking?'Pick your hero':'Hero'} back={()=>go('Map')} tail={<Tap label="Settings" onPress={()=>go('Settings')}><Pic name="icons/gear" size={40}/></Tap>}/>
-   <ScrollView contentContainerStyle={{paddingHorizontal:17,paddingBottom:14,flexGrow:1}}>
+   <Titlebar label={picking?'Pick your hero':'Hero'} back={()=>go('Map')} tail={<Tap label="Settings" style={center} onPress={()=>go('Settings')}><IconFace><Pic name="icons/gear" size={30}/></IconFace></Tap>}/>
+   <ScrollView contentContainerStyle={{paddingHorizontal:compact?11:17,paddingBottom:14,flexGrow:1}}>
+    <View pointerEvents="none" style={{...fill,top:size+105,backgroundColor:navy}}>
+     <LinearGradient colors={['#0D203B00',navy]} style={{position:'absolute',top:-105,left:0,right:0,height:106}}/>
+    </View>
     <View style={{...center,gap:1}}>
-     <T color={gold} title size={17} style={{textShadowColor:ink,textShadowRadius:3}}>LEVEL {levels}   ·   {save.xp%250} / 250 XP</T>
+     <T color={gold} title size={17} style={{textShadowColor:ink,textShadowOffset:{width:0,height:1},textShadowRadius:4}}>LEVEL {levels}   ·   {save.xp%250} / 250 XP</T>
      <Tap label="Celebrate" onPress={()=>{cheer(pose+1);fx('good-hit')}}>
-      <Character key={role+skin+pose} role={role} skin={skin} cheer={pose>0} width={size}/><Pin save={save} size={size*.32}/>
+      <Character portrait custom={wearing?.art} key={role+skin+pose} role={role} skin={skin} cheer={pose>0} width={size}/><Pin save={save} size={size*.32}/>
+      {distinction&&<View pointerEvents="none" style={{position:'absolute',top:0,right:-15}}>{distinction}</View>}
      </Tap>
-     <T color={white} title size={large?24:31} style={{textShadowColor:ink,textShadowOffset:{width:0,height:2},textShadowRadius:5}}>{cap(role)}</T>
-     <View style={{...row,gap:9,marginVertical:6}}>
-      {roles.map(r=><Tap key={r} label={cap(r)} onPress={()=>{choose(r);wear(0);cheer(pose+1)}}>
-        <View style={{...center,width:w*.177,height:w*.177,borderWidth:2,borderRadius:w*.09,backgroundColor:role===r?'#FECE55':navy,borderColor:role===r?'#FFF6BB':'#749ABC'}}>
-          <Pic name={heroPic(r,0)} size={w*.161}/>
-        </View>
+     <T color={white} title size={compact?20:large?24:31} style={{textShadowColor:ink,textShadowOffset:{width:0,height:2},textShadowRadius:5}}>{cap(role)}</T>
+     <View style={{...row,gap:9,marginVertical:compact?3:6}}>
+      {roles.map(r=><Tap key={r} label={cap(r)} selected={r===role} onPress={()=>{choose(r);wear(undefined);cheer(pose+1)}}>
+        <IconFace active={role===r} size={w*.18}>
+          <Pic name={r===save.role&&keeper?keeper.art:heroPic(r,r===save.role?save.skin:0)} size={w*.146}/>
+        </IconFace>
+        {r===save.role&&role!==r&&<Pic name="icons/medal" size={w*.056} style={{position:'absolute',right:-1,bottom:0}}/>}
       </Tap>)}
      </View>
     </View>
-    {!picking&&<View style={{...spread,marginVertical:7}}>
-     <Tap label="Previous outfit" style={center} onPress={()=>step(-1)}><Pic name="icons/back" size={30}/></Tap>
-     <View style={{flex:1}}><T color={white} title size={24}>{outfits[skin]??monthlyNames[skin-5]}</T>
+    {!picking&&<View style={{...spread,marginVertical:compact?4:7}}>
+     <Tap label="Previous outfit" style={center} onPress={()=>step(-1)}><ArrowFace/></Tap>
+     <View accessibilityLiveRegion="polite" style={{flex:1}}><T color={white} title size={compact?20:24}>{wearing?wearing.name[save.locale]:skin===17?'First Flight':outfits[skin]??monthlyNames[skin-5]}</T>
       <T color={gold} size={15}>{equipped?'Equipped':owned?'In wardrobe':skin===4?'Shop exclusive':'Earned in the free chest'}</T></View>
-     <Tap label="Next outfit" style={center} onPress={()=>step(1)}><Pic name="icons/back" size={30} style={{transform:[{rotate:'180deg'}]}}/></Tap>
+     <Tap label="Next outfit" style={center} onPress={()=>step(1)}><ArrowFace forward/></Tap>
     </View>}
-    {(picking||!equipped)&&<CTA label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>}
+    {(picking||!equipped)&&<CTA size={compact&&large?20:24} label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>}
     {!picking&&<>
-      <Option icon="treasure/closed" label="Outfit chest" tid="chest" note={nextPrize(save)?'Ready to open':save.opened===12?'Collection complete':'Next outfit in '+(3-save.rounds%3)+(save.rounds%3===2?' round':' rounds')} action={()=>go('Treasure')}/>
-      <Option icon="icons/map" label="The Atlas" note={save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')} action={()=>go('Atlas')}/>
+      <View style={{flexDirection:'row',gap:10,marginTop:compact?18:23,marginBottom:10}}>
+       <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={ready?'Ready to open':save.opened===12?'Collection complete':until} action={()=>go('Treasure')}/>
+       <CollectionLink icon="icons/map" label="The Atlas" tid="atlas" note={save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')} action={()=>go('Atlas')}/>
+      </View>
+      {save.bridge&&<Option icon="petalreach/0" label={wordsFor(save.locale)('wardrobe')} note={keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>}
       <Option icon="icons/medal" label="My ranks" note={save.rounds+(save.rounds===1?' round played':' rounds played')} action={()=>go('Ranks')}/>
-      <Option icon="icons/crown" label="Season rewards" action={()=>go('Pass')}/>
+      <Option icon="icons/crown" label="Season rewards" note={pin?.title} action={()=>go('Pass')}/>
+      <Option icon="icons/banner" label="Events" tid="hero-events" action={()=>go('Events')}/>
       <Option icon="icons/medal" label="Witlands Plus" tid="plus" action={()=>go('Plus')}/>
-      <Option icon="icons/hero" label="Shop" note="Outfits, islands and gifts" action={()=>go('Shop')}/>
+      <Option icon="icons/hero" tone="blue" label="Shop" tid="hero-shop" note="Outfits, islands and gifts" action={()=>go('Shop')}/>
+      <Option icon="icons/map" label="Share your island" tid="invite-island" note="Invite a friend to play here" action={()=>go('Postcard')}/>
     </>}
    </ScrollView>
    {!picking&&<Tabs current="Hero" go={go}/>}
  </View>
 }
-export function Treasure({save,set,go}:Hub){
+export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
  const {w,h,reduced,calm}=useScreen()
- const [prize]=useState(()=>nextPrize(save))
- const [playing,begin]=useState(false)
+ const [claimed,begin]=useState<ReturnType<typeof nextPrize>>(()=>firstRole&&save.opened===1&&save.heroSkins.includes(firstRole+'-1')?{role:firstRole,skin:1}:undefined)
+ const prize=claimed??nextPrize(save),playing=!!claimed
  const once=useRef(false)
  const t=useTimeline(1125,playing,false,60)
  const width=Math.min(w*.97,350,h*.456)
@@ -116,47 +165,130 @@ export function Treasure({save,set,go}:Hub){
  return <View style={{flex:1,backgroundColor:navy}}>
   <SkyWorld world={4} flight={false}/><LinearGradient colors={['#0D203B44','#0D203B25',navy]} style={fill}/>
   <Titlebar label="Outfit chest" back={()=>go('Hero')}/>
-  <View style={{...center,flex:1}}>
+  <ScrollView contentContainerStyle={{...center,flexGrow:1,paddingHorizontal:8}}>
     <T color={gold} title size={18}>{playing?'YOURS TO KEEP':'FREE REWARD'}</T>
-    <T color={white} title size={30}>{prize?outfits[prize.skin]+' '+cap(prize.role):save.opened<12?'Win a new outfit':'Collection complete'}</T>
+    <T color={white} title size={h<690?23:30}>{prize?outfits[prize.skin]+' '+cap(prize.role):save.opened<12?'Win a new outfit':'Collection complete'}</T>
     <View style={{width,height:width}}>
       {!playing||n===26?<Pic name={playing?'treasure/open':'treasure/closed'} size={width}/>:null}
       {!calm&&!reduced&&[0,1,2].map(page=><Frame key={page} name={'treasure/reveal-'+page} size={width} columns={3} rows={3} index={n%9} style={{position:'absolute',opacity:playing&&n<26&&Math.floor(n/9)===page?1:0}}/>)}
       {prize&&n>=12&&<Pic name={heroPic(prize.role,prize.skin)} size={item} style={{position:'absolute',left:(318+22*ease)*width/650-item/2,top:(361-159*ease-19*Math.sin(Math.PI*p))*width/650-item/2}}/>}
     </View>
     <T color={white} size={18}>{playing?'Added to your wardrobe':prize?'This exact outfit is inside.':save.opened<12?'Play '+(3-save.rounds%3)+' more to unlock it.':'All twelve earned outfits are yours.'}</T>
-  </View>
-  <CTA style={{margin:20}} label={playing?'Wear it':prize?'Open chest':'Play a round'} disabled={playing&&n<26} onPress={()=>{
+  </ScrollView>
+  {playing&&n===26&&save.opened===1&&save.rounds>=3&&!save.owned.includes('starter')&&<Tap testID="chest-try" face="blue" label="Try First Flight" style={{minHeight:50,marginHorizontal:h<690?12:20}}
+   onPress={()=>go('Try/starter')}>
+   <View style={{...row,width:'100%',paddingHorizontal:14,gap:7}}><Pic name="icons/hero" size={32}/><T title size={17} color={white} style={{flexShrink:1}}>Try First Flight</T></View>
+  </Tap>}
+  <CTA key={playing?'wear':'claim'} style={{margin:h<690?12:20}} label={playing?'Wear it':prize?'Open chest':'Play a round'} disabled={!!claimed&&(n<26||!save.heroSkins.includes(claimed.role+'-'+claimed.skin))} onPress={()=>{
     if(!prize){go('Play');return}
-    if(playing){set({role:prize.role,skin:prize.skin,chosen:true});go('Hero');return}
+    if(claimed){set({role:claimed.role,skin:claimed.skin,chosen:true});go('Hero');return}
     if(once.current)return
-    once.current=true;set(collect(save));begin(true)
+    const {opened,heroSkins}=collect(save)
+    if(opened===1)track('first_chest_opened')
+    once.current=true
+    // Only patch chest fields. A concurrent update may have changed other rewards.
+    set({opened,heroSkins});begin(prize)
   }}/>
  </View>
 }
-export function Collections({save,go,ranks=false}:Hub&{ranks?:boolean}){
- const [filter,search]=useState('')
- const found=save.atlas.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase()))
- return <View style={{flex:1,backgroundColor:navy}}>
-  <Titlebar label={ranks?'My ranks':'The Atlas'} back={()=>go('Hero')}/>
-  {!ranks&&<View style={{paddingHorizontal:19,gap:8}}>
-    <T size={17} color={gold}>{save.atlas.length}{save.atlas.length===1?' permanent discovery':' permanent discoveries'}</T>
-    <TextInput placeholder={translate(save.locale,'Find a discovery')} value={filter} onChangeText={search} placeholderTextColor="#456076" style={{color:navy,backgroundColor:white,padding:12,fontSize:18,borderRadius:10,fontFamily:'Onest'}}/>
-  </View>}
-  <ScrollView contentContainerStyle={{padding:19}}>
-   {ranks?ids.map(id=>{
+const atlasText={
+ en:{latest:'Newest',first:'Oldest',clear:'Clear search',order:'Reverse order',hands:'Hands'},
+ bs:{latest:'Najnovije',first:'Najstarije',clear:'Obriši pretragu',order:'Obrni redoslijed',hands:'Ruke'},
+ hr:{latest:'Najnovije',first:'Najstarije',clear:'Obriši pretragu',order:'Obrni redoslijed',hands:'Ruke'},
+ sr:{latest:'Најновије',first:'Најстарије',clear:'Обриши претрагу',order:'Обрни редослед',hands:'Руке'},
+}
+const questions=new Map(prompts.map(p=>[p.id.replaceAll('_',' '),p.question]))
+const sources=new Map([['games/scales',titles.top],['games/parachute',titles.touchdown],
+ ['games/dial',titles.lockpick],['games/rope',titles.lasso],['realm/0',titles.nobody]])
+
+// Old cards store the wording from the round. Only localize known metadata,
+// keeping the original (including the recorded hand count) searchable.
+function discovery(card:Card,index:number,locale:Locale){
+ const art=card.art??'',description=card.description??'',name=card.name
+ const scale=art.startsWith('scale/')
+ const source=translate(locale,scale?titles.scale:sources.get(art)??'')
+ const tr=(text:string)=>translate(locale,text)
+ let detail=description
+ if(scale)detail=description.split(' · ').map(tr).join(' · ')
+ if(art==='realm/0'){
+  const hit=/^(.+) · (\d{1,3}) \/ 100 hands$/.exec(description)
+  const question=hit&&questions.get(hit[1])
+  if(question)detail=question[locale]+'\n'+atlasText[locale].hands+' '+hit[2]+' / 100'
+ }
+ if(art==='games/dial'&&description===titles.lockpick)detail=''
+ const label=scale?tr(name):name
+ const fields=[name,description,label,detail,source]
+ const icon=Object.hasOwn(artwork,art)?art:'icons/seal'
+ return {id:card.id,icon,index,label,detail,source,search:[...new Set(fields)].map(foldNobody)}
+}
+
+function Atlas({save}:{save:Save}){
+ const {locale,atlas}=save,{w,large}=useScreen(),copy=atlasText[locale],small=w<360
+ const [filter,search]=useState(''),[oldest,order]=useState(false),[focused,focus]=useState(false)
+ const query=foldNobody(filter)
+ const records=useMemo(()=>atlas.map((c,i)=>discovery(c,i,locale)),[atlas,locale])
+ const found=useMemo(()=>{
+  const matches=query?records.filter(r=>r.search.some(field=>field.includes(query))):records
+  return oldest?matches:matches.slice().reverse()
+ },[records,query,oldest])
+ const prompt=translate(locale,'Find a discovery')
+ const sort=oldest?copy.first:copy.latest
+ const total=atlas.length+(small?' ':' permanent ')+(atlas.length===1?'discovery':'discoveries')
+ return <View style={{flex:1}}>
+  <View style={{paddingHorizontal:small?12:17}}>
+   <View style={{...row,backgroundColor:'#FFF9EA',borderRadius:14,borderWidth:2,borderColor:focused?gold:'#E9D4AC'}}>
+    <TextInput accessibilityLabel={prompt} placeholder={prompt} value={filter} onChangeText={search}
+      onFocus={()=>focus(true)} onBlur={()=>focus(false)} returnKeyType="search" autoCorrect={false} autoCapitalize="none" placeholderTextColor="#456076"
+      style={{flex:1,minWidth:0,minHeight:46,borderRadius:12,paddingHorizontal:13,paddingVertical:8,color:navy,fontSize:large?20:18,fontFamily:'Onest'}}/>
+    {!!filter&&<Tap testID="atlas-clear" label={copy.clear} onPress={()=>search('')} style={center}><IconFace size={36}><T title color={white} size={21}>×</T></IconFace></Tap>}
+   </View>
+   <View style={{...spread,gap:8,minHeight:44,marginVertical:6}}>
+    <View style={{flex:1}} accessibilityLiveRegion="polite">
+     <T size={15} color={white} style={{textAlign:'left'}}>{query?found.length+' / '+atlas.length:total}</T>
+    </View>
+    {atlas.length>1&&<Tap face="blue" testID="atlas-order" label={sort+', '+copy.order} onPress={()=>order(v=>!v)} style={{...center,paddingHorizontal:13}}>
+      <View style={{...row,gap:5}}>
+       <T title size={16} color={white} verbatim>{sort}</T>
+       <Pic name="icons/back" size={19} style={{transform:[{rotate:oldest?'90deg':'-90deg'}]}}/>
+      </View>
+    </Tap>}
+   </View>
+  </View>
+  <FlatList key={query+'-'+oldest} testID="atlas-list" data={found} keyExtractor={item=>item.id}
+    initialNumToRender={7} maxToRenderPerBatch={6} windowSize={5} keyboardShouldPersistTaps="handled"
+    keyboardDismissMode="on-drag" style={{flex:1}} contentContainerStyle={{paddingHorizontal:small?12:17,paddingBottom:9}}
+    ListEmptyComponent={<View style={{...center,gap:10,paddingVertical:22}}>
+      <Pic name="icons/map" size={75}/>
+      <T color={white}>{query?'No match':'Finish a round to record your first discovery.'}</T>
+    </View>}
+    renderItem={({item:{icon,index,label,detail,source}})=>{
+     const latest=index===atlas.length-1
+     return <View testID={'discovery-'+index} style={{...row,gap:11,padding:small?10:13,marginBottom:9,
+       backgroundColor:latest?'#214B74':'#163557',borderWidth:1,borderColor:latest?'#DBAC52':'#315477',borderRadius:16}}>
+      <Pic name={icon} size={small?55:71}/>
+      <View style={{flex:1,gap:3}}>
+       <T verbatim color={gold} size={15} style={{textAlign:'left'}}>#{index+1}{source?' · '+source:''}</T>
+       <T verbatim title size={small?19:22} color={white} style={{textAlign:'left'}}>{label}</T>
+       {!!detail&&<T verbatim color="#CCE8FF" size={16} style={{textAlign:'left'}}>{detail}</T>}
+      </View>
+     </View>
+    }}/>
+ </View>
+}
+export function Collections({save,go,ranks=false,returnTo='Hero'}:Hub&{ranks?:boolean,returnTo?:'Hero'|'Results'}){
+ const {h}=useScreen()
+ return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,backgroundColor:navy}}>
+  <Titlebar label={ranks?'My ranks':'The Atlas'} back={()=>go(returnTo)}/>
+  {ranks?<ScrollView contentContainerStyle={{padding:19}}>
+   {ids.map(id=>{
      const s=save.stats[id]
      return <View key={id} style={{...spread,paddingVertical:13,gap:12,borderBottomColor:'#41637D',borderBottomWidth:1}}>
        <Pic name={'realm/'+ids.indexOf(id)} size={57}/>
        <View style={{flex:1}}><T color={white} title style={{textAlign:'left'}}>{titles[id]}</T><T size={15} color={gold} style={{textAlign:'left'}}>{gameRank(s?.xp??0)} · {s?.count??0} played</T></View>
        <T size={23} color={white} title>{s?.best??'–'}</T>
      </View>
-   }):found.map(c=><View key={c.id} style={{...row,padding:10,gap:11,borderBottomColor:'#41637D',borderBottomWidth:1}}>
-     <Pic name={c.art??'icons/seal'} size={72}/>
-     <View style={{flex:1}}><T verbatim title size={21} color={white} style={{textAlign:'left'}}>{c.name}</T><T verbatim color={gold} style={{textAlign:'left'}}>{c.description}</T></View>
-    </View>)}
-   {!ranks&&!found.length&&<T color={white}>{filter?'No match':'Finish a round to record your first discovery.'}</T>}
-  </ScrollView>
-  <CTA label="Play" onPress={()=>go('Play')} style={{margin:16}}/>
- </View>
+   })}
+  </ScrollView>:<Atlas save={save}/>}
+  <CTA label="Play" onPress={()=>go('Play')} style={{margin:h<690?10:16}}/>
+ </KeyboardAvoidingView>
 }

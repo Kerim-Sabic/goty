@@ -4,8 +4,11 @@
 // version, a ticket settles once, and one daily ticket exists per player, game and day.
 import type {Difficulty, GameId, Locale, Mode} from '../packages/game-core/common.ts'
 import type {Feed} from './contract.ts'
+import type {LookRow} from './looks.ts'
 
 export type Doc<T = any> = {kind: string, id: string, v: number, tag: string | null, data: T}
+/** What the shop verified a player owns, and when (ms). The memory store has no shop: a test may stand in for one. */
+export type Rights = (user: string) => {owned: readonly string[], at: number} | null | undefined
 export type TicketRow = {
   key: string, user: string, kind: 'daily' | 'endless' | 'duel' | 'war' | 'raid'
   game: GameId, mode: Mode, seed: number, difficulty: Difficulty, locale: Locale, variant: string | null
@@ -46,6 +49,9 @@ export interface Store {
   feed(user: string, after: number, limit: number): Promise<Feed[]>
   feedHead(user: string): Promise<number>
   reports(user: string): Promise<ReportRow[]>
+  /** The look each of these players chose (the look of their player document), with the shop's own record
+   * of what they own. Players who never chose are left out. Only server/looks.ts decides what is shown. */
+  looks(users: string[]): Promise<Record<string, LookRow>>
   commit(batch: Batch): Promise<Commit>
   /** Remove a player everywhere: their own rows, and their id in every shared document. */
   forget(user: string): Promise<void>
@@ -82,8 +88,9 @@ export function forgotten(d: Doc, user: string): {tag: string | null, data: unkn
 const copy = <T>(value: T): T => value === undefined ? value : JSON.parse(JSON.stringify(value))
 export type Listener = (topic: string, event: string, payload: unknown) => void
 
-/** Everything lives in this object. Values are copied in and out as JSON, as a database would. */
-export function memoryStore() {
+/** Everything lives in this object. Values are copied in and out as JSON, as a database would.
+ * rights is for tests and development only: without it nobody owns anything, so no paid look is ever shown. */
+export function memoryStore(options: {rights?: Rights} = {}) {
   const docs = new Map<string, Doc>(), tickets = new Map<string, TicketRow>()
   const answers = new Map<string, {locale: Locale, prompt: string, qid: string, at: number}>()
   const frozen = new Map<string, Counts>()
@@ -124,6 +131,16 @@ export function memoryStore() {
     },
     async feedHead(user) { return feed.reduce((top, f) => f.user === user ? f.id : top, 0) },
     async reports(user) { return copy(reports.filter(r => r.user === user)) },
+    async looks(users) {
+      const out: Record<string, LookRow> = {}
+      for (const user of users) {
+        const look = docs.get(name('player', user))?.data?.look
+        if (look === undefined) continue
+        const proof = options.rights?.(user)
+        out[user] = copy({look, ...(proof ? {owned: [...proof.owned], at: proof.at} : {})})
+      }
+      return out
+    },
     async commit(batch) {
       for (const d of batch.docs ?? []) if ((docs.get(name(d.kind, d.id))?.v ?? 0) !== d.v) return 'conflict'
       for (const d of batch.drop ?? []) if ((docs.get(name(d.kind, d.id))?.v ?? 0) !== d.v) return 'conflict'

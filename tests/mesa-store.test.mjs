@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
 import {rights,mirrorRights} from '../packages/game-core/receipts.ts'
 import {init,reward} from '../packages/game-core/progress.ts'
-import {deliverable,products,tiers} from '../packages/game-core/catalog.ts'
+import {deliverable,dominionParts,compareDominion,products,tiers,seasonSku} from '../packages/game-core/catalog.ts'
 import {activeEmblem,archiveRound,historyStats} from '../packages/game-core/plus.ts'
 import {monthNames,monthlyOutfit,chooseMonthly,outfitAsset} from '../packages/game-core/monthly.ts'
 import {mayWear,worn,settleSeason} from '../packages/game-core/achievements.ts'
@@ -70,9 +70,9 @@ else process.env[env]=original
 after(()=>{hooks.deregister();delete globalThis.__witlandsStore})
 beforeEach(()=>{state={user:owner,offers:[cosmetic,monthly],calls:[],verifications:[],owned:[],link:'https://example.invalid/manage'}})
 
-test('nine eligible products, no charge for previews or stale store terms',async()=>{
+test('the founder set is eligible, no charge for unfinished previews or stale store terms',async()=>{
  assert.deepEqual(products.filter(p=>deliverable(p.id)).map(p=>p.id),[
-  'divine-knight','divine-mage','divine-rogue','divine-barbarian','capital-sun','capital-moon','season','plus-month','plus-year'
+  'divine-knight','divine-mage','divine-rogue','divine-barbarian','capital-sun','capital-moon','dominion','starter','season','plus-month','plus-year'
  ])
  for(const {id} of products.filter(p=>!deliverable(p.id))){
   state.offers.push({...cosmetic,identifier:id})
@@ -87,13 +87,80 @@ test('nine eligible products, no charge for previews or stale store terms',async
  assert.deepEqual(state.calls,[])
 })
 
-test('a valid quote cannot open pass sales, but an existing pass restores',async()=>{
+test('complete collection requires actual prices and blocks overlapping or already-owned purchases',async()=>{
+ const rows=['dominion',...dominionParts].map((identifier,i)=>({...cosmetic,identifier,currencyCode:'EUR',price:i?2:10,priceString:i?'€2':'€10'}))
+ assert.deepEqual(compareDominion(rows,'en'),{price:'€10',total:'€12.00',saving:'€2.00'})
+ assert.deepEqual(compareDominion(rows.slice(0,6)),{price:'€10'})
+ assert.deepEqual(compareDominion(rows.map((p,i)=>i===3?{...p,currencyCode:'USD'}:p)),{price:'€10'})
+ state.offers=rows
+ state.owned=[sku]
+ await assert.rejects(checkout(owner,'dominion','€10'),/part of this set/)
+ assert.equal(state.calls.length,0)
+ state.owned=[]
+ state.purchase=async()=>({})
+ await checkout(owner,'dominion','€10')
+ assert.ok(purchasePending(owner,sku))
+ await checkout(owner,sku,'€2')
+ assert.equal(state.calls.length,1)
+ state.owned=['dominion']
+ const rights=await checkout(owner,sku,'€2')
+ assert.ok(dominionParts.every(id=>rights.includes(id)))
+ assert.equal(purchasePending(owner,sku),false)
+ await checkout(owner,sku,'€2')
+ assert.equal(state.calls.length,1)
+ state.owned=[]
+ await checkout(owner,sku,'€2')
+ assert.equal(purchasePending(owner,'dominion'),true)
+ await checkout(owner,'dominion','€10')
+ assert.equal(state.calls.length,2)
+ clearPendingPurchases(owner)
+})
+
+test('an undated quote cannot open pass sales, but a legacy receipt restores',async()=>{
  state.offers.push({...cosmetic,identifier:'season'})
  assert.equal((await prices(owner)).season,undefined)
  await assert.rejects(checkout(owner,'season',quote),/Preview only/)
  state.owned=['season']
  assert.deepEqual(await checkout(owner),['season'])
  assert.deepEqual(state.calls,[['restore',owner]])
+})
+
+test('pass quotes bind to this account and exact UTC period, even for the same price',async t=>{
+ const now=Date.parse('2026-12-31T20:00Z')
+ t.mock.method(Date,'now',()=>now)
+ const previous=seasonSku(now-28*86400000),current=seasonSku(now)
+ state.offers=[previous,current,'season'].map(identifier=>({...cosmetic,identifier}))
+ state.owned=[previous,'season']
+ assert.deepEqual(await prices(owner),{season:quote})
+ await assert.rejects(checkout(other,'season',quote),/Preview only/)
+ await assert.rejects(checkout(owner,current,quote),/Preview only/)
+ assert.deepEqual(await checkout(owner,'season',quote),[previous,'season',current])
+ assert.deepEqual(await checkout(owner,'season',quote),[previous,'season',current])
+ Date.now.mock.mockImplementation(()=>now+28*86400000)
+ state.offers.push({...cosmetic,identifier:seasonSku()})
+ await assert.rejects(checkout(owner,'season',quote),/price changed/)
+ assert.deepEqual(state.calls,[['buy',owner,current]])
+})
+
+test('one First Flight receipt covers every class and supports deferred approval, restore and refund',async()=>{
+ const intro={...cosmetic,identifier:'starter',priceString:'1,99 €'}
+ state.offers=[intro]
+ const {starter}=await prices(owner)
+ assert.equal(starter,intro.priceString)
+ state.purchase=async()=>{throw {code:'20'}}
+ await assert.rejects(checkout(owner,'starter',starter),/pending/)
+ assert.equal(purchasePending(owner,'starter'),true)
+ assert.deepEqual(await checkout(owner,'starter',starter),[])
+ state.owned=['starter']
+ const restored=await checkout(owner)
+ assert.equal(purchasePending(owner,'starter'),false)
+ assert.deepEqual(await checkout(owner,'starter',starter),['starter'])
+ for(const role of ['knight','mage','rogue','barbarian']){
+  const worn=mirrorRights({...init(),role,skin:17},restored)
+  assert.equal(outfitAsset(role,worn.skin),'first-flight/'+role)
+  assert.equal(mirrorRights(worn,[]).skin,0)
+ }
+ assert.deepEqual(state.calls,[['buy',owner,'starter'],['restore',owner]])
 })
 
 test('purchase only mirrors the server, double taps and retries never repurchase',async()=>{
@@ -277,7 +344,7 @@ test('refund, exact expiry, grace and malformed snapshots fail closed',()=>{
 
 test('all 40 pins require actual play, 10 remain free and paid access grants no score, scout or XP',()=>{
  const world={start:jan,awards:[]}
- const users=[[],['season','plus-year',sku,'capital-moon']].map(owned=>{
+ const users=[[],[seasonSku(jan),'plus-year',sku,'capital-moon']].map(owned=>{
   const s={...init(),owned}
   return {...s,keepsakes:settleSeason(s,world,'local')}
  })
@@ -305,8 +372,8 @@ test('all 40 pins require actual play, 10 remain free and paid access grants no 
  assert.equal(refunded.xp,free.xp)
  assert.equal(access(refunded),10)
  const newSeason={...shown,keepsakes:settleSeason(shown,{start:jan+28*86400000,awards:[]},'local')}
- assert.equal(worn(newSeason),undefined)
- assert.equal(access(newSeason),10)
+ assert.equal(worn(newSeason).id,39)
+ assert.equal(access(newSeason),40)
 })
 
 test('outfit access follows UTC month, role and active Plus while permanent skins survive',()=>{

@@ -4,11 +4,14 @@ import { LinearGradient } from 'expo-linear-gradient'
 import type { Ask, Call, Fault, Match, Reply } from '../server/contract.ts'
 import type { Locale } from '../packages/game-core/common.ts'
 import type { SiegeMove, SiegeOutcome } from '../packages/game-core/siege.ts'
+import type { PublicLook } from '../packages/game-core/publicLook.ts'
 import { Siege } from './Siege'
 import { Frame, useTimeline } from './Motion'
 import { Clock, navy } from './Chrome'
 import { Screen, Pic, T, Tap, CTA, center, row, spread, fill, useScreen, white, gold } from './ui'
 import { liveCopy, type LiveLabel } from './liveSiegeCopy'
+import { Face, Seat, lookText, useLookSheet } from './PublicLook'
+import { translate } from './words'
 
 export type LiveSiegeProps = {
   call: Call
@@ -16,6 +19,8 @@ export type LiveSiegeProps = {
   size: 1 | 5
   active?: string
   crew?: boolean
+  /** Opens a page of the app. With it, an outfit seen after a battle leads to its shop page. */
+  go?: (page: string) => void
   exit: () => void
   finish: (result: SiegeOutcome) => void
 }
@@ -241,7 +246,35 @@ function Castles({ height }: { height: number }) {
   </View>
 }
 
-function Roster({ match, c }: { match: Match; c: Copy }) {
+type Inspect = (look: PublicLook, who: string, shop: boolean) => void
+const sideOf = (match: Match) => match.seat < match.size ? 0 : 1
+
+// Both line-ups, the player's own side first: every seated player's hero and outfit as the server
+// checked them, bots and open seats marked as such. Nobody is named.
+function Cast({ match, locale, inspect, large }: { match: Match; locale: Locale; inspect: Inspect; large?: boolean }) {
+  const { w } = useScreen()
+  const mine = sideOf(match), duel = match.size === 1
+  const face = Math.min(large ? (duel ? 88 : 58) : 46, Math.floor((Math.min(w,540) - 42 - (match.size-1)*5) / match.size))
+  return <View testID="live-cast" style={{flexDirection:duel ? 'row' : 'column',justifyContent:'space-around',gap:6}}>
+    {[mine, 1-mine].map(side => {
+      const team = lookText(locale, side === mine ? 'side' : 'rivals')
+      return <View key={side} style={{gap:2,alignItems:duel ? 'center' : 'flex-start'}}>
+        <T verbatim title size={15} color={side === mine ? gold : '#95DBFF'}>{team}</T>
+        <View style={{...row,justifyContent:'flex-start',flexWrap:'wrap',gap:5}}>
+          {Array.from({length:match.size},(_,n) => {
+            const seat = side*match.size + n, look = match.looks?.[seat], own = seat === match.seat
+            const who = own ? translate(locale,'You') : team
+            return look ? <Face key={seat} look={look} size={face} who={who} locale={locale} id={'live-face-'+seat}
+                active={own} press={()=>inspect(look,who,!own)}/>
+              : <Seat key={seat} size={face} bot={match.bots.includes(seat)} locale={locale}/>
+          })}
+        </View>
+      </View>
+    })}
+  </View>
+}
+
+function Roster({ match, c, locale, inspect }: { match: Match; c: Copy; locale: Locale; inspect: Inspect }) {
   const total = match.size * 2
   const humans = match.humans, bots = match.bots.length
   return <View style={{width:'100%',gap:9}} testID="live-counts">
@@ -249,11 +282,37 @@ function Roster({ match, c }: { match: Match; c: Copy }) {
       <T title size={18} color={white}>{c.humans + '   ' + humans + ' / ' + total}</T>
       <T title size={18} color="#95DBFF">{c.bots + '   ' + bots}</T>
     </View>
-    <View style={{...row,gap:4}}>
+    {match.looks ? <Cast match={match} locale={locale} inspect={inspect}/> : <View style={{...row,gap:4}}>
       {Array.from({length:total},(_,i) => <View key={i} style={{flex:1,height:12,
         borderWidth:1,borderColor:i < humans ? '#FFF5C8' : i < humans+bots ? '#ACEBFF' : '#476587',
         backgroundColor:i < humans ? gold : i < humans+bots ? '#43BDFF' : '#08172C',borderRadius:4}}/>)}
+    </View>}
+  </View>
+}
+
+// After a battle with faces: the result and both line-ups, each outfit one tap away.
+function Result({ match, outcome, locale, inspect, next }: {
+  match: Match; outcome: SiegeOutcome; locale: Locale; inspect: Inspect; next: () => void
+}) {
+  const { h, w, large } = useScreen()
+  const compact = h < 680 || (large && h < 750), mine = sideOf(match)
+  return <View testID="live-result" style={{flex:1,backgroundColor:navy}}>
+   <LinearGradient pointerEvents="none" colors={['#1D5FA6','#0D203B00']} style={{position:'absolute',top:0,left:0,right:0,height:'52%'}}/>
+   <ScrollView style={{flex:1}} showsVerticalScrollIndicator={false}
+    contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',width:'100%',maxWidth:540,alignSelf:'center',
+      paddingHorizontal:w < 350 ? 14 : 21,paddingVertical:compact ? 10 : 20,gap:compact ? 10 : 16}}>
+    <View style={{...center,gap:4}} accessibilityLiveRegion="polite">
+      <Pic name={outcome === 'win' ? 'icons/crown' : 'siege/shield'} size={compact ? 54 : 84}/>
+      <T verbatim testID="live-result-title" title color={gold} size={compact || large ? 28 : 35}>
+        {translate(locale, outcome === 'win' ? 'Victory' : outcome === 'loss' ? 'Wall fell' : 'Draw')}
+      </T>
+      <T verbatim title color={white} size={19}>
+        {liveCopy[locale].wall + '   ' + match.state.hp[mine] + ' : ' + match.state.hp[1-mine]}
+      </T>
     </View>
+    <Cast large match={match} locale={locale} inspect={inspect}/>
+    <CTA testID="live-continue" label={lookText(locale,'next')} onPress={next}/>
+   </ScrollView>
   </View>
 }
 
@@ -264,8 +323,8 @@ function Minor({ label, id, press, disabled }: { label: string; id: string; pres
   </Tap>
 }
 
-function Room({ lobby, props, actions, back }: {
-  lobby: Lobby; props: LiveSiegeProps; actions: React.RefObject<Actions | null>; back: () => void
+function Room({ lobby, props, actions, back, inspect }: {
+  lobby: Lobby; props: LiveSiegeProps; actions: React.RefObject<Actions | null>; back: () => void; inspect: Inspect
 }) {
   const { w, h, large } = useScreen()
   const c = liveCopy[props.locale]
@@ -284,7 +343,9 @@ function Room({ lobby, props, actions, back }: {
     : phase === 'battle' ? c.sync : c[phase]
   const sub = idle ? c.rule : waiting ? (notice ? c[notice] : countdown ? c.starting : crew && agreed ? c.both : c.people)
     : network ? c[notice ?? 'offline'] : ''
-  const artH = Math.min(w*.92, Math.max(Math.min(w*.63, h*.36), h - (compact ? 359 : 450) - (large ? 54 : 0)), h*.45)
+  // The line-ups take their room from the picture, so the controls stay where the thumb is.
+  const cast = waiting && match?.looks ? (size === 1 ? 70 : 132) : 0
+  const artH = Math.min(w*.92, Math.max(Math.min(w*.63, h*.36) - cast, h - (compact ? 359 : 450) - (large ? 54 : 0) - cast, 96), h*.45)
   const canFill = !crew && idle
   const botLabel = size === 1 ? c.botDuel : c.fill
   return <ScrollView testID="live-room" style={{ flex:1,backgroundColor:navy }}
@@ -311,7 +372,7 @@ function Room({ lobby, props, actions, back }: {
         <T testID="live-status" title color={white} size={compact || large ? 25 : 32}>{title}</T>
         {sub ? <T size={17} color="#C7E1FA" style={{maxWidth:364}}>{sub}</T> : null}
       </View>
-      {match && waiting && <Roster match={match} c={c}/>}
+      {match && waiting && <Roster match={match} c={c} locale={props.locale} inspect={inspect}/>}
       <View style={{gap:compact ? 0 : 7}}>
         {idle && <CTA testID="live-join" label={c.join} icon="icons/crew" onPress={()=>actions.current?.join(false)}/>}
         {canFill && <Minor id="live-fill" label={botLabel} press={()=>actions.current?.join(true)}/>}
@@ -340,6 +401,12 @@ function Front(props: LiveSiegeProps) {
   const actions = useRef<Actions | null>(null)
   const [lobby, set] = useState<Lobby>({ phase: props.active ? 'reconnect' : 'idle' })
   const [confirm, ask] = useState(false)
+  const [result, reveal] = useState<SiegeOutcome>()
+  // An outfit's shop page is offered only once the battle is over: the result is handed on first, then the page opens.
+  const { sheet, inspect } = useLookSheet(locale, props.go && (page => {
+    if (result) actions.current?.finish(result)
+    props.go?.(page)
+  }))
   useEffect(() => { host.current = props })
   useEffect(() => {
     const controller = session(() => host.current, set)
@@ -350,6 +417,7 @@ function Front(props: LiveSiegeProps) {
   }, [])
   const { match, phase, notice } = lobby
   const battle = match && phase === 'battle'
+  const over = match && match.status === 'done' && result
   const modal = confirm && match?.status === 'live'
   const compact = h < 750
   const space = h < 655 || (compact && large) ? 218 : compact ? 249 : 317
@@ -359,10 +427,11 @@ function Front(props: LiveSiegeProps) {
     <View testID="live-siege" style={{flex:1,backgroundColor:navy}}>
       <View style={{flex:1}} pointerEvents={modal ? 'none' : 'auto'}
         accessibilityElementsHidden={modal} importantForAccessibility={modal ? 'no-hide-descendants' : 'auto'}>
-        {battle ? <>
+        {over ? <Result match={match} outcome={result} locale={locale} inspect={inspect}
+          next={()=>actions.current?.finish(result)}/> : battle ? <>
           <Siege seed={match.state.seed} locale={locale} size={match.size}
             exit={()=>match.status === 'done' ? actions.current?.finish(match.outcome!) : ask(true)}
-            finish={outcome=>actions.current?.finish(outcome)}
+            finish={outcome=>match.status === 'done' && match.looks ? reveal(match.outcome ?? outcome) : actions.current?.finish(outcome)}
             remote={{state:match.state,seat:match.seat,bots:match.bots,send:move=>actions.current?.send(move)}}/>
           <View pointerEvents="none" style={{position:'absolute',alignSelf:'center',top:bar+field-26,
             backgroundColor:'#0A1A33EB',paddingHorizontal:13,paddingVertical:2,borderRadius:13}}>
@@ -370,8 +439,10 @@ function Front(props: LiveSiegeProps) {
               {notice ? c[notice] : c.humans+'  '+match.humans+'    ·    '+c.bots+'  '+match.bots.length}
             </T>
           </View>
-        </> : <Room actions={actions} lobby={lobby} props={props} back={()=>actions.current?.leave(()=>ask(true))}/>}
+        </> : <Room actions={actions} lobby={lobby} props={props} back={()=>actions.current?.leave(()=>ask(true))}
+          inspect={(look, who) => inspect(look, who, false)}/>}
       </View>
+      {sheet}
       {modal && <View accessibilityViewIsModal style={{...fill,backgroundColor:'#040F24BB',justifyContent:'flex-end'}}>
         <View style={{backgroundColor:navy,padding:20,paddingBottom:28,gap:13,borderTopWidth:2,borderColor:gold}}>
           <T title size={27} color={white}>{c.question}</T>

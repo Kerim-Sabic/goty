@@ -1,12 +1,14 @@
 import React from 'react'
 import {View,ScrollView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
-import {useScreen,T,Pic,Sky,CTA,Tap,white,ink,coral,gold,crimson,well,row,spread,center,fill,skies} from './ui'
+import {Screen,useScreen,T,Pic,Sky,CTA,Tap,white,ink,coral,gold,crimson,well,row,spread,center,fill,skies,IconFace,ArrowFace} from './ui'
 import {Island,type Plot} from './Island'
 
 export const navy='#0D203B'
-export function Back({onPress}:{onPress?:()=>void}){
- return <Tap label="Back" onPress={onPress} style={{...center,width:44,height:44}}><Pic name="icons/back" size={38} style={{alignSelf:'center'}}/></Tap>
+export function Back({onPress,disabled,testID}:{onPress?:()=>void,disabled?:boolean,testID?:string}){
+ return <Tap feedback="back" label="Back" testID={testID} disabled={disabled} onPress={onPress} style={{...center,width:44,height:44,borderRadius:22}}>
+   <ArrowFace/>
+ </Tap>
 }
 export function Plate({text,width=202}:{text:string,width?:number}){
  return <View style={{...center,width,height:width*.24,alignSelf:'center'}}>
@@ -18,18 +20,30 @@ export function Clock({text,size=84}:{text:string,size?:number}){return <View st
  </View>}
 export function Tabs({current='Map',go}:{current?:string,go?:(name:string)=>void}){
  const {h}=useScreen(),short=h<740
- return <View style={{...spread,paddingHorizontal:8,paddingTop:3,paddingBottom:short?7:13,borderTopColor:'#FFCC58',borderTopWidth:2,backgroundColor:navy}}>
-  {['Map','Play','Crew','Hero'].map(tab=><Tap label={tab} key={tab} style={{width:'24%'}} onPress={()=>go?.(tab)}>
-   <View style={{...center,paddingTop:3}}>
-    <Pic name={'icons/'+tab.toLowerCase()} size={short?30:39}/><T size={16} color={current===tab?gold:white} title>{tab}</T>
-    {current===tab&&<View style={{height:3,width:26,backgroundColor:gold,borderRadius:3,position:'absolute',bottom:-5}}/>}
-   </View>
-  </Tap>)}
+ const token=short?37:47
+ return <View style={{...spread,paddingHorizontal:4,paddingTop:3,paddingBottom:short?7:13,backgroundColor:'#07192F'}}>
+  <LinearGradient pointerEvents="none" colors={['#B96812','#FFEFB4','#FCA51B','#481E07','#2A5275','#102D4B','#081B32']}
+   locations={[0,.012,.036,.048,.075,.42,1]} style={fill}/>
+  {['Map','Play','Crew','Hero'].map((tab,i)=>{
+   const active=current===tab
+   return <Tap feedback="tab" label={tab} selected={active} key={tab} style={{width:'25%',borderRadius:15}} onPress={()=>go?.(tab)}>
+    <View style={{...center,paddingTop:3}}>
+     {i!==0&&<View style={{position:'absolute',width:2,left:0,top:12,bottom:3,backgroundColor:'#0B182F',borderRightWidth:1,borderRightColor:'#5784A9'}}/>}
+     {active&&<LinearGradient colors={['#338395','#1C5271','#102D4B00']} style={{...fill,top:1,left:3,right:3}}/>}
+     <View style={{...center,height:short?30:39,width:token}}>
+      {active&&<Pic name="controls/coin-gold" size={token} style={{position:'absolute',top:-6}}/>}
+      <Pic name={'icons/'+tab.toLowerCase()} size={active?token*.747:short?31:41}
+       style={{transform:[{translateY:active?-3:-1}]}}/>
+     </View>
+     <T size={16} color={active?'#FFD359':white} title style={{textShadowColor:ink,textShadowOffset:{width:0,height:1.5}}}>{tab}</T>
+    </View>
+   </Tap>
+  })}
  </View>
 }
-type CompassProps={tiles:Plot[],size:number,phase:keyof typeof skies,score:number,name:string,land:string,banners:number,scouts:number,coins:number,headline?:string,details?:string,primary?:string,select?:(tile:Plot)=>void,go?:(name:string)=>void,start?:()=>void,children?:React.ReactNode,content?:React.ReactNode,sky?:React.ReactNode,heading?:React.ReactNode}
-export function Compass({tiles,size,phase,name,headline,land,score,banners,scouts,coins,select,go,start,primary,details,children,content,sky,heading}:CompassProps){
- const {h,w,large}=useScreen(),short=h<740,night=phase==='night'
+type CompassProps={panel?:number,tiles:Plot[],size:number,phase:keyof typeof skies,score:number,name:string,land:string,banners:number,scouts:number,coins:number,headline?:string,details?:string,primary?:string,select?:(tile:Plot)=>void,go?:(name:string)=>void,start?:()=>void,children?:React.ReactNode,content?:React.ReactNode,sky?:React.ReactNode,heading?:React.ReactNode}
+export function Compass({tiles,size,phase,name,headline,land,score,banners,scouts,coins,select,go,start,primary,details,children,content,sky,heading,panel}:CompassProps){
+ const screen=useScreen(),{h,large}=screen,w=panel??screen.w,short=h<740,night=phase==='night'
  const compact=w<410||short||large
  // Keep the game name in the status strip, without repeating it on a second
  // line of the button over the front row of tiles.
@@ -38,15 +52,17 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
  // The capture message already identifies the grove.
  const captureOnly=h<(large?690:640)&&details?.startsWith('Grove captured')
  const stacked=!captureOnly&&compact&&!!details&&details.length>20
- const badge=(n:number,id:string)=><View style={{...row,backgroundColor:navy,borderRadius:13,paddingRight:10,paddingLeft:2,borderColor:'#FCF4D1',borderWidth:1.5,height:33,gap:2}}>
+ const badge=(n:number,id:string)=><View style={{...row,backgroundColor:'#0A1D35EB',borderRadius:17,paddingRight:10,paddingLeft:2,borderColor:'#456483',borderTopColor:'#070F21',borderBottomColor:'#89A5B9',borderWidth:1.5,height:33,gap:2}}>
     <Pic name={'icons/'+id} size={36} style={{marginLeft:-8}}/><T size={17} title color={white}>{n}{id==='banner'?' / 5':''}</T>
  </View>
  return <View style={{flex:1,overflow:'hidden'}}>
   {sky??<Sky phase={phase}/>}
   {content??<Island tiles={tiles} side={size} select={select}/>}
-  <View style={{...spread,paddingHorizontal:18,paddingTop:short?4:14}}>
+  <Screen.Provider value={panel?{...screen,w:panel}:screen}>
+  <View style={panel?{height:h,width:panel,alignSelf:'flex-end',backgroundColor:'#071830DE'}:{flex:1}} pointerEvents="box-none">
+  <View style={{...spread,paddingHorizontal:w<340?9:18,paddingTop:short?4:14}}>
    {badge(banners,'banner')}{badge(scouts,'scout')}{badge(coins,'gold')}
-   <Tap label="Settings" onPress={()=>go?.('Settings')}><Pic name="icons/gear" size={41}/></Tap>
+   <Tap label="Settings" style={center} onPress={()=>go?.('Settings')}><IconFace><Pic name="icons/gear" size={30}/></IconFace></Tap>
   </View>
   {heading}
   {!heading&&headline&&<View pointerEvents="none" style={{alignItems:night?'flex-start':'center',marginHorizontal:16,marginTop:3}}>
@@ -64,6 +80,8 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
    </LinearGradient>
    <Tabs go={go}/>
   </View>
+  </View>
+  </Screen.Provider>
  </View>
 }
 

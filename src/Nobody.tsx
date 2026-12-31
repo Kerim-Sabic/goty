@@ -183,8 +183,9 @@ function Play({round,report,progress,variant,exit,finish}:Props){
    report(id,miss)
    mark(true)
  }
- const flag=report&&miss&&!flagged?<Tap testID="nobody-report" label={s.flag} onPress={dispute} style={center}>
-    <T color={gold} size={15} style={{textDecorationLine:'underline'}}>{s.flag}</T>
+ const {w,large}=useScreen()
+ const flag=report&&miss&&!flagged?<Tap face="slate" testID="nobody-report" label={s.flag} onPress={dispute} style={{minHeight:44,paddingHorizontal:w<360?10:12}}>
+    <T title color={white} size={15} lines={1} style={w<360&&large?{fontSize:15}:undefined}>{s.flag}</T>
  </Tap>:undefined
  const feedback=!!miss&&!result?<View style={{...row,gap:7,flex:1}}>
    <T color="#FFC5B7" size={15} lines={2} style={{flexShrink:1}}>{flagged?s.flagged:s.try+(calm?'':'  −2s')}</T>

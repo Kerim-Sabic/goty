@@ -14,6 +14,10 @@ import {navy,Tabs} from './Chrome'
 import {Titlebar,Option,cap,type Hub} from './Lodge'
 import {useTimeline,Frame} from './Motion'
 import {fx} from './sound'
+import type {Capture} from '../server/contract'
+import {fallbackLook,lookOf,type PublicLook} from '../packages/game-core/publicLook'
+import {Face,lookText,useLookSheet} from './PublicLook'
+import {FlightFlag} from './FirstFlight'
 const reactions=['bravo','oops','wow','respect']
 const copy=['Attack','Defend','Scout','Build','Thanks','Good game']
 const benefits=['Preview nearby targets','Reach across two friendly hexes','Add 3 defense in a land','Earn 20% more gold','Cross water','Lose 4 defense daily at borders']
@@ -22,9 +26,18 @@ export function Reaction({id,large=false}:{id:number,large?:boolean}){
  const {calm}=useScreen(),t=useTimeline(1000,!calm,large,14)
  return <Frame name={'divine/'+reactions[id]} index={Math.min(11,Math.floor(12*t))} size={large?100:58}/>
 }
-type CrewProps=Hub&{online?:{localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null,small?:boolean)=>void,capital?:boolean}
-export function Crew({save,go,state:w,online,update,join,capital=false}:CrewProps){
+type CrewProps=Hub&{online?:{localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null,small?:boolean)=>void,capital?:boolean,
+ /** From the shared realm: what each name on the map wears, and the last captures with what their captors wore. */
+ looks?:Record<string,PublicLook>,captures?:readonly Capture[]}
+const two=(n:number)=>String(n).padStart(2,'0')
+/** A capture's time on this device's clock, with the day when it was not today. */
+function when(at:number){
+ const d=new Date(at),day=d.toDateString()===new Date().toDateString()?'':d.getDate()+'.'+(d.getMonth()+1)+'. '
+ return day+two(d.getHours())+':'+two(d.getMinutes())
+}
+export function Crew({save,go,state:w,online,update,join,capital=false,looks,captures}:CrewProps){
  const {w:width,h}=useScreen()
+ const {sheet,inspect}=useLookSheet(save.locale,go)
  const me=w.players[local],team=w.crews[me.crew],live=!!online?.active,solo=!live&&save.crew==null
  const [picked,pick]=useState(0),[preview,setPreview]=useState<Building>('watchtower')
  const [small,changeSize]=useState(true)
@@ -59,6 +72,13 @@ export function Crew({save,go,state:w,online,update,join,capital=false}:CrewProp
     <T title color={white} size={29}>{capital?cap(preview):solo?'Pick a banner':w.landmark}</T>
     <T color={gold} size={17}>{capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':solo?'Local crew practice · solo map kept':team.members.length+' / '+w.limit+(live?' members':' members · local practice')}</T>
    </View>
+   {live&&!capital&&<View testID="crew-members" style={{...row,flexWrap:'wrap',gap:6}}>
+    {team.members.map((name,i)=>{
+     const own=name===local,look=looks?.[name]??(own?lookOf(save):fallbackLook(i))
+     const who=own?translate(save.locale,'You'):lookText(save.locale,'mate')
+     return <Face key={name} look={look} size={50} who={who} locale={save.locale} id={'crew-face-'+i} active={own} press={()=>inspect(look,who,!own)}/>
+    })}
+   </View>}
    {capital?<><View style={{...row,justifyContent:'space-around',flexWrap:'wrap'}}>
      {buildings.map((k,i)=><Tap key={k} testID={'building-'+k} label={k} onPress={()=>setPreview(k)} style={{...center,width:'32%',paddingVertical:6,borderBottomWidth:2,borderColor:k===preview?gold:'#375973'}}>
        <Pic name={'realm/'+marks[i]} size={62} style={{alignSelf:'center'}}/>
@@ -97,9 +117,25 @@ export function Crew({save,go,state:w,online,update,join,capital=false}:CrewProp
       const n=phrases.indexOf(m.code)
       return <T size={16} verbatim color={gold} key={i}>{m.player===local?translate(save.locale,'You'):m.player} · {translate(save.locale,copy[n]??cap(reactions[n-6]))}</T>
     })}
+    {live&&!!captures?.length&&<View testID="crew-captures" style={{gap:2}}>
+     <T verbatim title color={white} size={22}>{lookText(save.locale,'captures')}</T>
+     {captures.slice(-5).reverse().map((c,i)=>{
+      const crew=translate(save.locale,crewNames[c.crew]??'')
+      return <View key={c.at+'-'+c.hex} testID={'crew-capture-'+i} style={{...row,justifyContent:'flex-start',gap:9,paddingVertical:5,borderTopWidth:1,borderColor:'#33506F'}}>
+       {c.look?<Face look={c.look} size={46} who={crew} locale={save.locale} id={'crew-capture-face-'+i} press={()=>inspect(c.look!,crew,true)}/>:
+        <View style={{...center,width:46,height:46}}><Pic name="icons/banner" size={32}/></View>}
+       <View style={{flex:1}}>
+        <T verbatim title size={17} color={c.crew===me.crew?gold:white} style={{textAlign:'left'}}>{crew}</T>
+        <T verbatim size={15} color="#B3D2E6" style={{textAlign:'left'}}>{'#'+c.hex+' · '+when(c.at)}</T>
+       </View>
+       {c.look?.skin===17&&<FlightFlag size={38}/>}
+      </View>
+     })}
+    </View>}
     {!live&&!solo&&<Option label="Return to solo" note="Keep both maps" action={()=>join(null)}/>}
    </>}
   </ScrollView>
+  {sheet}
   <Tabs current="Crew" go={go}/>
  </View>
 }

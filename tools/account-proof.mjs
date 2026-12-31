@@ -2,7 +2,8 @@
 // No live API or checkout. The test rejects non-local traffic and replaces both identities.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
-const base='http://127.0.0.1:8166/'
+const base=process.env.AUTH_URL??'http://127.0.0.1:8166/'
+assert.match(base,/^http:\/\/127\.0\.0\.1:\d+\/$/)
 const api='http://127.0.0.1:8188'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'})
@@ -75,6 +76,7 @@ try{
  await choose('Hero')
  await see('1 round played')
  await choose('Shop')
+ await id('section-crew').tap()
  await id('product-plus-month').tap()
  await see('You have the annual plan')
  await see('View Plus')

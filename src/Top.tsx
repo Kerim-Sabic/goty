@@ -4,7 +4,7 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {topMark,topName,topScope,topTurns,topValue,type TopMoves,type TopRound,type TopSide,type TopTurn} from '../packages/game-core/top'
 import type {Locale} from '../packages/game-core/common'
 import type {PlayProps} from './play'
-import {CTA,Pic,T,Tap,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
+import {ArrowFace,CastingFace,CTA,IconFace,Pic,T,Tap,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
 
 type Props=PlayProps<TopRound,TopMoves>
 const navy='#081B34'
@@ -193,7 +193,7 @@ function Play({round,exit,finish,progress,target}:Props){
    </View>
    <View style={{height:header,paddingTop:small?0:9,paddingHorizontal:margin}}>
      <View style={spread}>
-       <Tap testID="top-back" label={copy.back} onPress={exit} style={{width:60,justifyContent:'center',marginLeft:-5}}><Pic name="icons/back" size={37}/></Tap>
+       <Tap testID="top-back" label={copy.back} onPress={exit} style={{width:60,justifyContent:'center',marginLeft:-5}}><ArrowFace/></Tap>
        <T title size={narrow?19:22} color={white}>{copy.title}</T>
        <View style={{...row,width:60,justifyContent:'flex-end',gap:3}}>
          <Pic name="icons/medal" size={24}/><T title testID="top-score" size={20} color={white}>{points}</T>
@@ -211,9 +211,9 @@ function Play({round,exit,finish,progress,target}:Props){
        <Tap label={copy.info+' · '+info} testID="top-info" onPress={()=>show(true)} style={{...center,alignSelf:'stretch'}}>
          <View style={{...row,gap:7}}>
            <T size={15} color="#FFF3CC" style={{flexShrink:1,lineHeight:large?20:18}}>{showScope}</T>
-           <View style={{...center,borderColor:'#FFEAB6',borderWidth:1.3,borderRadius:10,width:20,height:20}}>
-             <T title color="#FFF3CC" size={15}>i</T>
-           </View>
+           <IconFace size={small?26:28}>
+             <T title color={white} size={15} style={{fontSize:15,lineHeight:17}}>i</T>
+           </IconFace>
          </View>
        </Tap>
      </View>
@@ -239,16 +239,25 @@ function Play({round,exit,finish,progress,target}:Props){
          const maxName=cardH>=118?28:name.length>21?16.5:name.length>15?18:24
          const px=Math.max(15,Math.min(size*(large?1.16:1),(cardW-18)/(longest*.64),maxName))
          const valueSize=Math.min((narrow?17:20)*(large?1.16:1),(cardW-20)/(value.length*.572))
-         const colors:readonly [string,string,string]=side===0?['#FD5260','#CE1739','#980F30']:['#36ACFF','#0863C8','#0F3F98']
-         const content=<View style={{borderRadius:21,borderWidth:2,borderColor:won?'#FFF6BF':'#301A1D',paddingBottom:5,backgroundColor:won?'#EEA511':'#7B491D'}}>
-           <LinearGradient colors={colors} locations={[0,.45,1]} style={{...center,height:cardH-9,borderRadius:18,borderWidth:won?4:2,
-             borderColor:won?gold:'#FFD787',paddingHorizontal:4,gap:3}}>
-             <T color={white} title testID={'top-name-'+side} size={px} style={{fontSize:px,lineHeight:Math.ceil(px*1.17),textShadowColor:'#091F47A3',textShadowRadius:2,textShadowOffset:{width:0,height:2}}}>{display}</T>
-             {known&&<T color={won?'#FFF1A0':white} title testID={'top-value-'+side} size={valueSize} style={{fontSize:valueSize,lineHeight:Math.ceil(valueSize*1.19),letterSpacing:0}}>{value}</T>}
-           </LinearGradient>
+         const mutedBg=side===0?'#3B1726':'#122745'
+         const inner=<View style={{...center,gap:3,paddingHorizontal:6}}>
+           <T color={white} title testID={'top-name-'+side} size={px} style={{fontSize:px,lineHeight:Math.ceil(px*1.17),textShadowColor:'#091F47A3',textShadowRadius:2,textShadowOffset:{width:0,height:2}}}>{display}</T>
+           {known&&<T color={won?'#FFF1A0':white} title testID={'top-value-'+side} size={valueSize} style={{fontSize:valueSize,lineHeight:Math.ceil(valueSize*1.19),letterSpacing:0}}>{value}</T>}
          </View>
-         return reveal?<View key={side} style={{width:cardW}}>{content}</View>:
-           <Tap quiet key={side} label={label} testID={side===0?'top-left':'top-right'} style={{width:cardW}} onPress={()=>choose(side)}>{content}</Tap>
+         if(reveal){
+           return <View key={side} style={{width:cardW,height:cardH,borderRadius:18,overflow:'hidden',
+             borderWidth:won?3:1.5,borderColor:won?gold:side===0?'#7E3A4D':'#3B5E86',
+             backgroundColor:won?(side===0?'#A71732':'#134E9B'):mutedBg,
+             opacity:won?1:.76,...center,boxShadow:won?'0 0 14px #FFC21A55':undefined}}>
+             {inner}
+           </View>
+         }
+         return <Tap quiet key={side} label={label} testID={side===0?'top-left':'top-right'} style={{width:cardW}} onPress={()=>choose(side)}>
+           <View style={{...center,height:cardH,paddingBottom:5}}>
+             <CastingFace name={side===0?'answer-ruby':'answer-ocean'}/>
+             {inner}
+           </View>
+         </Tap>
        })}
      </View>
      {reveal?<View style={{...spread,gap:10}}>
@@ -257,12 +266,8 @@ function Play({round,exit,finish,progress,target}:Props){
          <T testID="top-feedback" title size={narrow?17:20} style={{lineHeight:23}} color={correct?'#62F6BF':'#FF9789'}>{correct?copy.right+' +10':copy.wrong}</T>
          <T size={15} color={white} style={{lineHeight:19}}>{gapText}</T>
        </View>
-       <Tap testID="top-next" label={action} onPress={next} style={{width:cardW}}>
-         <View style={{borderColor:'#63370D',borderWidth:2,borderRadius:19,paddingBottom:4,backgroundColor:'#D99400'}}>
-           <LinearGradient colors={['#FFE580',gold,gold]} style={{...center,height:53,borderRadius:16,borderWidth:2,borderColor:'#FFE88E'}}>
-             <T title style={{fontSize:Math.min(large?26:24,(cardW-17)/(action.length*.64))}}>{action}</T>
-           </LinearGradient>
-         </View>
+       <Tap face="gold" testID="top-next" label={action} onPress={next} style={{width:cardW,minHeight:58,paddingHorizontal:12}}>
+         <T title color={ink} lines={1} style={{fontSize:Math.min(large?24:22,(cardW-26)/(action.length*.62))}}>{action}</T>
        </Tap>
      </View>:<View style={{...center,height:62,gap:3}}>
        <T title color="#FFDB7A" size={narrow?18:20}>{tip}</T>

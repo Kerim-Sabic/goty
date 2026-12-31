@@ -13,6 +13,9 @@ export type Entry={game:GameId,seed:number,mode:Mode,day:string,score:number,ms:
 export const blank:Stat={count:0,best:0,xp:0,total:0}
 export type Card={id:string,name:string,art?:string,description?:string}
 export type Save={
+ bridge?:import('./expedition.ts').BridgeBook
+ events?:import('./events.ts').EventRecord
+ wishlist?:string[],
  emblem?:{mark:number,ink:number},
  keepsakes?:import('./achievements.ts').Keepsakes,
  version:2,locale:Locale,started:boolean,xp:number,rounds:number,scouts:number,role:Role,skin:number,
@@ -45,13 +48,23 @@ export function collect(s:Save){
  if(!next)return s
  return {...s,opened:s.opened+1,heroSkins:[...s.heroSkins,next.role+'-'+next.skin]}
 }
+// Early versions used Wikidata IDs for both a measured specimen and its
+// namesake in the stadium. Give specimens their own key, even on older saves.
+export function atlasCards(cards:Card[]){
+ const unique=new Map<string,Card>()
+ for(const card of cards){
+  const item=card.art?.startsWith('scale/')&&!card.id.startsWith('scale:')?{...card,id:'scale:'+card.id}:card
+  unique.set(item.id,item)
+ }
+ return [...unique.values()]
+}
 export function reward(s:Save,entry:Entry,cards:Card[]=[]):Save{
  if(!Number.isSafeInteger(entry.score)||entry.score!==points(entry.score)||!Number.isFinite(entry.ms)||entry.ms<0)throw Error('Unverified result')
  const {game,day,score,mode}=entry
  const xp=10+Math.ceil(score*.6)
  const stat=s.stats[game]??blank
  const stats={...s.stats,[game]:{count:stat.count+1,best:Math.max(score,stat.best),xp:stat.xp+score,total:stat.total+score}}
- const atlas=[...new Map([...s.atlas,...cards].map(c=>[c.id,c])).values()]
+ const atlas=atlasCards([...s.atlas,...cards])
  const next={...s,keepsakes:s.keepsakes&&{...s.keepsakes,xp:s.keepsakes.xp+xp},stats,atlas,scouts:s.scouts+1,xp:s.xp+xp,rounds:s.rounds+1,history:[entry,...s.history].slice(0,512)}
  if(mode==='daily'){
   const key=day+'/'+game

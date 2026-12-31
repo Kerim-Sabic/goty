@@ -4,12 +4,14 @@
 // scores, banners and captures, and every change is one all-or-nothing batch.
 import {dailySeed, ids, seedFor, utcDate, type Difficulty, type GameId, type Locale, type Mode} from '../packages/game-core/common.ts'
 import {MAX_ANSWER, foldNobody, matchNobody, reviewedRoster, type NobodyRound, type NobodySnapshot} from '../packages/game-core/nobody.ts'
+import {fallbackLook, readLook, type PublicLook} from '../packages/game-core/publicLook.ts'
 import {SIEGE_MS, advanceWithBots, applySiege, createSiege, siegeOutcome, type SiegeState} from '../packages/game-core/siege.ts'
 import {
   BOSS, DAY, advance, attackTicket, build, buildings, createWorld, finishRound, inspectHex, joinCrew, nextSeason,
   phrases, quickChat, raid, recordSiege, scout, settleAttack, siegePairs, type World,
 } from '../packages/game-core/world.ts'
-import {WIRE, type DailyGame, type Duel, type Fault, type Feed, type Finish, type Match, type Me, type Realm, type Reply, type Report, type Seat, type Ticket} from './contract.ts'
+import {WIRE, type Capture, type DailyGame, type Duel, type Fault, type Feed, type Finish, type Match, type Me, type Realm, type Reply, type Report, type Seat, type Ticket} from './contract.ts'
+import {lookResolver, type Looks} from './looks.ts'
 import {deal, registry as standard, type Registry} from './registry.ts'
 import {withoutPlayer, type Batch, type Commit, type Doc, type ReportRow, type Store, type TicketRow} from './store.ts'
 
@@ -27,6 +29,8 @@ export const LOBBY_CREW_MS = 120_000
 export const DUEL_OPEN_MS = DAY
 export const DUEL_SYNC_MS = 15 * 60_000
 export const REPORTS_PER_DAY = 20
+/** Captures a realm remembers for its crew pages. */
+export const CAPTURES = 12
 const TRIES = 8, HEARTBEAT_MS = 10_000, MAX = Number.MAX_SAFE_INTEGER
 const locales: readonly Locale[] = ['en', 'bs', 'hr', 'sr']
 const levels: readonly Difficulty[] = ['easy', 'medium', 'hard']
@@ -38,7 +42,11 @@ type Player = {
   realm: string | null, siege: string | null, duels: string[], war: string | null
   /** Banners that were left on the UTC day this player last walked out of a realm. */
   left?: {day: string, banners: number}
+  /** The hero and outfit this player chose to show. A claim: what others see is decided when they look. */
+  look?: PublicLook
 }
+/** A realm document: the world, and the last captures with what their captors wore. No player is named in captures. */
+type RealmData = {world: World, captures?: unknown}
 type DuelSeat = {user: string, locale: Locale, ready: boolean, key: string | null, due: number | null, done: boolean, score: number | null, ms: number | null, progress: number}
 type DuelData = {
   attempt?: string
@@ -119,11 +127,25 @@ function rested(w: World, user: string, left: Player['left']): World {
 }
 const others = (w: World, crews: readonly (number | null)[], except: string) =>
   crews.flatMap(c => c === null ? [] : w.crews[c]?.members ?? []).filter(u => u !== except)
+/** The name one player reads for another in a realm: their own key for themselves, a per-realm alias for everybody else. */
+export const namer = (w: World, user: string, as?: string) => (id: string) => id === user ? as ?? user : 'p' + seedFor(w.seed, id).toString(36)
+/** The remembered captures of the running season, each checked again on its way out. */
+function capturesOf(data: RealmData | undefined, w: World): Capture[] {
+  const list: unknown[] = Array.isArray(data?.captures) ? data.captures : []
+  return list.flatMap(item => {
+    const c = item as {at?: unknown, hex?: unknown, crew?: unknown, look?: unknown} | null
+    if (!c || typeof c.at !== 'number' || !Number.isSafeInteger(c.at) || c.at < w.start) return []
+    if (typeof c.hex !== 'number' || !Number.isInteger(c.hex) || !w.tiles[c.hex]) return []
+    if (typeof c.crew !== 'number' || !Number.isInteger(c.crew) || !w.crews[c.crew]) return []
+    const look = readLook(c.look)
+    return [{at: c.at, hex: c.hex, crew: c.crew, ...(look ? {look} : {})}]
+  }).slice(-CAPTURES)
+}
 /** What one crew may know. Hidden hexes lose their game, strength and secrets, rival crews
  * their stores, other players their ids, and the seed is withheld, since it derives the map. */
 export function mask(w: World, user: string, as?: string): {world: World, me: Me} {
   const p = w.players[user], crew = p.crew, mine = as ?? user
-  const name = (id: string) => id === user ? mine : 'p' + seedFor(w.seed, id).toString(36)
+  const name = namer(w, user, as)
   const known = w.tiles.map(t => inspectHex(w, crew, t.id))
   const tiles = w.tiles.map((t, i) => known[i].game === null
     ? {...t, game: 'scale' as GameId, score: 0, decay: 0, feature: null, link: null}
@@ -160,12 +182,14 @@ function winner(d: DuelData): 0 | 1 | 'draw' | null {
   if (a.score !== b.score) return a.score! > b.score! ? 0 : 1
   return a.ms === b.ms ? 'draw' : a.ms! < b.ms! ? 0 : 1
 }
-function duelView(id: string, d: DuelData, user: string): Duel {
+function duelView(id: string, d: DuelData, user: string, looks?: Looks): Duel {
   const seat = d.seats.findIndex(s => s.user === user) as 0 | 1, rival = d.seats[1 - seat]
   // An open duel shows a finished score as the target. A synchronous one hides it until both are in.
   const open = d.over || !d.sync
+  // A seat whose account is gone has no user, and so no look.
   const show = (s: DuelSeat, own: boolean): Seat => ({ready: s.ready, started: s.key !== null, done: s.done, progress: s.progress,
-    score: s.done && (own || open) ? s.score : null, ms: s.done && (own || open) ? s.ms : null})
+    score: s.done && (own || open) ? s.score : null, ms: s.done && (own || open) ? s.ms : null,
+    ...(looks?.has(s.user) ? {look: looks.get(s.user)!} : {})})
   return {id, code: d.code, game: d.game, difficulty: d.difficulty, ...(d.variant ? {variant: d.variant} : {}), sync: d.sync,
     state: decided(d) ? 'done' : d.seats.length < 2 ? 'open' : d.sync && d.startAt === null ? 'ready' : 'live',
     startAt: d.startAt, expiresAt: d.expiresAt, seat, me: show(d.seats[seat], true), rival: rival ? show(rival, false) : null, winner: winner(d)}
@@ -179,11 +203,14 @@ const shows = (a: SiegeData, b: SiegeData) => a.status !== b.status ||
 /** Worth storing: the above, the flag, or a waiting player's heartbeat. */
 const differs = (a: SiegeData, b: SiegeData) => a !== b && (shows(a, b) || a.recorded !== b.recorded ||
   JSON.stringify(a.seen) !== JSON.stringify(b.seen))
-function matchView(id: string, v: number, d: SiegeData, user: string): Match {
+function matchView(id: string, v: number, d: SiegeData, user: string, looks?: Looks): Match {
   const seat = d.seats.indexOf(user)
   return {id, size: d.size, v, status: d.status, startAt: d.startAt, seat, bots: d.bots, humans: d.seats.filter(Boolean).length,
     consent: d.wants.filter(Boolean).length, consented: seat >= 0 && d.wants[seat], state: {...d.state, seed: 0},
-    outcome: d.status === 'done' ? siegeOutcome(d.state, seat) : null, ...(d.crews ? {crews: d.crews} : {})}
+    outcome: d.status === 'done' ? siegeOutcome(d.state, seat) : null, ...(d.crews ? {crews: d.crews} : {}),
+    // Once anybody at the table chose a look, every seated player has a face, chosen or not. An empty seat
+    // and a bot have none. A table of players from before looks existed is sent exactly as it always was.
+    ...(looks?.size ? {looks: d.seats.map((u, i) => u ? looks.get(u) ?? fallbackLook(i) : null)} : {})}
 }
 
 export type EngineOptions = {
@@ -195,6 +222,8 @@ export type EngineOptions = {
   /** Size of new realms: small is 4 crews of 5, otherwise 6 crews of 12. */
   small?: boolean
   onError?: (error: unknown) => void
+  /** How long a resolved look is remembered, in ms. The default suits a polled lobby. */
+  lookTtl?: number
 }
 
 export function createEngine(o: EngineOptions) {
@@ -215,6 +244,34 @@ export function createEngine(o: EngineOptions) {
   async function playerOf(user: string) {
     const doc = await store.doc('player', user)
     return {doc, data: (doc?.data as Player | undefined) ?? {realm: null, siege: null, duels: [], war: null}}
+  }
+
+  // ---------------------------------------------------------------- looks
+  // Views name nobody. A look reaches another player only through these three, already checked against the
+  // shop's record at this moment, and only as {role, skin}.
+  const looks = lookResolver(users => typeof store.looks === 'function' ? store.looks(users) : Promise.resolve({}),
+    {now, ttl: o.lookTtl, onError: o.onError})
+  const showDuel = async (did: string, d: DuelData, user: string) => duelView(did, d, user, await looks.of(d.seats.map(s => s.user)))
+  const showMatch = async (mid: string, v: number, d: SiegeData, user: string) => matchView(mid, v, d, user, await looks.of(d.seats))
+  /** A realm as one player may see it: the masked world, with the looks and the captures that go with it. */
+  async function showRealm(rid: string, v: number, w: World, data: RealmData | undefined, user: string, as?: string): Promise<Realm> {
+    const name = namer(w, user, as), worn: Record<string, PublicLook> = {}
+    for (const [id, look] of await looks.of(Object.keys(w.players))) worn[name(id)] = look
+    const captures = capturesOf(data, w)
+    return {realm: rid, v, ...mask(w, user, as), ...(Object.keys(worn).length ? {looks: worn} : {}), ...(captures.length ? {captures} : {})}
+  }
+  /** Remember the look this player wants to show. Only the two fields are kept. Whether a paid outfit is
+   * really shown is decided each time somebody looks, from the shop's record, never from this request. */
+  async function lookSet(user: string, ask: any) {
+    const look = readLook(ask.look)
+    if (!look || Object.keys(ask).some(k => k !== 'op' && k !== 'look')) return bad()
+    await atomically(async tx => {
+      const {doc, data: player} = await playerOf(user)
+      if (player.look?.role === look.role && player.look.skin === look.skin) return
+      tx.put('player', user, {...player, look}, null, doc)
+    })
+    looks.drop(user)
+    return {look: (await looks.of([user])).get(user) ?? {role: look.role, skin: 0}}
   }
 
   // ---------------------------------------------------------------- rounds
@@ -286,7 +343,7 @@ export function createEngine(o: EngineOptions) {
   async function realmView(user: string, rid: string, as?: string): Promise<Realm | null> {
     const rdoc = await store.doc('realm', rid)
     const w = rdoc && step(rdoc.data.world as World, now())
-    return rdoc && w && w.players[user] ? {realm: rdoc.id, v: rdoc.v, ...mask(w, user, as)} : null
+    return rdoc && w && w.players[user] ? showRealm(rdoc.id, rdoc.v, w, rdoc.data, user, as) : null
   }
   /** The stored result of a settled key. Nothing is played or paid twice. */
   async function again(t: TicketRow, user: string): Promise<Finish> {
@@ -298,7 +355,7 @@ export function createEngine(o: EngineOptions) {
     if (realm && kept.war) out.war = {...realm, ...kept.war}
     if (realm && kept.raid) out.raid = {...realm, ...kept.raid}
     const ddoc = t.kind === 'duel' && t.ref ? await store.doc('duel', t.ref) : null
-    if (ddoc) out.duel = duelView(ddoc.id, closeDuel(ddoc.data, now()), user)
+    if (ddoc) out.duel = await showDuel(ddoc.id, closeDuel(ddoc.data, now()), user)
     return out
   }
   /** A war round that ran out of time is a lost attack: the banner is spent, as for any legal attempt. */
@@ -312,7 +369,7 @@ export function createEngine(o: EngineOptions) {
         if (rdoc) {
           try {
             const w = settleAttack(step(rdoc.data.world as World, at), t.meta.issued, 0, Math.max(at, rdoc.data.world.now))
-            tx.put('realm', rdoc.id, {world: w}, room(w), rdoc)
+            tx.put('realm', rdoc.id, {...rdoc.data, world: w}, room(w), rdoc)
           } catch { /* the hex changed hands or the day turned: nothing is owed */ }
         }
         if (player.war === t.key) tx.put('player', t.user, {...player, war: null}, null, pdoc)
@@ -347,6 +404,7 @@ export function createEngine(o: EngineOptions) {
         const rdoc = player.realm ? await store.doc('realm', player.realm) : null
         let w = rdoc ? step(rdoc.data.world as World, at) : null
         if (rdoc && w && w.players[user]) {
+          let captures: Capture[] | undefined
           const crew = w.players[user].crew, hex = t.meta?.hex as number
           w = finishRound(w, user, w.now)     // one scout per verified round, War included
           if (t.kind === 'war' && t.ref === rdoc.id) {
@@ -355,6 +413,11 @@ export function createEngine(o: EngineOptions) {
             try { w = settleAttack(w, t.meta.issued, score, w.now) } catch { stale = true }
             const captured = !stale && owner !== crew && w.tiles[hex].owner === crew
             if (captured) tx.feed(others(w, [crew, owner], user), 'war', at, {realm: rdoc.id, kind: 'flip', hex, from: owner, to: crew})
+            // The crew page shows who took what by their outfit alone: the look is kept, the player is not.
+            if (captured) {
+              const worn = (await looks.of([user])).get(user)
+              captures = [...capturesOf(rdoc.data, w), {at, hex, crew, ...(worn ? {look: worn} : {})}].slice(-CAPTURES)
+            }
             kept.war = {hex, captured, defense, stale}
           }
           if (t.kind === 'raid' && t.ref === rdoc.id) {
@@ -362,8 +425,9 @@ export function createEngine(o: EngineOptions) {
             try { w = raid(w, user, hex, score, w.now) } catch { /* another member cleared it first */ }
             kept.raid = {hex, cleared: !before && w.crews[crew].cleared.includes(hex)}
           }
-          tx.put('realm', rdoc.id, {world: w}, room(w), rdoc)
-          const realm = {realm: rdoc.id, v: rdoc.v + 1, ...mask(w, user)}
+          const data: RealmData = {...rdoc.data, world: w, ...(captures ? {captures} : {})}
+          tx.put('realm', rdoc.id, data, room(w), rdoc)
+          const realm = await showRealm(rdoc.id, rdoc.v + 1, w, data, user)
           if (kept.war) out.war = {...realm, ...kept.war as {hex: number, captured: boolean, defense: number | null, stale: boolean}}
           if (kept.raid) out.raid = {...realm, ...kept.raid as {hex: number, cleared: boolean}}
         }
@@ -374,7 +438,7 @@ export function createEngine(o: EngineOptions) {
             const played = closeDuel({...d, seats: d.seats.map(s => s.user === user ? {...s, done: true, score, ms: elapsedMs} : s)}, at)
             tx.put('duel', ddoc.id, played, ddoc.tag, ddoc)
             tx.feed(played.seats.filter(s => s.user !== user).map(s => s.user), 'duel', at, {duel: ddoc.id, kind: played.over ? 'done' : 'played'})
-            out.duel = duelView(ddoc.id, played, user)
+            out.duel = await showDuel(ddoc.id, played, user)
             if (played.over) next = {...next, duels: next.duels.filter(x => x !== ddoc.id)}
           }
         }
@@ -425,8 +489,8 @@ export function createEngine(o: EngineOptions) {
       const w = step(rdoc.data.world as World, at)
       if (!w.players[user]) return refuse('no_realm')
       const next = rule(() => change(w, tx, rdoc.id, at))
-      tx.put('realm', rdoc.id, {world: next}, room(next), rdoc)
-      return {realm: rdoc.id, v: rdoc.v + 1, ...mask(next, user, as)}
+      tx.put('realm', rdoc.id, {...rdoc.data, world: next}, room(next), rdoc)
+      return showRealm(rdoc.id, rdoc.v + 1, next, rdoc.data, user, as)
     })
   }
   function pick(w: World, want: number | null) {
@@ -445,15 +509,15 @@ export function createEngine(o: EngineOptions) {
         if (crew === null) continue
         const next = w.players[user] ? w : rested(rule(() => joinCrew(w, user, crew, w.now)), user, player.left)
         if (next !== w) tx.feed(others(next, [crew], user), 'war', at, {realm: rdoc.id, kind: 'join', crew})
-        tx.put('realm', rdoc.id, {world: next}, room(next), rdoc)
+        tx.put('realm', rdoc.id, {...rdoc.data, world: next}, room(next), rdoc)
         tx.put('player', user, {...player, realm: rdoc.id}, null, pdoc)
-        return {realm: rdoc.id, v: rdoc.v + 1, ...mask(next, user, as)}
+        return showRealm(rdoc.id, rdoc.v + 1, next, rdoc.data, user, as)
       }
       const fresh = createWorld(seed32(), o.small ?? true, at), rid = id(12)
       const next = rested(rule(() => joinCrew(fresh, user, pick(fresh, want) ?? 0, at)), user, player.left)
       tx.put('realm', rid, {world: next}, room(next), null)
       tx.put('player', user, {...player, realm: rid}, null, pdoc)
-      return {realm: rid, v: 1, ...mask(next, user, as)}
+      return showRealm(rid, 1, next, undefined, user, as)
     })
   }
   async function state(user: string, ask: any) {
@@ -462,7 +526,7 @@ export function createEngine(o: EngineOptions) {
     if (!rdoc) return refuse('no_realm')
     if (ask.v !== undefined && int(ask.v, 0, MAX) === rdoc.v) return {realm: rdoc.id, v: rdoc.v, same: true as const}
     const w = step(rdoc.data.world as World, now())
-    return w.players[user] ? {realm: rdoc.id, v: rdoc.v, ...mask(w, user, as)} : refuse('no_realm')
+    return w.players[user] ? showRealm(rdoc.id, rdoc.v, w, rdoc.data, user, as) : refuse('no_realm')
   }
   /** Deal the round for an attack or a ruin. One war round is open at a time. */
   async function attack(user: string, ask: any, kind: 'war' | 'raid') {
@@ -516,7 +580,7 @@ export function createEngine(o: EngineOptions) {
             const w = step(rdoc.data.world as World, now()), me = w.players[user]
             if (me) left = {day: utcDate(w.now), banners: me.banners}
             const gone = withoutPlayer(w, user)
-            tx.put('realm', rdoc.id, {world: gone}, room(gone), rdoc)
+            tx.put('realm', rdoc.id, {...rdoc.data, world: gone}, room(gone), rdoc)
           }
           if (player.realm || player.war) tx.put('player', user, {...player, realm: null, war: null, ...(left ? {left} : {})}, null, pdoc)
           return {}
@@ -551,7 +615,7 @@ export function createEngine(o: EngineOptions) {
           const old = closeDuel(doc.data, at)
           if (old.game !== game || old.sync !== sync || old.difficulty !== level || old.variant !== variant ||
               old.seats[0].locale !== locale) return bad()
-          return {duel: duelView(did, old, user)}
+          return {duel: await showDuel(did, old, user)}
         }
         if (doc && !decided(closeDuel(doc.data, at))) live.push(did)
       }
@@ -565,7 +629,7 @@ export function createEngine(o: EngineOptions) {
       const did = id(12)
       tx.put('duel', did, d, 'code:' + code, null)
       tx.put('player', user, {...player, duels: [...live, did]}, null, pdoc)
-      return {duel: duelView(did, d, user)}
+      return {duel: await showDuel(did, d, user)}
     })
   }
   async function duelJoin(user: string, ask: any) {
@@ -574,14 +638,14 @@ export function createEngine(o: EngineOptions) {
       const at = now(), [ddoc] = await store.tagged('duel', 'code:' + code, 1)
       if (!ddoc) return refuse('duel')
       const d = closeDuel(ddoc.data as DuelData, at)
-      if (d.seats.some(s => s.user === user)) return {duel: duelView(ddoc.id, d, user)}
+      if (d.seats.some(s => s.user === user)) return {duel: await showDuel(ddoc.id, d, user)}
       if (d.over || d.seats.length > 1 || at > d.expiresAt) return refuse('duel')
       const {doc: pdoc, data: player} = await playerOf(user)
       const joined = {...d, seats: [...d.seats, seatFor(user, d.seats[0].locale)]}
       tx.put('duel', ddoc.id, joined, ddoc.tag, ddoc)
       tx.put('player', user, {...player, duels: [...player.duels.slice(-7), ddoc.id]}, null, pdoc)
       tx.feed([d.seats[0].user], 'duel', at, {duel: ddoc.id, kind: 'joined'})
-      return {duel: duelView(ddoc.id, joined, user)}
+      return {duel: await showDuel(ddoc.id, joined, user)}
     })
   }
   /** Both ready: the server names the instant from which both rounds are timed. */
@@ -590,7 +654,7 @@ export function createEngine(o: EngineOptions) {
       const {ddoc, d} = await duelOf(user, ask), at = now()
       if (!d.sync || d.over) return refuse('duel')
       // A second tap, or a request sent again after a lost reply, changes nothing and tells nobody.
-      if (d.seats.some(s => s.user === user && s.ready)) return {duel: duelView(ddoc.id, d, user)}
+      if (d.seats.some(s => s.user === user && s.ready)) return {duel: await showDuel(ddoc.id, d, user)}
       let seats = d.seats.map(s => s.user === user ? {...s, ready: true} : s), startAt = d.startAt
       if (startAt === null && seats.length === 2 && seats.every(s => s.ready)) {
         startAt = at + COUNTDOWN_MS
@@ -599,14 +663,14 @@ export function createEngine(o: EngineOptions) {
       } else tx.feed(seats.filter(s => s.user !== user).map(s => s.user), 'duel', at, {duel: ddoc.id, kind: 'ready'})
       const next = {...d, seats, startAt}
       tx.put('duel', ddoc.id, next, ddoc.tag, ddoc)
-      return {duel: duelView(ddoc.id, next, user)}
+      return {duel: await showDuel(ddoc.id, next, user)}
     })
   }
   async function duelStart(user: string, ask: any) {
     return atomically(async tx => {
       const {ddoc, d} = await duelOf(user, ask), at = now(), seat = d.seats.find(s => s.user === user)!
       const dealt = seat.key ? await store.ticket(seat.key) : null
-      if (dealt) return {duel: duelView(ddoc.id, d, user), ticket: await ticketFor(dealt)}
+      if (dealt) return {duel: await showDuel(ddoc.id, d, user), ticket: await ticketFor(dealt)}
       // No round is dealt once the duel is over, this seat let its round run out, or the time to get going has passed.
       if (d.over || seat.done || at > d.expiresAt && seat.due === null) return refuse('duel')
       if (d.sync && (d.startAt === null || at < d.startAt)) return refuse('wait', d.startAt === null ? {} : {startAt: d.startAt})
@@ -616,7 +680,7 @@ export function createEngine(o: EngineOptions) {
       const next = {...d, seats: d.seats.map(s => s.user === user ? {...s, locale, key: t.key, due: t.expiresAt} : s)}
       tx.batch.issue = [t]
       tx.put('duel', ddoc.id, next, ddoc.tag, ddoc)
-      return {duel: duelView(ddoc.id, next, user), ticket: await ticketFor(t)}
+      return {duel: await showDuel(ddoc.id, next, user), ticket: await ticketFor(t)}
     })
   }
   async function duelProgress(user: string, ask: any) {
@@ -632,7 +696,7 @@ export function createEngine(o: EngineOptions) {
   async function duelState(user: string, ask: any) {
     const {ddoc, d} = await duelOf(user, ask)
     if (d !== ddoc.data) await store.commit({docs: [{...ddoc, data: d}]})     // record a forfeit or the end; a lost race is fine
-    return {duel: duelView(ddoc.id, d, user)}
+    return {duel: await showDuel(ddoc.id, d, user)}
   }
 
   // ---------------------------------------------------------------- Siege
@@ -663,7 +727,7 @@ export function createEngine(o: EngineOptions) {
       const win = d.crews[a > b ? 0 : 1], lose = d.crews[a > b ? 1 : 0]
       try {
         const w = step(rdoc.data.world as World, at), next = recordSiege(w, win, lose, w.now)
-        tx.put('realm', rdoc.id, {world: next}, room(next), rdoc)
+        tx.put('realm', rdoc.id, {...rdoc.data, world: next}, room(next), rdoc)
         tx.feed(others(next, d.crews, ''), 'siege', at, {match: mid, kind: 'flag', winner: win, loser: lose})
       } catch { /* no longer a Saturday pair */ }
     }
@@ -711,7 +775,7 @@ export function createEngine(o: EngineOptions) {
           keep(tx, mine, tick(vacated(d, seat), at), at)
         } else {
           const now1 = tick(d.status === 'lobby' ? {...d, wants: d.wants.map((w, i) => i === seat ? w || bots : w), seen: d.seen.map((t, i) => i === seat ? at : t)} : d, at)
-          if (now1.status !== 'done') return {match: matchView(mine.id, keep(tx, mine, now1, at), now1, user)}
+          if (now1.status !== 'done') return {match: await showMatch(mine.id, keep(tx, mine, now1, at), now1, user)}
         }
       }
       let queue = bots ? '' : 'lobby:' + size, extra: Partial<SiegeData> = {}, side: number | null = null
@@ -737,7 +801,7 @@ export function createEngine(o: EngineOptions) {
         if (at1 < 0) continue
         const seated = tick(sit(d, at1), at)
         tx.put('player', user, {...player, siege: doc.id}, null, pdoc)
-        return {match: matchView(doc.id, keep(tx, doc, seated, at), seated, user)}
+        return {match: await showMatch(doc.id, keep(tx, doc, seated, at), seated, user)}
       }
       const seats: (string | null)[] = Array.from({length: 2 * size}, () => null)
       const lobby: SiegeData = {size, status: 'lobby', queue, createdAt: at, startAt: null, seats, wants: seats.map(() => false),
@@ -745,7 +809,7 @@ export function createEngine(o: EngineOptions) {
       const seated = tick(sit(lobby, side === null ? 0 : side * size), at), mid = id(12)
       tx.put('siege', mid, seated, seated.status === 'lobby' && queue ? queue : null, null)
       tx.put('player', user, {...player, siege: mid}, null, pdoc)
-      return {match: matchView(mid, 1, seated, user)}
+      return {match: await showMatch(mid, 1, seated, user)}
     })
   }
   async function siegeState(user: string, ask: any) {
@@ -760,7 +824,7 @@ export function createEngine(o: EngineOptions) {
       const d = i < 2 ? await flag(tx, mid, tick(beat, at), at) : tick(d0, at)
       const v = i < 2 ? keep(tx, doc, d, at) : doc.v
       // Polls race with moves. After two lost races answer from what is stored, without writing.
-      if (!Object.keys(tx.batch).length || await store.commit(tx.batch) === 'ok') return {match: matchView(mid, v, d, user)}
+      if (!Object.keys(tx.batch).length || await store.commit(tx.batch) === 'ok') return {match: await showMatch(mid, v, d, user)}
     }
   }
   async function siegeMove(user: string, ask: any) {
@@ -777,7 +841,7 @@ export function createEngine(o: EngineOptions) {
         if (accepted) d = {...d, state: next, status: next.ended ? 'done' : 'live'}
       }
       d = await flag(tx, mid, d, at)
-      return {match: matchView(mid, keep(tx, doc, d, at), d, user), accepted}
+      return {match: await showMatch(mid, keep(tx, doc, d, at), d, user), accepted}
     })
   }
   async function siegeLeave(user: string, ask: any) {
@@ -854,6 +918,7 @@ export function createEngine(o: EngineOptions) {
     'siege.state': siegeState,
     'siege.move': siegeMove,
     'siege.leave': siegeLeave,
+    'look.set': lookSet,
   }
 
   /** user is the verified player id, or null without a session. Never throws. */
@@ -874,6 +939,6 @@ export function createEngine(o: EngineOptions) {
       return fail(500, 'server')
     }
   }
-  return {handle}
+  return {handle, /** For the rooms beside this server: the same looks, by player. */ looks: looks.of}
 }
 export type Engine = ReturnType<typeof createEngine>

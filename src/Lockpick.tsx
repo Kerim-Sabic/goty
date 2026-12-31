@@ -5,7 +5,7 @@ import type {PlayProps} from './play'
 import {Back,navy} from './Chrome'
 import {art} from './art'
 import {fx} from './sound'
-import {CTA,Pic,Sky,T,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
+import {CastingFace,CTA,IconFace,Pic,Sky,T,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
 import type {Locale} from '../packages/game-core/common'
 import {LOCKPICK_DIALS,lockpickGlyph,lockpickJoin,lockpickKey,lockpickKeys,lockpickLetters,lockpickRefusal,lockpickView,
   type LockpickMoves,type LockpickRound,type LockpickView,type Mark} from '../packages/game-core/lockpick'
@@ -181,12 +181,12 @@ function Strip({width,band,index,faces,labels,turn,hop,motion,opened}:{width:num
   </View>
 }
 
-const tones:Record<Mark|'idle',{top:string,base:string,lip:string,edge:string,text:string}>={
-  idle:{top:'#FFF7DF',base:'#F1D9A6',lip:'#8D5A1F',edge:'#FFFBEA',text:ink},
-  lock:{top:'#FFE98A',base:gold,lip:'#8A4B00',edge:'#FFF2B0',text:ink},
-  rattle:{top:'#A995FF',base:violet,lip:'#2B1A86',edge:'#CFC2FF',text:white},
-  none:{top:'#263A57',base:'#1D2E48',lip:'#101C30',edge:'#31486A',text:'#8FA3BF'}
-}
+const tones={
+  idle:{casting:'key-ivory',text:ink},
+  lock:{casting:'key-gold',text:ink},
+  rattle:{casting:'key-amethyst',text:white},
+  none:{casting:'key-slate',text:'#B0BDD2'}
+} as const
 function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
   letter:string,width:number,height:number,tone:Mark|'idle',pips?:(Mark|null|undefined)[],label:string,onPress:()=>void,disabled:boolean
 }){
@@ -199,7 +199,7 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
   const land=()=>{
     hand.typed=true;hand.down=true
     onPress()
-    if(!reduced)Animated.timing(sink,{toValue:3,duration:35,useNativeDriver:native}).start()
+    if(!reduced)Animated.timing(sink,{toValue:2.5,duration:70,useNativeDriver:native}).start()
   }
   const lift=()=>{
     hand.down=false;hand.lifted=Date.now()
@@ -224,8 +224,9 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
     }}
     onPressOut={lift}
     hitSlop={{top:3,bottom:3,left:2,right:2}} style={{width,height}}>
-    <Animated.View style={{flex:1,borderRadius:8,backgroundColor:c.lip,paddingBottom:tone==='none'?1:4,transform:[{translateY:sink}]}}>
-      <LinearGradient colors={[c.top,c.base]} style={{flex:1,borderRadius:7,borderWidth:1,borderColor:c.edge,...center,paddingBottom:pips?8:0}}>
+    <Animated.View style={{flex:1,transform:[{translateY:sink.interpolate({inputRange:[0,5],outputRange:[0,2.5]})},{scaleY:sink.interpolate({inputRange:[0,5],outputRange:[1,1-5/height]})}]}}>
+      <CastingFace name={c.casting}/>
+      <View style={{flex:1,...center,paddingBottom:pips?10:4}}>
         <T title size={glyph.length>1?17:21} color={c.text} style={{lineHeight:26}}>{glyph}</T>
         {/* One pin per lock, on a dark window so gold and violet read on any key colour. */}
         {pips&&<View style={{position:'absolute',bottom:2,...row,gap:2,height:10,paddingHorizontal:3,borderRadius:5,backgroundColor:'rgba(16,26,43,0.78)'}}>
@@ -233,13 +234,17 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
             backgroundColor:mark==='lock'?gold:mark==='rattle'?'#B9A6FF':mark==='none'?'#62748E':'transparent',
             borderWidth:mark?0:1,borderColor:'#62748E'}}/>)}
         </View>}
-      </LinearGradient>
+      </View>
     </Animated.View>
   </Pressable>
 }
 
 function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound,LockpickMoves>){
-  const {w,h,reduced,large}=useScreen()
+  const {w:frame,h,reduced,calm,large}=useScreen()
+  const still=reduced||calm
+  const eraseShift=useRef(new Animated.Value(0)).current
+  const landscape=frame>=550&&h<530
+  const w=landscape?Math.max(294,Math.round(frame*.54)):frame
   const c=copy[locale]??copy.en,short=h<750,motion=!reduced
   const four=round.locks>1
   const [guesses,setGuesses]=useState<string[][]>([])
@@ -421,14 +426,15 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
   // are measured at three digits so that the name does not come and go with the score.
   const scale=large?1.16:1,letter={en:8.8,bs:9.4,hr:9.4,sr:10.5}[locale]??10.5
   const pipW=four?9:13,pipsW=round.tries*pipW+(round.tries-1)*3
-  const named=44+27+[...c.title].length*(letter*scale+1.2)+8+pipsW+42+25.5*scale+8<=w-16
+  const named=44+27+[...c.title].length*(letter*scale+1.2)+8+pipsW+42+25.5*scale+8<=(landscape?frame-w:w)-16
   const single=faces(0)
   const cursor=phase==='turning'||phase==='done'?-1:next??-1
 
-  return <View testID="lockpick" style={{flex:1,backgroundColor:navy}}>
+  return <View testID="lockpick" style={{flex:1,backgroundColor:navy,flexDirection:landscape?'row':'column'}}>
     {/* The clouds reach past the screen edge. Cut them here, in a layer that holds nothing
         a tap or a screen reader can bring into view, so nothing can scroll the screen. */}
     <View pointerEvents="none" style={[fill,{overflow:'hidden'}]}><Sky phase="night"/></View>
+    <View style={{flex:1}}>
     <View style={{...spread,paddingTop:short?2:8,paddingHorizontal:8,minHeight:top}}>
       <Back onPress={exit}/>
       <View accessible accessibilityLabel={c.title+'. '+c.tryOf(Math.min(view.tried+1,round.tries),round.tries)} testID="lockpick-tries"
@@ -473,7 +479,8 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
         tags={phase==='turning'?before.locks[0].tags:view.locks[0].tags} open={phase==='done'&&view.solved} motion={motion}/>}
     </View>
 
-    <LinearGradient colors={['#0D203B00',navy,ink]} locations={[0,.16,1]} style={{paddingHorizontal:6,paddingTop:cramped?4:short?8:12,paddingBottom:cramped?6:short?8:14,gap:short?6:8}}>
+    </View>
+    <LinearGradient colors={['#0D203B00',navy,ink]} locations={[0,.16,1]} style={{width:w,justifyContent:'center',paddingHorizontal:6,paddingTop:cramped?4:short?8:12,paddingBottom:cramped?6:short?8:14,gap:short?6:8}}>
       <View style={{...row,gap:10,minHeight:Math.max(large?48:40,line.w===w?line.h:0),paddingHorizontal:6}} onLayout={event=>{
         const tall=Math.ceil(event.nativeEvent.layout.height)
         if(line.w!==w||tall>line.h)setLine({w,h:tall})
@@ -488,7 +495,7 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
           <T size={15} color={phase==='done'&&view.solved?gold:white} lines={3} testID="lockpick-status" style={{textAlign:boxes?'left':'center'}}>{status}</T>
         </View>
       </View>
-      {phase==='done'?<View style={{gap:short?8:12,minHeight:3*keyH+2*gap+(short?6:8)+62,justifyContent:'center',paddingHorizontal:10}}>
+      {phase==='done'?<View style={{gap:short?8:12,minHeight:3*keyH+2*gap+(short?6:8)+64,justifyContent:'center',paddingHorizontal:10}}>
         {four&&!view.solved&&<T title size={19} color={white} lines={2}>{round.secrets.filter((_,n)=>!view.locks[n].opened).map(secret=>word(lockpickLetters(secret,locale))).join(' · ')}</T>}
         <View style={{...row,gap:10}}>
           <Pic name="icons/medal" size={40}/>
@@ -512,12 +519,16 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
         <View style={{...row,gap:8,width:board}}>
           <CTA label={c.go} testID="lockpick-try" disabled={!full} onPress={submit} style={{flex:1}}/>
           <Pressable testID="lockpick-erase" accessibilityRole="button" accessibilityLabel={c.erase} focusable={false} onPress={erase}
-            disabled={phase!=='typing'||!slots.some(i=>entry[i]!==null)} style={({pressed})=>({width:74,height:62,opacity:pressed?.7:phase==='typing'&&slots.some(i=>entry[i]!==null)?1:.5})}>
-            <View style={{flex:1,borderRadius:16,backgroundColor:'#101C30',paddingBottom:4}}>
-              <View style={{flex:1,borderRadius:14,borderWidth:1.5,borderColor:'#4A6690',backgroundColor:'#22385A',...center}}>
-                <Pic name="icons/back" size={30}/>
-              </View>
-            </View>
+            disabled={phase!=='typing'||!slots.some(i=>entry[i]!==null)}
+            onPressIn={()=>{if(!still)Animated.timing(eraseShift,{toValue:4,duration:40,useNativeDriver:native}).start()}}
+            onPressOut={()=>{if(!still)Animated.spring(eraseShift,{toValue:0,speed:42,bounciness:6,useNativeDriver:native}).start();else eraseShift.setValue(0)}}
+            style={({pressed})=>({...center,width:64,height:64,
+              opacity:phase!=='typing'||!slots.some(i=>entry[i]!==null)?.56:pressed&&still?.74:1})}>
+            <Animated.View style={{transform:still?undefined:[{translateY:eraseShift}]}}>
+              <IconFace size={58}>
+                <Pic name="icons/back" size={34}/>
+              </IconFace>
+            </Animated.View>
           </Pressable>
         </View>
       </View>}

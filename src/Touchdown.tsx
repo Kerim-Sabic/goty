@@ -7,7 +7,7 @@ import {
   along, DEG, EARTH_KM, greatCircleKm, project, touchdownPlace, touchdownPoints, unproject, wrap,
   type TouchdownMoves as Point, type TouchdownRound,
 } from '../packages/game-core/touchdown'
-import { CTA, Pic, T, Tap, center, fill, gold, ink, row, spread, useScreen, white } from './ui'
+import {ArrowFace, CTA, IconFace, Pic, T, Tap, center, fill, gold, ink, row, spread, useScreen, white } from './ui'
 import type { PlayProps } from './play'
 
 const texture = require('../assets/touchdown/earth.webp')
@@ -335,11 +335,10 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   const zoomButton = (by:1|-1) => <Tap testID={by>0 ? 'zoom-in' : 'zoom-out'}
     label={c.zoom+(by>0?' +':' −')} onPress={()=>move({...live.current,zoom:live.current.zoom*Math.pow(1.6,by)})}
     disabled={done || (by===1 ? camera.zoom>=MAX_ZOOM : camera.zoom<=1)}
-    style={{width:49,...center}}>
-    <LinearGradient colors={['#386EA1','#133356']} style={{...center,width:46,height:46,borderRadius:23,
-      borderColor:'#79BDEA',borderWidth:1.5,borderBottomWidth:3}}>
-      <T title color={white} size={26}>{by>0?'+':'−'}</T>
-    </LinearGradient>
+    style={{width:48,height:48,...center}}>
+    <IconFace size={44}>
+      <T title color={white} size={large ? 22 : 25} style={{lineHeight:27}}>{by>0?'+':'−'}</T>
+    </IconFace>
   </Tap>
   const earth = useMemo(()=>map && overview ? <Earth map={map} overview={overview} lens={lens} route={route} destination={dest} landing={landing}/> : null,
     [map,overview,camera,x,y,r0,route,reveal,done,dest])
@@ -378,8 +377,8 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
         onResponderTerminationRequest={()=>false} onResponderTerminate={()=>{drag.current=null}}/>
       <View pointerEvents="box-none" style={{height:titleH,paddingTop:tiny ? 1 : 6}}>
         <View pointerEvents="box-none" style={{...row,height:44}}>
-          <Tap testID="touchdown-back" label={c.back} onPress={exit} style={{...center,position:abs,left:7,width:45}}>
-            <Pic name="icons/back" size={37}/>
+          <Tap testID="touchdown-back" label={c.back} onPress={exit} style={{...center,position:abs,left:7,width:45,height:44}}>
+            <ArrowFace/>
           </Tap>
           <T title size={tiny && large && target!==undefined ? 17 : tiny || (large && target!==undefined) ? 19 : 23} color={white} style={{transform:[{skewX:'-8deg'}]}}>{locale==='sr'?'ТАЧДАУН':'TOUCHDOWN'}</T>
           {target!==undefined && <View style={{position:abs,right:10,...row}}>

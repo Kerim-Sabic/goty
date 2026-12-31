@@ -44,7 +44,7 @@ try{
  await capture(b,'join')
  await click(b,'join')
  await b.getByTestId('room-code').waitFor()
- await a.getByText('Mage 2',{exact:true}).waitFor()
+ await a.getByTestId('room-name-2').waitFor()
  await capture(a,'lobby')
  await click(a,'start')
  await Promise.all([click(a,'play'),click(b,'play')])

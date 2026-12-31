@@ -25,7 +25,7 @@ import {art} from './art'
 import {translate} from './words'
 
 export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
-export type Ticket={key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean}
+export type Ticket={key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  touchdown:{game:touchdown,Screen:Touchdown},
@@ -68,7 +68,7 @@ export function generateRound(ticket:Ticket){
  if(id==='perfect')return perfect.generate(seed,difficulty,locale,mode,variant as any)
  return games[id]!.game.generate(seed,difficulty,locale,mode)
 }
-export type Finished={score:number,elapsedMs:number,round:any,moves:any,ticket:Ticket,captured?:boolean}
+export type Finished={score:number,elapsedMs:number,round:any,moves:any,ticket:Ticket,captured?:boolean,newCards?:number}
 export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(count:number)=>void,ticket:Ticket,exit:()=>void,complete:(result:Finished)=>void,report?:(prompt:string,text:string)=>void}){
  const [started]=useState(Date.now)
  const [round]=useState(()=>generateRound(ticket))

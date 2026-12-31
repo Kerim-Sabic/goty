@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {AppState,Platform,ScrollView,Share,TextInput,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {ids,type GameId,type Locale} from '../packages/game-core/common'
-import {roles} from '../packages/game-core/progress'
+import {fallbackLook,lookOf,type PublicLook} from '../packages/game-core/publicLook'
 import {useInviteAttempt} from './inviteAttempt'
 import type {RoomAsk,RoomReply,RoomError,RoomView,RoomTicket} from '../server/rooms'
 import {games,PlaySession,titles} from './Arcade'
@@ -11,6 +11,7 @@ import {SkyWorld} from './Realms'
 import {backend,configured} from './cloud'
 import {hostedTest} from './service'
 import {translate} from './words'
+import {Face,heroName,outfitName,useLookSheet} from './PublicLook'
 import {T,Tap,Pic,row,center,spread,fill,white,ink,gold,useScreen,Screen} from './ui'
 
 type Props=Hub&{initial:GameId,code?:string}
@@ -93,6 +94,8 @@ function Control({id,label,press,disabled,secondary}:{id:string,label:string,pre
  </Tap>
 }
 const clean=(code:string)=>code.toUpperCase().replace(/[\s-]/g,'')
+// The room a player was looking at when an outfit took them to the shop. It opens again on the way back.
+let reopen:string|undefined
 const locales:Locale[]=['en','bs','hr','sr']
 const names=['English','Bosanski','Hrvatski','Српски']
 export function Rooms({save,go,code,initial}:Props){
@@ -146,6 +149,12 @@ export function Rooms({save,go,code,initial}:Props){
   return ()=>{sub.remove();generation.current++;lock.current=false}
  },[])
  useEffect(()=>{
+  const last=reopen
+  reopen=undefined
+  if(last)void send({op:'state',code:last})
+ },[])
+ const {sheet,inspect}=useLookSheet(locale,page=>{reopen=room?.code;go(page)})
+ useEffect(()=>{
   if(!foreground||ticket||pending||room?.phase==='done')return
   let live=true,polling=false
   const poll=async()=>{
@@ -189,10 +198,13 @@ export function Rooms({save,go,code,initial}:Props){
  const unavailable=offline||error==='auth'
  const join=(code:string)=>void send({op:'join',code})
  const scoreTime=(ms:number)=>(ms/1000).toFixed(3).replace('.',locale==='en'?'.':',')+(locale==='sr'?' с':' s')
- const seatName=(seat:number)=>{
-  const role=roles[(seat-1)%roles.length]
-  return tr(role[0].toUpperCase()+role.slice(1))+' '+seat
- }
+ // Every seat shows the hero and outfit its player chose, as the server checked them. A seat without one
+ // (an older app, or a server that keeps no looks) gets the hero of its number, as before.
+ type Standing=RoomView['standings'][number]
+ const lookAt=(s:Standing):PublicLook=>s.look??(s.seat===room?.me?lookOf(save):fallbackLook(s.seat-1))
+ const seatName=(s:Standing)=>heroName(lookAt(s),locale)+' '+s.seat
+ const open=(s:Standing)=>inspect(lookAt(s),seatName(s)+(s.seat===room?.me?' · '+t('me'):''),s.seat!==room?.me)
+ const top=room?.standings[0]
  return <View testID="rooms" style={{flex:1,backgroundColor:night}}>
   <SkyWorld world={save.world} flight={false}/>
   <LinearGradient colors={['#071831CC','#07183155',night,night]} locations={[0,.15,.43,1]} style={fill}/>
@@ -215,8 +227,9 @@ export function Rooms({save,go,code,initial}:Props){
      <Pic name="icons/back" size={37} style={{transform:[{scaleX:-1}]}}/>
     </Tap>
    </View>:<View style={{...center,gap:3}}>
-    {done?<Character role={roles[(room.standings[0].seat-1)%4]} skin={0} width={size*.8} cheer/>:
-     <Pic name={'realm/'+ids.indexOf(room.game)} size={size*.74}/>}
+    {done&&top?<Tap testID="room-winner" label={seatName(top)+' · '+outfitName(lookAt(top),locale)} onPress={()=>open(top)}>
+      <Character portrait role={lookAt(top).role} skin={lookAt(top).skin} width={size*.8} cheer/>
+     </Tap>:<Pic name={'realm/'+ids.indexOf(room.game)} size={size*.74}/>}
     <T verbatim title color={white} size={22}>{tr(titles[room.game])}</T>
     <T verbatim color={cream} size={15}>{names[locales.indexOf(room.locale)]} · {room.standings.length} / {room.capacity}</T>
    </View>}
@@ -267,9 +280,9 @@ export function Rooms({save,go,code,initial}:Props){
      const mine=s.seat===room.me,leader=j===0&&s.score!==null
      return <View key={s.seat} style={{...spread,borderRadius:15,gap:7,paddingHorizontal:9,paddingVertical:8,backgroundColor:mine?'#204976':'#132E50',borderWidth:1.5,borderColor:leader?gold:mine?'#67C9FF':'#274460'}}>
       {leader?<Pic name="icons/crown" size={30}/>:!invite&&s.score!==null?<T verbatim title color={mist}>#{j+1}</T>:null}
-      <Character role={roles[(s.seat-1)%4]} skin={0} width={short?38:47}/>
+      <Face look={lookAt(s)} size={short?44:50} who={seatName(s)} locale={locale} id={'room-face-'+s.seat} press={()=>open(s)}/>
       <View style={{flex:1}}>
-       <T verbatim title color={white} size={17} style={{textAlign:'left'}}>{seatName(s.seat)}</T>
+       <T verbatim title color={white} size={17} style={{textAlign:'left'}} testID={'room-name-'+s.seat}>{seatName(s)}</T>
        {(mine||s.seat===1)&&<T verbatim color={cream} size={15} style={{textAlign:'left'}}>{[mine?t('me'):'',s.seat===1?t('host'):''].filter(Boolean).join(' · ')}</T>}
       </View>
       {s.score===null?<T verbatim size={15} color={mist}>{s.started?t('playing'):t('ready')}</T>:
@@ -281,5 +294,6 @@ export function Rooms({save,go,code,initial}:Props){
     <T verbatim color={mist} size={15}>{t('rules')}</T>
    </>}
   </ScrollView>
+  {sheet}
  </View>
 }

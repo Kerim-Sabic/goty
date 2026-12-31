@@ -16,6 +16,7 @@ import { Back, navy } from './Chrome'
 import { fx } from './sound'
 import {
   CTA,
+  IconFace,
   Pic,
   Sky,
   T,
@@ -853,6 +854,7 @@ function PerfectSession(props: PlayProps<PerfectRound, PerfectMoves>) {
             maxW={stageBox.w - 16}
             maxH={stageBox.h - 8}
             difficulty={difficulty}
+            large={large}
             evaluation={currentEval as AngleEvaluation | null}
             c={c}
             onCta={setCtaState}
@@ -1689,14 +1691,14 @@ function PigmentSlider({
         style={{
           width: 44,
           height: 44,
-          borderRadius: 12,
-          backgroundColor: navy,
           ...center,
         }}
       >
-        <T title size={22} color={white}>
-          −
-        </T>
+        <IconFace size={40}>
+          <T title size={large ? 19 : 22} color={white} style={{ lineHeight: 24 }}>
+            −
+          </T>
+        </IconFace>
       </Tap>
       <GestureDetector gesture={pan} touchAction="none">
         <View
@@ -1749,14 +1751,14 @@ function PigmentSlider({
         style={{
           width: 44,
           height: 44,
-          borderRadius: 12,
-          backgroundColor: navy,
           ...center,
         }}
       >
-        <T title size={22} color={white}>
-          +
-        </T>
+        <IconFace size={40}>
+          <T title size={large ? 19 : 22} color={white} style={{ lineHeight: 24 }}>
+            +
+          </T>
+        </IconFace>
       </Tap>
     </View>
   )
@@ -2018,6 +2020,7 @@ function AngleCraft({
   maxW,
   maxH,
   difficulty,
+  large,
   evaluation,
   c,
   onCta,
@@ -2027,6 +2030,7 @@ function AngleCraft({
   maxW: number
   maxH: number
   difficulty: PerfectRound['difficulty']
+  large: boolean
   evaluation: AngleEvaluation | null
   c: Copy
   onCta: (s: { label: string; disabled: boolean; action: () => void } | null) => void
@@ -2218,11 +2222,13 @@ function AngleCraft({
             testID="angle-dec"
             label={c.decAngle}
             onPress={() => setAngleDeg((d) => clampN(d - 1, 1, 179))}
-            style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: navy, ...center }}
+            style={{ width: 44, height: 44, ...center }}
           >
-            <T title size={22} color={white}>
-              −
-            </T>
+            <IconFace size={40}>
+              <T title size={large ? 19 : 22} color={white} style={{ lineHeight: 24 }}>
+                −
+              </T>
+            </IconFace>
           </Tap>
           <View
             style={{
@@ -2244,11 +2250,13 @@ function AngleCraft({
             testID="angle-inc"
             label={c.incAngle}
             onPress={() => setAngleDeg((d) => clampN(d + 1, 1, 179))}
-            style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: navy, ...center }}
+            style={{ width: 44, height: 44, ...center }}
           >
-            <T title size={22} color={white}>
-              +
-            </T>
+            <IconFace size={40}>
+              <T title size={large ? 19 : 22} color={white} style={{ lineHeight: 24 }}>
+                +
+              </T>
+            </IconFace>
           </Tap>
         </View>
       )}

@@ -1,0 +1,1946 @@
+{
+  "schema": "witlands.events.schedule.v1",
+  "version": "2026-12-31.1",
+  "publishedThroughUtc": "2027-04-07",
+  "distinctions": [
+    {
+      "id": "dist-frost-2026-12-17",
+      "kind": "campaign_seal",
+      "arc": "frost",
+      "sourceId": "camp-frost-2026-12-17",
+      "art": "realm/flight/frostveil",
+      "skyArt": "realm/sky/frostveil",
+      "tileArt": "realm/32",
+      "accentHex": "#6FE6FF",
+      "rimHex": "#D8F6FF",
+      "title": {
+        "en": "Frostveil Seal",
+        "bs": "Pečat Mraznog vela",
+        "hr": "Pečat Mraznog vela",
+        "sr": "Печат Мразног вела"
+      },
+      "summary": {
+        "en": "Earned during the Winter Tide expedition in Frostveil.",
+        "bs": "Osvojen tokom ekspedicije Zimska plima u Frostveilu.",
+        "hr": "Osvojen tijekom ekspedicije Zimska plima u Frostveilu.",
+        "sr": "Освојен током експедиције Зимска плима у Фроствејлу."
+      }
+    },
+    {
+      "id": "dist-dragonfall-2026-12-31",
+      "kind": "campaign_seal",
+      "arc": "dragonfall",
+      "sourceId": "camp-dragonfall-2026-12-31",
+      "art": "realm/flight/emberfall",
+      "skyArt": "realm/sky/emberfall",
+      "tileArt": "realm/24",
+      "accentHex": "#FF8A3D",
+      "rimHex": "#FFC21A",
+      "title": {
+        "en": "Dragonfall Seal",
+        "bs": "Pečat Zmajevog pada",
+        "hr": "Pečat Zmajevog pada",
+        "sr": "Печат Змајевог пада"
+      },
+      "summary": {
+        "en": "Earned by completing all three Dragonfall chapters in Emberfall.",
+        "bs": "Osvojen završetkom sva tri poglavlja Zmajevog pada u Emberfallu.",
+        "hr": "Osvojen završetkom sva tri poglavlja Zmajevog pada u Emberfallu.",
+        "sr": "Освојен завршетком сва три поглавља Змајевог пада у Емберфолу."
+      }
+    },
+    {
+      "id": "dist-frost-2027-01-14",
+      "kind": "campaign_seal",
+      "arc": "frost",
+      "sourceId": "camp-frost-2027-01-14",
+      "art": "realm/flight/frostveil",
+      "skyArt": "realm/sky/frostveil",
+      "tileArt": "realm/32",
+      "accentHex": "#6FE6FF",
+      "rimHex": "#D8F6FF",
+      "title": {
+        "en": "Rimewatch Seal",
+        "bs": "Pečat Ledene straže",
+        "hr": "Pečat Ledene straže",
+        "sr": "Печат Ледене страже"
+      },
+      "summary": {
+        "en": "Earned during the Rimewatch crossing across Frostveil.",
+        "bs": "Osvojen tokom prelaska Ledena straža kroz Frostveil.",
+        "hr": "Osvojen tijekom prijelaza Ledena straža kroz Frostveil.",
+        "sr": "Освојен током преласка Ледена стража кроз Фроствејл."
+      }
+    },
+    {
+      "id": "dist-clockwork-2027-01-28",
+      "kind": "campaign_seal",
+      "arc": "clockwork",
+      "sourceId": "camp-clockwork-2027-01-28",
+      "art": "realm/flight/meridian",
+      "skyArt": "realm/sky/meridian",
+      "tileArt": "realm/56",
+      "accentHex": "#FFE07A",
+      "rimHex": "#3FD8C4",
+      "title": {
+        "en": "Meridian Seal",
+        "bs": "Pečat Meridijana",
+        "hr": "Pečat Meridijana",
+        "sr": "Печат Меридијана"
+      },
+      "summary": {
+        "en": "Earned by tuning all three Clockwork trials in Meridian.",
+        "bs": "Osvojen završetkom sva tri izazova Satnog mehanizma u Meridijanu.",
+        "hr": "Osvojen završetkom sva tri izazova Satnog mehanizma u Meridijanu.",
+        "sr": "Освојен завршетком сва три изазова Сатног механизма у Меридијану."
+      }
+    },
+    {
+      "id": "dist-dragonfall-2027-02-11",
+      "kind": "campaign_seal",
+      "arc": "dragonfall",
+      "sourceId": "camp-dragonfall-2027-02-11",
+      "art": "realm/flight/emberfall",
+      "skyArt": "realm/sky/emberfall",
+      "tileArt": "realm/24",
+      "accentHex": "#FF8A3D",
+      "rimHex": "#FFC21A",
+      "title": {
+        "en": "Embercrest Seal",
+        "bs": "Pečat Žeravičnog grebena",
+        "hr": "Pečat Žeravičnog grebena",
+        "sr": "Печат Жеравичног гребена"
+      },
+      "summary": {
+        "en": "Earned during the Embercrest Run over the dragon isles.",
+        "bs": "Osvojen tokom trke Žeravični greben iznad zmajevih ostrva.",
+        "hr": "Osvojen tijekom utrke Žeravični greben iznad zmajevih otoka.",
+        "sr": "Освојен током трке Жеравични гребен изнад змајевих острва."
+      }
+    },
+    {
+      "id": "dist-frost-2027-02-25",
+      "kind": "campaign_seal",
+      "arc": "frost",
+      "sourceId": "camp-frost-2027-02-25",
+      "art": "realm/flight/frostveil",
+      "skyArt": "realm/sky/frostveil",
+      "tileArt": "realm/32",
+      "accentHex": "#6FE6FF",
+      "rimHex": "#D8F6FF",
+      "title": {
+        "en": "Glacier Signal Seal",
+        "bs": "Pečat Ledenog signala",
+        "hr": "Pečat Ledenog signala",
+        "sr": "Печат Леденог сигнала"
+      },
+      "summary": {
+        "en": "Earned by finishing the Glacier Signal campaign in Frostveil.",
+        "bs": "Osvojen završetkom kampanje Ledeni signal u Frostveilu.",
+        "hr": "Osvojen završetkom kampanje Ledeni signal u Frostveilu.",
+        "sr": "Освојен завршетком кампање Ледени сигнал у Фроствејлу."
+      }
+    },
+    {
+      "id": "dist-clockwork-2027-03-11",
+      "kind": "campaign_seal",
+      "arc": "clockwork",
+      "sourceId": "camp-clockwork-2027-03-11",
+      "art": "realm/flight/meridian",
+      "skyArt": "realm/sky/meridian",
+      "tileArt": "realm/56",
+      "accentHex": "#FFE07A",
+      "rimHex": "#3FD8C4",
+      "title": {
+        "en": "Skyclock Seal",
+        "bs": "Pečat Nebeskog sata",
+        "hr": "Pečat Nebeskog sata",
+        "sr": "Печат Небеског сата"
+      },
+      "summary": {
+        "en": "Earned during the Skyclock Guild voyage across Meridian.",
+        "bs": "Osvojen tokom plovidbe Ceha nebeskog sata kroz Meridijan.",
+        "hr": "Osvojen tijekom plovidbe Ceha nebeskog sata kroz Meridijan.",
+        "sr": "Освојен током пловидбе Цеха небеског сата кроз Меридијан."
+      }
+    },
+    {
+      "id": "dist-dragonfall-2027-03-25",
+      "kind": "campaign_seal",
+      "arc": "dragonfall",
+      "sourceId": "camp-dragonfall-2027-03-25",
+      "art": "realm/flight/emberfall",
+      "skyArt": "realm/sky/emberfall",
+      "tileArt": "realm/24",
+      "accentHex": "#FF8A3D",
+      "rimHex": "#FFC21A",
+      "title": {
+        "en": "Ashwing Seal",
+        "bs": "Pečat Pepelnog krila",
+        "hr": "Pečat Pepelnog krila",
+        "sr": "Печат Пепелног крила"
+      },
+      "summary": {
+        "en": "Earned by finishing the Ashwing Finale over Emberfall.",
+        "bs": "Osvojen završetkom finala Pepelno krilo iznad Emberfalla.",
+        "hr": "Osvojen završetkom finala Pepelno krilo iznad Emberfalla.",
+        "sr": "Освојен завршетком финала Пепелно крило изнад Емберфола."
+      }
+    },
+    {
+      "id": "dist-sovereign-2026-12-17",
+      "kind": "season_sovereign",
+      "arc": "dragonfall",
+      "sourceId": "season-2026-12-17",
+      "art": "realm/flight/emberfall",
+      "skyArt": "realm/sky/emberfall",
+      "tileArt": "realm/24",
+      "accentHex": "#FF8A3D",
+      "rimHex": "#FFC21A",
+      "title": {
+        "en": "Dragonfall Sovereign",
+        "bs": "Vladar Zmajevog pada",
+        "hr": "Vladar Zmajevog pada",
+        "sr": "Владар Змајевог пада"
+      },
+      "summary": {
+        "en": "Post-cap crown earned past 2,400 XP across all 8 games in Season 1.",
+        "bs": "Kruna nakon limita: preko 2.400 XP u svih 8 igara 1. sezone.",
+        "hr": "Kruna nakon limita: preko 2.400 XP u svih 8 igara 1. sezone.",
+        "sr": "Круна након лимита: преко 2.400 XP у свих 8 игара 1. сезоне."
+      }
+    },
+    {
+      "id": "dist-sovereign-2027-01-14",
+      "kind": "season_sovereign",
+      "arc": "frost",
+      "sourceId": "season-2027-01-14",
+      "art": "realm/flight/frostveil",
+      "skyArt": "realm/sky/frostveil",
+      "tileArt": "realm/32",
+      "accentHex": "#6FE6FF",
+      "rimHex": "#D8F6FF",
+      "title": {
+        "en": "Frostveil Sovereign",
+        "bs": "Vladar Mraznog vela",
+        "hr": "Vladar Mraznog vela",
+        "sr": "Владар Мразног вела"
+      },
+      "summary": {
+        "en": "Post-cap crown earned past 2,400 XP across all 8 games in Season 2.",
+        "bs": "Kruna nakon limita: preko 2.400 XP u svih 8 igara 2. sezone.",
+        "hr": "Kruna nakon limita: preko 2.400 XP u svih 8 igara 2. sezone.",
+        "sr": "Круна након лимита: преко 2.400 XP у свих 8 игара 2. сезоне."
+      }
+    },
+    {
+      "id": "dist-sovereign-2027-02-11",
+      "kind": "season_sovereign",
+      "arc": "clockwork",
+      "sourceId": "season-2027-02-11",
+      "art": "realm/flight/meridian",
+      "skyArt": "realm/sky/meridian",
+      "tileArt": "realm/56",
+      "accentHex": "#FFE07A",
+      "rimHex": "#3FD8C4",
+      "title": {
+        "en": "Clockwork Sovereign",
+        "bs": "Vladar Satnog mehanizma",
+        "hr": "Vladar Satnog mehanizma",
+        "sr": "Владар Сатног механизма"
+      },
+      "summary": {
+        "en": "Post-cap crown earned past 2,400 XP across all 8 games in Season 3.",
+        "bs": "Kruna nakon limita: preko 2.400 XP u svih 8 igara 3. sezone.",
+        "hr": "Kruna nakon limita: preko 2.400 XP u svih 8 igara 3. sezone.",
+        "sr": "Круна након лимита: преко 2.400 XP у свих 8 игара 3. sezone."
+      }
+    },
+    {
+      "id": "dist-sovereign-2027-03-11",
+      "kind": "season_sovereign",
+      "arc": "dragonfall",
+      "sourceId": "season-2027-03-11",
+      "art": "realm/flight/emberfall",
+      "skyArt": "realm/sky/emberfall",
+      "tileArt": "realm/24",
+      "accentHex": "#FF8A3D",
+      "rimHex": "#FFC21A",
+      "title": {
+        "en": "Ember Sovereign",
+        "bs": "Vladar Žeravice",
+        "hr": "Vladar Žeravice",
+        "sr": "Владар Жеравице"
+      },
+      "summary": {
+        "en": "Post-cap crown earned past 2,400 XP across all 8 games in Season 4.",
+        "bs": "Kruna nakon limita: preko 2.400 XP u svih 8 igara 4. sezone.",
+        "hr": "Kruna nakon limita: preko 2.400 XP u svih 8 igara 4. sezone.",
+        "sr": "Круна након лимита: преко 2.400 XP у свих 8 игара 4. sezone."
+      }
+    }
+  ],
+  "seasons": [
+    {
+      "id": "season-2026-12-17",
+      "sku": "season-2026-12-17",
+      "arc": "dragonfall",
+      "realmIndex": 3,
+      "startDay": "2026-12-17",
+      "endDay": "2027-01-14",
+      "postCapCapXp": 2400,
+      "distinctionId": "dist-sovereign-2026-12-17",
+      "title": {
+        "en": "Ember Solstice",
+        "bs": "Vatreni solsticij",
+        "hr": "Vatreni solsticij",
+        "sr": "Ватрени солстициј"
+      },
+      "subtitle": {
+        "en": "28-day UTC season across Frostveil and Emberfall",
+        "bs": "28-dnevna UTC sezona kroz Frostveil i Emberfall",
+        "hr": "28-dnevna UTC sezona kroz Frostveil i Emberfall",
+        "sr": "28-дневна UTC сезона кроз Фроствејл и Емберфол"
+      },
+      "goals": [
+        {
+          "id": "s1-g1",
+          "kind": "distinct_games",
+          "target": 5,
+          "playGame": "scale",
+          "title": {
+            "en": "Explore 5 different games",
+            "bs": "Odigraj 5 različitih igara",
+            "hr": "Odigraj 5 različitih igara",
+            "sr": "Одиграј 5 различитих игара"
+          }
+        },
+        {
+          "id": "s1-g2",
+          "kind": "rounds_score",
+          "target": 4,
+          "minScore": 75,
+          "playGame": "lockpick",
+          "title": {
+            "en": "Score 75+ in 4 rounds",
+            "bs": "Osvoji 75+ u 4 runde",
+            "hr": "Osvoji 75+ u 4 runde",
+            "sr": "Освоји 75+ у 4 рунде"
+          }
+        },
+        {
+          "id": "s1-g3",
+          "kind": "active_days",
+          "target": 5,
+          "playGame": "top",
+          "title": {
+            "en": "Play on 5 UTC days",
+            "bs": "Igraj u 5 UTC dana",
+            "hr": "Igraj u 5 UTC dana",
+            "sr": "Играј у 5 UTC дана"
+          }
+        }
+      ],
+      "postCapGoals": [
+        {
+          "id": "s1-pc1",
+          "kind": "post_cap_xp",
+          "target": 2700,
+          "targetXp": 2700,
+          "minGames": 4,
+          "playGame": "scale",
+          "title": {
+            "en": "2,700 XP · 4 games",
+            "bs": "2.700 XP · 4 igre",
+            "hr": "2.700 XP · 4 igre",
+            "sr": "2.700 XP · 4 игре"
+          }
+        },
+        {
+          "id": "s1-pc2",
+          "kind": "post_cap_xp",
+          "target": 3000,
+          "targetXp": 3000,
+          "minGames": 6,
+          "playGame": "lockpick",
+          "title": {
+            "en": "3,000 XP · 6 games",
+            "bs": "3.000 XP · 6 igara",
+            "hr": "3.000 XP · 6 igara",
+            "sr": "3.000 XP · 6 игара"
+          }
+        },
+        {
+          "id": "s1-pc3",
+          "kind": "post_cap_xp",
+          "target": 3300,
+          "targetXp": 3300,
+          "minGames": 8,
+          "playGame": "nobody",
+          "title": {
+            "en": "3,300 XP · all 8 games",
+            "bs": "3.300 XP · svih 8 igara",
+            "hr": "3.300 XP · svih 8 igara",
+            "sr": "3.300 XP · свих 8 игара"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-s1-sun",
+          "route": "shop",
+          "productId": "capital-sun",
+          "art": "celestial/sun",
+          "title": {
+            "en": "Sun Throne",
+            "bs": "Sunčani tron",
+            "hr": "Sunčev tron",
+            "sr": "Сунчев трон"
+          },
+          "note": {
+            "en": "Dragonfall capital skin · cosmetic only",
+            "bs": "Izgled prijestolnice · samo ukras",
+            "hr": "Izgled prijestolnice · samo ukras",
+            "sr": "Изглед престонице · само украс"
+          }
+        },
+        {
+          "id": "sp-s1-knight",
+          "route": "shop",
+          "productId": "divine-knight",
+          "art": "divine/knight",
+          "title": {
+            "en": "Ivory Seraph",
+            "bs": "Bjelokosni seraf",
+            "hr": "Bjelokosni seraf",
+            "sr": "Белокосни сераф"
+          },
+          "note": {
+            "en": "Celestial Knight outfit · cosmetic only",
+            "bs": "Nebeska odjeća Viteza · samo ukras",
+            "hr": "Nebesko odijelo Viteza · samo ukras",
+            "sr": "Небеско одело Витеза · само украс"
+          }
+        },
+        {
+          "id": "sp-s1-starter",
+          "route": "shop",
+          "productId": "starter",
+          "art": "first-flight/knight",
+          "title": {
+            "en": "First Flight",
+            "bs": "Prvi let",
+            "hr": "Prvi let",
+            "sr": "Први лет"
+          },
+          "note": {
+            "en": "Four hero outfits and frame · optional",
+            "bs": "Četiri izgleda i okvir · neobavezno",
+            "hr": "Četiri izgleda i okvir · neobavezno",
+            "sr": "Четири изгледа и оквир · необавезно"
+          }
+        },
+        {
+          "id": "sp-s1-season",
+          "route": "shop",
+          "productId": "season",
+          "art": "regalia/35",
+          "title": {
+            "en": "Season Pass",
+            "bs": "Sezonska propusnica",
+            "hr": "Sezonska propusnica",
+            "sr": "Сезонска пропусница"
+          },
+          "note": {
+            "en": "30 extra cosmetic pins on the 40-tier track",
+            "bs": "Još 30 ukrasnih znački uz 10 besplatnih",
+            "hr": "Još 30 ukrasnih znački uz 10 besplatnih",
+            "sr": "Још 30 украсних значки уз 10 бесплатних"
+          }
+        }
+      ]
+    },
+    {
+      "id": "season-2027-01-14",
+      "sku": "season-2027-01-14",
+      "arc": "frost",
+      "realmIndex": 4,
+      "startDay": "2027-01-14",
+      "endDay": "2027-02-11",
+      "postCapCapXp": 2400,
+      "distinctionId": "dist-sovereign-2027-01-14",
+      "title": {
+        "en": "Frostveil Tide",
+        "bs": "Plima Mraznog vela",
+        "hr": "Plima Mraznog vela",
+        "sr": "Плима Мразног вела"
+      },
+      "subtitle": {
+        "en": "28-day UTC season across Frostveil and Meridian",
+        "bs": "28-dnevna UTC sezona kroz Frostveil i Meridijan",
+        "hr": "28-dnevna UTC sezona kroz Frostveil i Meridijan",
+        "sr": "28-дневна UTC сезона кроз Фроствејл и Меридијан"
+      },
+      "goals": [
+        {
+          "id": "s2-g1",
+          "kind": "distinct_games",
+          "target": 5,
+          "playGame": "perfect",
+          "title": {
+            "en": "Explore 5 different games",
+            "bs": "Odigraj 5 različitih igara",
+            "hr": "Odigraj 5 različitih igara",
+            "sr": "Одиграј 5 различитих игара"
+          }
+        },
+        {
+          "id": "s2-g2",
+          "kind": "rounds_score",
+          "target": 4,
+          "minScore": 75,
+          "playGame": "line",
+          "title": {
+            "en": "Score 75+ in 4 rounds",
+            "bs": "Osvoji 75+ u 4 runde",
+            "hr": "Osvoji 75+ u 4 runde",
+            "sr": "Освоји 75+ у 4 рунде"
+          }
+        },
+        {
+          "id": "s2-g3",
+          "kind": "active_days",
+          "target": 5,
+          "playGame": "lasso",
+          "title": {
+            "en": "Play on 5 UTC days",
+            "bs": "Igraj u 5 UTC dana",
+            "hr": "Igraj u 5 UTC dana",
+            "sr": "Играј у 5 UTC дана"
+          }
+        }
+      ],
+      "postCapGoals": [
+        {
+          "id": "s2-pc1",
+          "kind": "post_cap_xp",
+          "target": 2700,
+          "targetXp": 2700,
+          "minGames": 4,
+          "playGame": "perfect",
+          "title": {
+            "en": "2,700 XP · 4 games",
+            "bs": "2.700 XP · 4 igre",
+            "hr": "2.700 XP · 4 igre",
+            "sr": "2.700 XP · 4 игре"
+          }
+        },
+        {
+          "id": "s2-pc2",
+          "kind": "post_cap_xp",
+          "target": 3000,
+          "targetXp": 3000,
+          "minGames": 6,
+          "playGame": "line",
+          "title": {
+            "en": "3,000 XP · 6 games",
+            "bs": "3.000 XP · 6 igara",
+            "hr": "3.000 XP · 6 igara",
+            "sr": "3.000 XP · 6 игара"
+          }
+        },
+        {
+          "id": "s2-pc3",
+          "kind": "post_cap_xp",
+          "target": 3300,
+          "targetXp": 3300,
+          "minGames": 8,
+          "playGame": "touchdown",
+          "title": {
+            "en": "3,300 XP · all 8 games",
+            "bs": "3.300 XP · svih 8 igara",
+            "hr": "3.300 XP · svih 8 igara",
+            "sr": "3.300 XP · свих 8 игара"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-s2-moon",
+          "route": "shop",
+          "productId": "capital-moon",
+          "art": "celestial/moon",
+          "title": {
+            "en": "Moon Sanctuary",
+            "bs": "Mjesečevo svetište",
+            "hr": "Mjesečevo svetište",
+            "sr": "Месечево светилиште"
+          },
+          "note": {
+            "en": "Frostveil capital skin · cosmetic only",
+            "bs": "Izgled prijestolnice · samo ukras",
+            "hr": "Izgled prijestolnice · samo ukras",
+            "sr": "Изглед престонице · само украс"
+          }
+        },
+        {
+          "id": "sp-s2-mage",
+          "route": "shop",
+          "productId": "divine-mage",
+          "art": "divine/mage",
+          "title": {
+            "en": "Star Keeper",
+            "bs": "Čuvar zvijezda",
+            "hr": "Čuvar zvijezda",
+            "sr": "Чувар звезда"
+          },
+          "note": {
+            "en": "Celestial Mage outfit · cosmetic only",
+            "bs": "Nebeska odjeća Čarobnjaka · samo ukras",
+            "hr": "Nebesko odijelo Čarobnjaka · samo ukras",
+            "sr": "Небеско одело Чаробњака · само украс"
+          }
+        },
+        {
+          "id": "sp-s2-monthly",
+          "route": "monthly",
+          "month": 0,
+          "art": "monthly/0",
+          "title": {
+            "en": "Polar Regent",
+            "bs": "Polarni vladar",
+            "hr": "Polarni vladar",
+            "sr": "Поларни владар"
+          },
+          "note": {
+            "en": "January Plus wardrobe · claim to keep",
+            "bs": "Januarska Plus odjeća · trajna nakon preuzimanja",
+            "hr": "Siječanjsko Plus odijelo · trajno nakon preuzimanja",
+            "sr": "Јануарско Plus одело · трајно по преузимању"
+          }
+        }
+      ]
+    },
+    {
+      "id": "season-2027-02-11",
+      "sku": "season-2027-02-11",
+      "arc": "clockwork",
+      "realmIndex": 2,
+      "startDay": "2027-02-11",
+      "endDay": "2027-03-11",
+      "postCapCapXp": 2400,
+      "distinctionId": "dist-sovereign-2027-02-11",
+      "title": {
+        "en": "Meridian Watch",
+        "bs": "Straža Meridijana",
+        "hr": "Straža Meridijana",
+        "sr": "Стража Меридијана"
+      },
+      "subtitle": {
+        "en": "28-day UTC season across Emberfall and Frostveil",
+        "bs": "28-dnevna UTC sezona kroz Emberfall i Frostveil",
+        "hr": "28-dnevna UTC sezona kroz Emberfall i Frostveil",
+        "sr": "28-дневна UTC сезона кроз Емберфол и Фроствејл"
+      },
+      "goals": [
+        {
+          "id": "s3-g1",
+          "kind": "distinct_games",
+          "target": 5,
+          "playGame": "top",
+          "title": {
+            "en": "Explore 5 different games",
+            "bs": "Odigraj 5 različitih igara",
+            "hr": "Odigraj 5 različitih igara",
+            "sr": "Одиграј 5 различитих игара"
+          }
+        },
+        {
+          "id": "s3-g2",
+          "kind": "rounds_score",
+          "target": 4,
+          "minScore": 75,
+          "playGame": "touchdown",
+          "title": {
+            "en": "Score 75+ in 4 rounds",
+            "bs": "Osvoji 75+ u 4 runde",
+            "hr": "Osvoji 75+ u 4 runde",
+            "sr": "Освоји 75+ у 4 рунде"
+          }
+        },
+        {
+          "id": "s3-g3",
+          "kind": "active_days",
+          "target": 5,
+          "playGame": "line",
+          "title": {
+            "en": "Play on 5 UTC days",
+            "bs": "Igraj u 5 UTC dana",
+            "hr": "Igraj u 5 UTC dana",
+            "sr": "Играј у 5 UTC дана"
+          }
+        }
+      ],
+      "postCapGoals": [
+        {
+          "id": "s3-pc1",
+          "kind": "post_cap_xp",
+          "target": 2700,
+          "targetXp": 2700,
+          "minGames": 4,
+          "playGame": "top",
+          "title": {
+            "en": "2,700 XP · 4 games",
+            "bs": "2.700 XP · 4 igre",
+            "hr": "2.700 XP · 4 igre",
+            "sr": "2.700 XP · 4 игре"
+          }
+        },
+        {
+          "id": "s3-pc2",
+          "kind": "post_cap_xp",
+          "target": 3000,
+          "targetXp": 3000,
+          "minGames": 6,
+          "playGame": "touchdown",
+          "title": {
+            "en": "3,000 XP · 6 games",
+            "bs": "3.000 XP · 6 igara",
+            "hr": "3.000 XP · 6 igara",
+            "sr": "3.000 XP · 6 игара"
+          }
+        },
+        {
+          "id": "s3-pc3",
+          "kind": "post_cap_xp",
+          "target": 3300,
+          "targetXp": 3300,
+          "minGames": 8,
+          "playGame": "lasso",
+          "title": {
+            "en": "3,300 XP · all 8 games",
+            "bs": "3.300 XP · svih 8 igara",
+            "hr": "3.300 XP · svih 8 igara",
+            "sr": "3.300 XP · свих 8 игара"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-s3-rogue",
+          "route": "shop",
+          "productId": "divine-rogue",
+          "art": "divine/rogue",
+          "title": {
+            "en": "Aurora Veil",
+            "bs": "Vel aurore",
+            "hr": "Vel aurore",
+            "sr": "Вео ауроре"
+          },
+          "note": {
+            "en": "Celestial Rogue outfit · cosmetic only",
+            "bs": "Nebeska odjeća Odmetnika · samo ukras",
+            "hr": "Nebesko odijelo Odmetnika · samo ukras",
+            "sr": "Небеско одело Одметника · само украс"
+          }
+        },
+        {
+          "id": "sp-s3-monthly",
+          "route": "monthly",
+          "month": 1,
+          "art": "monthly/1",
+          "title": {
+            "en": "Heartspell",
+            "bs": "Čarolija srca",
+            "hr": "Čarolija srca",
+            "sr": "Чаролија срца"
+          },
+          "note": {
+            "en": "February Plus wardrobe · claim to keep",
+            "bs": "Februarska Plus odjeća · trajna nakon preuzimanja",
+            "hr": "Veljačko Plus odijelo · trajno nakon preuzimanja",
+            "sr": "Фебруарско Plus одело · трајно по преузимању"
+          }
+        },
+        {
+          "id": "sp-s3-season",
+          "route": "shop",
+          "productId": "season",
+          "art": "regalia/35",
+          "title": {
+            "en": "Season Pass",
+            "bs": "Sezonska propusnica",
+            "hr": "Sezonska propusnica",
+            "sr": "Сезонска пропусница"
+          },
+          "note": {
+            "en": "30 extra cosmetic pins on the 40-tier track",
+            "bs": "Još 30 ukrasnih znački uz 10 besplatnih",
+            "hr": "Još 30 ukrasnih znački uz 10 besplatnih",
+            "sr": "Још 30 украсних значки уз 10 бесплатних"
+          }
+        }
+      ]
+    },
+    {
+      "id": "season-2027-03-11",
+      "sku": "season-2027-03-11",
+      "arc": "dragonfall",
+      "realmIndex": 3,
+      "startDay": "2027-03-11",
+      "endDay": "2027-04-08",
+      "postCapCapXp": 2400,
+      "distinctionId": "dist-sovereign-2027-03-11",
+      "title": {
+        "en": "Sunforge Spring",
+        "bs": "Proljeće sunčane kovačnice",
+        "hr": "Proljeće sunčane kovačnice",
+        "sr": "Пролеће сунчане ковачнице"
+      },
+      "subtitle": {
+        "en": "28-day UTC season across Meridian and Emberfall",
+        "bs": "28-dnevna UTC sezona kroz Meridijan i Emberfall",
+        "hr": "28-dnevna UTC sezona kroz Meridijan i Emberfall",
+        "sr": "28-дневна UTC сезона кроз Меридијан и Емберфол"
+      },
+      "goals": [
+        {
+          "id": "s4-g1",
+          "kind": "distinct_games",
+          "target": 5,
+          "playGame": "lockpick",
+          "title": {
+            "en": "Explore 5 different games",
+            "bs": "Odigraj 5 različitih igara",
+            "hr": "Odigraj 5 različitih igara",
+            "sr": "Одиграј 5 различитих игара"
+          }
+        },
+        {
+          "id": "s4-g2",
+          "kind": "rounds_score",
+          "target": 4,
+          "minScore": 75,
+          "playGame": "nobody",
+          "title": {
+            "en": "Score 75+ in 4 rounds",
+            "bs": "Osvoji 75+ u 4 runde",
+            "hr": "Osvoji 75+ u 4 runde",
+            "sr": "Освоји 75+ у 4 рунде"
+          }
+        },
+        {
+          "id": "s4-g3",
+          "kind": "active_days",
+          "target": 5,
+          "playGame": "touchdown",
+          "title": {
+            "en": "Play on 5 UTC days",
+            "bs": "Igraj u 5 UTC dana",
+            "hr": "Igraj u 5 UTC dana",
+            "sr": "Играј у 5 UTC дана"
+          }
+        }
+      ],
+      "postCapGoals": [
+        {
+          "id": "s4-pc1",
+          "kind": "post_cap_xp",
+          "target": 2700,
+          "targetXp": 2700,
+          "minGames": 4,
+          "playGame": "lockpick",
+          "title": {
+            "en": "2,700 XP · 4 games",
+            "bs": "2.700 XP · 4 igre",
+            "hr": "2.700 XP · 4 igre",
+            "sr": "2.700 XP · 4 игре"
+          }
+        },
+        {
+          "id": "s4-pc2",
+          "kind": "post_cap_xp",
+          "target": 3000,
+          "targetXp": 3000,
+          "minGames": 6,
+          "playGame": "lasso",
+          "title": {
+            "en": "3,000 XP · 6 games",
+            "bs": "3.000 XP · 6 igara",
+            "hr": "3.000 XP · 6 igara",
+            "sr": "3.000 XP · 6 игара"
+          }
+        },
+        {
+          "id": "s4-pc3",
+          "kind": "post_cap_xp",
+          "target": 3300,
+          "targetXp": 3300,
+          "minGames": 8,
+          "playGame": "scale",
+          "title": {
+            "en": "3,300 XP · all 8 games",
+            "bs": "3.300 XP · svih 8 igara",
+            "hr": "3.300 XP · svih 8 igara",
+            "sr": "3.300 XP · свих 8 игара"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-s4-barbarian",
+          "route": "shop",
+          "productId": "divine-barbarian",
+          "art": "divine/barbarian",
+          "title": {
+            "en": "Rose Sun",
+            "bs": "Ružičasto sunce",
+            "hr": "Ružičasto sunce",
+            "sr": "Ружичасто сунце"
+          },
+          "note": {
+            "en": "Celestial Barbarian outfit · cosmetic only",
+            "bs": "Nebeska odjeća Barbarina · samo ukras",
+            "hr": "Nebesko odijelo Barbarina · samo ukras",
+            "sr": "Небеско одело Варварина · само украс"
+          }
+        },
+        {
+          "id": "sp-s4-monthly",
+          "route": "monthly",
+          "month": 2,
+          "art": "monthly/2",
+          "title": {
+            "en": "Clover Scout",
+            "bs": "Izviđač djeteline",
+            "hr": "Izviđač djeteline",
+            "sr": "Извиђач детелине"
+          },
+          "note": {
+            "en": "March Plus wardrobe · claim to keep",
+            "bs": "Martovska Plus odjeća · trajna nakon preuzimanja",
+            "hr": "Ožujsko Plus odijelo · trajno nakon preuzimanja",
+            "sr": "Мартовско Plus одело · трајно по преузимању"
+          }
+        },
+        {
+          "id": "sp-s4-sun",
+          "route": "shop",
+          "productId": "capital-sun",
+          "art": "celestial/sun",
+          "title": {
+            "en": "Sun Throne",
+            "bs": "Sunčani tron",
+            "hr": "Sunčev tron",
+            "sr": "Сунчев трон"
+          },
+          "note": {
+            "en": "Animated capital skin · cosmetic only",
+            "bs": "Animirani izgled prijestolnice · samo ukras",
+            "hr": "Animirani izgled prijestolnice · samo ukras",
+            "sr": "Анимирани изглед престонице · само украс"
+          }
+        }
+      ]
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "camp-frost-2026-12-17",
+      "seasonId": "season-2026-12-17",
+      "arc": "frost",
+      "realmIndex": 4,
+      "startDay": "2026-12-17",
+      "endDay": "2026-12-31",
+      "featuredRoles": ["mage", "rogue"],
+      "featuredGames": ["perfect", "line", "lasso", "nobody"],
+      "distinctionId": "dist-frost-2026-12-17",
+      "title": {
+        "en": "Frost: Winter Tide",
+        "bs": "Mraz: Zimska plima",
+        "hr": "Mraz: Zimska plima",
+        "sr": "Мраз: Зимска плима"
+      },
+      "summary": {
+        "en": "Chart steady timing and crisp paths across Frostveil.",
+        "bs": "Uvežbaj tačan tajming i jasne puteve kroz Frostveil.",
+        "hr": "Uvježbaj točan tajming i jasne putove kroz Frostveil.",
+        "sr": "Увежбај тачан тајминг и јасне путеве кроз Фроствејл."
+      },
+      "objectives": [
+        {
+          "id": "c1-o1",
+          "kind": "rounds_score",
+          "games": ["perfect"],
+          "target": 2,
+          "minScore": 60,
+          "playGame": "perfect",
+          "title": {
+            "en": "Perfect: 2 rounds at 60+",
+            "bs": "Perfektno: 2 runde sa 60+",
+            "hr": "Savršeno: 2 runde sa 60+",
+            "sr": "Савршено: 2 рунде са 60+"
+          }
+        },
+        {
+          "id": "c1-o2",
+          "kind": "total_points",
+          "games": ["line", "lasso"],
+          "target": 220,
+          "playGame": "line",
+          "title": {
+            "en": "220 pts in Line or Lasso",
+            "bs": "220 bodova: Linija ili Laso",
+            "hr": "220 bodova: Crta ili Laso",
+            "sr": "220 поена: Линија или Ласо"
+          }
+        },
+        {
+          "id": "c1-o3",
+          "kind": "active_days",
+          "target": 3,
+          "playGame": "nobody",
+          "title": {
+            "en": "Play on 3 UTC days",
+            "bs": "Igraj u 3 UTC dana",
+            "hr": "Igraj u 3 UTC dana",
+            "sr": "Играј у 3 UTC дана"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-c1-moon",
+          "route": "shop",
+          "productId": "capital-moon",
+          "art": "celestial/moon",
+          "title": {
+            "en": "Moon Sanctuary",
+            "bs": "Mjesečevo svetište",
+            "hr": "Mjesečevo svetište",
+            "sr": "Месечево светилиште"
+          },
+          "note": {
+            "en": "Optional capital skin",
+            "bs": "Neobavezni izgled prijestolnice",
+            "hr": "Neobavezni izgled prijestolnice",
+            "sr": "Необавезни изглед престонице"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp-dragonfall-2026-12-31",
+      "seasonId": "season-2026-12-17",
+      "arc": "dragonfall",
+      "realmIndex": 3,
+      "startDay": "2026-12-31",
+      "endDay": "2027-01-14",
+      "featuredRoles": ["knight", "barbarian"],
+      "featuredGames": ["scale", "lockpick", "top", "touchdown"],
+      "distinctionId": "dist-dragonfall-2026-12-31",
+      "title": {
+        "en": "Dragonfall: Ember Run",
+        "bs": "Zmajev pad: Žeravični pohod",
+        "hr": "Zmajev pad: Žeravični pohod",
+        "sr": "Змајев пад: Жеравични поход"
+      },
+      "summary": {
+        "en": "Lead Knight and Barbarian across Emberfall. 11 rest days built in.",
+        "bs": "Vodi Viteza i Barbarina kroz Emberfall. Uključeno 11 dana odmora.",
+        "hr": "Vodi Viteza i Barbarina kroz Emberfall. Uključeno 11 dana odmora.",
+        "sr": "Води Витеза и Варварина кроз Емберфол. Укључено 11 дана одмора."
+      },
+      "objectives": [
+        {
+          "id": "c2-o1",
+          "kind": "rounds_score",
+          "games": ["scale"],
+          "target": 2,
+          "minScore": 60,
+          "playGame": "scale",
+          "title": {
+            "en": "To Scale: 2 rounds at 60+",
+            "bs": "U mjerilu: 2 runde sa 60+",
+            "hr": "U mjerilu: 2 runde sa 60+",
+            "sr": "У размери: 2 рунде са 60+"
+          }
+        },
+        {
+          "id": "c2-o2",
+          "kind": "total_points",
+          "games": ["lockpick", "top"],
+          "target": 220,
+          "playGame": "lockpick",
+          "title": {
+            "en": "220 pts in Lockpick or Top That",
+            "bs": "220 bodova: Brava ili Nadmaši",
+            "hr": "220 bodova: Brava ili Nadmaši",
+            "sr": "220 поена: Брава или Надмаши"
+          }
+        },
+        {
+          "id": "c2-o3",
+          "kind": "active_days",
+          "target": 3,
+          "playGame": "touchdown",
+          "title": {
+            "en": "Play on 3 UTC days",
+            "bs": "Igraj u 3 UTC dana",
+            "hr": "Igraj u 3 UTC dana",
+            "sr": "Играј у 3 UTC дана"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-c2-sun",
+          "route": "shop",
+          "productId": "capital-sun",
+          "art": "celestial/sun",
+          "title": {
+            "en": "Sun Throne",
+            "bs": "Sunčani tron",
+            "hr": "Sunčev tron",
+            "sr": "Сунчев трон"
+          },
+          "note": {
+            "en": "Optional Emberfall capital skin",
+            "bs": "Neobavezni izgled za Emberfall",
+            "hr": "Neobavezni izgled za Emberfall",
+            "sr": "Необавезни изглед за Емберфол"
+          }
+        },
+        {
+          "id": "sp-c2-chest",
+          "route": "treasure",
+          "art": "treasure/closed",
+          "title": {
+            "en": "Free outfit chest",
+            "bs": "Besplatna škrinja",
+            "hr": "Besplatna škrinja",
+            "sr": "Бесплатан ковчег"
+          },
+          "note": {
+            "en": "Earn Emberfall armor every 3 rounds",
+            "bs": "Osvoji Emberfall izgled svake 3 runde",
+            "hr": "Osvoji Emberfall izgled svake 3 runde",
+            "sr": "Освоји Емберфол изглед сваке 3 рунде"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp-frost-2027-01-14",
+      "seasonId": "season-2027-01-14",
+      "arc": "frost",
+      "realmIndex": 4,
+      "startDay": "2027-01-14",
+      "endDay": "2027-01-28",
+      "featuredRoles": ["mage", "rogue"],
+      "featuredGames": ["perfect", "line", "lasso", "nobody"],
+      "distinctionId": "dist-frost-2027-01-14",
+      "title": {
+        "en": "Frost: Rimewatch",
+        "bs": "Mraz: Ledena straža",
+        "hr": "Mraz: Ledena straža",
+        "sr": "Мраз: Ледена стража"
+      },
+      "summary": {
+        "en": "Join Mage and Rogue across the winter sea. 11 rest days built in.",
+        "bs": "Pridruži se Čarobnjaku i Odmetniku na zimskom moru.",
+        "hr": "Pridruži se Čarobnjaku i Odmetniku na zimskom moru.",
+        "sr": "Придружи се Чаробњаку и Одметнику на зимском мору."
+      },
+      "objectives": [
+        {
+          "id": "c3-o1",
+          "kind": "rounds_score",
+          "games": ["perfect"],
+          "target": 2,
+          "minScore": 60,
+          "playGame": "perfect",
+          "title": {
+            "en": "Perfect: 2 rounds at 60+",
+            "bs": "Perfektno: 2 runde sa 60+",
+            "hr": "Savršeno: 2 runde sa 60+",
+            "sr": "Савршено: 2 рунде са 60+"
+          }
+        },
+        {
+          "id": "c3-o2",
+          "kind": "total_points",
+          "games": ["line", "lasso"],
+          "target": 220,
+          "playGame": "line",
+          "title": {
+            "en": "220 pts in Line or Lasso",
+            "bs": "220 bodova: Linija ili Laso",
+            "hr": "220 bodova: Crta ili Laso",
+            "sr": "220 поена: Линија или Ласо"
+          }
+        },
+        {
+          "id": "c3-o3",
+          "kind": "active_days",
+          "target": 3,
+          "playGame": "nobody",
+          "title": {
+            "en": "Play on 3 UTC days",
+            "bs": "Igraj u 3 UTC dana",
+            "hr": "Igraj u 3 UTC dana",
+            "sr": "Играј у 3 UTC дана"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-c3-mage",
+          "route": "shop",
+          "productId": "divine-mage",
+          "art": "divine/mage",
+          "title": {
+            "en": "Star Keeper",
+            "bs": "Čuvar zvijezda",
+            "hr": "Čuvar zvijezda",
+            "sr": "Чувар звезда"
+          },
+          "note": {
+            "en": "Optional celestial outfit",
+            "bs": "Neobavezni nebeski izgled",
+            "hr": "Neobavezni nebeski izgled",
+            "sr": "Необавезни небески изглед"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp-clockwork-2027-01-28",
+      "seasonId": "season-2027-01-14",
+      "arc": "clockwork",
+      "realmIndex": 2,
+      "startDay": "2027-01-28",
+      "endDay": "2027-02-11",
+      "featuredRoles": ["rogue", "knight"],
+      "featuredGames": ["lockpick", "perfect", "scale", "line"],
+      "distinctionId": "dist-clockwork-2027-01-28",
+      "title": {
+        "en": "Clockwork: Meridian",
+        "bs": "Mehanizam: Meridijan",
+        "hr": "Mehanizam: Meridijan",
+        "sr": "Механизам: Меридијан"
+      },
+      "summary": {
+        "en": "Sail the sky airship with Rogue and Knight. 11 rest days built in.",
+        "bs": "Zaplovi cepelinom uz Odmetnika i Viteza.",
+        "hr": "Zaplovi cepelinom uz Odmetnika i Viteza.",
+        "sr": "Заплови цепелином уз Одметника и Витеза."
+      },
+      "objectives": [
+        {
+          "id": "c4-o1",
+          "kind": "rounds_score",
+          "games": ["lockpick"],
+          "target": 2,
+          "minScore": 60,
+          "playGame": "lockpick",
+          "title": {
+            "en": "Lockpick: 2 rounds at 60+",
+            "bs": "Brava: 2 runde sa 60+",
+            "hr": "Brava: 2 runde sa 60+",
+            "sr": "Брава: 2 рунде са 60+"
+          }
+        },
+        {
+          "id": "c4-o2",
+          "kind": "total_points",
+          "games": ["perfect", "scale"],
+          "target": 220,
+          "playGame": "perfect",
+          "title": {
+            "en": "220 pts in Perfect or Scale",
+            "bs": "220 bodova: Perfektno ili Mjerilo",
+            "hr": "220 bodova: Savršeno ili Mjerilo",
+            "sr": "220 поена: Савршено или Размера"
+          }
+        },
+        {
+          "id": "c4-o3",
+          "kind": "active_days",
+          "target": 3,
+          "playGame": "line",
+          "title": {
+            "en": "Play on 3 UTC days",
+            "bs": "Igraj u 3 UTC dana",
+            "hr": "Igraj u 3 UTC dana",
+            "sr": "Играј у 3 UTC дана"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-c4-starter",
+          "route": "shop",
+          "productId": "starter",
+          "art": "first-flight/rogue",
+          "title": {
+            "en": "First Flight",
+            "bs": "Prvi let",
+            "hr": "Prvi let",
+            "sr": "Први лет"
+          },
+          "note": {
+            "en": "Aviator set for all four heroes",
+            "bs": "Pilotski komplet za sva četiri junaka",
+            "hr": "Pilotski komplet za sva četiri junaka",
+            "sr": "Пилотски комплет за сва четири јунака"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp-dragonfall-2027-02-11",
+      "seasonId": "season-2027-02-11",
+      "arc": "dragonfall",
+      "realmIndex": 3,
+      "startDay": "2027-02-11",
+      "endDay": "2027-02-25",
+      "featuredRoles": ["barbarian", "mage"],
+      "featuredGames": ["top", "touchdown", "nobody", "lasso"],
+      "distinctionId": "dist-dragonfall-2027-02-11",
+      "title": {
+        "en": "Dragonfall: Embercrest",
+        "bs": "Zmajev pad: Žeravični greben",
+        "hr": "Zmajev pad: Žeravični greben",
+        "sr": "Змајев пад: Жеравични гребен"
+      },
+      "summary": {
+        "en": "Return to Emberfall with Barbarian and Mage.",
+        "bs": "Povratak u Emberfall uz Barbarina i Čarobnjaka.",
+        "hr": "Povratak u Emberfall uz Barbarina i Čarobnjaka.",
+        "sr": "Повратак у Емберфол уз Варварина и Чаробњака."
+      },
+      "objectives": [
+        {
+          "id": "c5-o1",
+          "kind": "rounds_score",
+          "games": ["top"],
+          "target": 2,
+          "minScore": 60,
+          "playGame": "top",
+          "title": {
+            "en": "Top That: 2 rounds at 60+",
+            "bs": "Nadmaši ovo: 2 runde sa 60+",
+            "hr": "Nadmaši ovo: 2 runde sa 60+",
+            "sr": "Надмаши ово: 2 рунде са 60+"
+          }
+        },
+        {
+          "id": "c5-o2",
+          "kind": "total_points",
+          "games": ["touchdown", "nobody"],
+          "target": 220,
+          "playGame": "touchdown",
+          "title": {
+            "en": "220 pts in Touchdown or Nobody",
+            "bs": "220 bodova: Touchdown ili Niko",
+            "hr": "220 bodova: Touchdown ili Nitko",
+            "sr": "220 поена: Тачдаун или Нико"
+          }
+        },
+        {
+          "id": "c5-o3",
+          "kind": "active_days",
+          "target": 3,
+          "playGame": "lasso",
+          "title": {
+            "en": "Play on 3 UTC days",
+            "bs": "Igraj u 3 UTC dana",
+            "hr": "Igraj u 3 UTC dana",
+            "sr": "Играј у 3 UTC дана"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-c5-barbarian",
+          "route": "shop",
+          "productId": "divine-barbarian",
+          "art": "divine/barbarian",
+          "title": {
+            "en": "Rose Sun",
+            "bs": "Ružičasto sunce",
+            "hr": "Ružičasto sunce",
+            "sr": "Ружичасто сунце"
+          },
+          "note": {
+            "en": "Optional celestial outfit",
+            "bs": "Neobavezni nebeski izgled",
+            "hr": "Neobavezni nebeski izgled",
+            "sr": "Необавезни небески изглед"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp-frost-2027-02-25",
+      "seasonId": "season-2027-02-11",
+      "arc": "frost",
+      "realmIndex": 4,
+      "startDay": "2027-02-25",
+      "endDay": "2027-03-11",
+      "featuredRoles": ["knight", "mage"],
+      "featuredGames": ["scale", "line", "touchdown", "perfect"],
+      "distinctionId": "dist-frost-2027-02-25",
+      "title": {
+        "en": "Frost: Glacier Signal",
+        "bs": "Mraz: Ledeni signal",
+        "hr": "Mraz: Ledeni signal",
+        "sr": "Мраз: Ледени сигнал"
+      },
+      "summary": {
+        "en": "Follow the frost beacon with Knight and Mage.",
+        "bs": "Slijedi ledeni svjetionik uz Viteza i Čarobnjaka.",
+        "hr": "Slijedi ledeni svjetionik uz Viteza i Čarobnjaka.",
+        "sr": "Следи ледени светионик уз Витеза и Чаробњака."
+      },
+      "objectives": [
+        {
+          "id": "c6-o1",
+          "kind": "rounds_score",
+          "games": ["scale"],
+          "target": 2,
+          "minScore": 60,
+          "playGame": "scale",
+          "title": {
+            "en": "To Scale: 2 rounds at 60+",
+            "bs": "U mjerilu: 2 runde sa 60+",
+            "hr": "U mjerilu: 2 runde sa 60+",
+            "sr": "У размери: 2 рунде са 60+"
+          }
+        },
+        {
+          "id": "c6-o2",
+          "kind": "total_points",
+          "games": ["line", "touchdown"],
+          "target": 220,
+          "playGame": "line",
+          "title": {
+            "en": "220 pts in Line or Touchdown",
+            "bs": "220 bodova: Linija ili Touchdown",
+            "hr": "220 bodova: Crta ili Touchdown",
+            "sr": "220 поена: Линија или Тачдаун"
+          }
+        },
+        {
+          "id": "c6-o3",
+          "kind": "active_days",
+          "target": 3,
+          "playGame": "perfect",
+          "title": {
+            "en": "Play on 3 UTC days",
+            "bs": "Igraj u 3 UTC dana",
+            "hr": "Igraj u 3 UTC dana",
+            "sr": "Играј у 3 UTC дана"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-c6-moon",
+          "route": "shop",
+          "productId": "capital-moon",
+          "art": "celestial/moon",
+          "title": {
+            "en": "Moon Sanctuary",
+            "bs": "Mjesečevo svetište",
+            "hr": "Mjesečevo svetište",
+            "sr": "Месечево светилиште"
+          },
+          "note": {
+            "en": "Optional capital skin",
+            "bs": "Neobavezni izgled prijestolnice",
+            "hr": "Neobavezni izgled prijestolnice",
+            "sr": "Необавезни изглед престонице"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp-clockwork-2027-03-11",
+      "seasonId": "season-2027-03-11",
+      "arc": "clockwork",
+      "realmIndex": 2,
+      "startDay": "2027-03-11",
+      "endDay": "2027-03-25",
+      "featuredRoles": ["mage", "barbarian"],
+      "featuredGames": ["lockpick", "top", "lasso", "nobody"],
+      "distinctionId": "dist-clockwork-2027-03-11",
+      "title": {
+        "en": "Clockwork: Skyclock",
+        "bs": "Mehanizam: Nebeski sat",
+        "hr": "Mehanizam: Nebeski sat",
+        "sr": "Механизам: Небески сат"
+      },
+      "summary": {
+        "en": "Keep the brass dials spinning in Meridian.",
+        "bs": "Održavaj mesingane brojčanike u Meridijanu.",
+        "hr": "Održavaj mjedene brojčanike u Meridijanu.",
+        "sr": "Одржавај месингане бројчанике у Меридијану."
+      },
+      "objectives": [
+        {
+          "id": "c7-o1",
+          "kind": "rounds_score",
+          "games": ["lockpick"],
+          "target": 2,
+          "minScore": 60,
+          "playGame": "lockpick",
+          "title": {
+            "en": "Lockpick: 2 rounds at 60+",
+            "bs": "Brava: 2 runde sa 60+",
+            "hr": "Brava: 2 runde sa 60+",
+            "sr": "Брава: 2 рунде са 60+"
+          }
+        },
+        {
+          "id": "c7-o2",
+          "kind": "total_points",
+          "games": ["top", "lasso"],
+          "target": 220,
+          "playGame": "top",
+          "title": {
+            "en": "220 pts in Top That or Lasso",
+            "bs": "220 bodova: Nadmaši ili Laso",
+            "hr": "220 bodova: Nadmaši ili Laso",
+            "sr": "220 поена: Надмаши или Ласо"
+          }
+        },
+        {
+          "id": "c7-o3",
+          "kind": "active_days",
+          "target": 3,
+          "playGame": "nobody",
+          "title": {
+            "en": "Play on 3 UTC days",
+            "bs": "Igraj u 3 UTC dana",
+            "hr": "Igraj u 3 UTC dana",
+            "sr": "Играј у 3 UTC дана"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-c7-rogue",
+          "route": "shop",
+          "productId": "divine-rogue",
+          "art": "divine/rogue",
+          "title": {
+            "en": "Aurora Veil",
+            "bs": "Vel aurore",
+            "hr": "Vel aurore",
+            "sr": "Вео ауроре"
+          },
+          "note": {
+            "en": "Optional celestial outfit",
+            "bs": "Neobavezni nebeski izgled",
+            "hr": "Neobavezni nebeski izgled",
+            "sr": "Необавезни небески изглед"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp-dragonfall-2027-03-25",
+      "seasonId": "season-2027-03-11",
+      "arc": "dragonfall",
+      "realmIndex": 3,
+      "startDay": "2027-03-25",
+      "endDay": "2027-04-08",
+      "featuredRoles": ["rogue", "barbarian"],
+      "featuredGames": ["touchdown", "scale", "perfect", "lockpick"],
+      "distinctionId": "dist-dragonfall-2027-03-25",
+      "title": {
+        "en": "Dragonfall: Ashwing",
+        "bs": "Zmajev pad: Pepelno krilo",
+        "hr": "Zmajev pad: Pepelno krilo",
+        "sr": "Змајев пад: Пепелно крило"
+      },
+      "summary": {
+        "en": "Close Season 4 soaring above Emberfall.",
+        "bs": "Zatvori 4. sezonu letom iznad Emberfalla.",
+        "hr": "Zatvori 4. sezonu letom iznad Emberfalla.",
+        "sr": "Затвори 4. сезону летом изнад Емберфола."
+      },
+      "objectives": [
+        {
+          "id": "c8-o1",
+          "kind": "rounds_score",
+          "games": ["touchdown"],
+          "target": 2,
+          "minScore": 60,
+          "playGame": "touchdown",
+          "title": {
+            "en": "Touchdown: 2 rounds at 60+",
+            "bs": "Touchdown: 2 runde sa 60+",
+            "hr": "Touchdown: 2 runde sa 60+",
+            "sr": "Тачдаун: 2 рунде са 60+"
+          }
+        },
+        {
+          "id": "c8-o2",
+          "kind": "total_points",
+          "games": ["scale", "perfect"],
+          "target": 220,
+          "playGame": "scale",
+          "title": {
+            "en": "220 pts in Scale or Perfect",
+            "bs": "220 bodova: Mjerilo ili Perfektno",
+            "hr": "220 bodova: Mjerilo ili Savršeno",
+            "sr": "220 поена: Размера или Савршено"
+          }
+        },
+        {
+          "id": "c8-o3",
+          "kind": "active_days",
+          "target": 3,
+          "playGame": "lockpick",
+          "title": {
+            "en": "Play on 3 UTC days",
+            "bs": "Igraj u 3 UTC dana",
+            "hr": "Igraj u 3 UTC dana",
+            "sr": "Играј у 3 UTC дана"
+          }
+        }
+      ],
+      "spotlights": [
+        {
+          "id": "sp-c8-knight",
+          "route": "shop",
+          "productId": "divine-knight",
+          "art": "divine/knight",
+          "title": {
+            "en": "Ivory Seraph",
+            "bs": "Bjelokosni seraf",
+            "hr": "Bjelokosni seraf",
+            "sr": "Белокосни сераф"
+          },
+          "note": {
+            "en": "Optional celestial outfit",
+            "bs": "Neobavezni nebeski izgled",
+            "hr": "Neobavezni nebeski izgled",
+            "sr": "Необавезни небески изглед"
+          }
+        }
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "id": "week-2026-12-14",
+      "startDay": "2026-12-14",
+      "endDay": "2026-12-21",
+      "games": ["scale", "lockpick"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Measures & Dials",
+        "bs": "Mjere i brave",
+        "hr": "Mjere i brave",
+        "sr": "Мере и браве"
+      },
+      "objectives": [
+        { "id": "w01-o1", "kind": "rounds_score", "games": ["scale"], "target": 2, "minScore": 60, "playGame": "scale", "title": { "en": "To Scale: 2 at 60+", "bs": "U mjerilu: 2 sa 60+", "hr": "U mjerilu: 2 sa 60+", "sr": "У размери: 2 са 60+" } },
+        { "id": "w01-o2", "kind": "rounds_score", "games": ["scale", "lockpick"], "target": 3, "minScore": 50, "playGame": "lockpick", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w01-o3", "kind": "active_days", "target": 2, "playGame": "scale", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2026-12-21",
+      "startDay": "2026-12-21",
+      "endDay": "2026-12-28",
+      "games": ["perfect", "line"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Steady Hands",
+        "bs": "Mirna ruka",
+        "hr": "Mirna ruka",
+        "sr": "Мирна рука"
+      },
+      "objectives": [
+        { "id": "w02-o1", "kind": "rounds_score", "games": ["perfect"], "target": 2, "minScore": 60, "playGame": "perfect", "title": { "en": "Perfect: 2 at 60+", "bs": "Perfektno: 2 sa 60+", "hr": "Savršeno: 2 sa 60+", "sr": "Савршено: 2 са 60+" } },
+        { "id": "w02-o2", "kind": "rounds_score", "games": ["perfect", "line"], "target": 3, "minScore": 50, "playGame": "line", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w02-o3", "kind": "active_days", "target": 2, "playGame": "line", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2026-12-28",
+      "startDay": "2026-12-28",
+      "endDay": "2027-01-04",
+      "games": ["scale", "lockpick"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Year-Turn Vaults",
+        "bs": "Novogodišnji trezori",
+        "hr": "Novogodišnji trezori",
+        "sr": "Новогодишњи трезори"
+      },
+      "objectives": [
+        { "id": "w03-o1", "kind": "rounds_score", "games": ["scale"], "target": 2, "minScore": 60, "playGame": "scale", "title": { "en": "To Scale: 2 at 60+", "bs": "U mjerilu: 2 sa 60+", "hr": "U mjerilu: 2 sa 60+", "sr": "У размери: 2 са 60+" } },
+        { "id": "w03-o2", "kind": "rounds_score", "games": ["scale", "lockpick"], "target": 3, "minScore": 50, "playGame": "lockpick", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w03-o3", "kind": "active_days", "target": 2, "playGame": "lockpick", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-01-04",
+      "startDay": "2027-01-04",
+      "endDay": "2027-01-11",
+      "games": ["top", "touchdown"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Scales & Skies",
+        "bs": "Vage i oblaci",
+        "hr": "Vage i oblaci",
+        "sr": "Ваге и облаци"
+      },
+      "objectives": [
+        { "id": "w04-o1", "kind": "rounds_score", "games": ["top"], "target": 2, "minScore": 60, "playGame": "top", "title": { "en": "Top That: 2 at 60+", "bs": "Nadmaši: 2 sa 60+", "hr": "Nadmaši: 2 sa 60+", "sr": "Надмаши: 2 са 60+" } },
+        { "id": "w04-o2", "kind": "rounds_score", "games": ["top", "touchdown"], "target": 3, "minScore": 50, "playGame": "touchdown", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w04-o3", "kind": "active_days", "target": 2, "playGame": "touchdown", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-01-11",
+      "startDay": "2027-01-11",
+      "endDay": "2027-01-18",
+      "games": ["lasso", "nobody"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Word Wranglers",
+        "bs": "Majstori riječi",
+        "hr": "Majstori riječi",
+        "sr": "Мајстори речи"
+      },
+      "objectives": [
+        { "id": "w05-o1", "kind": "rounds_score", "games": ["lasso"], "target": 2, "minScore": 60, "playGame": "lasso", "title": { "en": "Lasso: 2 at 60+", "bs": "Laso: 2 sa 60+", "hr": "Laso: 2 sa 60+", "sr": "Ласо: 2 са 60+" } },
+        { "id": "w05-o2", "kind": "rounds_score", "games": ["lasso", "nobody"], "target": 3, "minScore": 50, "playGame": "nobody", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w05-o3", "kind": "active_days", "target": 2, "playGame": "nobody", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-01-18",
+      "startDay": "2027-01-18",
+      "endDay": "2027-01-25",
+      "games": ["perfect", "line"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Frost Precision",
+        "bs": "Ledena preciznost",
+        "hr": "Ledena preciznost",
+        "sr": "Ледена прецизност"
+      },
+      "objectives": [
+        { "id": "w06-o1", "kind": "rounds_score", "games": ["perfect"], "target": 2, "minScore": 60, "playGame": "perfect", "title": { "en": "Perfect: 2 at 60+", "bs": "Perfektno: 2 sa 60+", "hr": "Savršeno: 2 sa 60+", "sr": "Савршено: 2 са 60+" } },
+        { "id": "w06-o2", "kind": "rounds_score", "games": ["perfect", "line"], "target": 3, "minScore": 50, "playGame": "line", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w06-o3", "kind": "active_days", "target": 2, "playGame": "perfect", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-01-25",
+      "startDay": "2027-01-25",
+      "endDay": "2027-02-01",
+      "games": ["lockpick", "scale"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Brass & Measure",
+        "bs": "Mesing i mjera",
+        "hr": "Mjed i mjera",
+        "sr": "Месинг и мера"
+      },
+      "objectives": [
+        { "id": "w07-o1", "kind": "rounds_score", "games": ["lockpick"], "target": 2, "minScore": 60, "playGame": "lockpick", "title": { "en": "Lockpick: 2 at 60+", "bs": "Brava: 2 sa 60+", "hr": "Brava: 2 sa 60+", "sr": "Брава: 2 са 60+" } },
+        { "id": "w07-o2", "kind": "rounds_score", "games": ["lockpick", "scale"], "target": 3, "minScore": 50, "playGame": "scale", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w07-o3", "kind": "active_days", "target": 2, "playGame": "scale", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-02-01",
+      "startDay": "2027-02-01",
+      "endDay": "2027-02-08",
+      "games": ["touchdown", "top"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Airship Drops",
+        "bs": "Spust iz oblaka",
+        "hr": "Spust iz oblaka",
+        "sr": "Спуст из облака"
+      },
+      "objectives": [
+        { "id": "w08-o1", "kind": "rounds_score", "games": ["touchdown"], "target": 2, "minScore": 60, "playGame": "touchdown", "title": { "en": "Touchdown: 2 at 60+", "bs": "Touchdown: 2 sa 60+", "hr": "Touchdown: 2 sa 60+", "sr": "Тачдаун: 2 са 60+" } },
+        { "id": "w08-o2", "kind": "rounds_score", "games": ["touchdown", "top"], "target": 3, "minScore": 50, "playGame": "top", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w08-o3", "kind": "active_days", "target": 2, "playGame": "top", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-02-08",
+      "startDay": "2027-02-08",
+      "endDay": "2027-02-15",
+      "games": ["nobody", "lasso"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Rare Picks",
+        "bs": "Rijetki odgovori",
+        "hr": "Rijetki odgovori",
+        "sr": "Ретки одговори"
+      },
+      "objectives": [
+        { "id": "w09-o1", "kind": "rounds_score", "games": ["nobody"], "target": 2, "minScore": 60, "playGame": "nobody", "title": { "en": "Nobody: 2 at 60+", "bs": "Niko: 2 sa 60+", "hr": "Nitko: 2 sa 60+", "sr": "Нико: 2 са 60+" } },
+        { "id": "w09-o2", "kind": "rounds_score", "games": ["nobody", "lasso"], "target": 3, "minScore": 50, "playGame": "lasso", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w09-o3", "kind": "active_days", "target": 2, "playGame": "lasso", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-02-15",
+      "startDay": "2027-02-15",
+      "endDay": "2027-02-22",
+      "games": ["top", "touchdown"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Highland Routes",
+        "bs": "Visinske rute",
+        "hr": "Visinske rute",
+        "sr": "Висинске руте"
+      },
+      "objectives": [
+        { "id": "w10-o1", "kind": "rounds_score", "games": ["top"], "target": 2, "minScore": 60, "playGame": "top", "title": { "en": "Top That: 2 at 60+", "bs": "Nadmaši: 2 sa 60+", "hr": "Nadmaši: 2 sa 60+", "sr": "Надмаши: 2 са 60+" } },
+        { "id": "w10-o2", "kind": "rounds_score", "games": ["top", "touchdown"], "target": 3, "minScore": 50, "playGame": "touchdown", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w10-o3", "kind": "active_days", "target": 2, "playGame": "top", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-02-22",
+      "startDay": "2027-02-22",
+      "endDay": "2027-03-01",
+      "games": ["line", "perfect"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Glacier Lines",
+        "bs": "Ledene linije",
+        "hr": "Ledene crte",
+        "sr": "Ледене линије"
+      },
+      "objectives": [
+        { "id": "w11-o1", "kind": "rounds_score", "games": ["line"], "target": 2, "minScore": 60, "playGame": "line", "title": { "en": "One Line: 2 at 60+", "bs": "Jedna linija: 2 sa 60+", "hr": "Jedna crta: 2 sa 60+", "sr": "Једна линија: 2 са 60+" } },
+        { "id": "w11-o2", "kind": "rounds_score", "games": ["line", "perfect"], "target": 3, "minScore": 50, "playGame": "perfect", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w11-o3", "kind": "active_days", "target": 2, "playGame": "line", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-03-01",
+      "startDay": "2027-03-01",
+      "endDay": "2027-03-08",
+      "games": ["scale", "touchdown"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Atlas Bearings",
+        "bs": "Smjerovi atlasa",
+        "hr": "Smjerovi atlasa",
+        "sr": "Смерови атласа"
+      },
+      "objectives": [
+        { "id": "w12-o1", "kind": "rounds_score", "games": ["scale"], "target": 2, "minScore": 60, "playGame": "scale", "title": { "en": "To Scale: 2 at 60+", "bs": "U mjerilu: 2 sa 60+", "hr": "U mjerilu: 2 sa 60+", "sr": "У размери: 2 са 60+" } },
+        { "id": "w12-o2", "kind": "rounds_score", "games": ["scale", "touchdown"], "target": 3, "minScore": 50, "playGame": "touchdown", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w12-o3", "kind": "active_days", "target": 2, "playGame": "touchdown", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-03-08",
+      "startDay": "2027-03-08",
+      "endDay": "2027-03-15",
+      "games": ["lockpick", "top"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Clockmaker Tests",
+        "bs": "Testovi urara",
+        "hr": "Testovi urara",
+        "sr": "Тестови сајџије"
+      },
+      "objectives": [
+        { "id": "w13-o1", "kind": "rounds_score", "games": ["lockpick"], "target": 2, "minScore": 60, "playGame": "lockpick", "title": { "en": "Lockpick: 2 at 60+", "bs": "Brava: 2 sa 60+", "hr": "Brava: 2 sa 60+", "sr": "Брава: 2 са 60+" } },
+        { "id": "w13-o2", "kind": "rounds_score", "games": ["lockpick", "top"], "target": 3, "minScore": 50, "playGame": "top", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w13-o3", "kind": "active_days", "target": 2, "playGame": "lockpick", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-03-15",
+      "startDay": "2027-03-15",
+      "endDay": "2027-03-22",
+      "games": ["lasso", "nobody"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Chime & Rope",
+        "bs": "Zvono i uže",
+        "hr": "Zvono i uže",
+        "sr": "Звоно и уже"
+      },
+      "objectives": [
+        { "id": "w14-o1", "kind": "rounds_score", "games": ["lasso"], "target": 2, "minScore": 60, "playGame": "lasso", "title": { "en": "Lasso: 2 at 60+", "bs": "Laso: 2 sa 60+", "hr": "Laso: 2 sa 60+", "sr": "Ласо: 2 са 60+" } },
+        { "id": "w14-o2", "kind": "rounds_score", "games": ["lasso", "nobody"], "target": 3, "minScore": 50, "playGame": "nobody", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w14-o3", "kind": "active_days", "target": 2, "playGame": "nobody", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-03-22",
+      "startDay": "2027-03-22",
+      "endDay": "2027-03-29",
+      "games": ["touchdown", "scale"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Ashwing Landings",
+        "bs": "Slijetanja nad žarom",
+        "hr": "Slijetanja nad žarom",
+        "sr": "Слетања над жаром"
+      },
+      "objectives": [
+        { "id": "w15-o1", "kind": "rounds_score", "games": ["touchdown"], "target": 2, "minScore": 60, "playGame": "touchdown", "title": { "en": "Touchdown: 2 at 60+", "bs": "Touchdown: 2 sa 60+", "hr": "Touchdown: 2 sa 60+", "sr": "Тачдаун: 2 са 60+" } },
+        { "id": "w15-o2", "kind": "rounds_score", "games": ["touchdown", "scale"], "target": 3, "minScore": 50, "playGame": "scale", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w15-o3", "kind": "active_days", "target": 2, "playGame": "touchdown", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-03-29",
+      "startDay": "2027-03-29",
+      "endDay": "2027-04-05",
+      "games": ["perfect", "lockpick"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Ember Reflex",
+        "bs": "Oštar refleks",
+        "hr": "Oštar refleks",
+        "sr": "Оштар рефлекс"
+      },
+      "objectives": [
+        { "id": "w16-o1", "kind": "rounds_score", "games": ["perfect"], "target": 2, "minScore": 60, "playGame": "perfect", "title": { "en": "Perfect: 2 at 60+", "bs": "Perfektno: 2 sa 60+", "hr": "Savršeno: 2 sa 60+", "sr": "Савршено: 2 са 60+" } },
+        { "id": "w16-o2", "kind": "rounds_score", "games": ["perfect", "lockpick"], "target": 3, "minScore": 50, "playGame": "lockpick", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w16-o3", "kind": "active_days", "target": 2, "playGame": "perfect", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    },
+    {
+      "id": "week-2027-04-05",
+      "startDay": "2027-04-05",
+      "endDay": "2027-04-12",
+      "games": ["line", "top"],
+      "requiredObjectives": 2,
+      "title": {
+        "en": "Spring Summit",
+        "bs": "Proljetni vrh",
+        "hr": "Proljetni vrh",
+        "sr": "Пролећни врх"
+      },
+      "objectives": [
+        { "id": "w17-o1", "kind": "rounds_score", "games": ["line"], "target": 2, "minScore": 60, "playGame": "line", "title": { "en": "One Line: 2 at 60+", "bs": "Jedna linija: 2 sa 60+", "hr": "Jedna crta: 2 sa 60+", "sr": "Једна линија: 2 са 60+" } },
+        { "id": "w17-o2", "kind": "rounds_score", "games": ["line", "top"], "target": 3, "minScore": 50, "playGame": "top", "title": { "en": "3 featured rounds (50+)", "bs": "3 runde sedmice (50+)", "hr": "3 runde tjedna (50+)", "sr": "3 рунде недеље (50+)" } },
+        { "id": "w17-o3", "kind": "active_days", "target": 2, "playGame": "line", "title": { "en": "Play on 2 UTC days", "bs": "Igraj u 2 UTC dana", "hr": "Igraj u 2 UTC dana", "sr": "Играј у 2 UTC дана" } }
+      ]
+    }
+  ]
+}

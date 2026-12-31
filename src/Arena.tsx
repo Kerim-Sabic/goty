@@ -2,7 +2,7 @@ import React,{memo,useEffect,useRef,useState} from 'react'
 import {Animated,Easing,Dimensions,Keyboard,Platform,TextInput,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import type {Locale} from '../packages/game-core/common'
-import {T,Pic,Tap,CTA,fill,center,row,spread,useScreen,gold,ink,white} from './ui'
+import {ArrowFace,IconFace,T,Pic,Tap,CTA,fill,center,row,spread,useScreen,gold,ink,white} from './ui'
 
 const audience:number[][]=require('../assets/grandstand/seats.json')
 type Patch={id:number,x:number,y:number,w:number,h:number,atlas:number[],rank:number}
@@ -211,7 +211,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
    <View style={{...row,gap:6}}>
     {!reveal&&<Pic name="icons/hand" size={23}/>}
     <T color={reveal?'#CDE8FF':white} size={reveal?15:16} lines={1}>{reveal?copy.estimate:copy.hint}</T>
-    <View style={{...center,width:20,height:20,borderRadius:10,backgroundColor:'#203E61',borderWidth:1,borderColor:'#C0DFFD'}}><T title size={15} color={white}>i</T></View>
+    <IconFace size={28}><T title size={15} color={white} style={{fontSize:15,lineHeight:17}}>i</T></IconFace>
    </View>
  </Tap>
  const available=height-(compact?signHeight:0)
@@ -258,13 +258,13 @@ export function Arena({children,points,round,exit,active=true,...props}:ArenaPro
  const headerInfo=!!props.info&&(stageHeight<165||!!props.feedback)
  return <View testID="arena" style={{height,backgroundColor:dark}}>
    <View style={{...spread,paddingTop:compact?0:4,paddingHorizontal:10,height:header}}>
-     <Tap label={copy.back} testID="nobody-exit" onPress={exit} style={{...center,width:44}}><Pic name="icons/back" size={36} style={{alignSelf:'center'}}/></Tap>
+     <Tap label={copy.back} testID="nobody-exit" onPress={exit} style={{...center,width:44,height:44}}><ArrowFace/></Tap>
      <View style={{...center,flex:1,paddingHorizontal:4}}>
       {!compact&&(!headerInfo||w>=360)&&<T title color={white} lines={1} size={w<355&&large?16:w<360||large?18:22}>{copy.title}</T>}
       <T color={gold} lines={1} size={15}>{round}</T>
      </View>
      {headerInfo&&<Tap quiet testID="nobody-info" label={copy.info} onPress={props.info} style={{...center,width:44,height:44}}>
-       <View style={{...center,width:25,height:25,borderRadius:13,borderWidth:1,borderColor:white}}><T title size={16} color={white}>i</T></View>
+       <IconFace size={38}><T title size={16} color={white} style={{fontSize:16,lineHeight:18}}>i</T></IconFace>
      </Tap>}
      <View style={{...row,minWidth:48}}><Pic name="icons/medal" size={27}/><T testID="arena-score" title size={w<355?16:18} color={white}>{points}</T></View>
    </View>
@@ -281,26 +281,31 @@ export function Arena({children,points,round,exit,active=true,...props}:ArenaPro
 export function AnswerEntry({text,onText,onSubmit,label='Show hands',placeholder='Your answer',status,skip,onSkip}:{
  text:string,onText:(t:string)=>void,onSubmit:()=>void,label?:string,placeholder?:string,status?:string,skip?:string,onSkip?:()=>void
 }){
- const {h,large}=useScreen()
+ const {w,h,large}=useScreen()
  const compact=useArenaHeight(h)<480
+ const tight=compact&&w<360
  const [focus,focused]=useState(false)
  const disabled=!text.trim()
  return <>
-  <View style={{...row,gap:8}}>
+  <View style={{...row,gap:tight?6:8}}>
    <View style={{flex:1,...row,borderWidth:2,borderRadius:14,backgroundColor:'#FEF7E7',
-     borderColor:focus?gold:'#E2B362',boxShadow:focus?'0 0 0 3px #379BEE':undefined,paddingHorizontal:14}}>
+     borderColor:focus?gold:'#E2B362',boxShadow:focus?'0 0 0 3px #379BEE':undefined,paddingHorizontal:tight?10:14}}>
     <TextInput value={text} testID="answer" accessibilityLabel={placeholder} placeholder={placeholder} onChangeText={onText}
      autoFocus={Platform.OS==='web'&&typeof window!=='undefined'&&!!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches}
      onSubmitEditing={onSubmit} submitBehavior="submit" selectTextOnFocus onFocus={()=>focused(true)} onBlur={()=>focused(false)}
      maxLength={64} returnKeyType="done" spellCheck={false} autoCorrect={false} autoComplete="off"
-     placeholderTextColor="#516172" style={{minWidth:0,flex:1,fontFamily:'Onest',fontSize:large?23:20,color:ink,height:compact?44:49,paddingVertical:0,outlineWidth:0,outlineColor:'transparent'}}/>
+     placeholderTextColor="#516172" style={{minWidth:0,flex:1,fontFamily:'Onest',fontSize:large?(tight?18:23):20,color:ink,height:compact?44:49,paddingVertical:0,outlineWidth:0,outlineColor:'transparent'}}/>
    </View>
-   {onSkip&&skip&&<Tap quiet label={skip} testID="nobody-skip" onPress={onSkip} style={center}><T color="#CDE8FF" size={15}>{skip}</T></Tap>}
-   {compact&&<Tap label={label} disabled={disabled} onPress={onSubmit} testID="answer-submit" style={{...center,backgroundColor:gold,borderRadius:13,width:55,height:47}}>
-    <Pic name="icons/hand" size={34} style={{alignSelf:'center'}}/>
+   {onSkip&&skip&&<Tap face="slate" quiet label={skip} testID="nobody-skip" onPress={onSkip} style={{minHeight:compact?46:50,paddingHorizontal:tight?8:12}}>
+    <T title color={white} size={15} lines={1} style={tight&&large?{fontSize:15}:undefined}>{skip}</T>
+   </Tap>}
+   {compact&&<Tap label={label} disabled={disabled} onPress={onSubmit} testID="answer-submit" style={{...center,width:50,height:48}}>
+    <IconFace size={46} active={!disabled}>
+     <Pic name="icons/hand" size={30} style={disabled?{opacity:.65}:undefined}/>
+    </IconFace>
    </Tap>}
   </View>
   {status&&<T size={16} color="#FFAD9E">{status}</T>}
-  {!compact&&<CTA label={label} onPress={onSubmit} disabled={disabled} style={disabled?{opacity:.81}:undefined} testID="answer-submit"/>}
+  {!compact&&<CTA label={label} onPress={onSubmit} disabled={disabled} testID="answer-submit"/>}
  </>
 }

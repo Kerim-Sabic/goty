@@ -1,4 +1,4 @@
-import {deliverable,matchesProduct,planStatus,products} from '../packages/game-core/catalog'
+import {deliverable,bundledRights,compareDominion,dominionParts,inventoryItem,matchesProduct,planStatus,products,seasonSku} from '../packages/game-core/catalog'
 import {Platform} from 'react-native'
 import {backend,configured,userId} from './cloud'
 
@@ -12,7 +12,8 @@ const manage='Manage billing in your original store.'
 class StoreError extends Error{}
 // This is a local stop on repeat payments, never proof of access. Keep one
 // marker per account and SKU. Both Plus periods share one purchase decision.
-const pendingKey=(owner:string,id:string)=>'witlands.purchase.1.'+encodeURIComponent(owner)+'.'+(id.startsWith('plus-')?'plus':id)
+const logical=(id:string)=>id.startsWith('season-')?'season':id
+const pendingKey=(owner:string,id:string)=>'witlands.purchase.1.'+encodeURIComponent(owner)+'.'+(id.startsWith('plus-')?'plus':logical(id))
 const fallback=new Map<string,string>()
 let sheet:{owner:string,deleted:boolean}|undefined
 function awaiting(owner:string,id:string){
@@ -21,7 +22,10 @@ function awaiting(owner:string,id:string){
  try{return localStorage.getItem(key)}catch{return undefined}
 }
 export function purchasePending(owner:string|undefined,id:string){
- return !!owner&&!!awaiting(owner,id)
+ if(owner&&id==='dominion'&&dominionParts.some(piece=>awaiting(owner,piece)))return true
+ if(owner&&dominionParts.includes(id)&&awaiting(owner,'dominion'))return true
+ const pending=owner&&awaiting(owner,id)
+ return !!pending&&(id!=='season'||pending===seasonSku())
 }
 function mark(owner:string,id:string){
  const key=pendingKey(owner,id)
@@ -35,6 +39,7 @@ function forget(owner:string,id:string){
 // Only confirmed account deletion may discard unresolved purchases. Sign-out
 // and empty server snapshots must leave them intact, including after restart.
 export function clearPendingPurchases(owner:string){
+ if(passQuote?.owner===owner)passQuote=undefined
  if(sheet?.owner===owner)sheet.deleted=true
  for(const {id} of products)if(deliverable(id))forget(owner,id)
 }
@@ -46,13 +51,13 @@ async function sameUser(owner:string){
  const {data,error}=await backend().auth.getSession()
  if(error||owner!==data.session?.user.id)throw new StoreError(account)
 }
-async function reconcile(owner:string,restore:boolean):Promise<string[]>{
+async function reconcile(owner:string,restore:boolean,claimMonth?:number):Promise<string[]>{
  try{
   await sameUser(owner)
-  const {data,error}=await backend().functions.invoke('purchases',{body:{restore}})
+  const {data,error}=await backend().functions.invoke('purchases',{body:{restore,claimMonth}})
   await sameUser(owner)
   if(error||!Array.isArray(data?.owned)||!data.owned.every((id:unknown)=>typeof id==='string'))throw new StoreError(pending)
-  const owned=[...new Set<string>(data.owned.filter(deliverable))]
+  const owned=bundledRights([...new Set<string>(data.owned.filter(inventoryItem))])
   for(const id of owned)if(awaiting(owner,id)===id)forget(owner,id)
   return owned
  }catch(error){
@@ -63,6 +68,10 @@ async function reconcile(owner:string,restore:boolean):Promise<string[]>{
 export async function refreshRights(user?:string):Promise<string[]>{
  if(!user||!configured)return []
  return reconcile(user,false)
+}
+export async function claimMonthly(owner:string,month:number){
+ if(!owner||!configured||month!==new Date().getUTCMonth())throw new StoreError(unavailable)
+ return reconcile(owner,false,month)
 }
 
 type Client=typeof import('react-native-purchases').default
@@ -103,16 +112,25 @@ export async function billingPortal(owner:string){
  })
 }
 
-// Keep existing pass entitlements restorable while renewal and restore terms
-// are unresolved. A valid provider quote alone must not reopen pass sales.
-const saleOpen=(id:string)=>id!=='season'&&deliverable(id)
+// A price string by itself cannot distinguish two equally priced seasons.
+let passQuote:{owner:string,sku:string,price:string}|undefined
 async function offers(rc:Client){
  const list=(await rc.getOfferings()).current?.availablePackages??[]
- return list.filter(({product:p})=>typeof p?.priceString==='string'&&saleOpen(p.identifier)&&matchesProduct(p))
+ return list.filter(({product:p})=>typeof p?.priceString==='string'&&matchesProduct(p))
 }
 export async function prices(owner:string):Promise<Record<string,string>>{
  if(!canBuy||!owner)return {}
- return withStore(owner,async rc=>Object.fromEntries((await offers(rc)).map(p=>[p.product.identifier,p.product.priceString])))
+ return withStore(owner,async rc=>{
+   const list=await offers(rc)
+   const pass=list.find(o=>o.product.identifier===seasonSku())?.product
+   passQuote=pass?{owner,sku:pass.identifier,price:pass.priceString}:undefined
+   return Object.fromEntries(list.map(p=>[logical(p.product.identifier),p.product.priceString]))
+ })
+}
+
+export async function dominionQuote(owner:string,locale:string){
+ if(!canBuy||!owner)return {}
+ return withStore(owner,async rc=>compareDominion((await offers(rc)).map(o=>o.product),locale))
 }
 
 export async function checkout(owner:string,id?:string,price?:string,reviewing=()=>true):Promise<string[]>{
@@ -120,26 +138,40 @@ export async function checkout(owner:string,id?:string,price?:string,reviewing=(
  transacting=true
  try{
   if(id&&purchasePending(owner,id))return await reconcile(owner,false)
-  if(id!==undefined&&!saleOpen(id))throw new StoreError('Preview only · purchases unavailable')
+  const sku=id==='season'?seasonSku():id
+  if(id!==undefined&&(!deliverable(id)||logical(id)!==id||id==='season'&&(!passQuote||passQuote.owner!==owner)))throw new StoreError('Preview only · purchases unavailable')
+  function reviewQuote(){
+   if(id==='season'&&(sku!==seasonSku()||passQuote?.owner!==owner||passQuote?.sku!==sku||passQuote?.price!==price))throw new StoreError(changed)
+  }
+  reviewQuote()
   return await withStore(owner,async(rc,check)=>{
    const restore=id===undefined
    if(!reviewing())throw new StoreError('Cancelled')
-   if(restore)await rc.restorePurchases()
+   if(restore||sku===undefined)await rc.restorePurchases()
    else{
     if(!price?.trim())throw new StoreError(changed)
     // A previous interrupted sale may have settled since this view opened.
     const owned=await reconcile(owner,false)
-    if(owned.includes(id)||id.startsWith('plus-')&&planStatus(owned,id))return owned
-    const offer=(await offers(rc)).find(o=>o.product.identifier===id&&o.product.priceString===price)
+    if(owned.includes(sku)||id.startsWith('plus-')&&planStatus(owned,id))return owned
+    if(sku==='dominion'&&dominionParts.some(piece=>owned.includes(piece)))throw new StoreError('You already have part of this set.')
+    const offer=(await offers(rc)).find(o=>o.product.identifier===sku&&o.product.priceString===price)
     if(!offer)throw new StoreError(changed)
     await check()
     if(!reviewing())throw new StoreError('Cancelled')
     if(purchasePending(owner,id))return reconcile(owner,false)
+    reviewQuote()
     sheet={owner,deleted:false}
     try{
-     await rc.purchasePackage(offer)
-     // Record success before any session check or fallible network request.
-     if(!sheet.deleted)mark(owner,id)
+     // Retain a hold if the app is killed in a native approval sheet. A
+     // provider-reported cancellation releases it. A deferred payment or
+     // already-owned product must go through reconciliation instead.
+     mark(owner,sku)
+     try{await rc.purchasePackage(offer)}
+     catch(error){
+      const reason=error as {userCancelled?:boolean,code?:string}
+      if(reason?.userCancelled||!['6','20'].includes(String(reason?.code)))forget(owner,sku)
+      throw error
+     }
     }finally{sheet=undefined}
    }
    await check()

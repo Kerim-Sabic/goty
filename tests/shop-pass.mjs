@@ -2,15 +2,16 @@ import assert from 'node:assert/strict'
 import {webkit, chromium} from 'playwright'
 import {translate} from '../src/words.ts'
 import {mkdir} from 'node:fs/promises'
-const base=process.env.GAME_URL||'http://127.0.0.1:8150/'
+const base=process.env.GAME_URL||'http://127.0.0.1:8282/'
 assert.match(base,/^http:\/\/127\.0\.0\.1:\d{4,5}\/$/)
-const out='.cache/shop-pass'
+const out='.cache/mesa-commerce/pass'
 await mkdir(out,{recursive:true})
 for(const driver of [webkit,chromium]){
  const b=await driver.launch(driver===chromium?{args:['--enable-unsafe-swiftshader']}:undefined)
  try{
   await Promise.all(['en','bs','hr','sr'].map(async locale=>{
-   const p=await b.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,locale})
+   const p=await b.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,locale,serviceWorkers:'block'})
+   await p.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort())
    p.setDefaultTimeout(8500)
    const errors=[]
    p.on('pageerror',e=>errors.push(e.message))
@@ -22,7 +23,7 @@ for(const driver of [webkit,chromium]){
     assert.equal(await p.locator('meta[name=witlands-local]').count(),1)
     await tap('drop');await id('map').waitFor()
     await select('Hero');await select('Shop')
-    await tap('product-season')
+    await tap('section-season')
     await p.waitForFunction(()=>document.querySelector('[data-testid=product-season]')?.getAttribute('aria-pressed')==='true')
     const line=p.getByText(/(10 .*30 .*XP)/).first()
     await line.waitFor()

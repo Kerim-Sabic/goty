@@ -3,7 +3,7 @@ import {View,ScrollView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {ids,utcDate,type Mode,type GameId} from '../packages/game-core/common'
 import {gameRank,heroLevel,rankCosts,ranks} from '../packages/game-core/progress'
-import {T,Tap,CTA,Pic,white,ink,gold,colors,row,center,spread,fill,useScreen} from './ui'
+import {T,Tap,CTA,Pic,IconFace,ArrowFace,white,ink,gold,colors,row,center,spread,fill,useScreen} from './ui'
 import {ArcadeDisplay,gameProps,TerraceBase} from './ArcadeDisplay'
 import {Pin} from './Pin'
 import {Tabs,navy} from './Chrome'
@@ -11,6 +11,7 @@ import {SkyWorld} from './Realms'
 import {Tally,Frame} from './Motion'
 import {translate} from './words'
 import {Character,Titlebar,cap,type Hub} from './Lodge'
+import {wornKeeper} from '../packages/game-core/expedition'
 import {games,titles,type Finished} from './Arcade'
 export type Launch=(game:GameId,mode:Mode,variant?:string)=>void
 const rule:Record<GameId,string>={
@@ -44,17 +45,15 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
  const done=mode==='daily'&&used!==undefined
  const label=done?'Play endless':mode==='war'?'Find a hex':mode==='duel'?live?'Duel room':'Set a challenge':mode==='daily'?today?.state==='started'?'Resume daily':'Play today’s round':'Play endless'
  const edge=(d:number)=><Tap label={d<0?'Previous game':'Next game'} onPress={()=>navigate(d)} style={center}>
-  <View style={{...center,width:44,height:44,backgroundColor:'#10213FCF',borderRadius:22,borderColor:'#FFDE83',borderWidth:1.5}}>
-   <Pic name="icons/back" size={33} style={{transform:[{rotate:d===1?'180deg':'0deg'}]}}/>
-  </View>
+  <ArrowFace size={44} forward={d===1}/>
  </Tap>
  const launchButton=<CTA label={label} size={smallLobby&&live?(mode==='daily'&&!done?17:21):24} testID="launch" onPress={()=>launch(chosen,done?'endless':mode,mode==='endless'&&alt?(chosen==='nobody'?'day':'four'):undefined)}/>
- const party=live&&friends?<Tap label="Play with friends" testID="play-room" onPress={()=>friends(chosen)}
-  style={{...center,minHeight:smallLobby?55:44}}>
-  <View style={smallLobby?{...center,width:55}:{...row,gap:6}}>
+ const party=live&&friends?<Tap face="blue" label="Play with friends" testID="play-room" onPress={()=>friends(chosen)}
+  style={{...center,minHeight:smallLobby?64:49,paddingHorizontal:smallLobby?0:13}}>
+  <View style={smallLobby?{...center,width:59,paddingVertical:5}:{...row,gap:6}}>
    <View style={row}>
-    <Frame name="divine/respect" index={4} size={31}/>
-    <Frame name="divine/wow" index={3} size={31} style={{marginLeft:-10}}/>
+    <Frame name="divine/respect" index={4} size={smallLobby?26:31}/>
+    <Frame name="divine/wow" index={3} size={smallLobby?26:31} style={{marginLeft:-10}}/>
    </View>
    <T title color={white} size={smallLobby?15:17}>{smallLobby?'Room':'Play with friends'}</T>
   </View>
@@ -62,7 +61,13 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
  return <View style={{flex:1,backgroundColor:navy}} testID="arcade">
    <SkyWorld world={save.world} flight={false}/>
    <LinearGradient colors={['#081E418C','#1119310A','#0D203BEA',navy]} locations={[0,.17,compact?.33:.405,.525]} style={fill}/>
-   <Titlebar label="Play" back={()=>go('Map')} tail={<Tap label="Settings" onPress={()=>go('Settings')} style={center}><Pic name="icons/gear" size={40}/></Tap>}/>
+   <View>
+    <Titlebar label="Play" back={()=>go('Map')} tail={<Tap label="Settings" onPress={()=>go('Settings')} style={center}><IconFace><Pic name="icons/gear" size={30}/></IconFace></Tap>}/>
+    <Tap label="Events" testID="play-events" onPress={()=>go('Events')}
+      style={{...center,position:'absolute',top:h<730?3:12,right:58,width:44,height:44}}>
+     <IconFace><Pic name="icons/banner" size={27}/></IconFace>
+    </Tap>
+   </View>
    <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:10,gap:compact?1:short?3:6,paddingBottom:3}}>
      <View style={{...spread,paddingHorizontal:5}}>{edge(-1)}
        <ArcadeDisplay key={chosen} game={chosen} size={artSize} world={save.world}/>
@@ -80,11 +85,11 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
          </View>
        </Tap>)}
      </View>
-     <View style={{...row,backgroundColor:'#071831',borderRadius:12,padding:3}}>
-      {modes.map(k=><Tap key={k} label={cap(k)} testID={'mode-'+k} selected={mode===k} style={{...center,flex:k==='endless'?1.36:k==='daily'?1.19:k==='duel'?1:.84,backgroundColor:mode===k?'#2B4F73':'transparent',borderRadius:9}} onPress={()=>select(k)}><T color={mode===k?gold:white} title size={15}>{cap(k)}</T></Tap>)}
+     <View style={{...row,backgroundColor:'#071831',borderRadius:12,paddingVertical:3,marginHorizontal:-4}}>
+      {modes.map(k=><Tap key={k} label={cap(k)} testID={'mode-'+k} selected={mode===k} face={mode===k?'gold':'slate'} style={{...center,flex:k==='endless'?1.38:k==='daily'?1.15:k==='duel'?1:.8}} onPress={()=>select(k)}><T color={mode===k?ink:white} title size={15}>{cap(k)}</T></Tap>)}
      </View>
-     {mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap label="Switch variant" onPress={()=>choose(!alt)} style={center}>
-       <T color={gold} title size={compact?15:17}>{chosen==='nobody'?(alt?'Day stadium':'Night stadium'):(alt?'Four locks':'Single lock')}  ·  Switch</T>
+     {mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap face="blue" label="Switch variant" onPress={()=>choose(!alt)} style={center}>
+       <T color={white} title size={compact?15:17}>{chosen==='nobody'?(alt?'Day stadium':'Night stadium'):(alt?'Four locks':'Single lock')}  ·  Switch</T>
      </Tap>:<View style={{...center,minHeight:compact?26:42}}>
       <T testID="mode-description" color={done?gold:'#C4DEF1'} size={15}>{done?(used<0?today?.state==='done'?'Daily ended':'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>
      </View>}
@@ -102,7 +107,8 @@ export function Results({save,go,result,again,share}:Hub&{result:Finished,again:
  const record=save.stats[ticket.id],xp=record?.xp??0
  const rank=gameRank(xp),i=ranks.indexOf(rank)
  const next=rankCosts[i+1],ratio=next?(xp-rankCosts[i])/(next-rankCosts[i]):1
- const pick=ticket.id==='lockpick'&&!save.chosen&&!ticket.archive
+ const pick=ticket.id==='lockpick'&&!save.chosen&&!ticket.archive&&!ticket.visit
+ const found=ticket.archive?0:result.newCards??0
  const short=h<700,compact=h<625||short&&large
  const size=Math.round(Math.min(w*.83,Math.max(130,(h-(compact?400:435)-(large?22:0))/.96)))
  const heading=ticket.archive?ticket.day:ticket.target!=null?(score>ticket.target?'Beat '+ticket.target:'Target '+ticket.target):ticket.challenge?'Challenge':cap(ticket.mode)
@@ -111,7 +117,7 @@ export function Results({save,go,result,again,share}:Hub&{result:Finished,again:
  return <View testID="results" style={{flex:1,backgroundColor:navy}}>
   <SkyWorld world={save.world} flight={false}/>
   <LinearGradient colors={['#0B193FA6','#071B3319','#0D203BDC',navy]} locations={[0,.25,.49,.635]} style={fill}/>
-  <Titlebar label={titles[ticket.id]} back={()=>go('Play')}/>
+  <Titlebar label={titles[ticket.id]} back={()=>go(ticket.visit?'Visit':'Play')}/>
   <ScrollView contentContainerStyle={{flexGrow:1,paddingHorizontal:16,paddingBottom:4,gap:compact?2:6,justifyContent:'space-evenly'}}>
    <View style={center}>
     <T color={result.captured?'#FFDE69':white} title size={short?16:19} style={{textShadowColor:ink,textShadowRadius:4,textShadowOffset:{width:0,height:1}}}>{headingText}</T>
@@ -119,7 +125,7 @@ export function Results({save,go,result,again,share}:Hub&{result:Finished,again:
       <TerraceBase world={save.world} size={size}/>
       <View style={{position:'absolute',width:size*.39,height:size*.079,top:size*.57,borderRadius:size,backgroundColor:'#31182755'}}/>
       <View style={{top:-size*.024}}>
-        <Character role={save.role} skin={save.skin} width={size*.68} cheer={score>=70}/>
+        <Character portrait custom={wornKeeper(save)?.art} role={save.role} skin={save.skin} width={size*.68} cheer={score>=70}/>
         <Pin save={save} size={Math.round(size*.223)}/>
       </View>
     </View>
@@ -128,21 +134,34 @@ export function Results({save,go,result,again,share}:Hub&{result:Finished,again:
     </View>
    </View>
    <View style={{...center,gap:short?5:10}}>
-     <T size={compact?18:22} title color={white}>{rank} · Best {record?.best??score}</T>
-     {!ticket.archive&&<View accessibilityRole="progressbar" accessibilityLabel={translate(save.locale,rank)} accessibilityValue={{now:Math.round(ratio*100),min:0,max:100}}
+     {!ticket.visit&&<T size={compact?18:22} title color={white}>{rank} · Best {record?.best??score}</T>}
+     {!ticket.archive&&!ticket.visit&&<View accessibilityRole="progressbar" accessibilityLabel={translate(save.locale,rank)} accessibilityValue={{now:Math.round(ratio*100),min:0,max:100}}
        testID="rank-progress" style={{width:'81%',height:10,backgroundColor:'#243F60',borderRadius:6,overflow:'hidden'}}>
        <View style={{width:(100*ratio)+'%' as `${number}%`,height:10,backgroundColor:'#43DDB1',borderRadius:6}}/>
      </View>}
-     {!ticket.archive&&!!next&&!compact&&<T verbatim size={15} color="#C4DEF1">{translate(save.locale,ranks[i+1])} · {xp} / {next} XP</T>}
-     {ticket.archive?<T size={16} color={gold}>Archive</T>:<T size={compact?15:17} color={gold}>Level {heroLevel(save.xp)}   +{10+Math.ceil(score*.6)} XP   ·   +1 scout</T>}
+     {!ticket.archive&&!ticket.visit&&!!next&&!compact&&<T verbatim size={15} color="#C4DEF1">{translate(save.locale,ranks[i+1])} · {xp} / {next} XP</T>}
+     {ticket.visit?<T size={16} color={gold}>Unranked</T>:ticket.archive?<T size={16} color={gold}>Archive</T>:<T size={compact?15:17} color={gold}>Level {heroLevel(save.xp)}   +{10+Math.ceil(score*.6)} XP   ·   +1 scout</T>}
+     {ticket.id==='nobody'&&ticket.challenge&&<T size={15} color="#C4DEF1">This challenge uses estimated hands.</T>}
    </View>
   </ScrollView>
   <View style={{paddingHorizontal:17,paddingBottom:short?4:14,gap:short?0:5}}>
-    <Tap label="Share" testID="share" onPress={share} style={center}>
-       <T title size={short?17:20} color={white}>{ticket.mode==='duel'?'Challenge a friend':'Share this round'}</T>
-    </Tap>
+    <View style={row}>
+     {found>0&&<>
+       <Tap face="blue" label={translate(save.locale,'The Atlas')+' · +'+found} testID="result-atlas" onPress={()=>go('Atlas')} style={{...center,flex:1.24}}>
+        <View style={{...row,gap:5}}>
+         <Pic name="icons/map" size={compact?28:33}/>
+         <T title size={short?16:18} color={white}>The Atlas</T>
+         <T title size={short?16:18} color={gold}>+{found}</T>
+        </View>
+       </Tap>
+       <View style={{width:6}}/>
+     </>}
+     <Tap face="blue" label="Share" testID="share" onPress={share} style={{...center,flex:1}}>
+       <T title size={short?17:20} color={white}>{found>0?'Share':ticket.mode==='duel'?'Challenge a friend':'Share this round'}</T>
+     </Tap>
+    </View>
     <CTA testID="retry" label={ticket.archive?'Witlands Plus':ticket.mode==='daily'?'Play endless':'Play again'} onPress={again}/>
-    <Tap label={pick?'Pick a hero':'Back to map'} onPress={()=>go(pick?'Pick':'Map')} style={center}><T color={pick?gold:white} title={pick}>{pick?'Pick a hero':'Back to map'}</T></Tap>
+    <Tap testID="result-return" face="slate" label={ticket.visit?'Back to island':pick?'Pick a hero':'Back to map'} onPress={()=>go(ticket.visit?'Visit':pick?'Pick':'Map')} style={center}><T color={pick?gold:white} title={pick}>{ticket.visit?'Back to island':pick?'Pick a hero':'Back to map'}</T></Tap>
   </View>
  </View>
 }

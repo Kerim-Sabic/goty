@@ -455,8 +455,7 @@ async function run() {
         await page.getByTestId('moment-status').waitFor({ timeout: 3000 })
         const copied = await page.evaluate(() => window.__copyCalls)
         assert.equal(copied.length, 1)
-        assert.ok(copied[0].includes('92/100'))
-        assert.ok(copied[0].includes('https://witlands.app/c?game=scale&mode=daily&seed=25'))
+        assert.equal(copied[0], 'https://witlands.app/c?game=scale&mode=daily&seed=25')
         report.checks.copyLink = true
 
         // Test Web Share Tap 1 (link share before clip)

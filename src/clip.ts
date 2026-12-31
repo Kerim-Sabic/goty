@@ -395,7 +395,12 @@ export function displayHost(href: string): string {
 export function resolveHeroSprite(hero: string): HeroSpriteSpec {
   const raw = String(hero ?? '').trim().toLowerCase()
   const wardrobe = /^wardrobe\/(knight|mage|rogue|barbarian)-([0-3])$/.exec(raw)
-  if (wardrobe || /^monthly\/(?:[0-9]|1[01])$/.test(raw)) {
+  // Monthly and First Flight outfits ship the same 4×3 cheer sheet as the wardrobe.
+  if (
+    wardrobe ||
+    /^monthly\/(?:[0-9]|1[01])$/.test(raw) ||
+    /^first-flight\/(knight|mage|rogue|barbarian)$/.test(raw)
+  ) {
     const base = raw
     return {
       heroKey: base,
@@ -486,11 +491,11 @@ export function buildSharePayload(input: MomentInput): SharePayload {
   const gameTitle = cleanSingleLine(input.title, copy.games[input.game] ?? 'Witlands')
   const url = sanitizeHref(input.href)
   const host = displayHost(url)
+  // Only the day the round carries is shown. A daily opened from a link without a day, or with a day
+  // that does not belong to its seed, is never dated today: that would pass it off as today's daily.
   const day =
-    input.mode === 'daily'
-      ? (/^\d{4}-\d{2}-\d{2}$/.test(String(input.day ?? '').trim())
-          ? String(input.day).trim()
-          : new Date().toISOString().slice(0, 10))
+    input.mode === 'daily' && /^\d{4}-\d{2}-\d{2}$/.test(String(input.day ?? '').trim())
+      ? String(input.day).trim()
       : undefined
   const callout = url.startsWith('witlands://play?')
     ? ({ en: 'Beat ', bs: 'Nadmaši ', hr: 'Nadmaši ', sr: 'Надмаши ' }[input.locale] ?? 'Beat ') + score

@@ -1,4 +1,5 @@
 import {ids,type GameId,type Locale} from '../packages/game-core/common.ts'
+import type {PublicLook} from '../packages/game-core/publicLook.ts'
 import {deal,registry} from './registry.ts'
 import type {Rpc} from './supabase.ts'
 
@@ -15,10 +16,14 @@ interface Store {
  recent(user:string,now:number):Promise<string[]>
  commit(doc:Document,actor:Seat):Promise<Commit>
 }
+// look: the hero and outfit this player lets others see, already checked against the shop's record.
+// Missing when the player never chose one: draw fallbackLook(seat-1). A room never keeps looks itself.
 export type RoomView={
  code:string,game:GameId,locale:Locale,capacity:5|20,expires:number,me:number,phase:'invite'|'playing'|'done',
- standings:{seat:number,started:boolean,score:number|null,ms:number|null}[]
+ standings:{seat:number,started:boolean,score:number|null,ms:number|null,look?:PublicLook}[]
 }
+/** Checked looks by player, from server/looks.ts (local.looks, or lookResolver over play_looks). */
+export type RoomLooks=(users:string[])=>Promise<ReadonlyMap<string,PublicLook>>
 export type RoomTicket={id:GameId,seed:number,locale:Locale,difficulty:'medium',mode:'duel'}
 export type RoomError='auth'|'invalid'|'expired'|'full'|'closed'|'host'|'invite'|'wait'|'moves'|'early'|'plus'|'busy'|'network'
 export type RoomReply={ok:false,error:RoomError}|{ok:true,room:RoomView,ticket?:RoomTicket}|{ok:true,recent:string[]}
@@ -61,9 +66,12 @@ function memory(plusFixture?:ReadonlySet<string>):Store{
   }
  }
 }
-function view(doc:Document,me:Seat):RoomView{
+function view(doc:Document,me:Seat,looks?:ReadonlyMap<string,PublicLook>):RoomView{
  const {code,game,locale,capacity,expires}=doc
- const standings=doc.seats.map(({seat,score,ms,start})=>({seat,started:start!==null,score,ms}))
+ const standings=doc.seats.map(({seat,score,ms,start,user})=>{
+  const look=looks?.get(user)
+  return {seat,started:start!==null,score,ms,...(look?{look:{role:look.role,skin:look.skin}}:{})}
+ })
  standings.sort((a,b)=>(b.score??-1)-(a.score??-1)||(a.ms??0)-(b.ms??0)||a.seat-b.seat)
  return {code,game,locale,capacity,expires,me:me.seat,standings,
    phase:!doc.running?'invite':standings.every(s=>s.score!==null)?'done':'playing'}
@@ -82,9 +90,15 @@ function replay(doc:Document,moves:unknown,elapsedMs:number){
  }catch{return 'moves'}
 }
 
-export function createRooms(options:{store?:Store,now?:()=>number,plusFixture?:ReadonlySet<string>}={}){
+export function createRooms(options:{store?:Store,now?:()=>number,plusFixture?:ReadonlySet<string>,looks?:RoomLooks}={}){
  const store=options.store??memory(options.plusFixture)
  const clock=options.now??Date.now
+ // A look is decoration. A room is never refused or delayed because one could not be read.
+ const show=async(doc:Document,me:Seat)=>{
+  let looks:ReadonlyMap<string,PublicLook>|undefined
+  try{looks=await options.looks?.(doc.seats.map(s=>s.user))}catch{/* default looks */}
+  return view(doc,me,looks)
+ }
  async function call(user:string,ask:unknown):Promise<RoomReply>{
   if(typeof user!=='string'||!user.trim())return fail('auth')
   if(!ask||typeof ask!=='object'||Array.isArray(ask))return fail('invalid')
@@ -144,13 +158,13 @@ export function createRooms(options:{store?:Store,now?:()=>number,plusFixture?:R
      const old=result.existing,host=old.seats.find(s=>s.seat===1&&s.user===user)
      if(!host||old.game!==doc.game||old.locale!==doc.locale||old.capacity!==doc.capacity)return fail('invalid')
      if(now>=old.expires)return fail('expired')
-     return {ok:true,room:view(old,host)}
+     return {ok:true,room:await show(old,host)}
     }
     if(result==='plus')return fail('plus')
     if(result==='conflict')continue
     if(result!=='ok')return fail('network')
    }
-   return {ok:true,room:view(doc,me),...(ticket?{ticket}:{})}
+   return {ok:true,room:await show(doc,me),...(ticket?{ticket}:{})}
   }
   return fail('busy')
  }

@@ -1,7 +1,7 @@
 import React,{useEffect,useRef} from 'react'
 import {View,Animated,Easing,Platform} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
-import {useScreen,Pic,T,Tap,Sky,fill,white,ink,row,center,gold} from './ui'
+import {ArrowFace,useScreen,Pic,T,Tap,Sky,fill,white,ink,row,center,gold} from './ui'
 import {art} from './art'
 
 export const realms=[
@@ -13,6 +13,19 @@ export const realms=[
  {name:'Sunken Crown',key:'sunken-crown',page:5,tag:'Kingdom of tides'},
 ] as const
 const native=Platform.OS!=='web'
+
+// Carry the rendered realm into the margins of landscape and desktop windows.
+// Keep game coordinates and hit targets relative to the playfield.
+export const WideSky=React.memo(function WideSky({world,width,height,board}:{world:number,width:number,height:number,board:number}){
+ const asset='realm/sky/'+(world?realms[world].key:'petalreach')
+ const edge=(1-board/width)/2
+ return <View pointerEvents="none" style={{...fill,overflow:'hidden'}}>
+   <Pic name={asset} size={width} style={{height}} fit="cover"/>
+   <LinearGradient colors={['#07183365','#071833B0','#06132CEB']} style={fill}/>
+   <LinearGradient start={{x:0,y:0}} end={{x:1,y:0}} locations={[0,edge*.8,edge,1-edge,1-edge*.8,1]}
+    colors={['#0C192447','#0C192410','#08152FB8','#08152FB8','#0C192410','#0C192447']} style={fill}/>
+ </View>
+})
 export function drift(duration:number,amplitude:number,delay=0){
  const {reduced,calm}=useScreen()
  const value=useRef(new Animated.Value(0)).current
@@ -51,9 +64,7 @@ export function SkyWorld({world,flight=true}:{world:number,flight?:boolean}){
 export function WorldTitle({world,set}:{world:number,set:(id:number)=>void}){
  const {w,h,large}=useScreen(),small=h<760
  const arrow=(forward:boolean)=><Tap label={forward?'Next realm':'Previous realm'} testID={forward?'next-realm':'previous-realm'} onPress={()=>set((realms.length+world+(forward?1:-1))%realms.length)} style={{...center,width:47}}>
-    <View style={{...center,alignSelf:'center',width:34,height:34,backgroundColor:'#091936C9',borderRadius:17,borderColor:'#FDE7AB',borderWidth:1.25}}>
-     <Pic name="icons/back" size={27} style={{transform:[{rotate:forward?'180deg':'0deg'}]}}/>
-    </View>
+    <ArrowFace forward={forward} size={35}/>
  </Tap>
  return <View style={{...row,width:Math.min(w-12,420),alignSelf:'center',marginTop:small?0:1}}>
     {arrow(false)}

@@ -18,7 +18,7 @@ import {
 import type { PlayProps } from './play'
 import { Back, navy } from './Chrome'
 import { fx } from './sound'
-import { Pic, Sky, T, Tap, center, coral, fill, gold, ink, mint, row, spread, useScreen, white } from './ui'
+import {ArrowFace, Pic, Sky, T, Tap, center, fill, gold, ink, mint, row, spread, useScreen, white } from './ui'
 
 const INNER_OFFSET = 62 / 1024 // matches art/games/build.py 900x900 inner area on 1024x1024 slate
 const INNER_FRAC = 900 / 1024
@@ -155,7 +155,8 @@ type Props = PlayProps<LineRound, LineMoves>
 
 function LineBoard({ round, mode, locale, target, exit, finish, progress }: Props) {
   const { w, h, reduced, large, calm: shellCalm } = useScreen()
-  const isCalm = shellCalm || round.calm
+  const isCalm = round.calm
+  const hideClock = shellCalm || isCalm
   const c = COPY[locale] ?? COPY.en
   const compact = h < 755
   const tight = w < 360
@@ -201,12 +202,12 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
   // Live timer ONLY when not in Calm mode and not solved yet.
   useEffect(() => {
-    if (isCalm || solved) return
+    if (hideClock || solved) return
     const timer = setInterval(() => {
       if (!solvedRef.current) setElapsedMs(Date.now() - startedRef.current)
     }, 200)
     return () => clearInterval(timer)
-  }, [isCalm, solved])
+  }, [hideClock, solved])
 
   const maxBoardW = w - (compact ? 18 : 26)
   const boardSize = Math.floor(Math.max(230, Math.min(maxBoardW, stageH - 8, 520)))
@@ -445,7 +446,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
         }}
       >
         <Tap label={c.back} testID="line-exit" onPress={exit} style={{ ...center, width: 44, height: 44 }}>
-          <Pic name="icons/back" size={34} style={{ alignSelf: 'center' }} />
+          <ArrowFace/>
         </Tap>
 
         <View style={{ alignItems: 'center', flex: 1, paddingHorizontal: 4 }}>
@@ -478,7 +479,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
           }}
         >
           <T title size={15} color={isCalm ? '#CFFCEB' : white} lines={1}>
-            {isCalm ? c.calm : formatClock(elapsedMs)}
+            {isCalm ? c.calm : hideClock ? ({en:'Speed',bs:'Brzina',hr:'Brzina',sr:'Брзина'})[locale] : formatClock(elapsedMs)}
           </T>
         </View>
       </View>
@@ -823,19 +824,16 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
         <View style={{ ...spread, gap: 10 }}>
           <Tap
+            face="blue"
+            quiet
             label={c.undoLabel}
             testID="line-undo"
             onPress={handleUndo}
             disabled={solved || path.length <= 1}
             style={{
               flex: 1,
-              ...center,
-              borderRadius: 15,
-              borderWidth: 2,
-              borderColor: '#5B84B5',
-              backgroundColor: '#132C4E',
-              paddingVertical: compact ? 8 : 10,
-              paddingHorizontal: tight ? 5 : 10,
+              minHeight: compact ? 48 : 52,
+              paddingHorizontal: tight ? 8 : 12,
             }}
           >
             <T
@@ -850,25 +848,22 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
           </Tap>
 
           <Tap
+            face="danger"
+            quiet
             label={c.clearLabel}
             testID="line-clear"
             onPress={handleClear}
             disabled={solved || path.length <= 1}
             style={{
               flex: 1,
-              ...center,
-              borderRadius: 15,
-              borderWidth: 2,
-              borderColor: coral,
-              backgroundColor: '#3B1E29',
-              paddingVertical: compact ? 8 : 10,
-              paddingHorizontal: tight ? 5 : 10,
+              minHeight: compact ? 48 : 52,
+              paddingHorizontal: tight ? 8 : 12,
             }}
           >
             <T
               title
               size={tight ? 15 : large ? 17 : 16}
-              color="#FFE0DB"
+              color={white}
               lines={1}
               style={tight && large ? { fontSize: 15.5 } : undefined}
             >

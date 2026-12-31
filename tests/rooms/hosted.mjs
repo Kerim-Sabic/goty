@@ -39,7 +39,7 @@ try{
  assert.equal(await b.getByTestId('room-code-input').inputValue(),code)
  await click(b,'room-join')
  await b.getByTestId('room-code').waitFor()
- await a.getByText('Mage 2',{exact:true}).waitFor()
+ await a.getByTestId('room-name-2').waitFor()
  await snap(a,'lobby')
  await click(a,'room-start')
  await Promise.all([a,b].map(async p=>{

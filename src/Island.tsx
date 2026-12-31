@@ -7,6 +7,19 @@ import {Frame,useTimeline} from './Motion'
 import {art} from './art'
 import type {Focus} from './Camera'
 
+import {FlightFlag,FlightBurst} from './FirstFlight'
+
+export function FlightOnMap({side,base,target}:{side:number,base?:Plot,target?:Plot}){
+ const size=Math.min(55,side*.43)
+ return <>
+   {base&&!base.cloud&&<View pointerEvents="none" style={{position:'absolute',left:base.x-side*.2-size*.19,top:base.y-(base.lift??0)-side*.11-size*.94}}>
+     <FlightFlag size={size}/>
+   </View>}
+   {target&&!target.cloud&&<View pointerEvents="none" style={{position:'absolute',left:target.x-side*.65,top:target.y-side*.73-(target.lift??0)}}>
+     <FlightBurst size={side*1.3} active/>
+   </View>}
+ </>
+}
 export interface Plot { id:number; reach?:number; x:number; y:number; land:number; score?:number; owner?:number; active?:boolean; cloud?:boolean; capital?:boolean; name?:string;crew?:string;variant?:number;lift?:number;flip?:number;plain?:number;golden?:boolean;skin?:string }
 export const crewColors=['#00564A','#A71936','#16519D','#532984','#7F3819','#124655']
 const tint = ['#16E5AA','#F52E49','#249FFF','#B767FF','#FF9C19','#1FE4FA']
@@ -149,6 +162,6 @@ export function Island({tiles,side,select,badges=true,route,children}:{tiles:Plo
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {children}
    {badges&&route?.slice(1).map((id,i)=><Approach key={id} from={tiles[route[i]]} to={tiles[id]} side={side}/>)}
-   {layers.map(p=><PlotControl key={p.id} p={p} side={side} badges={badges} select={select}/>)}
+   {(select||badges)&&layers.map(p=><PlotControl key={p.id} p={p} side={side} badges={badges} select={select}/>)}
  </View>
 }

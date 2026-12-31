@@ -1,5 +1,5 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
-import {View,ScrollView,AccessibilityInfo,AppState,Platform} from 'react-native'
+import {View,ScrollView,AccessibilityInfo,AppState,BackHandler,Platform} from 'react-native'
 import {dailySeed,seedFor,utcDate,ids,type GameId,type Mode} from '../packages/game-core/common'
 import * as Linking from 'expo-linking'
 import {goals,takeIsland,frontierScore} from '../packages/game-core/achievements'
@@ -11,11 +11,22 @@ import {Recent} from './Recent'
 import {newComparison,scale,chain,type ScaleRound} from '../packages/game-core/scale'
 import {useScreen,Screen,Pic,T,CTA,Tap,fill,white,ink,row,center,gold,spread} from './ui'
 import {ScaleView} from './ScaleView'
+import {addSection,built,newBook,routeRound,routeSeed,stepOf,wornKeeper} from '../packages/game-core/expedition'
+import {wordsFor} from './bridgeCopy'
+import {Expedition} from './Expedition'
+import {Survey} from './Survey'
+import {PetalWardrobe} from './PetalWardrobe'
+import {canEquipPetal,petalLook} from '../packages/game-core/petalLooks'
+import {PetalStage} from './PetalStage'
 import {fx,warm,ambient,configureAudio,mix,audioForeground} from './sound'
 import {Compass,Back,navy} from './Chrome'
-import {Island,focusFor,type Plot} from './Island'
+import {Island,FlightOnMap,focusFor,type Plot} from './Island'
 import {useTimeline,Tally,Frame} from './Motion'
 import {games,titles,parseTicket,replayVariant,PlaySession,type Ticket,type Finished} from './Arcade'
+import {Visit} from './Visit'
+import {Gifts} from './Gifts'
+import {Events,EventCrest} from './Events'
+import {readIsland,heldTiles,islandChallenge,type IslandCard} from '../packages/game-core/postcard'
 import {Hero,Treasure,Collections,Character,heroPic} from './Lodge'
 import {Play,Results} from './ArcadeHub'
 import {TerraceClock} from './ArcadeDisplay'
@@ -29,8 +40,13 @@ import {Duels} from './Duels'
 import {Rooms} from './Rooms'
 import {RuleError,useService} from './service'
 import type {Duel} from '../server/contract'
+import {useLookSync} from './PublicLook'
 import {LiveSiege} from './LiveSiege'
-import {refreshRights} from './checkout'
+import {claimMonthly,refreshRights,dominionQuote} from './checkout'
+import {track} from './analytics'
+import {Dominion} from './Dominion'
+import {products,hasDominion,dominionParts} from '../packages/game-core/catalog'
+import {Account} from './Account'
 import {restoreBackup} from '../packages/game-core/backup'
 import {mirrorRights} from '../packages/game-core/receipts'
 import {Monthly} from './Monthly'
@@ -38,10 +54,19 @@ import {Plus} from './Plus'
 import {archiveRound} from '../packages/game-core/plus'
 import {Season} from './Season'
 import {Settings,Store} from './Shop'
-import {type Journey,discoveries,loadJourney,current,newWorld,worldOf,putWorld,local,conclude,storageKey,dispute,type Pending} from './campaign'
+import {Stage as StoreStage} from './StorefrontStage'
+import {type Journey,discoveries,loadJourney,current,newWorld,worldOf,putWorld,local,conclude,dispute,type Pending} from './campaign'
+import type {SaveNotice} from './saveSlot'
 import {art} from './art'
-import {SkyWorld,WorldTitle,realms} from './Realms'
+import {SkyWorld,WorldTitle,realms,WideSky} from './Realms'
 
+const saveNotices:Record<SaveNotice,string>={
+ recovered:'Restored your land from the last good save.',
+ damaged:'The old save could not open. A copy was kept on this device.',
+ changed:'Progress changed in another tab. Reload to keep saving.',
+ newer:'Newer save found. Update Witlands to keep saving.',
+ blocked:'Storage unavailable. Session only.'
+}
 function challenge(ticket:Ticket){
  const base=Platform.OS==='web'?window.location.origin+window.location.pathname:process.env.EXPO_PUBLIC_WEB_URL||'witlands://play'
  const q=new URLSearchParams({game:ticket.id,mode:ticket.mode,locale:ticket.locale,difficulty:ticket.difficulty,seed:String(ticket.seed)})
@@ -49,14 +74,15 @@ function challenge(ticket:Ticket){
  if(ticket.mode==='daily'&&ticket.day)q.set('day',ticket.day)
  return base+'?'+q
 }
-export function Game(){
+export function Game({availableWidth}:{availableWidth?:number}={}){
  const screen=useScreen()
- const [boot]=useState(loadJourney)
+ const [slot]=useState(loadJourney),boot=slot.journey
  const [j,saveJourney]=useState<Journey>(()=>({...boot,save:mirrorRights(boot.save,[])})),{save}=j,world=worldOf(j)
  const priorChoice=useRef<Save|undefined>(boot.save)
  const inventoryRequest=useRef(0)
  const verifiedAt=useRef(0)
  const net=useService()
+ useLookSync(net,save)
  const [shared,selectMap]=useState(false),liveRealm=shared?net.realm:undefined
  const [room,selectRoom]=useState<Duel>(),[invite,inviteTo]=useState<string|undefined>(()=>Platform.OS==='web'?new URLSearchParams(window.location.search).get('duel')?.slice(0,32):undefined)
  const [resume,resumeMatch]=useState<string>()
@@ -67,43 +93,107 @@ export function Game(){
  const [returnTo,returnAfterSharing]=useState('Results')
  const [result,showResult]=useState<Finished>()
  const url=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
+ const [direct]=useState(()=>url.get('expedition'))
+ const welcome=direct==='1'||direct==='relative'
+ const [arrival,arrive]=useState(false)
+ const [crossSeed,freshCrossing]=useState(save.bridge?.last?.seed??0)
+ const petalOrigin=useRef('Expedition')
+ const intentional=useRef(false)
+ const lockedRoute=useRef<number|undefined>(undefined)
+ const [island,visit]=useState(()=>readIsland(url.get('visit')))
+ const replayOwner=useRef<string|undefined>(undefined)
  const [size,players]=useState<1|5>(url.get('size')==='5'?5:1)
  const [siegeSeed,startSiege]=useState(()=>Number(url.get('seed'))||Date.now()%2**31)
  const [practiceLocale,clearPracticeLocale]=useState(()=>url.get('game')==='siege'?
    (['en','bs','hr','sr'] as const).find(l=>l===url.get('locale')):undefined)
  const [outcome,mark]=useState('')
+ const [giftCode,gift]=useState<string|undefined>(()=>url.get('gift')?.slice(0,36))
  const [groupCode,group]=useState<string|undefined>(()=>url.get('room')?.slice(0,16))
- const [page,setPage]=useState(url.get('account')==='delete'?'Manage':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':save.started?'Map':'Round')
+ const [page,setPage]=useState(url.get('account')==='delete'?'Manage':island?'Visit':giftCode?'Gifts':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':direct==='survey'?'Survey':welcome?save.bridge?'Expedition':'RouteRound':save.started||save.bridge?'Map':'Round')
  const [intro,first]=useState(!save.started)
  const [round,setRound]=useState<ScaleRound>(()=>scale.generate(0,'easy'))
  const [nonce,rerun]=useState(0)
  const [score,setScore]=useState<number|null>(null)
  const [replay,runCapture]=useState(false)
  const [selectedPlot,choosePlot]=useState(7)
+ const [allScores,toggleScores]=useState(!welcome&&!save.bridge)
  const claimed=useRef<number|undefined>(undefined)
- const [warning,warn]=useState(false)
+ const [warning,showWarning]=useState<SaveNotice|undefined>(slot.notice)
+ const lastWarning=useRef(slot.notice)
  const [preference,prefer]=useState<GameId>()
  const [target,focus]=useState<number>()
  const [notice,announce]=useState('')
  const [initial,pick]=useState<GameId>(ticket?.id??'scale')
  const [whileAway,since]=useState<number>()
  const [back,previous]=useState('Map')
+ const shopOrigin=useRef('Hero'),beforeSet=useRef('Hero')
+ const [pair,setPair]=useState<{role:Save['role'],capital:'sun'|'moon'}>()
+ const [quote,quoted]=useState<{owner:string,price?:string,total?:string,saving?:string}>()
+ useEffect(()=>{
+   if(page!=='Dominion')return
+   const owner=net.user
+   let open=true
+   track('cosmetic_previewed',{product:'dominion'})
+   quoted(undefined)
+   if(owner&&!net.hostedTest)void dominionQuote(owner,save.locale).then(rate=>{
+     if(open)quoted({owner,...rate})
+   }).catch(()=>{})
+   return ()=>{open=false}
+ },[page,net.user,save.locale])
+ const [checkoutItem,connectTo]=useState<string>()
+ const firstChest=useRef<Save['role']|undefined>(undefined)
+ const lastRound=useRef(save.rounds)
+ const sawCapture=useRef(save.started)
+ const firstReplay=useRef(save.rounds>1)
+ useEffect(()=>{
+   const latest=save.history[0]
+   if(lastRound.current===0&&save.rounds===1&&latest)track('first_round_completed',{game:latest.game,mode:latest.mode})
+   if(!sawCapture.current&&replay){
+     track('first_capture',{game:latest?.game,mode:latest?.mode})
+     sawCapture.current=true
+   }
+   lastRound.current=save.rounds
+ },[save.rounds,replay])
+ function trackStart(game:GameId,mode:Mode){
+   if(save.rounds===1&&!firstReplay.current){firstReplay.current=true;track('second_round_started',{game,mode})}
+ }
+ const [atlasReturn,setAtlasReturn]=useState<'Hero'|'Results'>('Hero')
  const origin=useRef<Focus|undefined>(undefined)
  const pending=useRef<Pending|undefined>(undefined),started=useRef(Date.now()),marker=useRef<number|undefined>(undefined)
  const {settings}=save,reduced=osReduced||settings.reduced||settings.calm
- function set(p:Partial<Save>){saveJourney(j=>({...j,save:{...j.save,...p}}))}
+ function set(p:Partial<Save>){
+   saveJourney(j=>{
+    const save={...j.save,...p}
+    if(!p.bridge&&save.bridge?.outfit&&(p.skin!=null||p.role!=null))save.bridge={...save.bridge,outfit:undefined}
+    return {...j,save}
+   })
+ }
  function update(w:World){saveJourney(j=>putWorld(j,w))}
  function go(where:string){
+   if(page==='Expedition')arrive(false)
+   if(where==='PetalWardrobe')petalOrigin.current=page
+   if(where==='Treasure'&&page==='Hero')firstChest.current=undefined
+   if(where==='Try/starter'&&page==='Treasure')firstChest.current=save.role
+   if((where==='Shop'||where.startsWith('Shop/')||where.startsWith('Try/'))&&!/^(Shop|Try|Checkout)(\/|$)/.test(page))shopOrigin.current=page==='LiveSiege'?'Siege':page
+   if(where==='Dominion'&&page.startsWith('Shop')&&shopOrigin.current!=='Dominion'){
+    beforeSet.current=shopOrigin.current
+    setPair(undefined)
+   }
+   if(page==='Dominion'&&where==='Shop/featured')shopOrigin.current=beforeSet.current
+   if(where==='Try/dominion')shopOrigin.current='Dominion'
    origin.current=undefined
+   if(where==='Atlas')setAtlasReturn(page==='Results'?'Results':'Hero')
    if(where==='Islands'){selectMap(false);choosePlot(7)}
    if(where==='Islands'||where==='War'||where==='Golden')claimed.current=undefined
    if(where==='Share'){returnAfterSharing(page);runCapture(false);setPage(where);return}
    runCapture(false);focus(undefined);prefer(undefined);announce('');setScore(null)
    if(where==='Rooms')group(undefined)
+   if(where==='Gifts')gift(undefined)
    if(where==='Settings'||where==='Manage'||where==='Connect'){previous(page);setPage(where);return}
    if(where==='War'||where==='Golden'||where==='Islands'){
      if(where==='Golden')focus((liveRealm?.world??world).golden)
-     saveJourney(j=>({...j,territory:where!=='Islands'}))
+     const territory=where!=='Islands'
+     saveJourney(j=>({...j,territory}))
      where='Map'
    }
    if(where==='Map')saveJourney(j=>putWorld(j,current(worldOf(j))))
@@ -113,9 +203,42 @@ export function Game(){
    setPage(where)
  }
  const hub={save,set,go}
- const inbound=useRef(url.has('room')||url.has('account')?null:url.get('duel'))
+ function leaveShop(){
+   const from=shopOrigin.current
+   go(from==='Treasure'&&save.owned.includes('starter')?'Hero':from)
+ }
+ function connectShop(id:string){
+   if(!products.some(p=>p.id===id))return
+   connectTo(id);setPage('Checkout');track('account_connection_started',{product:id})
+ }
+ // Signing in must not upload a save, open a payment sheet or reset the item.
+ useEffect(()=>{
+   if(page==='Checkout'&&checkoutItem&&net.user&&!net.hostedTest)setPage('Shop/'+checkoutItem)
+ },[net.user,net.hostedTest,page,checkoutItem])
+ useEffect(()=>{
+   if(Platform.OS!=='android')return
+   const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{
+     if(page==='PetalWardrobe'){go(petalOrigin.current);return true}
+     if(page==='RouteRound'||page==='Survey'||page==='Garden'||page==='Market'){go('Expedition');return true}
+     if(page==='Expedition'){go('Islands');return true}
+     if(page==='Visit'){go(save.started?'Map':'Round');return true}
+     if(page==='Postcard'){go('Hero');return true}
+     if(page==='Checkout'){setPage('Shop/'+checkoutItem);return true}
+     if(page==='Dominion'){go('Shop/featured');return true}
+     if(page==='Try/dominion'){go('Dominion');return true}
+     if(page.startsWith('Try/')){setPage('Shop/'+page.split('/')[1]);return true}
+     if(page==='Shop'||page.startsWith('Shop/')){leaveShop();return true}
+     return false
+   })
+   return ()=>subscription.remove()
+ },[page,checkoutItem,save.owned,save.started])
+ const inbound=useRef(island||giftCode||url.has('room')||url.has('account')?null:url.get('duel'))
  useEffect(()=>{
    if(!net.user){selectMap(false);selectRoom(undefined)}
+   if(replayOwner.current!==net.user&&result?.ticket.archive){
+    showResult(undefined)
+    if(page==='Results'||page==='Share')go('Play')
+   }
    verifiedAt.current=0
    // Never let an old response grant inventory to the next signed-in player.
    saveJourney(v=>v.save.owned.length?{...v,save:mirrorRights(v.save,[])}:v)
@@ -168,12 +291,15 @@ export function Game(){
    hold(r);setPage('Verify')
    const response=await net.request({op:'round.finish',key:r.ticket.key!,moves:r.moves})
    const {score,elapsedMs,raid,war,duel,daily}=response
-   const checked={...r,score,elapsedMs},t=r.ticket
+   const checked:Finished={...r,score,elapsedMs},t=r.ticket
+   const cards=discoveries(checked)
+   const known=new Set(save.atlas.map(c=>c.id))
+   checked.newCards=new Set(cards.filter(c=>!known.has(c.id)).map(c=>c.id)).size
    const day=daily?.day??utcDate(response.now)
    saveJourney(j=>{
      if(j.lastSettlement===t.key)return j
      const s=t.mode==='daily'?{...j.save,daily:{...j.save.daily,[day+'/'+t.id]:-1}}:j.save
-     const newSave=reward(s,{game:t.id,score,ms:elapsedMs,mode:t.mode,day,seed:t.seed},discoveries(checked))
+     const newSave=reward(s,{game:t.id,score,ms:elapsedMs,mode:t.mode,day,seed:t.seed},cards)
      if(daily&&!newSave.settings.calm)newSave.streak=daily.streak
      // Server settlement already awards its own crew a scout. The personal
      // campaign has its own world ledger. Keep the displayed reward there too.
@@ -194,8 +320,10 @@ export function Game(){
    else setPage('Results')
    void net.bootstrap()
  }
- useEffect(()=>{
-   try{localStorage.setItem(storageKey,JSON.stringify(j));warn(false)}catch{warn(true)}
+ useLayoutEffect(()=>{
+   const issue=slot.write(j)
+   if(issue&&lastWarning.current!==issue)showWarning(issue)
+   lastWarning.current=issue
  },[j])
  useEffect(()=>{prepareArt(save,page)},[page,save.world,save.role,save.skin])
  useEffect(()=>{
@@ -216,7 +344,7 @@ export function Game(){
  },[page])
  useEffect(()=>{
    const sky=new Date().getHours()
-   const bed=page==='Round'?'land-scale':page==='Session'?'land-'+ticket?.id:sky<5||sky>=21?'night':'sky'
+   const bed=page==='Round'||page==='RouteRound'||page==='Survey'?'land-scale':page==='Session'?'land-'+ticket?.id:sky<5||sky>=21?'night':'sky'
    if(!['LiveSiege','SiegeMatch'].includes(page))ambient(bed)
    const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld({...j,save:mirrorRights(j.save,j.save.owned)},current(worldOf(j))))}
    const b=AppState.addEventListener('change',s=>{
@@ -239,6 +367,8 @@ export function Game(){
    setPage('Map');fx('level-up')
  }
  function session(t:Ticket,p?:Pending){
+    if(t.archive)replayOwner.current=net.user
+    if(!t.archive&&!t.visit)trackStart(t.id,t.mode)
     pending.current=p;started.current=Date.now()
     first(false);runCapture(false);fx('camera-dive')
     enter(t);pick(t.id);rerun(n=>n+1);setPage('Session')
@@ -249,6 +379,11 @@ export function Game(){
    const open=(url:string|null)=>{
      if(!mounted||!url||!url.includes('?')||url.length>2048)return
      const q=new URLSearchParams(url.slice(url.indexOf('?')+1).split('#')[0])
+     if(q.get('expedition')==='survey'){go('Survey');return}
+     if(q.get('expedition')==='1'){go('Expedition');return}
+     const card=readIsland(q.get('visit'))
+     if(card){visit(card);go('Visit');return}
+     if(q.get('gift')){gift(q.get('gift')!.slice(0,36));setPage('Gifts');return}
      if(q.get('room')){group(q.get('room')!.slice(0,16));setPage('Rooms');return}
      if(q.get('duel')){
        inviteTo(q.get('duel')!.slice(0,32));selectRoom(undefined);setPage('Duels');return
@@ -303,7 +438,8 @@ export function Game(){
  }
  function complete(r:Finished){
    if(r.ticket.key){void transact(()=>settle(r));return}
-   if(r.ticket.archive){showResult(r);setPage('Results');return}
+   if(r.ticket.archive&&replayOwner.current!==net.user){go('Play');return}
+   if(r.ticket.archive||r.ticket.visit){showResult(r);setPage('Results');return}
    const p=pending.current
    const end=conclude(j,r,p,utcDate(started.current))
    let v=end.journey
@@ -319,19 +455,51 @@ export function Game(){
     v={...v,preview:next}
     marker.current=undefined
    }
-   saveJourney(v);showResult(r)
+   saveJourney(v);showResult({...r,newCards:v.save.atlas.length-save.atlas.length})
    if(p){
     pending.current=undefined;announce(end.message+' · '+r.score);focus(p.id);runCapture(end.taken)
     fx(end.taken?'camera-out':'miss');setPage('Map')
    }else setPage('Results')
  }
- function start(piece=1){
+ function start(piece=1,automatic=false){
+    if(!automatic)trackStart('scale','endless')
     choosePlot(7);claimed.current=undefined
     if(!chain[piece]||!art['scale/'+chain[piece].id])piece=0
     first(false);runCapture(false);fx('camera-dive')
     started.current=Date.now()
     setRound(newComparison(piece,piece===0?0:started.current>>>0,'easy','endless'))
     setScore(null);rerun(n=>n+1);setPage('Round')
+ }
+ // The lock is the only settlement point. Closing a reveal only changes the camera.
+ function beginRoute(){
+    const step=stepOf(save.bridge)
+    if(step===3){go('Expedition');return}
+    intentional.current=false
+    lockedRoute.current=undefined
+    trackStart('scale','endless')
+    started.current=Date.now()
+    setRound(routeRound(step));rerun(n=>n+1);arrive(false);setPage('RouteRound')
+    fx('camera-dive')
+ }
+ function lockRoute(guess:number){
+   const piece=round.piece
+   if(lockedRoute.current!==undefined||piece!==stepOf(save.bridge))return
+   const now=Date.now(),book=save.bridge??newBook(save.locale)
+   const input={round,moves:{guess},elapsedMs:Math.max(0,now-started.current)}
+   if(!scale.validate(input))return
+   const points=scale.score(input),home=world.crews[world.players[local].crew].visible[7]
+   const claim=piece===0&&!save.started&&points>42&&canAttack(world,local,home)
+   const offered=claim?attackTicket(world,local,home,world.now):undefined
+   const result:Finished={...input,score:points,ticket:{id:'scale',variant:'step-'+piece,seed:routeSeed(piece),difficulty:'easy',mode:'endless',locale:save.locale}}
+   const settled=conclude(j,result,offered?{kind:'attack',issued:offered,id:home}:undefined,utcDate(now),now)
+   const bridge=addSection(book,piece,guess,intentional.current,settled.taken)
+   if(bridge===book)return
+   lockedRoute.current=piece
+   const next=settled.journey
+   saveJourney({...next,territory:false,save:{...next.save,started:save.started||settled.taken,bridge}})
+   if(settled.taken){track('first_capture',{game:'scale',mode:'endless'});sawCapture.current=true}
+   if(stepOf(bridge)===3)track('bridge_completed',{game:'scale',mode:'endless'})
+   showResult({...result,newCards:next.save.atlas.length-save.atlas.length})
  }
  function finish(guess:number){
     const now=Date.now()
@@ -345,8 +513,8 @@ export function Game(){
     const end=conclude(j,r,issued?{kind:'attack',issued,id}:undefined,utcDate(now),now)
     const v=end.journey
     saveJourney({...v,save:{...v.save,started:save.started||win}})
-    setScore(n);showResult(r)
-    if(round.piece>0&&round.piece<6){start(round.piece+1);return}
+    setScore(n);showResult({...r,newCards:v.save.atlas.length-save.atlas.length})
+    if(round.piece>0&&round.piece<6){start(round.piece+1,true);return}
     if(round.piece===6){setPage('Results');return}
     if(win||save.started){fx('camera-out');runCapture(firstAttack&&end.taken);setPage('Map')}
     else{fx('miss');setPage('Miss')}
@@ -354,23 +522,46 @@ export function Game(){
  function quit(){
   const war=!!pending.current||!!ticket?.key&&ticket.mode==='war'
    const fromIsland=marker.current!=null
-   marker.current=undefined;pending.current=undefined;hold(undefined);go(war||fromIsland?'Map':ticket?.duel?'Duels':ticket?.archive?'Plus':'Play')
+   marker.current=undefined;pending.current=undefined;hold(undefined);go(war||fromIsland?'Map':ticket?.visit?'Visit':ticket?.duel?'Duels':ticket?.archive?'Plus':'Play')
    if(war&&ticket?.key&&ticket.hex!=null){focus(ticket.hex);void net.bootstrap()}
  }
  const view=()=>{
+  if(page==='RouteRound')return <ScaleView key={'route-'+nonce} round={round} expedition intro={round.piece===0} relative={direct==='relative'} step={round.piece}
+     landmark={<PetalStage width={Math.min(100,screen.w*.225)} compact progress={round.piece as 0|1|2} finish={save.bridge?.finish??'cedar'}/>}
+     exit={()=>go('Expedition')} onAdjust={()=>{intentional.current=true;if(save.rounds===1)track('second_round_adjusted',{game:'scale',mode:'endless'})}}
+     onLock={lockRoute} finish={()=>{arrive(true);setPage('Expedition');fx('camera-out')}}/>
+  if(page==='Survey'){
+    const book=save.bridge??newBook(save.locale)
+    const spec={seed:crossSeed,span:[5,4.2,6.4][crossSeed%3],reference:[2,1.5,3][crossSeed%3]}
+    return <Survey key={crossSeed} locale={save.locale} spec={spec} finish={book.finish}
+     previous={book.last?.seed===crossSeed?book.last:undefined}
+     back={()=>go('Expedition')} next={()=>freshCrossing(n=>n+1)}
+     onLock={result=>{
+      set({bridge:{...book,last:result,best:!book.best||result.score>book.best.score?result:book.best}})
+      track('crossing_locked',{game:'scale',mode:'endless'})
+     }}/>
+  }
+  if(page==='PetalWardrobe')return <PetalWardrobe save={save} earned={stepOf(save.bridge)===3}
+   equipped={wornKeeper(save)?.id} back={()=>go(petalOrigin.current)} equip={id=>{
+     const look=petalLook(id)
+     if(!look||!save.bridge||!canEquipPetal(id,stepOf(save.bridge)===3)||id===wornKeeper(save)?.id)return
+     set({role:look.role,skin:0,chosen:true,bridge:{...save.bridge,outfit:id}})
+     fx('pin-lands')
+   }}/>
+  if(page==='Expedition')return <Expedition save={save} book={save.bridge??newBook(save.locale)} go={go} begin={beginRoute} change={bridge=>set({bridge})} arrival={arrival}/>
   if(page==='Verify')return <View style={{...center,flex:1,paddingHorizontal:20,gap:18,backgroundColor:navy}}>
     <Pic name="icons/seal" size={95}/>
     <T title size={24} color={white}>{waiting?'Checking round':net.problem||'Connection interrupted'}</T>
-    {!waiting&&retry&&<><CTA label="Retry" testID="retry-finish" onPress={()=>void transact(()=>settle(retry))}/><Tap label="Back" onPress={()=>{net.warn('');quit()}}><T color={gold}>Back</T></Tap></>}
+    {!waiting&&retry&&<><CTA label="Retry" testID="retry-finish" onPress={()=>void transact(()=>settle(retry))}/><Tap face="blue" style={{paddingHorizontal:16}} label="Back" onPress={()=>{net.warn('');quit()}}><T color={gold}>Back</T></Tap></>}
   </View>
   if((page==='Duels'||page==='Rooms')&&net.user&&!net.hello&&net.connected)return <View style={{...center,flex:1,backgroundColor:navy}}><Pic name="icons/crew" size={120}/><T color={gold} title>Connecting…</T></View>
   if(page==='Rooms'&&net.hello)return <Rooms key={groupCode} {...hub} initial={initial} code={groupCode}/>
   if(page==='Duels'||page==='Rooms')return net.hello?<Duels {...hub} game={initial} net={net} duel={room} code={invite} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Connect')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
-  if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{warn(true)}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
-  if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
-  if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={challenge(result.ticket)} world={save.world} hero={heroPic(save.role,save.skin)} locale={result.ticket.locale} exit={()=>setPage(returnTo)}/>
-  if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
-  if(page==='LiveSiege')return <LiveSiege call={net.call} active={resume} size={size} crew={crewSiege} locale={save.locale} exit={()=>{go('Siege');void net.bootstrap()}} finish={res=>{
+  if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
+  if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>result.ticket.visit?session(result.ticket):result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
+  if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={challenge(result.ticket)} world={save.world} hero={heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
+  if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView onAdjust={()=>{if(save.rounds===1&&firstReplay.current)track('second_round_adjusted',{game:'scale',mode:'endless'})}} world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
+  if(page==='LiveSiege')return <LiveSiege go={go} call={net.call} active={resume} size={size} crew={crewSiege} locale={save.locale} exit={()=>{go('Siege');void net.bootstrap()}} finish={res=>{
     markPractice(false);mark(res??'');go('Siege');void net.bootstrap()
   }}/>
   if(page==='SiegeMatch')return <Siege size={size} seed={siegeSeed} locale={practiceLocale??save.locale} exit={()=>{clearPracticeLocale(undefined);go('Siege')}} finish={res=>{
@@ -386,7 +577,7 @@ export function Game(){
      <T color={white}>{net.hostedTest?'Local multiplayer':'Online'}</T>
      {net.hello.siege?<CTA label="Return to battle" testID="live-resume" onPress={()=>{resumeMatch(net.hello!.siege!);setPage('LiveSiege')}}/>:
        <View style={{...row,gap:9}}>{([1,5] as const).map(n=><View style={{flex:1}} key={n}><CTA testID={'live-'+n} label={n+'v'+n} onPress={()=>{players(n);setCrewSiege(false);resumeMatch(undefined);setPage('LiveSiege')}}/></View>)}</View>}
-     {liveRealm&&!net.hello.siege&&<Tap label="Crew battle" onPress={()=>{players(5);setCrewSiege(true);resumeMatch(undefined);setPage('LiveSiege')}}><T title color={gold}>Crew battle</T></Tap>}
+     {liveRealm&&!net.hello.siege&&<Tap face="blue" label="Crew battle" onPress={()=>{players(5);setCrewSiege(true);resumeMatch(undefined);setPage('LiveSiege')}}><T title color={gold}>Crew battle</T></Tap>}
     </>}
     <T color={white}>{settings.calm?'Untimed practice':'60 seconds'} · Bot opponents</T>
     {([1,5] as const).map(n=><CTA key={n} label={n+'v'+n+' practice'} testID={'siege-'+n} onPress={()=>{players(n);startSiege(seedFor('siege',Date.now()));setPage('SiegeMatch')}}/>)}
@@ -394,25 +585,83 @@ export function Game(){
    </ScrollView>
   </View>
   if(page==='Play')return <Play {...hub} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={launch}/>
-  if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'}/>
-  if(page==='Treasure')return <Treasure {...hub}/>
-  if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'}/>
+  if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
+  if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>
+  if(page==='Treasure')return <Treasure {...hub} firstRole={firstChest.current}/>
+  if(page==='Postcard'||page==='Visit'&&island){
+   const guest=page==='Visit'
+   const card:IslandCard=guest?island!:{
+    crew:world.players[local].crew,world:save.world,role:save.role,skin:save.skin,landmark:save.landmark,
+    held:heldTiles(save.stats.scale?.best??0,j.preview),locale:save.locale,game:initial,seed:0
+   }
+   return <Visit key={guest?'guest-'+card.seed:'owner'} card={card} {...hub} guest={guest}
+    back={()=>go(guest?save.started?'Map':'Round':'Hero')}
+    play={()=>{marker.current=undefined;session(islandChallenge(card,save.locale))}}
+    renderIsland={(side,middle)=>{
+     const plots=islandPlots(card.world,w,middle,side,0,{},-1,card.crew,card.landmark)
+     const tiles=plots.map(tile=>({...tile,owner:card.held&(1<<tile.id)?card.crew:undefined}))
+     const look={...save,role:card.role,skin:card.skin}
+     return <Island tiles={tiles} side={side} badges={false}>
+      {card.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={tiles[7]}/>}
+      {(card.world?[0,10,11]:[0]).map(id=><Terrace key={id} traveller={look} tile={tiles[id]} side={side}/>)}
+     </Island>
+    }}/>
+  }
+  if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'} returnTo={page==='Atlas'?atlasReturn:'Hero'}/>
   if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} accountId={net.hostedTest?undefined:net.user} initialAccount={page==='Connect'} manage={page==='Manage'} restore={copy=>{
     priorChoice.current=undefined
     saveJourney(currentState=>restoreBackup(putWorld(copy,current(worldOf(copy))),currentState.save.owned))
     go('Map')
   }} back={()=>go(back)}/>
-  if(page==='Monthly')return <Monthly {...hub}/>
-  if(page==='Plus')return <Plus {...hub} archive={(id,day)=>{
+  if(page==='Gifts')return <Gifts key={giftCode} {...hub} code={giftCode}/>
+  if(page==='Monthly')return <Monthly {...hub} claim={net.user&&!net.hostedTest?async(month:number)=>{
+    const seq=++inventoryRequest.current
+    const ids=await claimMonthly(net.user!,month)
+    if(seq!==inventoryRequest.current)throw Error('Account changed')
+    verifiedAt.current=Date.now()
+    saveJourney(v=>({...v,save:mirrorRights(v.save,ids)}))
+    return ids
+  }:undefined}/>
+  if(page==='Plus')return <Plus {...hub} lastReplay={replayOwner.current===net.user&&result?.ticket.archive&&result.ticket.day?{game:result.ticket.id,day:result.ticket.day,score:result.score,ms:result.elapsedMs}:undefined} archive={(id,day)=>{
     const t=archiveRound(save,id,day)
     if(t&&games[id])session(t)
   }}/>
-  if(page==='Pass')return <Season {...hub}/>
-  if(page==='Shop'||page.startsWith('Shop/'))return <Store key={net.user} accountId={net.hostedTest?undefined:net.user} {...hub} verified={ids=>{
+  if(page==='Pass')return <Season {...hub} world={world} player={local}/>
+  if(page==='Checkout'&&checkoutItem){
+    const item=products.find(p=>p.id===checkoutItem)!
+    return <View style={{flex:1,backgroundColor:navy}} testID="shop-auth">
+      <View style={{...row,paddingHorizontal:10,paddingVertical:8,gap:8}}>
+        <Back onPress={()=>go('Shop/'+checkoutItem)}/>
+        <T title size={22} style={{flex:1}} color={white}>{item.title}</T>
+        <View style={{width:44}}/>
+      </View>
+      <ScrollView contentContainerStyle={{gap:14,paddingBottom:24}} keyboardShouldPersistTaps="handled">
+        <StoreStage p={item} save={save} compare={false} month={new Date().getUTCMonth()}/>
+        <View style={{paddingHorizontal:20,gap:14}}>
+        <Account save={save} connecting/>
+        <Tap face="slate" label="Back to shop" style={center} onPress={()=>go('Shop/'+checkoutItem)}><T title color={gold}>Back to shop</T></Tap>
+        </View>
+      </ScrollView>
+    </View>
+  }
+  if(page==='Dominion'){
+   const owned=hasDominion(save.owned),partial=!owned&&dominionParts.some(id=>save.owned.includes(id))
+   const rates=quote&&quote.owner===net.user&&!partial&&!owned?quote:{}
+   return <Dominion {...hub} initial={pair} bundle={{...rates,owned,partial,signed:!!net.user&&!net.hostedTest}}
+    preview={(role,capital)=>{setPair({role,capital});go('Try/dominion')}}/>
+  }
+  if(page.startsWith('Try/')){
+   const product=page.split('/')[1]
+   if(product==='dominion'&&pair)return <Fitting pair={pair} product={product} state={j} close={()=>go('Dominion')}/>
+   return <Fitting product={product} state={j} close={()=>go('Shop/'+product)}/>
+  }
+  if(page==='Shop'||page.startsWith('Shop/'))return <Store key={net.user} accountId={net.hostedTest?undefined:net.user} {...hub}
+    connect={connectShop} preview={id=>go('Try/'+id)}
+    close={leaveShop} verified={ids=>{
     inventoryRequest.current++;verifiedAt.current=Date.now();priorChoice.current=undefined
     saveJourney(v=>({...v,save:mirrorRights(v.save,ids)}))
   }} focus={page.split('/')[1]}/>
-  if(page==='Crew'||page==='Capital')return <Crew key={page} {...hub} state={liveRealm?.world??world} online={net.hello?{
+  if(page==='Crew'||page==='Capital')return <Crew key={page} {...hub} looks={liveRealm?.looks} captures={liveRealm?.captures} state={liveRealm?.world??world} online={net.hello?{
     active:!!liveRealm,joined:!!net.realm,localTest:net.hostedTest,enter:startShared,exit:()=>{selectMap(false);join(null)},
     construct:(building,region)=>void transact(async()=>{net.update(await net.request({op:'war.build',as:local,building,region}));fx('hex-flips')}),
     chat:code=>void transact(async()=>net.update(await net.request({op:'war.chat',as:local,code})))
@@ -425,19 +674,39 @@ export function Game(){
     <CTA label="Retry" testID="retry" onPress={()=>start(0)}/>
   </View>
   const props={state:liveRealm?.world??world,go,world:save.world,setWorld:(id:number)=>set({world:id}),skin:save.landmark}
-  if(j.territory)return <Territory key={liveRealm?.realm??'local'} {...props} unfinished={liveRealm?net.hello?.war:undefined} liveScout={liveRealm?id=>void transact(async()=>{
+  if(j.territory)return <Territory founder={save.skin===17} key={liveRealm?.realm??'local'} {...props} unfinished={liveRealm?net.hello?.war:undefined} liveScout={liveRealm?id=>void transact(async()=>{
      net.update(await net.request({op:'war.scout',hex:id,as:local}));fx('cloud-clears')
   }):undefined} update={update} share={notice&&result?()=>go('Share'):undefined} start={battle} victory={replay} highlight={target} preference={preference} notice={notice}/>
-  return <FirstMap {...props} traveller={save} selection={selectedPlot} choose={choosePlot} best={save.started?(save.stats.scale?.best??0):0} score={score} replay={replay} start={()=>start(round.piece===0?1:0)} preview={j.preview}
+  return <FirstMap {...props} allScores={allScores} toggleScores={toggleScores} traveller={save} selection={selectedPlot} choose={choosePlot} best={save.started?(save.stats.scale?.best??0):0} score={score} replay={replay} start={()=>start(round.piece===0?1:0)} preview={j.preview}
     play={(n,id,from)=>{choosePlot(n);origin.current=from;marker.current=n;session({id,mode:'endless',difficulty:'easy',locale:save.locale,seed:seedFor(Date.now(),n),target:frontierScore(n,j.preview)})}}/>
  }
- return <Screen.Provider value={{...screen,locale:page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
-  <View style={{flex:1}}>{view()}
+ const width=availableWidth??screen.w
+ const wide=Platform.OS==='web'&&width>=550&&screen.h<530
+ const split=wide&&(page==='Map'&&!j.territory||page==='Session'&&ticket?.id==='lockpick')
+ const w=split?Math.min(width,990):screen.w
+ // Leave visual-viewport resizing to the text entry game. Other portrait
+ // boards on a shallow window can scroll instead of hiding their controls.
+ const compact=Platform.OS==='web'&&screen.h<530&&!(page==='Session'&&ticket?.id==='nobody')
+ const h=compact?(split?Math.max(320,screen.h):568):screen.h
+ const scroller=useRef<React.ComponentRef<typeof View>>(null)
+ useLayoutEffect(()=>{
+   if(Platform.OS==='web'&&scroller.current)(scroller.current as unknown as HTMLElement).scrollTop=0
+ },[page,nonce,h])
+ return <Screen.Provider value={{...screen,w,h,navigationLocale:save.locale,locale:page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
+  {width>w+24&&<WideSky world={save.world} width={width} height={screen.h} board={w}/>}
+  <View ref={scroller} testID="playfield" style={{width:w,alignSelf:'center',height:screen.h,overflow:h>screen.h?'scroll':'hidden',backgroundColor:ink}}>
+  <View style={{height:h,overflow:'hidden'}}>{view()}
    {waiting&&page!=='Verify'&&<View style={{...fill,...center,backgroundColor:'#03122740'}}><T color={white} title>Connecting…</T></View>}
    {net.problem!==''&&page!=='Verify'&&<Tap label={translate(save.locale,'Dismiss')} onPress={()=>net.warn('')} style={{position:'absolute',top:8,alignSelf:'center',backgroundColor:navy,borderColor:gold,borderWidth:1,padding:12,borderRadius:12}}><T verbatim color={gold}>{translate(save.locale,net.problem)}  ×</T></Tap>}
    {page==='Map'&&!liveRealm&&whileAway!=null&&<Recent w={world} since={whileAway} close={()=>since(undefined)} choose={id=>{since(undefined);go('War');battle(id,'attack')}}/>}
-   {warning&&<View style={{position:'absolute',bottom:0,backgroundColor:ink,width:'100%'}}><T color={gold}>Storage unavailable. Session only.</T></View>}
-  </View>
+   {warning&&<Tap testID="storage-warning" label={translate(save.locale,saveNotices[warning])+' · '+translate(save.locale,'Dismiss')} quiet onPress={()=>showWarning(undefined)}
+    style={{justifyContent:'center',position:'absolute',top:6,left:8,right:8,backgroundColor:ink,padding:10,borderColor:gold,borderWidth:1.5,borderRadius:13}}>
+    <View style={{...row,gap:8}}>
+     <T verbatim color={white} size={16} style={{flexShrink:1}}>{translate(save.locale,saveNotices[warning])}</T>
+     <T verbatim color={gold} title size={21}>×</T>
+    </View>
+   </Tap>}
+  </View></View>
  </Screen.Provider>
 }
 function Dive({active,children}:{active:boolean,children:React.ReactNode}){
@@ -448,9 +717,10 @@ function Dive({active,children}:{active:boolean,children:React.ReactNode}){
 // separate from the Skia board so idle frames never redraw the island.
 function Lookout({traveller,width}:{traveller:Save,width:number}){
  const {calm,reduced}=useScreen()
- const idle=!calm&&!reduced&&traveller.skin===0&&(traveller.role==='knight'||traveller.role==='mage')
+ const keeper=wornKeeper(traveller)
+ const idle=!keeper&&!calm&&!reduced&&traveller.skin===0&&(traveller.role==='knight'||traveller.role==='mage')
  const t=useTimeline(1067,idle,true,24)
- return idle?<Frame name={'realm/heroes/'+traveller.role+'-idle'} index={Math.min(11,Math.floor(t*12))} size={width}/>:<Character role={traveller.role} skin={traveller.skin} width={width}/>
+ return idle?<Frame name={'realm/heroes/'+traveller.role+'-idle'} index={Math.min(11,Math.floor(t*12))} size={width}/>:<Character custom={keeper?.art} role={traveller.role} skin={traveller.skin} width={width}/>
 }
 function Terrace({tile,side,traveller}:{tile:Plot,side:number,traveller:Save}){
  const {h}=useScreen()
@@ -461,24 +731,75 @@ function Terrace({tile,side,traveller}:{tile:Plot,side:number,traveller:Save}){
    {tile.id===0?<Lookout traveller={traveller} width={size}/>:tile.id===10?<TerraceClock size={size}/>:<Pic name="games/rope" size={size}/>}
  </View>
 }
-function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,skin,traveller,selection,choose}:{traveller:Save,state:World,world:number,setWorld:(n:number)=>void,skin?:string,preview:Record<number,number>,play:(n:number,id:GameId,from:Focus)=>void,best:number,replay:boolean,score:number|null,start:()=>void,go:(v:string)=>void,selection:number,choose:(n:number)=>void}){
- const {w,h,large,reduced}=useScreen(),t=useTimeline(1150,replay),phase=t*1150,short=h<740
- const me=state.players[local],team=state.crews[me.crew]
- const captured=useRef(selection).current
- const side=Math.max(56,Math.min(w*.343,(h-(short?294:349)-(large?22:0))/3.61))
- const base=useMemo(()=>{
+function islandPlots(world:number,mapWidth:number,middle:number,side:number,best:number,preview:Record<number,number>,selection:number,crew:number,skin?:string){
  const terraces:Record<number,number>=world?{0:0,2:2,3:3,10:1,11:0,12:2}:{0:0}
  const rows=[[2],[6,3],[1,7,4],[5,2],[0,3,6],[4,7],[1]],tiles:Plot[]=[]
  for (const [r,arr] of rows.entries())for(const [c,land] of arr.entries()){
    const id=tiles.length,home=id===7
-   const x=w*.5+(c-(arr.length-1)/2)*side*.887,y=h*.5-(h<800?19:5)+(r-3)*side*.412
+   const x=mapWidth*.5+(c-(arr.length-1)/2)*side*.887,y=middle+(r-3)*side*.412
    tiles.push({id,x,y,land,name:titles[ids[land]],reach:!id?side*.38:0,plain:terraces[id]===undefined?undefined:world*4+terraces[id],skin:id===8?skin:undefined,score:home?Math.max(best,42):frontierScore(id,preview),
-    variant:world>0?realms[world].page:[1,0,0,0,2,1,0,0,0,2,2,2,0,1][id],active:id===selection,owner:home&&best>42||id===8||preview[id]>goals[id]?me.crew:undefined,capital:id===8,
+    variant:world>0?realms[world].page:[1,0,0,0,2,1,0,0,0,2,2,2,0,1][id],active:id===selection,owner:home&&best>42||id===8||preview[id]>goals[id]?crew:undefined,capital:id===8,
     lift:0,flip:1})
  }
  return tiles
- },[world,w,h,side,best,preview,selection,me.crew,skin])
+}
+// A fitting is a read-only view of the same realm, plots, role and landmark.
+function Fitting({state,product,close,pair}:{state:Journey,product:string,close:()=>void,pair?:{role:Save['role'],capital:'sun'|'moon'}}){
+ const {w,h,large}=useScreen()
+ const {save,preview}=state
+ const [trying,wear]=useState(true)
+ const [pose,again]=useState(0)
+ const item=products.find(p=>p.id===product)
+ const role=trying&&(pair?.role||item?.hero)||save.role
+ const skin=trying&&(item?.hero||pair)?4:trying&&product==='starter'?17:save.skin
+ const capital=trying&&pair?pair.capital:trying&&product.startsWith('capital-')?product.slice(8):save.landmark
+ const crew=worldOf(state).players[local].crew
+ const look={...save,role,skin,landmark:capital}
+ const size=Math.min(w*.42,h*.192),small=h<700
+ const side=Math.min(w*.336,(h-198-size-(large?25:0))/3.49)
+ const middle=85+side*1.76
+ const tiles=islandPlots(save.world,w,middle,side,save.stats.scale?.best??0,preview,-1,crew,capital)
+ useEffect(()=>{track('try_on_completed',{product})},[product])
+ return <View style={{flex:1,backgroundColor:navy}} testID="fitting">
+   <SkyWorld world={save.world}/>
+   <View pointerEvents="none" style={fill}>
+    <Island tiles={tiles} side={side} badges={false}>
+      {skin===17&&<FlightOnMap key={'effect-'+pose} side={side} base={tiles[8]} target={tiles[7]}/>}
+      {(save.world?[0,10,11]:[0]).map(id=><Terrace key={id} traveller={look} tile={tiles[id]} side={side}/>)}
+    </Island>
+   </View>
+   <View style={{...row,paddingHorizontal:9,paddingVertical:7,backgroundColor:'#0A1B36ED'}}>
+     <Back onPress={close}/><View style={{flex:1}} accessibilityLiveRegion="polite">
+       <T title size={small?21:25} color={white}>{trying?item?.title:'Your look'}</T>
+       <T size={15} color={gold}>{realms[save.world].name}</T>
+     </View><View style={{width:44}}/>
+   </View>
+   <View style={{marginTop:'auto',paddingHorizontal:16,paddingBottom:small?10:20,gap:small?8:13}}>
+     <Tap label="Celebrate" testID="try-cheer" style={{...center,alignSelf:'center'}} onPress={()=>{again(n=>n+1);fx('good-hit')}}>
+       <Character portrait key={product+skin+pose} role={role} skin={skin} width={size} cheer/>
+     </Tap>
+     <View style={{...row,padding:3,borderRadius:18,backgroundColor:navy,borderWidth:1.5,borderColor:'#7CABC5'}}>
+       {[false,true].map(on=><Tap key={String(on)} label={on?'Try it on':'Your look'} testID={on?'fitting-after':'fitting-before'}
+         onPress={()=>wear(on)} selected={trying===on} face={trying===on?'gold':'blue'} style={{flex:1,...center}}>
+        <T title color={trying===on?ink:white} size={17}>{on?'Try it on':'Your look'}</T>
+       </Tap>)}
+     </View>
+     <CTA testID="fitting-done" size={21} label={pair?'Celestial Dominion':'Back to shop'} onPress={close}/>
+   </View>
+ </View>
+}
+function FirstMap({allScores,toggleScores,best,replay,score,start,go,state,world,setWorld,preview,play,skin,traveller,selection,choose}:{allScores:boolean,toggleScores:(enabled:boolean)=>void,traveller:Save,state:World,world:number,setWorld:(n:number)=>void,skin?:string,preview:Record<number,number>,play:(n:number,id:GameId,from:Focus)=>void,best:number,replay:boolean,score:number|null,start:()=>void,go:(v:string)=>void,selection:number,choose:(n:number)=>void}){
+ const {w,h,large,reduced}=useScreen(),t=useTimeline(1150,replay),phase=t*1150,short=h<740
+ const me=state.players[local],team=state.crews[me.crew]
+ const captured=useRef(selection).current
+ const split=w>=550&&h<530
+ const mapWidth=split?w-Math.max(294,Math.round(w*.49)):w
+ const side=split?Math.min(mapWidth*.34,(h-22)/3.38):Math.max(56,Math.min(w*.343,(h-(short?294:349)-(large?22:0))/3.61))
+ const base=useMemo(()=>islandPlots(world,mapWidth,h*.5-(split?-6:h<800?19:5),side,best,preview,selection,me.crew,skin),[world,mapWidth,h,side,best,preview,selection,me.crew,skin,split])
  const tiles=base.slice()
+ const words=wordsFor(traveller.locale)
+ const project=world===1&&!!traveller.bridge
+ const scoreMode=allScores||world!==1
  // Timing comes from the same list as the visual ripple. A new owner should
  // never see the opposite side of the island jump before its nearer tiles.
  const source=tiles[captured]
@@ -500,24 +821,30 @@ function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,
  const zoom=1+3.5*(1-Math.min(1,phase/645))**3
  const game=ids[tiles[selection].land],atHome=selection===7
  const pick=(n:number)=>{const id=ids[tiles[n].land];if(!games[id]){go('War');return}
-   if(n===7)start()
+   if(n===7&&project)go('Expedition')
+   else if(n===7)start()
    else play(n,id,focusFor(tiles[n],side))
  }
  const details=atHome?(score==null?'Best '+best:replay?'Grove captured  ·  '+score:'Score '+score):preview[selection]>goals[selection]?'Best '+preview[selection]:'Beat '+tiles[selection].score
- return <View style={{flex:1}} testID="map"><Compass name={realms[world].name} sky={<SkyWorld world={world}/>}
+ return <View style={{flex:1}} testID="map"><Compass panel={split?w-mapWidth:undefined} name={realms[world].name} sky={<SkyWorld world={world} flight={!split}/>}
   heading={<WorldTitle world={world} set={setWorld}/>} phase="noon" tiles={tiles} size={side} banners={me.banners} scouts={me.scouts} coins={team.gold}
-  land={titles[game]} score={tiles[selection].score??best} details={details} primary={atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
+  land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':details} primary={atHome&&project?(built(traveller.bridge)===3?words('title'):words('continue')):atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
   content={<View style={{...fill,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(h/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[],opacity:1}}>
-   <Island tiles={tiles} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}>
+   <Island tiles={scoreMode?tiles:tiles.map(p=>p.id===selection||p.id===7?p:{...p,score:undefined})} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}>
+    {traveller.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={replay&&(reduced||phase>395)?tiles[captured]:undefined}/>}
+    {project&&<View testID="map-crossing" pointerEvents="none" style={{position:'absolute',left:tiles[7].x-side*.426,top:tiles[7].y-side*.486-(tiles[7].lift??0)}}>
+     <PetalStage width={side*.852} progress={built(traveller.bridge)} compact finish={traveller.bridge!.finish}/>
+    </View>}
     {(world?[0,10,11]:[0]).map(id=><Terrace key={id} traveller={traveller} tile={tiles[id]} side={side}/>)}
    </Island>
   </View>}>
-   <View style={{...spread,paddingHorizontal:w<360?7:14}}>
-   <Tap label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,backgroundColor:navy,borderColor:'#FFECB5',borderWidth:1.5,borderRadius:12,paddingVertical:5,paddingHorizontal:9,gap:4}}>{w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>
-   {score!=null&&<Tap label="Share" testID="share-win" onPress={()=>go('Share')} style={center}><View style={{...center,backgroundColor:navy,borderColor:'#FFECB5',borderWidth:1.5,borderRadius:12,paddingVertical:7,paddingHorizontal:10}}><T color={white} title size={16}>Share</T></View></Tap>}
-   <Tap testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
-    <View style={{...row,borderWidth:1.5,borderColor:'#FFECB5',borderRadius:12,backgroundColor:navy,paddingVertical:5,paddingHorizontal:9,gap:4}}>
-     {w>=360&&<Pic name="icons/map" size={25}/>}<T title color={white} size={16}>War map</T>
+   <View style={{...spread,paddingHorizontal:split||w<360?7:14}}>
+   {world===1&&project?<Tap face={allScores?'gold':'slate'} selected={allScores} testID="map-scores" label={words('scores')} onPress={()=>toggleScores(!allScores)} style={{paddingHorizontal:9}}><T verbatim title size={15} color={allScores?ink:white}>{words('scores')}</T></Tap>:<Tap face="blue" label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,paddingHorizontal:10,gap:4}}>{!split&&w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>}
+   {score==null&&world===1&&<Tap face="blue" testID="map-expedition" label={words('title')} onPress={()=>go('Expedition')} style={{paddingHorizontal:10}}><T verbatim title color={white} size={15}>{words('bridge')}{project?' '+built(traveller.bridge)+'/3':''}</T></Tap>}
+   {score!=null&&<Tap face="blue" label="Share" testID="share-win" onPress={()=>go('Share')} style={center}><View style={{...center,paddingHorizontal:12}}><T color={white} title size={16}>Share</T></View></Tap>}
+   <Tap face="blue" testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
+    <View style={{...row,paddingHorizontal:10,gap:4}}>
+     {!split&&w>=360&&<Pic name="icons/map" size={25}/>}<T title color={white} size={16}>War map</T>
     </View>
    </Tap></View>
   </Compass></View>

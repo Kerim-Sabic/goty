@@ -4,14 +4,34 @@
 // enforced by the database and not by this file. Player ids must be auth user ids.
 import type {Locale} from '../packages/game-core/common.ts'
 import type {Feed} from './contract.ts'
+import type {LookRow, LookSource} from './looks.ts'
 import type {Batch, Commit, Counts, Doc, ReportRow, Store, TicketRow} from './store.ts'
 
 /** Calls a SQL function with named arguments and returns its jsonb result. Throws on failure. */
 export type Rpc = (fn: string, args: Record<string, unknown>) => Promise<unknown>
 
+/** Chosen looks and verified ownership, from play_looks (supabase/migrations/20270101003000_public_looks.sql).
+ * A database from before that migration has no such function: then nobody has a look, and nothing is logged twice. */
+export function sqlLooks(rpc: Rpc): LookSource {
+  let absent = false
+  return async users => {
+    if (absent || !users.length) return {}
+    try {
+      return await rpc('play_looks', {players: users.slice(0, 200)}) as Record<string, LookRow> | null
+    } catch (e) {
+      // PostgREST: PGRST202. PostgreSQL: 42883. The scratch database of the tests words it its own way.
+      if (!/PGRST202|42883|no single function public\.play_looks/.test(e instanceof Error ? e.message : String(e))) throw e
+      absent = true
+      return {}
+    }
+  }
+}
+
 export function sqlStore(rpc: Rpc): Store {
   const ask = <T>(fn: string, args: Record<string, unknown>) => rpc(fn, args) as Promise<T>
+  const looks = sqlLooks(rpc)
   return {
+    looks: async users => await looks(users) ?? {},
     doc: (kind, id) => ask<Doc | null>('play_doc', {kind, id}),
     tagged: (kind, tag, limit) => ask<Doc[]>('play_tagged', {kind, tag, n: limit}),
     ticket: key => ask<TicketRow | null>('play_ticket', {key}),

@@ -10,7 +10,7 @@ import {current,crewNames,local} from './campaign'
 import {titles,games} from './Arcade'
 import {SkyWorld,WorldTitle,realms} from './Realms'
 import {useScreen,Pic,T,Tap,fill,white,ink,row,gold,spread,center} from './ui'
-import {Island,focusFor,crewColors,symbols,type Plot} from './Island'
+import {Island,FlightOnMap,focusFor,crewColors,symbols,type Plot} from './Island'
 import {useTimeline} from './Motion'
 import {Compass,navy} from './Chrome'
 import {fx} from './sound'
@@ -19,10 +19,10 @@ export type MapActions={
  unfinished?:import('../server/contract').Answers['hello']['war'],
  state:World,update:(w:World)=>void,world:number,setWorld:(n:number)=>void,go:(v:string)=>void,
  start:(id:number,kind:'attack'|'boss'|'practice',from?:Focus)=>void,highlight?:number,notice:string,victory:boolean,preference?:GameId,
- liveScout?:(id:number)=>void,share?:()=>void,skin?:string
+ liveScout?:(id:number)=>void,share?:()=>void,skin?:string,founder?:boolean
 }
 const distance=(q:number,r:number)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))
-export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,share,liveScout,unfinished}:MapActions){
+export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,founder,share,liveScout,unfinished}:MapActions){
  const {w:width,h,reduced,large,calm}=useScreen()
  const short=h<740,me=w.players[local],c=w.crews[me.crew]
  const [detail,setDetail]=useState(notice)
@@ -195,8 +195,8 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
    else if(next!==null&&next!==selected)focus(next)
    else go('Play')
  }
- const shortcut=(label:string,onPress:()=>void,id:string)=><Tap label={label} onPress={onPress} testID={id} style={center}>
-  <View style={{backgroundColor:navy,borderWidth:1,borderColor:'#F9E0A4',borderRadius:14,paddingHorizontal:10,paddingVertical:6}}><T title color={white} size={15}>{label}</T></View>
+ const shortcut=(label:string,onPress:()=>void,id:string)=><Tap label={label} face="blue" onPress={onPress} testID={id} style={center}>
+  <View style={{paddingHorizontal:11}}><T title color={white} size={15}>{label}</T></View>
  </Tap>
  const name=t.water&&known.visible?'Water':t.id===w.golden&&!known.game?'Golden hex':title
  const selectedPlot=plots[t.id]
@@ -215,7 +215,9 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
    content={<GestureDetector gesture={pan} touchAction="none"><Animated.View style={fill}>
     <Animated.View testID="war-board" style={[{width:bW,height:bH,left:(width-bW)/2,top:centerY-bH/2},moved]}>
      <View style={{...fill,transform:[{translateX:(bW/2-origin.x)*pulled},{translateY:(bH/2-origin.y)*pulled},{scale:1+pulled}]}}>
-      <Island tiles={tiles} side={size} select={choose} badges={!far} route={route}/>
+      <Island tiles={tiles} side={size} select={choose} badges={!far} route={route}>
+        {founder&&!far&&<FlightOnMap side={size} base={tiles.find(p=>p.id===c.capital)} target={victory?tiles.find(p=>p.id===highlight):undefined}/>}
+      </Island>
      </View>
     </Animated.View>
     {!far&&<LinearGradient pointerEvents="none" colors={['#081936C7','#08193661','#08193600']}

@@ -1,4 +1,5 @@
-import {roles,type Save} from './progress.ts'
+import {validBook} from './expedition.ts'
+import {roles,atlasCards,type Save} from './progress.ts'
 import {ids} from './common.ts'
 import {mirrorRights} from './receipts.ts'
 import type {World} from './world.ts'
@@ -11,26 +12,39 @@ type Copy={reserves?:Record<string,World>,save:Save,solo:World,realm?:World,prev
 function localMap(w:World){
  const size=w?.small?91:169
  const crew=w?.crews?.[w?.players?.traveller?.crew]
- return !!crew&&Array.isArray(w?.tiles)&&w.tiles.length===size&&w.adj?.length===size
-   &&w.tiles.every((t,i)=>t?.id===i&&ids.includes(t.game)&&Array.isArray(w.adj[i]))
-   &&Array.isArray(w.events)&&Array.isArray(w.awards)&&Number.isSafeInteger(w.now)
+ const hex=(id:number)=>Number.isInteger(id)&&id>=0&&id<size
+ return !!crew&&Array.isArray(w.crews)&&w.crews.length===(w.small?4:6)
+   &&w.crews.every((c,i)=>c?.id===i&&hex(c.capital)&&Array.isArray(c.members)
+     &&Array.isArray(c.buildings)&&Array.isArray(c.visible)&&c.visible.every(hex)
+     &&Array.isArray(c.cleared)&&Array.isArray(c.relics))
+   &&Array.isArray(w.tiles)&&w.tiles.length===size&&Array.isArray(w.adj)&&w.adj.length===size
+   &&w.tiles.every((t,i)=>t?.id===i&&ids.includes(t.game)&&Array.isArray(w.adj[i])&&w.adj[i].every(hex))
+   &&Array.isArray(w.hold)&&Array.isArray(w.flags)&&Array.isArray(w.chat)&&Array.isArray(w.events)
+   &&Array.isArray(w.awards)&&w.awards.every(a=>Array.isArray(a?.members))
+   &&Number.isSafeInteger(w.start)&&Number.isSafeInteger(w.now)&&w.start<=w.now
    &&Number.isSafeInteger(w.end)&&w.now<=w.end
 }
 // An opt-in personal backup can never grant a paid entitlement or settle a match.
 export function shapeOfBackup(value:unknown):value is Copy{
  const j=value as Copy,s=j?.save
- return s?.version===2&&roles.includes(s.role)&&Number.isInteger(s.world)&&s.world>=0&&s.world<6
+ return s?.version===2&&validBook(s.bridge)&&roles.includes(s.role)&&Number.isInteger(s.world)&&s.world>=0&&s.world<6
    &&['en','bs','hr','sr'].includes(s.locale)&&s.settings!=null&&s.stats!=null&&s.daily!=null
    &&Number.isSafeInteger(s.xp)&&s.xp>=0&&Number.isSafeInteger(s.rounds)&&s.rounds>=0
-   &&Array.isArray(s.atlas)&&s.atlas.every(c=>typeof c?.name==='string'&&typeof c?.id==='string')
-   &&Array.isArray(s.history)&&Array.isArray(s.heroSkins)&&!!j.preview&&localMap(j.solo)
+   &&Array.isArray(s.atlas)&&s.atlas.every(c=>typeof c?.name==='string'&&typeof c?.id==='string'
+     &&(c.art==null||typeof c.art==='string')&&(c.description==null||typeof c.description==='string'))
+   &&(!s.events||Array.isArray(s.events.unlocked)&&s.events.unlocked.length<=1024&&s.events.unlocked.every(k=>typeof k==='string'&&k.length<=100)
+     &&(s.events.equipped===undefined||s.events.unlocked.includes(s.events.equipped)))
+   &&(!s.wishlist||Array.isArray(s.wishlist)&&s.wishlist.length<=512&&s.wishlist.every(item=>typeof item==='string'&&item.length<=80))
+   &&(!s.keepsakes||Array.isArray(s.keepsakes.earned)&&Array.isArray(s.keepsakes.goldDays)&&Number.isSafeInteger(s.keepsakes.xp))
+   &&Array.isArray(s.history)&&s.history.every(e=>e&&ids.includes(e.game)&&Number.isFinite(e.score))
+   &&Array.isArray(s.heroSkins)&&!!j.preview&&typeof j.preview==='object'&&localMap(j.solo)
    &&(!j.reserves||Object.entries(j.reserves).every(([k,w])=>localMap(w)&&k===String(w.players.traveller.crew)+(w.small?'-91':'-169')))
    &&(!j.realm||localMap(j.realm))&&(s.crew==null||j.realm?.players.traveller?.crew===s.crew)
 }
 // Personal progress can move between devices. Only the active account supplies inventory.
 export function restoreBackup<T extends Copy>(copy:T,verified:string[]):T{
  const data=publicBackup(copy)
- return {...data,save:mirrorRights(data.save,verified)}
+ return {...data,save:mirrorRights({...data.save,atlas:atlasCards(data.save.atlas)},verified)}
 }
 export function publicBackup<T extends Copy>(j:T):T{
  if(!shapeOfBackup(j))throw Error('Corrupt journey')

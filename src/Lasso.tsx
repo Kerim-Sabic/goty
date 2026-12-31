@@ -5,7 +5,7 @@ import type {PlayProps} from './play'
 import {Back,navy} from './Chrome'
 import {art} from './art'
 import {fx} from './sound'
-import {CTA,Pic,T,center,fill,gold,ink,mint,row,spread,useScreen,white} from './ui'
+import {CastingFace,CTA,Pic,T,Tap,center,fill,gold,ink,mint,row,spread,useScreen,white} from './ui'
 import type {Locale} from '../packages/game-core/common'
 import {LASSO_FAST_MS,LASSO_ROPES,LASSO_SLOW_MS,lassoNear,lassoRefusal,lassoScore,lassoSpeed,lassoView,
   type LassoMoves,type LassoRound,type LassoView} from '../packages/game-core/lasso'
@@ -217,14 +217,14 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
     {translateX:v.at.x},{translateY:v.at.y},{translateX:v.pull.x},{translateY:v.pull.y},
     {translateX:v.shake.interpolate({inputRange:[-1,1],outputRange:[-w*.055,w*.055]})},
     {scale:v.enter.interpolate({inputRange:[0,1],outputRange:[.82,1]})}]}}>
-    <Pressable testID={'tile-'+index} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:roped,disabled:locked||bundled}}
+    <Pressable testID={'tile-'+index} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:roped,disabled:locked||bundled}} {...(!native?{'aria-pressed':roped}:{})}
       aria-hidden={bundled} focusable={!bundled} disabled={locked||bundled} onPress={()=>onPress(index)}
-      onPressIn={()=>{if(motion)go(v.sink,2,35).start()}}
+      onPressIn={()=>{if(motion)go(v.sink,2.5,70).start()}}
       onPressOut={()=>Animated.spring(v.sink,{toValue:0,speed:40,bounciness:6,useNativeDriver:native}).start()} style={{flex:1}}>
       <Animated.View style={{flex:1,transform:[{translateY:v.sink},{translateY:v.ring.interpolate({inputRange:[0,1],outputRange:[0,-3*u]})},{scale:hot?1.04:1}]}}>
         <Animated.View style={{...fill,opacity:v.body}}>
-          <View style={{flex:1,borderRadius:radius,backgroundColor:roped?'#8A4B00':'#8D5A1F',paddingBottom:4,boxShadow:'0 3px 5px rgba(64,34,6,0.4)'}}>
-            <LinearGradient colors={roped?['#FFFFFF','#FFE7A0']:['#FFF7DF','#F1D9A6']} style={{flex:1,borderRadius:radius-1,borderWidth:hot?2:1.5,borderColor:hot?gold:'#FFFBEA'}}/>
+          <View style={{flex:1,borderRadius:radius,boxShadow:'0 3px 5px rgba(64,34,6,0.36)'}}>
+            <CastingFace name={roped||hot?'tile-gold':'tile-ivory'}/>
           </View>
         </Animated.View>
         {/* While it closes in, the loop is cut at its resting size so it never reaches past the screen. */}
@@ -543,12 +543,19 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
           {Array.from({length:LASSO_ROPES},(_,i)=><Life key={i} spent={i>=view.ropes} motion={motion}/>)}
         </View>
       </View>
-      <Worth round={round} view={view} born={born} frozen={frozen} tick={clock} label={c.worth}/>
+      {calm&&round.timed&&!view.over
+        ?<View style={{...row,paddingHorizontal:8,paddingVertical:6,borderRadius:12,backgroundColor:navy}}>
+          <T title size={15} color={gold}>{({en:'Speed',bs:'Brzina',hr:'Brzina',sr:'Брзина'})[locale]}</T>
+        </View>
+        :<Worth round={round} view={view} born={born} frozen={frozen} tick={clock} label={c.worth}/>}
     </View>
     {target!==undefined&&<View style={{...row,alignSelf:'center',gap:4,marginTop:-2,marginBottom:2,paddingHorizontal:9,borderRadius:10,backgroundColor:navy}}>
       <Pic name="icons/banner" size={18}/><T title color={white} size={15}>{c.goal(target)}</T>
     </View>}
     {clock&&<Speed born={born} frozen={frozen} lost={view.over&&!view.solved} label={c.speed}/>}
+    {calm&&round.timed&&!view.over&&<T testID="lasso-speed-rule" title size={15} color={navy}>
+      {({en:'Speed bonus up to 20 points',bs:'Za brzinu do 20 bodova',hr:'Za brzinu do 20 bodova',sr:'За брзину до 20 поена'})[locale]}
+    </T>}
 
     <View ref={sand} testID="lasso-sand" {...pan.panHandlers} style={{flex:1,...(native?null:{touchAction:'none',userSelect:'none'} as object)}} onLayout={event=>{
       const {width,height}=event.nativeEvent.layout
@@ -586,14 +593,11 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
           {!auto&&<CTA label={c.next} testID="lasso-continue" onPress={leave} style={{flex:1}}/>}
         </>:<>
           <CTA label={c.pull} icon="games/rope" testID="lasso-pull" disabled={picked.length!==4||phase!=='play'} onPress={pull} style={{flex:1}}/>
-          <Pressable testID="lasso-drop" accessibilityRole="button" accessibilityLabel={c.drop} onPress={drop} disabled={!picked.length||phase!=='play'}
-            style={({pressed})=>({width:96,height:62,opacity:pressed?.7:picked.length&&phase==='play'?1:.5})}>
-            <View style={{flex:1,borderRadius:16,backgroundColor:'#101C30',paddingBottom:4}}>
-              <View style={{flex:1,borderRadius:14,borderWidth:1.5,borderColor:'#4A6690',backgroundColor:'#22385A',...center}}>
-                <T title size={17} color={white}>{c.drop}</T>
-              </View>
-            </View>
-          </Pressable>
+          <Tap face="blue" quiet testID="lasso-drop" label={c.drop} onPress={drop}
+            disabled={!picked.length||phase!=='play'}
+            style={{minWidth:96,minHeight:64,paddingHorizontal:12}}>
+            <T title size={17} color={white} lines={1}>{c.drop}</T>
+          </Tap>
         </>}
       </View>
     </LinearGradient>
