@@ -3,11 +3,13 @@ import {mkdtempSync,mkdirSync,cpSync,readFileSync,readdirSync,existsSync,writeFi
 import {resolve,join} from 'node:path'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
+import {verifyNativeLinks} from './native-links.mjs'
+import {verifyMobileExports} from './mobile-assets.mjs'
 
 const root=resolve('.'),base=join(root,'.cache','native-review')
 mkdirSync(base,{recursive:true})
 const directory=mkdtempSync(join(base,'build-'))
-for(const file of ['app.json','package.json','package-lock.json','App.tsx','index.ts','assets/identity']){
+for(const file of ['app.json','package.json','package-lock.json','App.tsx','index.ts','assets/identity','modules/witlands-clip']){
  cpSync(join(root,file),join(directory,file),{recursive:true})
 }
 const read=name=>readFileSync(join(directory,name),'utf8')
@@ -56,8 +58,11 @@ assert.ok(gradle.includes("applicationId '"+android.package+"'"))
 assert.ok(gradle.includes('versionCode '+android.versionCode))
 const versions=readFileSync('node_modules/react-native/gradle/libs.versions.toml','utf8')
 const sdk=Object.fromEntries([...versions.matchAll(/^(compileSdk|minSdk|targetSdk|buildTools) = "([0-9.]+)"/gm)].map(m=>[m[1],m[2]]))
+const links=verifyNativeLinks(root)
+const bundles=process.argv[2]?verifyMobileExports(root,process.argv[2]):undefined
 const report={
- check:'Expo config introspection and Android prebuild only',
+ check:'Expo config introspection, template, native module discovery and Android prebuild',
+ links,bundles,
  app:build.name,version:build.version,
  ios:{id:ios.bundleIdentifier,build:ios.buildNumber,storyboard:plist.UILaunchStoryboardName,
    permissionPrompts:Object.keys(plist).filter(x=>x.endsWith('UsageDescription'))},

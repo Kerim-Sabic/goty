@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2026-12-31 · Six realms checkpoint
+
+- Stable `a000455` passed 598 tests including PostgreSQL. Three runs produced a byte-identical ZIP of 65,885,589 bytes. The extracted build passed the six-family tour, lost replies, score sharing, new and interrupted play and the Metre Challenge on Chromium and WebKit.
+- The [live register](docs/quality-register.md) pins its inventory to a Git revision. A filtered CSV export includes every row and can restore review notes. Older check records keep their original revision.
+- The device keeps unfinished rounds across [backup and restore](docs/account-journey.md) and removes a deleted player’s local records. The [audio cache](docs/mix-retention.md) bounds decoded sound while protecting playing voices.
+- The development [mobile checks](docs/mobile-assets.md) verify native module discovery and compare exported media with the project. All 804 declared files matched for both platforms. Signed builds and hardware performance remain open.
+
 ## 2026-12-31 · Rewards and recovery
 
 - Frostveil and Sunken Crown complete the six collections. [The wardrobe](design-log/realm-wardrobe/README.md) pairs each look with a companion and twelve reaction poses. The 24 earned looks each have two original sound variations for manual cheers.

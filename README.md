@@ -16,7 +16,7 @@ node tools/host.mjs .cache/preview 8150
 
 The local host binds to loopback. Use a second browser profile for a second seat. Two tabs in one profile share a player. Browser progress persists locally. Stopping the host ends shared matches. Run `npm run web` for an editable solo preview. Live accounts and checkout require a [separate configuration](docs/environment.md).
 
-To make a portable test build, run `python tools/pack.py .cache/preview` with Python 3.12. Extract `dist/Witlands-playtest.zip` and follow [the playtest guide](store/PLAY.md). The extracted server needs Node 24 and no dependency installation. Run `python -B tests/portable.py .cache/preview` to verify two identical builds, a standalone host and refusal of fixture inputs. [Studio V2](docs/studio/README.md) reproduces the historical ruler experiment. The [population simulator](docs/cohort-lab.md) separates game rules from hypothetical play and spending.
+To make a portable test build, run `python tools/pack.py .cache/preview` with Python 3.12. Extract `dist/Witlands-playtest.zip` and follow [the playtest guide](store/PLAY.md). The extracted server needs Node 24 and no dependency installation. Run `python -B tests/portable.py .cache/preview` to verify two identical builds, a standalone host and refusal of fixture inputs. [Studio V2](docs/studio/README.md) reproduces the historical ruler experiment. The [live review register](docs/quality-register.md) builds an offline, editable checklist from the current Git revision. The [population simulator](docs/cohort-lab.md) separates game rules from hypothetical play and spending.
 
 ## Petalreach
 
@@ -25,8 +25,8 @@ Open [the survey](http://127.0.0.1:8150/?expedition=survey) to measure the canal
 ## The first five minutes
 
 1. **To Scale** starts with Pip and a football. Resize the right object and press **Lock size**. Beat 42 to capture the grove. Choose **Pip’s bridge** for [the crossing](design-log/canal/README.md) or press **Play again** to size a TV, then use the TV as a reference for the fridge.
-2. **Play** opens eight games. Find an unusual answer in Nobody Said That, turn letter dials in Lockpick, fill the board in One Line, steer a landing in Touchdown, group words in Lasso, try three precision challenges in Perfect or follow the shrinking gaps in Top That. Try [the flightless bird round](http://127.0.0.1:8150/?game=nobody&seed=25&mode=endless&locale=en).
-3. **Hero** shows a named outfit chest after three completed games. Wear the reward and find the hero on the highest terrace. The Atlas keeps discoveries. Settings offers English, Bosnian, Croatian, Serbian Cyrillic, Calm, larger text, reduced motion and separate feedback controls.
+2. **Play** opens eight games. Find an unusual answer in Nobody Said That, turn letter dials in Lockpick, fill the board in One Line, steer a landing in Touchdown, group words in Lasso, try three precision challenges in Perfect or follow the shrinking gaps in Top That. Choose **To Scale → Endless → Metre Challenge** for five estimates against a one-metre stick. The middle score counts and your campaign stays unchanged. Try [the flightless bird round](http://127.0.0.1:8150/?game=nobody&seed=25&mode=endless&locale=en).
+3. **Hero** shows a named outfit chest after three completed games. Wear the reward and find the hero on the highest terrace. **Island wardrobe** has [six collections](design-log/realm-wardrobe/README.md), each with four earnable outfits, four previews and a matching companion for each look. The Atlas keeps discoveries. Settings offers English, Bosnian, Croatian, Serbian Cyrillic, Calm, larger text, reduced motion and separate feedback controls.
 4. **Map** switches between [six realms](design-log/summit-realms/). The opening island is personal. **War map** opens a 28-day campaign with scouting, buildings and captures. **Crew** leads to Siege. Players can invite friends to a round, start a duel or agree to fill an open Siege lobby with labeled bots.
 
 ## Checks
@@ -34,6 +34,7 @@ Open [the survey](http://127.0.0.1:8150/?expedition=survey) to measure the canal
 ```sh
 npm run check
 npm test
+node tools/native-check.mjs
 node tools/season.mjs
 node tools/calendar.mjs
 python audio/verify_bank.py
