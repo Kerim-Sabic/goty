@@ -382,6 +382,7 @@ export const labels:Phrase[]=[
  ['The world changed. Try again.','Svijet se promijenio. Pokušaj ponovo.','Svijet se promijenio. Pokušaj ponovno.','Свет се променио. Покушај поново.'],
  ['Game unavailable','Igra nije dostupna','Igra nije dostupna','Игра није доступна'],
  ['Round unavailable','Runda nije dostupna','Runda nije dostupna','Рунда није доступна'],
+ ['This round is no longer pending.','Ova runda više nije na čekanju.','Ova runda više nije na čekanju.','Ова рунда више није на чекању.'],
  ['Account changed','Račun se promijenio','Račun se promijenio','Налог се променио'],
  ['Cancelled','Otkazano','Otkazano','Отказано'],
  ['Update Witlands to reconnect','Ažuriraj Witlands za ponovno povezivanje','Ažuriraj Witlands za ponovno povezivanje','Ажурирај Witlands за поновно повезивање'],

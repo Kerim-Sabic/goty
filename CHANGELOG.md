@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2027-01-01 · Late round replies
+
+- An older tab now recognises when a newer round has replaced a closed one. [Back to Play](design-log/tab-progress/README.md) shows current progress without the obsolete Retry action. A stale press sent no request. Six [controlled browser cases](docs/tab-late-reply.md) preserved both rewards and the sound preference.
+
 ## 2026-12-31 · Lockpick with both thumbs
 
 - Holding a letter while tapping Erase or Try could lose the second action. The [new input path](docs/lockpick-ergonomics.md) tracks the overlapping contact through release without activating a cancelled action.

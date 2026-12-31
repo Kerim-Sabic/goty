@@ -1,5 +1,18 @@
 # One guest playing in two tabs
 
+## A late reply after the next round
+
+The second tab collected the Daily reward, completed another round and switched sound off. The first tab then received the held Daily response.
+
+| Chromium at 390 px | Before | After |
+| --- | --- | --- |
+| Late Daily response | ![Retry loop](late-before.png) | ![Closed round and Back](late-after.png) |
+| Back to Play | ![Old best and a phantom pending round](exit-before.png) | ![Current best and no pending action](exit-after.png) |
+
+[Serbian at 320 px](late-sr.png) · [Timing, attempts and checks](../../docs/tab-late-reply.md). Each column is a separate guest run. The second round differed between runs.
+
+## A setting changes during play
+
 A player adjusts To Scale in one tab while a second tab turns sound off. The host accepts the Daily answer, then the browser loses the reply.
 
 | Earlier build | Revised build |

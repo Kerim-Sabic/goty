@@ -470,6 +470,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const message=issue==='blocked'?(accepted?'Keep this screen open and retry to save the result.':'Could not save your answer. Free up space and retry.'):saveNotices[issue]
    setFinishError({message,ended:issue==='newer'})
  }
+ function noPendingRound(){
+   // A closed receipt may have been settled or removed on this device.
+   recover(false)
+   setFinishError({message:'This round is no longer pending.',ended:true})
+ }
  async function settle(r:Finished){
    if(roundOwner.current&&roundOwner.current!==owner){
      hold(undefined);recover(false);net.warn('Account changed');setPage('Play');return
@@ -487,13 +492,16 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      const existing=v.unconfirmed?.find(x=>x.ticket.key===key)
      if(existing)return ownsFinish(existing,owner)?v:undefined
      // Do not recreate another tab's already consumed or erased receipt.
-     if(wasPending)return
+     if(wasPending)return v
      if((v.unconfirmed?.length??0)>=8)return
      return {...v,unconfirmed:addFinish(v.unconfirmed,proposed)}
    })
    if(!staged)return
    if(!staged.ok){saveFailure(staged.issue);return}
    const entry=staged.value.unconfirmed?.find(x=>x.ticket.key===key)
+   // Adopt the validated device progress even when another tab already
+   // closed this receipt and a newer round replaced its settlement marker.
+   if(!entry&&staged.value.lastSettlement!==key)return noPendingRound()
    // The first submitted answer is the one retried by every tab.
    if(entry&&entry!==proposed){
      const original=resumeSubmission(entry)
@@ -522,7 +530,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(j.lastSettlement===key)return {...j,unconfirmed}
      // A different tab can consume a receipt and then finish a second round
      // before this reply arrives. A missing receipt must never pay out again.
-     if(!entry||!j.unconfirmed?.some(row=>row.ticket.key===key&&ownsFinish(row,owner)))return
+     if(!entry||!j.unconfirmed?.some(row=>row.ticket.key===key&&ownsFinish(row,owner)))return j
      const s=t.mode==='daily'?{...j.save,daily:{...j.save.daily,[day+'/'+t.id]:-1}}:j.save
      const newSave=reward(s,{game:t.id,score,ms:elapsedMs,mode:t.mode,day,seed:t.seed,...(t.scaleRev?{scaleRev:t.scaleRev}:{})},cards)
      if(daily&&!newSave.settings.calm)newSave.streak=daily.streak
@@ -531,6 +539,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    })
    if(!applied)return
    if(!applied.ok){saveFailure(applied.issue,true);return}
+   if(applied.value.lastSettlement!==key)return noPendingRound()
    const prior=applied.before
    const known=new Set(prior.save.atlas.map(c=>c.id))
    checked.newCards=new Set(cards.filter(c=>!known.has(c.id)).map(c=>c.id)).size

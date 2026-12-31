@@ -21,7 +21,7 @@ GitHub main, the verified source bundle and the 899-file playtest match `bb79e25
 ## Current development checks
 
 - [Lockpick controls](design-log/lockpick-input/README.md) passed eight standard and sixteen short-window profiles. The overlapping thumb tests use Chromium. Recheck on the extracted package and reserve native confirmation for real phones.
-- A delayed reply from another tab after a newer round can leave a stale Retry prompt. Test a terminal path against both storage and the visible game.
+- [Late round replies](docs/tab-late-reply.md) reproduced an obsolete retry prompt on the stable package. Build 8510 passed six late cases, sixteen concurrent tab journeys and six storage-pressure scenarios. Repeat in a clean archive.
 - [Credits and licenses](design-log/credits/README.md) are available offline once the game loads. Eight UI profiles and six [package checks](docs/native-notice-review.md) verified the catalogue and platform-specific notices. Inspect transitive inputs in signed builds before distribution.
 - [Lantern Fair](design-log/lantern-fair/README.md) is playable in personal and shared capitals. Seven lights in two browsers cost exactly 350 shared gold. The four-language personal journey passed all eight profiles. A complete run with PostgreSQL passed 747 tests. Check a clean archive before promotion.
 - The dff9743 archive confirmed [one debit when two teammates build](design-log/crew-offers/README.md) and 734 tests. It also exposed an [intermittent WebKit miss on Join](design-log/duel-arrival/README.md). The new lobby kept Join still while recent results arrived, and six further live rejoin attempts recovered the pending result.
