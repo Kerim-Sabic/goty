@@ -502,9 +502,59 @@
           "edgeDb": -65.327
         }
       ]
+    },
+    "rope-knot": {
+      "level": 0.46,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -12.535,
+      "stress80TruePeakDb": -12.535,
+      "takes": [
+        {
+          "file": "rope-knot-0.mp3",
+          "bytes": 2349,
+          "sha256": "12b3f789381cab95ee8395f8aa52c9be1ba0a62dcd2d2408d7f070f2c0715c01",
+          "samples": 6864,
+          "ms": 143.0,
+          "onsetMs": 2.75,
+          "peakDb": -8.933,
+          "truePeakDb": -8.906,
+          "k50Db": -17.642,
+          "rmsDb": -21.846,
+          "dc": 2.831e-05,
+          "edgeDb": -57.922
+        },
+        {
+          "file": "rope-knot-1.mp3",
+          "bytes": 2637,
+          "sha256": "c663e7a628753250fd6ddf7f807d89a0fcf3ce95a68dcee6d31a851e1da5fa08",
+          "samples": 7392,
+          "ms": 154.0,
+          "onsetMs": 3.104,
+          "peakDb": -5.791,
+          "truePeakDb": -5.791,
+          "k50Db": -17.659,
+          "rmsDb": -21.179,
+          "dc": 1.72e-06,
+          "edgeDb": -55.186
+        },
+        {
+          "file": "rope-knot-2.mp3",
+          "bytes": 2349,
+          "sha256": "5e2c3f297219d0d4e02a4165223e359860d8c6fbdb4afd1ce65e4c5d792cb5e9",
+          "samples": 6672,
+          "ms": 139.0,
+          "onsetMs": 3.229,
+          "peakDb": -7.505,
+          "truePeakDb": -7.502,
+          "k50Db": -17.657,
+          "rmsDb": -22.428,
+          "dc": 1.851e-05,
+          "edgeDb": -69.549
+        }
+      ]
     }
   },
-  "bytes": 103014,
+  "bytes": 110349,
   "tabs95TruePeakDb": -9.092,
   "walkTruePeakDb": -13.289,
   "overlapTruePeakDb": -8.461

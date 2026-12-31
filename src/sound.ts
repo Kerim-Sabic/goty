@@ -50,8 +50,8 @@ let ambienceGain=1, effectGain=.74
 const picked:Record<string,number>={}
 const firstTake=new Map<string,number>()
 const last:Record<string,number>={}
-const levels:Record<string,number>={...contactGain,button:.57,back:.61,stretching:.28,'score-tick':.28,'score-lands':.69,'hand-raised':.30,'many-hands':.31,nobody:.58,'camera-out':.47,'camera-dive':.53,'territory-ripple':.42,'hex-flips':.78,'dial-turn':.42,'dial-locks':.53,'object-lands':.86,'siege-drums':.31,'good-hit':.69,'great-hit':.76}
-const cooldowns:Record<string,number>={'nav-map':70,'nav-play':70,'nav-crew':150,'nav-hero':70,'rail-tick':110,'pip-paw':80,'pip-curious':5000,'water-step':70,'water-gate':90,'water-float':360,'bridge-seat':250,button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
+const levels:Record<string,number>={...contactGain,'rope-circle':.14,'rope-tightens':.55,'rope-breaks':.55,'line-draws':.28,button:.57,back:.61,stretching:.28,'score-tick':.28,'score-lands':.69,'hand-raised':.30,'many-hands':.31,nobody:.58,'camera-out':.47,'camera-dive':.53,'territory-ripple':.42,'hex-flips':.78,'dial-turn':.42,'dial-locks':.53,'object-lands':.86,'siege-drums':.31,'good-hit':.69,'great-hit':.76}
+const cooldowns:Record<string,number>={'rope-knot':52,'nav-map':70,'nav-play':70,'nav-crew':150,'nav-hero':70,'rail-tick':110,'pip-paw':80,'pip-curious':5000,'water-step':70,'water-gate':90,'water-float':360,'bridge-seat':250,button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
 export function mix(effects:number,ambience:number){
   effectGain=Math.min(1,Math.max(0,effects))
   const level=Math.min(1,Math.max(0,ambience))
@@ -64,7 +64,7 @@ export function mix(effects:number,ambience:number){
   }
 }
 let bed='',requested='',accelerated=false,stopBed=()=>{},epoch=0
-// The 33 small physical contacts stay synchronous once decoded.
+// Short physical contacts stay synchronous once decoded.
 const {buffer,instant}=createEffectCache(async id=>{
   const ac=ctx!
   const response=await fetch(Asset.fromModule(id).uri)
@@ -171,6 +171,7 @@ export function prepareContacts(page:string){
  if(!audible||!foreground)return
  const groups=page==='Survey'||page==='Expedition'?['bridge-seat','pip-paw','pip-curious',...page==='Survey'?['rail-tick']:[]]
   :page==='Market'||page==='Garden'?['water-step','water-gate','water-float']
+  :page==='Lasso'?['rope-knot']
   :['Map','Hero','Play','Crew'].includes(page)?['nav-map','nav-play','nav-crew','nav-hero']:[]
  for(const key of groups){
    if(web&&ctx){
@@ -227,7 +228,11 @@ function play(name:string,rate:number,loop=false,step?:number){
  const base=cheers[name]?0.33:name==='rail-tick'&&since<=180?.14:paw?.level??levels[name]??(loop?.56:.87)
  const volume=base*(loop?ambienceGain:effectGain)
  const slot=name.startsWith('nav-')?'navigation':name
- const repeat=!loop&&/^(dial-turn|rail-tick|stretching|score-tick|button|territory-ripple|navigation|pip-paw|water-step)$/.test(slot)
+ const repeat=!loop&&/^(rope-knot|rope-circle|line-draws|dial-turn|rail-tick|stretching|score-tick|button|territory-ripple|navigation|pip-paw|water-step)$/.test(slot)
+ // A completed stroke cannot continue under the next result. The keyed
+ // callback fades a live Web Audio voice and cancels a pending decode.
+ if(name==='rope-tightens')keyed.get('rope-circle')?.()
+ if(name==='great-hit')keyed.get('line-draws')?.()
  if(repeat)keyed.get(slot)?.()
  if(!volume)return ()=>{}
  const index=picked[name]===undefined?(firstTake.get(name)??Math.floor(Math.random()*takes.length)):(picked[name]+1+Math.floor(Math.random()*(takes.length-1)))%takes.length
@@ -263,13 +268,14 @@ function play(name:string,rate:number,loop=false,step?:number){
    const gain=ac.createGain()
    gain.gain.value=volume
    if(loop)bedVolume=v=>gain.gain.setTargetAtTime(base*v,ac.currentTime,.035)
-   if(repeat)keyed.set(slot,()=>{
+   const fade=()=>{
      cancelled=true
      if(playing.has(source)){
        gain.gain.setTargetAtTime(.0001,ac.currentTime,.009)
        source.stop(ac.currentTime+.044)
      }
-   })
+   }
+   if(repeat)keyed.set(slot,fade)
    const pan=paw&&ac.createStereoPanner?ac.createStereoPanner():undefined
    source.connect(gain)
    if(pan&&paw){
@@ -279,7 +285,10 @@ function play(name:string,rate:number,loop=false,step?:number){
      gain.connect(pan).connect(ac.destination)
    }
    else gain.connect(ac.destination)
-   const release=()=>{playing.delete(source);source.disconnect();gain.disconnect();pan?.disconnect()}
+   const release=()=>{
+     if(repeat&&keyed.get(slot)===fade)keyed.delete(slot)
+     playing.delete(source);source.disconnect();gain.disconnect();pan?.disconnect()
+   }
    source.onended=release
    const begin=(b:AudioBuffer)=>{
      const late=!loop&&performance.now()-now>(cheers[name]?85:contact[name]?110:240)
@@ -345,7 +354,7 @@ export function fx(name='button',rate=1,step?:number){
    if(!web)void haptics.selectionAsync().catch(()=>{})
    return
  }
- const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','bridge-seat','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','dial-turn','rail-tick','dial-locks','water-gate','water-float'].includes(name)?'Light':null
+ const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','bridge-seat','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','dial-turn','rope-knot','rail-tick','dial-locks','water-gate','water-float'].includes(name)?'Light':null
  if(weight)lastHaptic=now
  if(name==='wall-falls'&&Platform.OS==='android')Vibration.vibrate(42)
  else if(weight)void haptics.impactAsync(haptics.ImpactFeedbackStyle[weight]).catch(()=>{})

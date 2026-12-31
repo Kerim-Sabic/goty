@@ -28,6 +28,7 @@ CUES = {
     "water-step": ((93, 108, 101), -19.5, .29),
     "water-gate": ((243, 260, 232), -17.2, .43),
     "water-float": ((515, 555, 571), -17.9, .55),
+    "rope-knot": ((143, 154, 139), -17.2, .46),
 }
 # Same BS.1770 filters as tools/sound-audit.py at 48 kHz.
 K = [[1.53512485958697, -2.69169618940638, 1.19839281085285, 1, -1.69065929318241, .73248077421585],
@@ -152,6 +153,22 @@ def synth(name, i):
         x += .36*hit(at+2, f, 22, clasp, .8)
         x += .17*hit(at+[14, 11, 16][i], f*1.06, 13, clasp, 1.2)
         x += .13*grain(890, 3800)*pulse(t-at, 1, 8)
+    elif name == "rope-knot":
+        # A short loop of hemp slides over a painted word tile. As it comes
+        # taut the strands bunch together and a corner knocks the sand.
+        settle = [49, 56, 41][i]
+        f = [354, 291, 409][i]
+        x = grain(230, 1060)*pulse(t, 5, 21)*.55
+        x += grain(905, 2870)*pulse(t, 3, 13)*.26
+        x += grain(1330, 4780)*pulse(t-3, 4, 23)*.13
+        for fraction in (.12, .35, .52, .69, .8, .89):
+            age = t - settle*fraction - rng.uniform(-.7, .7)
+            x += grain(720+fraction*500, 3960)*pulse(age, .45, 2.9)*rng.uniform(.20, .43)
+        x += .57*hit(settle, f, 16, wood[:4], 1.4)
+        x += .38*grain(155, 760)*pulse(t-settle, 1.35, 13)
+        # The loose end falls against the bevel, damped by the first wrap.
+        x += .26*hit(settle+[14, 9, 19][i], 1.25*f, 11, wood[:3], 1.1)
+        x += .12*grain(290, 1600)*pulse(t-settle-9, 5, 18)
     elif name == "pip-paw":
         # Pad first, followed by toes damping the plank. No claw click.
         f = [273, 248, 295][i]

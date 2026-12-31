@@ -4,7 +4,7 @@ import {LinearGradient} from 'expo-linear-gradient'
 import type {PlayProps} from './play'
 import {Back,navy} from './Chrome'
 import {art} from './art'
-import {fx} from './sound'
+import {fx,prepareContacts} from './sound'
 import {CastingFace,CTA,Pic,T,Tap,center,fill,gold,ink,mint,row,spread,useScreen,white} from './ui'
 import type {Locale} from '../packages/game-core/common'
 import {LASSO_FAST_MS,LASSO_ROPES,LASSO_SLOW_MS,lassoNear,lassoRefusal,lassoScore,lassoSpeed,lassoView,
@@ -362,6 +362,7 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
   const timers=useRef<ReturnType<typeof setTimeout>[]>([]),ended=useRef(0)
   const rope=useRef<RopeHandle>(null),sand=useRef<React.ComponentRef<typeof View>>(null),origin=useRef({x:0,y:0})
   const view=useMemo(()=>lassoView(round,pulls)!,[round,pulls])
+  useEffect(()=>{prepareContacts('Lasso')},[])
   useEffect(()=>()=>timers.current.forEach(clearTimeout),[])
   const later=(run:()=>void,ms:number)=>{timers.current.push(setTimeout(run,ms))}
 
@@ -394,7 +395,7 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
     if(picked.length>=4){setNote({kind:'four'});bump([i]);fx('back');return}
     setPicked([...picked,i])
     setNote(null)
-    fx('rope-circle',1+picked.length*.06)
+    fx('rope-knot')
   }
   function drop(){
     if(phase!=='play'||!picked.length)return
@@ -428,7 +429,8 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
     if(picked.length+fresh.length>4){setNote({kind:'four'});bump(fresh);fx('back');return}
     setPicked([...picked,...fresh])
     setNote(null)
-    fx('rope-circle',1+(picked.length+fresh.length-1)*.06)
+    fx('rope-knot')
+    if(fresh.length>1)fx('rope-circle',1+(picked.length+fresh.length-1)*.06)
   }
   function lose(open:number[]){
     setNote({kind:'lost'})

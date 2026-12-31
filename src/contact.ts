@@ -1,5 +1,10 @@
 // Literal resources for Metro. Levels and source hashes live in audio/contact.json and audio/rail.json.
 export const contact:Record<string,number[]>={
+ 'rope-knot':[
+  require('../assets/contact/rope-knot-0.mp3'),
+  require('../assets/contact/rope-knot-1.mp3'),
+  require('../assets/contact/rope-knot-2.mp3')
+ ],
  'rail-tick':[
   require('../assets/contact/rail-tick-0.mp3'),
   require('../assets/contact/rail-tick-1.mp3'),
@@ -57,6 +62,7 @@ export const contact:Record<string,number[]>={
  ],
 }
 export const contactGain:Record<string,number>={
+ 'rope-knot':0.46,
  'rail-tick':0.20,
  'nav-map':0.57,
  'nav-play':0.52,

@@ -1,6 +1,6 @@
 # Contact sounds · 31 December 2026
 
-Ten one-shot families for Witlands. Each key below has three takes in `assets/contact/<key>-{0,1,2}.mp3`. Use `audio/contact.json` for filenames, SHA-256, decoded lengths, levels and measurements. The source is deterministic local synthesis in `audio/contact.py`. No samples, generator services, speech, music or player data enter the render.
+Eleven one-shot families for Witlands. Each key below has three takes in `assets/contact/<key>-{0,1,2}.mp3`. Use `audio/contact.json` for filenames, SHA-256, decoded lengths, levels and measurements. The source is deterministic local synthesis in `audio/contact.py`. No samples, generator services, speech, music or player data enter the render.
 
 ## Integration
 
@@ -18,6 +18,7 @@ Use one take at a time, ideally avoiding an immediate repeat. Levels are linear 
 | water-step | 93 / 108 / 101 | .29 | A small air pocket as water enters a tile |
 | water-gate | 243 / 260 / 232 | .43 | Resonant wood and drops at a numbered sluice or on an ornament preview |
 | water-float | 515 / 555 / 571 | .55 | A shallow splash with collapsing bubbles when the float is placed |
+| rope-knot | 143 / 154 / 139 | .46 | A hemp loop settles on a Lasso tile. One contact per selection or stroke |
 
 Use the destination sound in place of the usual click when a tab changes. Skip redundant taps. For Crew, allow about 150 ms before retriggering the pair. Keep the mix quiet during Pip's walk. The kitten inquiry works once per encounter.
 
@@ -32,7 +33,7 @@ py -3.12 -B audio/contact.py --reels
 node tests/contact-audio.mjs
 ```
 
-To regenerate in isolation, run `py -3.12 -B audio/contact.py --render --reels`. Inspect `.cache/quality/amrudin/contact/review.json` and audition the WAVs in the same directory. After review, `py -3.12 -B audio/contact.py --write` copies the checked stage to the 30 local paths and updates the manifest. Run the verification commands again. An independent render on the same workstation matched the first 18 encoded hashes. A different encoder or decoder build may change hashes and measurements.
+To regenerate in isolation, run `py -3.12 -B audio/contact.py --render --reels`. Inspect `.cache/quality/amrudin/contact/review.json` and audition the WAVs in the same directory. After review, `py -3.12 -B audio/contact.py --write` copies the checked stage to the 33 local paths and updates the manifest. Run the verification commands again. An independent render on the same workstation matched the first 18 encoded hashes. A different encoder or decoder build may change hashes and measurements.
 
 ## Listening notes
 
@@ -53,10 +54,11 @@ The first festival recording used a mechanical lock for every gate and a heavy p
 
 ## Technical results
 
-- 30 distinct files, 103,014 bytes. Decoded 1%-of-peak onset 1.06–5.23 ms. Maximum absolute DC 0.000115. Loudest edge sample −50.51 dBFS. Maximum estimated true peak −3.41 dBTP.
+- 33 distinct files, 110,349 bytes. Decoded 1%-of-peak onset 1.06–5.23 ms. Maximum absolute DC 0.000115. Loudest edge sample −50.51 dBFS. Maximum estimated true peak −3.41 dBTP.
 - The meter compares the loudest sliding 50 ms of K-weighted RMS across each family. Largest spread 0.066 dB. Short one-shots are measured without integrated loudness gating. True peak is an estimate from 4× polyphase interpolation.
 - At full effects slider and proposed levels, the tab sequence peaked at −9.09 dBTP, walk and inquiry at −13.29 dBTP and overlap at −8.46 dBTP. The highest 80 ms stress peak was −7.67 dBTP for Crew, testing both rotating and identical takes.
-- Chromium and Firefox decoded every file to the exact expected sample count. Both offline browser mixes peaked at −8.94 dBFS across 47 scheduled events with varying speed. This is a separate sample-peak test. The installed Windows WebKit lacks OfflineAudioContext and was skipped.
+- Chromium and Firefox decoded every file to the exact expected sample count. Both offline browser mixes peaked at −8.94 dBFS across 56 scheduled events with varying speed. This is a separate sample-peak test. The installed Windows WebKit lacks OfflineAudioContext and was skipped.
+- [Recorded puzzle comparison](puzzle-mix.md) covers three new knot takes, the continuous sweep, and One Line.
 
 ## Implementation references
 

@@ -6,7 +6,7 @@ import {chromium, firefox, webkit} from 'playwright'
 
 const dir = new URL('../assets/contact/', import.meta.url)
 const manifest = JSON.parse(await readFile(new URL('../audio/contact.json', import.meta.url),'utf8'))
-const names = ['nav-map','nav-play','nav-crew','nav-hero','pip-paw','pip-curious','bridge-seat','water-step','water-gate','water-float']
+const names = ['nav-map','nav-play','nav-crew','nav-hero','pip-paw','pip-curious','bridge-seat','water-step','water-gate','water-float','rope-knot']
 assert.deepEqual(Object.keys(manifest.effects).sort(), [...names].sort())
 assert.deepEqual([manifest.rate,manifest.channels,manifest.kbps], [48000,1,96])
 const files = []
@@ -22,7 +22,7 @@ for (const name of names) {
     files.push({...t, level, audio:bytes.toString('base64')})
   }
 }
-assert.equal(new Set(files.map(f=>f.sha256)).size,30)
+assert.equal(new Set(files.map(f=>f.sha256)).size,names.length*3)
 assert.equal(files.reduce((sum,f)=>sum+f.bytes,0),manifest.bytes)
 assert.deepEqual((await readdir(dir)).filter(f=>f.endsWith('.mp3')).sort(), [...files.map(f=>f.file),...[0,1,2].map(i=>'rail-tick-'+i+'.mp3')].sort())
 
@@ -61,6 +61,7 @@ async function check(engine) {
       for (let n=0;n<12;n++) put(3*(n%4)+Math.floor(n/4),1440+95*n,[1.04,1,.96][n%3])
       for (let n=0;n<3;n++) put(15+n,2500+400*n,[1,.96,1.04][n])
       for(let n=0;n<12;n++)put(18+n,160*n,1)
+      for(let n=0;n<9;n++)put(30+n%3,2560+n*95,1)
       const samples = (await context.startRendering()).getChannelData(0)
       const windows = Array.from({length:20},(_,i)=>[125*i,90]).concat([[2500,350],[2900,350],[3300,350]])
       for (const [at,duration] of windows)
@@ -72,10 +73,10 @@ async function check(engine) {
       console.log('SKIP webkit lacks OfflineAudioContext')
       return
     }
-    assert.equal(result.count,30)
+    assert.equal(result.count,names.length*3)
     assert.ok(result.db < -3)
     assert.equal(result.tail,0)
-    console.log('PASS',engine.name(),result.count,'MP3s, exact frames, 47 events, peak',result.db.toFixed(2),'dBFS')
+    console.log('PASS',engine.name(),result.count,'MP3s, exact frames, 56 events, peak',result.db.toFixed(2),'dBFS')
   } finally {
     await browser.close()
   }
