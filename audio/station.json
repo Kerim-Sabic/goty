@@ -1,0 +1,392 @@
+{
+  "rate": 48000,
+  "kbps": 96,
+  "channels": 1,
+  "timelineMs": 1670,
+  "level": 0.33,
+  "names": [
+    "Stationmaster",
+    "Minute Reader",
+    "Rooftop Runner",
+    "Lift Keeper"
+  ],
+  "bytes": 166248,
+  "takes": [
+    {
+      "file": "station-0-0.mp3",
+      "bytes": 20781,
+      "sha256": "d47b4339c00a29bdf00fd6be8272c6bcd53aa2dccd7cb56d7c514c9536cf5cc0",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 117.688,
+      "peakDb": -7.519,
+      "truePeakDb": -7.518,
+      "k50Db": -18.285,
+      "rmsDb": -31.044,
+      "dc": -1.501e-05,
+      "edgeDb": -162.362,
+      "look": 0,
+      "take": 0,
+      "atDefaultK50Db": -30.07,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "wing",
+          "atMs": 209,
+          "peakMs": 235.21,
+          "k50Db": -26.29
+        },
+        {
+          "frame": 3,
+          "action": "ticket",
+          "atMs": 486,
+          "peakMs": 491.02,
+          "k50Db": -24.33
+        },
+        {
+          "frame": 5,
+          "action": "punch",
+          "atMs": 763,
+          "peakMs": 772.62,
+          "k50Db": -18.28
+        },
+        {
+          "frame": 10,
+          "action": "depart",
+          "atMs": 1456,
+          "peakMs": 1454.0,
+          "k50Db": -25.75
+        }
+      ]
+    },
+    {
+      "file": "station-0-1.mp3",
+      "bytes": 20781,
+      "sha256": "9fc2e5ccd434879d48cea4b1ac40a8ab11f1830ff5f8b4b0eb38ee7febea6cf1",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 112.854,
+      "peakDb": -9.432,
+      "truePeakDb": -9.429,
+      "k50Db": -18.268,
+      "rmsDb": -30.72,
+      "dc": 1.145e-05,
+      "edgeDb": -181.84,
+      "look": 0,
+      "take": 1,
+      "atDefaultK50Db": -30.06,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "wing",
+          "atMs": 209,
+          "peakMs": 219.5,
+          "k50Db": -25.81
+        },
+        {
+          "frame": 3,
+          "action": "ticket",
+          "atMs": 486,
+          "peakMs": 488.15,
+          "k50Db": -23.78
+        },
+        {
+          "frame": 5,
+          "action": "punch",
+          "atMs": 763,
+          "peakMs": 766.58,
+          "k50Db": -18.27
+        },
+        {
+          "frame": 10,
+          "action": "depart",
+          "atMs": 1456,
+          "peakMs": 1489.81,
+          "k50Db": -25.4
+        }
+      ]
+    },
+    {
+      "file": "station-1-0.mp3",
+      "bytes": 20781,
+      "sha256": "75981fe51219f627aacb506157a61d0599c740ec7c5bf8c5113defe870fa182a",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 93.708,
+      "peakDb": -10.577,
+      "truePeakDb": -10.576,
+      "k50Db": -18.626,
+      "rmsDb": -31.473,
+      "dc": 7.36e-06,
+      "edgeDb": -161.866,
+      "look": 1,
+      "take": 0,
+      "atDefaultK50Db": -30.41,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "sleeves",
+          "atMs": 347,
+          "peakMs": 350.69,
+          "k50Db": -27.5
+        },
+        {
+          "frame": 4,
+          "action": "cricket",
+          "atMs": 625,
+          "peakMs": 630.9,
+          "k50Db": -25.48
+        },
+        {
+          "frame": 5,
+          "action": "noon",
+          "atMs": 765,
+          "peakMs": 774.56,
+          "k50Db": -18.63
+        },
+        {
+          "frame": 10,
+          "action": "unlatch",
+          "atMs": 1457,
+          "peakMs": 1466.0,
+          "k50Db": -29.26
+        }
+      ]
+    },
+    {
+      "file": "station-1-1.mp3",
+      "bytes": 20781,
+      "sha256": "1e7bf22bded02374c3a47d9abeaefd7276c7f5a3820b62c017455136884d6a02",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 98.062,
+      "peakDb": -9.513,
+      "truePeakDb": -9.512,
+      "k50Db": -18.627,
+      "rmsDb": -31.385,
+      "dc": 1.374e-05,
+      "edgeDb": -159.5,
+      "look": 1,
+      "take": 1,
+      "atDefaultK50Db": -30.42,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "sleeves",
+          "atMs": 347,
+          "peakMs": 349.31,
+          "k50Db": -29.24
+        },
+        {
+          "frame": 4,
+          "action": "cricket",
+          "atMs": 625,
+          "peakMs": 631.21,
+          "k50Db": -24.7
+        },
+        {
+          "frame": 5,
+          "action": "noon",
+          "atMs": 765,
+          "peakMs": 775.23,
+          "k50Db": -18.63
+        },
+        {
+          "frame": 10,
+          "action": "unlatch",
+          "atMs": 1457,
+          "peakMs": 1464.0,
+          "k50Db": -29.08
+        }
+      ]
+    },
+    {
+      "file": "station-2-0.mp3",
+      "bytes": 20781,
+      "sha256": "56faac0c6bd63d2237e1a574a6af6562d5779dd2a50bcf59bd9a06be02580599",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 120.729,
+      "peakDb": -9.25,
+      "truePeakDb": -9.245,
+      "k50Db": -18.304,
+      "rmsDb": -28.105,
+      "dc": -1.515e-05,
+      "edgeDb": -175.2,
+      "look": 2,
+      "take": 0,
+      "atDefaultK50Db": -30.09,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "rung",
+          "atMs": 342,
+          "peakMs": 349.21,
+          "k50Db": -20.67
+        },
+        {
+          "frame": 4,
+          "action": "grip",
+          "atMs": 625,
+          "peakMs": 632.21,
+          "k50Db": -19.86
+        },
+        {
+          "frame": 6,
+          "action": "flag",
+          "atMs": 902,
+          "peakMs": 905.9,
+          "k50Db": -18.3
+        },
+        {
+          "frame": 10,
+          "action": "brush",
+          "atMs": 1456,
+          "peakMs": 1460.5,
+          "k50Db": -24.04
+        }
+      ]
+    },
+    {
+      "file": "station-2-1.mp3",
+      "bytes": 20781,
+      "sha256": "dc8b9ce4d49aa91e6474586b8fb0399169d8a2ebe3925bab0941ca72731fd6f7",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 119.583,
+      "peakDb": -8.054,
+      "truePeakDb": -8.054,
+      "k50Db": -18.346,
+      "rmsDb": -27.818,
+      "dc": 3.142e-05,
+      "edgeDb": -156.499,
+      "look": 2,
+      "take": 1,
+      "atDefaultK50Db": -30.13,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "rung",
+          "atMs": 342,
+          "peakMs": 348.69,
+          "k50Db": -20.09
+        },
+        {
+          "frame": 4,
+          "action": "grip",
+          "atMs": 625,
+          "peakMs": 631.62,
+          "k50Db": -19.36
+        },
+        {
+          "frame": 6,
+          "action": "flag",
+          "atMs": 902,
+          "peakMs": 907.04,
+          "k50Db": -18.35
+        },
+        {
+          "frame": 10,
+          "action": "brush",
+          "atMs": 1456,
+          "peakMs": 1463.25,
+          "k50Db": -23.89
+        }
+      ]
+    },
+    {
+      "file": "station-3-0.mp3",
+      "bytes": 20781,
+      "sha256": "5075766e3ef7f86d4ff652bccd09be2e3afb146aef9a9926f8ff6beb3dfa0b02",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 192.417,
+      "peakDb": -9.872,
+      "truePeakDb": -9.871,
+      "k50Db": -18.189,
+      "rmsDb": -28.996,
+      "dc": 1.565e-05,
+      "edgeDb": -156.762,
+      "look": 3,
+      "take": 0,
+      "atDefaultK50Db": -29.98,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "pulley",
+          "atMs": 345,
+          "peakMs": 351.83,
+          "k50Db": -21.4
+        },
+        {
+          "frame": 4,
+          "action": "mouse",
+          "atMs": 623,
+          "peakMs": 634.67,
+          "k50Db": -24.83
+        },
+        {
+          "frame": 5,
+          "action": "lift",
+          "atMs": 766,
+          "peakMs": 773.48,
+          "k50Db": -18.19
+        },
+        {
+          "frame": 10,
+          "action": "lower",
+          "atMs": 1459,
+          "peakMs": 1467.96,
+          "k50Db": -26.97
+        }
+      ]
+    },
+    {
+      "file": "station-3-1.mp3",
+      "bytes": 20781,
+      "sha256": "f75305b663c95910f8e2e086b1101ae2d607e8dd056910353f0ddca0d855f317",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 186.812,
+      "peakDb": -11.172,
+      "truePeakDb": -11.171,
+      "k50Db": -18.185,
+      "rmsDb": -28.299,
+      "dc": -2.128e-05,
+      "edgeDb": -133.478,
+      "look": 3,
+      "take": 1,
+      "atDefaultK50Db": -29.97,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "pulley",
+          "atMs": 345,
+          "peakMs": 350.06,
+          "k50Db": -21.42
+        },
+        {
+          "frame": 4,
+          "action": "mouse",
+          "atMs": 623,
+          "peakMs": 636.62,
+          "k50Db": -24.34
+        },
+        {
+          "frame": 5,
+          "action": "lift",
+          "atMs": 766,
+          "peakMs": 779.33,
+          "k50Db": -18.18
+        },
+        {
+          "frame": 10,
+          "action": "lower",
+          "atMs": 1459,
+          "peakMs": 1468.67,
+          "k50Db": -25.3
+        }
+      ]
+    }
+  ]
+}

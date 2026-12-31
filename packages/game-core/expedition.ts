@@ -3,6 +3,7 @@ import {type Locale,seedFor,ids} from './common.ts'
 import {petalLook,canEquipPetal} from './petalLooks.ts'
 import {validCanal,ornaments,type Ornament} from './garden.ts'
 import type {Save} from './progress.ts'
+import {meridianLook} from './meridianLooks.ts'
 import {cloudLook} from './cloudLooks.ts'
 
 export type Finish='cedar'|'jade'
@@ -22,13 +23,28 @@ export const stepOf=(book?:BridgeBook):Step=>(book?.steps.length??0) as Step
 // Completing one never invents attempts, captures or XP in the other.
 export const keepersEarned=(book?:BridgeBook)=>stepOf(book)===3||
  !!(book?.last&&book.flower&&ornaments.includes(book.flower)&&validCanal(book.water))
-type LocalLook=Pick<Save,'role'|'skin'|'bridge'|'ridgeOutfit'>&Partial<Pick<Save,'stats'>>
+type LocalLook=Pick<Save,'role'|'skin'|'bridge'|'ridgeOutfit'|'stationOutfit'>&Partial<Pick<Save,'stats'>>
 export const ridgeProgress=(stats?:Save['stats'])=>ids.filter(game=>{
  const count=stats?.[game]?.count
  return count!==undefined&&Number.isSafeInteger(count)&&count>0
 }).length
 export const ridgeEarned=(stats?:Save['stats'])=>ridgeProgress(stats)>=4
-export function wornKeeper({role,skin,bridge,ridgeOutfit,stats}:LocalLook){
+// A score route and a discovery route unlock the same free set. Count distinct
+// games only. A historical best is never recomputed under later rules.
+export function stationProgress(stats?:Save['stats']){
+ const played=ridgeProgress(stats)
+ const high=ids.filter(game=>{
+   const stat=stats?.[game]
+   return stat&&Number.isSafeInteger(stat.count)&&stat.count>0&&Number.isSafeInteger(stat.best)&&stat.best>=70&&stat.best<=100
+ }).length
+ return {played,high,earned:high>=3||played===ids.length}
+}
+export function wornKeeper({role,skin,bridge,ridgeOutfit,stationOutfit,stats}:LocalLook){
+ if(stationOutfit!==undefined){
+   const station=meridianLook(stationOutfit)
+   if(ridgeOutfit===undefined&&!bridge?.outfit&&skin===0&&station?.role===role&&station.set==='station'&&stationProgress(stats).earned)return station
+   return
+ }
  if(ridgeOutfit!==undefined){
    const ridge=cloudLook(ridgeOutfit)
    if(!bridge?.outfit&&skin===0&&ridge?.role===role&&ridge.set==='ridge'&&ridgeEarned(stats))return ridge
@@ -39,15 +55,15 @@ export function wornKeeper({role,skin,bridge,ridgeOutfit,stats}:LocalLook){
 }
 // Build the patch from the current save, including its independent bridge record.
 export function wearLook(save:Save,id:string):Partial<Save>|undefined{
- const look=cloudLook(id)??petalLook(id)
+ const look=meridianLook(id)??cloudLook(id)??petalLook(id)
  if(!look||wornKeeper(save)?.id===id)return
- const hero={role:look.role,skin:0,chosen:true}
- if(look.set==='ridge'&&ridgeEarned(save.stats)){
+ const hero={role:look.role,skin:0,chosen:true,ridgeOutfit:undefined,stationOutfit:undefined}
+ if((look.set==='ridge'&&ridgeEarned(save.stats))||(look.set==='station'&&stationProgress(save.stats).earned)){
    const bridge=save.bridge?.outfit?{...save.bridge,outfit:undefined}:save.bridge
-   return {...hero,ridgeOutfit:id,bridge}
+   return look.set==='ridge'?{...hero,ridgeOutfit:id,bridge}:{...hero,stationOutfit:id,bridge}
  }
  if(save.bridge&&canEquipPetal(look.id,keepersEarned(save.bridge)))
-   return {...hero,ridgeOutfit:undefined,bridge:{...save.bridge,outfit:id}}
+   return {...hero,bridge:{...save.bridge,outfit:id}}
 }
 export const built=(book?:BridgeBook):Step=>book?.last?3:stepOf(book)
 export const routeSeed=(piece:number)=>piece===0?0:seedFor(bridgeId,'chain-v1',piece)

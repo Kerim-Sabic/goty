@@ -2,13 +2,15 @@
 
 ## 31 December 2026 · Petalreach integration
 
-[Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `22e0c79`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
+[Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `d1498ce`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
 
 Use the [local playtest instructions](README.md#play-on-this-computer), then open [The Broken Bridge](http://127.0.0.1:8150/?expedition=1) or [the unranked survey](http://127.0.0.1:8150/?expedition=survey). A clean launch without a parameter keeps the original opening. The relative-drag study uses `?expedition=relative`.
 
 | Area | State | Evidence and next gate |
 | --- | --- | --- |
 | Three comparisons, map, material choice | Functionally verified on web | Chromium and WebKit. A miss advances construction. Reload after the first lock keeps one step. Check one-handed use on phones. |
+| Meridian | Implemented and inspected on web | [Sky Station and Clockwork Concert](design-log/meridian/README.md). Four earned looks and four previews. [128 swaps in ten profiles](docs/meridian-journey.md). Guest identity stays private. |
+| To Scale loading | Automated verification passed | [Twenty image checks](docs/scale-loading.md), including withheld and failed asset requests, plus [two isolated hosts](docs/scale-wire-play.md). Ranked changes are disabled by default. |
 | Cloudbreak | Visually inspected and verified on web | [Ridge Post and Stratosphere](design-log/cloudbreak/README.md), [96 poses](design-log/cloudbreak/cheers.png) and [ten journeys](docs/cloud-journey.md). Four distinct games unlock Ridge Post. Preview, backup and restore checks passed. Private art only. |
 | Canal Keepers | Functionally verified on web | Both [expedition routes](docs/petal-identity.md) give a choice of four earned outfits. Four festival looks remain private previews. The public player format still carries only role and skin. |
 | Survey | Functionally verified on web | Replays use a new span and rail. Private invites and rematches passed in two browsers. Transport is confined to a loopback host with in-memory records and a trusted first estimate. Keep ranked disabled. |
@@ -24,6 +26,6 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | Shop, rooms, seasons | Verified in isolated fixtures | [Checkout](docs/checkout-safety.md) handles a competing tab, blocked storage, cancellation and delayed proof. Private rooms use a local host. Store sandbox, cloud and devices are open. |
 | Navigation and skies | Visually inspected on web | [Pier](design-log/navigation/README.md) chosen from five working designs. [Four phases across six realms](design-log/navigation/skies.png). [Controls](docs/interface-gate.md) and [web performance](docs/navigation-cost.md) checked. Cold map entry and handset safe areas remain open. |
 | Music, effects and vibration | Browser playback verified | [Eight music files](AUDIO_DIRECTION.md), 138 original bank files, 33 contacts, 8 wardrobe sounds and 18 field sounds. The new 581-frame crossing recording reached −9.9 dBTP. Failed initial requests and WebKit loop recovery verified. Test physical output and native interruptions. |
-| Clean install | Verified on Windows | Fresh checkout of `22e0c79` passed 500 tests including PostgreSQL. The 711-file playtest archive passed both opening paths, private rematches and sound in two browsers. SHA-256 `df3bb72e8f24491bf9866afe0b8755706bec609e1767211399696f39e16d8936`. |
+| Clean install | Verified on Windows | Fresh checkout of `d1498ce` passed 525 tests including PostgreSQL. The 745-file playtest archive passed both opening paths, delayed-image input and sound in two browsers. Three independent packs of that build reproduced the same bytes. SHA-256 `32c81419136f9dc69ce7bee49026bc59cf4d5f625c7fb7b5ebddc701a8f992ba`. |
 
 There are no retention, player preference or revenue findings from these checks. Timing, device, audio and editorial reviews remain open.

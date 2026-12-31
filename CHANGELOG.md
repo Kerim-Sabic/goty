@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Meridian after 889fb24
+
+- Added [Sky Station and Clockwork Concert](design-log/meridian/README.md). The first four outfits unlock through skill or exploration. The other four are previews. The hero, island and personal backup keep the selected outfit across family changes. No store SKU or public identity changes.
+- [Eight synchronized Station cues](docs/station-audio.md) join Ridge Post. Both browsers passed 64 accent checks each across the two families. No cheer sound plays on a static pose.
+- The portable build on main at d1498ce passed both browsers after extraction, including the four delayed image tests. The ranking change remains opt-in on isolated hosts.
+
 ## 2026-12-31 · To Scale artwork recovery after df74fa4
 
 - [Guarded the first comparison and both ruler revisions](docs/scale-loading.md) against missing objects. Retry respects the original ruler and issued ticket. A failed download can be retried automatically on reconnect or by hand. All 12 interrupted guest cases blocked blind submissions.

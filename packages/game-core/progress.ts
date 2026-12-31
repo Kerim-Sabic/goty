@@ -16,6 +16,7 @@ export type Save={
  bridge?:import('./expedition.ts').BridgeBook
  // A free private look. Never mirrored into the paid or public inventory.
  ridgeOutfit?:string
+ stationOutfit?:string
  events?:import('./events.ts').EventRecord
  wishlist?:string[],
  emblem?:{mark:number,ink:number},
