@@ -24,6 +24,7 @@ import {canEquipPetal,petalLook} from '../packages/game-core/petalLooks'
 import {PetalStage} from './PetalStage'
 import {scoreScene,finishOpening,GARDEN_THEME,OPENING} from './score'
 import {useDayPhase} from './daylight'
+import {warmIsland,releaseIslandTextures} from './textureCache'
 import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,prepareContacts} from './sound'
 import {Compass,Back,navy} from './Chrome'
 import {Island,FlightOnMap,focusFor,type Plot} from './Island'
@@ -64,7 +65,7 @@ import {Stage as StoreStage} from './StorefrontStage'
 import {type Journey,discoveries,loadJourney,current,newWorld,worldOf,putWorld,local,conclude,dispute,type Pending} from './campaign'
 import type {SaveNotice} from './saveSlot'
 import {art} from './art'
-import {SkyWorld,WorldTitle,realms,WideSky} from './Realms'
+import {SkyWorld,WorldTitle,realms,WideSky,horizonSource} from './Realms'
 
 const saveNotices:Record<SaveNotice,string>={
  recovered:'Restored your land from the last good save.',
@@ -770,6 +771,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const compact=Platform.OS==='web'&&screen.h<530&&!(page==='Session'&&ticket?.id==='nobody')
  const h=compact?(split?Math.max(320,screen.h):568):screen.h
  const scroller=useRef<React.ComponentRef<typeof View>>(null)
+ const mapLarge=settings.large||screen.large
+ useEffect(()=>{
+   if(page==='Survey'||page==='Expedition')return warmIsland(save.world,w,h,mapLarge,horizonSource(save.world,phase))
+ },[page,save.world,w,h,mapLarge,phase])
+ useEffect(()=>releaseIslandTextures,[])
  useLayoutEffect(()=>{
    if(Platform.OS==='web'&&scroller.current)(scroller.current as unknown as HTMLElement).scrollTop=0
  },[page,nonce,h])

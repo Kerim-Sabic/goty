@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · The first map frame after a370cb4
+
+- [Map recordings](design-log/atmosphere/README.md) show scores held until the terrain is ready, with warmed art for the dock. Browser atlas constructions fell from 39 to 3 over an initial 390 px visit and twelve returns. The software cache budgets cover reusable sheets. They exclude active scenes and GPU allocations.
+- Integrated 13 Blender renders for the six realms. The sky and desktop margins now follow the same clock. All 1,344 sampled plot rectangles matched the earlier build. Two engines passed clock changes, device rotation, Calm and reduced motion.
+- Recording now extracts stills from the actual video. In-session high-resolution screenshots could briefly shrink a frame. Every encoded frame is checked for a black lower-right corner.
+
 ## 2026-12-31 · Purchase recovery after ef4c5b7
 
 - Reproduced a lost hold after a store problem, cancellation mislabelled as pending and a payment prompt with failed storage. The [checkout tests](docs/checkout-safety.md) cover six injected conditions and the normal simulated journey on both browser engines. A competing tab cannot queue a second payment on Web Locks browsers.

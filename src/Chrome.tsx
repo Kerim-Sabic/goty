@@ -2,7 +2,7 @@ import React from 'react'
 import {View,ScrollView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {Screen,useScreen,T,Pic,Sky,CTA,Tap,white,ink,coral,gold,crimson,well,row,spread,center,fill,skies,IconFace,ArrowFace} from './ui'
-import {Island,type Plot} from './Island'
+import {Island,MapReady,type Plot} from './Island'
 
 export const navy='#0D203B'
 export function Back({onPress,disabled,testID}:{onPress?:()=>void,disabled?:boolean,testID?:string}){
@@ -22,6 +22,7 @@ import {Tabs} from './Navigation'
 export {Tabs}
 type CompassProps={panel?:number,tiles:Plot[],size:number,phase:keyof typeof skies,score:number,name:string,land:string,banners:number,scouts:number,coins:number,headline?:string,details?:string,primary?:string,select?:(tile:Plot)=>void,go?:(name:string)=>void,start?:()=>void,children?:React.ReactNode,content?:React.ReactNode,sky?:React.ReactNode,heading?:React.ReactNode}
 export function Compass({tiles,size,phase,name,headline,land,score,banners,scouts,coins,select,go,start,primary,details,children,content,sky,heading,panel}:CompassProps){
+ const [painted,setPainted]=React.useState(false)
  const screen=useScreen(),{h,large}=screen,w=panel??screen.w,short=h<740,night=phase==='night'
  const compact=w<410||short||large
  // Keep the game name in the status strip, without repeating it on a second
@@ -35,8 +36,11 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
     <Pic name={'icons/'+id} size={36} style={{marginLeft:-8}}/><T size={17} title color={white}>{n}{id==='banner'?' / 5':''}</T>
  </View>
  return <View style={{flex:1,overflow:'hidden'}}>
+  {sky&&<LinearGradient pointerEvents="none" colors={skies[phase]} style={fill}/>}
   {sky??<Sky phase={phase}/>}
+  <MapReady.Provider value={setPainted}>
   {content??<Island tiles={tiles} side={size} select={select}/>}
+  </MapReady.Provider>
   <Screen.Provider value={panel?{...screen,w:panel}:screen}>
   <View style={panel?{height:h,width:panel,alignSelf:'flex-end',backgroundColor:'#071830DE'}:{flex:1}} pointerEvents="box-none">
   <View style={{...spread,paddingHorizontal:w<340?9:18,paddingTop:short?4:14}}>
@@ -55,7 +59,7 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
      {!captureOnly&&<T title size={compact?15:17} color={white} style={{flexShrink:1}}>{land}</T>}
      <T title color={gold} size={compact?15:16} style={{flexShrink:1}}>{target??('Beat '+score)}</T>
     </View>
-    <CTA label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon="icons/banner" onPress={start} testID="attack"/>
+    <CTA disabled={!painted} label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon="icons/banner" onPress={start} testID="attack"/>
    </LinearGradient>
    <Tabs go={go}/>
   </View>

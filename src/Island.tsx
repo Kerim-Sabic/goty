@@ -1,10 +1,11 @@
 import {translate} from './words'
 import React from 'react'
 import {View,Pressable,Platform} from 'react-native'
-import {Canvas,Image as Sprite,useImage,FilterMode,Group,ColorMatrix, type SkImage} from '@shopify/react-native-skia'
-import {T,Pic,gold,center,fill,ink,white,useScreen} from './ui'
+import {Canvas,Image as Sprite,FilterMode,Group,ColorMatrix, type SkImage} from '@shopify/react-native-skia'
+import {Tap,T,Pic,gold,center,fill,ink,white,useScreen} from './ui'
 import {Frame,useTimeline} from './Motion'
-import {art} from './art'
+import {MapLoading} from './MapLoading'
+import {acquireSheets,type Sheets} from './textureCache'
 import type {Focus} from './Camera'
 
 import {FlightFlag,FlightBurst} from './FirstFlight'
@@ -135,33 +136,75 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges}:{
  </>
 })
 
-export function Island({tiles,side,select,badges=true,route,children}:{tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean,route?:number[],children?:React.ReactNode}){
- const s=side<72?'128':'256'
- const base='realm/atlas/'
- const season=tiles.find(p=>(p.variant??0)>2)?.variant
- // A themed map only needs its own sheet, the plain terraces and any water.
- const water=tiles.some(p=>!p.cloud&&p.variant===0&&p.plain==null)
- const pages:(SkImage|null)[]=[useImage(!season||water?art[base+s+'-0']:null),
-   useImage(season?null:art[base+s+'-1']),useImage(season?null:art[base+s+'-2'])]
- const masks:(SkImage|null)[]=[useImage(season?null:art[base+'mask-256-0']),
-   useImage(season?null:art[base+'mask-256-1']),useImage(season?null:art[base+'mask-256-2'])]
- const themed=useImage(season?art[base+s+'-'+season]:null)
- const colored=useImage(season?art[base+'mask-256-'+season]:null)
- const valley=tiles.find(p=>p.plain!=null)?.plain
- pages[8]=useImage(valley==null?null:art[base+'valley-'+Math.floor(valley/8)])
- pages[9]=useImage(tiles.some(p=>p.cloud)?art[base+'mist']:null)
- if(season){pages[season]=themed;masks[season]=colored}
+type Props={tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean,route?:number[],children?:React.ReactNode}
+export const MapReady=React.createContext<((value:boolean)=>void)|undefined>(undefined)
+
+function sheet(p:Plot,size:string){
+ if(p.cloud)return 'mist'
+ if(p.skin)return ''
+ if(p.plain!=null)return 'valley-'+Math.floor(p.plain/8)
+ return size+'-'+(p.variant??0)
+}
+function mask(p:Plot){
+ return !p.cloud&&!p.skin&&p.plain==null&&p.owner!==undefined?'mask-256-'+(p.variant??0):''
+}
+
+export function Island(props:Props){
+ const size=props.side<72?'128':'256'
+ const manifest=[...new Set(props.tiles.flatMap(p=>[sheet(p,size),mask(p)]).filter(Boolean))].sort().join(',')
+ // Keep the canvas mounted while layers change. An old completion can never
+ // supply the new selection's controls, even after a rapid A → B → A switch.
+ return <Surface {...props} size={size} manifest={manifest}/>
+}
+
+// This effect belongs to Skia's reconciler. Getting image bytes in React
+// alone doesn't mean the picture containing those images has been committed.
+function Recorded({notify}:{notify:()=>void}){
+ React.useEffect(()=>{
+   // Skia schedules its picture flush in a microtask after committing the
+   // reconciler tree. Publish hit targets on that picture's frame boundary.
+   const frame=requestAnimationFrame(notify)
+   return ()=>cancelAnimationFrame(frame)
+ },[notify])
+ return null
+}
+function Surface({tiles,side,select,badges=true,route,children,size,manifest}:Props&{size:string,manifest:string}){
+ const report=React.useContext(MapReady)
+ const [attempt,retry]=React.useReducer(n=>n+1,0)
+ const [data,update]=React.useState<{key:string,images?:Sheets}>()
+ const [drawn,mark]=React.useState<Sheets>()
+ React.useLayoutEffect(()=>{
+   report?.(false)
+   return acquireSheets(manifest?manifest.split(','):[],size==='128',
+     images=>update({key:manifest,images}),()=>update({key:manifest}))
+ },[manifest,size,attempt,report])
+ const images=data?.key===manifest?data.images:undefined
+ const visible=!!images&&drawn===images
+ const notify=React.useCallback(()=>mark(images),[images])
+ React.useLayoutEffect(()=>{if(visible)report?.(true)},[visible,report])
+ const {locale}=useScreen()
+ if(data?.key===manifest&&!images){
+   const label={en:'Reload island',bs:'Učitaj otok ponovo',hr:'Ponovno učitaj otok',sr:'Учитај острво поново'}[locale??'en']
+   return <View pointerEvents="box-none" style={{...fill,...center}}>
+     <Tap testID="island-retry" verbatim face="blue" label={label} onPress={retry} style={{...center,paddingHorizontal:20,minHeight:52}}>
+       <T title verbatim color={white}>{label}</T>
+     </Tap>
+   </View>
+ }
  const layers=[...tiles].sort((a,b)=>a.y-b.y)
  return <View style={fill} pointerEvents="box-none">
+   {Platform.OS==='web'&&!!report&&!visible&&layers.length===14&&!layers.some(p=>p.cloud||p.skin)&&
+     <MapLoading layers={layers} side={side} source={p=>sheet(p,size)}/>}
    <Canvas style={fill} pointerEvents="none">
-    {layers.map(p=>{
-      const index=p.cloud?9:p.plain!=null?8:p.variant??0
-      return !p.cloud&&p.skin?null:<TileArt key={p.id} p={p} side={side} page={pages[index]} mask={masks[index]} mist={badges?.64:.86}/>
-    })}
+    {images&&layers.map(p=>!p.cloud&&p.skin?null:<TileArt key={p.id} p={p} side={side}
+      page={images.get(sheet(p,size))!} mask={images.get(mask(p))} mist={badges?.64:.86}/>)}
+    {images&&<Recorded notify={notify}/>}
    </Canvas>
+   {visible&&<>
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {children}
    {badges&&route?.slice(1).map((id,i)=><Approach key={id} from={tiles[route[i]]} to={tiles[id]} side={side}/>)}
    {(select||badges)&&layers.map(p=><PlotControl key={p.id} p={p} side={side} badges={badges} select={select}/>)}
+   </>}
  </View>
 }

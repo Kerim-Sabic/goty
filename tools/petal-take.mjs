@@ -21,7 +21,10 @@ const id=n=>page.getByTestId(n),tap=n=>id(n).tap()
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 await page.addInitScript(probe,{record:true})
-const frame=async label=>page.screenshot({path:out+'/'+label+'.png'})
+// A simultaneous high-DPI screenshot can resize a video frame in Chromium.
+// Mark the playback clock instead and extract the actual frame afterwards.
+const marks={}
+const frame=async label=>{marks[label]=await page.evaluate(()=>window.mixSeconds())}
 // Record two visual sync slates outside the shot. Closing a browser can
 // extend its final video frame. Never infer the audio offset from duration.
 async function slate(){
@@ -110,7 +113,16 @@ try{
  const speed=(last-first)/(finish-start)
  assert.ok(Math.abs(1-speed)<.03,'capture clock drift exceeds 3%')
  const trim=.42,length=finish-start-trim-.15
- await writeFile(out+'/events.json',JSON.stringify({begin,end,closed,start,finish,first,last,speed,trim,played},null,2))
+ await writeFile(out+'/events.json',JSON.stringify({begin,end,closed,start,finish,first,last,speed,trim,marks,played},null,2))
  execFileSync('ffmpeg',['-loglevel','error','-y','-ss',(first+trim*speed).toFixed(3),'-i',path,'-ss',(start+trim).toFixed(3),'-i',out+'/mix.webm','-vf','setpts=(PTS-STARTPTS)/'+speed.toFixed(7),'-t',length.toFixed(3),'-map','0:v:0','-map','1:a:0','-c:v','libx264','-pix_fmt','yuv420p','-crf','15','-preset','fast','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',out+'/petalreach.mp4'])
+ const film=out+'/petalreach.mp4'
+ const luma=execFileSync('ffmpeg',['-v','error','-i',film,'-vf','crop=iw/3:ih/3:iw*2/3:ih*2/3,scale=1:1:flags=area','-fps_mode','passthrough','-f','rawvideo','-pix_fmt','gray','-'])
+ assert.ok(luma.length>length*23,'too few decoded frames')
+ const bad=luma.findIndex(y=>y<5)
+ assert.equal(bad,-1,'blank lower right corner on frame '+bad)
+ for(const [name,at] of Object.entries(marks)){
+   execFileSync('ffmpeg',['-v','error','-y','-ss',Math.max(0,at-start-trim-.08).toFixed(3),'-i',film,'-frames:v','1',out+'/'+name+'.png'])
+ }
+ console.log(luma.length,'frames checked')
  console.log(out,duration(out+'/petalreach.mp4'),'seconds',played.length,'playback starts')
 }finally{await browser.close()}
