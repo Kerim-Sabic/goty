@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Portable playtest and synthetic progression after c3362a7
+
+- The local game package includes the crossing and wardrobe services, their content, and source credits. Packaging fails on fixture markers and unsupported files before replacing the last working copy. An extracted copy served both expedition routes, a blind rematch and the sound tests on Chromium and WebKit.
+- [Population replays](docs/cohort-lab.md) cover 1,000, 10,000 and 100,000 synthetic players through day 365. The current rules give solo players fewer prestige options and start the pass halfway through the simulated first realm. These issues need separate rule checks. The assumed demand and spending are scenario inputs.
+
 ## 2026-12-31 · Studio evidence and store presentation after 1c39819
 
 - The [offline Studio V2](docs/studio/README.md) rebuilds the original 742 checks, ruler experiment and editable 90-day calculator. A fixed 48% on the original Hard sample averaged 95.574 points. The alternative in this lab averaged 67.867. The [local practice design](docs/scale-presentation.md) is a separate experiment.

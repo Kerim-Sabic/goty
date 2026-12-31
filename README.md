@@ -16,7 +16,11 @@ node tools/host.mjs .cache/preview 8150
 
 The local host binds to loopback. Use a second browser profile for a second seat. Two tabs in one profile share a player. Browser progress persists locally. Stopping the host ends shared matches. Run `npm run web` for an editable solo preview. Live accounts and checkout require a [separate configuration](docs/environment.md).
 
-To make a portable test build, run `python tools/pack.py .cache/preview` with Python 3.12. Extract `dist/Witlands-playtest.zip` and follow [the playtest guide](store/PLAY.md). The extracted server needs Node 24 and no dependency installation.
+To make a portable test build, run `python tools/pack.py .cache/preview` with Python 3.12. Extract `dist/Witlands-playtest.zip` and follow [the playtest guide](store/PLAY.md). The extracted server needs Node 24 and no dependency installation. Run `python -B tests/portable.py .cache/preview` to verify two identical builds, a standalone host and refusal of fixture inputs. [Studio V2](docs/studio/README.md) reproduces the historical ruler experiment. The [population simulator](docs/cohort-lab.md) separates game rules from hypothetical play and spending.
+
+## Petalreach
+
+Open [the survey](http://127.0.0.1:8150/?expedition=survey) to measure the canal between two brass posts. Any estimate lets Pip cross. Route water through the garden, open the market and pick a free Canal Keeper. The [comparison route](http://127.0.0.1:8150/?expedition=1) offers the same four outfits after three measurements. The default opening remains available at the root. Both routes use the same personal island. [First map frame and night lighting](design-log/atmosphere/README.md) · [Offline replay checks](docs/retry-timing.md).
 
 ## The first five minutes
 
@@ -37,11 +41,11 @@ python audio/verify_bank.py
 
 The last command requires FFmpeg and FFprobe. The [server guide](server/README.md) explains which database tests skip without a disposable PostgreSQL fixture. The [calendar](content/calendar/README.md) separates automatic checks from editorial review. For browser tests install the Playwright Chromium and WebKit binaries, set `GAME_URL` to a local test build and use [the capture and verification guide](design-log/launch/README.md).
 
-On 31 December 2026 all 257 tests passed, including 51 PostgreSQL checks. Both mobile JavaScript bundles exported. See the [latest playtest evidence](design-log/finish/), [anonymous observation sheet](store/OBSERVE.md) and [release checklist](NEEDED.md) for device, service, store and editorial checks.
+Check [current status](CURRENT_STATUS.md) and the [development changelog](CHANGELOG.md) for tested builds. The [release checklist](NEEDED.md) identifies the remaining device, service, store and editorial work. An Expo export tests bundling. Store delivery requires native release binaries and signing.
 
 ## Source guides
 
 - [Rules shared with the server](packages/game-core/) and [Expo screens](src/)
-- [Economy and retention research](docs/monopoly-go.md), [product decisions](DECISIONS.md) and [store copy drafts](store/listing.md)
+- [Economy and retention research](docs/monopoly-go.md), [product decisions](DECISIONS.md) and [store submission kit](store/listing/README.md)
 - [Realms](art/realm/README.md), [wardrobe](art/wardrobe/README.md), [celestial heroes](art/celestial-heroes/README.md) and [monthly looks](art/monthly/README.md)
 - [Sound production](audio/README.md), [asset credits](docs/credits.md), [web sharing](docs/moments.md) and [native clips](docs/nativeMoment.md)
