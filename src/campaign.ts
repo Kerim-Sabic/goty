@@ -7,7 +7,7 @@ import {touchdownCards} from '../packages/game-core/touchdown'
 import {topCards} from '../packages/game-core/top'
 import {lassoView,type LassoRound} from '../packages/game-core/lasso'
 import {chain} from '../packages/game-core/scale'
-import {init, reward,atlasCards,type Save,type Card} from '../packages/game-core/progress'
+import {init,readSettings, reward,atlasCards,type Save,type Card} from '../packages/game-core/progress'
 import {shapeOfBackup} from '../packages/game-core/backup'
 import {openSave} from './saveSlot'
 import type {Finished,Ticket} from './Arcade'
@@ -32,7 +32,7 @@ export function loadJourney(){
  const fresh=init(code==='bs'||code==='hr'||code==='sr'?code:'en')
  return openSave<Journey>(()=>localStorage,file=>{
    if(file?.save?.version!==2)return
-   const save={...fresh,...file.save,settings:{...fresh.settings,...file.save.settings}}
+   const save={...fresh,...file.save,settings:readSettings(file.save.settings)}
    if(!file.realm?.players?.[local])save.crew=null
    const v={...file,save,preview:file.preview??{},territory:!!file.territory}
    if(!shapeOfBackup(v))return
@@ -42,6 +42,7 @@ export function loadJourney(){
    if(v1){
      fresh.started=!!v1.captured
      for(const key of ['sound','haptics','reduced','calm','large'] as const)if(typeof v1[key]==='boolean')fresh.settings[key]=v1[key]
+     if(v1.sound===false)fresh.settings.score=fresh.settings.music=false
      if(Number.isSafeInteger(v1.attempts)&&v1.attempts>0&&Number.isInteger(v1.best)&&v1.best>=0&&v1.best<=100)
       fresh.stats.scale={best:v1.best,xp:v1.best,count:v1.attempts,total:v1.best}
    }

@@ -417,6 +417,7 @@ export const labels:Phrase[]=[
 
  // Settings, saves and account actions
  ['Sound effects','Zvučni efekti','Zvučni efekti','Звучни ефекти'],
+ ['Music','Muzika','Glazba','Музика'],
  ['Ambience','Zvukovi okoline','Zvukovi okoline','Звуци околине'],
  ['Vibration','Vibracija','Vibracija','Вибрација'],
  ['Calm mode','Mirni način igre','Mirni način igre','Мирни режим'],

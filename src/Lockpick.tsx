@@ -227,7 +227,7 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
     <Animated.View style={{flex:1,transform:[{translateY:sink.interpolate({inputRange:[0,5],outputRange:[0,2.5]})},{scaleY:sink.interpolate({inputRange:[0,5],outputRange:[1,1-5/height]})}]}}>
       <CastingFace name={c.casting}/>
       <View style={{flex:1,...center,paddingBottom:pips?10:4}}>
-        <T title size={glyph.length>1?17:21} color={c.text} style={{lineHeight:26}}>{glyph}</T>
+        <T title size={glyph.length>1?Math.min(17,width*.45):Math.min(21,width*.59)} color={c.text} style={{lineHeight:26,...(width<32&&/[ЉЊЖШ]/i.test(glyph)?{fontSize:17}:{})}}>{glyph}</T>
         {/* One pin per lock, on a dark window so gold and violet read on any key colour. */}
         {pips&&<View style={{position:'absolute',bottom:2,...row,gap:2,height:10,paddingHorizontal:3,borderRadius:5,backgroundColor:'rgba(16,26,43,0.78)'}}>
           {pips.map((mark,i)=><View key={i} style={{width:5,height:5,borderRadius:mark==='lock'?1:3,opacity:mark===null?0:1,
@@ -381,7 +381,7 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
       // A button reached with Tab keeps its own Enter and Space.
       const held=document.activeElement as HTMLElement|null
       if((event.key==='Enter'||event.key===' ')&&held&&held!==document.body&&held.tabIndex>=0)return
-      if(event.key==='Enter'&&event.repeat){event.preventDefault();return}
+      if(event.repeat&&event.key!=='Backspace'&&(event.key==='Enter'||event.key.length===1)){event.preventDefault();return}
       // Stop a letter key that was clicked before from also taking the same Enter.
       if(key(event.key)){event.preventDefault();event.stopPropagation()}
     }
@@ -410,7 +410,7 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
     const marks=(shut.length?shut:seen.locks).map(lock=>lock.keys[letter])
     return marks.includes('rattle')?'rattle':marks.includes('lock')?'lock':marks.every(m=>m==='none')?'none':'idle'
   }
-  const columns=10,gap=short?4:5
+  const columns=10,gap=w<355?2:w<410?3:5
   // The shortest phones need every row of the screen for the vault: the keys stay finger height
   // and do not grow with large type.
   const cramped=h<600

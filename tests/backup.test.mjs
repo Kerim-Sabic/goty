@@ -2,8 +2,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {init} from '../packages/game-core/progress.ts'
 import {createWorld,joinCrew} from '../packages/game-core/world.ts'
-import {shapeOfBackup,publicBackup} from '../packages/game-core/backup.ts'
+import {shapeOfBackup,publicBackup,restoreBackup} from '../packages/game-core/backup.ts'
 const solo=joinCrew(createWorld(14,true,520000),'traveller',0,520000)
+test('a legacy silent journey stays silent when restored on another device',()=>{
+ for(const [sound,music] of [[false,true],[false,false],[true,false],[true,true]]){
+   const before=local()
+   before.save.settings={sound,music,haptics:false}
+   const saved=restoreBackup(before,[]).save.settings
+   assert.equal(saved.score,sound&&music)
+   assert.equal(saved.music,sound&&music)
+   assert.equal(saved.haptics,false)
+   assert.equal(before.save.settings.score,undefined)
+ }
+ const newer=local()
+ newer.save.settings.sound=false
+ newer.save.settings.music=false
+ assert.equal(restoreBackup(newer,[]).save.settings.score,true)
+})
 const local=()=>({save:init(),territory:false,solo,preview:{}})
 test('personal saves omit purchases and notification opt-in, leaving this device alone',()=>{
  const j=local()

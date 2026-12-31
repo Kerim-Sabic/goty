@@ -14,10 +14,12 @@ import {ScaleView} from './ScaleView'
 import {addSection,built,newBook,routeRound,routeSeed,stepOf,wornKeeper} from '../packages/game-core/expedition'
 import {wordsFor} from './bridgeCopy'
 import {Expedition} from './Expedition'
+import {crossing} from '../packages/game-core/crossing'
 import {Survey} from './Survey'
 import {PetalWardrobe} from './PetalWardrobe'
 import {canEquipPetal,petalLook} from '../packages/game-core/petalLooks'
 import {PetalStage} from './PetalStage'
+import {scoreScene} from './score'
 import {fx,warm,ambient,configureAudio,mix,audioForeground} from './sound'
 import {Compass,Back,navy} from './Chrome'
 import {Island,FlightOnMap,focusFor,type Plot} from './Island'
@@ -218,6 +220,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  useEffect(()=>{
    if(Platform.OS!=='android')return
    const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{
+     if(page==='Play'||page==='Hero'||page==='Crew'){go('Map');return true}
      if(page==='PetalWardrobe'){go(petalOrigin.current);return true}
      if(page==='RouteRound'||page==='Survey'||page==='Garden'||page==='Market'){go('Expedition');return true}
      if(page==='Expedition'){go('Islands');return true}
@@ -333,12 +336,19 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    update(v)
    void AccessibilityInfo.isReduceMotionEnabled().then(reduce)
    const a=AccessibilityInfo.addEventListener('reduceMotionChanged',reduce)
-   return ()=>{a.remove();ambient('')}
+   return ()=>{a.remove();ambient('');scoreScene(undefined,false)}
  },[])
  useLayoutEffect(()=>{
    configureAudio(settings.sound,settings.haptics)
-   mix(.78,settings.music?.73:0)
+   mix(.78,settings.music?.68:0)
  },[settings.sound,settings.haptics,settings.music])
+ useEffect(()=>{
+   const map=['Map','Hero','Play','Crew','Capital','Settings','Pass','Events'].includes(page)
+   const visit=page==='Expedition'||page==='PetalWardrobe'
+   const world=visit?1:map?save.world:undefined
+   const hour=new Date().getHours()
+   scoreScene(world,settings.score,settings.calm||hour<5||hour>=21)
+ },[settings.score,settings.calm,save.world,page])
  useLayoutEffect(()=>{
    if(page==='SiegeMatch'||page==='LiveSiege')ambient('')
  },[page])
@@ -532,7 +542,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      onLock={lockRoute} finish={()=>{arrive(true);setPage('Expedition');fx('camera-out')}}/>
   if(page==='Survey'){
     const book=save.bridge??newBook(save.locale)
-    const spec={seed:crossSeed,span:[5,4.2,6.4][crossSeed%3],reference:[2,1.5,3][crossSeed%3]}
+    const spec=crossing(crossSeed)
     return <Survey key={crossSeed} locale={save.locale} spec={spec} finish={book.finish}
      previous={book.last?.seed===crossSeed?book.last:undefined}
      back={()=>go('Expedition')} next={()=>freshCrossing(n=>n+1)}

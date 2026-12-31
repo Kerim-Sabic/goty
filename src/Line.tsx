@@ -304,8 +304,11 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     }
   }
 
+  const activeStroke = useRef(false)
   function handlePointer(x: number, y: number, isBegin: boolean) {
     if (solvedRef.current) return
+    if (isBegin) activeStroke.current=true
+    if (!activeStroke.current) return
     const pad = cellSize * 0.35
     if (x < -pad || y < gridTopOffset - pad || x > innerSize + pad || y > gridTopOffset + gridHeight + pad) {
       return
@@ -319,6 +322,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   }
 
   function handleEnd() {
+    activeStroke.current=false
     setDragging(false)
   }
 
@@ -392,8 +396,12 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
         actionsRef.current.handleClear()
       }
     }
+    window.addEventListener('blur', handleEnd)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('blur', handleEnd)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [round])
 
   const pathD = useMemo(() => {

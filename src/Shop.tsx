@@ -13,7 +13,7 @@ import {getConsent,setConsent} from './analytics'
 
 const pages=Platform.OS==='web'&&typeof location!=='undefined'?location.origin:process.env.EXPO_PUBLIC_WEB_URL
 const privacy=pages&&/^https?:\/\//.test(pages)?new URL('/privacy.html',pages).href:undefined
-const labels={sound:'Sound effects',music:'Ambience',haptics:'Vibration',calm:'Calm mode',alerts:'Daily reminder',reduced:'Reduced motion',large:'Large text'}
+const labels={sound:'Sound effects',music:'Ambience',score:'Music',haptics:'Vibration',calm:'Calm mode',alerts:'Daily reminder',reduced:'Reduced motion',large:'Large text'}
 const languages={en:'English',bs:'Bosanski',hr:'Hrvatski',sr:'Српски'} as const
 const consentCopy={
  en:{label:'Optional analytics',detail:'Off by default. Records game and shop activity on this device only. Turning it off deletes this log and keeps your progress.',error:'Couldn’t save this change. Try again.'},

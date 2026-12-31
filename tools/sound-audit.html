@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Witlands · Sound desk</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f4f5e9;--dim:#b3c2c4;--rule:#32494f;--mint:#7be7c4;--gold:#ffcb70;--well:#0f1d22;--panel:#192d33}
+body{margin:0;background:#0d191e;color:var(--paper);font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,main{width:min(1150px,100%);margin:auto;padding:18px 24px}
+header,.bar,.row,.spread{display:flex;align-items:center;gap:10px}
+header,.spread{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);flex-wrap:wrap}
+strong{font-weight:720}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:750}
+.brand i{display:block;width:30px;height:30px;background:var(--mint);clip-path:polygon(0 40%,12% 40%,12% 60%,0 60%,0 40%,22% 40%,22% 14%,34% 14%,34% 86%,22% 86%,22% 40%,44% 40%,44% 0,56% 0,56% 100%,44% 100%,44% 40%,66% 40%,66% 22%,78% 22%,78% 78%,66% 78%,66% 40%,88% 40%,88% 37%,100% 37%,100% 63%,88% 63%,88% 40%)}
+main{display:grid;grid-template-columns:260px minmax(0,1fr);gap:30px}
+aside{min-width:0}
+small,.dim{color:var(--dim);font-size:13px}
+button,input,textarea,select{font:inherit;color:inherit;min-height:44px;background:var(--panel);border:1px solid #40585f;border-radius:9px;max-width:100%;padding:9px 12px;accent-color:var(--mint)}
+button,select{cursor:pointer}
+button{font-weight:640;transition:background .12s}
+button:hover,select:hover{background:#2c444b}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true],button[aria-current=true]{border-color:var(--mint);color:var(--mint);background:#193d3b}
+#list{overflow-y:auto;max-height:calc(100vh - 225px);scrollbar-color:#436069 transparent}
+#list button{display:flex;align-items:center;width:100%;justify-content:space-between;border:0;border-radius:6px;text-align:left;background:transparent;padding:10px}
+#list button[aria-current=true]{background:#204441}
+#list button:hover{background:#243940}
+#list small{font-size:12px}
+#search,#filter,#jump{width:100%;margin-bottom:10px}
+#jump{display:none}
+h1{font-size:clamp(26px,4vw,39px);letter-spacing:-.035em;line-height:1.1;margin:7px 0 16px;overflow-wrap:anywhere}
+.eyebrow{color:var(--mint);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+#takes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+#takes button{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#scope{position:relative;background:var(--well);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%;height:120px}
+#progress{position:absolute;top:0;height:120px;width:2px;background:var(--gold);display:none}
+#scope .spread{border-top:1px solid var(--rule);padding:9px 14px}
+.bar{flex-wrap:wrap;margin:14px 0}
+.bar button{flex:1 0 auto}
+#play{color:#0c2824;background:var(--mint);border-color:var(--mint)}
+#play:hover{background:#a9ffe1}
+#stop{color:#ffd1bf}
+#status{color:var(--mint)}
+#volume{min-width:50px;width:100px;padding:0}
+#vol{min-width:42px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;background:var(--panel);border-radius:12px;padding:16px}
+.metrics strong{display:block;font-size:17px}
+#signals{margin:12px 0 20px;line-height:1.5}
+.warn{color:var(--gold)}
+textarea{width:100%;resize:vertical;margin-top:10px;background:var(--well)}
+label{font-weight:650}
+#noteBar{flex-wrap:wrap}
+#scope .spread{flex-wrap:wrap}
+footer{margin-top:10px;line-height:1.55}
+@media(max-width:860px){
+main{grid-template-columns:minmax(0,1fr);gap:8px}#list{display:none}#jump{display:block}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}#jump{grid-column:1/-1}
+#search{min-width:0}header,main{padding:12px 15px}.brand{font-size:16px}
+}
+@media(max-width:540px){
+header,main{padding:12px}.bar,#takes,.row{gap:6px}.metrics{grid-template-columns:1fr 1fr;padding:12px}
+#takes button,button,select,input{padding:8px;font-size:14px}
+canvas,#progress{height:85px}.bar{display:grid;grid-template-columns:repeat(3,1fr)}
+#scope .spread{padding:8px;font-size:13px}
+#output{flex-wrap:wrap}.brand i{width:24px;height:24px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#progress{visibility:hidden}}
+</style>
+<header>
+ <div class="brand"><i></i>Witlands <span class="dim">Sound desk</span></div>
+ <div class="row"><span class="dim" id="count"></span><button id="export">Export notes</button></div>
+</header>
+<main>
+ <aside>
+  <input id="search" type="search" aria-label="Find a cue" placeholder="Find a cue">
+  <select id="filter" aria-label="Filter bank">
+   <option value="all">All cues</option><option value="loop">Loops</option>
+   <option value="shot">One-shots</option><option value="flag">Meter flags</option>
+   <option value="todo">Unreviewed</option><option value="issue">Needs work</option>
+  </select>
+  <select id="jump" aria-label="Select cue"></select>
+  <nav id="list" aria-label="Sound bank"></nav>
+ </aside>
+ <section id="editor">
+  <div class="spread">
+   <div class="eyebrow" id="kind"></div>
+   <div class="row"><button id="prev" aria-label="Previous cue">←</button><button id="next" aria-label="Next cue">→</button></div>
+  </div>
+  <h1 id="title"></h1>
+  <div id="takes"></div>
+  <div id="scope"><canvas width="1280" height="220" aria-label="Relative peak envelope"></canvas><div id="progress"></div>
+   <div class="spread"><span id="status" role="status">Ready</span><span id="file" class="dim"></span></div>
+  </div>
+  <p id="fallback" class="warn" hidden>Web Audio is unavailable here. Use Chrome or Firefox to play, or save the selected file to listen locally.</p>
+  <div class="bar">
+   <button id="play">▶ Solo</button><button id="trio">1 → 2 → 3</button><button id="stop">■ Stop</button>
+   <button id="loop">Loop</button><button id="seam">Hear join</button><button id="repeat">6 taps</button>
+  </div>
+  <button id="download" hidden>Save selected audio</button>
+  <div class="spread" id="output">
+   <div class="row"><label for="volume">Level</label><input id="volume" type="range" min="0" max="100" value="40"><output id="vol">40%</output></div>
+   <div class="row"><label for="speed">Speed</label><select id="speed"><option value="1">1×</option><option value=".75">0.75×</option><option value="1.15">1.15×</option></select></div>
+  </div>
+  <div class="metrics" id="meters"></div>
+  <div class="dim" id="signals"></div>
+  <div class="spread" id="noteBar"><label for="note">Listening notes</label>
+   <select id="review" aria-label="Listening judgment">
+    <option value="">Unreviewed</option><option value="keep">Keep</option><option value="fix">Needs work</option>
+   </select>
+  </div>
+  <textarea id="note" rows="2" maxlength="3000" placeholder="What did you hear on this take?"></textarea>
+  <footer class="dim"><div id="saved"></div>
+   <span id="keys">Keys 1–3 select and play. Escape stops. Six taps alternate takes every 150 ms at −12 dB for overlap. The waveform fits each take. Playback uses file levels before game mixing.</span></footer>
+ </section>
+ <p id="empty" hidden>No matching cues. Change the search or filter.</p>
+</main>
+<script>
+'use strict'
+const supported=typeof AudioContext!=='undefined'
+const rows=/*__TAKES__*/
+const $=id=>document.getElementById(id)
+const groups=rows.filter(r=>r.take===0).map((r,i)=>rows.slice(i*3,i*3+3))
+const notes=new Map(), storageKey=r=>'witlands.sfx.'+r.sha256
+let persistent=true
+for(const r of rows){
+ let entry={}
+ try{entry=JSON.parse(localStorage.getItem(storageKey(r))||'{}')}catch{persistent=false}
+ notes.set(r,{note:typeof entry?.note==='string'?entry.note:'',review:['keep','fix'].includes(entry?.review)?entry.review:''})
+}
+let group=groups[0], take=0, filtered=[], ctx, master, version=0, frame=0
+const nodes=new Map(), cache=new Map()
+const selected=()=>group[take]
+const pretty=cue=>cue.charAt(0).toUpperCase()+cue.slice(1).replaceAll('-',' ')
+const flag=g=>g.some(r=>r.flags.length)
+function eligible(r){
+ const f=$('filter').value
+ return f==='all'||(f==='loop'&&r.loop)||(f==='shot'&&!r.loop)||(f==='flag'&&r.flags.length)||
+   (f==='todo'&&!notes.get(r).review)||(f==='issue'&&notes.get(r).review==='fix')
+}
+function list(){
+ const q=$('search').value.toLowerCase().trim().replaceAll(' ','-')
+ filtered=groups.filter(g=>g[0].cue.includes(q)&&g.some(eligible))
+ $('count').textContent=rows.filter(r=>notes.get(r).review).length+' / '+rows.length+' reviewed'
+ $('saved').textContent=persistent?'Saved in this browser by take. Export notes to keep a copy.':'Session only. Export before closing.'
+ $('jump').replaceChildren()
+ $('list').replaceChildren()
+ for(const g of filtered){
+   const cue=g[0].cue, b=document.createElement('button'), n=document.createElement('small')
+   b.textContent=pretty(cue)
+   b.onclick=()=>choose(g)
+   b.setAttribute('aria-current',String(group===g))
+   n.textContent=(flag(g)?'• ':'')+g.filter(r=>notes.get(r).review).length+'/3'
+   if(flag(g))n.className='warn'
+   b.append(n)
+   $('list').append(b)
+   $('jump').add(new Option(pretty(cue)+'   '+n.textContent,cue,false,g===group))
+ }
+ $('prev').disabled=$('next').disabled=filtered.length<2
+ $('editor').hidden=!filtered.length
+ $('empty').hidden=!!filtered.length
+}
+function waveform(r){
+ const w=document.querySelector('canvas'), pen=w.getContext('2d')
+ pen.clearRect(0,0,w.width,w.height)
+ pen.fillStyle='#284346'
+ for(let j=0;j<=10;j++)pen.fillRect(128*j,0,2,220)
+ pen.fillStyle='#7be7c4'
+ r.wave.forEach((v,i)=>pen.fillRect(8*i,109-v,5,2+2*v))
+ $('file').textContent=(r.codec==='mp3'?'MP3':'WAV')+' · '+(r.durationMs/1000).toFixed(3)+' s'
+}
+function details(){
+ const r=selected()
+ waveform(r)
+ $('kind').textContent=(r.loop?'Loop':'One-shot')+' · 48 kHz mono'
+ $('title').textContent=pretty(r.cue)
+ $('seam').disabled=!r.loop
+ $('repeat').disabled=r.loop
+ $('review').value=notes.get(r).review
+ $('note').value=notes.get(r).note
+ $('takes').replaceChildren(...group.map((item,i)=>{
+   const b=document.createElement('button'), m=document.createElement('small')
+   b.textContent='Take '+(i+1)
+   b.setAttribute('aria-pressed',String(i===take))
+   b.onclick=()=>{choose(group,i);play('play')}
+   m.textContent=item.truePeak.toFixed(1)+' dBTP'
+   b.append(m)
+   return b
+ }))
+ const fields=[['True peak · 4×',r.truePeak.toFixed(2)+' dBTP'],['RMS',r.rms.toFixed(1)+' dBFS'],['Attack · −40 dBr',r.attackMs.toFixed(1)+' ms'],['DC mean',r.dc.toFixed(5)],
+ ['Rail samples',r.clipped],['Take spread',r.spread.toFixed(2)+' dB'],
+ ...(r.loop?[['Gap · −40 dBr',r.gapMs.toFixed(2)+' ms'],['Join Δ · 50 ms',r.seamLevel.toFixed(2)+' dB']]:
+ [['Tail · −40 dBr',r.releaseMs.toFixed(1)+' ms'],['Hot 50 ms · K',r.k50.toFixed(1)+' dB']])]
+ $('meters').replaceChildren(...fields.map(([name,value])=>{
+   const box=document.createElement('div'), l=document.createElement('small'), n=document.createElement('strong')
+   l.textContent=name;n.textContent=value;box.append(l,n);return box
+ }))
+ $('signals').textContent=(r.flags.length?'Check by ear · '+r.flags.join(', '):'No meter flags')+' · '+r.file
+ $('signals').className=r.flags.length?'warn':'dim'
+}
+function choose(g,n){
+ stop()
+ group=g
+ take=n??Math.max(0,g.findIndex(eligible))
+ list();details()
+}
+function filter(){
+ list()
+ choose(filtered.includes(group)?group:filtered[0]||group)
+}
+function step(d){
+ choose(filtered[(filtered.indexOf(group)+d+filtered.length)%filtered.length])
+ $('list').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})
+}
+$('search').oninput=filter
+$('filter').onchange=filter
+$('jump').onchange=()=>choose(filtered[$('jump').selectedIndex])
+$('prev').onclick=()=>step(-1)
+$('next').onclick=()=>step(1)
+function save(){
+ const r=selected(), entry={note:$('note').value,review:$('review').value}
+ notes.set(r,entry)
+ try{localStorage.setItem(storageKey(r),JSON.stringify(entry))}catch{persistent=false}
+ list()
+ // Keep the active editor available while finishing a review in filtered mode.
+ if(!filtered.includes(group)){
+  $('editor').hidden=false
+  $('empty').hidden=true
+  $('jump').add(new Option(pretty(group[0].cue)+' · edited',group[0].cue,true,true),0)
+  filtered.unshift(group)
+  $('prev').disabled=$('next').disabled=filtered.length<2
+ }
+}
+$('review').onchange=$('note').oninput=save
+$('export').onclick=()=>{
+ const audit=rows.map(row=>{
+  const {audio,wave,...fields}=row
+  return {...fields,...notes.get(row)}
+ })
+ download(new Blob([JSON.stringify(audit,null,2)],{type:'application/json'}),'witlands-sfx-notes.json')
+}
+function bytesOf(r){return Uint8Array.from(atob(r.audio),ch=>ch.charCodeAt(0))}
+$('download').onclick=()=>{
+ const r=selected()
+ download(new Blob([bytesOf(r)],{type:r.codec==='mp3'?'audio/mpeg':'audio/wav'}),r.file)
+}
+function download(blob,name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob)
+ a.download=name
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function stop(){
+ version++
+ cancelAnimationFrame(frame)
+ for(const [source,gain] of nodes){
+  gain.gain.cancelScheduledValues(ctx.currentTime)
+  gain.gain.setTargetAtTime(0,ctx.currentTime,.002)
+  source.stop(ctx.currentTime+.012)
+ }
+ nodes.clear()
+ $('progress').style.display='none'
+ $('status').textContent=supported?'Ready':'File only'
+ waveform(selected())
+}
+function level(){
+ $('vol').textContent=$('volume').value+'%'
+ if(master)master.gain.setTargetAtTime(Number($('volume').value)/100,ctx.currentTime,.009)
+}
+$('volume').oninput=level
+$('speed').onchange=stop
+async function decode(r){
+ if(!cache.has(r)){
+  const bytes=bytesOf(r)
+  const task=ctx.decodeAudioData(bytes.buffer)
+  cache.set(r,task)
+  if(cache.size>6)cache.delete(cache.keys().next().value)
+  task.catch(()=>cache.delete(r))
+ }
+ return cache.get(r)
+}
+async function play(mode){
+ if(!supported)return
+ stop()
+ const token=version
+ try{
+  if(!ctx){
+   ctx=new AudioContext({sampleRate:48000})
+   master=ctx.createGain()
+   master.gain.value=Number($('volume').value)/100
+   master.connect(ctx.destination)
+  }
+  $('status').textContent='Loading…'
+  await ctx.resume()
+  if(token!==version)return
+  const repeated=mode==='repeat', join=mode==='seam', loop=mode==='loop', rate=Number($('speed').value)
+  const ids=mode==='trio'?[0,1,2]:repeated?Array.from({length:6},(_,i)=>(i+take)%3):[take]
+  const buffers=await Promise.all(ids.map(i=>decode(group[i])))
+  if(token!==version)return
+  let time=ctx.currentTime+.02
+  const events=[]
+  buffers.forEach((buffer,i)=>{
+    const node=ctx.createBufferSource(),gain=ctx.createGain()
+    const offset=join?buffer.duration-Math.min(.8,buffer.duration*.5):0
+    const duration=(join?2*(buffer.duration-offset):buffer.duration)/rate
+    gain.gain.value=repeated ? .25 : 1
+    if(join){
+     // Keep the centre join raw. Only taper the two audition cuts.
+     gain.gain.setValueAtTime(0,time)
+     gain.gain.linearRampToValueAtTime(1,time+.012)
+     gain.gain.setValueAtTime(1,time+duration-.012)
+     gain.gain.linearRampToValueAtTime(0,time+duration)
+    }
+    node.buffer=buffer
+    node.loop=loop||join
+    node.playbackRate.value=rate
+    node.connect(gain).connect(master)
+    node.onended=()=>{
+     nodes.delete(node);node.disconnect();gain.disconnect()
+     if(!nodes.size&&version===token)stop()
+    }
+    events.push({time,duration,id:ids[i],offset,length:buffer.duration})
+    nodes.set(node,gain)
+    node.start(time,offset)
+    if(join)node.stop(time+duration)
+    time+=repeated ? .15 : duration+.21
+  })
+  let shown=-1
+  function update(){
+   if(token!==version)return
+   const e=events.filter(e=>e.time<=ctx.currentTime).pop()||events[0]
+   const pos=Math.max(0,ctx.currentTime-e.time)
+   if(e.id!==shown){
+    shown=e.id
+    waveform(group[shown])
+    $('status').textContent=({play:'Solo',trio:'Sequence',repeat:'Taps',loop:'Loop',seam:'Join'})[mode]+' · '+(e.id+1)
+   }
+   const x=loop||join?((pos*rate+e.offset)%e.length)/e.length:Math.min(1,pos/e.duration)
+   $('progress').style.display='block'
+   $('progress').style.left=(x*100)+'%'
+   frame=requestAnimationFrame(update)
+  }
+  update()
+ }catch(err){
+  if(token===version){stop();$('download').hidden=false;$('status').textContent='Playback failed';console.error(err)}
+ }
+}
+for(const id of ['play','trio','loop','seam','repeat'])$(id).onclick=()=>play(id)
+$('stop').onclick=stop
+window.onpagehide=stop
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){stop();return}
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('editor').hidden)return
+ if(/^[123]$/.test(e.key)){choose(group,Number(e.key)-1);play('play')}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();nodes.size?stop():play('play')}
+})
+if(!supported){
+ $('keys').hidden=true
+ $('fallback').hidden=$('download').hidden=false
+ document.querySelector('.bar').style.display=$('output').style.display='none'
+}
+choose(group)
+</script></html>

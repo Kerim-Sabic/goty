@@ -217,7 +217,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
  const available=height-(compact?signHeight:0)
  const s=compact?Math.min(w,Math.max(0,(available-hintHeight)/.81)):scene
  const pulse=reduced?1:t.interpolate({inputRange:[0,.16,.31,.56,1],outputRange:[.75,1.1,.97,1,1]})
- return <View style={{height,overflow:'hidden'}} accessibilityLiveRegion={announce?'polite':'none'}>
+ return <View style={{height,overflow:'hidden'}}>
   {sign}
   <View style={{flex:1,overflow:'hidden'}}>
    {s>60&&<View style={{width:s,height:s*1.5,alignSelf:'center',top:compact?-s*.41:0}}>
@@ -239,7 +239,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
    <LinearGradient colors={['#07183000',dark,dark]} locations={[0,.6,1]} pointerEvents="none"
     style={{position:'absolute',width:'100%',height:Math.min(available,95),bottom:-2}}/>
    {compact&&available<45?null:<View style={{position:'absolute',left:9,right:9,bottom:0,...row,gap:5}}>
-     {feedback??(reveal?<><View style={{flex:1,paddingLeft:6}} accessibilityLabel={announce}>
+     {feedback??(reveal?<><View accessible accessibilityLiveRegion="polite" aria-live="polite" style={{flex:1,paddingLeft:6}} accessibilityLabel={announce}>
       {dispute??<T title testID="arena-answer" color={gold} size={answer&&answer.length>20?16:large?18:21} lines={2} style={{textAlign:'left'}}>{answer}</T>}
      </View>{infoButton}</>:infoButton)}
    </View>}

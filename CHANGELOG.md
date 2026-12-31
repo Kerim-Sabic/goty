@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2026-12-31 · Playable integration after bebe7cc
+
+- Chose Pier after the five-way trial, gave the compact icons more space and removed unused studies from the runtime index. Added depth to the clouds, distinct lighting, aspect-aware horizons and static Calm compositions.
+- Added [six original map cues](AUDIO_DIRECTION.md), separated four audio and vibration controls, restored earlier mute preferences and repaired live ambience gain. Re-edited three cloud cues and one competing bird call. Shortened the Android wall impact to 42 ms pending device review.
+- Integrated revision 1 of the canal geometry and local challenge host. Repaired interrupted Perfect strokes and keyboard operation, widened small Lockpick keys and reviewed all eight games and Siege.
+- The integrated TypeScript check and 408 tests including PostgreSQL passed. Chromium and Firefox decoded 138 of 138 effects. Chromium and WebKit exercised six music players, the navigation destinations and the four sky phases. The local host still needs the invitation screen.
+
 ## 2026-12-31 · Navigation study after fe9956f
 
 Tested [five bottom bars](design-log/navigation/README.md) on all four destinations. The full database run on the preceding integration passed 381 of 381. The next pass takes the continuous rail into the game and corrects its highlight and compact spacing.

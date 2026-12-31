@@ -1,5 +1,5 @@
 import React,{useEffect,useRef} from 'react'
-import {View,Animated,Easing,Platform} from 'react-native'
+import {View,Animated,AppState,Easing,Platform} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {ArrowFace,useScreen,Pic,T,Tap,Sky,fill,white,ink,row,center,gold} from './ui'
 import {art} from './art'
@@ -35,25 +35,44 @@ export function drift(duration:number,amplitude:number,delay=0){
    return Animated.timing(value,{toValue,duration:time,easing:Easing.inOut(Easing.sin),useNativeDriver:native})
   }
   const flight=Animated.sequence([Animated.delay(delay),Animated.loop(Animated.sequence([go(amplitude,duration),go(0,duration)]))])
-  flight.start()
-  return ()=>flight.stop()
+  if(AppState.currentState!=='background')flight.start()
+  const listener=AppState.addEventListener('change',state=>{
+   if(state==='active'){flight.reset();flight.start()}
+   else flight.stop()
+  })
+  return ()=>{listener.remove();flight.stop()}
  },[duration,reduced,calm,amplitude,delay])
  return value
 }
+// Solar centres in the 1170 by 2532 Blender masters. Keep the same focal
+// point when a taller screen crops the edges or a wide one trims the base.
+const anchors=[[.5,.2],[.709,.187],[.303,.184],[.746,.193],[.737,.162],[.28,.187]]
+const phaseLight={
+ dawn:['#473C8644','#FFD2AD30','#88DDE219','#6854A137'],
+ golden:['#74295736','#FF933643','#FA6D321A','#61215054'],
+ night:['#040727A3','#0D1E607B','#01387A5A','#070936A8']
+} as const
 export function SkyWorld({world,flight=true}:{world:number,flight?:boolean}){
  const {w,h}=useScreen(),realm=realms[world]
  const id=realm.key
- const hour=new Date().getHours()
+ const hour=useRef(new Date().getHours()).current
  const phase=hour<5||hour>=21?'night':hour<8?'dawn':hour<17?'noon':'golden'
- const night=phase==='night'
  const size=Math.min(w*.37,h*.171),right=world===5||world===2
  const flying=flight&&world!==0
- const x=drift(8600,flying?(right?-w*.05:w*.05):0),y=drift(2120,flying?-8:0),depth=drift(6500,world===2?-6:0,200)
- return <View style={{...fill,overflow:'hidden'}} pointerEvents="none">
-  {world===0?<Sky phase={phase}/>:<>
-    <Pic name={'realm/sky/'+id} size={w} style={{height:h}} fit="stretch"/>
-    {world===2&&<Animated.View style={{...fill,transform:[{scale:1.024},{translateY:depth}]}}><Pic name="realm/parallax/meridian" size={w} style={{height:h}} fit="stretch"/></Animated.View>}
-    {phase!=='noon'&&<View style={{...fill,backgroundColor:night?'#08194D':'#FF8037',opacity:night?.14:.08}}/>}
+ const x=drift(8600,flying?(right?-w*.05:w*.05):0),y=drift(2120,flying?-8:0),depth=drift(6500,flight&&world===2?-6:0,200)
+ const bank=world===1||world===2||world===4
+ const wind=drift(16800,flight&&(bank||world===0)?w*.045:0,550)
+ const [ax,ay]=anchors[world]??anchors[0]
+ const width=Math.max(w,h*390/844),height=width*844/390
+ const crop={position:'absolute' as const,top:(h-height)*ay,left:(w-width)*ax,height}
+ return <View testID={'sky-'+id+'-'+phase} style={{...fill,overflow:'hidden'}} pointerEvents="none">
+  {world===0?<Sky phase={phase} breeze={flight?wind:undefined}/>:<>
+    <Pic name={'realm/sky/'+id} size={width} style={crop}/>
+    {world===2&&<Animated.View style={{...fill,transform:[{scale:1.024},{translateY:depth}]}}><Pic name="realm/parallax/meridian" size={width} style={crop}/></Animated.View>}
+    {phase!=='noon'&&<LinearGradient colors={phaseLight[phase]} locations={[0,.22,.51,1]} style={fill}/>}
+    {bank&&<Animated.View style={{...fill,transform:[{translateX:wind}]}}>
+     <Pic name={'realm/sky/cloud-'+phase+'-2'} size={w*.4} style={{height:w*.24,position:'absolute',top:h*.215,left:ax<.5?w*.69:-w*.21,opacity:world===4?.48:.65}}/>
+    </Animated.View>}
     {flight&&<Animated.View style={{position:'absolute',top:Math.max(h*.154,133),left:right?w-size:w*.002,transform:[{translateX:x},{translateY:y}]}}>
      <Pic name={'realm/flight/'+id} size={size} style={{height:size*2/3}}/>
     </Animated.View>}

@@ -1,6 +1,6 @@
 # Bottom navigation study
 
-Five working bars used the same account fixture, four destinations and original icon set. The reference route starts in Petalreach with one round and a best of 70. On the development study revision, export the app, point GAME_URL at its loopback host, set NAV_STUDY to 1, then run `node tests/navigation.mjs` with BROWSER set to chromium and webkit. Use the same script without NAV_STUDY for the selected release bar.
+Five working bars used the same account fixture, four destinations and original icon set. The reference route starts in Petalreach with one round and a best of 70. On study revision `bebe7cc`, export the app, point GAME_URL at its loopback host, set NAV_STUDY to 1, then run `node tests/navigation.mjs` with BROWSER set to chromium and webkit. Use the same script without NAV_STUDY for the selected release bar.
 
 ![Five directions on a 390-wide viewport, English](compare-390.png)
 ![Five directions on a 320-wide viewport, Serbian large text](compare-320.png)
@@ -13,7 +13,7 @@ Five working bars used the same account fixture, four destinations and original 
 | Banner | Strong signal, ambiguous red | Red looks like an alert | Lower notch touches text |
 | Case | Clear centre seats | Curved case holds together at 390 | Outer active seat and case merge on narrow screens |
 
-Three independent reviewers of both sheets preferred Pier. The initial preference during integration was Case. The compact end seats and the reviewers' observations changed the selection. Fix the elongated left reflection and add vertical clearance for the compass and helmet. This is a studio judgement. Fresh players have yet to try finding a destination without help.
+Three independent reviewers of both sheets preferred Pier. The initial preference during integration was Case. The compact end seats and the reviewers' observations changed the selection. The selected build shortens the reflection and keeps the compact icon clear of the upper rim. [Revised Hero at 320](refined-hero-sr.png) · [Revised Map at 390](refined-map.png). This is a studio judgement. Fresh players have yet to try finding a destination without help.
 
 ## Evidence and boundaries
 

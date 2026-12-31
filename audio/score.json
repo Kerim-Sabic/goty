@@ -1,0 +1,98 @@
+[
+  {
+    "key": "cloudbreak",
+    "length": 34.3,
+    "bpm": 84,
+    "inst": [
+      "felt piano",
+      "pizzicato strings",
+      "airy flute"
+    ],
+    "take": "music-34.3s-1bddf19bde25.wav",
+    "gain": 4,
+    "sourceSha256": "34a85559052e223aa6c8dfeb58bb383607a24e4eb7f70540cf687df6f40df7e7",
+    "sha256": "3cda2b373e2f2ea67b5e25234538a682ed819c78914f2176321e201ecff611c1",
+    "integratedLUFS": -21.1,
+    "peakDBTP": -7.5
+  },
+  {
+    "key": "petalreach",
+    "length": 31.6,
+    "bpm": 76,
+    "inst": [
+      "wooden mallets",
+      "nylon string guitar",
+      "breathy reed"
+    ],
+    "take": "music-31.6s-5a69ebf03a1c.wav",
+    "gain": 2.3,
+    "sourceSha256": "8628aa817c18b24ed3cf642ec3ce45fbca25b83436c56c58a83452b4d12d3649",
+    "sha256": "d762b7f2b6106160e9e7465dd7fafa78a6c7496597f618efde5c4268d110bab7",
+    "integratedLUFS": -21,
+    "peakDBTP": -3.6
+  },
+  {
+    "key": "meridian",
+    "length": 30,
+    "bpm": 96,
+    "inst": [
+      "muted piano",
+      "pizzicato cello",
+      "brushed metal"
+    ],
+    "take": "music-30s-9f8e1ac239e2.wav",
+    "gain": 8.1,
+    "sourceSha256": "a9fce4b28c9ad720352998feb1ae147a9317763fce2b272dc6f1b8192d1a6a4c",
+    "sha256": "ab45baced35c950c8f0e488978556ed37be2944c7ad6cdb2dbf35cf52d592e0b",
+    "integratedLUFS": -21.4,
+    "peakDBTP": -9.3
+  },
+  {
+    "key": "emberfall",
+    "length": 35.1,
+    "bpm": 82,
+    "inst": [
+      "bowed low strings",
+      "soft horn",
+      "frame drum"
+    ],
+    "take": "music-35.1s-54757c2cbb1c.wav",
+    "gain": 13.8,
+    "sourceSha256": "b836f06cae773a4700ad82ba2105884669376f87087ab52fafb314c1830b8d5e",
+    "sha256": "8e44a56fdc5007e803fde68a19b977356ddb5078de991ac024cac8ec0170fda9",
+    "integratedLUFS": -21.6,
+    "peakDBTP": -11.2
+  },
+  {
+    "key": "frostveil",
+    "length": 35.3,
+    "bpm": 68,
+    "inst": [
+      "felt keys",
+      "low strings",
+      "glass harmonics"
+    ],
+    "take": "music-35.3s-07e85a03eab2.wav",
+    "gain": 22.5,
+    "sourceSha256": "568408af28782df2c0f260975a73cf5ca94ea5ac344d29c902952ef88617ee08",
+    "sha256": "be4dc3942730dfc356ed92f407ca64fd90363c9d662210a8a833f92a1783b209",
+    "integratedLUFS": -21.8,
+    "peakDBTP": -6.4
+  },
+  {
+    "key": "sunken-crown",
+    "length": 33.1,
+    "bpm": 72.5,
+    "inst": [
+      "harp",
+      "bass clarinet",
+      "gentle bowed textures"
+    ],
+    "take": "music-33.1s-adf6d3515dc4.wav",
+    "gain": 3,
+    "sourceSha256": "9ee435ada0888bff6f9d57da448fa0c534bef30bf096b7a2f44e37c6523c81a6",
+    "sha256": "88775f3dd016f816c14c685935d5f410657385f52e2275d938527dc8b99115f8",
+    "integratedLUFS": -21.5,
+    "peakDBTP": -6.8
+  }
+]

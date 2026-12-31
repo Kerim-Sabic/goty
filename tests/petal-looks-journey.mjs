@@ -70,7 +70,7 @@ async function exercise(b,locale,width,height,setting){
    await id('expedition').waitFor()
    if(i<2){
     assert.equal(await id('route-outfits').count(),0)
-    if(i===0&&width===320){
+    if(i===0){
      await id('route-map').tap()
      await p.getByRole('button',{name:translate(locale,'Hero'),exact:true}).last().tap()
      await id('hero-keepers').tap()
@@ -81,6 +81,7 @@ async function exercise(b,locale,width,height,setting){
      for(const x of petalLooks){
       await tap(x.index)
       assert.equal(await id('petal-equip').count(),0)
+      assert.equal(await id('petal-return').count(),1)
       await check()
      }
      await tap('return')
@@ -172,7 +173,10 @@ async function exercise(b,locale,width,height,setting){
   await shot('error').catch(()=>{})
   console.error(tag,errors,await p.locator('body').innerText().then(t=>t.slice(0,280)))
   throw e
- }finally{await context.close()}
+ }finally{
+  await p.unrouteAll({behavior:'ignoreErrors'})
+  await context.close()
+ }
 }
 
 for(const engine of [chromium,webkit]){
@@ -183,4 +187,5 @@ for(const engine of [chromium,webkit]){
    for(const x of outcomes)if(x.status==='rejected')throw x.reason
   }
  }finally{await b.close()}
+ console.log(engine.name(),'closed')
 }

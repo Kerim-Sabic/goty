@@ -1,5 +1,5 @@
 import {validBook} from './expedition.ts'
-import {roles,atlasCards,type Save} from './progress.ts'
+import {roles,readSettings,atlasCards,type Save} from './progress.ts'
 import {ids} from './common.ts'
 import {mirrorRights} from './receipts.ts'
 import type {World} from './world.ts'
@@ -49,7 +49,7 @@ export function restoreBackup<T extends Copy>(copy:T,verified:string[]):T{
 export function publicBackup<T extends Copy>(j:T):T{
  if(!shapeOfBackup(j))throw Error('Corrupt journey')
  const save=mirrorRights(j.save,[])
- const copy={...j,save:{...save,settings:{...save.settings,alerts:false}}}
+ const copy={...j,save:{...save,settings:{...readSettings(save.settings),alerts:false}}}
  Reflect.deleteProperty(copy,'lastSettlement')
  return copy
 }

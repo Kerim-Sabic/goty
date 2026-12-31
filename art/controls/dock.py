@@ -57,15 +57,22 @@ def sparkle(x,y,z,r,mt,count=4,angle=pi/2):
     chip([(x+cos(angle+i*pi/count)*r*(.53 if i%2 else 1),y+sin(angle+i*pi/count)*r*(.53 if i%2 else 1))
         for i in range(2*count)],z,2.9,mt,.65)
 
+# Keep the oblique edge key outside the frame, also on full-width metal.
+for lamp in s.objects:
+    if lamp.type=='LIGHT' and lamp.location.x < -6:
+        lamp.location.x=-10.5
+        lamp.location.z=3
+        lamp.rotation_euler=(-lamp.location).to_track_quat('-Z','Y').to_euler()
+
 # 1. A fluted pier spans all four seats. The active seat is a lantern.
 begin(392,80)
-plate('Harbour rail',408,89,-6,0,ocean,brass,r=8)
+plate('Harbour rail',420,92,-7,0,ocean,brass,r=7)
 for x in [-98,0,98]:
     casting('Channel',2.8,48,1,0,[(0,5,0),(.7,5.8,1)],'pebble',[ink,sapphire],x)
-    for y in [-27,27]:disc(x,y,5,2.04,brass)
+    for y in [-27,27]:disc(x,y,5,1.72,brass)
 render('pier')
 begin(98,80)
-plate('Glow',94,76,1,0,jade,brass,'shield',16)
+plate('Glow',92,76,0,0,jade,brass,'shield',18)
 for x in [-36,36]:sparkle(x,9,6,4.1,goldlight)
 render('lantern')
 # 2. Freestanding ceramic pontoons.

@@ -3,6 +3,7 @@ import {Asset} from 'expo-asset'
 import {createAudioPlayer,setAudioModeAsync,type AudioPlayer} from 'expo-audio'
 import * as haptics from 'expo-haptics'
 import {bank} from './bank'
+import {scoreForeground,lowerScore} from './score'
 
 const web=Platform.OS==='web'
 const media=new Map<number,HTMLAudioElement>()
@@ -10,6 +11,8 @@ const native=new Map<number,AudioPlayer>()
 const decoded=new Map<number,Promise<AudioBuffer>>()
 const longClips=new Set<number>()
 const playing=new Set<AudioBufferSourceNode>()
+const keyed=new Map<string,()=>void>()
+let bedVolume:((v:number)=>void)|undefined
 let ctx:AudioContext|undefined
 let audible=true,buzz=true,foreground=true
 let ambienceGain=1, effectGain=.74
@@ -21,7 +24,12 @@ const cooldowns:Record<string,number>={button:65,stretching:150,'score-tick':70,
 export function mix(effects:number,ambience:number){
   effectGain=Math.min(1,Math.max(0,effects))
   const level=Math.min(1,Math.max(0,ambience))
-  if(ambienceGain!==level){ambienceGain=level;syncLoop()}
+  if(ambienceGain!==level){
+    const was=ambienceGain
+    ambienceGain=level
+    if(was&&level&&bedVolume)bedVolume(level)
+    else syncLoop()
+  }
 }
 let bed='',requested='',accelerated=false,stopBed=()=>{},epoch=0
 function buffer(id:number){
@@ -83,29 +91,35 @@ export function warm(){
  }
 }
 export function configureAudio(sound:boolean,hapticsOn:boolean){
- audible=sound;buzz=hapticsOn
- syncLoop()
- if(!sound)silence()
+ buzz=hapticsOn
+ if(audible&&!sound)silence(true)
+ audible=sound
 }
-function silence(){
+function silence(contactsOnly=false){
  epoch++
- for(const s of playing)s.stop()
- for(const p of native.values())p.pause()
- for(const p of media.values())p.pause()
+ for(const stop of keyed.values())stop()
+ keyed.clear()
+ for(const s of playing)if(!contactsOnly||!s.loop)s.stop()
+ for(const p of native.values())if(!contactsOnly||!p.loop)p.pause()
+ for(const p of media.values())if(!contactsOnly||!p.loop)p.pause()
 }
 export function audioForeground(active:boolean){
  if(active===foreground)return
  foreground=active
+ scoreForeground(active)
  syncLoop()
  if(!active)silence()
 }
 function play(name:string,rate:number,loop=false){
  const takes=bank[name]
- if(!takes||!audible||!foreground)return ()=>{}
+ if(!takes||(!loop&&!audible)||!foreground)return ()=>{}
  const now=performance.now()
  if(!loop && now-(last[name]??-Infinity)<(cooldowns[name]??25))return ()=>{}
  last[name]=now
- const volume=(levels[name]??.9)*(loop?ambienceGain:effectGain)
+ const base=levels[name]??(loop?.56:.87)
+ const volume=base*(loop?ambienceGain:effectGain)
+ const repeat=!loop&&/^(dial-turn|stretching|score-tick|button|territory-ripple)$/.test(name)
+ if(repeat)keyed.get(name)?.()
  if(!volume)return ()=>{}
  const index=picked[name]===undefined?(firstTake.get(name)??Math.floor(Math.random()*takes.length)):(picked[name]+1+Math.floor(Math.random()*(takes.length-1)))%takes.length
  firstTake.delete(name)
@@ -120,7 +134,9 @@ function play(name:string,rate:number,loop=false){
      p.loop=loop;p.preservesPitch=false;p.volume=volume;p.playbackRate=rate
      if(p.currentTime)p.currentTime=0
      let stopped=false
-     const resume=()=>{if(!stopped&&audible)void p.play().catch(()=>{})}
+     if(loop)bedVolume=v=>{p.volume=base*v}
+     if(repeat)keyed.set(name,()=>p.pause())
+     const resume=()=>{if(!stopped&&foreground&&(loop||audible))void p.play().catch(()=>{})}
      void p.play().catch(()=>{if(loop&&!stopped)window.addEventListener('pointerdown',resume,{once:true})})
      return ()=>{stopped=true;window.removeEventListener('pointerdown',resume);p.pause();p.loop=false}
    }
@@ -131,9 +147,17 @@ function play(name:string,rate:number,loop=false){
    source.playbackRate.value=rate
    const gain=ac.createGain()
    gain.gain.value=volume
+   if(loop)bedVolume=v=>gain.gain.setTargetAtTime(base*v,ac.currentTime,.035)
+   if(repeat)keyed.set(name,()=>{
+     cancelled=true
+     if(playing.has(source)){
+       gain.gain.setTargetAtTime(.0001,ac.currentTime,.009)
+       source.stop(ac.currentTime+.044)
+     }
+   })
    source.connect(gain).connect(ac.destination)
    source.onended=()=>{playing.delete(source);source.disconnect();gain.disconnect()}
-   void buffer(id).then(b=>{if(cancelled||ver!==epoch||(!loop&&performance.now()-now>240))return;source.buffer=b;playing.add(source);source.start()}).catch(()=>{})
+   void buffer(id).then(b=>{if(cancelled||(!loop&&ver!==epoch)||(!loop&&performance.now()-now>240))return;source.buffer=b;playing.add(source);source.start()}).catch(()=>{})
    return ()=>{cancelled=true;if(playing.has(source)){
     const time=ac.currentTime
     gain.gain.setTargetAtTime(.001,time,.035)
@@ -141,6 +165,8 @@ function play(name:string,rate:number,loop=false){
    }}
  }
  const p=player(id)
+ if(loop)bedVolume=v=>{p.volume=base*v}
+ if(repeat)keyed.set(name,()=>{if(native.get(id)===p)p.pause()})
  p.volume=volume;p.loop=loop;p.shouldCorrectPitch=false;p.playbackRate=rate
  if(p.currentTime>0)void p.seekTo(0,0,0).catch(()=>{})
  p.play()
@@ -151,17 +177,18 @@ export function ambient(name:string,fast=false){
  syncLoop()
 }
 function syncLoop(){
- const next=requested&&audible&&foreground&&ambienceGain?requested+(accelerated?'!':''):''
+ const next=requested&&foreground&&ambienceGain?requested+(accelerated?'!':''):''
  if(bed===next)return
- stopBed();bed=next
+ stopBed();bedVolume=undefined;bed=next
  stopBed=next?play(requested,accelerated?1.15:1,true):()=>{}
 }
 export function fx(name='button',rate=1){
  if(!foreground)return
  if(name==='button'&&ctx?.state==='suspended')void ctx.resume().catch(()=>{})
+ if(audible&&['score-lands','great-hit','object-lands','hex-flips','level-up','pin-lands'].includes(name))lowerScore()
  play(name,rate*(.96+Math.random()*.08))
  if(!buzz)return
  const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','dial-turn','dial-locks'].includes(name)?'Light':null
- if(name==='wall-falls'&&Platform.OS==='android')Vibration.vibrate(440)
+ if(name==='wall-falls'&&Platform.OS==='android')Vibration.vibrate(42)
  else if(weight)void haptics.impactAsync(haptics.ImpactFeedbackStyle[weight]).catch(()=>{})
 }

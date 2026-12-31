@@ -114,11 +114,18 @@ export function CTA({label,accessibilityLabel,onPress,disabled,icon,style,testID
   </Tap>
 }
 export const skies={noon:['#2189DC','#77D7FD','#C7EDFF','#59B8EA'],dawn:['#4477B2','#EEA987','#FFEFC6','#78B5DA'],golden:['#3683B5','#FFB869','#FFF1C6','#EB9073'],night:['#07152F','#17407A','#266397','#183760']} as const
-export function Sky({phase='noon'}:{phase?:keyof typeof skies}){
+export function Sky({phase='noon',breeze}:{phase?:keyof typeof skies,breeze?:Animated.Value}){
  const {w,h}=useScreen()
+ const layers=[
+   [[.03,.57,.59],[.146,-.17,.51],[.20,.3,.28],[.61,-.32,.62],[.63,.45,.68]],
+   [[.16,.7,.72],[.3,-.47,.69],[.54,.73,.5],[.68,-.24,.86],[.716,.37,.9],[.79,-.5,1.05]]
+ ]
  return <LinearGradient colors={skies[phase]} locations={[0,.29,.72,1]} style={{...fill,overflow:'hidden'}} pointerEvents="none">
-   {[[.15,-.29,.7],[.04,.65,.55],[.25,.74,.56],[.44,-.46,.67],[.51,.64,.76],[.67,-.28,.78],[.73,.5,.83],[.85,-.16,.65]].map(([y,x,u],i)=>
-     <Pic key={i} name={'icons/cloud'+i%3} size={w*u} style={{position:'absolute',top:y*h,height:w*u*.6,left:x*w,opacity:phase==='night'?.22:i%2?.53:.8}}/>)}
-   {[.22,.28,.35,.82,.76].map((x,i)=><Pic name="icons/bird" size={i%2?16:25} key={x} style={{position:'absolute',left:w*x,top:(i>2?.185:.266)*h+(i%2)*12,transform:[{rotate:i%2?'-16deg':'12deg'}]}}/>)}
+  {layers.map((layer,k)=><Animated.View key={k} style={{...fill,opacity:k?.95:.61,
+   transform:breeze?[{translateX:Animated.multiply(breeze,k?1:.35)}]:undefined}}>
+   {layer.map(([y,x,u],i)=><Pic key={i} name={'realm/sky/cloud-'+phase+'-'+(i+k)%3}
+      size={w*u} style={{position:'absolute',top:y*h-w*u*.14,height:w*u*.6,left:x*w}}/>)}
+  </Animated.View>)}
+  {phase!=='night'&&[.24,.29,.36].map((x,i)=><Pic name="icons/bird" size={i===1?20:15} key={x} style={{position:'absolute',left:w*x,top:.241*h+(i%2)*10,transform:[{rotate:i%2?'-16deg':'12deg'}]}}/>)}
  </LinearGradient>
 }

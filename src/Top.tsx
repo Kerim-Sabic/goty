@@ -142,12 +142,12 @@ function Play({round,exit,finish,progress,target}:Props){
    if(end){finish({picks});return}
    advance(index+1)
  }
- const keyRef=useRef({choose,about,reveal})
- keyRef.current={choose,about,reveal}
- useEffect(()=>{
+ const keyRef=useRef({choose,about,reveal,next})
+ keyRef.current={choose,about,reveal,next}
+ React.useLayoutEffect(()=>{
    if(Platform.OS!=='web')return
    const onKey=(e:KeyboardEvent)=>{
-     if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+     if(e.repeat||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
      const tag=(e.target as HTMLElement|null)?.tagName
      if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return
      const s=keyRef.current
@@ -155,6 +155,7 @@ function Play({round,exit,finish,progress,target}:Props){
        if(e.key==='Escape'){e.preventDefault();show(false)}
        return
      }
+     if(s.reveal&&e.key==='Enter'&&document.activeElement===document.body){e.preventDefault();s.next()}
      if(!s.reveal){
        if(e.key==='ArrowLeft'){e.preventDefault();s.choose(0)}
        else if(e.key==='ArrowRight'){e.preventDefault();s.choose(1)}

@@ -20,7 +20,7 @@ sources = [
     "content/touchdown/LICENSE.md", "content/top/panels.json", "content/lasso/groups.json",
     "docs/credits.md", "content/events/schedule.json",
 ]
-sources += [f"server/{name}.ts" for name in ("local", "contract", "engine", "store", "registry", "rooms", "looks", "gifts", "supabase")]
+sources += [f"server/{name}.ts" for name in ("local", "contract", "engine", "store", "registry", "rooms", "looks", "gifts", "crossing", "supabase")]
 sources += [f.relative_to(root).as_posix() for f in (root / "packages/game-core").glob("*.ts")]
 sources += [f.relative_to(root).as_posix() for f in (root / "licenses").glob("*") if f.suffix in (".md",".txt")]
 with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=5) as z:

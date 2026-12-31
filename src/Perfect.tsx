@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { View, Pressable, Text } from 'react-native'
+import { View, Pressable, Text, Platform, AppState } from 'react-native'
 import {
   Canvas,
   Circle,
@@ -92,6 +92,7 @@ type Copy = {
   mixHint: string
   lockColor: string
   lockAngle: string
+  keys: string
   redrawHint: string
   resliceHint: string
   holdSteady: string
@@ -167,6 +168,7 @@ const COPY: Record<Locale, Copy> = {
     mixHint: 'Mix the shade from memory',
     lockColor: 'Lock glaze',
     lockAngle: 'Lock angle',
+    keys: 'Arrows move · Space starts and ends · Esc cancels',
     redrawHint: 'Trace a fuller loop in one stroke',
     resliceHint: 'Drag all the way across the tile',
     holdSteady: 'Tap the watch on 7.00 seconds',
@@ -252,6 +254,7 @@ const COPY: Record<Locale, Copy> = {
     mixHint: 'Umiješaj nijansu po sjećanju',
     lockColor: 'Potvrdi boju',
     lockAngle: 'Potvrdi ugao',
+    keys: 'Strelice za pomak · Razmak za početak i kraj · Esc za prekid',
     redrawHint: 'Nacrtaj veći krug jednim potezom',
     resliceHint: 'Povuci crtu skroz preko pločice',
     holdSteady: 'Zaustavi tačno na 7,00 sekundi',
@@ -337,6 +340,7 @@ const COPY: Record<Locale, Copy> = {
     mixHint: 'Umiješaj nijansu po sjećanju',
     lockColor: 'Potvrdi boju',
     lockAngle: 'Potvrdi kut',
+    keys: 'Strelice za pomak · Razmak za početak i kraj · Esc za prekid',
     redrawHint: 'Nacrtaj puniji krug jednim potezom',
     resliceHint: 'Povuci rez skroz preko pločice',
     holdSteady: 'Zaustavi točno na 7,00 sekundi',
@@ -422,6 +426,7 @@ const COPY: Record<Locale, Copy> = {
     mixHint: 'Умешај нијансу по сећању',
     lockColor: 'Потврди боју',
     lockAngle: 'Потврди угао',
+    keys: 'Стрелице за померање · Размак за почетак и крај · Esc за прекид',
     redrawHint: 'Нацртај већи круг једним потезом',
     resliceHint: 'Повуци црту скроз преко плочице',
     holdSteady: 'Заустави тачно на 7,00 секунди',
@@ -922,6 +927,99 @@ function PerfectSession(props: PlayProps<PerfectRound, PerfectMoves>) {
 // 1. Chalk Circle Craft
 // ============================================================
 
+type PadKey = Partial<Pick<KeyboardEvent,'key'|'metaKey'|'ctrlKey'|'shiftKey'|'altKey'|'repeat'|'isComposing'>> & {
+  preventDefault:()=>void
+  stopPropagation:()=>void
+}
+
+// Both pointer and keyboard draw the same unassisted stroke. Only an explicit
+// release may score it. A lost pointer must not spend one of the three attempts.
+function usePencil(size: number, locked: boolean, c: Copy, hint: (s:string)=>void,
+  start:(p:Point)=>void, move:(p:Point)=>void, finish:(cancelled:boolean)=>void) {
+  const source = useRef<'pointer'|'keyboard'|null>(null)
+  const cursor = useRef({x:.2,y:.5})
+  const [dot, show] = useState<Point|null>(null)
+  const end = (cancelled:boolean) => {
+    if (!source.current) return
+    source.current = null
+    finish(cancelled)
+  }
+  const interrupt = useRef(()=>{})
+  interrupt.current = () => { end(true); show(null) }
+  useEffect(()=>{
+    const cancel = ()=>interrupt.current()
+    const sub = AppState.addEventListener('change', state=>{ if(state!=='active') cancel() })
+    if(Platform.OS==='web') window.addEventListener('blur',cancel)
+    return ()=>{
+      sub.remove()
+      if(Platform.OS==='web') window.removeEventListener('blur',cancel)
+    }
+  },[])
+  useEffect(()=>{interrupt.current()},[size])
+  const point = (p:Point)=>({x:clampN(p.x/size,-.08,1.08), y:clampN(p.y/size,-.08,1.08)})
+  const pan = usePanGesture({
+    runOnJS:true, minDistance:0, maxPointers:1,
+    onBegin:e=>{
+      if(locked)return
+      show(null)
+      source.current='pointer'
+      start(point(e))
+    },
+    onUpdate:e=>{if(source.current==='pointer')move(point(e))},
+    onFinalize:e=>{if(source.current==='pointer')end(e.canceled)},
+  })
+  const keyboard = Platform.OS!=='web'||locked ? {} : {
+    tabIndex:0 as const, accessibilityHint:c.keys,
+    onFocus:()=>{if(!source.current){show(cursor.current);hint(c.keys)}},
+    onBlur:()=>{if(source.current==='keyboard')end(true);show(null);if(!source.current)hint('')},
+    onKeyDownCapture:(e:PadKey)=>{
+      if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||source.current==='pointer')return
+      // Capture before gesture-handler translates Space/Enter into a tap at (0,0).
+      const k=e.key==='Enter'?' ':e.key??''
+      if(k===' ')e.stopPropagation()
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Escape'].includes(k))return
+      e.preventDefault()
+      if(k==='Escape'){end(true);hint(c.keys);return}
+      if(k===' '){
+        if(e.repeat)return
+        if(source.current)end(false)
+        else {source.current='keyboard';start(cursor.current);hint(c.keys)}
+        return
+      }
+      const d=e.shiftKey ? .01 : .05
+      const p={x:clampN(cursor.current.x+d*(Number(k==='ArrowRight')-Number(k==='ArrowLeft')),0,1),
+        y:clampN(cursor.current.y+d*(Number(k==='ArrowDown')-Number(k==='ArrowUp')),0,1)}
+      if(!source.current)hint(c.keys)
+      show(p)
+      cursor.current=p
+      if(source.current)move(p)
+    },
+  }
+  const nib=dot&&!locked ? <>
+    <Circle cx={dot.x*size} cy={dot.y*size} r={7} color={ink}/>
+    <Circle cx={dot.x*size} cy={dot.y*size} r={5} color={gold}/>
+  </> : null
+  return {pan,keyboard,nib}
+}
+
+function adjustable(value:number, min:number, max:number, step:number, change:(n:number)=>void, disabled:boolean){
+  if(disabled)return {}
+  const adjust=(by:number)=>change(clampN(value+step*by,min,max))
+  return {
+    'aria-valuemin':min,'aria-valuemax':max,'aria-valuenow':value,
+    accessibilityActions:[{name:'increment'},{name:'decrement'}],
+    onAccessibilityAction:(e:{nativeEvent:{actionName:string}})=>adjust(e.nativeEvent.actionName==='increment'?1:-1),
+    ...(Platform.OS==='web'?{tabIndex:0 as const,onKeyDownCapture:(e:PadKey)=>{
+      if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();return}
+      if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return
+      const sign=['ArrowRight','ArrowUp'].includes(e.key??'')?1:['ArrowLeft','ArrowDown'].includes(e.key??'')?-1:0
+      if(!sign)return
+      e.preventDefault()
+      adjust(sign*(e.shiftKey?5:1))
+    }}:{}),
+  }
+}
+
 function CircleCraft({
   test,
   size,
@@ -944,7 +1042,6 @@ function CircleCraft({
   const [pts, setPts] = useState<Point[]>([])
 
   const ptsRef = useRef<Point[]>([])
-  const innerRef = useRef(inner)
   const lockedRef = useRef(!!evaluation)
   const testRef = useRef(test)
   const diffRef = useRef(difficulty)
@@ -952,29 +1049,21 @@ function CircleCraft({
   const onHintRef = useRef(onHint)
   const lastFxRef = useRef(0)
 
-  innerRef.current = inner
   lockedRef.current = !!evaluation
   testRef.current = test
   diffRef.current = difficulty
   onCommitRef.current = onCommit
   onHintRef.current = onHint
 
-  const pan = usePanGesture({
-    runOnJS: true,
-    minDistance: 0,
-    maxPointers: 1,
-    onBegin: (e) => {
+  const {pan, keyboard, nib} = usePencil(inner, !!evaluation, c, onHint, p => {
       if (lockedRef.current) return
-      const s = innerRef.current
-      const p = { x: clampN(e.x / s, -0.08, 1.08), y: clampN(e.y / s, -0.08, 1.08) }
       ptsRef.current = [p]
       setPts([p])
       onHintRef.current('')
     },
-    onUpdate: (e) => {
+    p => {
       if (lockedRef.current) return
-      const s = innerRef.current
-      const p = { x: clampN(e.x / s, -0.08, 1.08), y: clampN(e.y / s, -0.08, 1.08) }
+
       const arr = ptsRef.current
       const prev = arr[arr.length - 1]
       if (!prev || Math.hypot(p.x - prev.x, p.y - prev.y) >= 0.008) {
@@ -988,14 +1077,14 @@ function CircleCraft({
         }
       }
     },
-    onFinalize: () => {
+    cancelled => {
       if (lockedRef.current) return
       const raw = ptsRef.current
       let arc = 0
       for (let i = 1; i < raw.length; i++) {
         arc += Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y)
       }
-      if (raw.length < 8 || arc < 0.25) {
+      if (cancelled || raw.length < 8 || arc < 0.25) {
         ptsRef.current = []
         setPts([])
         onHintRef.current(c.redrawHint)
@@ -1007,7 +1096,7 @@ function CircleCraft({
       lockedRef.current = true
       onCommitRef.current(move, ev)
     },
-  })
+  )
 
   const dPath = useMemo(() => strokeSvg(pts, inner), [pts, inner])
   const fitSvg = useMemo(() => {
@@ -1035,6 +1124,8 @@ function CircleCraft({
         <GestureDetector gesture={pan} touchAction="none">
           <View
             testID="circle-pad"
+            accessibilityLabel={c.titles.circle}
+            {...keyboard}
             collapsable={false}
             style={{ position: 'absolute', left: off, top: off, width: inner, height: inner }}
           >
@@ -1071,6 +1162,7 @@ function CircleCraft({
                   <DashPathEffect intervals={[8, 6]} />
                 </Path>
               ) : null}
+              {nib}
             </Canvas>
           </View>
         </GestureDetector>
@@ -1405,45 +1497,36 @@ function SliceCraft({
   const [drag, setDrag] = useState<{ a: Point; b: Point } | null>(null)
 
   const dragRef = useRef<{ a: Point; b: Point } | null>(null)
-  const innerRef = useRef(inner)
   const lockedRef = useRef(!!evaluation)
   const testRef = useRef(test)
   const diffRef = useRef(difficulty)
   const onCommitRef = useRef(onCommit)
   const onHintRef = useRef(onHint)
 
-  innerRef.current = inner
   lockedRef.current = !!evaluation
   testRef.current = test
   diffRef.current = difficulty
   onCommitRef.current = onCommit
   onHintRef.current = onHint
 
-  const pan = usePanGesture({
-    runOnJS: true,
-    minDistance: 0,
-    maxPointers: 1,
-    onBegin: (e) => {
+  const {pan, keyboard, nib} = usePencil(inner, !!evaluation, c, onHint, p => {
       if (lockedRef.current) return
-      const s = innerRef.current
-      const p = { x: clampN(e.x / s, -0.08, 1.08), y: clampN(e.y / s, -0.08, 1.08) }
       const d = { a: p, b: p }
       dragRef.current = d
       setDrag(d)
       onHintRef.current('')
     },
-    onUpdate: (e) => {
+    b => {
       if (lockedRef.current || !dragRef.current) return
-      const s = innerRef.current
-      const b = { x: clampN(e.x / s, -0.08, 1.08), y: clampN(e.y / s, -0.08, 1.08) }
+
       const d = { a: dragRef.current.a, b }
       dragRef.current = d
       setDrag(d)
     },
-    onFinalize: () => {
+    cancelled => {
       if (lockedRef.current || !dragRef.current) return
       const { a, b } = dragRef.current
-      if (Math.hypot(b.x - a.x, b.y - a.y) < 0.05) {
+      if (cancelled || Math.hypot(b.x - a.x, b.y - a.y) < 0.05) {
         dragRef.current = null
         setDrag(null)
         onHintRef.current(c.resliceHint)
@@ -1461,7 +1544,7 @@ function SliceCraft({
       fx('dial-locks', 0.9)
       onCommitRef.current(move, ev)
     },
-  })
+  )
 
   const mat = MATERIAL_GRADIENTS[test.material] ?? MATERIAL_GRADIENTS.terracotta
   const wholePath = useMemo(() => polySvg(test.vertices, inner), [test.vertices, inner])
@@ -1512,6 +1595,8 @@ function SliceCraft({
       <GestureDetector gesture={pan} touchAction="none">
         <View
           testID="slice-pad"
+            accessibilityLabel={c.titles.slice}
+            {...keyboard}
           collapsable={false}
           style={{ position: 'absolute', left: off, top: off, width: inner, height: inner }}
         >
@@ -1568,6 +1653,7 @@ function SliceCraft({
                 <DashPathEffect intervals={[8, 6]} />
               </Path>
             ) : null}
+            {nib}
           </Canvas>
 
           {evaluation &&
@@ -1707,6 +1793,7 @@ function PigmentSlider({
           accessibilityRole="adjustable"
           accessibilityLabel={label}
           accessibilityValue={{ min, max, now: value }}
+          {...adjustable(value,min,max,step,onChange,disabled)}
           collapsable={false}
           onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}
           style={{
@@ -2167,6 +2254,7 @@ function AngleCraft({
             accessibilityRole="adjustable"
             accessibilityLabel={c.titles.angle}
             accessibilityValue={{ min: 1, max: 179, now: angleDeg }}
+            {...adjustable(angleDeg,1,179,1,setAngleDeg,!!evaluation)}
             collapsable={false}
             style={{ position: 'absolute', left: off, top: off, width: inner, height: inner }}
           >

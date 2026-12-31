@@ -3,7 +3,7 @@ import {Keyboard,Modal,Platform,Pressable,ScrollView,View} from 'react-native'
 
 import {nobodyPanel,nobodyResult,PRIOR_WEIGHT,PROMPT_MS,type NobodyMove,type NobodyMoves,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
 import type {PlayProps} from './play'
-import {Arena,AnswerEntry} from './Arena'
+import {Arena,AnswerEntry,handText} from './Arena'
 import {center,CTA,fill,gold,Pic,row,spread,T,Tap,useScreen,white} from './ui'
 
 type Props=PlayProps<NobodyRound,NobodyMoves>
@@ -70,7 +70,7 @@ function About({strings:s,sample,clock,close}:{strings:Strings,sample:number,clo
  </Modal>
 }
 
-function Missed({result,s}:{result:NobodyResult,s:Strings}){
+function Missed({result,s,locale}:{result:NobodyResult,s:Strings,locale:NobodyRound['locale']}){
  const {w,h,large}=useScreen()
  const compact=h<735
  return <View testID="nobody-missed">
@@ -79,7 +79,7 @@ function Missed({result,s}:{result:NobodyResult,s:Strings}){
     <Pic name="icons/hand" size={20}/>
    </View>
    {result.missed.map(({qid,name,hands},i)=>
-    <View key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:9,gap:14,borderRadius:7,
+    <View accessible accessibilityLabel={name+', '+handText(hands,locale)} key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:9,gap:14,borderRadius:7,
      minHeight:compact?20:23,backgroundColor:i%2===0?'#112E50':'transparent'}}>
       <T size={compact||name.length>32?15:16} color="#E3EFFF" lines={2}
          style={{flexShrink:1,...(w<355&&large&&name.length>24?{fontSize:16}:{}),textAlign:'left',lineHeight:large?23:compact?19:21}}>{name}</T>
@@ -187,7 +187,7 @@ function Play({round,report,progress,variant,exit,finish}:Props){
  const flag=report&&miss&&!flagged?<Tap face="slate" testID="nobody-report" label={s.flag} onPress={dispute} style={{minHeight:44,paddingHorizontal:w<360?10:12}}>
     <T title color={white} size={15} lines={1} style={w<360&&large?{fontSize:15}:undefined}>{s.flag}</T>
  </Tap>:undefined
- const feedback=!!miss&&!result?<View style={{...row,gap:7,flex:1}}>
+ const feedback=!!miss&&!result?<View accessibilityLiveRegion="polite" aria-live="polite" style={{...row,gap:7,flex:1}}>
    <T color="#FFC5B7" size={15} lines={2} style={{flexShrink:1}}>{flagged?s.flagged:s.try+(calm?'':'  −2s')}</T>
    {flag}
  </View>:undefined
@@ -198,8 +198,8 @@ function Play({round,report,progress,variant,exit,finish}:Props){
     noAnswer={result&&!result.pick?(calm?'skip':'timeout'):undefined}
     clock={time(seconds)} question={panel.question} feedback={feedback} answer={answer}
     dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
-    announce={result?answer+' +'+result.score:undefined}>
-    {result?<><Missed result={result} s={s}/>
+    announce={result?[answer,result.pick&&handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
+    {result?<><Missed result={result} s={s} locale={locale}/>
      <CTA label={index===ids.length-1?s.done:s.next} testID="nobody-next" onPress={next}/>
     </>:<AnswerEntry text={text} onText={change} onSubmit={submit} label={s.submit} placeholder={s.answer}
        skip={s.pass} onSkip={calm?pass:undefined}/>}

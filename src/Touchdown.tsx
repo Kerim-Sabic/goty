@@ -320,7 +320,7 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       const cur = live.current
-      const delta = 6 / cur.zoom
+      const delta = (e.shiftKey ? 1 : 6) / cur.zoom
       if (e.key === 'ArrowUp') { e.preventDefault(); moveRef.current({...cur,lat:cur.lat+delta}) }
       else if (e.key === 'ArrowDown') { e.preventDefault(); moveRef.current({...cur,lat:cur.lat-delta}) }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); moveRef.current({...cur,lon:cur.lon-delta}) }
@@ -328,8 +328,14 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); moveRef.current({...cur,zoom:cur.zoom*1.6}) }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); moveRef.current({...cur,zoom:cur.zoom/1.6}) }
     }
+    const interrupt = () => {drag.current=null}
+    window.addEventListener('blur', interrupt)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      interrupt()
+      window.removeEventListener('blur', interrupt)
+      window.removeEventListener('keydown', onKey)
+    }
   },[map,done])
 
   const zoomButton = (by:1|-1) => <Tap testID={by>0 ? 'zoom-in' : 'zoom-out'}

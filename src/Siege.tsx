@@ -224,6 +224,20 @@ function Loadout({ c, choose, disabled, compact, message, late, bonus }: {
 }) {
   const { w,h,large } = useScreen()
   const tight = h < 655 || w < 350
+  const keys = useRef({choose,disabled})
+  keys.current={choose,disabled}
+  React.useLayoutEffect(()=>{
+    if(Platform.OS!=='web')return
+    const pick=(e:KeyboardEvent)=>{
+      if(keys.current.disabled || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing)return
+      if((e.target as HTMLElement|null)?.closest('input,textarea,select,[contenteditable=true]'))return
+      if(!/^[123]$/.test(e.key))return
+      e.preventDefault()
+      keys.current.choose(actions[Number(e.key)-1])
+    }
+    window.addEventListener('keydown',pick)
+    return ()=>window.removeEventListener('keydown',pick)
+  },[])
   return <View style={{flex:1, justifyContent:'space-evenly', paddingHorizontal:tight ? 9 : 14,
     paddingBottom:compact ? 6 : Math.max(16, h*.031), paddingTop:compact ? 0 : 10}}>
     <T testID="siege-message" size={15} color={gold} title lines={1} style={{letterSpacing:compact ? .35 : 1.4}}>{message}</T>
@@ -238,9 +252,12 @@ function Loadout({ c, choose, disabled, compact, message, late, bonus }: {
         const hot = bonus && i < 2
         return <Tap key={action} label={[c[action],desc,level].join(', ')} disabled={disabled} testID={'choice-'+action}
           style={disabled ? {flex:1,opacity:.64} : {flex:1}} onPress={() => choose(action)}>
-          <View style={{ ...center, paddingHorizontal:3, paddingTop:tight?5:compact?8:13,paddingBottom:tight?10:compact?13:18 }}>
+          <View style={{ ...center, paddingHorizontal:3, paddingTop:tight?5:compact?8:13,paddingBottom:tight?16:compact?15:18 }}>
             <CastingFace name={hot?'stone-gold':'stone-bone'}/>
-            <Pic name={'siege/'+action} size={tight ? 39 : compact ? 51 : Math.min(78,w*.185)}/>
+            {Platform.OS==='web'&&w>=480&&<View pointerEvents="none" style={{position:abs,left:10,top:10,...center,width:23,height:23,borderRadius:7,backgroundColor:navy}}>
+              <T size={15} title color={white}>{i+1}</T>
+            </View>}
+            <Pic name={'siege/'+action} size={tight ? 37 : compact ? 51 : Math.min(78,w*.185)}/>
             <T size={compact ? 18 : 21} title>{c[action]}</T>
             <T size={15} lines={1}>{desc}</T>
             <T size={15} color="#502610" lines={1}>{level}</T>

@@ -22,13 +22,25 @@ export type Save={
  chosen:boolean,world:number,heroSkins:string[],opened:number,owned:string[],landmark?:string,
  atlas:Card[],stats:Partial<Record<GameId,Stat>>,history:Entry[],
  daily:Record<string,number>,streak:number,lastDaily?:string,
- settings:{sound:boolean,haptics:boolean,reduced:boolean,large:boolean,calm:boolean,music:boolean,alerts:boolean},
+ settings:{sound:boolean,haptics:boolean,reduced:boolean,large:boolean,calm:boolean,music:boolean,score:boolean,alerts:boolean},
  crew:number|null
 }
 export function init(locale:Locale='en'):Save{
  return {version:2,started:false,locale,xp:0,rounds:0,scouts:0,role:'knight',chosen:false,world:1,skin:0,
   opened:0,heroSkins:roles.map(h=>h+'-0'),owned:[],atlas:[],stats:{},history:[],daily:{},streak:0,crew:null,
-  settings:{sound:true,haptics:true,reduced:false,large:false,calm:false,music:true,alerts:false}}
+  settings:{sound:true,haptics:true,reduced:false,large:false,calm:false,music:true,score:true,alerts:false}}
+}
+// Pre-score saves used the effects switch as a master mute. Both local and
+// cloud restores must honour it, including the first frame after restore.
+export function readSettings(raw?:Partial<Save['settings']>):Save['settings']{
+ const settings=init().settings
+ if(!raw)return settings
+ for(const key of Object.keys(settings) as (keyof typeof settings)[]){
+   const v=raw[key]
+   if(typeof v==='boolean')settings[key]=v
+ }
+ if(typeof raw.score!=='boolean')settings.score=settings.music=settings.sound&&settings.music
+ return settings
 }
 export function consumeDaily(s:Save,game:GameId,day=utcDate()):Save{
  const key=day+'/'+game

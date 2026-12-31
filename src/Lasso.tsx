@@ -182,8 +182,11 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
   const go=(value:Animated.Value,toValue:number,duration:number,easing?:(n:number)=>number)=>
     Animated.timing(value,{toValue,duration,easing,useNativeDriver:native})
   useEffect(()=>{
-    if(motion)Animated.timing(v.enter,{toValue:1,duration:210,delay:wait,easing:Easing.out(Easing.back(1.7)),useNativeDriver:native}).start()
-  },[])
+    if(!motion){v.enter.setValue(1);return}
+    const deal=Animated.timing(v.enter,{toValue:1,duration:210,delay:wait,easing:Easing.out(Easing.back(1.7)),useNativeDriver:native})
+    deal.start()
+    return ()=>deal.stop()
+  },[motion])
   useEffect(()=>{
     const before=was.current
     was.current={x,y,layout,state,pull,shake}
@@ -393,12 +396,16 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
     setNote(null)
     fx('back')
   }
+  const drawing=useRef(false)
   function strokeMove(x:number,y:number){
+    if(!drawing.current)return
     rope.current?.extend(x,y)
     const next=caught(rope.current?.path()??[],boxes,step).filter(i=>!picked.includes(i))
     setHot(old=>old.length===next.length&&old.every((n,k)=>n===next[k])?old:next)
   }
   function strokeEnd(kept:boolean){
+    if(!drawing.current)return
+    drawing.current=false
     const path=rope.current?.path()??[]
     const all=kept?caught(path,boxes,step):[],fresh=all.filter(i=>!picked.includes(i))
     rope.current?.end()
@@ -481,6 +488,7 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
       onMoveShouldSetPanResponder:moved,
       onMoveShouldSetPanResponderCapture:moved,
       onPanResponderGrant:(_,g)=>{
+        drawing.current=true
         measure()
         rope.current?.begin(g.x0-origin.current.x,g.y0-origin.current.y)
       },
@@ -519,8 +527,10 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
       event.preventDefault()
       event.stopPropagation()
     }
+    const interrupt=()=>live.current.strokeEnd(false)
+    window.addEventListener('blur',interrupt)
     window.addEventListener('keydown',down,true)
-    return ()=>window.removeEventListener('keydown',down,true)
+    return ()=>{window.removeEventListener('blur',interrupt);window.removeEventListener('keydown',down,true)}
   },[])
   const picked4=useRef(false)
   picked4.current=picked.length===4

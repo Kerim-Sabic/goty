@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {View,Platform,type PointerEvent} from 'react-native'
 import {type Locale} from '../packages/game-core/common'
-import {scaleScore} from '../packages/game-core/scale'
+import {scoreCrossing} from '../packages/game-core/crossing'
 import type {CrossingRecord,Finish} from '../packages/game-core/expedition'
 import {StageSky} from './Expedition'
 import {PetalStage} from './PetalStage'
@@ -117,12 +117,13 @@ export function Survey({locale:l,spec,finish,back,next,onLock,previous,actions}:
    if(locked.current)return
    locked.current=true
    const guess=value.current/10
-   const result={seed,guess,score:scaleScore(guess,span)}
+   const result={seed,guess,score:scoreCrossing(seed,guess)}
    onLock(result)
    reveal(result)
    roll(!reduced&&!calm)
  }
- const size=Math.floor(Math.min(w-16,(h-(short?342:425))/.68))
+ const size=Math.floor(Math.min(w-20,(h-(short?368:428))/.68))
+ const footerHeight=short?236:282
  const nudge=(by:number)=><Tap quiet testID={by>0?'survey-plus':'survey-minus'} label={by>0?'Larger':'Smaller'} hint={measure(.1)}
    disabled={by>0?ticks>=85:ticks<=10} onPress={()=>adjust(value.current+by)} style={{...center,width:52,height:52}}>
     <IconFace size={46}><T verbatim size={28} title color={white}>{by>0?'+':'−'}</T></IconFace>
@@ -147,9 +148,9 @@ export function Survey({locale:l,spec,finish,back,next,onLock,previous,actions}:
     <PetalStage width={Math.max(198,size)} progress={record?3:0} finish={finish} reference={reference} span={span} ghost={record?.guess} animate={animate}/>
    </View>
   </View>
-  <View style={{paddingHorizontal:16,gap:short?4:10,paddingBottom:short?8:20}}>
+  <View style={{paddingHorizontal:16,height:footerHeight,justifyContent:'center',gap:short?4:10,paddingBottom:short?8:20}}>
    {record?<View accessibilityLiveRegion="polite" testID="survey-answer" style={{gap:short?2:6}}>
-    <T title verbatim color={gold} size={short?21:27} style={shadow}>{t('actual')} {measure(span)}  ·  {record.score}/100</T>
+    <T title verbatim color={gold} size={short?18:27} style={shadow}>{t('actual')} {measure(span)}  ·  {record.score}/100</T>
     <T verbatim title color={white} size={short?15:19}>{t('you')} {measure(record.guess)}  ·  {difference(record.guess,span,'m',l,true)}</T>
     <T verbatim color={mint} size={short?14:17}>{decimal(span/reference,l)} {t('rails')} {record.guess!==span?'  ·  Δ '+decimal(Math.abs(record.guess-span)/reference,l)+' '+t('rails'):''}</T>
    </View>:<>
@@ -170,7 +171,7 @@ export function Survey({locale:l,spec,finish,back,next,onLock,previous,actions}:
      <Tap face="slate" label={t('reset')} testID="survey-reset" disabled={ticks===30} onPress={()=>adjust(30)} quiet style={{paddingHorizontal:12,minHeight:52}}>
       <T title verbatim size={short?14:17} color={white}>{t('reset')}</T>
      </Tap>
-     <CTA testID="survey-lock" label={t('lock')} onPress={lock} style={{flex:1}} size={short?17:22}/>
+     <CTA testID="survey-lock" label={t('lock')} onPress={lock} style={{flex:1}} size={short&&large?15:short?17:22}/>
    </View>}
   </View>
  </View>
