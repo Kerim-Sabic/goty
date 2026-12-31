@@ -92,6 +92,8 @@ export type Match = {
   state: SiegeState
   outcome: SiegeOutcome | null
   crews?: [number, number]
+  /** Set only after this match actually planted a flag in its shared realm. */
+  flagWinner?: number
   /** By seat: the look of the player sitting there, null for an empty seat or a bot. Absent from an older server. */
   looks?: (PublicLook | null)[]
 }
@@ -109,7 +111,7 @@ export type Ask = Supports & (
   | {op: 'round.report', prompt: string, text: string, locale: Locale}
   | {op: 'reports.mine'}
   | {op: 'war.join', crew?: number, as?: string}
-  | {op: 'war.state', v?: number, as?: string}
+  | {op: 'war.state', v?: number, day?: string, as?: string}
   | {op: 'war.scout', hex: number, as?: string}
   | {op: 'war.build', building: Building, region: GameId, as?: string}
   | {op: 'war.chat', code: Phrase, hex?: number | null, as?: string}
@@ -122,7 +124,8 @@ export type Ask = Supports & (
   | {op: 'duel.start', duel: string, locale?: Locale}
   | {op: 'duel.progress', duel: string, count: number}
   | {op: 'duel.state', duel: string}
-  | {op: 'siege.join', size: 1 | 5, bots?: boolean, crew?: boolean}
+  /** Opponent is the rival crew index. Omit it for the original first eligible pairing. */
+  | {op: 'siege.join', size: 1 | 5, bots?: boolean, crew?: boolean, opponent?: number}
   | {op: 'siege.state', match: string}
   | {op: 'siege.move', match: string, move: SiegeMove}
   | {op: 'siege.leave', match: string}

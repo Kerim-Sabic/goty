@@ -2,6 +2,9 @@ import type { Locale } from '../packages/game-core/common'
 
 const en = {
   title: 'SIEGE', back: 'Back', duel: 'Castle duel', team: 'Team battle', crew: 'Crew battle',
+  borders: 'Saturday battles need two neighboring crews with at least five players each.',
+  flag: 'Saturday flag',
+  occupied: 'No seats left for this battle.',
   rule: 'Break the other wall or finish with more health.', wall: 'Wall',
   join: 'Find players', botDuel: 'Play against a bot', fill: 'Play with 9 bots',
   humans: 'Players', bots: 'Bots', joining: 'Joining battle…', waiting: 'Waiting for players',
@@ -19,6 +22,9 @@ const en = {
 }
 const bs: typeof en = {
   title: 'OPSADA', back: 'Nazad', duel: 'Dvoboj tvrđava', team: 'Timska bitka', crew: 'Bitka družina',
+  borders: 'Za subotnju bitku trebaju dvije susjedne družine s najmanje pet igrača u svakoj.',
+  flag: 'Subotnja zastava',
+  occupied: 'Nema više mjesta u ovoj bici.',
   rule: 'Sruši protivnički zid ili sačuvaj više snage do kraja.', wall: 'Zid',
   join: 'Pronađi igrače', botDuel: 'Igraj protiv bota', fill: 'Igraj s 9 botova',
   humans: 'Igrači', bots: 'Botovi', joining: 'Ulazak u bitku…', waiting: 'Čekamo igrače',
@@ -41,6 +47,9 @@ export const liveCopy: Record<Locale, typeof en> = {
     busy: 'Prvo završi trenutačnu rundu.', checking: 'Čekamo poslužitelj' },
   sr: {
     title: 'ОПСАДА', back: 'Назад', duel: 'Двобој тврђава', team: 'Тимска битка', crew: 'Битка дружина',
+    borders: 'За суботњу битку потребне су две суседне дружине са по бар пет играча.',
+    flag: 'Суботња застава',
+    occupied: 'Нема више места у овој бици.',
     rule: 'Сруши противнички зид или сачувај више снаге до краја.', wall: 'Зид',
     join: 'Пронађи играче', botDuel: 'Играј против бота', fill: 'Играј са 9 ботова',
     humans: 'Играчи', bots: 'Ботови', joining: 'Улазак у битку…', waiting: 'Чекамо играче',

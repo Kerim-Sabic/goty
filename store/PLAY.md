@@ -25,6 +25,10 @@ Use two independent browser profiles or different browsers. Two tabs in a single
 
 If you see **Loading island…** for ten seconds, use **Reload island** when your connection returns. The browser can keep one local copy of the graphics engine (about 8 MB) to speed up return visits. You still need the local server to play.
 
+For a live **Siege**, each player chooses the same size in **Crew → Siege**. You can play one-on-one with two browser profiles. If everyone selects **Allow bots**, the game fills empty seats.
+
+On Saturdays (UTC), two crews with a shared border and at least five members each can fight for a flag. Open the shared map and return to **Crew → Siege**. Each side chooses the other crew by name. At least one person must join from each side. A win earns a flag for the crew and leaves the losing capital intact.
+
 If you lose the last reply in a live Siege, reopen **Crew → Siege** in the same browser profile. Choose **View battle result** to see both sides. The result link stays available for up to one day while the server is running. Continue or a new live match clears the link.
 
 Local multiplayer uses a temporary cookie and in-memory match data. Stopping the server ends shared sessions. The personal map, wardrobe and history stay in each browser profile. Stop the server with Ctrl+C. Use a fresh browser profile to start over safely. No sign-up, public hosting or live checkout is required.

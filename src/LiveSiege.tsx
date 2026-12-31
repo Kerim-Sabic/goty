@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { AppState, Modal, ScrollView, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import type { Ask, Call, Fault, Match, Reply } from '../server/contract.ts'
+import type { Ask, Call, Fault, Realm, Match, Reply } from '../server/contract.ts'
 import type { Locale } from '../packages/game-core/common.ts'
 import type { SiegeMove, SiegeOutcome } from '../packages/game-core/siege.ts'
 import type { PublicLook } from '../packages/game-core/publicLook.ts'
@@ -12,6 +12,9 @@ import { Screen, Pic, T, Tap, CTA, ArrowFace, center, row, spread, fill, useScre
 import { liveCopy, type LiveLabel } from './liveSiegeCopy'
 import { Face, Seat, lookText, useLookSheet } from './PublicLook'
 import { translate } from './words'
+import { siegePairs } from '../packages/game-core/world'
+import { crewNames } from './campaign'
+import { crewColors, symbols } from './Island'
 
 export type LiveSiegeProps = {
   call: Call
@@ -19,6 +22,7 @@ export type LiveSiegeProps = {
   size: 1 | 5
   active?: string
   crew?: boolean
+  opponent?: number
   /** Opens a page of the app. With it, an outfit seen after a battle leads to its shop page. */
   go?: (page: string) => void
   exit: () => void
@@ -152,7 +156,9 @@ function session(host: () => LiveSiegeProps, publish: (state: Lobby) => void) {
           schedule(150)
           return
         }
-        update({ phase: 'error', notice: refusal[reply.error] ?? (host().crew && reply.error === 'rule' ? 'crewRule' : 'refused') })
+        const occupied = reply.reason === 'Crew seats full' || reply.reason === 'Crew match underway'
+        update({ phase: 'error', notice: occupied ? 'occupied' :
+          refusal[reply.error] ?? (host().crew && reply.error === 'rule' ? 'crewRule' : 'refused') })
         return
       }
       if (op === 'siege.leave') return close()
@@ -178,11 +184,11 @@ function session(host: () => LiveSiegeProps, publish: (state: Lobby) => void) {
     stop, close,
     join(bots: boolean) {
       if (paused || disposed || lobby.busy || (lobby.phase !== 'idle' && lobby.phase !== 'lobby')) return
-      const { crew, size } = host()
+      const { crew, size, opponent } = host()
       needsLookup = !id
       update({ ...lobby, busy: true, phase: id ? 'lobby' : 'joining' })
       void request({ op: 'siege.join', size: lobby.match?.size ?? (crew ? 5 : size), bots,
-        crew: lobby.match ? !!lobby.match.crews : !!crew })
+        crew: lobby.match ? !!lobby.match.crews : !!crew, opponent })
     },
     leave(confirmLive: () => void) {
       if (disposed || paused || lobby.busy) return
@@ -225,9 +231,31 @@ function session(host: () => LiveSiegeProps, publish: (state: Lobby) => void) {
 type Copy = typeof liveCopy.en
 type Actions = ReturnType<typeof session>
 
-function Castles({ height }: { height: number }) {
-  const { w, reduced } = useScreen()
-  const t = useTimeline(3000, true, true, 12)
+export function CrewBattles({realm, locale, pick}: {realm: Realm; locale: Locale; pick: (opponent: number) => void}) {
+  const mine = realm.me.crew
+  const opponents = siegePairs(realm.world).flatMap(([a,b]) => mine === a ? [b] : mine === b ? [a] : [])
+  const copy = liveCopy[locale]
+  if (!opponents.length) return <T color="#C7E1FA" size={15}>{copy.borders}</T>
+  return <View testID="crew-battles" style={{gap:6}}>
+    <T title color={gold} size={18}>Saturday flag battle</T>
+    {opponents.map(i => {
+      const name = translate(locale,crewNames[i])
+      return <Tap key={i} face="blue" label={copy.crew+' · '+name} verbatim testID={'crew-siege-'+i}
+        style={{minHeight:53,paddingHorizontal:10,paddingVertical:7}} onPress={()=>pick(i)}>
+        <View style={{...row,gap:9,justifyContent:'center'}}>
+          <View style={{...center,width:30,height:30,borderRadius:15,borderColor:gold,borderWidth:1.5,backgroundColor:crewColors[i]}}>
+            <T color={gold} title size={16}>{symbols[i]}</T>
+          </View>
+          <T color={white} title size={19} style={{flexShrink:1}}>{name}</T>
+        </View>
+      </Tap>
+    })}
+  </View>
+}
+
+export function Castles({ height }: { height: number }) {
+  const { w, reduced, calm } = useScreen()
+  const t = useTimeline(3000, !calm, true, 12)
   // In a short lobby keep the flags and towers full width, cropping the lower cliffs.
   const k = Math.min(w / 1200, height / 360)
   return <View pointerEvents="none" style={{ height, overflow: 'hidden' }}>
@@ -262,7 +290,8 @@ function Cast({ match, locale, inspect, large }: { match: Match; locale: Locale;
   const face = Math.min(large ? (duel ? 88 : 58) : 46, Math.floor((Math.min(w,540) - 42 - (match.size-1)*5) / match.size))
   return <View testID="live-cast" style={{flexDirection:duel ? 'row' : 'column',justifyContent:'space-around',gap:6}}>
     {[mine, 1-mine].map(side => {
-      const team = lookText(locale, side === mine ? 'side' : 'rivals')
+      const role = lookText(locale, side === mine ? 'side' : 'rivals')
+      const team = match.crews ? role+' · '+translate(locale,crewNames[match.crews[side]]) : role
       return <View key={side} style={{gap:2,alignItems:duel ? 'center' : 'flex-start'}}>
         <T verbatim title size={15} color={side === mine ? gold : '#95DBFF'}>{team}</T>
         <View style={{...row,justifyContent:'flex-start',flexWrap:'wrap',gap:5}}>
@@ -315,6 +344,13 @@ function Result({ match, outcome, locale, inspect, next }: {
         {liveCopy[locale].wall + '   ' + match.state.hp[mine] + ' : ' + match.state.hp[1-mine]}
       </T>
     </View>
+    {match.flagWinner !== undefined && <View testID="live-flag" style={{...center,gap:2,paddingHorizontal:9}}>
+      <T verbatim color="#C7E1FA" size={15}>{liveCopy[locale].flag}</T>
+      <View style={{...row,gap:7}}>
+        <Frame name="siege/flags" rows={6} index={match.crews?.[0]===match.flagWinner?3:15} size={42} ratio={128/176}/>
+        <T title verbatim color={gold} size={19} style={{flexShrink:1}}>{translate(locale,crewNames[match.flagWinner])}</T>
+      </View>
+    </View>}
     <Cast large match={match} locale={locale} inspect={inspect}/>
     <CTA testID="live-continue" label={lookText(locale,'next')} onPress={next}/>
    </ScrollView>
@@ -337,6 +373,8 @@ function Room({ lobby, props, actions, back, inspect }: {
   const { match, phase, seconds, notice } = lobby
   const size = match?.size ?? (props.crew ? 5 : props.size)
   const crew = !!match?.crews || props.crew
+  const rival = match?.crews ? match.crews[1-sideOf(match)] : props.opponent
+  const opponent = rival === undefined ? undefined : translate(props.locale,crewNames[rival])
   const compact = h < 680 || (large && h < 750)
   const primary = compact ? {size:19,style:{minHeight:56}} : {}
   const idle = phase === 'idle', waiting = phase === 'lobby', error = phase === 'error'
@@ -377,6 +415,7 @@ function Room({ lobby, props, actions, back, inspect }: {
           <T title color={gold} size={17}>{c.wall + '   ' + size*20}</T>
         </View> : countdown && seconds ? <Clock text={String(seconds)} size={compact ? 58 : 77}/> : null}
         <T testID="live-status" title color={white} size={compact || large ? 25 : 32}>{title}</T>
+        {opponent && (idle || (waiting && !match?.looks)) && <T title color={gold} size={18} testID="live-opponent">{opponent}</T>}
         {sub ? <T size={17} color="#C7E1FA" style={{maxWidth:364}}>{sub}</T> : null}
       </View>
       {match && waiting && <Roster match={match} c={c} locale={props.locale} inspect={inspect}/>}

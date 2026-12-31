@@ -2,6 +2,7 @@ import {Platform,AppState} from 'react-native'
 import {useEffect,useRef,useState,useCallback} from 'react'
 import type {Ask,Answers,Call,Realm,Ticket,Reply} from '../server/contract'
 import {CLIENT_SCALE_REVS} from '../packages/game-core/scaleRevision'
+import {utcDate} from '../packages/game-core/common'
 import {WIRE,topics} from '../server/contract'
 import {backend,configured} from './cloud'
 import {local} from './campaign'
@@ -60,7 +61,7 @@ export function useService(){
  },[call])
  const update=useCallback((v:Realm)=>{
     if(!v.world?.players?.[local])return
-    keep(p=>p&&p.realm===v.realm&&p.v>v.v?p:v)
+    keep(p=>p&&p.realm===v.realm&&(p.v>v.v||p.v===v.v&&p.world.now>v.world.now)?p:v)
  },[])
  const refresh=useCallback(async()=>{
     const res=await request({op:'war.state',as:local})
@@ -140,13 +141,13 @@ export function useService(){
    if(!key||!foreground)return
    const timer=setInterval(async()=>{
      try{
-       const r=await request({op:'war.state',as:local,v:realm?.v})
+       const r=await request({op:'war.state',as:local,v:realm.v,day:utcDate(realm.world.now)})
        if(!('same' in r)&&r.realm===key)update(r)
        reach(true)
      }catch{reach(false)}
    },hostedTest?1300:5000)
    return ()=>clearInterval(timer)
- },[realm?.realm,realm?.v,foreground,request,update])
+ },[realm?.realm,realm?.v,realm?.world.now,foreground,request,update])
  return {call,request,user,realm,hello,hostedTest,connected,status,refresh,daily,bootstrap,update,changeWar,problem,warn}
 }
 export type Connection=ReturnType<typeof useService>

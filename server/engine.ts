@@ -59,7 +59,7 @@ type DuelData = {
 type SiegeData = {
   size: 1 | 5, status: 'lobby' | 'live' | 'done', queue: string, createdAt: number, startAt: number | null
   seats: (string | null)[], wants: boolean[], seen: number[], bots: number[], state: SiegeState
-  realm?: string, crews?: [number, number], recorded?: boolean
+  realm?: string, crews?: [number, number], recorded?: boolean, flagWinner?: number, exclusive?: boolean
 }
 
 class Refusal extends Error {
@@ -212,6 +212,7 @@ function matchView(id: string, v: number, d: SiegeData, user: string, looks?: Lo
   return {id, size: d.size, v, status: d.status, startAt: d.startAt, seat, bots: d.bots, humans: d.seats.filter(Boolean).length,
     consent: d.wants.filter(Boolean).length, consented: seat >= 0 && d.wants[seat], state: {...d.state, seed: 0},
     outcome: d.status === 'done' ? siegeOutcome(d.state, seat) : null, ...(d.crews ? {crews: d.crews} : {}),
+    ...(d.flagWinner !== undefined ? {flagWinner: d.flagWinner} : {}),
     // Once anybody at the table chose a look, every seated player has a face, chosen or not. An empty seat
     // and a bot have none. A table of players from before looks existed is sent exactly as it always was.
     ...(looks?.size ? {looks: d.seats.map((u, i) => u ? looks.get(u) ?? fallbackLook(i) : null)} : {})}
@@ -248,8 +249,8 @@ export function createEngine(o: EngineOptions) {
   const id = (n: number) => Array.from({length: n}, () => alphabet[Math.floor(random() * alphabet.length)]).join('')
   const seed32 = () => Math.floor(random() * 4294967296) >>> 0
 
-  async function atomically<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
-    for (let i = 0; i < TRIES; i++) {
+  async function atomically<T>(work: (tx: Tx) => Promise<T>, tries = TRIES): Promise<T> {
+    for (let i = 0; i < tries; i++) {
       const tx = new Tx(), out = await work(tx)
       if (!Object.keys(tx.batch).length) return out
       const done = await store.commit(tx.batch)
@@ -546,7 +547,10 @@ export function createEngine(o: EngineOptions) {
     const as = aliasOf(ask.as), {data: player} = await playerOf(user)
     const rdoc = player.realm ? await store.doc('realm', player.realm) : null
     if (!rdoc) return refuse('no_realm')
-    if (ask.v !== undefined && int(ask.v, 0, MAX) === rdoc.v) return {realm: rdoc.id, v: rdoc.v, same: true as const}
+    // The same stored board can have different eligible battles, banners
+    // and seasonal state tomorrow, even if no player made a write.
+    if (ask.v !== undefined && int(ask.v, 0, MAX) === rdoc.v &&
+        (ask.day === undefined || ask.day === utcDate(now()))) return {realm: rdoc.id, v: rdoc.v, same: true as const}
     const w = step(rdoc.data.world as World, now())
     return w.players[user] ? showRealm(rdoc.id, rdoc.v, w, rdoc.data, user, as) : refuse('no_realm')
   }
@@ -735,6 +739,7 @@ export function createEngine(o: EngineOptions) {
   /** The match at the server clock: free silent lobby seats, start, play the bots, end. */
   function tick(d: SiegeData, at: number): SiegeData {
     if (d.status === 'lobby') {
+      if (d.crews && utcDate(d.createdAt) !== utcDate(at)) return {...d, status: 'done'}
       const silent = d.seats.map((u, i) => !!u && at - d.seen[i] > LOBBY_SEAT_MS)
       const s = silent.some(Boolean) ? {...d, seats: d.seats.map((u, i) => silent[i] ? null : u), wants: d.wants.map((w, i) => !silent[i] && w)} : d
       const humans = s.seats.flatMap((u, i) => u ? [i] : [])
@@ -761,6 +766,7 @@ export function createEngine(o: EngineOptions) {
         const w = step(rdoc.data.world as World, at), next = recordSiege(w, win, lose, w.now)
         tx.put('realm', rdoc.id, {...rdoc.data, world: next}, room(next), rdoc)
         tx.feed(others(next, d.crews, ''), 'siege', at, {match: mid, kind: 'flag', winner: win, loser: lose})
+        return {...d, recorded: true, flagWinner: win}
       } catch { /* no longer a Saturday pair */ }
     }
     return {...d, recorded: true}
@@ -769,7 +775,8 @@ export function createEngine(o: EngineOptions) {
   function keep(tx: Tx, doc: Doc, d: SiegeData, at: number): number {
     if (!differs(doc.data, d)) return doc.v
     if (d.status === 'done' && !d.state.ended && !d.seats.some(Boolean)) { tx.drop(doc); return doc.v + 1 }
-    tx.put('siege', doc.id, d, d.status === 'lobby' && d.queue ? d.queue : null, doc)
+    const holdsQueue = d.status === 'lobby' || (d.status === 'live' && d.crews && d.exclusive)
+    tx.put('siege', doc.id, d, holdsQueue && d.queue ? d.queue : null, doc)
     if (shows(doc.data, d)) {
       tx.cast('siege:' + doc.id, 'state', {v: doc.v + 1, status: d.status, startAt: d.startAt, bots: d.bots,
         humans: d.seats.filter(Boolean).length, consent: d.wants.filter(Boolean).length, state: {...d.state, seed: 0}})
@@ -793,9 +800,11 @@ export function createEngine(o: EngineOptions) {
   }
   async function siegeJoin(user: string, ask: any) {
     const size = oneOf(ask.size, [1, 5] as const), bots = ask.bots === true, crew = ask.crew === true
+    const opponent = ask.opponent === undefined ? undefined : int(ask.opponent, 0, 5)
+    if (opponent !== undefined && !crew) return bad()
     const {data: before} = await playerOf(user)
     if (before.siege) await settled(user, await store.doc('siege', before.siege), now())
-    return atomically(async tx => {
+    async function join(tx: Tx) {
       const at = now(), {doc: pdoc, data: player} = await playerOf(user)
       const sit = (d: SiegeData, seat: number): SiegeData => ({...d, seats: d.seats.map((u, i) => i === seat ? user : u),
         wants: d.wants.map((w, i) => i === seat ? bots : w), seen: d.seen.map((t, i) => i === seat ? at : t)})
@@ -804,6 +813,8 @@ export function createEngine(o: EngineOptions) {
       const seat = mine ? (mine.data as SiegeData).seats.indexOf(user) : -1
       if (mine && seat >= 0) {
         const d = mine.data as SiegeData
+        if (d.status === 'lobby' && d.crews && opponent !== undefined && d.crews[seat < d.size ? 1 : 0] !== opponent)
+          return refuse('busy')
         if (d.status === 'lobby' && (d.size !== size || !!d.crews !== crew)) {
           // A lobby of another kind is a seat this player walked away from. It is given up, not handed back.
           keep(tx, mine, tick(vacated(d, seat), at), at)
@@ -817,7 +828,8 @@ export function createEngine(o: EngineOptions) {
         const rdoc = player.realm ? await store.doc('realm', player.realm) : null
         if (!rdoc) return refuse('no_realm')
         const w = step(rdoc.data.world as World, at), own = w.players[user]?.crew
-        const pair = own === undefined ? undefined : siegePairs(w).find(p => p.includes(own))
+        const pair = own === undefined ? undefined : siegePairs(w).find(p => p.includes(own) &&
+          (opponent === undefined || (opponent !== own && p.includes(opponent))))
         if (size !== 5 || !pair) return refuse('rule', {reason: 'No Saturday match'})
         queue = ['crew', rdoc.id, pair.join('-'), utcDate(at)].join(':')
         extra = {realm: rdoc.id, crews: pair}
@@ -830,21 +842,39 @@ export function createEngine(o: EngineOptions) {
         return -1
       }
       for (const doc of queue ? await store.tagged('siege', queue, 4) : []) {
-        const d = tick(doc.data as SiegeData, at), at1 = d.status === 'lobby' ? free(d) : -1
-        if (d.status === 'done') { if (differs(doc.data, d)) tx.drop(doc); continue }     // clear abandoned lobbies out of the queue
-        if (at1 < 0) continue
+        const d = tick(doc.data as SiegeData, at)
+        if (d.status === 'done') {
+          // Release a stale queue first. The next pass re-reads the realm and
+          // checks whether this battle planted the pair's last eligible flag.
+          if (d.state.ended) keep(tx, doc, await flag(tx, doc.id, d, at), at)
+          else tx.drop(doc)
+          return null
+        }
+        if (d.status === 'live') return refuse('busy', {reason: 'Crew match underway'})
+        const at1 = free(d)
+        if (at1 < 0) {
+          if (crew) return refuse('busy', {reason: 'Crew seats full'})
+          continue
+        }
         const seated = tick(sit(d, at1), at)
         tx.put('player', user, {...player, siege: doc.id}, null, pdoc)
         return {match: await showMatch(doc.id, keep(tx, doc, seated, at), seated, user)}
       }
       const seats: (string | null)[] = Array.from({length: 2 * size}, () => null)
       const lobby: SiegeData = {size, status: 'lobby', queue, createdAt: at, startAt: null, seats, wants: seats.map(() => false),
-        seen: seats.map(() => at), bots: [], state: createSiege(0, size), ...extra}
+        seen: seats.map(() => at), bots: [], state: createSiege(0, size), exclusive: true, ...extra}
       const seated = tick(sit(lobby, side === null ? 0 : side * size), at), mid = id(12)
       tx.put('siege', mid, seated, seated.status === 'lobby' && queue ? queue : null, null)
       tx.put('player', user, {...player, siege: mid}, null, pdoc)
       return {match: await showMatch(mid, 1, seated, user)}
-    })
+    }
+    // Ten simultaneous seats can require nine lost writes before the last
+    // caller sees its place. Older builds could leave several stale queues.
+    for (let pass = 0; pass < 5; pass++) {
+      const result = await atomically(join, Math.max(TRIES, 2 * size + 2))
+      if (result) return result
+    }
+    return refuse('conflict')
   }
   async function siegeState(user: string, ask: any) {
     const mid = str(ask.match, 32)
@@ -856,6 +886,9 @@ export function createEngine(o: EngineOptions) {
       // A waiting player's poll is their heartbeat. It is stored at most every ten seconds.
       const beat = d0.status === 'lobby' && at - d0.seen[seat] > HEARTBEAT_MS ? {...d0, seen: d0.seen.map((t, k) => k === seat ? at : t)} : d0
       const d = i < 2 ? await flag(tx, mid, tick(beat, at), at) : tick(d0, at)
+      // A local prediction cannot tell either crew that it won the flag.
+      // If the terminal batch lost two races, ask again for committed state.
+      if (i >= 2 && d.crews && d.state.ended && !d.recorded) return refuse('conflict')
       const v = i < 2 ? keep(tx, doc, d, at) : doc.v
       // Polls race with moves. After two lost races answer from what is stored, without writing.
       if (!Object.keys(tx.batch).length || await store.commit(tx.batch) === 'ok') return {match: await showMatch(mid, v, d, user)}

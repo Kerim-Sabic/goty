@@ -146,6 +146,17 @@ export function memoryStore(options: {rights?: Rights} = {}) {
     async commit(batch) {
       for (const d of batch.docs ?? []) if ((docs.get(name(d.kind, d.id))?.v ?? 0) !== d.v) return 'conflict'
       for (const d of batch.drop ?? []) if ((docs.get(name(d.kind, d.id))?.v ?? 0) !== d.v) return 'conflict'
+      // Match play_one_siege_queue. Two first arrivals may both have read an
+      // empty queue. Losing the insert retries the whole join against the winner.
+      const queues = new Set<string>()
+      for (const d of batch.docs ?? []) {
+        if (d.kind !== 'siege' || d.tag === null || d.data.exclusive !== true) continue
+        if (queues.has(d.tag)) return 'conflict'
+        for (const seen of docs.values()) {
+          if (seen.kind === 'siege' && seen.id !== d.id && seen.tag === d.tag && seen.data.exclusive === true) return 'conflict'
+        }
+        queues.add(d.tag)
+      }
       for (const t of batch.issue ?? []) {
         if (tickets.has(t.key)) return 'conflict'
         if (t.kind === 'daily' && [...tickets.values()].some(o => o.kind === 'daily' && o.user === t.user && o.day === t.day && o.game === t.game)) return 'daily_used'

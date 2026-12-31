@@ -159,6 +159,7 @@ async function connect() {
   const warnings = []
   service.on('connect', client => client.on('notice', n => warnings.push(n.message)))
   await admin.query(readFileSync(MIGRATION, 'utf8'))
+  await admin.query(readFileSync(join(root, 'supabase/migrations/20270101014000_siege_queue.sql'), 'utf8'))
   const {rows: [who]} = await service.query('select current_user as role')
   if (who.role !== 'service_role') throw new Error('the store must run as service_role, not ' + who.role)
 

@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Crew battles
+
+- [Choose your rival](design-log/crew-battles/README.md) when your crew borders several others on Saturday. Both rosters show the crew names. Both sides see the same flag winner after a recorded victory.
+- Simultaneous players now meet in one lobby. The [new queue index](supabase/migrations/20270101014000_siege_queue.sql) and the local host resolve competing arrivals. Full crews, idle seats and unclaimed flags have separate checks.
+- The lobby updates when the server day changes, even if no player has changed the map. All 698 tests passed with PostgreSQL. A paired browser run checked Saturday, Sunday and the following Saturday.
+
 ## 2026-12-31 · Siege results and native share cards
 
 - Reopen the [last completed battle](design-log/siege-return/README.md) after a lost final reply. The server checks the seat and offers a one-day window. Starting a new match and inspecting an old verdict cannot change the wall scores or plant another flag.

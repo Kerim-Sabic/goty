@@ -64,6 +64,14 @@ so `functions.invoke` reports those in `error`. Every reply carries the server c
 - **Siege**: seat from the session, time from the server clock, `siege.ts` decides. Bots
   fill seats only when every seated player asked for them, and are listed in `bots`.
   Bots and timeouts advance when someone asks, so the app polls `siege.state` during play.
+  A crew can name its rival by sending the optional `opponent` crew index with
+  `size:5, crew:true`. Only a current Saturday pairing is eligible. Waiting in
+  one crew lobby does not consent to joining another. Leave it before switching.
+  `match.flagWinner` identifies the winning crew only after its flag is recorded.
+  Apply [the lobby index](../supabase/migrations/20270101014000_siege_queue.sql)
+  with the other migrations before rolling out this host. A collision on the first
+  join retries the transaction. A public queue is available again when play starts.
+  A crew queue stays reserved through the final result. See the [race and two-browser checks](../docs/crew-siege-play.md).
 
 ## Public looks
 

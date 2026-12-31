@@ -502,5 +502,61 @@
     "open_issues": "Local server and emulated network. Real mobile networks and cold offline launch remain open.",
     "evidence": "tests/first-play.mjs",
     "docs": "docs/first-play.md"
+  },
+  {
+    "id": "siege-reopen",
+    "name": "Return to a verdict after the final response drops",
+    "git": "db30103",
+    "family": "",
+    "automated": "Three local matches reached ten occupied seats. Sixteen duplicate moves were rejected in each. Both lost-verdict journeys offered the same wall scores after reload.",
+    "visual": "Inspected the English and large Serbian lineups, both sides of the result and the prior empty return screen.",
+    "audio": "",
+    "performance": "The extracted build showed the missing verdict after 111 ms and 71 ms in the single and double interruption runs.",
+    "a11y": "",
+    "open_issues": "Two browser profiles and eight scripted guests. Closing the local server ends these matches.",
+    "evidence": "tests/siege-return.mjs",
+    "docs": "docs/siege-return.md"
+  },
+  {
+    "id": "native-android-graphics",
+    "name": "Android share card and pre-encoder frames",
+    "git": "db30103",
+    "family": "",
+    "automated": "JVM suite compiled the Expo and clip modules. Five checks covered 28 portraits, static poses, missing artwork, YUV layouts and the timeline. Repeat renders produced identical raw video bytes.",
+    "visual": "Reviewed the full portrait and fallback crops plus the 0, 0.4, 1.27, 2.23, 3.07 and 4.97 second samples from a local review encode.",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Robolectric Canvas and a local FFmpeg review file. Hardware MediaCodec, OS sharing and iOS rendering remain open.",
+    "evidence": "tests/native/SceneCheck.java",
+    "docs": "docs/android-clip-check.md"
+  },
+  {
+    "id": "mobile-share-bridge",
+    "name": "Contact shadows and optional high-resolution portraits",
+    "git": "db30103",
+    "family": "",
+    "automated": "16 injected mobile bridge journeys plus unit tests for unavailable portraits, an interrupted fetch, identity and fallback.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Neither native operating system was running in this bridge test.",
+    "evidence": "tests/native-share-play.mjs",
+    "docs": "docs/nativeMoment.md"
+  },
+  {
+    "id": "zip-crest-shared",
+    "name": "Recovery across eight games on the Siege results package",
+    "git": "db30103",
+    "family": "",
+    "automated": "32 interrupted rounds, 12 room cases, ten duels, four attacks and ten connected reward scenarios passed from the extracted package.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Connected means the local playtest host with guest profiles. No hosted accounts or external service.",
+    "evidence": "tests/eight-finishes.mjs",
+    "docs": "docs/eight-finishes.md"
   }
 ]
