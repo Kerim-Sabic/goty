@@ -27,7 +27,7 @@ const rule:Record<GameId,string>={
   top:'Keep the winner. Get ten decisions right.'
 }
 const modes=['endless','daily','duel','war'] as const
-export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
+export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
  const [chosen,pick]=useState(initial)
  const [mode,select]=useState<Mode>('endless')
  const [alt,choose]=useState(false)
@@ -46,7 +46,9 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
  // Keep the stage still as the player switches modes.
  const typeAllowance=large?(compact?40:20):0
  const stage=Math.round(Math.min(w-110,(h-(compact?411:live?500:455)-typeAllowance)/.915,w*.69))
- const artSize=Math.max(compact?99:149,stage)
+ // Reserve the recovery action before sizing the artwork so the last
+ // selectable practice row stays above the fixed launch controls.
+ const artSize=resume?Math.max(74,stage-58):Math.max(compact?99:149,stage)
  const smallLobby=compact||large&&h<810
  const navigate=(delta:number)=>{pick(list[(list.indexOf(chosen)+delta+list.length)%list.length]);choose(false)}
  const today=status?.games[chosen]
@@ -78,6 +80,9 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
     </Tap>
    </View>
    <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:10,gap:compact?1:short?3:6,paddingBottom:3}}>
+     {resume&&<Tap testID="resume-finish" face="blue" label="Check last round" onPress={resume} style={{...center,minHeight:48}}>
+       <T color={gold} title size={17}>Check last round</T>
+     </Tap>}
      <View style={{...spread,paddingHorizontal:5}}>{edge(-1)}
        <ArcadeDisplay key={chosen} game={chosen} size={artSize} world={save.world}/>
        {edge(1)}

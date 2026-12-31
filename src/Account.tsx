@@ -14,9 +14,9 @@ const writes=new Map<string,Promise<void>>()
 const safeErrors=new Set(['Account changed','Could not check the cloud save.','This save needs a compatible version of Witlands.',
  'Save changed. Review it again.','Play a round before saving.','Cloud save changed or unavailable. Reopen this screen to check it.'])
 type Intent='delete'|'upload'|'restore'|undefined
-type Props=Pick<Hub,'save'>&({owner?:string,manage?:boolean,connecting?:false,deleted:()=>void,restore:(j:Journey)=>void}|
+type Props=Pick<Hub,'save'>&{forgetRounds?:(id:string)=>void}&({owner?:string,manage?:boolean,connecting?:false,deleted:()=>void,restore:(j:Journey)=>void}|
  {connecting:true,owner?:never,manage?:never,deleted?:never,restore?:never})
-export function Account({save,restore,manage,owner,deleted,connecting}:Props){
+export function Account({save,restore,manage,owner,deleted,connecting,forgetRounds}:Props){
  const {h,large}=useScreen()
  const [focus,highlight]=useState<'email'|'code'>()
  const [email,type]=useState(''),[code,enter]=useState(''),[sent,stage]=useState(false)
@@ -132,6 +132,7 @@ export function Account({save,restore,manage,owner,deleted,connecting}:Props){
    if(intent==='delete'){
     await detachForDeletion(owner,()=>removeAccount(owner))
     clearPendingPurchases(owner)
+    forgetRounds?.(owner)
     const current=(await backend().auth.getSession()).data.session
     if(!current||active()&&current.user.id===owner)deleted?.()
     return

@@ -81,7 +81,7 @@ function AnalyticsSwitch({locale}:{locale:Save['locale']}){
   {failed&&<View accessibilityLiveRegion="polite"><T verbatim color={gold}>{copy.error}</T></View>}
  </View>
 }
-export function Settings({save,set,go,back,restore,manage,initialAccount,accountId}:Hub&{accountId?:string,initialAccount?:boolean,manage?:boolean,back:()=>void,restore:(j:Journey)=>void}){
+export function Settings({save,set,go,back,restore,manage,initialAccount,accountId,forgetRounds}:Hub&{forgetRounds?:(id:string)=>void,accountId?:string,initialAccount?:boolean,manage?:boolean,back:()=>void,restore:(j:Journey)=>void}){
  const {h}=useScreen(),small=h<690
  const [account,open]=useState(!!manage||!!initialAccount),[msg,say]=useState('')
  useEffect(()=>{if(accountId)say('')},[accountId])
@@ -97,7 +97,7 @@ export function Settings({save,set,go,back,restore,manage,initialAccount,account
  return <View style={{flex:1,backgroundColor:navy}}>
   <Titlebar label={account?manage?'Manage account':'Save your land':'Settings'} back={()=>account&&!initialAccount&&!manage?open(false):back()}/>
   <ScrollView contentContainerStyle={{paddingHorizontal:small?12:17,paddingVertical:small?5:12,gap:account?10:6}} keyboardShouldPersistTaps="handled">
-   {account?<Account key={accountId??'guest'} owner={accountId} deleted={()=>say('Account deleted.')} manage={manage} save={save} restore={restore}/>:<>
+   {account?<Account key={accountId??'guest'} owner={accountId} forgetRounds={forgetRounds} deleted={()=>say('Account deleted.')} manage={manage} save={save} restore={restore}/>:<>
     <View>
      {(Object.keys(labels) as (keyof typeof labels)[]).map(k=><Setting key={k}
       label={translate(save.locale,labels[k])} id={'toggle-'+k} value={save.settings[k]}

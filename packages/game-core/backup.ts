@@ -73,5 +73,6 @@ export function publicBackup<T extends Copy>(j:T):T{
  const save=mirrorRights(j.save,[])
  const copy={...j,save:{...save,settings:{...readSettings(save.settings),alerts:false}}}
  Reflect.deleteProperty(copy,'lastSettlement')
+ Reflect.deleteProperty(copy,'unconfirmed')
  return copy
 }

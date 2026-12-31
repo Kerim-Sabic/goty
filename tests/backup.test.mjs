@@ -46,7 +46,14 @@ test('personal saves omit purchases and notification opt-in, leaving this device
  j.save.skin=4
  j.save.landmark='sun'
  j.save.settings.alerts=true
+ j.lastSettlement='local-key'
+ j.unconfirmed=[{moves:{guess:5},ticket:{key:'device-only'}}]
  const copy=publicBackup(j)
+ for(const backup of [copy,restoreBackup(j,[])]){
+  assert.ok(!('lastSettlement' in backup))
+  assert.ok(!('unconfirmed' in backup))
+ }
+ assert.equal(j.unconfirmed.length,1)
  assert.deepEqual(copy.save.owned,[])
  assert.equal(copy.save.skin,0)
  assert.equal(copy.save.landmark,undefined)

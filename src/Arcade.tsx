@@ -29,7 +29,7 @@ import {art} from './art'
 import {translate} from './words'
 
 export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
-export type Ticket={incompatible?:boolean,scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
+export type Ticket={issuedAt?:number,expiresAt?:number,incompatible?:boolean,scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  touchdown:{game:touchdown,Screen:Touchdown},
@@ -74,6 +74,15 @@ export function generateRound(ticket:Ticket){
  if(id==='lockpick')return lockpick.generate(seed,difficulty,locale,mode,variant)
  if(id==='perfect')return perfect.generate(seed,difficulty,locale,mode,variant as any)
  return games[id]!.game.generate(seed,difficulty,locale,mode)
+}
+// Rebuild from the exact issued ticket. Never trust a cached score or
+// reconstruct a paid or ranked action from a URL.
+export function resumeSubmission({ticket,moves,elapsedMs}:import('./finishQueue').Unconfirmed):Finished|undefined{
+ try{
+   const round=generateRound(ticket)
+   const game=ticket.scaleRev==='sight-1'?sightScale:games[ticket.id]!.game
+   if(round&&game.validate({round,moves,elapsedMs}))return {ticket,moves,elapsedMs,round,score:0}
+ }catch{}
 }
 export type Finished={score:number,elapsedMs:number,round:any,moves:any,ticket:Ticket,captured?:boolean,newCards?:number}
 function SightScale(props:PlayProps<any,{guess:number}>){

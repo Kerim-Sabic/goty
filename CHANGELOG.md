@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2026-12-31 · Rewards and recovery
+
+- Frostveil and Sunken Crown complete the six collections. [The wardrobe](design-log/realm-wardrobe/README.md) pairs each look with a companion and twelve reaction poses. The 24 earned looks each have two original sound variations for manual cheers.
+- [Metre Challenge](docs/staff-journey.md) in 11664a9 offers five estimates, a constant metre stick and a review of the median. It has no effect on the saved campaign.
+- [Earned outfits](design-log/earned-outfits/README.md) in 9fd088e open from the results screen and return to the same score. An interrupted portrait download now permits a retry. Shared PNGs and videos retain the chosen hero.
+- [Connected rounds](docs/earned-connected.md) can be confirmed after an interruption or restart. The device checks the returning player and retains the original ticket. The host determines the score.
+
 ## 2026-12-31 · Emberfall and the canal
 
 - [Emberfall](design-log/emberfall/README.md) in 842cd6a and 465a808 adds eight outfits, eight companions and 96 poses. Four outfits are earnable after twelve completed rounds. The second set is preview-only.

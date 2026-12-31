@@ -29,7 +29,8 @@ import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,prepareCont
 import {Compass,Back,navy} from './Chrome'
 import {Island,FlightOnMap,focusFor,type Plot} from './Island'
 import {useTimeline,Tally,Frame} from './Motion'
-import {games,titles,parseTicket,replayVariant,PlaySession,type Ticket,type Finished} from './Arcade'
+import {addFinish,forgetFinishes,nextFinish,rememberFinish,removeFinish,type Unconfirmed} from './finishQueue'
+import {games,titles,parseTicket,replayVariant,resumeSubmission,PlaySession,type Ticket,type Finished} from './Arcade'
 import {Visit} from './Visit'
 import {Gifts} from './Gifts'
 import {Events,EventCrest} from './Events'
@@ -37,7 +38,7 @@ import {readIsland,heldTiles,islandChallenge,type IslandCard} from '../packages/
 import {Hero,Treasure,Collections,Character,heroPic} from './Lodge'
 import {StaffTrial} from './StaffTrial'
 import {Play,Results} from './ArcadeHub'
-import {TerraceClock} from './ArcadeDisplay'
+import {TerraceClock,gameProps} from './ArcadeDisplay'
 import {Moment} from './Moment'
 import {Siege} from './Siege'
 import {finishRound} from '../packages/game-core/world'
@@ -100,6 +101,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [resume,resumeMatch]=useState<string>()
  const [crewSiege,setCrewSiege]=useState(false),[practice,markPractice]=useState(true)
  const [waiting,busy]=useState(false),lock=useRef(false),[retry,hold]=useState<Finished>()
+ const owner=net.hostedTest||net.hello?.user===net.user?net.hello?.user:undefined
+ const unconfirmed=nextFinish(j.unconfirmed,owner)
+ const roundOwner=useRef<string|undefined>(undefined)
+ const offered=useRef(false)
+ const [recovering,recover]=useState(false)
  const [osReduced,reduce]=useState(false)
  const [ticket,enter]=useState<Ticket|undefined>(()=>parseTicket(new URLSearchParams(Platform.OS==='web'?window.location.search:'')))
  const [returnTo,returnAfterSharing]=useState('Results')
@@ -216,6 +222,28 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     return {...j,save}
    })
  }
+ function reviewFinish(entry:Unconfirmed){
+   if(lock.current||!owner||entry!==unconfirmed)return
+   const r=resumeSubmission(entry)
+   if(!r){
+     saveJourney(v=>({...v,unconfirmed:removeFinish(v.unconfirmed,entry.ticket.key)}))
+     net.warn('Update Witlands to reconnect')
+     return
+   }
+   roundOwner.current=owner
+   marker.current=undefined;pending.current=undefined
+   net.warn('');pick(r.ticket.id);enter(r.ticket);hold(r);recover(true);setPage('Verify')
+ }
+ useEffect(()=>{
+   // Account changes must never leave a previous player's Retry action live.
+   if(page==='Verify'&&retry&&roundOwner.current&&owner!==roundOwner.current){
+     hold(undefined);recover(false);enter(undefined);setPage('Play');return
+   }
+   if(offered.current||!owner||!unconfirmed||!boot.unconfirmed?.some(r=>r.ticket.key===unconfirmed.ticket.key))return
+   offered.current=true
+   // Never replace the destination of an incoming challenge, room or invite.
+   if(!lock.current&&(page==='Map'||page==='Play'||page==='Round'&&!intentional.current))reviewFinish(unconfirmed)
+ },[owner,unconfirmed,page,retry])
  function update(w:World){saveJourney(j=>putWorld(j,w))}
  // Each destination owns its layout, so its dock remounts on a switch.
  // Only transfer focus when the player activated that same dock button.
@@ -380,25 +408,44 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     selectMap(true);go('War');fx('level-up');void net.bootstrap()
  })
  async function settle(r:Finished){
+   if(roundOwner.current&&roundOwner.current!==owner){
+     hold(undefined);recover(false);net.warn('Account changed');setPage('Play');return
+   }
+   const entry=rememberFinish(r,owner)
+   if(entry){
+     // Commit before dispatch. A tab can close before React's next layout pass.
+     const marked={...j,unconfirmed:addFinish(j.unconfirmed,entry)}
+     const issue=slot.write(marked)
+     if(issue)showWarning(issue)
+     saveJourney(v=>v===j?marked:{...v,unconfirmed:addFinish(v.unconfirmed,entry)})
+   }
    hold(r);setPage('Verify')
-   const response=await net.request({op:'round.finish',key:r.ticket.key!,moves:r.moves})
+   const response=await net.request({op:'round.finish',key:r.ticket.key!,moves:r.moves}).catch(e=>{
+     if(e instanceof RuleError&&['expired','ticket','invalid_moves'].includes(e.fault)){
+       saveJourney(v=>({...v,unconfirmed:removeFinish(v.unconfirmed,r.ticket.key!)}))
+       recover(false)
+     }
+     throw e instanceof RuleError?e:Error('Connection interrupted')
+   })
    const {score,elapsedMs,raid,war,duel,daily}=response
    const checked:Finished={...r,score,elapsedMs},t=r.ticket
    const cards=discoveries(checked)
    const known=new Set(save.atlas.map(c=>c.id))
    checked.newCards=new Set(cards.filter(c=>!known.has(c.id)).map(c=>c.id)).size
-   const day=daily?.day??utcDate(response.now)
+   const issued=t.issuedAt
+   const day=daily?.day??utcDate(issued&&Number.isSafeInteger(issued)&&issued>0&&issued<=response.now?issued+elapsedMs:response.now)
    saveJourney(j=>{
-     if(j.lastSettlement===t.key)return j
+     const unconfirmed=removeFinish(j.unconfirmed,t.key!)
+     if(j.lastSettlement===t.key)return {...j,unconfirmed}
      const s=t.mode==='daily'?{...j.save,daily:{...j.save.daily,[day+'/'+t.id]:-1}}:j.save
      const newSave=reward(s,{game:t.id,score,ms:elapsedMs,mode:t.mode,day,seed:t.seed,...(t.scaleRev?{scaleRev:t.scaleRev}:{})},cards)
      if(daily&&!newSave.settings.calm)newSave.streak=daily.streak
      // Server settlement already awards its own crew a scout. The personal
      // campaign has its own world ledger. Keep the displayed reward there too.
      const w=current(worldOf(j))
-     return putWorld({...j,lastSettlement:t.key,save:newSave},finishRound(w,local,w.now))
+     return putWorld({...j,lastSettlement:t.key,unconfirmed,save:newSave},finishRound(w,local,w.now))
    })
-   hold(undefined);showResult({...checked,priorCollections:j.lastSettlement===t.key?undefined:earnedCollections(save)})
+   hold(undefined);recover(false);showResult({...checked,priorCollections:j.lastSettlement===t.key?undefined:earnedCollections(save)})
    if(war||raid){
       net.changeWar()
       const taken=war?.captured??raid?.cleared??false
@@ -486,6 +533,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    setPage('Map');fx('level-up')
  }
  function session(t:Ticket,p?:Pending){
+    roundOwner.current=t.key?owner:undefined
+    recover(false)
     if(t.archive)replayOwner.current=net.user
     if(!t.archive&&!t.visit)trackStart(t.id,t.mode)
     pending.current=p;started.current=Date.now()
@@ -524,6 +573,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    // deadline waiting for an unranked practice round while offline.
    const offline=Platform.OS==='web'&&typeof navigator!=='undefined'&&navigator.onLine===false
    if(net.hello&&(mode!=='endless'||net.connected&&!offline)){
+     if(unconfirmed&&(mode==='daily'&&unconfirmed.ticket.kind==='daily'&&unconfirmed.ticket.id===id||
+       (mode==='daily'||mode==='endless')&&(j.unconfirmed?.length??0)>=8)){reviewFinish(unconfirmed);return}
      if(mode==='duel'){pick(id);selectRoom(undefined);inviteTo(undefined);setPage('Duels');return}
      const appearance=id==='nobody'?variant:undefined
      void transact(async()=>{
@@ -651,6 +702,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  function quit(){
   const war=!!pending.current||!!ticket?.key&&ticket.mode==='war'
    const fromIsland=marker.current!=null
+   recover(false)
    marker.current=undefined;pending.current=undefined;hold(undefined);go(war||fromIsland?'Map':ticket?.visit?'Visit':ticket?.duel?'Duels':ticket?.archive?'Plus':'Play')
    if(war&&ticket?.key&&ticket.hex!=null){focus(ticket.hex);void net.bootstrap()}
  }
@@ -695,10 +747,32 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      fx('pin-lands')
    }}/>
   if(page==='Expedition')return <Expedition save={save} book={save.bridge??newBook(save.locale)} go={go} begin={beginRoute} change={bridge=>set({bridge})} arrival={arrival}/>
-  if(page==='Verify')return <View style={{...center,flex:1,paddingHorizontal:20,gap:18,backgroundColor:navy}}>
-    <Pic name="icons/seal" size={95}/>
-    <T title size={24} color={white}>{waiting?'Checking round':net.problem||'Connection interrupted'}</T>
-    {!waiting&&retry&&<><CTA label="Retry" testID="retry-finish" onPress={()=>void transact(()=>settle(retry))}/><Tap face="blue" style={{paddingHorizontal:16}} label="Back" onPress={()=>{net.warn('');quit()}}><T color={gold}>Back</T></Tap></>}
+  if(page==='Verify')return <View style={{flex:1,backgroundColor:navy}}>
+    {(!waiting||recovering)&&<>
+      <SkyWorld world={save.world} flight={false}/>
+      <View style={{...fill,backgroundColor:'#081D3B83'}}/>
+    </>}
+    <ScrollView contentContainerStyle={{...center,flexGrow:1,padding:14}}>
+      <View style={{...center,width:'100%',maxWidth:356,gap:14,borderRadius:25,paddingHorizontal:14,paddingVertical:20,
+        ...(!waiting||recovering?{backgroundColor:'#0B203EF7',borderWidth:2,borderColor:'#4389A7'}:{})}}>
+        <View style={{...center,width:92,height:92}}>
+          <Pic name="icons/seal" size={92}/>
+          {retry&&<View style={{position:'absolute'}}><Pic name={gameProps[retry.ticket.id]} size={57}/></View>}
+        </View>
+        {(recovering||!waiting)&&retry&&<View testID={recovering?'recover-finish':undefined} style={{...center,gap:9}}>
+          <T color="#97DBF6" size={15}>{retry.ticket.mode==='daily'?'Daily':retry.ticket.mode==='endless'?'Endless':retry.ticket.mode==='duel'?'Duel':'War'}</T>
+          <T title size={22} color={gold}>{titles[retry.ticket.id]}</T>
+          {recovering&&<T size={17} color={white}>Retry to check your last round. Your answers stay the same.</T>}
+        </View>}
+        {(waiting||!recovering||!!net.problem)&&<T title size={20} color={white}>{waiting?'Checking round':net.problem||'Connection interrupted'}</T>}
+        {!waiting&&retry&&<View style={{width:'100%',gap:7}}>
+          <CTA label="Retry" size={21} testID="retry-finish" onPress={()=>void transact(()=>settle(retry))}/>
+          <Tap face="blue" testID="finish-later" style={{minHeight:48,...center}} label={recovering?'Later':'Back'} onPress={()=>{net.warn('');quit()}}>
+            <T title size={18} color={white}>{recovering?'Later':'Back'}</T>
+          </Tap>
+        </View>}
+      </View>
+    </ScrollView>
   </View>
   if((page==='Duels'||page==='Rooms')&&net.user&&!net.hello&&net.connected)return <View style={{...center,flex:1,backgroundColor:navy}}><Pic name="icons/crew" size={120}/><T color={gold} title>Connecting…</T></View>
   if(page==='Rooms'&&net.hello)return <Rooms key={groupCode} {...hub} initial={initial} code={groupCode}/>
@@ -731,7 +805,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    </ScrollView>
   </View>
   if(page==='StaffTrial')return <StaffTrial locale={save.locale} back={()=>go('Play')}/>
-  if(page==='Play')return <Play {...hub} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={launch}/>
+  if(page==='Play')return <Play {...hub} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={launch}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>
   if(page==='Treasure')return <Treasure {...hub} firstRole={firstChest.current}/>
@@ -756,9 +830,12 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     }}/>
   }
   if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'} returnTo={page==='Atlas'?atlasReturn:'Hero'}/>
-  if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} accountId={net.hostedTest?undefined:net.user} initialAccount={page==='Connect'} manage={page==='Manage'} restore={copy=>{
+  if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} forgetRounds={user=>saveJourney(v=>({...v,unconfirmed:forgetFinishes(v.unconfirmed,user)}))} accountId={net.hostedTest?undefined:net.user} initialAccount={page==='Connect'} manage={page==='Manage'} restore={copy=>{
     priorChoice.current=undefined
-    saveJourney(currentState=>restoreBackup(putWorld(copy,current(worldOf(copy))),currentState.save.owned))
+    // A restore changes campaign progress. It cannot import a finish key
+    // or discard an unresolved confirmation on this device.
+    saveJourney(currentState=>({...restoreBackup(putWorld(copy,current(worldOf(copy))),currentState.save.owned),
+      unconfirmed:currentState.unconfirmed,lastSettlement:currentState.lastSettlement}))
     go('Map')
   }} back={()=>go(back)}/>
   if(page==='Gifts')return <Gifts key={giftCode} {...hub} code={giftCode}/>

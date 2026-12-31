@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 15:33:00 UTC · Wall time elapsed 3h 0m 47s · Remaining 44h 59m 13s
+Checkpoint 2026-12-31 16:07:11 UTC · Wall time elapsed 3h 34m 58s · Remaining 44h 25m 2s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,4 +16,4 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-Remote checked at `90ac1fe`. The development branch includes the erasure gates in e9945fa, Emberfall and the canal surround. Ten wardrobe journeys checked 160 equipment changes. Twelve interrupted surveys in two browsers held the answer until the art was ready. All 280 measured coordinates matched. Two sets of 80 browser layout captures passed local checks. Current focus is clean release verification, Frostveil, Sunken Crown and a separate Scale calibration. No rule change or commerce deployment. Main is d1498ce with 525 tests from a clean checkout.
+Remote checked at `6e72e17`. Main is 9366f31 with 557 tests including PostgreSQL, verified portable web packages and both mobile JavaScript exports. Development includes six collections, 48 looks and companions, 48 original wardrobe effects, the five-object Metre Challenge and earned outfit results. The current recovery run completed 30 rounds across two browsers including eight lost confirmations and two interrupted submissions. Next verify account boundaries, audio memory, review records and a full clean build. No external deployments, live purchases, native signing or store submissions.

@@ -357,6 +357,9 @@ export const labels:Phrase[]=[
  // App-owned service errors. Provider details and player text stay opaque.
  ['Connecting…','Povezivanje…','Povezivanje…','Повезивање…'],
  ['Connection interrupted','Veza je prekinuta','Veza je prekinuta','Веза је прекинута'],
+ ['Later','Kasnije','Kasnije','Касније'],
+ ['Check last round','Provjeri zadnju rundu','Provjeri zadnju rundu','Провери последњу рунду'],
+ ['Retry to check your last round. Your answers stay the same.','Pokušaj ponovo provjeriti zadnju rundu. Tvoji odgovori ostaju isti.','Pokušaj ponovno provjeriti zadnju rundu. Tvoji odgovori ostaju isti.','Покушај поново да провериш последњу рунду. Твоји одговори остају исти.'],
  ['Checking round','Provjera runde','Provjera runde','Провера рунде'],
  ['Daily limit reached','Dostignut je dnevni limit','Dosegnuto je dnevno ograničenje','Достигнуто је дневно ограничење'],
  ['Round rejected','Runda nije prihvaćena','Runda nije prihvaćena','Рунда није прихваћена'],

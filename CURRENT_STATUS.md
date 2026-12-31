@@ -2,12 +2,15 @@
 
 ## 31 December 2026 · Petalreach integration
 
-[Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `d1498ce`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
+[Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `9366f31`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
 
 Use the [local playtest instructions](README.md#play-on-this-computer), then open [The Broken Bridge](http://127.0.0.1:8150/?expedition=1) or [the unranked survey](http://127.0.0.1:8150/?expedition=survey). A clean launch without a parameter keeps the original opening. The relative-drag study uses `?expedition=relative`.
 
 | Area | State | Evidence and next gate |
 | --- | --- | --- |
+| Connected reward recovery | Verified against a local host | [Lost request and reply checks](docs/earned-connected.md). Thirty rounds across two browsers. Deployment and native suspension remain open. |
+| Six collections | Development build verified on web | [48 looks and companions](design-log/realm-wardrobe/README.md), 24 earnable and 24 preview. [Results and shared identity](design-log/earned-outfits/README.md). |
+| Metre Challenge | Optional solo practice | [Play and review](docs/staff-journey.md). Five estimates, 21 specimens. Ranked rules unchanged. |
 | Three comparisons, map, material choice | Functionally verified on web | Chromium and WebKit. A miss advances construction. Reload after the first lock keeps one step. Check one-handed use on phones. |
 | Canal survey | Browser recovery and visual inspection passed | [Day, night and interrupted downloads](design-log/canal-frame/README.md), [store layout journeys](docs/store-scenes.md). Ten recovered, two safe exits, unchanged controls. |
 | Emberfall | Implemented and inspected on web | [Kiln Workshop and Glass Eclipse](design-log/emberfall/README.md). Twelve completed rounds unlock four looks. [160 equipment transitions](docs/ember-journey.md). |
@@ -26,8 +29,8 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | Solo mastery | Verified in simulation and browser fixtures | [Three paths to credit and saved marks](docs/solo-prestige.md). A solo player can reach prestige 3. Membership dates are unavailable. |
 | Accounts | Verified in browser fixtures | [Consent and recovery](docs/account-journey.md). Provider requests are intercepted. Staging and processor deletion are still open. |
 | Shop, rooms, seasons | Verified in isolated fixtures | [Checkout](docs/checkout-safety.md) handles a competing tab, blocked storage, cancellation and delayed proof. Private rooms use a local host. Store sandbox, cloud and devices are open. |
-| Navigation and skies | Visually inspected on web | [Pier](design-log/navigation/README.md) chosen from five working designs. [Four phases across six realms](design-log/navigation/skies.png). [Controls](docs/interface-gate.md) and [web performance](docs/navigation-cost.md) checked. Cold map entry and handset safe areas remain open. |
-| Music, effects and vibration | Browser playback verified | [Eight music files](AUDIO_DIRECTION.md), 138 original bank files, 33 contacts, 8 wardrobe sounds and 18 field sounds. The new 581-frame crossing recording reached −9.9 dBTP. Failed initial requests and WebKit loop recovery verified. Test physical output and native interruptions. |
-| Clean install | Verified on Windows | Fresh checkout of `d1498ce` passed 525 tests including PostgreSQL. The 745-file playtest archive passed both opening paths, delayed-image input and sound in two browsers. Three independent packs of that build reproduced the same bytes. SHA-256 `32c81419136f9dc69ce7bee49026bc59cf4d5f625c7fb7b5ebddc701a8f992ba`. |
+| Navigation and skies | Visually inspected on web | [Pier](design-log/navigation/README.md) chosen from five working designs. [Four phases across six realms](design-log/navigation/skies.png). [Controls](docs/interface-gate.md) and [web performance](docs/navigation-cost.md) checked. [Cold web entry](docs/island-loading.md) was checked. Handset safe areas remain open. |
+| Music, effects and vibration | Browser playback verified | [Eight music files](AUDIO_DIRECTION.md), 138 original bank files, 33 contacts, 48 wardrobe sounds in development and 18 field sounds. The new 581-frame crossing recording reached −9.9 dBTP. Failed initial requests and WebKit loop recovery verified. Test physical output and native interruptions. |
+| Clean install | Verified on Windows | Fresh checkout of `9366f31` passed 557 tests including PostgreSQL. The 805-file playtest archive passed opening, survey interruption, Emberfall and sound checks in two browsers. Three packs reproduced the same bytes. SHA-256 `33e01c735dbe9f892f4f49fc72ce504abb6bb02734af643563c2eea0bf7c3e3c`. |
 
 There are no retention, player preference or revenue findings from these checks. Timing, device, audio and editorial reviews remain open.
