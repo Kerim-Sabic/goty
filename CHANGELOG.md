@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Solo mastery after fd52032
+
+- All seven marks are available through individual play. [Mastery](docs/solo-prestige.md) shows a crew route and a solo route for three of them. Meeting both awards a single mark. Prior achievements remain intact. Ground captured outside the current season no longer counts toward the new goal.
+- Verified 29 rule and simulation tests and 375 browser checks, including all four credit states at 320 pixels. Player dates, verified pass IDs and the six-mark threshold for the highest prestige remain unchanged.
+
 ## 2026-12-31 · Discover Petalreach on the first map after 8ca62ee
 
 - [Pip’s bridge](design-log/canal/README.md) brings the canal, garden, market and first free Keeper within reach of the normal opening. Back preserves the capture. Choosing to play, moving the ruler and committing the measurement have separate local, optional events. Eight browser journeys verified the choice and recovery.

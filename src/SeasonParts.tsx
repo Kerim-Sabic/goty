@@ -3,10 +3,10 @@ import {View} from 'react-native'
 import type {Save} from '../packages/game-core/progress'
 import type {World} from '../packages/game-core/world'
 import {ledger,mastery} from '../packages/game-core/achievements'
-import type {Standing} from '../packages/game-core/mastery'
+import {standing,type Standing} from '../packages/game-core/mastery'
 import {T,Tap,Pic,row,white,gold} from './ui'
 import {pinArt} from './Pin'
-import {seasonCopy,rangeText} from './SeasonCopy'
+import {seasonCopy,rangeText,routeOf} from './SeasonCopy'
 
 export const mint='#7BFFDC',soft='#C2DDF7',honey='#FFDF85',card='#132C4B',raised='#1A3B62',line='#32557D',rim='#DBAC52'
 const left={textAlign:'left'} as const
@@ -33,8 +33,9 @@ export function Marks({rank,size=11}:{rank:number,size?:number}){
    backgroundColor:i<rank?gold:'transparent',borderWidth:1.5,borderColor:i<rank?'#D99400':'#5C7EA3'}}/>)}
  </View>
 }
-function Goal({head,dates,title,count,target,state,tone,quiet=false}:{head?:string,dates?:string,title:string,count?:number,target:number,state:string,tone:string,quiet?:boolean}){
- return <View style={{backgroundColor:card,borderRadius:14,borderWidth:1,borderColor:tone===gold?rim:line,padding:11,gap:5,opacity:quiet?.78:1}}>
+type Alt={label:string,title:string,count:number,target:number,done:boolean}
+function Goal({head,dates,title,count,target,state,tone,quiet=false,alt,route,testID}:{head?:string,dates?:string,title:string,count?:number,target:number,state:string,tone:string,quiet?:boolean,alt?:Alt,route?:string,testID?:string}){
+ return <View testID={testID} style={{backgroundColor:card,borderRadius:14,borderWidth:1,borderColor:tone===gold?rim:line,padding:11,gap:5,opacity:quiet?.78:1}}>
   <View style={{...row,justifyContent:'space-between',gap:8}}>
    {/* The dates are one piece: a narrow card puts them on a line of their own instead of breaking inside them. */}
    <View style={{flex:1,minWidth:0,flexDirection:'row',flexWrap:'wrap',columnGap:5}}>
@@ -44,13 +45,23 @@ function Goal({head,dates,title,count,target,state,tone,quiet=false}:{head?:stri
    <Pill label={state} color={tone}/>
   </View>
   <T verbatim title size={17} color={white} style={left}>{title}</T>
+  {!!route&&<T verbatim testID={testID?testID+'-route':undefined} size={15} color={mint} style={left}>{route}</T>}
   {count!=null&&<View style={{...row,gap:9}}>
    <View style={{flex:1}}><Bar now={count} max={target} label={title} color={tone===mint?mint:gold}/></View>
    <T verbatim size={15} color={white}>{count} / {target}</T>
   </View>}
+  {/* The solo twin: the same goal, met by one player's own scores. */}
+  {alt&&<View testID={testID?testID+'-solo':undefined} style={{gap:4,marginTop:3,paddingTop:7,borderTopWidth:1,borderTopColor:line}}>
+   <T verbatim size={15} color={soft} style={left}>{alt.label}</T>
+   <T verbatim title size={16} color={white} style={left}>{alt.title}</T>
+   <View style={{...row,gap:9}}>
+    <View style={{flex:1}}><Bar now={alt.count} max={alt.target} label={alt.title} color={alt.done?mint:gold}/></View>
+    <T verbatim size={15} color={white}>{alt.count} / {alt.target}</T>
+   </View>
+  </View>}
  </View>
 }
-/** After tier 40: weekly and crew goals, their marks and the prestige rank they give. */
+/** After tier 40: weekly goals and crew-or-solo goals, their marks and the prestige rank they give. */
 export function MasteryTab({save,world,player,now,go}:{save:Save,world?:World,player:string,now:number,go:(v:string)=>void}){
  const locale=save.locale,c=seasonCopy[locale]
  const m=mastery(save,world,player,now)
@@ -78,17 +89,23 @@ export function MasteryTab({save,world,player,now,go}:{save:Save,world?:World,pl
   {weeks.map(v=><Goal key={v.challenge.id} head={c.week((v.challenge.week??0)+1)} dates={rangeText(v.challenge.from,v.challenge.until,locale)}
    title={feat(v)} count={v.open?v.count:undefined} target={v.challenge.target}
    state={v.done?c.done:v.live?c.live:v.open?c.ended:c.soon} tone={v.done?mint:v.live?gold:soft} quiet={!v.live&&!v.done}/>)}
-  <T verbatim title size={17} color={gold} style={{...left,marginTop:3}}>{c.crewGoals}</T>
+  <T verbatim title size={17} color={gold} style={{...left,marginTop:3}}>{c.pathGoals}</T>
+  <T verbatim size={15} color={soft} style={left}>{c.pathNote}</T>
   {save.crew==null?<View style={{backgroundColor:card,borderRadius:14,borderWidth:1,borderColor:line,padding:11,gap:8}}>
     <T verbatim size={16} color={white} style={left}>{c.joinCrew}</T>
     <Tap face="blue" label="Crew" testID="mastery-crew" onPress={()=>go('Crew')} style={{minHeight:48,alignSelf:'flex-start',paddingHorizontal:14}}>
      <View style={{...row,gap:7}}><Pic name="icons/crew" size={28}/><T title size={17} color={white}>Crew</T></View>
     </Tap>
-   </View>:<>
-    <T verbatim size={15} color={soft} style={left}>{m.crew?c.shared:c.onMap}</T>
-    {crew.map(v=><Goal key={v.challenge.id} title={feat(v)} count={m.crew||v.done?v.count:undefined} target={v.challenge.target}
-     state={v.done?c.done:c.live} tone={v.done?mint:gold}/>)}
-   </>}
+   </View>:<T verbatim size={15} color={soft} style={left}>{m.crew?c.shared:c.onMap}</T>}
+  {crew.map(v=>{
+   // Read again without the recorded marks: what each path shows today, never a guess about the past.
+   const seen=standing(v.challenge,save.history,m.crew?world:undefined,player,now,[])
+   const twin=v.challenge.solo,solo=seen.solo
+   const crewMet=m.crew&&seen.count>=v.challenge.target,route=routeOf(v.done,crewMet,!!solo?.done)
+   const alt=twin&&solo?{label:c.orSolo,title:c.feats[twin.kind](twin.target,twin.min),count:solo.count,target:twin.target,done:solo.done}:undefined
+   return <Goal key={v.challenge.id} testID={'goal-'+v.challenge.kind} title={feat(v)} count={m.crew?seen.count:undefined} target={v.challenge.target}
+    state={v.done?c.done:c.live} tone={v.done?mint:gold} quiet={save.crew==null&&!v.done} alt={alt} route={route&&c.route[route]}/>
+  })}
  </View>
 }
 /** Every season with something to show. A finished one keeps what it opened. */

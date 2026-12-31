@@ -251,7 +251,7 @@ test('daily rounds and crew objectives count inside their dates, for members of 
  }
  assert.equal(standing(dailies,s.history,undefined,'me',dailies.from+4*DAY_MS).done,true)
  assert.equal(standing(dailies,s.history.slice(1),undefined,'me',dailies.from+4*DAY_MS).done,false)
- const tiles=Array.from({length:30},(_,i)=>({owner:i<12?2:i<20?1:null}))
+ const tiles=Array.from({length:30},(_,i)=>({owner:i<12?2:i<20?1:null,protected:true}))
  const world={start:A,now:A+20*DAY_MS,small:true,tiles,players:{me:{crew:2},rival:{crew:1}},
   awards:[A,A+DAY_MS,A+2*DAY_MS].map(at=>({day:at/DAY_MS,crew:2,members:['me','friend']})).concat([{day:(B)/DAY_MS,crew:2,members:['me']},{day:(A+3*DAY_MS)/DAY_MS,crew:2,members:['friend']}]),
   flags:[{at:A+9*DAY_MS,winner:2,loser:1,capital:0},{at:A-1,winner:2,loser:1,capital:0}]}

@@ -161,7 +161,8 @@ export function player(i,o,cal,on){
    close()
    const start=seasonDates(ms).start
    season=st.seasons[sku]??{sku,start,xp:0,pass:false,decided:false,
-    weeks:challenges(start).filter(c=>c.scope==='week').map(c=>({kind:c.kind,target:c.target,min:c.min??0,games:0,peak:0,days:0,dailies:0}))}
+    weeks:challenges(start).filter(c=>c.scope==='week').map(c=>({kind:c.kind,target:c.target,min:c.min??0,games:0,peak:0,days:0,dailies:0})),
+    twins:challenges(start).filter(c=>c.solo).map(c=>({...c.solo,seen:new Set()}))}
    st.seasons[sku]=season
   }
   const wk=season.weeks[Math.floor((ms-season.start)/(7*DAY_MS))]
@@ -186,6 +187,7 @@ export function player(i,o,cal,on){
    st.count[g]++;st.best[g]=Math.max(st.best[g],score);st.scoreSum[g]+=score
    st.rounds++;st.xp+=roundXP(score);season.xp+=roundXP(score)
    wk.games|=1<<g;if(score>=85)wk.peak|=1<<g
+   for(const t of season.twins)if(score>=t.min)t.seen.add(t.kind==='steady'?d:g)
    if(daily){
     st.dailies++;wk.dailies++;day.dailies++
     if(st.lastDaily!==d){st.streak=st.lastDaily!=null&&d-st.lastDaily<=3?st.streak+1:1;st.lastDaily=d;st.bestStreak=Math.max(st.bestStreak,st.streak)}
@@ -209,7 +211,8 @@ export function weekDone(wk){
  const count=wk.kind==='variety'?bits(wk.games):wk.kind==='peak'?bits(wk.peak):wk.kind==='days'?wk.days:wk.dailies
  return count>=wk.target
 }
-export const seasonMarks=s=>s.xp>=MASTERY_XP?s.weeks.filter(weekDone).length:0
+// Crew challenges are not modelled for the population; their solo twins are, from the same rounds.
+export const seasonMarks=s=>s.xp>=MASTERY_XP?s.weeks.filter(weekDone).length+(s.twins??[]).filter(t=>t.seen.size>=t.target).length:0
 const freeTier=xp=>tiers.filter(t=>t.free&&xp>=t.xp).length
 const tierOf=xp=>tiers.filter(t=>xp>=t.xp).length
 const rankIndex=sum=>rankCosts.filter(c=>sum>=c).length-1

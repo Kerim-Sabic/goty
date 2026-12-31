@@ -1,6 +1,6 @@
 import type {Locale} from '../packages/game-core/common'
 import type {Kind} from '../packages/game-core/achievements'
-import type {WeekFeat,CrewFeat} from '../packages/game-core/mastery'
+import type {WeekFeat,CrewFeat,SoloFeat} from '../packages/game-core/mastery'
 
 // Words of the season screen that the shared dictionary does not hold.
 // Counted nouns go through `form`, so 1, 2 to 4 and 5 or more read correctly.
@@ -27,6 +27,18 @@ export function turnText(ms:number,locale:Locale){
  return d.getDate()+'. '+(d.getMonth()+1)+'. '+(locale==='sr'?'у ':'u ')+time
 }
 
+/** How a done crew-or-solo goal was earned, as far as can be seen now. */
+export type Route='crew'|'solo'|'both'|'recorded'
+/**
+ * `crew` and `solo` say whether each path is met right now, read without the recorded marks.
+ * A goal that is done with neither in view was recorded earlier; which path did it is not
+ * stored, so it is never guessed.
+ */
+export function routeOf(done:boolean,crew:boolean,solo:boolean):Route|undefined{
+ if(!done)return
+ return crew&&solo?'both':crew?'crew':solo?'solo':'recorded'
+}
+
 type Copy={
  tabs:{track:string,mastery:string,seasons:string},
  kinds:Record<Kind,string>,
@@ -45,9 +57,11 @@ type Copy={
  prestige:(rank:number)=>string,noRank:string,
  next:(rank:number,marks:number)=>string,top:string,
  weekGoals:string,crewGoals:string,
+ pathGoals:string,pathNote:string,orSolo:string,
+ route:Record<Route,string>,
  week:(n:number)=>string,
  done:string,live:string,ended:string,soon:string,
- feats:Record<WeekFeat|CrewFeat,(target:number,min?:number)=>string>,
+ feats:Record<WeekFeat|CrewFeat|SoloFeat,(target:number,min?:number)=>string>,
  joinCrew:string,shared:string,onMap:string,
  seasons:string,kept:string,now:string,
  reach:(tier:number,xp:number)=>string,
@@ -79,6 +93,8 @@ export const seasonCopy:Record<Locale,Copy>={
   prestige:rank=>`Prestige ${rank}`,noRank:'No prestige yet',
   next:(rank,marks)=>`Prestige ${rank} at ${marks} goals`,top:'Highest prestige reached',
   weekGoals:'Weekly goals',crewGoals:'Crew goals',
+  pathGoals:'Crew or solo goals',pathNote:'Each counts once: with your crew on the map, or on your own in any game.',orSolo:'Or on your own',
+  route:{crew:'Earned by your crew',solo:'Earned on your own',both:'Earned by your crew and on your own',recorded:'Recorded earlier · by crew or on your own'},
   week:n=>`Week ${n}`,
   done:'Done',live:'This week',ended:'Ended',soon:'Upcoming',
   feats:{
@@ -86,9 +102,12 @@ export const seasonCopy:Record<Locale,Copy>={
    peak:(t,min)=>`Score ${min} or more in ${t} different games`,
    days:t=>`Play on ${t} different days`,
    dailies:t=>`Finish ${t} daily rounds`,
-   ground:t=>`Hold ${t} hexes as a crew`,
+   ground:t=>`Hold ${t} crew hexes from your home ring and this season’s captures`,
    golden:t=>`Win the golden hex on ${t} days`,
-   flags:t=>t===1?'Win a Siege flag':`Win ${t} Siege flags`
+   flags:t=>t===1?'Win a Siege flag':`Win ${t} Siege flags`,
+   range:(t,min)=>`Score ${min} or more in all ${t} games`,
+   steady:(t,min)=>`Score ${min} or more on ${t} different days`,
+   flawless:(t,min)=>`Score ${min} in ${t} different games`
   },
   joinCrew:'Join a crew to take part in crew goals.',shared:'Shared by your whole crew.',onMap:'Progress is counted on the crew map.',
   seasons:'Your seasons',kept:'A finished season keeps everything it opened. It is yours for good.',now:'Now',
@@ -119,6 +138,8 @@ export const seasonCopy:Record<Locale,Copy>={
   prestige:rank=>`Prestiž ${rank}`,noRank:'Još bez prestiža',
   next:(rank,marks)=>`Prestiž ${rank} za ${marks} ${form(marks,'cilj','cilja','ciljeva')}`,top:'Najviši prestiž dostignut',
   weekGoals:'Sedmični ciljevi',crewGoals:'Ciljevi ekipe',
+  pathGoals:'Ciljevi ekipe ili samostalni',pathNote:'Svaki se broji jednom: s ekipom na mapi ili samostalno u bilo kojoj igri.',orSolo:'Ili samostalno',
+  route:{crew:'Ostvareno s ekipom',solo:'Ostvareno samostalno',both:'Ostvareno s ekipom i samostalno',recorded:'Zabilježeno ranije · s ekipom ili samostalno'},
   week:n=>`Sedmica ${n}`,
   done:'Ispunjeno',live:'Ova sedmica',ended:'Završeno',soon:'Uskoro',
   feats:{
@@ -126,9 +147,12 @@ export const seasonCopy:Record<Locale,Copy>={
    peak:(t,min)=>`Osvoji ${min} ili više u ${t} ${form(t,'igri','različite igre','različitih igara')}`,
    days:t=>`Igraj ${t} ${form(t,'dan','različita dana','različitih dana')}`,
    dailies:t=>`Završi ${t} ${form(t,'dnevnu rundu','dnevne runde','dnevnih rundi')}`,
-   ground:t=>`Držite ${t} ${form(t,'polje','polja','polja')} kao ekipa`,
+   ground:t=>`Držite ${t} ${form(t,'polje','polja','polja')} kao ekipa. Broje se matični prsten i ovosezonska osvajanja`,
    golden:t=>`Osvojite zlatno polje ${t} ${form(t,'dan','dana','dana')}`,
-   flags:t=>t===1?'Osvojite zastavu u Opsadi':`Osvojite ${t} ${form(t,'zastavu','zastave','zastava')} u Opsadi`
+   flags:t=>t===1?'Osvojite zastavu u Opsadi':`Osvojite ${t} ${form(t,'zastavu','zastave','zastava')} u Opsadi`,
+   range:(t,min)=>`Osvoji ${min} ili više u svih ${t} igara`,
+   steady:(t,min)=>`Osvoji ${min} ili više u ${t} ${form(t,'dan','različita dana','različitih dana')}`,
+   flawless:(t,min)=>`Osvoji ${min} u ${t} ${form(t,'igri','različite igre','različitih igara')}`
   },
   joinCrew:'Pridruži se ekipi da učestvuješ u ciljevima ekipe.',shared:'Zajednički za cijelu ekipu.',onMap:'Napredak se broji na mapi ekipe.',
   seasons:'Tvoje sezone',kept:'Završena sezona čuva sve što je otvorila. Tvoje je zauvijek.',now:'Sada',
@@ -159,6 +183,8 @@ export const seasonCopy:Record<Locale,Copy>={
   prestige:rank=>`Prestiž ${rank}`,noRank:'Još bez prestiža',
   next:(rank,marks)=>`Prestiž ${rank} za ${marks} ${form(marks,'cilj','cilja','ciljeva')}`,top:'Najviši prestiž dosegnut',
   weekGoals:'Tjedni ciljevi',crewGoals:'Ciljevi ekipe',
+  pathGoals:'Ciljevi ekipe ili samostalni',pathNote:'Svaki se broji jednom: s ekipom na karti ili samostalno u bilo kojoj igri.',orSolo:'Ili samostalno',
+  route:{crew:'Ostvareno s ekipom',solo:'Ostvareno samostalno',both:'Ostvareno s ekipom i samostalno',recorded:'Zabilježeno ranije · s ekipom ili samostalno'},
   week:n=>`Tjedan ${n}`,
   done:'Ispunjeno',live:'Ovaj tjedan',ended:'Završeno',soon:'Uskoro',
   feats:{
@@ -166,9 +192,12 @@ export const seasonCopy:Record<Locale,Copy>={
    peak:(t,min)=>`Osvoji ${min} ili više u ${t} ${form(t,'igri','različite igre','različitih igara')}`,
    days:t=>`Igraj ${t} ${form(t,'dan','različita dana','različitih dana')}`,
    dailies:t=>`Završi ${t} ${form(t,'dnevnu rundu','dnevne runde','dnevnih rundi')}`,
-   ground:t=>`Držite ${t} ${form(t,'polje','polja','polja')} kao ekipa`,
+   ground:t=>`Držite ${t} ${form(t,'polje','polja','polja')} kao ekipa. Broje se matični prsten i ovosezonska osvajanja`,
    golden:t=>`Osvojite zlatno polje ${t} ${form(t,'dan','dana','dana')}`,
-   flags:t=>t===1?'Osvojite zastavu u Opsadi':`Osvojite ${t} ${form(t,'zastavu','zastave','zastava')} u Opsadi`
+   flags:t=>t===1?'Osvojite zastavu u Opsadi':`Osvojite ${t} ${form(t,'zastavu','zastave','zastava')} u Opsadi`,
+   range:(t,min)=>`Osvoji ${min} ili više u svih ${t} igara`,
+   steady:(t,min)=>`Osvoji ${min} ili više u ${t} ${form(t,'dan','različita dana','različitih dana')}`,
+   flawless:(t,min)=>`Osvoji ${min} u ${t} ${form(t,'igri','različite igre','različitih igara')}`
   },
   joinCrew:'Pridruži se ekipi da sudjeluješ u ciljevima ekipe.',shared:'Zajednički za cijelu ekipu.',onMap:'Napredak se broji na karti ekipe.',
   seasons:'Tvoje sezone',kept:'Završena sezona čuva sve što je otvorila. Tvoje je zauvijek.',now:'Sada',
@@ -199,6 +228,8 @@ export const seasonCopy:Record<Locale,Copy>={
   prestige:rank=>`Престиж ${rank}`,noRank:'Још без престижа',
   next:(rank,marks)=>`Престиж ${rank} за ${marks} ${form(marks,'циљ','циља','циљева')}`,top:'Највиши престиж достигнут',
   weekGoals:'Недељни циљеви',crewGoals:'Циљеви екипе',
+  pathGoals:'Циљеви екипе или самостални',pathNote:'Сваки се броји једном: са екипом на мапи или самостално у било којој игри.',orSolo:'Или самостално',
+  route:{crew:'Остварено са екипом',solo:'Остварено самостално',both:'Остварено са екипом и самостално',recorded:'Забележено раније · са екипом или самостално'},
   week:n=>`Недеља ${n}`,
   done:'Испуњено',live:'Ова недеља',ended:'Завршено',soon:'Ускоро',
   feats:{
@@ -206,9 +237,12 @@ export const seasonCopy:Record<Locale,Copy>={
    peak:(t,min)=>`Освоји ${min} или више у ${t} ${form(t,'игри','различите игре','различитих игара')}`,
    days:t=>`Играј ${t} ${form(t,'дан','различита дана','различитих дана')}`,
    dailies:t=>`Заврши ${t} ${form(t,'дневну рунду','дневне рунде','дневних рунди')}`,
-   ground:t=>`Држите ${t} ${form(t,'поље','поља','поља')} као екипа`,
+   ground:t=>`Држите ${t} ${form(t,'поље','поља','поља')} као екипа. Рачунају се матични прстен и овосезонска освајања`,
    golden:t=>`Освојите златно поље ${t} ${form(t,'дан','дана','дана')}`,
-   flags:t=>t===1?'Освојите заставу у Опсади':`Освојите ${t} ${form(t,'заставу','заставе','застава')} у Опсади`
+   flags:t=>t===1?'Освојите заставу у Опсади':`Освојите ${t} ${form(t,'заставу','заставе','застава')} у Опсади`,
+   range:(t,min)=>`Освоји ${min} или више у свих ${t} игара`,
+   steady:(t,min)=>`Освоји ${min} или више у ${t} ${form(t,'дан','различита дана','различитих дана')}`,
+   flawless:(t,min)=>`Освоји ${min} у ${t} ${form(t,'игри','различите игре','различитих игара')}`
   },
   joinCrew:'Придружи се екипи да учествујеш у циљевима екипе.',shared:'Заједнички за целу екипу.',onMap:'Напредак се броји на мапи екипе.',
   seasons:'Твоје сезоне',kept:'Завршена сезона чува све што је отворила. Твоје је заувек.',now:'Сада',

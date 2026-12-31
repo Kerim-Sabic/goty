@@ -9,9 +9,12 @@ import {mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright'
 import {translate} from '../src/words.ts'
 import {seasonCopy} from '../src/SeasonCopy.ts'
-import {settleSeason,wear} from '../packages/game-core/achievements.ts'
+import {settleSeason,wear,mastery} from '../packages/game-core/achievements.ts'
 import {seasonDates,seasonSku,DAY_MS,SEASON_MS} from '../packages/game-core/seasons.ts'
-import {ids} from '../packages/game-core/common.ts'
+import {ids,seedFor} from '../packages/game-core/common.ts'
+import {createWorld,joinCrew} from '../packages/game-core/world.ts'
+import {opponents} from '../packages/game-core/practice.ts'
+import {seasonIndex} from '../packages/game-core/seasons.ts'
 
 const base=process.env.GAME_URL??'http://127.0.0.1:8150/'
 assert.match(base,/^http:\/\/(127\.0\.0\.1|localhost):\d+\/$/)
@@ -214,12 +217,14 @@ try{
    const weeksIn=Math.min(4,Math.floor(days/7))
    for(let week=1;week<weeksIn;week++)for(let i=0;i<8;i++)forty.push(round(start+(7*week+i%4)*DAY_MS,i,90,i<4?'daily':'endless'))
    const rank=weeksIn>=2?1:0
-   for(const [size,locale] of [['small','en'],['small','sr'],['desk','hr']]){
+   for(const [size,locale] of [['small','en'],['small','sr'],['small','bs'],['desk','hr']]){
     const s=await open(size,locale,vary(guest,forty,[live],[38,40]),[live])
     await s.toRewards()
     await s.id('season-tab-mastery').tap();await s.id('mastery-card').waitFor()
     const weeks=Math.min(4,Math.floor((now-start)/(7*DAY_MS))+1)
-    ok(await s.p.locator('[data-testid=season-tiers] [role=progressbar]').count()===weeks,'mastery: each week that has begun shows its progress ('+weeks+')')
+    ok(await s.p.locator('[data-testid=season-tiers] [role=progressbar]').count()===weeks+3,'mastery: each week that has begun and each solo twin shows its progress ('+weeks+'+3)')
+    for(const kind of ['ground','golden','flags'])ok(await s.id('goal-'+kind+'-solo').count()===1,'mastery: '+kind+' can also be met on your own')
+    ok(await s.p.getByText(s.c.pathNote,{exact:true}).count()===1,'mastery: says each goal counts once, by either path')
     ok(await s.p.getByText(s.c.joinCrew,{exact:true}).count()===1,'mastery: crew goals ask a solo player to join a crew')
     ok(await s.p.getByText(s.c.cosmetic,{exact:true}).count()===1,'mastery: says it is only a finish')
     await s.layout('mastery');await s.shot('mastery')
@@ -229,6 +234,87 @@ try{
     ok((kept.marks?.[live]?.length??0)>=2*rank,'mastery: goals met are recorded with the season ('+JSON.stringify(kept.marks)+')')
     ok(kept.xp===(await s.saved()).history.reduce((n,e)=>n+10+Math.ceil(.6*e.score),0),'mastery: XP is the sum of the rounds played, nothing added')
     if(size==='small'){await s.tap('Back');await s.id('chest').waitFor();await s.shot('forty-hero')}
+    await s.close()
+   }
+  }
+  // 5b. No crew, all three solo twins met: prestige follows the real rules, and reaches 3 once three weeks are met.
+  {
+   const days=Math.min(27,Math.round((today-start)/DAY_MS))
+   const seven=[]
+   for(let week=0;7*week<=days;week++)for(let i=0;i<8;i++)seven.push(round(start+Math.min(days,7*week+i%4)*DAY_MS,i,90,i<4?'daily':'endless'))
+   for(let d=0;d<=Math.min(days,13);d++)seven.push(round(start+d*DAY_MS,2,75))
+   for(let i=0;i<3;i++)seven.push(round(start,i,100))
+   const journey=vary(guest,seven,[],[])
+   const m=mastery(journey.save,undefined,'traveller',now)
+   const weeksMet=m.list.filter(v=>v.challenge.scope==='week'&&v.done).length
+   ok(m.list.filter(v=>v.solo?.done).length===3&&m.rank===(weeksMet>=3?3:2),'solo: rules give rank '+m.rank+' with '+weeksMet+' weeks and 3 twins')
+   for(const locale of ['en','bs','hr','sr']){
+    const s=await open('small',locale,journey)
+    await s.toRewards()
+    await s.id('season-tab-mastery').tap();await s.id('mastery-card').waitFor()
+    ok(await s.id('mastery-card').getByText(s.c.prestige(m.rank),{exact:true}).count()===1,'solo '+locale+': card shows '+s.c.prestige(m.rank))
+    for(const kind of ['ground','golden','flags']){
+     const card=s.id('goal-'+kind)
+     ok(await card.getByText(s.c.done,{exact:true}).count()===1,'solo '+locale+': '+kind+' is done without a crew')
+     const box=await card.boundingBox()
+     ok(box&&box.x>=0&&box.x+box.width<=320.5,'solo '+locale+': '+kind+' card fits 320 ('+JSON.stringify(box)+')')
+    }
+    await s.layout('solo-mastery');await s.shot('solo-mastery')
+    await s.id('goal-flags').scrollIntoViewIfNeeded();await s.shot('solo-mastery-end')
+    const kept=(await s.saved()).keepsakes
+    ok((kept.marks?.[live]?.length??0)===m.marks,'solo '+locale+': marks recorded with the season ('+(kept.marks?.[live]?.length??0)+'/'+m.marks+')')
+    await s.close()
+   }
+  }
+  // 5c. Who earned each crew-or-solo goal: solo, crew, both, or only a record. Synthetic progress only.
+  {
+   const days=Math.min(27,Math.round((today-start)/DAY_MS))
+   const seven=[]
+   for(let week=0;7*week<=days;week++)for(let i=0;i<8;i++)seven.push(round(start+Math.min(days,7*week+i%4)*DAY_MS,i,90,i<4?'daily':'endless'))
+   for(let d=0;d<=Math.min(days,13);d++)seven.push(round(start+d*DAY_MS,2,75))
+   for(let i=0;i<3;i++)seven.push(round(start,i,100))
+   // Tier 40 today in seven games at 83: no solo twin, and the weeks before this one end unmet.
+   const plain=Array.from({length:40},(_,i)=>round(today,i%7,83))
+   // A local realm: the home ring plus captures made a minute ago, three golden days and a flag.
+   let realm=opponents(joinCrew(createWorld(seedFor('Cloud fleet',1),true,now),'traveller',0,now),'traveller')
+   const tiles=realm.tiles.map(t=>({...t})),home=tiles.filter(t=>t.owner===0).length
+   for(const t of tiles.filter(t=>t.owner===null&&!t.water&&!t.protected).slice(0,12-home)){t.owner=0;t.capturedAt=now-60000;t.decay=0}
+   realm={...realm,tiles,flags:[{at:now-60000,winner:0,loser:1,capital:realm.crews[1].capital}],
+    awards:[0,1,2].map(k=>({day:Math.floor(now/DAY_MS)-k,crew:0,hex:realm.golden,ms:3600000,members:['traveller'],outfit:'golden-'+k}))}
+   const withCrew=j=>({...j,realm,save:{...j.save,crew:0}})
+   const recorded=j=>({...j,save:{...j.save,keepsakes:{...j.save.keepsakes,marks:{[live]:['ground','flags'].map(k=>'m'+seasonIndex(now)+'-'+k)}}}})
+   const kinds=['ground','golden','flags']
+   const cases=[
+    ['solo',vary(guest,seven,[],[]),{ground:'solo',golden:'solo',flags:'solo'}],
+    ['crew',withCrew(vary(guest,plain,[],[])),{ground:'crew',golden:'crew',flags:'crew'}],
+    ['both',withCrew(vary(guest,seven,[],[])),{ground:'both',golden:'both',flags:'both'}],
+    ['recorded',recorded(vary(guest,plain,[],[])),{ground:'recorded',flags:'recorded'}]]
+   for(const [name,journey,routes] of cases)for(const locale of ['en','bs','hr','sr']){
+    const s=await open('small',locale,journey)
+    await s.toRewards()
+    await s.id('season-tab-mastery').tap();await s.id('mastery-card').waitFor()
+    for(const kind of kinds){
+     const card=s.id('goal-'+kind),want=routes[kind],route=s.id('goal-'+kind+'-route')
+     await card.scrollIntoViewIfNeeded()
+     if(want)ok(await route.count()===1&&(await route.innerText())===s.c.route[want],name+' '+locale+': '+kind+' says '+s.c.route[want])
+     else ok(await route.count()===0,name+' '+locale+': '+kind+' claims no route')
+     // What a screen reader is given: the goal, its state, the route and the solo progress.
+     const said=await card.ariaSnapshot()
+     const target={ground:12,golden:3,flags:1}[kind]
+     ok(said.includes(s.c.feats[kind](target))&&said.includes(want?s.c.done:s.c.live)&&(!want||said.includes(s.c.route[want]))&&said.includes('progressbar'),
+      name+' '+locale+': '+kind+' reads in full ('+said.replace(/\s+/g,' ').slice(0,160)+')')
+     const box=await card.boundingBox()
+     ok(box&&box.x>=0&&box.x+box.width<=320.5,name+' '+locale+': '+kind+' fits 320')
+    }
+    if(name==='crew'||name==='both')ok(await s.id('goal-ground').getByText('12 / 12',{exact:true}).count()===1,name+' '+locale+': the crew count is the realm count')
+    if(name==='recorded'){
+     ok(await s.p.locator('[data-testid=season-tiers]').getByText(s.c.ended,{exact:true}).count()>=1,'recorded '+locale+': an ended, unmet week says so')
+     ok(await s.id('goal-golden').getByText(s.c.live,{exact:true}).count()===1,'recorded '+locale+': a goal with no record stays open')
+     let reached=false
+     for(let i=0;i<60&&!reached;i++){await s.p.keyboard.press('Tab');reached=await s.p.evaluate(()=>document.activeElement?.closest?.('[data-testid=mastery-crew]')!=null)}
+     ok(reached,'recorded '+locale+': the crew button is reachable with Tab')
+    }
+    await s.layout('route-'+name);await s.id('goal-ground').scrollIntoViewIfNeeded();await s.shot('route-'+name)
     await s.close()
    }
   }

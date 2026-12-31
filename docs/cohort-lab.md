@@ -46,7 +46,7 @@ The 1k and 10k runs agree within sampling noise. For example, net € per instal
 2. **Realm and pass calendars differ.** The server creates a realm on its first join day, giving 2026-12-31 to 2027-01-28 (`server/engine.ts`, `createWorld`). The pass season ends on 2027-01-14. Crew mastery challenges read pass-season dates against the live realm.
 3. **Chests run out first.** `earned()` caps at 12, which is 36 rounds. Half of skilled and subscriber players use them all up within 28 days, and nothing replaces them.
 4. **Gold has no sink.** In first realm seasons the crews made 399,223 gold and spent 5,412 on 96 buildings. That is the 3-building cap at 36–96 each. About 99% expires at season end. Banners: 53% of those on offer were used. Win rate was 49% of 5,147 attacks.
-5. **Prestige rank 3 needs a crew.** Rank 3 asks for 6 marks. Week challenges give at most 4, so solo players stop at rank 2. In full seasons, 46–64% of tier-40 players reach rank 2, the ceiling for them.
+5. **Solo prestige originally stopped at rank 2.** At 6b3a2bd, four weekly marks could never reach the six needed for rank 3. [Solo mastery](solo-prestige.md) now gives a second path to the same three crew marks. The replay counts each mark once. The simulated population still excludes crew-earned marks.
 6. **Premium tiers are waiting unpaid.** In the launch season, 70,893 players reached a premium tier without a pass. These tiers open if the pass is bought while the season runs.
 
 ## Commercial sensitivity, 10k players over 90 days (bookings only)
