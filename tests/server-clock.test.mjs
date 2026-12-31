@@ -124,16 +124,23 @@ await onEachStore(test, it => {
     }
     const {realm} = await ann({op: 'war.join'})
     await bob({op: 'war.join', crew: 0})
-    const hex = starter(await truth(s, realm), 0)
+    const world = await truth(s, realm), hex = starter(world, 0)
     for (const [i, game] of ids.entries()) {
-      // The hex holds each game in turn, behind a defense no score beats, so it is still there for the next attack.
-      await s.edit('realm', realm, data => { Object.assign(data.world.tiles[hex], {game, score: 100}) })
-      const as = i < 4 ? ann : bob, t = (await as({op: 'war.attack', hex, locale: locales[i % 4]})).ticket, moves = solve(t)
-      assert.deepEqual([t.kind, t.id, t.mode, t.difficulty, t.target, t.expiresAt - t.issuedAt], ['war', game, 'war', 'medium', 100, LIMIT.war], game)
+      // Reset the same neutral hex between trials. A visible 100 must refuse
+      // a new ticket, and a perfect solution must still beat 99.
+      const as = i < 4 ? ann : bob, ask = {op: 'war.attack', hex, locale: locales[i % 4]}
+      await s.edit('realm', realm, data => { data.world.tiles[hex] = {...world.tiles[hex], game, score: 100} })
+      assert.equal((await as(ask)).reason, 'Attack unavailable', game)
+      await s.edit('realm', realm, data => { data.world.tiles[hex].score = 99 })
+      const issued = await as(ask)
+      assert.equal(issued.ok, true, game)
+      const t = issued.ticket, moves = solve(t), expected = worth(t, moves, PACE)
+      assert.deepEqual([t.kind, t.id, t.mode, t.difficulty, t.target, t.expiresAt - t.issuedAt], ['war', game, 'war', 'medium', 99, LIMIT.war], game)
       s.clock.tick(PACE)
       const done = await as(send(t, moves))
       assert.deepEqual([done.ok, done.elapsedMs, done.score, done.war.captured, done.war.stale, done.war.me.banners],
-        [true, PACE, worth(t, moves, PACE), false, false, 4 - i % 4], game)
+        [true, PACE, expected, expected > 99, false, 4 - i % 4], game)
+      assert.equal(done.war.world.tiles[hex].owner, expected > 99 ? 0 : null, game)
     }
   }, real)
 

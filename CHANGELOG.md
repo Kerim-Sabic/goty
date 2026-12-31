@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2026-12-31 · Score invitations and the frontier
+
+- A perfect personal challenge asks friends to match 100. The invitation follows the tally. Chromium now fills in the duration of known single-track exports. [Seven downloaded movies and six cards](docs/moment-export-play.md) kept the chosen hero. The phone share sheet reports its actual outcome and the encoders [retire partial files](docs/native-clip-review.md).
+- A crew that sees a defense of 100 keeps its banner and can choose a different target. [An unscouted road](design-log/frontier/README.md) keeps its score hidden through play. The original terms apply to a round already issued. Defenses still win ties.
+- The [season model](docs/season-balance.md) records how long a majority lasted. None of 1,024 simulated seasons ended with one. [Ranked Perfect](docs/perfect-calibration.md) still rewards repeated gestures. Experiments have no effect on issued rounds.
+
+
 ## 2026-12-31 · Recover a shared round
 
 - A saved move can survive a reload after an interrupted [room](docs/room-return.md), [duel](docs/duel-return.md) or [territory attack](docs/war-return.md). The player can check their result without starting a new puzzle. Nobody Said That stores only accepted spellings.

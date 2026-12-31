@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {ids} from '../packages/game-core/common.ts'
 import {
  DAY,HOUR,SEASON,IMMUNITY,BANNERS,FLOOR,BOSS,createWorld,nextSeason,neighbors,advance,joinCrew,finishRound,
- canScout,scout,raid,targets,canAttack,attack,attackTicket,settleAttack,inspectHex,nextHex,defense,
+ canScout,scout,raid,targets,canAttack,canContinueAttack,attack,attackTicket,settleAttack,inspectHex,nextHex,defense,
  income,build,quickChat,siegePairs,recordSiege,replay,costs,
 } from '../packages/game-core/world.ts'
 import {simulate} from '../tools/season.mjs'
@@ -23,7 +23,7 @@ function uncover(w,p,id){
 }
 // Walk a legal shortest land path to a fixture. No fabricated ownership,
 // currency, timers or banners are used by the scenario tests.
-function reach(w,crewId,id){
+function reach(w,crewId,id,reveal=true){
  const visited=new Set(w.tiles.filter(t=>t.owner===crewId).map(t=>t.id))
  if(visited.has(id))return w
  const queue=[...visited].map(i=>[i,[]])
@@ -35,7 +35,7 @@ function reach(w,crewId,id){
          w=uncover(w,p,step)
          w=attack(w,p,step,90,w.now)
        }
-       return uncover(w,w.crews[crewId].members[0],id)
+       return reveal?uncover(w,w.crews[crewId].members[0],id):w
      }
      if(visited.has(j)||w.tiles[j].owner!==null||w.tiles[j].water)continue
      visited.add(j);queue.push([j,[...path,j]])
@@ -218,6 +218,62 @@ test('capture immunity expires at exactly 12 hours and every defense reaches 35'
  assert.ok(advance(w,w.end).tiles.every(t=>defense(w,t.id,w.end)>=35))
 })
 
+test('a perfect visible defence cannot take a new banner until the first decay tick',()=>{
+ let w=seated(0,true,5)
+ const id=first(w),at=monday+5*HOUR
+ w=reach(attack(w,home,id,100,at),1,id)
+ for(const now of [at+IMMUNITY,at+DAY-1]){
+   const locked=advance(w,now)
+   assert.equal(inspectHex(locked,1,id).score,100)
+   assert.equal(canAttack(locked,rival,id),false)
+   assert.equal(targets(locked,rival).includes(id),false)
+   assert.notEqual(nextHex(locked,rival),id)
+   assert.throws(()=>attackTicket(locked,rival,id,now),/Attack unavailable/)
+   assert.throws(()=>attack(locked,rival,id,100,now),/Attack unavailable/)
+ }
+ w=advance(w,at+DAY)
+ assert.equal(inspectHex(w,1,id).score,94)
+ assert.equal(canAttack(w,rival,id),true)
+ assert.ok(targets(w,rival).includes(id))
+ const taken=settleAttack(w,attackTicket(w,rival,id,w.now),95,w.now)
+ assert.equal(taken.tiles[id].owner,1)
+ assert.equal(taken.players[rival].banners,w.players[rival].banners-1)
+})
+
+test('a wall built during an issued round still permits settlement under the original rules',()=>{
+ let w=seated(0,true,5)
+ const id=first(w)
+ w=advance(reach(attack(w,home,id,97,w.now),1,id),w.now+IMMUNITY)
+ const existing=attackTicket(w,rival,id,w.now)
+ w=build(w,0,'wall',w.tiles[id].game,w.now)
+ assert.equal(inspectHex(w,1,id).score,100)
+ assert.ok(canContinueAttack(w,rival,id))
+ assert.throws(()=>attackTicket(w,rival,id,w.now),/Attack unavailable/)
+ const tie=settleAttack(w,existing,100,w.now+1)
+ assert.equal(tie.tiles[id].owner,0)
+ assert.equal(tie.players[rival].banners,w.players[rival].banners-1)
+ assert.throws(()=>settleAttack(tie,existing,100,tie.now),/Stale/)
+})
+
+test('a road stays blind until a watchtower makes the perfect defence public',()=>{
+ const demo=score=>{
+   let w=seated(0,true,5)
+   const id=first(w)
+   w=reach(attack(w,home,id,score,w.now),1,id,false)
+   w=build(w,1,'road','scale',monday+16*HOUR)
+   assert.equal(inspectHex(w,1,id).score,null)
+   assert.ok(canAttack(w,rival,id))
+   const ticket=attackTicket(w,rival,id,w.now)
+   const preview=build(w,1,'watchtower','scale',w.now)
+   assert.equal(inspectHex(preview,1,id).score,score)
+   assert.equal(canAttack(preview,rival,id),score<100)
+   const played=settleAttack(preview,ticket,100,w.now+1)
+   assert.equal(played.tiles[id].owner,score===100?0:1)
+   return [targets(w,rival),nextHex(w,rival),ticket]
+ }
+ assert.deepEqual(demo(99),demo(100))
+})
+
 test('hourly income, exact fifths, three slots, paid choices and one-region Wall',()=>{
  let w=seated()
  assert.equal(income(w,0),7)
@@ -389,4 +445,25 @@ test('skill sensitivity keeps schedules identical and tracks intraday peaks',()=
    assert.ok(s.peakDay>=1&&s.peakDay<=28)
  }
  assert.throws(()=>simulate(0,true,'unknown'))
+})
+
+test('majority durations run from capture to capture, including short and overnight leads',()=>{
+ for(const seed of [15,41,170]){
+   const run=simulate(seed,true)
+   assert.equal(run.majorities.length,2)
+   assert.equal(Math.max(...run.majorities.map(m=>m.peak)),run.peak)
+   let lastEnd=0
+   for(const {crew,from,until,peak} of run.majorities){
+     assert.ok(from>=lastEnd&&until>from&&until<SEASON)
+     assert.ok(peak*2>run.land)
+     lastEnd=until
+     assert.ok(run.days.at(-1).held[crew]*2<=run.land)
+   }
+   for(const day of run.days){
+     const atClose=run.majorities.find(m=>m.from<day.day*DAY&&m.until>=day.day*DAY)
+     const counted=day.held.findIndex(count=>count*2>run.land)
+     assert.equal(atClose?.crew??-1,counted)
+   }
+   assert.equal(run.days.some(d=>d.held.some(n=>n*2>run.land)),seed===170)
+ }
 })

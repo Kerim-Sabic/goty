@@ -1,12 +1,12 @@
 // Run with Node 24: node tools/season.mjs [firstSeed=0] [numberOfSeeds=8] [generalist|specialist].
-// For the wider check use seeds 0..63. The generalist stress case at seed 15
-// on the small map briefly exceeds half the dry land. Keep that case visible.
+// For the wider check use seeds 0..63. Keep every majority visible, even
+// when another crew ends the run before the next midnight count.
 // This is a reproducible model of player activity, not observed analytics.
 // All action schedules and scores are generated before any turns are taken.
 // There is no check of standings in any player policy or game rule.
 import {ids,rng,seedFor,shuffle} from '../packages/game-core/common.ts'
 import {
- DAY,SEASON,BANNERS,createWorld,joinCrew,finishRound,advance,scout,raid,targets,canAttack,inspectHex,
+ DAY,SEASON,BANNERS,createWorld,joinCrew,finishRound,advance,scout,raid,targets,canContinueAttack,inspectHex,
  attackTicket,settleAttack,build,buildings,costs,siegePairs,recordSiege,
 } from '../packages/game-core/world.ts'
 
@@ -83,7 +83,23 @@ export function simulate(seed,small,model='generalist'){
  const held=w.crews.map(c=>w.tiles.filter(t=>t.owner===c.id).length)
  const land=w.tiles.filter(t=>!t.water).length
  let cursor=0,peak=Math.max(...held),peakDay=1
- const days=[]
+ const days=[],majorities=[]
+ let majority
+ // Capture times are the only moments when the land share changes.
+ // Store elapsed milliseconds so a day boundary cannot hide a short lead.
+ function noteLead(at,acting){
+   if(majority&&held[majority.crew]*2<=land){
+     majority.until=at-start
+     majority=undefined
+   }
+   if(held[acting]*2<=land)return
+   if(!majority){
+     majority={crew:acting,from:at-start,until:SEASON,peak:held[acting]}
+     majorities.push(majority)
+   }
+   if(majority.crew!==acting)throw Error('Overlapping majorities')
+   majority.peak=Math.max(majority.peak,held[acting])
+ }
  for(let d=1;d<=28;d++){
    const midnight=start+d*DAY
    let attempts=0,expansions=0,flips=0,ordinary=0,stale=0
@@ -106,7 +122,7 @@ export function simulate(seed,small,model='generalist'){
      // A pre-drawn model score stands in for a verified War result.
      // A rival may have captured the target during play. No lost banner.
      w=finishRound(w,p,at)
-     if(!canAttack(w,p,id)){stale++;continue}
+     if(!canContinueAttack(w,p,id)){stale++;continue}
      const before=w.tiles[id].owner,acting=w.players[p].crew
      w=settleAttack(w,round.ticket,score[ids.indexOf(round.ticket.game)],at)
      attempts++
@@ -117,6 +133,7 @@ export function simulate(seed,small,model='generalist'){
          if(w.golden!==id){ordinary++;sites.add(id)}
        }
        held[acting]++
+       noteLead(at,acting)
        if(held[acting]>peak){peak=held[acting];peakDay=d}
      }
    }
@@ -136,7 +153,7 @@ export function simulate(seed,small,model='generalist'){
  const regular=days.slice(-7).reduce((n,d)=>n+d.ordinary,0)
  const stale=days.reduce((n,d)=>n+d.stale,0)
  return {seed,model,cells:w.tiles.length,land,players:roster(w).length,scheduled:sessions.length/2,regular,stale,twist:w.twist,
-   attempts:days.reduce((n,d)=>n+d.attempts,0),weeks,active,peak,peakDay,
+   attempts:days.reduce((n,d)=>n+d.attempts,0),weeks,active,peak,peakDay,majorities,
    flags:w.flags.length,awards:w.awards.length,days}
 }
 
@@ -153,6 +170,9 @@ if(import.meta.main){
      const success=s.active===7&&s.peak*2<=s.land
      if(!success)failures++
      console.log([s.seed,s.cells,s.players,s.attempts,s.stale,...s.weeks,s.regular,s.active+'/7',s.peak+'/'+s.land,s.peakDay,s.flags,s.awards,success?'PASS':'FAIL'].join('\t'))
+     for(const {crew,from,until,peak} of s.majorities){
+       console.log('  Crew '+crew+' majority from '+from+' to '+until+' ms, peak '+peak+'/'+s.land+', final '+s.days.at(-1).held[crew]+'/'+s.land)
+     }
      if(i===0)console.log('  daily rival captures:',s.days.map(d=>d.flips).join(' '))
    }
  }

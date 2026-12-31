@@ -104,6 +104,51 @@ await onEachStore(test, it => {
     assert.deepEqual((await truth(s, realm)).events.length, 1)
   })
 
+  it('refuses a visible 100 without opening a round and offers the hex again after decay', async s => {
+    const ann=s.as(u.ann), {realm}=await ann({op:'war.join'})
+    await s.as(u.bob)({op:'war.join',crew:1})
+    const hex=starter(await truth(s,realm),0)
+    // The rival owns a perfect score on the player's first visible frontier.
+    await s.edit('realm',realm,({world:w})=>{
+      Object.assign(w.tiles[hex],{owner:1,score:100,capturedAt:T0,decay:0})
+      w.crews[1].visible.push(hex)
+    })
+    for(const now of [T0+DAY/2,T0+DAY-1]){
+      s.clock.set(now)
+      const view=await ann({op:'war.state'})
+      assert.equal(inspectHex(view.world,0,hex).score,100)
+      assert.deepEqual(await ann({op:'war.attack',hex}),{ok:false,now,error:'rule',reason:'Attack unavailable'})
+      assert.equal((await ann({op:'war.state'})).me.banners,5)
+      assert.ok(!(await ann({op:'hello'})).war)
+    }
+    s.clock.set(T0+DAY)
+    const t=(await ann({op:'war.attack',hex})).ticket
+    assert.equal(t.target,94)
+    const result=await s.play(u.ann,t,95)
+    assert.deepEqual([result.war.captured,result.war.me.banners],[true,4])
+  })
+
+  it('resumes a dealt attack through a new wall and spends exactly one banner on the tie',async s=>{
+    const ann=s.as(u.ann),bob=s.as(u.bob),{realm}=await ann({op:'war.join'})
+    await bob({op:'war.join',crew:1})
+    const hex=starter(await truth(s,realm),0)
+    await s.edit('realm',realm,({world:w})=>{
+      Object.assign(w.tiles[hex],{owner:1,score:99,capturedAt:T0,decay:0})
+      w.crews[1].visible.push(hex)
+    })
+    s.clock.set(T0+DAY/2)
+    const t=(await ann({op:'war.attack',hex})).ticket
+    assert.equal(t.target,99)
+    assert.ok((await bob({op:'war.build',building:'wall',region:t.id})).ok)
+    assert.equal(inspectHex((await ann({op:'war.state'})).world,0,hex).score,100)
+    assert.deepEqual((await ann({op:'war.attack',hex})).ticket,t)
+    const played=await s.play(u.ann,t,100)
+    assert.deepEqual([played.war.captured,played.war.stale,played.war.me.banners],[false,false,4])
+    assert.equal((await ann(finish(t,100))).repeat,true)
+    assert.equal((await ann({op:'war.attack',hex})).reason,'Attack unavailable')
+    assert.equal((await ann({op:'war.state'})).me.banners,4)
+  })
+
   it('lets only one of two simultaneous attackers take a hex', async s => {
     const ann = s.as(u.ann), bob = s.as(u.bob)
     const {realm} = await ann({op: 'war.join'})

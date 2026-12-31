@@ -4,7 +4,7 @@ import {LinearGradient} from 'expo-linear-gradient'
 import Animated,{useAnimatedStyle,useSharedValue,withTiming} from 'react-native-reanimated'
 import {GestureDetector,usePanGesture} from 'react-native-gesture-handler'
 import {ids,type GameId} from '../packages/game-core/common'
-import {nextHex,canScout,canAttack,scout,inspectHex,defense,type World} from '../packages/game-core/world'
+import {nextHex,canScout,canAttack,scout,inspectHex,defense,HOUR,DAY,IMMUNITY,type World} from '../packages/game-core/world'
 import type {Focus} from './Camera'
 import {current,crewNames,local} from './campaign'
 import {titles,games} from './Arcade'
@@ -23,6 +23,13 @@ export type MapActions={
  liveScout?:(id:number)=>void,share?:()=>void,skin?:string,founder?:boolean
 }
 const distance=(q:number,r:number)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))
+function fullDefense(capturedAt:number,w:World){
+ const drops=capturedAt+DAY
+ if(drops>=w.end)return '100 · until season end'
+ const left=drops-w.now
+ return '100 · drops in '+(left>=HOUR?Math.ceil(left/HOUR)+'h':Math.max(1,Math.ceil(left/60000))+'min')
+}
+
 export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,founder,share,liveScout,unfinished,status}:MapActions){
  const {w:width,h,reduced,large,calm}=useScreen()
  const short=h<740,me=w.players[local],c=w.crews[me.crew]
@@ -168,7 +175,8 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  }
  function pick(p:Plot){
    if(drag.value&&!far)return
-   if(p.id===t.id&&!far&&atk&&!showCloud&&canPlay)fly(t.id,boss?'boss':'attack')
+   if(p.id===t.id&&!far&&open?.hex===t.id)fly(t.id,open.kind==='raid'?'boss':'attack')
+   else if(p.id===t.id&&!far&&atk&&!showCloud&&canPlay)fly(t.id,boss?'boss':'attack')
    else focus(p.id)
  }
  // The camera animation updates the moving plots only. Keep other controls
@@ -177,8 +185,16 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  useEffect(()=>{handler.current=pick})
  const choose=useCallback((p:Plot)=>handler.current(p),[])
  const resume=open?.hex===t.id
- const label=far?'Zoom to hex':resume?'Resume round':showCloud?canClear?'Use a scout':'Earn a scout':t.water?'Find land':open&&(boss||atk)?'Find open round':boss&&canPlay?'Challenge the ruins':atk&&canPlay?'Attack · 1 banner':t.capital&&t.owner===c.id?'Open capital':t.owner===c.id&&canPlay?'Practice here':'Find the frontier'
- const info=showCloud?(known.score!=null?'Beat '+known.score:me.scouts?'Scout to reveal':'Finish a round'):boss?'Boss · Beat 65':t.water?'Harbor crossing':atk?'Beat '+known.score:t.protected?'Permanent':t.owner===c.id?'Held · '+known.score:me.banners===0?'No banners left':t.owner!=null&&w.now-t.capturedAt<43200000?'Safe for '+Math.ceil(12-(w.now-t.capturedAt)/3600000)+'h':'Out of reach'
+ const full=known.score===100&&t.owner!=null&&t.owner!==c.id&&!t.protected
+ const label=far?'Zoom to hex':resume?'Resume round':showCloud?canClear?'Use a scout':'Earn a scout':
+   t.water?'Find land':open&&(boss||atk)?'Find open round':boss&&canPlay?'Challenge the ruins':
+   atk&&canPlay?'Attack · 1 banner':t.capital&&t.owner===c.id?'Open capital':
+   t.owner===c.id&&canPlay?'Practice here':next===null?'Play':'Find the frontier'
+ const info=showCloud?(full?fullDefense(t.capturedAt,w):known.score!=null?'Beat '+known.score:me.scouts?'Scout to reveal':'Finish a round'):
+   boss?'Boss · Beat 65':t.water?'Harbor crossing':atk?'Beat '+known.score:t.protected?'Permanent':
+   t.owner===c.id?'Held · '+known.score:me.banners===0?'No banners left':
+   t.owner!=null&&w.now<t.capturedAt+IMMUNITY?'Safe for '+Math.ceil((t.capturedAt+IMMUNITY-w.now)/HOUR)+'h':
+   full?fullDefense(t.capturedAt,w):'Out of reach'
  function act(){
    if(far){zoom(false);return}
    if(open&&resume){fly(t.id,open.kind==='raid'?'boss':'attack');return}
@@ -209,7 +225,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
    heading={<><WorldTitle world={world} set={setWorld} status={status}/>
     <View style={{...spread,paddingHorizontal:11}}>
      {shortcut(far?'Close up':'All '+w.tiles.length,()=>zoom(!far),'overview')}
-     {open?shortcut('Resume',()=>fly(open.hex,open.kind==='raid'?'boss':'attack'),'resume-war'):share&&detail?shortcut('Share',share,'share-war'):showCloud&&atk&&(canPlay||liveScout)?shortcut('Road attack',()=>fly(t.id,'attack'),'road-attack'):shortcut('Frontier',()=>focus(next??c.capital),'frontier')}
+     {open?shortcut('Resume',()=>fly(open.hex,open.kind==='raid'?'boss':'attack'),'resume-war'):share&&detail?shortcut('Share',share,'share-war'):showCloud&&atk&&(canPlay||liveScout)?shortcut('Road attack',()=>fly(t.id,'attack'),'road-attack'):shortcut(next===null?'Capital':'Frontier',()=>focus(next??c.capital),'frontier')}
      {shortcut('Home',()=>go('Islands'),'islands')}
     </View></>}
    land={name} score={known.score??0} details={detail||info} primary={label} start={act} go={go}

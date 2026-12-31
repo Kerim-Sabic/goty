@@ -4,7 +4,7 @@ import {dailySeed,seedFor,utcDate,ids,type GameId,type Mode} from '../packages/g
 import * as Linking from 'expo-linking'
 import {goals,takeIsland,frontierScore} from '../packages/game-core/achievements'
 import {reward,consumeDaily,type Save} from '../packages/game-core/progress'
-import {attackTicket,defense,canAttack,type World} from '../packages/game-core/world'
+import {attackTicket,inspectHex,canAttack,type World} from '../packages/game-core/world'
 import {prepareArt} from './prepareArt'
 import {FlyInto,type Focus} from './Camera'
 import {Recent} from './Recent'
@@ -658,7 +658,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      update(w);announce('Territory changed');focus(undefined);setPage('Map');return
    }
    const issued=kind==='attack'?attackTicket(w,local,id,w.now):undefined
-   session({id:w.tiles[id].game,seed:issued?.seed??seedFor(w.now,id),difficulty:issued?'medium':'hard',locale:save.locale,mode:'war',hex:id,target:issued?defense(w,id,w.now):65},{id,kind,issued})
+   session({id:w.tiles[id].game,seed:issued?.seed??seedFor(w.now,id),difficulty:issued?'medium':'hard',locale:save.locale,mode:'war',hex:id,target:issued?(inspectHex(w,w.players[local].crew,id).score??undefined):65},{id,kind,issued})
  }
  function complete(r:Finished){
    if(r.ticket.key){void transact(()=>settle(r));return}

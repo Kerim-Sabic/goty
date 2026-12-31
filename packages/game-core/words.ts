@@ -215,6 +215,8 @@ export const labels:Phrase[]=[
  ['Held','U posjedu','U posjedu','У поседу'],
  ['No banners left','Nema više zastava','Nema više zastava','Нема више застава'],
  ['Out of reach','Van dometa','Izvan dosega','Ван домета'],
+ ['Attack unavailable','Napad nije dostupan','Napad nije dostupan','Напад није доступан'],
+ ['100 · until season end','100 · do kraja sezone','100 · do kraja sezone','100 · до краја сезоне'],
  ['Shortcut','Prečica','Prečac','Пречица'],
  ['Golden hex','Zlatno polje','Zlatno polje','Златно поље'],
  ['Close up','Uvećaj','Uvećaj','Увећај'],

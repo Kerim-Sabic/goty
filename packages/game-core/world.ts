@@ -301,15 +301,26 @@ export function inspectHex(w:World,crewId:number,id:number){
 function ready(w:World,c:Crew,t:Tile){
  return (t.owner===null||w.now>=t.capturedAt+IMMUNITY)&&route(w,c,t,c.visible.includes(t.id))
 }
-export function canAttack(w:World,p:string,id:number){
+// Route and resources for an attack in progress. This says nothing about
+// an individual ticket's validity. settleAttack checks its date and identity.
+export function canContinueAttack(w:World,p:string,id:number){
  const who=player(w,p),target=tile(w,id)
  return w.now<w.end&&who.banners>0&&ready(w,w.crews[who.crew],target)
+}
+// A tie never takes land. Don't recommend or issue a new attack when a
+// crew can see that even 100 won't win. A blind road reveals no such hint.
+function offered(w:World,c:Crew,t:Tile){
+ return ready(w,c,t)&&inspectHex(w,c.id,t.id).score!==100
+}
+export function canAttack(w:World,p:string,id:number){
+ const who=player(w,p),target=tile(w,id)
+ return w.now<w.end&&who.banners>0&&offered(w,w.crews[who.crew],target)
 }
 export function targets(w:World,p:string):number[]{
  const who=player(w,p)
  if(w.now===w.end||!who.banners)return []
  const c=w.crews[who.crew]
- return w.tiles.filter(t=>ready(w,c,t)).map(t=>t.id)
+ return w.tiles.filter(t=>offered(w,c,t)).map(t=>t.id)
 }
 export function nextHex(w:World,p:string){
  const c=w.crews[player(w,p).crew]
@@ -320,7 +331,7 @@ export function nextHex(w:World,p:string){
    if(target<score){best=id;score=target}
  }
  if(best!==null||w.now>=w.end)return best
- return w.tiles.find(t=>!c.visible.includes(t.id)&&route(w,c,t,true))?.id??null
+ return w.tiles.find(t=>!c.visible.includes(t.id)&&route(w,c,t,true)&&inspectHex(w,c.id,t.id).score!==100)?.id??null
 }
 function validScore(score:number){
  check(Number.isInteger(score)&&score>=0&&score<=100,'Invalid score')
@@ -329,9 +340,12 @@ function validScore(score:number){
 // outcome. An ineligible, stale or malformed submission changes nothing.
 export function attack(world:World,p:string,id:number,score:number,now:number):World{
  validScore(score)
- const w=active(world,now),who=player(w,p),t=tile(w,id)
+ const w=active(world,now)
  check(canAttack(w,p,id),'Attack unavailable')
- const c=w.crews[who.crew]
+ return applyAttack(w,p,id,score)
+}
+function applyAttack(w:World,p:string,id:number,score:number){
+ const now=w.now,who=player(w,p),t=tile(w,id),c=w.crews[who.crew]
  let next=change(w,p,{banners:who.banners-1})
  if(score<=defense(w,id,now))return next
  if(!c.visible.includes(id))next=discover(next,c,id)
@@ -343,8 +357,12 @@ export function attack(world:World,p:string,id:number,score:number,now:number):W
 // war, replay the moves and reject impossible times before settleAttack.
 // Same difficulty for all rivals, distinct seed per player and spent banner.
 export function attackTicket(world:World,p:string,id:number,now:number){
- const w=active(world,now),who=player(w,p),t=tile(w,id)
+ const w=active(world,now)
  check(canAttack(w,p,id),'Attack unavailable')
+ return issue(w,p,id)
+}
+function issue(w:World,p:string,id:number){
+ const now=w.now,who=player(w,p),t=tile(w,id)
  return {player:p,id,issuedAt:now,banners:who.banners,owner:t.owner,capturedAt:t.capturedAt,game:t.game,
    difficulty:'medium' as const,mode:'war' as const,
    seed:seedFor('attack',w.seed,w.start,day(now),p,who.banners,id)}
@@ -352,11 +370,15 @@ export function attackTicket(world:World,p:string,id:number,now:number){
 export function settleAttack(world:World,ticket:ReturnType<typeof attackTicket>,score:number,now:number){
  const w=active(world,now)
  check(ticket&&validTime(ticket.issuedAt)&&ticket.issuedAt<=now&&day(ticket.issuedAt)===day(now),'Expired attack')
- const next=attackTicket(w,ticket.player,ticket.id,now)
+ // A wall or newly scouted defence can reach 100 during play. The offer
+ // check applies only at issue. Keep every original settlement check.
+ check(canContinueAttack(w,ticket.player,ticket.id),'Attack unavailable')
+ const next=issue(w,ticket.player,ticket.id)
  check(next.seed===ticket.seed&&next.banners===ticket.banners&&next.owner===ticket.owner&&
    next.capturedAt===ticket.capturedAt&&next.game===ticket.game&&next.mode===ticket.mode&&
    next.difficulty===ticket.difficulty,'Stale attack')
- return attack(w,ticket.player,ticket.id,score,now)
+ validScore(score)
+ return applyAttack(w,ticket.player,ticket.id,score)
 }
 
 export function quickChat(world:World,p:string,code:Phrase,id:number|null,now:number):World{

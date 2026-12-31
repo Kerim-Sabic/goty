@@ -159,6 +159,10 @@ function dynamic(locale:Local,key:string,dict:Map<string,string>):string|undefin
  if((m=/^(.+) · (\d+)$/.exec(key))&&outcomes.has(m[1]))return word(m[1])+' · '+m[2]
  if((m=/^Boss · Beat (\d+)$/.exec(key)))return word('Boss')+' · '+word('Beat').toLowerCase()+' '+m[1]
  if((m=/^Held · (\d+)$/.exec(key)))return word('Held')+' · '+m[1]
+ if((m=/^100 · drops in (\d+)(h|min)$/.exec(key))){
+   const unit=m[2]==='h'?(sr?'ч':'h'):(sr?'мин':'min')
+   return (sr?'100 · слаби за ':'100 · slabi za ')+m[1]+' '+unit
+ }
  if((m=/^Safe for (\d+)h$/.exec(key)))return (sr?'Заштићено још ':'Zaštićeno još ')+m[1]+(sr?' ч':' h')
  if((m=/^Relic \+(\d+) gold$/.exec(key)))return (sr?'Реликвија +':'Relikvija +')+count('gold',m[1])
  if((m=/^All (\d+)$/.exec(key)))return (sr?'Све':'Sve')+' · '+m[1]

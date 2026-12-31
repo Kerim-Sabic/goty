@@ -376,5 +376,33 @@
     "open_issues": "Local database and browser coverage. Live staging and real devices remain open.",
     "evidence": "tests/war-return.mjs",
     "docs": "docs/war-return.md"
+  },
+  {
+    "id": "moment-exports",
+    "name": "Score cards and five-second movies",
+    "git": "a5a2259",
+    "family": "",
+    "automated": "Thirteen downloads, 35 character comparisons and playback of seven movies in two engines. All 1,042 original input packets survived header finalization unchanged.",
+    "visual": "Compared before and after invitations, score timing and reduced motion samples in decoded files.",
+    "audio": "",
+    "performance": "Fresh movies ran 4.959 to 5.037 seconds. Longest gap between decoded samples was 77 ms.",
+    "a11y": "",
+    "open_issues": "WebKit on Windows rejected in-memory video URLs in a separate check. HTTP playback succeeded. The game uses the still fallback in this WebKit.",
+    "evidence": "tests/moment-playback.mjs",
+    "docs": "docs/moment-export-play.md"
+  },
+  {
+    "id": "native-clip",
+    "name": "Mobile clip handoff and cleanup",
+    "git": "a5a2259",
+    "family": "",
+    "automated": "Sixteen web profiles emulated the native share callbacks. Kotlin and Swift file helpers ran with temporary files. The Android movie and scene classes compiled separately.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "The Expo modules still need Android Gradle and Xcode builds, physical device testing and real share recipients.",
+    "evidence": "tests/native-share-play.mjs",
+    "docs": "docs/native-clip-review.md"
   }
 ]

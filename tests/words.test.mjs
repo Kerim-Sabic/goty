@@ -126,6 +126,7 @@ test('territory, crew, protected hours, local signals and building slots',()=>{
  }
  for(const s of ['Grove captured  ·  55','Hex captured · 75','Territory changed · scout earned · 65',
    '0 / 3 built   ','3 / 3 built   Harbor · Market · Watchtower','Boss · Beat 65','Safe for 12h',
+   '100 · drops in 12h','100 · drops in 1min','100 · until season end','Attack unavailable',
    'All 169','1 / 12 members · local practice','Relic +15 gold','91 hexes · 7 explored','0 gold · 1 / 3 slots',
    'Costs 36 gold','Build · 48 gold','#11 · held 1 minutes today','Take back hex 10','bot-1 · Defend'])check(s)
  assert.equal(translate('hr','12 gold · +9.6 / hour'),'12 zlatnika · +9,6 na sat')
