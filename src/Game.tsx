@@ -35,6 +35,7 @@ import {Gifts} from './Gifts'
 import {Events,EventCrest} from './Events'
 import {readIsland,heldTiles,islandChallenge,type IslandCard} from '../packages/game-core/postcard'
 import {Hero,Treasure,Collections,Character,heroPic} from './Lodge'
+import {StaffTrial} from './StaffTrial'
 import {Play,Results} from './ArcadeHub'
 import {TerraceClock} from './ArcadeDisplay'
 import {Moment} from './Moment'
@@ -228,6 +229,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  },[page])
  function go(where:string){
    tabFocus.current=Platform.OS==='web'&&document.activeElement?.getAttribute('data-testid')==='tab-'+where?where:undefined
+   if(where==='StaffTrial')pick('scale')
    if(where==='Survey'){
      fromGrove.current=page==='Map'
      if(fromGrove.current){runCapture(false);setPage('Survey');return}
@@ -289,6 +291,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(page==='Play'||page==='Hero'||page==='Crew'){go('Map');return true}
      if(page==='PetalWardrobe'){go(petalOrigin.current);return true}
      if(page==='CanalArrival'){closeCanal();return true}
+     if(page==='StaffTrial'){go('Play');return true}
      if(page==='Survey'){leaveSurvey();return true}
      if(page==='Market'){go('Garden');return true}
      if(page==='RouteRound'||page==='Garden'){go('Expedition');return true}
@@ -443,7 +446,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    }
  },[])
  useEffect(()=>{
-   const bed=page==='Round'||page==='RouteRound'||page==='Survey'?'land-scale':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:phase==='night'?'night':'sky'
+   const bed=page==='Round'||page==='RouteRound'||page==='Survey'||page==='StaffTrial'?'land-scale':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:phase==='night'?'night':'sky'
    if(!['LiveSiege','SiegeMatch'].includes(page))ambient(bed)
    const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld({...j,save:mirrorRights(j.save,j.save.owned)},current(worldOf(j))))}
    const b=AppState.addEventListener('change',s=>{
@@ -710,6 +713,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    </View>
    </ScrollView>
   </View>
+  if(page==='StaffTrial')return <StaffTrial locale={save.locale} back={()=>go('Play')}/>
   if(page==='Play')return <Play {...hub} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={launch}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>

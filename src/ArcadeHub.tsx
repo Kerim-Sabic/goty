@@ -4,6 +4,7 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {ids,utcDate,type Mode,type GameId} from '../packages/game-core/common'
 import {gameRank,heroLevel,rankCosts,ranks} from '../packages/game-core/progress'
 import {T,Tap,CTA,Pic,IconFace,ArrowFace,white,ink,gold,colors,row,center,spread,fill,useScreen} from './ui'
+import {staffText} from './StaffCopy'
 import {ArcadeDisplay,gameProps,TerraceBase} from './ArcadeDisplay'
 import {Pin} from './Pin'
 import {Tabs,navy} from './Chrome'
@@ -97,7 +98,14 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
      <View style={{...row,backgroundColor:'#071831',borderRadius:12,paddingVertical:3,marginHorizontal:-4}}>
       {modes.map(k=><Tap key={k} label={cap(k)} testID={'mode-'+k} selected={mode===k} face={mode===k?'gold':'slate'} style={{...center,flex:k==='endless'?1.38:k==='daily'?1.15:k==='duel'?1:.8}} onPress={()=>select(k)}><T color={mode===k?ink:white} title size={15}>{cap(k)}</T></Tap>)}
      </View>
-     {mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap face="blue" label="Switch variant" onPress={()=>choose(!alt)} style={center}>
+     {mode==='endless'&&chosen==='scale'?<Tap face="blue" label={staffText(save.locale,'title')} verbatim
+       testID="staff-practice" onPress={()=>go('StaffTrial')} style={{...center,minHeight:44}}>
+       <View style={{...row,gap:7,justifyContent:'center'}}>
+         <Pic name="crossing/rail" size={42} style={{height:14}}/>
+         <T title verbatim size={compact?15:17} color={white}>{staffText(save.locale,'title')}</T>
+         <T verbatim size={15} color={gold}>×5</T>
+       </View>
+     </Tap>:mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap face="blue" label="Switch variant" onPress={()=>choose(!alt)} style={center}>
        <T color={white} title size={compact?15:17}>{chosen==='nobody'?(alt?'Day stadium':'Night stadium'):(alt?'Four locks':'Single lock')}  ·  Switch</T>
      </Tap>:<View style={{...center,minHeight:compact?26:42}}>
       <T testID="mode-description" color={done?gold:'#C4DEF1'} size={15}>{done?(used<0?today?.state==='done'?'Daily ended':'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>
