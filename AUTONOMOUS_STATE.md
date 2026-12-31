@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 13:42:27 UTC · Wall time elapsed 1h 10m 14s · Remaining 46h 49m 46s
+Checkpoint 2026-12-31 13:50:14 UTC · Wall time elapsed 1h 18m 1s · Remaining 46h 41m 59s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -14,12 +14,6 @@ Wall time includes any interruptions. It does not measure active work. The local
 - Integrating six realm cues, the selected navigation treatment, sky lighting, the canal and the interrupted stroke fixes. Next connect the garden and festival to the survey. Private challenge transport, puzzle simulations, the review register and population models have separate work areas. Music studies belong outside the runtime until compared at equal loudness.
 - Run web journeys after each integration. Check production Expo config, app identity and store requirements alongside gameplay. Keep unverified selling paths closed. No submission, purchase, account changes or production deployment.
 
-
-
-
-
-
-
 ## Latest verified checkpoint
 
-Remote checked at `ecbddd6`. Local PostgreSQL and Node passed 467 tests with zero skips in the integration tree. Both browsers passed the garden and comparison journeys, retained equipped portraits and exported still cards. Chromium also encoded a vertical H.264 share clip after interruption. Next isolate a portable archive, rerun a crossing with two profiles from that archive and verify the store draft and studio evidence against this source.
+Remote checked at `1c39819`. The standalone archive served a full two-profile crossing, blind rematch, tie and restore in both Chromium and WebKit. The host and web build ran from an extracted folder without installed app dependencies. Draft listing checks, feature artwork and historical studio replays passed. Next integrate the magnifier and post-lock canal animation, then capture a fresh vertical gameplay take.

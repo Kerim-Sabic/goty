@@ -1,0 +1,163 @@
+{
+  "status": "PROPOSAL from code inspection on 31 December 2026. Nothing here has been filed with Apple or Google. Confirm every answer against a network capture of the signed release build.",
+  "claims": [
+    { "claim": "Eight short games, named as the app names them", "evidence": [
+      { "file": "src/Arcade.tsx", "has": "titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}" },
+      { "file": "packages/game-core/words.ts", "has": "['Nobody Said That','Niko to nije rekao','Nitko to nije rekao','Нико то није рекао']" } ] },
+    { "claim": "A world of floating islands with six realms", "evidence": [
+      { "file": "README.md", "has": "floating island" },
+      { "file": "packages/game-core/world.ts", "has": "'Petalreach','Meridian','Emberfall','Frostveil','Sunken Crown','Cloudbreak']" } ] },
+    { "claim": "You can play without an account", "evidence": [
+      { "file": "public/privacy.html", "has": "you can play without an account" } ] },
+    { "claim": "To Scale: resize Pip the cat next to a football, lock the guess, see the true size", "evidence": [
+      { "file": "store/PLAY.md", "has": "Resize Pip against the football. Lock a size to see the real measurement." },
+      { "file": "src/ScaleView.tsx", "has": "'True size'" },
+      { "file": "src/ScaleView.tsx", "has": "'Drag to resize'" },
+      { "file": "packages/game-core/words.ts", "has": "'Pip the cat'" } ] },
+    { "claim": "Nobody Said That: name the least obvious correct answer. The copy does not imply real players, because the app states that its 100 people are simulated", "evidence": [
+      { "file": "src/Nobody.tsx", "has": "The 100 people are simulated. Fewer hands means more points." } ] },
+    { "claim": "Lockpick: a five-letter word opens the vault", "evidence": [
+      { "file": "packages/game-core/lockpick.ts", "has": "A vault hides a five-letter word" } ] },
+    { "claim": "Touchdown: spin the globe and steer a parachute to a place", "evidence": [
+      { "file": "src/Touchdown.tsx", "has": "'Drag to spin or tap a spot'" },
+      { "file": "src/Touchdown.tsx", "has": "'Usmjeri padobran'" } ] },
+    { "claim": "Lasso: rope four words that belong together", "evidence": [
+      { "file": "src/Lasso.tsx", "has": "'All four bundled!'" } ] },
+    { "claim": "One Line: fill the board with a single line", "evidence": [
+      { "file": "README.md", "has": "fill the board in One Line" },
+      { "file": "src/Line.tsx", "has": "'Line complete!'" } ] },
+    { "claim": "Perfect: draw a circle, cut a shape in half, stop a watch on time", "evidence": [
+      { "file": "src/Perfect.tsx", "has": "'Chalk circle'" },
+      { "file": "src/Perfect.tsx", "has": "'Cut in half'" },
+      { "file": "src/Perfect.tsx", "has": "'Stop at 7.00s'" } ] },
+    { "claim": "Top That: pick the bigger of two as the gaps shrink", "evidence": [
+      { "file": "src/Siege.tsx", "has": "'Pick the bigger one'" },
+      { "file": "packages/game-core/top.ts", "has": "Order by absolute gap" } ] },
+    { "claim": "A fresh set of puzzles every day", "evidence": [
+      { "file": "packages/game-core/words.ts", "has": "'A fresh set of puzzles is ready.'" },
+      { "file": "packages/game-core/common.ts", "has": "dailySeed" } ] },
+    { "claim": "Every three rounds unlock a chest, the exact outfit is shown first, twelve outfits can be earned", "evidence": [
+      { "file": "src/Lodge.tsx", "has": "'Play '+(3-save.rounds%3)+' more to unlock it.'" },
+      { "file": "src/Lodge.tsx", "has": "'This exact outfit is inside.'" },
+      { "file": "src/Lodge.tsx", "has": "'All twelve earned outfits are yours.'" } ] },
+    { "claim": "Siege: a catapult battle where a quick challenge decides each shot", "evidence": [
+      { "file": "packages/game-core/words.ts", "has": "'Catapult practice · 1v1 or 5v5'" },
+      { "file": "src/Siege.tsx", "has": "'Load your catapult'" },
+      { "file": "packages/game-core/siege.ts", "has": "flashFor" } ] },
+    { "claim": "Calm mode turns off notifications, streaks and timers. Large text and Reduced motion are settings", "evidence": [
+      { "file": "src/Shop.tsx", "has": "calm:'Calm mode'" },
+      { "file": "src/Shop.tsx", "has": "'No notifications, streaks or timers'" },
+      { "file": "src/Shop.tsx", "has": "large:'Large text'" },
+      { "file": "src/Shop.tsx", "has": "reduced:'Reduced motion'" } ] },
+    { "claim": "Available in English, Bosnian, Croatian and Serbian", "evidence": [
+      { "file": "src/Shop.tsx", "has": "languages={en:'English',bs:'Bosanski',hr:'Hrvatski',sr:'Српски'}" } ] }
+  ],
+  "reviewNoteFacts": [
+    { "fact": "Sign-in is an email address and a one-time code", "file": "src/cloud.ts", "has": "signInWithOtp" },
+    { "fact": "Deletion path labels exist in the app", "file": "packages/game-core/words.ts", "has": "'Permanently delete cloud account'" },
+    { "fact": "Deletion removes the account on the server", "file": "supabase/functions/account-delete/index.ts", "has": "auth.admin.deleteUser" },
+    { "fact": "A web page describes deletion", "file": "public/delete-account.html", "has": "Permanently delete cloud account" },
+    { "fact": "The daily reminder is scheduled on the device", "file": "src/reminder.ts", "has": "scheduleNotificationAsync" },
+    { "fact": "Optional analytics send nothing", "file": "docs/analytics.md", "has": "sends zero network requests" },
+    { "fact": "A purchase needs a signed-in account", "file": "packages/game-core/words.ts", "has": "'Sign in to see the store price. Nothing is purchased yet.'" }
+  ],
+  "absentFromCode": [
+    { "what": "Push token registration, so notifications stay local", "pattern": "getExpoPushTokenAsync|getDevicePushTokenAsync" },
+    { "what": "Third-party, social or password sign-in, so Apple guideline 4.8 does not apply", "pattern": "signInWithOAuth|signInWithIdToken|signInWithPassword|signInAnonymously" },
+    { "what": "Advertising identifier access", "pattern": "AdvertisingId|advertisingIdentifier|requestTrackingPermission|AppTrackingTransparency" }
+  ],
+  "dataInventory": [
+    { "table": "personal_saves", "holds": "Cloud save with progress, wardrobe and settings. Written only when the player backs up", "erasedBy": "cascade" },
+    { "table": "store_snapshots", "holds": "Owned items as last verified with the store", "erasedBy": "cascade" },
+    { "table": "sale_events", "holds": "Verified purchase records from the RevenueCat webhook: transaction id, price, currency, period, platform and storefront country", "erasedBy": "cascade" },
+    { "table": "monthly_wardrobe", "holds": "Which monthly look a subscriber claimed", "erasedBy": "cascade" },
+    { "table": "play_tickets", "holds": "Rounds dealt to a player and their settled results", "erasedBy": "cascade" },
+    { "table": "play_feed", "holds": "Events addressed to a player from war, duel and Siege play", "erasedBy": "cascade" },
+    { "table": "play_answers", "holds": "First accepted answer per prompt in Nobody Said That, stored as an answer id", "erasedBy": "cascade" },
+    { "table": "play_reports", "holds": "Answer reports typed by the player, at most 64 characters each", "erasedBy": "cascade" },
+    { "table": "friend_rooms", "holds": "Private rooms a player hosts", "erasedBy": "cascade" },
+    { "table": "friend_seats", "holds": "Seats, scores and times in private rooms", "erasedBy": "cascade" },
+    { "table": "play_docs", "holds": "Shared realm, duel and Siege state. Player ids sit inside the documents", "erasedBy": "trigger" },
+    { "table": "play_snapshots", "holds": "Answer counts per prompt, with no player ids", "erasedBy": "not personal" }
+  ],
+  "sdks": {
+    "@supabase/supabase-js": { "network": true, "role": "Accounts, cloud save, online play, account deletion", "data": "Email address, account id, saves, moves, scores, answer reports" },
+    "react-native-purchases": { "network": true, "role": "RevenueCat purchases and restores", "data": "Purchase history, the account id as app user id. RevenueCat states that IP-derived country may count as approximate location" },
+    "expo-notifications": { "network": false, "role": "Local daily reminder. No push token is requested" },
+    "expo-localization": { "network": false, "role": "Reads the device language on the device" },
+    "expo-sqlite": { "network": false, "role": "On-device storage" },
+    "expo-linking": { "network": false, "role": "Opens links and the privacy page in the browser" },
+    "expo-audio": { "network": false, "role": "Playback only. Microphone and recording are disabled in app.json" },
+    "expo-haptics": { "network": false, "role": "Vibration" },
+    "expo": { "network": false, "role": "Framework" },
+    "expo-asset": { "network": false, "role": "Bundled assets" },
+    "expo-font": { "network": false, "role": "Bundled fonts" },
+    "expo-linear-gradient": { "network": false, "role": "Drawing" },
+    "expo-splash-screen": { "network": false, "role": "Launch screen" },
+    "expo-system-ui": { "network": false, "role": "System colours" },
+    "@expo/metro-runtime": { "network": false, "role": "Web runtime" },
+    "@shopify/react-native-skia": { "network": false, "role": "Drawing" },
+    "react": { "network": false, "role": "Interface" },
+    "react-dom": { "network": false, "role": "Interface on web" },
+    "react-native": { "network": false, "role": "Interface" },
+    "react-native-web": { "network": false, "role": "Interface on web" },
+    "react-native-gesture-handler": { "network": false, "role": "Touch input" },
+    "react-native-reanimated": { "network": false, "role": "Animation" },
+    "react-native-worklets": { "network": false, "role": "Animation" },
+    "react-native-safe-area-context": { "network": false, "role": "Layout" },
+    "react-native-url-polyfill": { "network": false, "role": "URL support for the Supabase client" }
+  },
+  "apple": {
+    "privacyLabels": [
+      { "type": "Email Address", "purposes": ["App Functionality"], "linked": true, "tracking": false, "why": "Optional sign-in with an email code" },
+      { "type": "User ID", "purposes": ["App Functionality"], "linked": true, "tracking": false, "why": "Account id in Supabase and as the RevenueCat app user id" },
+      { "type": "Purchase History", "purposes": ["App Functionality", "Analytics"], "linked": true, "tracking": false, "why": "RevenueCat requires this type and names these two purposes as its minimum" },
+      { "type": "Gameplay Content", "purposes": ["App Functionality"], "linked": true, "tracking": false, "why": "Cloud save, rounds, scores and room results" },
+      { "type": "Other User Content", "purposes": ["App Functionality"], "linked": true, "tracking": false, "why": "Answer reports typed by the player" },
+      { "type": "Coarse Location", "purposes": ["App Functionality"], "linked": true, "tracking": false, "why": "UNDECIDED. RevenueCat says IP-derived country may apply. Purchase records also keep the storefront country" }
+    ],
+    "ageRating": {
+      "Parental Controls": "No",
+      "Age Assurance": "No",
+      "Unrestricted Web Access": "No",
+      "User-Generated Content": "No today. Yes once a named statue, banner name or custom crew emblem ships",
+      "Social Media": "No",
+      "Messaging and Chat": "DECIDE. Crew quick chat sends ten fixed phrases and no free text",
+      "Shared Location": "No",
+      "Advertising": "No",
+      "Cartoon or Fantasy Violence": "Infrequent. Siege is a toy catapult battle",
+      "Guns or Other Weapons": "DECIDE after an art pass. Heroes carry storybook weapons",
+      "Gambling": "No",
+      "Simulated Gambling": "No",
+      "Contests": "DECIDE. Duels, Siege and the war map are skill-based competitions with no prizes",
+      "Loot Boxes": "No. Chests are earned and show the exact outfit. No randomized item is sold"
+    },
+    "otherFields": {
+      "Content Rights": "Declare own content plus the open-licence sources in docs/credits.md",
+      "License Agreement": "Apple standard, or a custom one. Terms of use are needed for the subscription",
+      "Export compliance": "Standard encryption only (HTTPS). Answer the encryption questions accordingly",
+      "Digital Services Act": "Trader status is required to distribute in the EU. A trader's address or P.O. box, phone and email are shown on the product page",
+      "Kids category": "Do not select Made for Kids"
+    }
+  },
+  "google": {
+    "dataSafety": [
+      { "type": "Email address", "collected": true, "shared": false, "optional": true, "purposes": ["Account management"], "why": "Optional sign-in" },
+      { "type": "User IDs", "collected": true, "shared": false, "optional": true, "purposes": ["App functionality", "Account management"], "why": "Account id" },
+      { "type": "Purchase history", "collected": true, "shared": false, "optional": true, "purposes": ["App functionality", "Analytics"], "why": "RevenueCat acts as a service provider. Collected only when a player buys" },
+      { "type": "Other user-generated content", "collected": true, "shared": false, "optional": true, "purposes": ["App functionality"], "why": "Answer reports are open-ended text" },
+      { "type": "Other actions", "collected": true, "shared": false, "optional": true, "purposes": ["App functionality"], "why": "Moves, scores and saves in online play" },
+      { "type": "Approximate location", "collected": true, "shared": false, "optional": true, "purposes": ["App functionality"], "why": "UNDECIDED. RevenueCat says IP-derived country may apply" }
+    ],
+    "appContent": {
+      "Privacy policy": "Required on the listing and inside the app",
+      "Ads": "No, the app contains no ads",
+      "App access": "Give reviewers a working sign-in or state that all functions work without one",
+      "Content rating": "Complete the questionnaire. Facts to enter: toy catapult combat, fixed-phrase quick chat, digital purchases, no location sharing",
+      "Target audience": "Choose 13 and over unless the Families requirements are taken on deliberately",
+      "Data safety": "Use the dataSafety list after the release capture. Internal testing alone is exempt",
+      "Account deletion": "In-app path and a public web link, both entered in the Data safety form",
+      "Trader status": "Declare at account creation, or by 1 February 2027 for existing accounts"
+    }
+  }
+}

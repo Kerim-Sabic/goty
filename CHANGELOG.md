@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Studio evidence and store presentation after 1c39819
+
+- The [offline Studio V2](docs/studio/README.md) rebuilds the original 742 checks, ruler experiment and editable 90-day calculator. A fixed 48% on the original Hard sample averaged 95.574 points. The alternative in this lab averaged 67.867. The [local practice design](docs/scale-presentation.md) is a separate experiment.
+- Four [listing drafts](store/listing/README.md) now match the localized game titles and the simulated audience. The declaration check watches dependencies, database tables, permissions and sign-in behavior. Support, privacy and account details remain open.
+- The [Play feature study](docs/feature-art.md) compares two original scenes at full and small sizes. Pip crosses the jade bridge in the selected 1024 × 500 graphic. No store upload.
+
 ## 2026-12-31 · Two routes to the Canal Keepers after ecbddd6
 
 - Complete either [Petalreach route](docs/petal-identity.md) to choose one of four Keepers. The equipped style survives cycling, results, local comparison and a private share preview. A visitor's outfit no longer appears on the host. The two routes preserve separate attempt counts.

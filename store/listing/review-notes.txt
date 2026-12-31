@@ -1,24 +1,25 @@
-DRAFT App Review notes (Apple, max 4000 bytes) / access notes (Google). Fill the [PENDING] items before use.
+DRAFT App Review notes (Apple, max 4000 bytes). The same facts answer the App access form on Google Play. Fill every [PENDING] item before use.
 
-Witlands is a collection of eight short puzzle and arcade games. No account is needed to play. Everything except the optional cloud save works without signing in.
+Witlands is a collection of eight short puzzle and arcade games. No account is needed to play. An optional account adds a cloud save and the online modes.
 
 How to test
-1. Open the app. The first screen is a size-estimate round with the character Pip. Drag to resize, then lock the guess to see the real measurement.
-2. Open Play to try the eight games. A chest unlocks under Hero after three completed rounds.
-3. Settings has language (English, Bosnian, Croatian, Serbian), Calm mode and larger text.
+1. Open the app. The first round asks you to resize Pip the cat next to a football. Drag to resize, then lock the size to see the true size.
+2. Open Play to try the eight games. Every three completed rounds unlock a chest under Hero. It shows the exact outfit before it is opened.
+3. Open Settings with the gear icon. It holds the puzzle language (English, Bosnian, Croatian, Serbian), Calm mode, Large text and Reduced motion.
 
-Accounts
-- An optional cloud save uses an email address and a one-time code sent to that address. No password is used.
-- Reviewer access: [PENDING: reviewer email and a way to receive the code, or a demo account, created in the release backend. Do not put credentials in the repository.]
-- Account deletion: [PENDING: confirm the exact menu path in the release build] The in-app path starts in the account screen and ends with "Permanently delete cloud account". Deleting removes the cloud save and the account. Web deletion link: [PENDING: HTTPS URL on the studio domain].
+Account and deletion
+- Settings > Save your land signs in with an email address and a one-time code. There is no password and no third-party login.
+- To delete: Settings > Save your land > Delete account > Permanently delete cloud account. This deletes the account and its cloud records. A store subscription is cancelled in the store's own settings.
+- Web deletion page: [PENDING: public address of the delete-account page]
+- Reviewer access: [PENDING: an email address and a way to receive the code, or a demo account, created in the release backend. Enter credentials only in the review form.]
 
 Purchases
-- Optional cosmetic items and a subscription-style Plus plan are handled through the store's purchase system and RevenueCat. [PENDING: confirm products, price display and restore flow on sandbox before listing them here.]
-- No purchase changes score or combat strength.
+- [PENDING: confirm products, displayed prices and restore on sandbox] Cosmetic items and the Witlands Plus subscription are sold through the store's own purchase system. A purchase needs a signed-in account so that it can be restored.
+- No purchase changes a score or strength in Siege.
 
 Data and permissions
-- No advertising SDK and no tracking. The app does not ask for camera, microphone, location, contacts or photos.
-- Optional notifications are local reminders for the daily puzzle set; they are scheduled on the device.
-- Usage insights are stored on the device only, are off by default and are never sent. [PENDING: confirm after final SDK audit.]
+- No advertising and no tracking. The app does not ask for camera, microphone, location, contacts or photos.
+- The daily reminder is a local notification scheduled on the device. Calm mode turns it off.
+- Optional analytics are off by default and stay on the device. [PENDING: confirm with a network capture of the release build]
 
-Contact: [PENDING: support email or page on the studio domain]
+Contact: [PENDING: support email or page]
