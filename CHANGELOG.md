@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2026-12-31 · Sound and navigation after dcfe97e
+
+- Mixed the first drag and expedition theme, 18 field events, 12 navigation sounds and 18 character and water contacts. The [hinge sequence](design-log/petalreach/bridge-contact.png) and walking poses drive their own contact cues. The animation has no effect on settlement.
+- Fixed a missing Map sound when the first frame delayed decoding. The tab bank now warms on entry. The recorded 24.46 s playthrough contained all four destination cues, 71 audio starts, −29.0 LUFS integrated and −10.2 dBTP on the review encode. It is a single Chromium sample.
+- The compact picker went from [40 × 44](design-log/navigation/picker-before.png) to [44 × 48](design-log/navigation/picker-after.png). Keyboard focus persisted on all 48 retests. Browser controls use fewer elements, with mean explicit decode calls per navigation change falling from 69.75 to 20.75. A cold Map can still show scores before the island.
+- The loopback invite now handles a lost reply, expiry and a rematch through the full game in both browser engines. Public deployment and native phone validation remain open.
+
 ## 2026-12-31 · The lotus canal and estimation practice after a1e6a4a
 
 - A locked survey opens the garden. Follow six checkpoints through all 25 tiles, then decorate the crossing using a reviewed animal category or a picture. Progress survives reload. Guesses stay private in the local friend challenge until both participants lock.

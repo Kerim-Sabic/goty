@@ -1,5 +1,6 @@
 import React,{createContext,useContext,useRef} from 'react'
 import {Animated, Platform, Image, Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle} from 'react-native'
+import {Asset} from 'expo-asset'
 import {LinearGradient} from 'expo-linear-gradient'
 import {translate} from './words'
 import type {Locale} from '../packages/game-core/common'
@@ -25,7 +26,20 @@ export function T({children,verbatim=false,size=17,color=ink,title=false,style,l
   const fontSize=Math.max(15,size)*(large?1.16:1)
   return <Text testID={testID} numberOfLines={lines} style={{fontSize,color,fontFamily:title?cyrillic?'Black':'Bricolage':'Onest',letterSpacing:title?-size*.032:0,textAlign:'center',fontVariant:['tabular-nums'],includeFontPadding:false,...style}}>{children}</Text>
 }
+// The same bundled controls mount on every tab. Store URL strings only.
+const controlUrls=new Map<number,string>()
+function controlUrl(source:number){
+  let url=controlUrls.get(source)
+  if(!url){url=Asset.fromModule(source).uri;controlUrls.set(source,url)}
+  return url
+}
 export function Pic({name,size=36,style,fit='contain'}:{name:string,size?:number,style?:ViewStyle,fit?:'contain'|'cover'|'stretch'}){
+  if(Platform.OS==='web'&&art[name]&&(name.startsWith('controls/')||name.startsWith('icons/'))){
+    return <View style={{width:size,height:size,overflow:'hidden',...style}}>
+      <img alt="" draggable={false} src={controlUrl(art[name])}
+        style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:fit==='stretch'?'fill':fit,pointerEvents:'none'}}/>
+    </View>
+  }
   return <Image accessible={false} source={art[name]} resizeMode={fit} fadeDuration={0} style={{width:size,height:size,...style} as any}/>
 }
 // Single-piece castings keep their fasteners and bevels at game-specific aspect ratios.
@@ -43,6 +57,17 @@ export function ButtonSurface({tone='blue',primary=false}:{tone?:ButtonTone,prim
  const name=primary&&tone==='gold'?'wing-gold':'bar-'+tone
  const source=art['controls/'+name]
  const edge=primary?28:19
+ // Paint the same three slices directly in their clipping boxes on web.
+ // A 9-unit casting has one cap on each end and seven stretchable units.
+ if(Platform.OS==='web'){
+   const paint:React.CSSProperties={backgroundImage:'url("'+controlUrl(source)+'")',backgroundRepeat:'no-repeat'}
+   const cap={...paint,width:'22%',maxWidth:edge,backgroundSize:'900% 100%'}
+   return <div aria-hidden style={{position:'absolute',inset:0,display:'flex',pointerEvents:'none'}}>
+     <div style={cap}/>
+     <div style={{...paint,flex:1,margin:'0 -0.65px',backgroundPosition:'center',backgroundSize:'128.5714% 100%'}}/>
+     <div style={{...cap,backgroundPosition:'right'}}/>
+   </div>
+ }
  return <View pointerEvents="none" style={{...fill,flexDirection:'row'}}>
    <View style={{width:'22%',maxWidth:edge,overflow:'hidden'}}>
     <Image accessible={false} source={source} resizeMode="stretch" fadeDuration={0}

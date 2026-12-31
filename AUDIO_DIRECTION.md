@@ -2,9 +2,15 @@
 
 A map can carry a tune. A player estimating a size needs to hear the contact and read the number. Music fades as a puzzle starts. Answer, impact and territory events take precedence. Competing clicks and detents replace the previous instance. A purchase intent must never sound like a grant.
 
+## The Garden Gate
+
+Eight original instrumental studies made with Sound were compared as listening copies at −22.0 to −22.1 LUFS. Garden Gate left a pocket of silence between a three-stroke wooden opening and a woodwind reply. Its first gesture stands on its own when the first drag cuts the phrase short. Skylight swelled too late and Paper Boats sustained over the answer. Parcel Post and Windbreak carried more pulse than the survey needed. Far Shore suited a larger occasion. Keeper’s Watch and Luminous Tide suggested quieter scenes. These are listening judgments, with no audience preference data.
+
+The opening edit lasts 1.90 s at −23 LUFS. It plays once on the first size puzzle and recedes on adjustment. The 54.6 s expedition theme joins the original study to a 44 s continuation at −21.5 LUFS. Each MP3 measured −10 dBTP. The [source and runtime hashes](audio/theme.json) and [mastering script](audio/theme.mjs) identify the inputs. `node audio/theme.mjs <master-directory>` recreates both files. Keep generation states private. These masters are stereo mixes.
+
 ## Six map cues
 
-The score uses six original instrumental Sound generations made for this project. [Source fingerprints, instrumentation briefs, runtime hashes and measurements](audio/score.json) accompany the [FFmpeg mastering recipe](audio/score.mjs). Rebuild with `node audio/score.mjs <master-directory>`. Each private 48 kHz WAV stays with its matching generation data. The game ships only the six 160 kbps audio files, 3,995,310 bytes in total. These are stereo mixes. Isolated stems, an independent rights check and device sign-off remain open.
+The score uses six original instrumental Sound generations made for this project. [Source fingerprints, instrumentation briefs, runtime hashes and measurements](audio/score.json) accompany the [FFmpeg mastering recipe](audio/score.mjs). Rebuild with `node audio/score.mjs <master-directory>`. Each private 48 kHz WAV stays with its matching generation data. The map cues use six 160 kbps audio files, 3,995,310 bytes in total. These are stereo mixes. Isolated stems, an independent rights check and device sign-off remain open.
 
 | Realm | Musical direction | Duration | LUFS integrated | dBTP |
 | --- | --- | ---: | ---: | ---: |
@@ -21,4 +27,7 @@ At most one live phrase and one fading tail share the music path. It remembers i
 
 - [Effects and ambience](docs/audio-audit.md) cover 138 files, every loop join, the four corrections, the listening limitations and the offline desk.
 - On a loopback export set GAME_URL and run `node tests/mix.mjs` once with BROWSER=chromium and once with BROWSER=webkit. The current runs found six distinct players across the realms, one settled player after rapid switches and none during the puzzle. WebKit used media elements.
+- [Contacts](docs/contact.md) cover 30 new navigation, walk and water takes. [Field sounds](docs/fields.md) add 18 occasional events across the six maps. Only ambient volume affects those events. Leaving the map, disabling ambience, Calm and backgrounding stop them. The next event excludes the previous take and a cancelled timer never advances history.
+- Set GAME_URL to a local playtest root and run `node tests/sound-stage.mjs` in each engine. Verify first launch, real media starts, the bridge walk, skip, reduced motion, the destination sequence, an abandoned press and mute. Chromium uses Web Audio. WebKit on the current test host uses media elements.
+- `node tools/petal-take.mjs` records the same browser session's rendered frames and mixed audio on Chromium. The two timing marks are trimmed out. The output in `.cache/quality/takes/<port>` includes the source video, Opus capture, event times and an H.264/AAC review copy. The capture adds a recording node and routes music through Web Audio. It cannot measure physical speaker latency.
 - Individual peak values are not a simultaneous mix measurement. Check the combined signal, repeated inputs and interruptions before treating −1 dBTP as a verified ceiling. Listen on physical phones, mono, headphones and Bluetooth. Verify actual Android contact duration and iOS silent mode.

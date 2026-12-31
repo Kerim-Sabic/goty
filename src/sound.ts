@@ -2,13 +2,20 @@ import {Platform,Vibration} from 'react-native'
 import {Asset} from 'expo-asset'
 import {createAudioPlayer,setAudioModeAsync,type AudioPlayer} from 'expo-audio'
 import * as haptics from 'expo-haptics'
-import {bank} from './bank'
+import {bank as effects} from './bank'
+import {contact,contactGain} from './contact'
+import {fieldSource} from './fieldScore'
+import {createFieldLayer} from './fieldLayer'
 import {scoreForeground,lowerScore} from './score'
 
+const bank={...effects,...contact}
 const web=Platform.OS==='web'
 const media=new Map<number,HTMLAudioElement>()
 const native=new Map<number,AudioPlayer>()
 const decoded=new Map<number,Promise<AudioBuffer>>()
+// Only the 30 small physical contacts have a synchronous playback path.
+// Keep these out of the large clips cache, which rotates the map ambience.
+const instant=new Map<number,AudioBuffer>()
 const longClips=new Set<number>()
 const playing=new Set<AudioBufferSourceNode>()
 const keyed=new Map<string,()=>void>()
@@ -19,8 +26,8 @@ let ambienceGain=1, effectGain=.74
 const picked:Record<string,number>={}
 const firstTake=new Map<string,number>()
 const last:Record<string,number>={}
-const levels:Record<string,number>={button:.57,back:.61,stretching:.28,'score-tick':.28,'score-lands':.69,'hand-raised':.30,'many-hands':.31,nobody:.58,'camera-out':.47,'camera-dive':.53,'territory-ripple':.42,'hex-flips':.78,'dial-turn':.42,'dial-locks':.53,'object-lands':.86,'siege-drums':.31,'good-hit':.69,'great-hit':.76}
-const cooldowns:Record<string,number>={button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
+const levels:Record<string,number>={...contactGain,button:.57,back:.61,stretching:.28,'score-tick':.28,'score-lands':.69,'hand-raised':.30,'many-hands':.31,nobody:.58,'camera-out':.47,'camera-dive':.53,'territory-ripple':.42,'hex-flips':.78,'dial-turn':.42,'dial-locks':.53,'object-lands':.86,'siege-drums':.31,'good-hit':.69,'great-hit':.76}
+const cooldowns:Record<string,number>={'nav-map':70,'nav-play':70,'nav-crew':150,'nav-hero':70,'pip-paw':80,'pip-curious':5000,'water-step':70,'water-gate':90,'water-float':360,'bridge-seat':250,button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
 export function mix(effects:number,ambience:number){
   effectGain=Math.min(1,Math.max(0,effects))
   const level=Math.min(1,Math.max(0,ambience))
@@ -29,16 +36,17 @@ export function mix(effects:number,ambience:number){
     ambienceGain=level
     if(was&&level&&bedVolume)bedVolume(level)
     else syncLoop()
+    syncField()
   }
 }
 let bed='',requested='',accelerated=false,stopBed=()=>{},epoch=0
-function buffer(id:number){
+function buffer(id:number,field=false){
   const ac=ctx!
   if(!decoded.has(id)){
    const uri=Asset.fromModule(id).uri
    decoded.set(id,fetch(uri).then(r=>r.arrayBuffer()).then(data=>ac.decodeAudioData(data)).then(clip=>{
      // Do not retain all 33 long takes as uncompressed PCM after a tour of the arcade.
-     if(clip.duration>5){
+     if(field||clip.duration>5){
        longClips.add(id)
        if(longClips.size>3){
          const oldest=longClips.values().next().value!
@@ -49,6 +57,60 @@ function buffer(id:number){
    }).catch(e=>{decoded.delete(id);throw e}))
   }
   return decoded.get(id)!
+}
+// Keep the ambient accents outside the effects pool. The effects switch
+// must not stop a stream or a distant bird. Release each temporary player.
+const fields=createFieldLayer((event,level,started)=>{
+ const id=fieldSource(event.world,event.take)
+ const amplitude=(v:number)=>v*event.level
+ if(web&&ctx){
+   const ac=ctx,source=ac.createBufferSource(),gain=ac.createGain()
+   let cancelled=false,live=false
+   gain.gain.value=amplitude(level)
+   const release=()=>{source.disconnect();gain.disconnect();live=false}
+   source.onended=release
+   void buffer(id,true).then(clip=>{
+     if(cancelled||ac.state!=='running')return
+     source.buffer=clip
+     source.connect(gain).connect(ac.destination)
+     source.start();live=true;started()
+   }).catch(release)
+   return {
+     level:v=>gain.gain.setTargetAtTime(amplitude(v),ac.currentTime,.035),
+     stop:()=>{
+       cancelled=true
+       if(live){
+         gain.gain.setTargetAtTime(.0001,ac.currentTime,.012)
+         source.stop(ac.currentTime+.055)
+       }
+     }
+   }
+ }
+ if(web){
+   const player=new Audio(Asset.fromModule(id).uri)
+   player.volume=amplitude(level)
+   player.onplaying=started
+   void player.play().catch(()=>{})
+   return {
+     level:v=>{player.volume=amplitude(v)},
+     stop:()=>{player.onplaying=null;player.pause();player.removeAttribute('src');player.load()}
+   }
+ }
+ const clip=createAudioPlayer(id,{updateInterval:250})
+ const status=clip.addListener('playbackStatusUpdate',s=>{if(s.playing)started()})
+ clip.volume=amplitude(level)
+ clip.play()
+ return {
+   level:v=>{clip.volume=amplitude(v)},
+   stop:()=>{status.remove();clip.pause();clip.remove()}
+ }
+})
+let fieldWorld:number|undefined,fieldNight=false
+function syncField(){fields(foreground?fieldWorld:undefined,fieldNight,ambienceGain)}
+export function landscape(world:number|undefined,night:boolean,calm:boolean){
+ fieldWorld=calm?undefined:world
+ fieldNight=night
+ syncField()
 }
 function element(id:number){
  let p=media.get(id)
@@ -90,6 +152,25 @@ export function warm(){
     for(const id of bank[name]||[])if(web)void buffer(id).catch(()=>{});else player(id)
  }
 }
+// Warm only the bank about to be touched. On Web Audio a pending decode
+// promise can lose the entire attack to a heavy first frame of the new map.
+export function prepareContacts(page:string){
+ if(!audible||!foreground)return
+ const groups=page==='Survey'||page==='Expedition'?['bridge-seat','pip-paw','pip-curious']
+  :page==='Market'||page==='Garden'?['water-step','water-gate','water-float']
+  :['Map','Hero','Play','Crew'].includes(page)?['nav-map','nav-play','nav-crew','nav-hero']:[]
+ for(const key of groups){
+   if(web&&ctx){
+     for(const id of contact[key])if(!instant.has(id))
+       void buffer(id).then(clip=>{instant.set(id,clip)}).catch(()=>{})
+   }else if(picked[key]===undefined){
+     const index=firstTake.get(key)??Math.floor(Math.random()*contact[key].length)
+     firstTake.set(key,index)
+     if(web){if(typeof Audio!=='undefined')element(contact[key][index])}
+     else player(contact[key][index])
+   }
+ }
+}
 export function configureAudio(sound:boolean,hapticsOn:boolean){
  buzz=hapticsOn
  if(audible&&!sound)silence(true)
@@ -108,6 +189,7 @@ export function audioForeground(active:boolean){
  foreground=active
  scoreForeground(active)
  syncLoop()
+ syncField()
  if(!active)silence()
 }
 function play(name:string,rate:number,loop=false){
@@ -118,8 +200,9 @@ function play(name:string,rate:number,loop=false){
  last[name]=now
  const base=levels[name]??(loop?.56:.87)
  const volume=base*(loop?ambienceGain:effectGain)
- const repeat=!loop&&/^(dial-turn|stretching|score-tick|button|territory-ripple)$/.test(name)
- if(repeat)keyed.get(name)?.()
+ const slot=name.startsWith('nav-')?'navigation':name
+ const repeat=!loop&&/^(dial-turn|stretching|score-tick|button|territory-ripple|navigation|pip-paw|water-step)$/.test(slot)
+ if(repeat)keyed.get(slot)?.()
  if(!volume)return ()=>{}
  const index=picked[name]===undefined?(firstTake.get(name)??Math.floor(Math.random()*takes.length)):(picked[name]+1+Math.floor(Math.random()*(takes.length-1)))%takes.length
  firstTake.delete(name)
@@ -135,7 +218,7 @@ function play(name:string,rate:number,loop=false){
      if(p.currentTime)p.currentTime=0
      let stopped=false
      if(loop)bedVolume=v=>{p.volume=base*v}
-     if(repeat)keyed.set(name,()=>p.pause())
+     if(repeat)keyed.set(slot,()=>p.pause())
      const resume=()=>{if(!stopped&&foreground&&(loop||audible))void p.play().catch(()=>{})}
      void p.play().catch(()=>{if(loop&&!stopped)window.addEventListener('pointerdown',resume,{once:true})})
      return ()=>{stopped=true;window.removeEventListener('pointerdown',resume);p.pause();p.loop=false}
@@ -148,7 +231,7 @@ function play(name:string,rate:number,loop=false){
    const gain=ac.createGain()
    gain.gain.value=volume
    if(loop)bedVolume=v=>gain.gain.setTargetAtTime(base*v,ac.currentTime,.035)
-   if(repeat)keyed.set(name,()=>{
+   if(repeat)keyed.set(slot,()=>{
      cancelled=true
      if(playing.has(source)){
        gain.gain.setTargetAtTime(.0001,ac.currentTime,.009)
@@ -157,7 +240,14 @@ function play(name:string,rate:number,loop=false){
    })
    source.connect(gain).connect(ac.destination)
    source.onended=()=>{playing.delete(source);source.disconnect();gain.disconnect()}
-   void buffer(id).then(b=>{if(cancelled||(!loop&&ver!==epoch)||(!loop&&performance.now()-now>240))return;source.buffer=b;playing.add(source);source.start()}).catch(()=>{})
+   const begin=(b:AudioBuffer)=>{
+     const late=!loop&&performance.now()-now>(contact[name]?110:240)
+     if(cancelled||(!loop&&ver!==epoch)||late){source.disconnect();gain.disconnect();return}
+     source.buffer=b;playing.add(source);source.start()
+   }
+   const clip=instant.get(id)
+   if(clip)begin(clip)
+   else void buffer(id).then(begin).catch(()=>{playing.delete(source);source.disconnect();gain.disconnect()})
    return ()=>{cancelled=true;if(playing.has(source)){
     const time=ac.currentTime
     gain.gain.setTargetAtTime(.001,time,.035)
@@ -166,7 +256,7 @@ function play(name:string,rate:number,loop=false){
  }
  const p=player(id)
  if(loop)bedVolume=v=>{p.volume=base*v}
- if(repeat)keyed.set(name,()=>{if(native.get(id)===p)p.pause()})
+ if(repeat)keyed.set(slot,()=>{if(native.get(id)===p)p.pause()})
  p.volume=volume;p.loop=loop;p.shouldCorrectPitch=false;p.playbackRate=rate
  if(p.currentTime>0)void p.seekTo(0,0,0).catch(()=>{})
  p.play()
@@ -182,13 +272,22 @@ function syncLoop(){
  stopBed();bedVolume=undefined;bed=next
  stopBed=next?play(requested,accelerated?1.15:1,true):()=>{}
 }
+let lastHaptic=-Infinity
 export function fx(name='button',rate=1){
  if(!foreground)return
  if(name==='button'&&ctx?.state==='suspended')void ctx.resume().catch(()=>{})
- if(audible&&['score-lands','great-hit','object-lands','hex-flips','level-up','pin-lands'].includes(name))lowerScore()
- play(name,rate*(.96+Math.random()*.08))
+ if(audible&&['score-lands','great-hit','object-lands','bridge-seat','hex-flips','level-up','pin-lands'].includes(name))lowerScore()
+ play(name,contact[name]?1:rate*(.96+Math.random()*.08))
  if(!buzz)return
- const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','dial-turn','dial-locks'].includes(name)?'Light':null
+ const now=performance.now()
+ if(now-lastHaptic<55)return
+ if(name.startsWith('nav-')){
+   lastHaptic=now
+   if(!web)void haptics.selectionAsync().catch(()=>{})
+   return
+ }
+ const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','bridge-seat','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','dial-turn','dial-locks','water-gate','water-float'].includes(name)?'Light':null
+ if(weight)lastHaptic=now
  if(name==='wall-falls'&&Platform.OS==='android')Vibration.vibrate(42)
  else if(weight)void haptics.impactAsync(haptics.ImpactFeedbackStyle[weight]).catch(()=>{})
 }

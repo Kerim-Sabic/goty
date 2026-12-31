@@ -6,8 +6,11 @@ import {createAudioPlayer} from 'expo-audio'
 const tracks=[
  require('../assets/music/cloudbreak.mp3'),require('../assets/music/petalreach.mp3'),
  require('../assets/music/meridian.mp3'),require('../assets/music/emberfall.mp3'),
- require('../assets/music/frostveil.mp3'),require('../assets/music/sunken-crown.mp3')
+ require('../assets/music/frostveil.mp3'),require('../assets/music/sunken-crown.mp3'),
+ require('../assets/music/garden-gate.mp3'),require('../assets/music/gate.mp3')
 ]
+export const GARDEN_THEME=6,OPENING=7
+let introduced=false
 const web=Platform.OS==='web'
 type Voice={index:number,volume:(v:number)=>void,stop:()=>void,start:()=>void,level:number}
 const positions=tracks.map(()=>0),restUntil=tracks.map(()=>0)
@@ -23,6 +26,7 @@ function load(index:number):Voice{
   active=undefined
   voice.stop()
   positions[index]=0
+  if(index===OPENING){introduced=true;return}
   sync()
  }
  const voice:Voice={index,level:0,volume:()=>{},start:()=>{},stop:()=>{}}
@@ -90,7 +94,7 @@ function smooth(){
    const target=(quiet?.225:.39)*(ducked?.59:1)
    if(active){
      const v=active.level
-     active.level=v>target?Math.max(target,v-.055):Math.min(target,v+.016)
+     active.level=v>target?Math.max(target,v-.055):Math.min(target,v+(active.index===OPENING?.095:.016))
      active.volume(active.level)
    }
    if(!tail&&(!active||(!ducked&&active.level===target))){
@@ -122,6 +126,7 @@ function sync(){
  if(requested!==undefined){
    const index=requested
    const wait=restUntil[index]-Date.now()
+   if(index===OPENING&&introduced){smooth();return}
    if(wait>0)delay=setTimeout(sync,wait)
    else if(tail?.index===index){active=tail;tail=undefined}
    else{
@@ -135,13 +140,22 @@ function sync(){
 }
 export function scoreScene(index:number|undefined,enabled:boolean,soft=false){
  const next=index!==undefined&&tracks[index]!==undefined?index:undefined
+ if(requested===OPENING&&(!enabled||next!==OPENING))introduced=true
  if(!enabled){requested=undefined;stop();return}
  if(next===requested&&soft===quiet)return
  requested=next
  quiet=soft
  sync()
 }
+export function finishOpening(){
+ if(requested===OPENING){
+   introduced=true
+   requested=undefined
+   sync()
+ }
+}
 export function scoreForeground(on:boolean){
+ if(!on)finishOpening()
  foreground=on
  sync()
 }

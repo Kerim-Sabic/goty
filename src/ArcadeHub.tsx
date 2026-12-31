@@ -1,4 +1,4 @@
-import React,{useState} from 'react'
+import React,{useLayoutEffect,useRef,useState} from 'react'
 import {View,ScrollView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {ids,utcDate,type Mode,type GameId} from '../packages/game-core/common'
@@ -32,7 +32,14 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
  const {w,h,large}=useScreen(),short=h<740,compact=h<670||h<745&&large
  const list=ids.filter(id=>!!games[id])
  const index=ids.indexOf(chosen)
- const itemWidth=Math.min(62,Math.floor(w/list.length))
+ const itemWidth=Math.max(44,Math.min(62,Math.floor(w/list.length)))
+ const overflow=itemWidth*list.length>w
+ const strip=useRef<React.ComponentRef<typeof ScrollView>>(null)
+ useLayoutEffect(()=>{
+   // The arrows and deep links can select a game outside the compact strip.
+   const x=Math.max(0,Math.min(list.length*itemWidth-w,(index+.5)*itemWidth-w/2))
+   strip.current?.scrollTo({x,y:0,animated:false})
+ },[index,w,itemWidth,list.length])
  // Reserve two lines for both the Daily rule and its button in the large type layout.
  // Keep the stage still as the player switches modes.
  const typeAllowance=large?(compact?40:20):0
@@ -78,13 +85,15 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
       {!compact&&<T title size={16} color={gold}>{gameRank(save.stats[chosen]?.xp??0)}   ·   Best {save.stats[chosen]?.best??'–'}</T>}
       <T color={white} size={compact?15:17} style={{paddingHorizontal:compact?0:11}}>{mode==='endless'&&chosen==='lockpick'&&alt?'Open four locks in nine turns.':rule[chosen]}</T>
      </View>
-     <View style={{...row,marginHorizontal:-10}}>
-       {list.map(id=><Tap label={titles[id]} testID={'pick-'+id} selected={id===chosen} key={id} style={{minWidth:itemWidth}} onPress={()=>{pick(id);choose(false)}}>
-         <View style={{...center,width:itemWidth,height:itemWidth+4,borderBottomWidth:3,borderColor:id===chosen?colors[index]:'transparent',opacity:id===chosen?1:.78}}>
+     <ScrollView horizontal ref={strip} scrollEnabled={overflow} showsHorizontalScrollIndicator={false}
+       testID="game-strip" style={{marginHorizontal:-10,flexGrow:0,flexShrink:0,height:itemWidth+4}}
+       contentContainerStyle={{...row,flexGrow:1}}>
+       {list.map(id=><Tap label={titles[id]} testID={'pick-'+id} selected={id===chosen} key={id} feedback="confirm" style={{width:itemWidth}} onPress={()=>{pick(id);choose(false)}}>
+         <View style={{...center,width:itemWidth,height:itemWidth+4,borderBottomWidth:3,borderColor:id===chosen?colors[index]:'transparent',borderRadius:8,backgroundColor:id===chosen?'#214768':'transparent',opacity:id===chosen?1:.85}}>
            <Pic name={gameProps[id]} size={itemWidth*(id===chosen?.96:.78)}/>
          </View>
        </Tap>)}
-     </View>
+     </ScrollView>
      <View style={{...row,backgroundColor:'#071831',borderRadius:12,paddingVertical:3,marginHorizontal:-4}}>
       {modes.map(k=><Tap key={k} label={cap(k)} testID={'mode-'+k} selected={mode===k} face={mode===k?'gold':'slate'} style={{...center,flex:k==='endless'?1.38:k==='daily'?1.15:k==='duel'?1:.8}} onPress={()=>select(k)}><T color={mode===k?ink:white} title size={15}>{cap(k)}</T></Tap>)}
      </View>

@@ -12,7 +12,7 @@ import {CROSSING_REVISION,closer,crossing,readCrossingReply,
 import type {CrossingRecord} from '../packages/game-core/expedition'
 import {Back,navy} from './Chrome'
 import {StageSky} from './Expedition'
-import {decimal,difference,wordsFor} from './bridgeCopy'
+import {decimal,wordsFor} from './bridgeCopy'
 import {hostedTest} from './service'
 import {CTA,Pic,T,Tap,center,fill,gold,row,spread,useScreen,white} from './ui'
 
@@ -104,9 +104,12 @@ const gone=(e:CrossingFault)=>e==='missing'||e==='expired'||e==='revision'||e===
 
 const ice='#C5E9FF',mint='#84FFE0',rose='#FFB9AE',edge='#2A4D7C'
 const shadow={textShadowColor:'#201322CC',textShadowOffset:{width:0,height:2},textShadowRadius:4}
-const measure=(n:number,l:Locale)=>decimal(n,l,1)+' m'
+/** A length and its unit stay on one line. */
+const measure=(n:number,l:Locale)=>decimal(n,l,1)+'\u00a0m'
 /** +0.4 m, −0.4 m or ±0 m: how far an estimate is from the gap, and on which side. */
-const signed=(delta:number,l:Locale)=>(delta>0?'+':delta<0?'−':'±')+decimal(Math.abs(delta),l,1)+' m'
+const signed=(delta:number,l:Locale)=>(delta>0?'+':delta<0?'−':'±')+decimal(Math.abs(delta),l,1)+'\u00a0m'
+/** 0.4 m too short, 4.0 m too long or Exact: one estimate against the gap, to the tenth like every other length here. */
+const off=(delta:number,l:Locale)=>delta?decimal(Math.abs(delta),l,1)+'\u00a0m '+wordsFor(l)(delta<0?'under':'over'):wordsFor(l)('precise')
 /** The largest title size, 22 at most, at which a label stays on one line of a button this wide. */
 const fit=(label:string,width:number,large:boolean)=>Math.max(15,Math.min(22,Math.floor((width-52)/(label.length*.58*(large?1.16:1)))))
 const challengeOf=(v:CrossingView):CrossingChallenge|undefined=>v.seed===undefined?undefined:{token:v.token,seed:v.seed,round:v.round,locale:v.locale}
@@ -197,11 +200,11 @@ function Gauge({width,mine,theirs,locale:l}:{width:number,mine:Estimate,theirs?:
   <View style={{position:'absolute',left:middle-1.5,width:3,top:band-3,height:22,borderRadius:2,backgroundColor:white}}/>
  </View>
 }
-function Reading({who,e,span,color,locale:l,id}:{who:string,e:Estimate,span:number,color:string,locale:Locale,id:string}){
+function Reading({who,e,color,locale:l,id}:{who:string,e:Estimate,color:string,locale:Locale,id:string}){
  return <View testID={id} style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',columnGap:12,
    paddingVertical:5,paddingHorizontal:10,borderRadius:10,backgroundColor:'#FFFFFF10'}}>
   <T verbatim title size={17} color={color} style={{textAlign:'left'}}>{who} {measure(e.guess,l)}</T>
-  <T verbatim size={16} color={white} style={{textAlign:'right'}}>{difference(e.guess,span,'m',l,true)}</T>
+  <T verbatim size={16} color={white} style={{textAlign:'right'}}>{off(e.delta,l)}</T>
  </View>
 }
 /** The gap, and the estimates that are in, against it. */
@@ -214,8 +217,8 @@ function Result({view,mine,width,locale:l}:{view:CrossingView,mine:Estimate,widt
    <T verbatim size={15} color={ice}>‹ {t('under')}</T>
    <T verbatim size={15} color={ice}>{t('over')} ›</T>
   </View>
-  <Reading who={t('you')} e={mine} span={span} color={gold} locale={l} id="canal-you"/>
-  {theirs&&<Reading who={t('friend')} e={theirs} span={span} color={mint} locale={l} id="canal-friend"/>}
+  <Reading who={t('you')} e={mine} color={gold} locale={l} id="canal-you"/>
+  {theirs&&<Reading who={t('friend')} e={theirs} color={mint} locale={l} id="canal-friend"/>}
   {theirs&&<T verbatim size={15} color={ice} testID="canal-apart">{apart(mine,theirs,l)}</T>}
  </View>
 }
@@ -368,7 +371,7 @@ export function CrossingInvite({locale:l,record,challenge,play,invite,onInvite,o
  else if(busy)head=c(challenge?'comparing':'creating')
  else if(fault){head=c(gone(fault)?'ended':'noAnswer');note=gone(fault)?undefined:t('retry')}
  else head=t('invite')
- const said=view&&mine&&theirs?verdict(mine,theirs,l)+'. '+t('friend')+' '+measure(theirs.guess,l)+', '+difference(theirs.guess,view.span??0,'m',l,true):[head,note].filter(Boolean).join('. ')
+ const said=view&&mine&&theirs?verdict(mine,theirs,l)+'. '+t('friend')+' '+measure(theirs.guess,l)+', '+off(theirs.delta,l):[head,note].filter(Boolean).join('. ')
 
  const inner=Math.min(w-24,440)-36
  const title=view&&mine&&theirs?verdict(mine,theirs,l):challenge||view?.round?c('title'):c('sheet')

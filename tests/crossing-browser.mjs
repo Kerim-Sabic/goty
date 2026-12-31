@@ -209,12 +209,29 @@ const pages = game ? {
 }
 
 // ---------------------------------------------------------------- looking and measuring
-const errors = [], measured = {}
+const errors = [], trouble = [], measured = {}
+// Only this computer answers. The game's own blob: and data: addresses never leave it (WebKit asks for them here too).
+const here = url => url.startsWith(origin) || url.startsWith('blob:' + origin) || url.startsWith('data:')
 const num = text => parseFloat(text.replace(',', '.'))
 let shot = 0
+// A picture is taken once no image the page asked for is still on its way (a button's face is one), and the page has drawn again.
+const loading = new WeakMap()
+function follow(ctx) {
+  const set = new Set()
+  loading.set(ctx, set)
+  ctx.on('request', r => { if (r.resourceType() === 'image') set.add(r) })
+  ctx.on('requestfinished', r => set.delete(r))
+  ctx.on('requestfailed', r => set.delete(r))
+}
+const drawn = page => Promise.race([page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))).catch(() => {}),
+  page.waitForTimeout(250).catch(() => {})])
 async function snap(page, name) {
   await page.evaluate(() => document.fonts.ready)
   await page.waitForFunction(() => [...document.images].every(i => i.complete))
+  await drawn(page)
+  const set = loading.get(page.context())
+  for (let i = 0; set?.size && i < 80; i++) await page.waitForTimeout(25)
+  await drawn(page)
   await page.screenshot({path: join(shots, String(++shot).padStart(3, '0') + '-' + name + '.png')})
 }
 /** Nothing sticks out, nothing is cut, every control is 44 px or more and in view: a sheet and the invite's page keep their buttons on screen. */
@@ -270,7 +287,8 @@ async function inspect(page, label, {scrolls = false} = {}) {
 // ---------------------------------------------------------------- players
 async function player(browser, name, {w, h, locale, large = false, reduced = true, share = false, clipboard = false}) {
   const touch = w < 500, engine = browser.browserType().name()
-  const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, serviceWorkers: 'block',
+  // The game takes its language from the browser, the story page from its address.
+  const ctx = await browser.newContext({viewport: {width: w, height: h}, locale, hasTouch: touch, isMobile: touch, serviceWorkers: 'block',
     reducedMotion: reduced ? 'reduce' : 'no-preference', ...(clipboard && engine === 'chromium' ? {permissions: ['clipboard-read', 'clipboard-write']} : {})})
   // The share sheet of the system cannot be driven from here: it is either replaced by a recorder, or absent.
   await ctx.addInitScript(share => {
@@ -278,16 +296,19 @@ async function player(browser, name, {w, h, locale, large = false, reduced = tru
     else Object.defineProperty(navigator, 'share', {configurable: true, value: undefined})
   }, share)
   const o = {locale, large, reduced}
+  follow(ctx)
   await pages.prepare(ctx, o)
   const p = {name, ctx, o, touch, asks: [], replies: [], engine}
   p.watch = page => {
     page.setDefaultTimeout(14000)
     page.on('pageerror', e => errors.push(engine + ' ' + name + ': ' + e.message))
+    page.on('console', m => { if (m.type() === 'error') trouble.push(engine + ' ' + name + ' console: ' + m.text().slice(0, 300)) })
+    page.on('requestfailed', r => trouble.push(engine + ' ' + name + ' request: ' + r.url().slice(0, 120) + ' ' + r.failure()?.errorText))
     page.on('request', r => { if (new URL(r.url()).pathname === '/_crossings') p.asks.push(r.postDataJSON()) })
     page.on('response', async r => { if (new URL(r.url()).pathname === '/_crossings') try { p.replies.push(await r.json()) } catch {} })
     return page
   }
-  await ctx.route('**/*', r => r.request().url().startsWith(origin) ? r.continue() : r.abort())
+  await ctx.route('**/*', r => here(r.request().url()) ? r.continue() : r.abort())
   p.page = p.watch(await ctx.newPage())
   p.press = (id, page = p.page) => touch ? page.getByTestId(id).tap() : page.getByTestId(id).click()
   p.uid = async () => (await ctx.cookies()).find(c => c.name === 'witlands_play_' + port)?.value
@@ -547,6 +568,11 @@ async function flow(browser, host, sender, friend) {
       for (const uid of uids) assert.ok(!said.includes(uid), 'no reply names a guest')
     }
     console.log('PASS', tag, 'invite on demand, blind friend, tie in metres, third player refused, rematch on', canal.reference + ' m / ' + canal.span + ' m, restore')
+  } catch (e) {
+    // What each player was looking at, and what the browsers complained about.
+    for (const p of made) await p.page.screenshot({path: resolve(shots, 'failed-' + tag + '-' + p.name + '.png')}).catch(() => {})
+    console.log(trouble.slice(-12).join(' | '))
+    throw e
   } finally { for (const p of made) await p.ctx.close() }
 }
 
@@ -627,13 +653,22 @@ const states = [
   ['arrival', 'missing', '', false, 'canal-fault'], ['arrival', 'full', '', false, 'canal-fault'], ['arrival', 'revision', '', false, 'canal-fault'],
   ['arrival', 'limit', '', false, 'canal-retry'], ['arrival', 'offline', '', false, 'canal-retry'], ['arrival', 'login', '', false, 'canal-fault'],
 ]
+/** Every length is said to the tenth, like the ruler: 4.0 m too short, never 4 m. */
+async function tenths(page, label) {
+  for (const id of ['canal-you', 'canal-friend', 'canal-apart']) {
+    const said = plain(await page.getByTestId(id).innerText())
+    assert.match(said, /\d[.,]\d m/, label + ' ' + id)
+    assert.doesNotMatch(said, /(^|[^.,\d])\d+ m/, label + ' ' + id + ' says a length without its tenth: ' + said)
+  }
+}
 async function layout(browser, plan) {
   const engine = browser.browserType().name()
   let count = 0
   for (const [size, locale, pick] of plan) {
     const {w, h, large = false} = sizes[size], touch = w < 500
     const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', reducedMotion: 'reduce'})
-    await ctx.route('**/*', r => r.request().url().startsWith(origin) ? r.continue() : r.abort())
+    follow(ctx)
+    await ctx.route('**/*', r => here(r.request().url()) ? r.continue() : r.abort())
     const page = await ctx.newPage()
     page.setDefaultTimeout(12000)
     page.on('pageerror', e => errors.push(engine + ' layout: ' + e.message))
@@ -647,6 +682,7 @@ async function layout(browser, plan) {
         if (mode === 'arrival') {
           await page.getByTestId(expect).waitFor()
           const r = await inspect(page, label)
+          if (fake === 'far') await tenths(page, label)
           // An invitation shows all it says without scrolling, on the smallest screen with the largest text.
           if (fake === 'visitor') assert.equal(r.card[2], 0, label + ' scrolls by ' + r.card[2] + ' px')
           await snap(page, file)
@@ -660,6 +696,7 @@ async function layout(browser, plan) {
             await page.getByRole('dialog').waitFor()
             await page.getByTestId(expect).waitFor()
             await inspect(page, label + ' sheet')
+            if (fake === 'far') await tenths(page, label)
             await snap(page, file + '-sheet')
             await page.keyboard.press('Escape')              // the way out for a keyboard
             await page.getByTestId('canal-sheet').waitFor({state: 'detached'})

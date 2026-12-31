@@ -111,8 +111,8 @@ export function Survey({locale:l,spec,finish,back,next,onLock,previous,actions,c
  useEffect(()=>{
    if(!animate)return
    if(reduced||calm){roll(false);return}
-   const cue=setTimeout(()=>fx('object-lands'),465),stop=setTimeout(()=>roll(false),3190)
-   return ()=>{clearTimeout(cue);clearTimeout(stop)}
+   const stop=setTimeout(()=>roll(false),3190)
+   return ()=>clearTimeout(stop)
  },[animate,reduced,calm])
  function lock(){
    if(locked.current)return

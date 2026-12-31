@@ -1,0 +1,511 @@
+{
+  "rate": 48000,
+  "channels": 1,
+  "kbps": 96,
+  "effects": {
+    "nav-map": {
+      "level": 0.57,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -14.407,
+      "stress80TruePeakDb": -13.213,
+      "takes": [
+        {
+          "file": "nav-map-0.mp3",
+          "bytes": 2925,
+          "sha256": "3a7b7fc1a9fa37012ba5f6bc065fb0cd553f597355d4b2e8be634d5150f8b041",
+          "samples": 8208,
+          "ms": 171.0,
+          "onsetMs": 3.771,
+          "peakDb": -9.814,
+          "truePeakDb": -9.814,
+          "k50Db": -16.699,
+          "rmsDb": -22.994,
+          "dc": -1.714e-05,
+          "edgeDb": -76.478
+        },
+        {
+          "file": "nav-map-1.mp3",
+          "bytes": 2637,
+          "sha256": "a49c975f67bd6fc8bcf961fd3a4a181883836544b5c12debfb769f354925e8aa",
+          "samples": 7824,
+          "ms": 163.0,
+          "onsetMs": 3.604,
+          "peakDb": -9.782,
+          "truePeakDb": -9.762,
+          "k50Db": -16.729,
+          "rmsDb": -22.777,
+          "dc": -9.68e-06,
+          "edgeDb": -64.56
+        },
+        {
+          "file": "nav-map-2.mp3",
+          "bytes": 2925,
+          "sha256": "2be313ca804655dca3eedaac16b4ff0df33c88adda6da13a9348e0af68d29007",
+          "samples": 8592,
+          "ms": 179.0,
+          "onsetMs": 3.792,
+          "peakDb": -9.769,
+          "truePeakDb": -9.769,
+          "k50Db": -16.748,
+          "rmsDb": -23.229,
+          "dc": -1.49e-05,
+          "edgeDb": -61.131
+        }
+      ]
+    },
+    "nav-play": {
+      "level": 0.52,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -9.092,
+      "stress80TruePeakDb": -9.069,
+      "takes": [
+        {
+          "file": "nav-play-0.mp3",
+          "bytes": 2061,
+          "sha256": "94e5656ac3c327f65a21332cc43eb26a5efe001759b9a69146781e7f9df381b5",
+          "samples": 5232,
+          "ms": 109.0,
+          "onsetMs": 4.958,
+          "peakDb": -3.431,
+          "truePeakDb": -3.412,
+          "k50Db": -15.23,
+          "rmsDb": -19.249,
+          "dc": -1.607e-05,
+          "edgeDb": -62.162
+        },
+        {
+          "file": "nav-play-1.mp3",
+          "bytes": 2061,
+          "sha256": "f7e5eb260583a851b313564ed776ed7d7fc1ca20f68a865bae1fb216e8c48a62",
+          "samples": 5568,
+          "ms": 116.0,
+          "onsetMs": 1.75,
+          "peakDb": -4.599,
+          "truePeakDb": -4.595,
+          "k50Db": -15.232,
+          "rmsDb": -19.426,
+          "dc": 1.298e-05,
+          "edgeDb": -76.949
+        },
+        {
+          "file": "nav-play-2.mp3",
+          "bytes": 2061,
+          "sha256": "e8fd2fba44b5b797fbdaa5452405134fa48523dcbf7a2d50a0b55ffa1c7c5a9a",
+          "samples": 4944,
+          "ms": 103.0,
+          "onsetMs": 5.229,
+          "peakDb": -5.165,
+          "truePeakDb": -5.164,
+          "k50Db": -15.296,
+          "rmsDb": -19.076,
+          "dc": -9.65e-06,
+          "edgeDb": -64.288
+        }
+      ]
+    },
+    "nav-crew": {
+      "level": 0.52,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -10.433,
+      "stress80TruePeakDb": -7.666,
+      "takes": [
+        {
+          "file": "nav-crew-0.mp3",
+          "bytes": 2925,
+          "sha256": "2dfb187a0304ae1de8c9c973a59fefb47ecfaba3c539e263e0d9a3cdaba5ae4e",
+          "samples": 8688,
+          "ms": 181.0,
+          "onsetMs": 5.104,
+          "peakDb": -4.92,
+          "truePeakDb": -4.898,
+          "k50Db": -16.119,
+          "rmsDb": -20.183,
+          "dc": -3.611e-05,
+          "edgeDb": -64.4
+        },
+        {
+          "file": "nav-crew-1.mp3",
+          "bytes": 2925,
+          "sha256": "dbd8f3fc1b00c8cd6cf31f4095ad58aafb5d1bd78ee63db86ca0251f87814801",
+          "samples": 9216,
+          "ms": 192.0,
+          "onsetMs": 5.062,
+          "peakDb": -4.763,
+          "truePeakDb": -4.753,
+          "k50Db": -16.149,
+          "rmsDb": -20.388,
+          "dc": 1.67e-05,
+          "edgeDb": -76.959
+        },
+        {
+          "file": "nav-crew-2.mp3",
+          "bytes": 2925,
+          "sha256": "cd7972bd822c5190d13226cf02b2fd657a356f9188f8911dd45c85100d063f6a",
+          "samples": 8448,
+          "ms": 176.0,
+          "onsetMs": 5.062,
+          "peakDb": -5.181,
+          "truePeakDb": -5.162,
+          "k50Db": -16.118,
+          "rmsDb": -19.904,
+          "dc": 4.406e-05,
+          "edgeDb": -58.136
+        }
+      ]
+    },
+    "nav-hero": {
+      "level": 0.53,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -12.804,
+      "stress80TruePeakDb": -10.464,
+      "takes": [
+        {
+          "file": "nav-hero-0.mp3",
+          "bytes": 3213,
+          "sha256": "0d05761a57457e52b8f41aa51ccde6e2d44d7e0da8470e36f6984f308cbc06dd",
+          "samples": 9312,
+          "ms": 194.0,
+          "onsetMs": 3.438,
+          "peakDb": -7.584,
+          "truePeakDb": -7.579,
+          "k50Db": -16.637,
+          "rmsDb": -21.397,
+          "dc": -7.56e-06,
+          "edgeDb": -72.959
+        },
+        {
+          "file": "nav-hero-1.mp3",
+          "bytes": 3213,
+          "sha256": "1637e5ad0808694eb828bc40237420f28e979f1d9fef43af84d5612327dcb829",
+          "samples": 9696,
+          "ms": 202.0,
+          "onsetMs": 3.396,
+          "peakDb": -8.021,
+          "truePeakDb": -8.007,
+          "k50Db": -16.694,
+          "rmsDb": -21.762,
+          "dc": -1.047e-05,
+          "edgeDb": -67.493
+        },
+        {
+          "file": "nav-hero-2.mp3",
+          "bytes": 2925,
+          "sha256": "3d77953fcfeaba2f64a41e29f7f93f82809cdc25da3d51ebcf07eda00b9695b1",
+          "samples": 8880,
+          "ms": 185.0,
+          "onsetMs": 3.354,
+          "peakDb": -8.127,
+          "truePeakDb": -8.099,
+          "k50Db": -16.677,
+          "rmsDb": -21.387,
+          "dc": -5.73e-06,
+          "edgeDb": -62.572
+        }
+      ]
+    },
+    "pip-paw": {
+      "level": 0.34,
+      "trainGapMs": 125,
+      "trainTruePeakDb": -13.289,
+      "stress80TruePeakDb": -13.289,
+      "takes": [
+        {
+          "file": "pip-paw-0.mp3",
+          "bytes": 1773,
+          "sha256": "9698b19e78971b3edd56a7562a779d52be13a92e531891613e533cfbd93983ba",
+          "samples": 4032,
+          "ms": 84.0,
+          "onsetMs": 3.458,
+          "peakDb": -5.294,
+          "truePeakDb": -5.29,
+          "k50Db": -18.233,
+          "rmsDb": -20.652,
+          "dc": -1.36e-05,
+          "edgeDb": -68.942
+        },
+        {
+          "file": "pip-paw-1.mp3",
+          "bytes": 1773,
+          "sha256": "8f8c4ffc9843f1426d4cdde016e088f42b4e184cc20a58ef5a90b420fd14a5fa",
+          "samples": 4368,
+          "ms": 91.0,
+          "onsetMs": 3.25,
+          "peakDb": -3.922,
+          "truePeakDb": -3.919,
+          "k50Db": -18.265,
+          "rmsDb": -21.073,
+          "dc": -0.00011466,
+          "edgeDb": -58.642
+        },
+        {
+          "file": "pip-paw-2.mp3",
+          "bytes": 1773,
+          "sha256": "e4ba2af55b54c4e4fc33c5b5b2405d6baf79f5079eabc19e7eabe3ce70023811",
+          "samples": 4176,
+          "ms": 87.0,
+          "onsetMs": 3.021,
+          "peakDb": -7.071,
+          "truePeakDb": -7.067,
+          "k50Db": -18.229,
+          "rmsDb": -20.815,
+          "dc": -0.00011213,
+          "edgeDb": -64.509
+        }
+      ]
+    },
+    "pip-curious": {
+      "level": 0.5,
+      "trainGapMs": 400,
+      "trainTruePeakDb": -16.029,
+      "stress80TruePeakDb": -9.687,
+      "takes": [
+        {
+          "file": "pip-curious-0.mp3",
+          "bytes": 4365,
+          "sha256": "418115811b0a03cb76aacbd47f607b3a237a97b55fad0483c0ee1dcce6317b5f",
+          "samples": 14832,
+          "ms": 309.0,
+          "onsetMs": 3.896,
+          "peakDb": -10.574,
+          "truePeakDb": -10.574,
+          "k50Db": -17.429,
+          "rmsDb": -21.493,
+          "dc": -6e-07,
+          "edgeDb": -65.915
+        },
+        {
+          "file": "pip-curious-1.mp3",
+          "bytes": 4653,
+          "sha256": "06155ae6649e355a65992f9d467d55b089bdf6f0c2c96651b23e4cb9759cffbe",
+          "samples": 15936,
+          "ms": 332.0,
+          "onsetMs": 3.667,
+          "peakDb": -10.041,
+          "truePeakDb": -10.008,
+          "k50Db": -17.451,
+          "rmsDb": -21.173,
+          "dc": -3.75e-06,
+          "edgeDb": -107.62
+        },
+        {
+          "file": "pip-curious-2.mp3",
+          "bytes": 4077,
+          "sha256": "74668c5df6e03b82430560cdebb94ac79a1a343fc3af43dd4f9511fa43d4dbcf",
+          "samples": 13824,
+          "ms": 288.0,
+          "onsetMs": 4.188,
+          "peakDb": -10.34,
+          "truePeakDb": -10.326,
+          "k50Db": -17.431,
+          "rmsDb": -21.544,
+          "dc": 4.17e-06,
+          "edgeDb": -74.304
+        }
+      ]
+    },
+    "bridge-seat": {
+      "level": 0.62,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -11.58,
+      "stress80TruePeakDb": -10.545,
+      "takes": [
+        {
+          "file": "bridge-seat-0.mp3",
+          "bytes": 4365,
+          "sha256": "39f4450f57212166cb8e7cd3296c34e16518e26faa96060f2df215f9ed8029fe",
+          "samples": 14112,
+          "ms": 294.0,
+          "onsetMs": 2.854,
+          "peakDb": -7.494,
+          "truePeakDb": -7.491,
+          "k50Db": -16.141,
+          "rmsDb": -22.79,
+          "dc": -6.625e-05,
+          "edgeDb": -75.186
+        },
+        {
+          "file": "bridge-seat-1.mp3",
+          "bytes": 4077,
+          "sha256": "ed3daa936d2621d1d6fb73db80482fe15564be44e7dd8838fce48925f9d0eb2a",
+          "samples": 13632,
+          "ms": 284.0,
+          "onsetMs": 2.979,
+          "peakDb": -8.013,
+          "truePeakDb": -8.013,
+          "k50Db": -16.137,
+          "rmsDb": -22.608,
+          "dc": 4.51e-06,
+          "edgeDb": -83.383
+        },
+        {
+          "file": "bridge-seat-2.mp3",
+          "bytes": 4365,
+          "sha256": "fd4c0e1cebb1936d0fbed2e5997014a77d53ce500e55cdbb0fb9e4799cbbbc4c",
+          "samples": 14640,
+          "ms": 305.0,
+          "onsetMs": 2.938,
+          "peakDb": -6.393,
+          "truePeakDb": -6.393,
+          "k50Db": -16.148,
+          "rmsDb": -22.889,
+          "dc": -3.785e-05,
+          "edgeDb": -61.142
+        }
+      ]
+    },
+    "water-step": {
+      "level": 0.29,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -19.479,
+      "stress80TruePeakDb": -19.476,
+      "takes": [
+        {
+          "file": "water-step-0.mp3",
+          "bytes": 1773,
+          "sha256": "3447f0d6e717984a50ffa77d145afb67fbfe4f963da56dfcec08dd03e6130154",
+          "samples": 4464,
+          "ms": 93.0,
+          "onsetMs": 1.896,
+          "peakDb": -8.834,
+          "truePeakDb": -8.829,
+          "k50Db": -19.936,
+          "rmsDb": -23.541,
+          "dc": 6.77e-06,
+          "edgeDb": -50.513
+        },
+        {
+          "file": "water-step-1.mp3",
+          "bytes": 2061,
+          "sha256": "cd4e60a55c28cfaf494f5fe82c50cc512b655b89b13cd2820fb413d62f66f19c",
+          "samples": 5184,
+          "ms": 108.0,
+          "onsetMs": 1.062,
+          "peakDb": -8.796,
+          "truePeakDb": -8.795,
+          "k50Db": -19.952,
+          "rmsDb": -24.438,
+          "dc": -4.06e-06,
+          "edgeDb": -56.714
+        },
+        {
+          "file": "water-step-2.mp3",
+          "bytes": 2061,
+          "sha256": "a5c52fcd1eba00c82dbdebdde4263a7297f9aee8122d0397f5884e8abf98eb25",
+          "samples": 4848,
+          "ms": 101.0,
+          "onsetMs": 3.292,
+          "peakDb": -8.732,
+          "truePeakDb": -8.727,
+          "k50Db": -19.913,
+          "rmsDb": -24.107,
+          "dc": -5.56e-06,
+          "edgeDb": -52.135
+        }
+      ]
+    },
+    "water-gate": {
+      "level": 0.43,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -15.022,
+      "stress80TruePeakDb": -14.722,
+      "takes": [
+        {
+          "file": "water-gate-0.mp3",
+          "bytes": 3789,
+          "sha256": "5ba446174b2f36971c2485a4f2df886fe4231de5c9846c16f48d4314556c27e9",
+          "samples": 11664,
+          "ms": 243.0,
+          "onsetMs": 3.396,
+          "peakDb": -8.744,
+          "truePeakDb": -8.743,
+          "k50Db": -17.627,
+          "rmsDb": -24.74,
+          "dc": 4.09e-06,
+          "edgeDb": -74.862
+        },
+        {
+          "file": "water-gate-1.mp3",
+          "bytes": 3789,
+          "sha256": "afcc26966cce8583e4460c8817288eedd3880bace4d1d8c24d2f4e117ffa7152",
+          "samples": 12480,
+          "ms": 260.0,
+          "onsetMs": 3.292,
+          "peakDb": -9.47,
+          "truePeakDb": -9.469,
+          "k50Db": -17.614,
+          "rmsDb": -24.929,
+          "dc": 7.21e-06,
+          "edgeDb": -63.124
+        },
+        {
+          "file": "water-gate-2.mp3",
+          "bytes": 3501,
+          "sha256": "cb5aeec5ee4f88be13abfb6e13e4a5363661f98bd164a42bc3d48b9178762ec1",
+          "samples": 11136,
+          "ms": 232.0,
+          "onsetMs": 3.354,
+          "peakDb": -7.884,
+          "truePeakDb": -7.873,
+          "k50Db": -17.632,
+          "rmsDb": -24.523,
+          "dc": 2.57e-06,
+          "edgeDb": -57.038
+        }
+      ]
+    },
+    "water-float": {
+      "level": 0.55,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -13.528,
+      "stress80TruePeakDb": -11.743,
+      "takes": [
+        {
+          "file": "water-float-0.mp3",
+          "bytes": 6957,
+          "sha256": "dfdbc710ea5d37a8ae632ed74dd4cb9c47c3b54b1943e997e8bd60c6ea1bf5c4",
+          "samples": 24720,
+          "ms": 515.0,
+          "onsetMs": 4.104,
+          "peakDb": -11.372,
+          "truePeakDb": -11.372,
+          "k50Db": -18.328,
+          "rmsDb": -25.788,
+          "dc": -9.35e-06,
+          "edgeDb": -70.504
+        },
+        {
+          "file": "water-float-1.mp3",
+          "bytes": 7533,
+          "sha256": "fea3c3d8eb6a99dc2ff3a52c9268edf3f709ae70189f6e082e6b18a4eaa0951a",
+          "samples": 26640,
+          "ms": 555.0,
+          "onsetMs": 4.083,
+          "peakDb": -11.231,
+          "truePeakDb": -11.231,
+          "k50Db": -18.361,
+          "rmsDb": -26.392,
+          "dc": -1.15e-06,
+          "edgeDb": -85.691
+        },
+        {
+          "file": "water-float-2.mp3",
+          "bytes": 7533,
+          "sha256": "56e6e5750e24403b6c1e27056542235a898038a3a79ac3b03b455ad0aa9cbbcc",
+          "samples": 27408,
+          "ms": 571.0,
+          "onsetMs": 3.896,
+          "peakDb": -10.41,
+          "truePeakDb": -10.41,
+          "k50Db": -18.336,
+          "rmsDb": -26.162,
+          "dc": -2.34e-06,
+          "edgeDb": -65.327
+        }
+      ]
+    }
+  },
+  "bytes": 103014,
+  "tabs95TruePeakDb": -9.092,
+  "walkTruePeakDb": -13.289,
+  "overlapTruePeakDb": -8.461
+}

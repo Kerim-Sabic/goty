@@ -62,7 +62,7 @@ export function Garden({book,locale,go,save}:Props){
    if(result.action==='blocked'){say(result.blockedReason==='order'?'order':'blocked');return}
    replace(result.path)
    const gate=canal.waypoints.includes(result.path[result.path.length-1])
-   fx(result.action==='backtrack'?'back':gate?'dial-locks':'score-tick',.83+result.path.length*.012)
+   fx(result.action==='backtrack'?'back':gate?'water-gate':'water-step')
  }
  function commit(){
    const route=cursor.current
@@ -223,7 +223,7 @@ export function Market({locale,book,save,go}:Props){
  const width=Math.min(w-36,short?Math.max(206,(h-366)/.68):w-36,h*.59)
  function preview(ornament:Ornament,label=''){
    Keyboard.dismiss();select(ornament);fail(false);type('');matched(label)
-   fx('dial-locks')
+   fx('water-gate')
  }
  function check(){
    if(posted||!draft.trim())return
@@ -233,7 +233,7 @@ export function Market({locale,book,save,go}:Props){
  }
  function decorate(){
    if(!picked||posted)return
-   save({...book,flower:picked});open(true);fx('pin-lands')
+   save({...book,flower:picked});open(true);fx('water-float')
  }
  return <View testID="market" style={{flex:1,backgroundColor:navy}}>
   <StageSky/>

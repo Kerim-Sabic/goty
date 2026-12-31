@@ -1,0 +1,297 @@
+{
+  "rate": 48000,
+  "channels": 1,
+  "kbps": 96,
+  "bytes": 421002,
+  "nightMultiplier": 0.62,
+  "realms": {
+    "cloudbreak": {
+      "level": 0.17,
+      "takes": [
+        {
+          "file": "cloudbreak-0.mp3",
+          "bytes": 25965,
+          "durationMs": 2090.0,
+          "sha256": "2b108a2ab8c4e6f0a02fa620a60527b5de3712baf43e6fd0d42993276ca5ea9f",
+          "dc": 1.64e-06,
+          "rmsDb": -27.152,
+          "k200Db": -22.045,
+          "edgeDb": -121.68,
+          "truePeakDb": -12.105
+        },
+        {
+          "file": "cloudbreak-1.mp3",
+          "bytes": 22797,
+          "durationMs": 1840.0,
+          "sha256": "3cab5b5efcd449ba7a7d7eee2c7e60c7e23638f8a48bd702aba00026a36a7301",
+          "dc": 6.53e-06,
+          "rmsDb": -27.3,
+          "k200Db": -22.04,
+          "edgeDb": -121.301,
+          "truePeakDb": -12.183
+        },
+        {
+          "file": "cloudbreak-2.mp3",
+          "bytes": 24237,
+          "durationMs": 1960.0,
+          "sha256": "3efed8d44114aa40bfdd69a0715dd2ab3a5626846425df0d502d54def3fe7e22",
+          "dc": 5e-07,
+          "rmsDb": -26.657,
+          "k200Db": -22.043,
+          "edgeDb": -123.644,
+          "truePeakDb": -11.224
+        }
+      ],
+      "day": {
+        "truePeakDb": -16.275,
+        "baseRmsDb": -37.047,
+        "mixRmsDb": -36.614
+      },
+      "night": {
+        "truePeakDb": -21.216,
+        "baseRmsDb": -40.531,
+        "mixRmsDb": -40.138
+      }
+    },
+    "petalreach": {
+      "level": 0.23,
+      "takes": [
+        {
+          "file": "petalreach-0.mp3",
+          "bytes": 22797,
+          "durationMs": 1830.0,
+          "sha256": "4b7343f1ead6197ef965f7581d6d493916b1b5adac9c0e91bfb911c684bedb96",
+          "dc": -1.4e-07,
+          "rmsDb": -26.673,
+          "k200Db": -22.047,
+          "edgeDb": -142.519,
+          "truePeakDb": -10.543
+        },
+        {
+          "file": "petalreach-1.mp3",
+          "bytes": 20493,
+          "durationMs": 1640.0,
+          "sha256": "9325035c4dec1ccc9aaf1c46df9d69673feb6d534e15c8c64cdf68641e2e1794",
+          "dc": 3.4e-07,
+          "rmsDb": -27.632,
+          "k200Db": -22.042,
+          "edgeDb": -135.181,
+          "truePeakDb": -9.684
+        },
+        {
+          "file": "petalreach-2.mp3",
+          "bytes": 24813,
+          "durationMs": 2010.0,
+          "sha256": "8f76fa968b1c251465b52511c2f72d5bccc1fca7f40aabb35cf5b486c520ec52",
+          "dc": -1.76e-06,
+          "rmsDb": -28.502,
+          "k200Db": -22.047,
+          "edgeDb": -125.774,
+          "truePeakDb": -8.419
+        }
+      ],
+      "day": {
+        "truePeakDb": -15.192,
+        "baseRmsDb": -33.062,
+        "mixRmsDb": -32.785
+      },
+      "night": {
+        "truePeakDb": -19.702,
+        "baseRmsDb": -37.372,
+        "mixRmsDb": -37.086
+      }
+    },
+    "meridian": {
+      "level": 0.18,
+      "takes": [
+        {
+          "file": "meridian-0.mp3",
+          "bytes": 21357,
+          "durationMs": 1710.0,
+          "sha256": "ae7d99826442f51603f2f0fbcfe4bae4fa154b0f628e37ddb297b57ac254dff3",
+          "dc": 4.46e-06,
+          "rmsDb": -26.136,
+          "k200Db": -22.031,
+          "edgeDb": -150.425,
+          "truePeakDb": -8.82
+        },
+        {
+          "file": "meridian-1.mp3",
+          "bytes": 23661,
+          "durationMs": 1910.0,
+          "sha256": "10801ac0da1b075a33d54e8fdbb7f642f7024da687324c4b6fac3df4cee4c632",
+          "dc": -4.4e-07,
+          "rmsDb": -26.957,
+          "k200Db": -22.041,
+          "edgeDb": -131.263,
+          "truePeakDb": -8.08
+        },
+        {
+          "file": "meridian-2.mp3",
+          "bytes": 19629,
+          "durationMs": 1570.0,
+          "sha256": "3cedb53b69d6e5db12972cdb4314fbf40ca6e50503f8bf35928efd1ab38f4e00",
+          "dc": 5.37e-06,
+          "rmsDb": -26.916,
+          "k200Db": -22.038,
+          "edgeDb": -125.993,
+          "truePeakDb": -11.281
+        }
+      ],
+      "day": {
+        "truePeakDb": -18.216,
+        "baseRmsDb": -32.709,
+        "mixRmsDb": -32.526
+      },
+      "night": {
+        "truePeakDb": -22.248,
+        "baseRmsDb": -36.955,
+        "mixRmsDb": -36.771
+      }
+    },
+    "emberfall": {
+      "level": 0.2,
+      "takes": [
+        {
+          "file": "emberfall-0.mp3",
+          "bytes": 25101,
+          "durationMs": 2040.0,
+          "sha256": "14c886335fbd801fe1f5aa353bae5835130d74c484e14a4316f5fdd98473a850",
+          "dc": 2.64e-06,
+          "rmsDb": -26.31,
+          "k200Db": -22.047,
+          "edgeDb": -132.146,
+          "truePeakDb": -12.493
+        },
+        {
+          "file": "emberfall-1.mp3",
+          "bytes": 22221,
+          "durationMs": 1790.0,
+          "sha256": "4c63c20690c61c0708f49ed9100c0d118e5383eb14a8c97b9095c29d780c117e",
+          "dc": 1.85e-06,
+          "rmsDb": -25.919,
+          "k200Db": -22.039,
+          "edgeDb": -130.315,
+          "truePeakDb": -11.801
+        },
+        {
+          "file": "emberfall-2.mp3",
+          "bytes": 23373,
+          "durationMs": 1890.0,
+          "sha256": "05bce36ded63618098ae3cdb76e6ec624891199d81e9482ca5ea95de4ba735ae",
+          "dc": 3.9e-06,
+          "rmsDb": -25.546,
+          "k200Db": -22.059,
+          "edgeDb": -119.626,
+          "truePeakDb": -10.86
+        }
+      ],
+      "day": {
+        "truePeakDb": -18.791,
+        "baseRmsDb": -36.768,
+        "mixRmsDb": -36.037
+      },
+      "night": {
+        "truePeakDb": -24.173,
+        "baseRmsDb": -40.759,
+        "mixRmsDb": -40.069
+      }
+    },
+    "frostveil": {
+      "level": 0.19,
+      "takes": [
+        {
+          "file": "frostveil-0.mp3",
+          "bytes": 24525,
+          "durationMs": 1990.0,
+          "sha256": "55ef31efdd25fe0450a8bd55d85df7c6ec24261526f6c6c363b786903686102f",
+          "dc": 1.52e-06,
+          "rmsDb": -26.2,
+          "k200Db": -22.036,
+          "edgeDb": -123.093,
+          "truePeakDb": -11.524
+        },
+        {
+          "file": "frostveil-1.mp3",
+          "bytes": 21645,
+          "durationMs": 1740.0,
+          "sha256": "1891086cd0b300720e75dfece163f0535c55e4bb05ebb0f77a407637d666f77d",
+          "dc": 1.98e-06,
+          "rmsDb": -25.798,
+          "k200Db": -22.039,
+          "edgeDb": -138.904,
+          "truePeakDb": -10.568
+        },
+        {
+          "file": "frostveil-2.mp3",
+          "bytes": 26253,
+          "durationMs": 2120.0,
+          "sha256": "acf4a87264a16265f82d5c17a1065a489db34fb813cb5a6005a8e3edac8e1773",
+          "dc": 9.2e-07,
+          "rmsDb": -26.009,
+          "k200Db": -22.037,
+          "edgeDb": -138.869,
+          "truePeakDb": -6.914
+        }
+      ],
+      "day": {
+        "truePeakDb": -22.531,
+        "baseRmsDb": -36.718,
+        "mixRmsDb": -36.078
+      },
+      "night": {
+        "truePeakDb": -25.204,
+        "baseRmsDb": -40.255,
+        "mixRmsDb": -39.673
+      }
+    },
+    "sunken-crown": {
+      "level": 0.23,
+      "takes": [
+        {
+          "file": "sunken-crown-0.mp3",
+          "bytes": 26541,
+          "durationMs": 2150.0,
+          "sha256": "1ad5034bc627bfce91564674be2d2557a367d6ad0d98275af66af1d224edffeb",
+          "dc": 4.78e-06,
+          "rmsDb": -27.066,
+          "k200Db": -22.052,
+          "edgeDb": -137.405,
+          "truePeakDb": -11.903
+        },
+        {
+          "file": "sunken-crown-1.mp3",
+          "bytes": 21933,
+          "durationMs": 1770.0,
+          "sha256": "9d93f03bfcb9305a319a3d7e7108088e825e51709a27576622455bf0f3e3c71c",
+          "dc": -2.15e-06,
+          "rmsDb": -26.004,
+          "k200Db": -22.044,
+          "edgeDb": -137.2,
+          "truePeakDb": -10.101
+        },
+        {
+          "file": "sunken-crown-2.mp3",
+          "bytes": 23661,
+          "durationMs": 1920.0,
+          "sha256": "83b1f909f49325f121b63da7b9fbfc6e41db8ef2ec6001409ea720f883f8d785",
+          "dc": 1.3e-07,
+          "rmsDb": -26.55,
+          "k200Db": -22.042,
+          "edgeDb": -159.292,
+          "truePeakDb": -10.976
+        }
+      ],
+      "day": {
+        "truePeakDb": -15.069,
+        "baseRmsDb": -31.65,
+        "mixRmsDb": -31.407
+      },
+      "night": {
+        "truePeakDb": -19.84,
+        "baseRmsDb": -36.079,
+        "mixRmsDb": -35.802
+      }
+    }
+  }
+}

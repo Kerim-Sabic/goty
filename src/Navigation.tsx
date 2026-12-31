@@ -21,7 +21,7 @@ function Icon({name,active,size,lift}:{name:string,active:boolean,size:number,li
  </Animated.View>
 }
 export function Tabs({current='Map',go}:TabsProps){
- const {h,w,large}=useScreen(),short=h<740,small=w<355
+ const {h,w,large,tap}=useScreen(),short=h<740,small=w<355
  const iconArea=short?32:41
  const line=large?24:20
  const bottom=short?5:8
@@ -31,8 +31,8 @@ export function Tabs({current='Map',go}:TabsProps){
    <View pointerEvents="none" style={fill}><Pic name="controls/dock-pier" size={w} style={{height}} fit="stretch"/></View>
    {sections.map(tab=>{
      const active=current===tab
-     return <Tap key={tab} feedback="tab" quiet={active} testID={'tab-'+tab} label={tab} selected={active}
-       style={{width:'25%',height,borderRadius:14}} onPress={()=>{if(!active)go?.(tab)}}>
+     return <Tap key={tab} feedback="tab" quiet testID={'tab-'+tab} label={tab} selected={active}
+       style={{width:'25%',height,borderRadius:14}} onPress={()=>{if(!active&&go){tap('nav-'+tab.toLowerCase());go(tab)}}}>
       <View pointerEvents="none" style={{...center,height,paddingBottom:bottom,justifyContent:'flex-end'}}>
        {active&&<Pic name="controls/dock-lantern" size={w/4} style={{position:'absolute',height,bottom:0}} fit="stretch"/>}
        <View style={{...center,width:w/4,height:iconArea}}>

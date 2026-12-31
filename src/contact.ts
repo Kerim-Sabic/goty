@@ -1,0 +1,65 @@
+// Literal resources for Metro. Levels and source hashes live in audio/contact.json.
+export const contact:Record<string,number[]>={
+ 'nav-map':[
+  require('../assets/contact/nav-map-0.mp3'),
+  require('../assets/contact/nav-map-1.mp3'),
+  require('../assets/contact/nav-map-2.mp3')
+ ],
+ 'nav-play':[
+  require('../assets/contact/nav-play-0.mp3'),
+  require('../assets/contact/nav-play-1.mp3'),
+  require('../assets/contact/nav-play-2.mp3')
+ ],
+ 'nav-crew':[
+  require('../assets/contact/nav-crew-0.mp3'),
+  require('../assets/contact/nav-crew-1.mp3'),
+  require('../assets/contact/nav-crew-2.mp3')
+ ],
+ 'nav-hero':[
+  require('../assets/contact/nav-hero-0.mp3'),
+  require('../assets/contact/nav-hero-1.mp3'),
+  require('../assets/contact/nav-hero-2.mp3')
+ ],
+ 'pip-paw':[
+  require('../assets/contact/pip-paw-0.mp3'),
+  require('../assets/contact/pip-paw-1.mp3'),
+  require('../assets/contact/pip-paw-2.mp3')
+ ],
+ 'pip-curious':[
+  require('../assets/contact/pip-curious-0.mp3'),
+  require('../assets/contact/pip-curious-1.mp3'),
+  require('../assets/contact/pip-curious-2.mp3')
+ ],
+ 'bridge-seat':[
+  require('../assets/contact/bridge-seat-0.mp3'),
+  require('../assets/contact/bridge-seat-1.mp3'),
+  require('../assets/contact/bridge-seat-2.mp3')
+ ],
+ 'water-step':[
+  require('../assets/contact/water-step-0.mp3'),
+  require('../assets/contact/water-step-1.mp3'),
+  require('../assets/contact/water-step-2.mp3')
+ ],
+ 'water-gate':[
+  require('../assets/contact/water-gate-0.mp3'),
+  require('../assets/contact/water-gate-1.mp3'),
+  require('../assets/contact/water-gate-2.mp3')
+ ],
+ 'water-float':[
+  require('../assets/contact/water-float-0.mp3'),
+  require('../assets/contact/water-float-1.mp3'),
+  require('../assets/contact/water-float-2.mp3')
+ ],
+}
+export const contactGain:Record<string,number>={
+ 'nav-map':0.57,
+ 'nav-play':0.52,
+ 'nav-crew':0.52,
+ 'nav-hero':0.53,
+ 'pip-paw':0.34,
+ 'pip-curious':0.5,
+ 'bridge-seat':0.62,
+ 'water-step':0.29,
+ 'water-gate':0.43,
+ 'water-float':0.55,
+}

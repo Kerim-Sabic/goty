@@ -22,8 +22,9 @@ import {Survey} from './Survey'
 import {PetalWardrobe} from './PetalWardrobe'
 import {canEquipPetal,petalLook} from '../packages/game-core/petalLooks'
 import {PetalStage} from './PetalStage'
-import {scoreScene} from './score'
-import {fx,warm,ambient,configureAudio,mix,audioForeground} from './sound'
+import {scoreScene,finishOpening,GARDEN_THEME,OPENING} from './score'
+import {useDayPhase} from './daylight'
+import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,prepareContacts} from './sound'
 import {Compass,Back,navy} from './Chrome'
 import {Island,FlightOnMap,focusFor,type Plot} from './Island'
 import {useTimeline,Tally,Frame} from './Motion'
@@ -205,7 +206,18 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    })
  }
  function update(w:World){saveJourney(j=>putWorld(j,w))}
+ // Each destination owns its layout, so its dock remounts on a switch.
+ // Only transfer focus when the player activated that same dock button.
+ const tabFocus=useRef<string|undefined>(undefined)
+ useLayoutEffect(()=>{
+   const name=tabFocus.current
+   tabFocus.current=undefined
+   if(Platform.OS==='web'&&name===page){
+     document.querySelector<HTMLElement>('[data-testid="tab-'+name+'"]')?.focus({preventScroll:true})
+   }
+ },[page])
  function go(where:string){
+   tabFocus.current=Platform.OS==='web'&&document.activeElement?.getAttribute('data-testid')==='tab-'+where?where:undefined
    if(page==='Expedition')arrive(false)
    if(where==='PetalWardrobe')petalOrigin.current=page
    if(where==='Treasure'&&page==='Hero')firstChest.current=undefined
@@ -365,6 +377,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    if(issue&&lastWarning.current!==issue)showWarning(issue)
    lastWarning.current=issue
  },[j])
+ const phase=useDayPhase()
+ const firstPuzzle=!save.rounds&&intro&&(page==='Round'||page==='RouteRound'&&round.piece===0)
  useEffect(()=>{prepareArt(save,page)},[page,save.world,save.role,save.skin])
  useEffect(()=>{
    warm()
@@ -373,25 +387,27 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    update(v)
    void AccessibilityInfo.isReduceMotionEnabled().then(reduce)
    const a=AccessibilityInfo.addEventListener('reduceMotionChanged',reduce)
-   return ()=>{a.remove();ambient('');scoreScene(undefined,false)}
+   return ()=>{a.remove();ambient('');scoreScene(undefined,false);landscape(undefined,false,true)}
  },[])
  useLayoutEffect(()=>{
    configureAudio(settings.sound,settings.haptics)
    mix(.78,settings.music?.68:0)
  },[settings.sound,settings.haptics,settings.music])
  useEffect(()=>{
+   prepareContacts(page)
+ },[page,settings.sound])
+ useEffect(()=>{
    const map=['Map','Hero','Play','Crew','Capital','Settings','Pass','Events'].includes(page)
    const visit=page==='Expedition'||page==='PetalWardrobe'||page==='Market'
-   const world=visit?1:map?save.world:undefined
-   const hour=new Date().getHours()
-   scoreScene(world,settings.score,settings.calm||hour<5||hour>=21)
- },[settings.score,settings.calm,save.world,page])
+   const theme=firstPuzzle?OPENING:visit?GARDEN_THEME:map?save.world:undefined
+   scoreScene(theme,settings.score,settings.calm||phase==='night')
+   landscape(page==='Map'?save.world:undefined,phase==='night',settings.calm)
+ },[settings.score,settings.calm,save.world,page,phase,firstPuzzle])
  useLayoutEffect(()=>{
    if(page==='SiegeMatch'||page==='LiveSiege')ambient('')
  },[page])
  useEffect(()=>{
-   const sky=new Date().getHours()
-   const bed=page==='Round'||page==='RouteRound'||page==='Survey'?'land-scale':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:sky<5||sky>=21?'night':'sky'
+   const bed=page==='Round'||page==='RouteRound'||page==='Survey'?'land-scale':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:phase==='night'?'night':'sky'
    if(!['LiveSiege','SiegeMatch'].includes(page))ambient(bed)
    const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld({...j,save:mirrorRights(j.save,j.save.owned)},current(worldOf(j))))}
    const b=AppState.addEventListener('change',s=>{
@@ -400,7 +416,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    })
    const clock=setInterval(sync,60000)
    return ()=>{b.remove();clearInterval(clock)}
- },[page,ticket])
+ },[page,ticket,phase])
  function join(n:number|null,small=true){
    selectMap(false)
    const reserves={...j.reserves}
@@ -577,7 +593,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const view=()=>{
   if(page==='RouteRound')return <ScaleView key={'route-'+nonce} round={round} expedition intro={round.piece===0} relative={direct==='relative'} step={round.piece}
      landmark={<PetalStage width={Math.min(100,screen.w*.225)} compact progress={round.piece as 0|1|2} finish={save.bridge?.finish??'cedar'}/>}
-     exit={()=>go('Expedition')} onAdjust={()=>{intentional.current=true;if(save.rounds===1)track('second_round_adjusted',{game:'scale',mode:'endless'})}}
+     exit={()=>go('Expedition')} onAdjust={()=>{finishOpening();intentional.current=true;if(save.rounds===1)track('second_round_adjusted',{game:'scale',mode:'endless'})}}
      onLock={lockRoute} finish={()=>{arrive(true);setPage('Expedition');fx('camera-out')}}/>
   if(page==='CanalArrival'&&arrivalToken)return <CrossingArrival key={arrivalToken} token={arrivalToken} locale={save.locale} play={openCanal} back={closeCanal}/>
   if(page==='Survey'){
@@ -625,7 +641,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
   if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>result.ticket.visit?session(result.ticket):result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
   if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={shareChallengeLink(result.ticket)} world={save.world} hero={heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
-  if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView onAdjust={()=>{if(save.rounds===1&&firstReplay.current)track('second_round_adjusted',{game:'scale',mode:'endless'})}} world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
+  if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView onAdjust={()=>{finishOpening();if(save.rounds===1&&firstReplay.current)track('second_round_adjusted',{game:'scale',mode:'endless'})}} world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
   if(page==='LiveSiege')return <LiveSiege go={go} call={net.call} active={resume} size={size} crew={crewSiege} locale={save.locale} exit={()=>{go('Siege');void net.bootstrap()}} finish={res=>{
     markPractice(false);mark(res??'');go('Siege');void net.bootstrap()
   }}/>

@@ -8,7 +8,6 @@ import {PetalStage} from './PetalStage'
 import {Back,navy} from './Chrome'
 import {useScreen,Pic,Tap,CTA,T,row,center,spread,gold,white,ink,fill} from './ui'
 import {decimal,difference,wordsFor} from './bridgeCopy'
-import {fx} from './sound'
 
 const ice='#BDDFF3',aqua='#6DF0D2'
 const shade={textShadowColor:'#2D1935D1',textShadowOffset:{width:0,height:2},textShadowRadius:4}
@@ -38,15 +37,13 @@ export function Expedition({save,book,go,begin,change,arrival}:Props){
  const ready=n===3,prize=nextPrize(save)
  const zoom=useRef(new Animated.Value(animate?1.33:1)).current
  const width=Math.min(w-20,h*(short?.58:.64))
- const settled=useRef(false)
  const close=()=>go('Islands')
  useEffect(()=>{
    if(!animate||reduced||calm){zoom.setValue(1);return}
    const move=Animated.timing(zoom,{toValue:1,duration:520,useNativeDriver:Platform.OS!=='web'})
    move.start()
-   const thud=setTimeout(()=>{if(!settled.current){settled.current=true;fx('hex-flips',.94)}},360)
    const end=setTimeout(()=>roll(false),ready?3280:1120)
-   return ()=>{move.stop();clearTimeout(thud);clearTimeout(end)}
+   return ()=>{move.stop();clearTimeout(end)}
  },[animate,reduced,calm])
  const next=step===0?'start':step===1?'next':step===2?'last':!book.last?'measure':!book.water?'garden':book.flower?'edit':'festival'
  const detail=r?decimal(r.guess,l)+' cm   ·   '+difference(r.guess,r.truth,'cm',l):''

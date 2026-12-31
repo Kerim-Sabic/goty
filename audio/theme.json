@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "part": "original",
+      "sha256": "1af0215bbfdcc21016f46ddcb897128851c4e8c0d755f7fb8a0548c7e9760686"
+    },
+    {
+      "part": "continuation",
+      "sha256": "ca885928e4097d505affd79e0d46512221913542e119927319829fac31608318"
+    }
+  ],
+  "result": [
+    {
+      "name": "gate",
+      "gain": -4.3,
+      "loudness": -23,
+      "peak": -10,
+      "sha256": "6db6c0c01aa018331dc970c51c7116742bffc48f453ea60bca254b5c271b011b"
+    },
+    {
+      "name": "garden-gate",
+      "gain": -5.5,
+      "loudness": -21.5,
+      "peak": -10,
+      "sha256": "2c9d13597221e0aa71845f709a826238e0903f722acf79d71e1e7095f217081b"
+    }
+  ]
+}

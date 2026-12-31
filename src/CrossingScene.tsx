@@ -89,6 +89,30 @@ function Build({width,progress,finish,animate,still}:Crossing&{still:boolean}){
   // One whole gait cycle advances .076w. Quantise position *with* the
   // planted pose so an interrupted animation cannot slide a foot on the deck.
   const step=progress===3?Math.max(0,Math.min(120,Math.floor((elapsed-WALK_START)*120/WALK))):0
+  // Front paws take weight on poses 4 and 10. A delayed frame must not
+  // play a burst of missed contacts, or chirp when the player skips.
+  const {tap}=useScreen()
+  const seated=useRef(0)
+  useEffect(()=>{
+    if(!animate||still){seated.current=0;return}
+    if(panel===11&&seated.current!==progress&&elapsed<HINGE+120){
+      seated.current=progress
+      tap('bridge-seat')
+    }
+  },[animate,still,progress,panel,elapsed,tap])
+  const contact=Math.floor((step-4)/6)
+  const previous=useRef(-1)
+  const walking=animate&&!still&&progress===3
+  useEffect(()=>{
+    if(!walking){previous.current=-1;return}
+    if(step===120){
+      if(previous.current>=0&&previous.current<20)tap('pip-curious')
+      previous.current=20
+    }else if(contact>previous.current){
+      previous.current=contact
+      if((step-4)%6<=2)tap('pip-paw')
+    }
+  },[walking,step,contact,tap])
   const shade=finish==='lantern'?art.duskShade:art.dayShade
   const wash=Math.min(1,elapsed/HINGE)
   return <>
