@@ -18,29 +18,8 @@ export function Plate({text,width=202}:{text:string,width?:number}){
 export function Clock({text,size=84}:{text:string,size?:number}){return <View style={{...center,width:size,height:size}}>
   <Pic name="icons/clock" size={size} style={{position:'absolute'}}/><T title size={size*.275} color={white} style={{letterSpacing:-.5}}>{text}</T>
  </View>}
-export function Tabs({current='Map',go}:{current?:string,go?:(name:string)=>void}){
- const {h}=useScreen(),short=h<740
- const token=short?37:47
- return <View style={{...spread,paddingHorizontal:4,paddingTop:3,paddingBottom:short?7:13,backgroundColor:'#07192F'}}>
-  <LinearGradient pointerEvents="none" colors={['#B96812','#FFEFB4','#FCA51B','#481E07','#2A5275','#102D4B','#081B32']}
-   locations={[0,.012,.036,.048,.075,.42,1]} style={fill}/>
-  {['Map','Play','Crew','Hero'].map((tab,i)=>{
-   const active=current===tab
-   return <Tap feedback="tab" label={tab} selected={active} key={tab} style={{width:'25%',borderRadius:15}} onPress={()=>go?.(tab)}>
-    <View style={{...center,paddingTop:3}}>
-     {i!==0&&<View style={{position:'absolute',width:2,left:0,top:12,bottom:3,backgroundColor:'#0B182F',borderRightWidth:1,borderRightColor:'#5784A9'}}/>}
-     {active&&<LinearGradient colors={['#338395','#1C5271','#102D4B00']} style={{...fill,top:1,left:3,right:3}}/>}
-     <View style={{...center,height:short?30:39,width:token}}>
-      {active&&<Pic name="controls/coin-gold" size={token} style={{position:'absolute',top:-6}}/>}
-      <Pic name={'icons/'+tab.toLowerCase()} size={active?token*.747:short?31:41}
-       style={{transform:[{translateY:active?-3:-1}]}}/>
-     </View>
-     <T size={16} color={active?'#FFD359':white} title style={{textShadowColor:ink,textShadowOffset:{width:0,height:1.5}}}>{tab}</T>
-    </View>
-   </Tap>
-  })}
- </View>
-}
+import {Tabs} from './Navigation'
+export {Tabs}
 type CompassProps={panel?:number,tiles:Plot[],size:number,phase:keyof typeof skies,score:number,name:string,land:string,banners:number,scouts:number,coins:number,headline?:string,details?:string,primary?:string,select?:(tile:Plot)=>void,go?:(name:string)=>void,start?:()=>void,children?:React.ReactNode,content?:React.ReactNode,sky?:React.ReactNode,heading?:React.ReactNode}
 export function Compass({tiles,size,phase,name,headline,land,score,banners,scouts,coins,select,go,start,primary,details,children,content,sky,heading,panel}:CompassProps){
  const screen=useScreen(),{h,large}=screen,w=panel??screen.w,short=h<740,night=phase==='night'

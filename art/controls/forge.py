@@ -155,7 +155,7 @@ steel=enamel('Blue steel','A4CBED',.6,.32)
 ink=enamel('Enamel line','071124',.18,.45)
 amber=enamel('Honey jewel','E37002',.6,.29)
 sapphire=enamel('Sapphire','155C92',.55,.21)
-for color in args.colors.split(','):
+for color in args.colors.split(',') if __name__=="__main__" else ():
     edge,bottom,lo,mid,hi=colors[color]
     flank=enamel('Outer lip',edge,.32,.36)
     body=enamel('Body',bottom,.26,.34,[(0,bottom),(.14,lo),(.8,mid),(1,hi)])
