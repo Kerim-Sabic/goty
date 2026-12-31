@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Frontier playtest and Precision practice study
+
+- Verified `3eacf06` from a clean checkout with 655 passing tests including PostgreSQL. Three packages matched at 65,903,494 bytes. [Cold startup](docs/first-play.md) took 5.85 seconds to the first playable ruler in the throttled mobile check.
+- The extracted package passed 11 cold starts, nine return scenarios, 32 interrupted finishes, 22 rapid-play and expiry cases and ten connected reward journeys. All 26 [room, duel and campaign checks](design-log/shared-recovery/README.md) passed.
+- Corrected the original stopwatch target in the [Perfect study](docs/perfect-study.md). Larger held-out samples overturn the early result on Medium. The new practice scoring module gives close attempts more credit. Existing tickets and results keep their rules.
+
 ## 2026-12-31 · Score invitations and the frontier
 
 - A perfect personal challenge asks friends to match 100. The invitation follows the tally. Chromium now fills in the duration of known single-track exports. [Seven downloaded movies and six cards](docs/moment-export-play.md) kept the chosen hero. The phone share sheet reports its actual outcome and the encoders [retire partial files](docs/native-clip-review.md).

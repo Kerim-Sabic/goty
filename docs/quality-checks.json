@@ -404,5 +404,47 @@
     "open_issues": "The Expo modules still need Android Gradle and Xcode builds, physical device testing and real share recipients.",
     "evidence": "tests/native-share-play.mjs",
     "docs": "docs/native-clip-review.md"
+  },
+  {
+    "id": "cap-wall",
+    "name": "Visible defenses and banner cost",
+    "git": "3eacf06",
+    "family": "",
+    "automated": "Eight visible 100s blocked, eight adjacent 99s captured. Four decayed defenses reopened at 94. Hidden 99s and 100s had identical recommendations.",
+    "visual": "Reviewed a 320 px Serbian wall and the English 390 px attack after decay. The target, countdown or cost and remaining banners were legible.",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Browser clocks were controlled. Live coordination across multiple phones remains unverified.",
+    "evidence": "tests/frontier-play.mjs",
+    "docs": "docs/frontier-play.md"
+  },
+  {
+    "id": "frontier-download",
+    "name": "Launch and recovery in the 891-file package",
+    "git": "3eacf06",
+    "family": "",
+    "automated": "Three identical archives. All 655 tests passed with PostgreSQL. The extracted archive passed 11 cold starts and nine returns including the same-origin update.",
+    "visual": "Pip, ball, scale grip and gold lock appeared in the first playable frame. The illustrated background arrived later.",
+    "audio": "",
+    "performance": "Emulated Chromium at 8 Mbps and 150 ms reached a playable ruler after 5,852 ms and the plots after 7,239 ms.",
+    "a11y": "",
+    "open_issues": "Browser emulation only. First content still depends on the host and asset caches.",
+    "evidence": "tests/first-play.mjs",
+    "docs": "docs/first-play.md"
+  },
+  {
+    "id": "share-package",
+    "name": "Shared movie on the receiving device",
+    "git": "3eacf06",
+    "family": "",
+    "automated": "Seven downloaded MP4s and six stills retained the selected costumes. All fourteen real-time HTTP playbacks ended in Chromium and WebKit.",
+    "visual": "Reviewed the decoded English strip. The tally reached 100 before the challenge appeared. The invite asks for a match.",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "These silent web downloads do not establish codec support in every OS share recipient.",
+    "evidence": "tests/moment-playback.mjs",
+    "docs": "docs/moment-export-play.md"
   }
 ]

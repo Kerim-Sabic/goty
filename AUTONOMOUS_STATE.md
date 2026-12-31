@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 18:35:40 UTC · Wall time elapsed 6h 3m 27s · Remaining 41h 56m 33s
+Checkpoint 2026-12-31 18:57:01 UTC · Wall time elapsed 6h 24m 48s · Remaining 41h 35m 12s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,10 +16,10 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-Remote checked at `a67b6ed`. GitHub main and the verified Git bundle match the 891-file local playtest. A clean checkout passed all 630 tests with PostgreSQL. Both mobile exports matched the 804 assets. Inside the extracted game, 12 room, 10 duel and four territory journeys passed in two browsers. One initial WebKit duel timed out after Later. Six focused repeats and the full matrix passed. [Recovery evidence](design-log/shared-recovery/README.md) covers lost requests and replies. Signed builds, live services, purchases and store submission remain open.
+GitHub main, the verified source bundle and the 891-file playtest match `3eacf06`. A clean checkout passed all 655 tests with PostgreSQL. Both mobile exports included the same 804 assets. Eleven cold starts, nine returning sessions, 32 interrupted finishes, 12 room, ten duel and four territory recovery cases passed. All seven downloaded MP4s played to the end in both browsers. Signed builds, live services, purchases and store submission remain open.
 
 ## Current development checks
 
 - The [share comparison](design-log/moment-reveal/README.md) on `a5a2259` shows the revised invitation in four languages and the tally timing. Saved files passed both browser players. The mobile file helpers ran locally. Full device sharing is outstanding.
-- The [frontier change](design-log/frontier/README.md) passed 655 automated checks with PostgreSQL and a two-browser replay. [Season measurements](docs/season-balance.md) report six short-lived majorities in 1,024 simulated campaigns. The next step is a clean export and an independent package run.
-- [Perfect calibration](docs/perfect-calibration.md) identified an advantage from the initial controls. Compare alternative visible goals in practice only. Keep production ranking and purchase switches unchanged.
+- The [frontier change](design-log/frontier/README.md) passed 655 automated checks with PostgreSQL and a two-browser replay. [Season measurements](docs/season-balance.md) report six short-lived majorities in 1,024 simulated campaigns. The extracted game passed the frontier cases at compact and standard widths.
+- [Perfect calibration](docs/perfect-calibration.md) identified an advantage from the initial controls. The [practice study](docs/perfect-study.md) now includes a larger sample, corrected control and a candidate with changing targets. Test its interface across four languages. Keep production ranking and purchase switches unchanged.

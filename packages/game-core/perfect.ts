@@ -805,8 +805,12 @@ function validateStopwatchMove(move: unknown): move is StopwatchMove {
   return m.kind === 'stopwatch' && isFiniteIn(m.stoppedMs, 100, 20000)
 }
 
+// The practice dial can ask for a different time. Issued stopwatch tests
+// still require the original literal target in the type and in isValidTest.
+export type StopwatchDial = Omit<StopwatchTest, 'targetMs'> & { targetMs: number }
+
 export function evaluateStopwatch(
-  test: StopwatchTest,
+  test: StopwatchDial,
   move: StopwatchMove,
   difficulty: Difficulty,
 ): StopwatchEvaluation {
