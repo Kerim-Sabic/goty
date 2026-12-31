@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Small subjects and direct interaction after 6b3a2bd
+
+- The [camera comparison and crossing](design-log/canal/README.md) show a labelled practice magnifier, post-lock koi and Pip's arrival pose. All 3,402,174 projected configurations kept both subjects proportional and clear of the inset.
+- Compact map arrows cycle plots without launching a game. Both engines passed 7,056 score hit tests in total after removing an obstruction near the lowest badge. Dragging away and back cancels a plot press.
+
 ## 2026-12-31 · Portable playtest and synthetic progression after c3362a7
 
 - The local game package includes the crossing and wardrobe services, their content, and source credits. Packaging fails on fixture markers and unsupported files before replacing the last working copy. An extracted copy served both expedition routes, a blind rematch and the sound tests on Chromium and WebKit.

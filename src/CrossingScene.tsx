@@ -1,5 +1,7 @@
-import React,{memo,useEffect,useRef,useState} from 'react'
-import {Image,View,type ImageSourcePropType} from 'react-native'
+import React,{memo,useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {AppState,Image,View,type ImageSourcePropType} from 'react-native'
+import Animated,{cancelAnimation,Easing,type SharedValue,useAnimatedReaction,useAnimatedStyle,useDerivedValue,useSharedValue,withTiming} from 'react-native-reanimated'
+import {scheduleOnRN} from 'react-native-worklets'
 import {useScreen} from './ui'
 
 type Finish='cedar'|'jade'|'lantern'
@@ -25,6 +27,8 @@ const art={
   lantern:require('../assets/crossing/lantern.webp'),
   posts:require('../assets/crossing/posts.webp'),
   pip:require('../assets/crossing/pip.webp'),
+  koi:require('../assets/canal-life/fish.webp'),
+  land:require('../assets/canal-life/land.webp'),
   rail:require('../assets/crossing/rail.webp'),
   dash:require('../assets/crossing/dash.webp'),
   tip:require('../assets/crossing/tip.webp'),
@@ -48,81 +52,143 @@ const Layer=memo(function Layer({source,width,x,y,w,h,id,index=0,cols=1,rows=1,o
   </View>
 })
 
-// Keep the actual images mounted between successive builds. Re-keying the
-// whole bridge causes WebKit to flash an empty canal while it decodes the art.
-function useBuildClock(request:number,duration:number,still:boolean){
-  const [clock,tick]=useState({request,ms:0})
-  const settled=useRef(0)
+// All moving sprites sample one UI-thread clock. React only handles lifecycle
+// changes, and the cue callback crosses to JS only on discrete contacts.
+const ARRIVE=WALK_START+WALK, SETTLE=800, END=ARRIVE+SETTLE
+function gait(ms:number){
+  'worklet'
+  return Math.max(0,Math.min(120,Math.floor((ms-WALK_START)*120/WALK)))
+}
+
+type MotionProps=Omit<LayerProps,'opacity'|'index'|'rows'>&{
+  cols:number,rows:number,clock:SharedValue<number>,track:'hinge'|'walk'|'land'|'water',dusk?:boolean
+}
+function Motion({width,source,x,y,w,h,cols,rows,id,clock,track,dusk}:MotionProps){
+  const a=width*w,b=width*h
+  const slot=useDerivedValue(()=>{
+    const t=clock.value
+    if(track==='walk')return gait(t)
+    if(track==='land')return Math.max(0,Math.min(15,Math.floor((t-ARRIVE)*16/SETTLE)))
+    if(track==='water')return Math.min(47,Math.floor(t*48))
+    return Math.min(11,Math.floor(t*12/HINGE))
+  })
+  const position=useAnimatedStyle(()=>{
+    const i=slot.value
+    if(track==='water')return {opacity:(dusk?.68:.89)*Math.min(1,i/9,(47-i)/9)}
+    if(track==='land')return {opacity:i>0&&i<15?1:0}
+    if(track==='walk')return {transform:[{translateX:width*.76*i/120}]}
+    return {}
+  })
+  const frame=useAnimatedStyle(()=>{
+    const i=slot.value%(cols*rows)
+    const hide=track==='walk'&&clock.value>=ARRIVE+SETTLE/16&&clock.value<END-SETTLE/16
+    return {opacity:hide?0:1,transform:[{translateX:-(i%cols)*a},{translateY:-Math.floor(i/cols)*b}]}
+  })
+  return <Animated.View testID={id} style={[{position:'absolute',left:x*width,top:y*width,width:a,height:b,overflow:'hidden'},position]}>
+    <Animated.Image accessible={false} source={source} fadeDuration={0} resizeMode="stretch"
+      style={[{position:'absolute',left:0,top:0,width:a*cols,height:b*rows},frame]}/>
+  </Animated.View>
+}
+
+// Only swim under a complete deck. The post-lock path stays entirely to
+// the right of MarketGift (.458) and above the reference rail (.448).
+function Koi({width,arrival,dusk}:{width:number,arrival:boolean,dusk:boolean}){
+  const swim=useSharedValue(0)
+  const delay=useRef(arrival?HINGE+50:1200).current
   useEffect(()=>{
-    if(!request||still){
-      settled.current=request
-      tick({request,ms:duration})
-      return
+    let timer:ReturnType<typeof setTimeout>
+    const pass=()=>{
+      swim.value=0
+      swim.value=withTiming(1,{duration:2400,easing:Easing.linear})
+      timer=setTimeout(pass,9800)
     }
-    // If the user settled this animation, only a new request can replay it.
-    if(settled.current===request)return
-    settled.current=0
-    let id=0,previous=-1
-    const start=performance.now()
-    function frame(now:number){
-      const ms=Math.max(0,now-start)
-      if(ms>=duration){
-        settled.current=request
-        tick({request,ms:duration})
-        return
-      }
-      const slot=ms<HINGE?Math.floor(ms*12/HINGE):12+Math.floor(Math.max(0,ms-WALK_START)*120/WALK)
-      if(slot!==previous){tick({request,ms});previous=slot}
-      id=requestAnimationFrame(frame)
-    }
-    id=requestAnimationFrame(frame)
-    return ()=>cancelAnimationFrame(id)
-  },[request,duration,still])
-  return !request||still?duration:clock.request===request?clock.ms:0
+    timer=setTimeout(pass,delay)
+    return ()=>{clearTimeout(timer);cancelAnimation(swim)}
+  },[swim,delay])
+  return <Motion id="crossing-koi" width={width} source={art.koi} x={.466} y={.20}
+    w={.24} h={.24} cols={8} rows={6} track="water" clock={swim} dusk={dusk}/>
 }
 
 type Crossing=Pick<CrossingSceneProps,'width'|'progress'|'finish'|'animate'>
 function Build({width,progress,finish,animate,still}:Crossing&{still:boolean}){
-  const duration=progress===3?WALK_START+WALK:HINGE
-  const elapsed=useBuildClock(animate?progress:0,duration,still)
-  const panel=Math.min(11,Math.floor(elapsed*12/HINGE))
-  // One whole gait cycle advances .076w. Quantise position *with* the
-  // planted pose so an interrupted animation cannot slide a foot on the deck.
-  const step=progress===3?Math.max(0,Math.min(120,Math.floor((elapsed-WALK_START)*120/WALK))):0
-  // Front paws take weight on poses 4 and 10. A delayed frame must not
-  // play a burst of missed contacts, or chirp when the player skips.
   const {tap}=useScreen()
-  const seated=useRef(0)
+  const [active,setActive]=useState(()=>AppState.currentState!=='background'&&AppState.currentState!=='inactive')
   useEffect(()=>{
-    if(!animate||still){seated.current=0;return}
-    if(panel===11&&seated.current!==progress&&elapsed<HINGE+120){
-      seated.current=progress
-      tap('bridge-seat')
+    const listener=AppState.addEventListener('change',state=>setActive(state==='active'))
+    return ()=>listener?.remove()
+  },[])
+  const quiet=still||!active
+  const request=animate?progress:0
+  const completed=useRef(0)
+  const clock=useSharedValue(request&&!quiet?0:END)
+  const seated=useSharedValue(HINGE)
+  const idle=useSharedValue(0)
+  const armed=useSharedValue(false)
+  const full=progress===3
+  const sound=useRef(tap)
+  sound.current=tap
+  const live=useRef(false)
+  const cue=useCallback((key:string)=>{
+    if(live.current&&AppState.currentState==='active')sound.current(key)
+  },[])
+  useLayoutEffect(()=>{
+    live.current=false
+    armed.value=false
+    if(quiet){
+      completed.current=request
+      clock.value=END
+    }else if(!request){
+      completed.current=0
+      // The hosts release animate at 3190/3280 ms. The planted look may
+      // finish after that flag drops. An earlier skip always seats at once.
+      if(!full||clock.value<ARRIVE)clock.value=END
+    }else if(completed.current!==request){
+      completed.current=0
+      clock.value=0
+      live.current=true
+      armed.value=true
+      const duration=full?END:HINGE
+      clock.value=withTiming(duration,{duration,easing:Easing.linear})
     }
-  },[animate,still,progress,panel,elapsed,tap])
-  const contact=Math.floor((step-4)/6)
-  const previous=useRef(-1)
-  const walking=animate&&!still&&progress===3
-  useEffect(()=>{
-    if(!walking){previous.current=-1;return}
-    if(step===120){
-      if(previous.current>=0&&previous.current<20)tap('pip-curious')
-      previous.current=20
-    }else if(contact>previous.current){
-      previous.current=contact
-      if((step-4)%6<=2)tap('pip-paw')
-    }
-  },[walking,step,contact,tap])
+    return ()=>{live.current=false}
+  },[request,full,quiet,clock,armed])
+  useEffect(()=>()=>{cancelAnimation(clock)},[clock])
+
+  useAnimatedReaction(()=>{
+    if(!armed.value)return -2
+    const ms=clock.value
+    if(ms<HINGE*11/12)return -1
+    if(!full||ms<WALK_START)return 0
+    const step=gait(ms)
+    return step===120?21:1+Math.floor((step-4)/6)
+  },(event,last)=>{
+    if(event<0||event===last)return
+    if(event===0){
+      if(clock.value<HINGE+120)scheduleOnRN(cue,'bridge-seat')
+    }else if(event===21){
+      if(last!=null&&last>0)scheduleOnRN(cue,'pip-curious')
+    }else if((gait(clock.value)-4)%6<=2)scheduleOnRN(cue,'pip-paw')
+  })
+  const wash=useAnimatedStyle(()=>({opacity:Math.min(1,clock.value/HINGE)}))
+  const oldWash=useAnimatedStyle(()=>({opacity:clock.value<HINGE?1:0}))
   const shade=finish==='lantern'?art.duskShade:art.dayShade
-  const wash=Math.min(1,elapsed/HINGE)
   return <>
-    {[1,2,3].map(n=>(n===progress||n===progress-1&&wash<1)&&
-      <Layer key={n} width={width} source={shade} rows={3} index={n-1}
-        x={.15} y={.218} w={.7} h={.28} opacity={n===progress?wash:1}/>)}
-    {[0,1,2].map(i=>i<progress&&<Layer key={i} id={'crossing-section-'+(i+1)} width={width}
-      source={art[finish]} index={i===progress-1?panel:11} cols={4} rows={3} x={.13+i*.2} y={.045} w={.3} h={.35}/>)}
-    <Layer id="crossing-pip" width={width} source={art.pip} index={step%12}
-      cols={4} rows={3} x={.005+.76*step/120} y={.159} w={.23} h={.19}/>
+    {request>1&&!quiet&&<Animated.View style={[{position:'absolute',left:0,top:0,width,height:width*.68},oldWash]}>
+      <Layer width={width} source={shade} rows={3} index={progress-2}
+        x={.15} y={.218} w={.7} h={.28}/>
+    </Animated.View>}
+    {progress>0&&<Animated.View style={[{position:'absolute',left:0,top:0,width,height:width*.68},wash]}>
+      <Layer width={width} source={shade} rows={3} index={progress-1}
+        x={.15} y={.218} w={.7} h={.28}/>
+    </Animated.View>}
+    {full&&!quiet&&<Koi width={width} arrival={!!animate} dusk={finish==='lantern'}/>}
+    {[0,1,2].map(i=>i<progress&&<Motion key={i} id={'crossing-section-'+(i+1)} width={width}
+      source={art[finish]} track="hinge" clock={i===progress-1?clock:seated}
+      cols={4} rows={3} x={.13+i*.2} y={.045} w={.3} h={.35}/>)}
+    <Motion id="crossing-pip" width={width} source={art.pip} track="walk" clock={full?clock:idle}
+      cols={4} rows={3} x={.005} y={.159} w={.23} h={.19}/>
+    {full&&!quiet&&<Motion id="crossing-landing" width={width} source={art.land} track="land" clock={clock}
+      cols={4} rows={4} x={.765} y={.159} w={.23} h={.19}/>}
     <Layer id="crossing-posts" width={width} source={art.posts} x={.17} y={.2304} w={.66} h={.14}/>
   </>
 }

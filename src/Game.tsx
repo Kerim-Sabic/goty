@@ -900,6 +900,7 @@ function FirstMap({allScores,toggleScores,best,replay,score,start,go,state,world
  const tiles=base.slice()
  const words=wordsFor(traveller.locale)
  const project=world===1&&!!traveller.bridge
+ if(project)tiles[7]={...tiles[7],name:words('bridge')}
  const scoreMode=allScores||world!==1
  // Timing comes from the same list as the visual ripple. A new owner should
  // never see the opposite side of the island jump before its nearer tiles.
@@ -930,6 +931,7 @@ function FirstMap({allScores,toggleScores,best,replay,score,start,go,state,world
  return <View style={{flex:1}} testID="map"><Compass panel={split?w-mapWidth:undefined} name={realms[world].name} sky={<SkyWorld world={world} flight={!split}/>}
   heading={<WorldTitle world={world} set={setWorld}/>} phase="noon" tiles={tiles} size={side} banners={me.banners} scouts={me.scouts} coins={team.gold}
   land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':details} primary={atHome&&project?(built(traveller.bridge)===3?words('visit'):words('continue')):atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
+  select={p=>{choose(p.id);fx('button')}}
   content={<View style={{...fill,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(h/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[],opacity:1}}>
    <Island tiles={scoreMode?tiles:tiles.map(p=>p.id===selection||p.id===7?p:{...p,score:undefined})} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}>
     {traveller.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={replay&&(reduced||phase>395)?tiles[captured]:undefined}/>}

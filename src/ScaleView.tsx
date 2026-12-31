@@ -1,12 +1,13 @@
 import React,{useLayoutEffect,useEffect,useRef,useState} from 'react'
 import {Platform,View,type PointerEvent} from 'react-native'
-import Animated,{type SharedValue,useAnimatedReaction,useSharedValue,useAnimatedStyle,withTiming,withDelay,withSequence,withSpring,Easing} from 'react-native-reanimated'
+import Animated,{type SharedValue,useAnimatedReaction,useDerivedValue,useSharedValue,useAnimatedStyle,withTiming,withDelay,withSequence,withSpring,Easing} from 'react-native-reanimated'
 import {scheduleOnRN} from 'react-native-worklets'
 import {GestureDetector,usePanGesture,usePinchGesture,useSimultaneousGestures,useTapGesture,useExclusiveGestures} from 'react-native-gesture-handler'
 import {LinearGradient} from 'expo-linear-gradient'
 import {translate} from './words'
 import {chain,scaleScore,type ScaleRound} from '../packages/game-core/scale'
 import {band,fraction,shiftSize,tick,exactSize} from '../packages/game-core/scalePresentation'
+import {scaleStage,projectPair,magnify,type Projection} from '../packages/game-core/scaleCamera'
 import {Pic,T,CTA,Tap,IconFace,useScreen,ink,white,center,spread,row,fill,gold} from './ui'
 import {Back,navy} from './Chrome'
 import {SkyWorld} from './Realms'
@@ -47,6 +48,26 @@ function Measurement({value,step,initial,unit,short,truth}:{value:SharedValue<nu
   [step,truth,value]
  )
  return <T title color={gold} size={short?22:26} testID="guess">{truth??reading} {unit}</T>
+}
+function Detail({view,initial,reference,target,pad}:{initial:Projection,view:{readonly value:Projection},reference:string,target:string,pad:number}){
+ const [factor,setFactor]=useState(()=>magnify(initial))
+ useAnimatedReaction(()=>magnify(view.value),(n,prev)=>{
+  if(n!==prev)scheduleOnRN(setFactor,n)
+ },[view])
+ const image=useAnimatedStyle(()=>{
+  const small=Math.min(view.value.ref,view.value.obj)
+  const zoom=Math.abs(magnify(view.value))
+  return {transform:[{scale:zoom?small*zoom/68:1}]}
+ },[view])
+ if(!factor)return null
+ return <View testID="scale-magnifier" pointerEvents="none" style={{position:'absolute',top:9,
+   ...(factor<0?{left:pad}:{right:pad}),...center,width:76,backgroundColor:navy,gap:2,
+   borderColor:gold,borderWidth:1.5,borderRadius:16,paddingBottom:6}}>
+   <LinearGradient colors={['#FFF1CB','#FFC976']} style={{marginTop:3,borderRadius:12}}>
+    <Animated.View style={image}><Pic name={'scale/'+(factor<0?reference:target)} size={68}/></Animated.View>
+   </LinearGradient>
+   <T title verbatim size={14} color={gold}>×{Math.abs(factor)}</T>
+ </View>
 }
 function LandingDust({burst,side,size}:{burst:SharedValue<number>,side:number,size:number}){
  const style=useAnimatedStyle(()=>{
@@ -91,9 +112,9 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
  // Preserve the reference's scale and ground line through the reveal,
  // even when the translated prompt or gesture hint occupied multiple lines.
  const layout=useRef({header:0,footer:0})
- const [available,setAvailable]=useState(Math.max(200,h-335))
- const size=Math.max(145,Math.min(w-12,available*1.07))
- const floor=size*.224,stageW=size*1.108,stageH=stageW*1300/1200
+ const [available,setAvailable]=useState(practice&&compact?Math.max(140,h-392):Math.max(200,h-335))
+ const camera=scaleStage(w,available,compact)
+ const {size,floor,stageW,stageH,pad,margin,gap}=camera
  // Reserve the largest allowed guess up front. Tuning the fridge never
  // moves the TV, changes the scale of the ruler or slides the feet sideways.
  const largest=hi/truth
@@ -104,7 +125,6 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
  const inset=fit*a.size<30
  const unit=inset?Math.min(fit,size*.70/total):fit
  const aw=unit*a.width,bw=unit*b.width*largest,refSize=unit*a.size,mySize=unit*b.size
- const gap=size*.054
  const first=(size-bw-gap)*.5,second=(size+aw+gap)*.5+(inset?size*.083:0)
  const zoom=Math.max(1,Math.round(Math.min(75,size*.18)/refSize))
  const value=useSharedValue(round.start)
@@ -267,25 +287,22 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
   const zoom=1+(1-display.value)*(step===0?.04:.38)
   return {opacity:.9+.1*display.value,transform:[{translateY:(1-zoom)*size*.335},{scale:zoom}]}
  })
- // Common camera follows both silhouettes continuously. Their contact
- // points stay on the same floor, even at the ends of a wide unit band.
  function frame(n:number){
    'worklet'
-   const ratio=n/truth
-   const px=Math.min(size*.84/(a.width+b.width*ratio),size*.58/Math.max(a.height,b.height*ratio))
-   return {refX:-(gap+b.width*ratio*px)/2,objX:(gap+a.width*px)/2,ref:a.size*px,obj:b.size*ratio*px}
+   return projectPair(camera,a,b,n/truth)
  }
+ const view=useDerivedValue(()=>practice?frame(value.value):{ref:0,obj:0,refX:0,objX:0,lift:0})
  const leftStyle=useAnimatedStyle(()=>{
    if(practice){
-     const f=frame(value.value)
+     const f=view.value
      return {transform:[{translateX:f.refX},{translateY:(size-f.ref)*.44},{scale:f.ref/size}]}
    }
    return {transform:[{translateX:step>0?(1-display.value)*size*.23:0}]}
  })
  const rightStyle=useAnimatedStyle(()=>{
    if(practice){
-     const f=frame(value.value)
-     return {opacity:1,transform:[{translateX:f.objX},{translateY:(size-f.obj)*.44+drop.value},{scale:f.obj/size}]}
+     const f=view.value
+     return {opacity:1,transform:[{translateX:f.objX},{translateY:(size-f.obj)*.44+Math.max(-f.lift,drop.value)},{scale:f.obj/size}]}
    }
    const ratio=value.value/truth
    return {opacity:Math.min(1,display.value*1.7),transform:[{translateY:(1-ratio)*mySize*.44+drop.value},{scale:ratio}]}
@@ -378,7 +395,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
       <View testID="scale-scene" {...pointers(false)} collapsable={false} onLayout={e=>setAvailable(e.nativeEvent.layout.height)}
          style={{flex:1,justifyContent:'flex-end',alignItems:'center',...dragStyle}}>
         {!!landmark&&<View pointerEvents="none" testID="route-landmark" style={{position:'absolute',left:12,top:1}}>{landmark}</View>}
-        <View pointerEvents="none" style={{width:size,height:size*.9,marginBottom:Math.max(0,available-size*.9)*.28+(compact?8:0)}}>
+        <View pointerEvents="none" style={{width:size,height:size*.9,marginBottom:margin}}>
         {hasStage?<View style={{position:'absolute',width:stageW,height:stageH,left:(size-stageW)/2,bottom:floor-stageH*.22}}>
          <Pic name="scale/stage" size={stageW} style={{height:stageH}}/>
         </View>:<Pic name="icons/dais" size={size*1.07} style={{height:size*.571,position:'absolute',bottom:-size*.077,left:-size*.035}}/>}
@@ -404,15 +421,12 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
             </View>
             <View style={{position:'absolute',bottom:-4,width:10,height:10,backgroundColor:navy,borderRightWidth:1.5,borderBottomWidth:1.5,borderColor:gold,transform:[{rotate:'45deg'}]}}/>
           </Animated.View>}
-        {practice&&item.unit==='km'&&<View testID="scale-magnifier" style={{position:'absolute',left:0,top:0,backgroundColor:ink,borderWidth:1.5,borderRadius:14,borderColor:gold,padding:4,...center}}>
-           <Pic name={'scale/'+left.id} size={size*.17}/>
-           <T color={white} title size={14}>{left.truth} {left.unit}</T>
-        </View>}
         {inset&&!practice&&<View testID="scale-magnifier" style={{position:'absolute',left:size*.025,bottom:floor+size*.135,backgroundColor:ink,borderWidth:1.5,borderRadius:14,borderColor:gold,padding:4,...center}}>
             <Pic name={'scale/'+left.id} size={refSize*zoom}/>
             <T color={white} title size={15}>×{zoom}</T>
         </View>}
        </View>
+       {practice&&<Detail view={view} initial={frame(round.start)} reference={left.id} target={item.id} pad={pad}/>}
      </View>
      </InputArea>
     <LinearGradient colors={['#0B203900','#0C213EF8',navy]} locations={[0,.21,1]}

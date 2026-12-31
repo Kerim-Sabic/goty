@@ -80,15 +80,16 @@ function Approach({from,to,side}:{from:Plot,to:Plot,side:number}){
  </View>
 }
 
-const PlotControl=React.memo(function PlotControl({p,side,select,badges}:{
- p:Plot,side:number,select?:(tile:Plot)=>void,badges:boolean
+const PlotControl=React.memo(function PlotControl({p,side,select,badges,home}:{
+ p:Plot,side:number,select?:(tile:Plot)=>void,badges:boolean,home:boolean
 }){
  const {locale='en',large}=useScreen()
  const {active,golden,owner,capital,cloud}=p
  const owned=owner!=null,team=owned?crewColors[owner]:ink
  const tag=golden?'✦':capital?'★':owned?symbols[owner]:''
  const title=translate(locale,cloud?'Scout':p.name??'Hex')
- const label=[title,!cloud&&p.score!=null?String(p.score):'',golden?translate(locale,'Golden hex'):'',
+ const ordinal=home?({en:'Plot',bs:'Polje',hr:'Polje',sr:'Поље'}[locale]+' '+(p.id+1)):''
+ const label=[title,ordinal,!cloud&&p.score!=null?String(p.score):'',golden?translate(locale,'Golden hex'):'',
    !cloud&&p.crew?translate(locale,p.crew):''].filter(Boolean).join(' · ')
  const compact=side<91
  const font=(compact?active?17:15:active?19:15)*(large?1.16:1)
@@ -102,11 +103,36 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges}:{
  const size=badges?Math.min(side*.40,46):side*.43
  const hit={left:p.x-side*.4435,width:side*.887}
  const bottom=(badges?.158:.206)*side
- const press=()=>select?.(p)
+ // A finger may leave a narrow row and return before release. Pressable
+ // otherwise treats that swipe as a second tap, which can launch a game.
+ const down=React.useRef<{x:number,y:number,cancelled:boolean}|null>(null)
+ type Point={nativeEvent:{pageX:number,pageY:number}}
+ function begin({nativeEvent:e}:Point){
+   down.current={x:e.pageX,y:e.pageY,cancelled:false}
+ }
+ function move({nativeEvent:e}:Point){
+   const start=down.current
+   if(start&&Math.hypot(e.pageX-start.x,e.pageY-start.y)>10)start.cancelled=true
+ }
+ function cancel(){if(down.current)down.current.cancelled=true}
+ const guard=!home?{}:Platform.OS==='web'?{
+  onPointerDown:(event:import('react-native').PointerEvent)=>{
+   begin(event)
+   const el=event.currentTarget as unknown as HTMLElement
+   el.setPointerCapture?.(event.nativeEvent.pointerId)
+  },
+  onPointerMove:move,onPointerUp:move,onPointerCancel:cancel
+ }:{onTouchStart:begin,onTouchMove:move,onTouchCancel:cancel}
+ const press=(event:import('react-native').GestureResponderEvent)=>{
+  const keyboard=Platform.OS==='web'&&(event.nativeEvent as {detail?:number}).detail===0
+  const skip=down.current?.cancelled&&!keyboard
+  down.current=null
+  if(!skip)select?.(p)
+ }
  return <>
    <Pressable testID={'plot-'+p.id} accessibilityRole="button" accessibilityLabel={label}
     {...(Platform.OS==='web'?{'aria-pressed':!!active}:{accessibilityState:{selected:!!active}})}
-    disabled={!select} onPress={press}
+    {...guard} disabled={!select} onPress={press}
     style={{...hit,position:'absolute',top:p.y+bottom-side*.412-reach,
       height:side*.412+reach,alignItems:'center'}}>
     {marker&&(active||golden?<View pointerEvents="none" style={{...center,position:'absolute',bottom:bottom-size*.5,
@@ -122,7 +148,7 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges}:{
        top:p.y+side*.146-height*.5-lift,zIndex:active?3:raised?2:1}}>
     <Pressable testID={'score-'+p.id} accessible={false} focusable={false} tabIndex={-1}
       aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" disabled={!select}
-      onPress={press} style={{
+      {...guard} onPress={press} style={{
        minWidth:compact?26:29,paddingHorizontal:compact?3:4,height,borderWidth:stroke,
        borderColor:active||golden?'#FFF9BC':owned?gold:'#EDF3FF',borderRadius:compact?7:9,
        backgroundColor:active?gold:team,...center,flexDirection:'row',gap:compact?2:3,
@@ -204,7 +230,7 @@ function Surface({tiles,side,select,badges=true,route,children,size,manifest}:Pr
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {children}
    {badges&&route?.slice(1).map((id,i)=><Approach key={id} from={tiles[route[i]]} to={tiles[id]} side={side}/>)}
-   {(select||badges)&&layers.map(p=><PlotControl key={p.id} p={p} side={side} badges={badges} select={select}/>)}
+   {(select||badges)&&layers.map(p=><PlotControl home={!!report&&tiles.length===14} key={p.id} p={p} side={side} badges={badges} select={select}/>)}
    </>}
  </View>
 }

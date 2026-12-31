@@ -32,6 +32,22 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
  // The capture message already identifies the grove.
  const captureOnly=h<(large?690:640)&&details?.startsWith('Grove captured')
  const stacked=!captureOnly&&compact&&!!details&&details.length>20
+ // The private island has staggered rows less than a finger apart. Keep
+ // direct picks precise and offer a second route using the same selection.
+ const current=select&&tiles.length===14?tiles.findIndex(tile=>tile.active):-1
+ const cycling=current>=0
+ const lang=screen.locale??'en'
+ function cycle(forward:boolean){
+   const index=(current+(forward?1:-1)+tiles.length)%tiles.length
+   const label={
+    en:['Previous plot','Next plot'],bs:['Prethodno polje','Sljedeće polje'],
+    hr:['Prethodno polje','Sljedeće polje'],sr:['Претходно поље','Следеће поље']
+   }[lang][forward?1:0]
+   return <Tap testID={forward?'plotNext':'plotPrevious'} label={label} verbatim
+    onPress={()=>select?.(tiles[index])} style={{...center,width:46,height:46}}>
+     <ArrowFace forward={forward} size={38}/>
+   </Tap>
+ }
  const badge=(n:number,id:string)=><View style={{...row,backgroundColor:'#0A1D35EB',borderRadius:17,paddingRight:10,paddingLeft:2,borderColor:'#456483',borderTopColor:'#070F21',borderBottomColor:'#89A5B9',borderWidth:1.5,height:33,gap:2}}>
     <Pic name={'icons/'+id} size={36} style={{marginLeft:-8}}/><T size={17} title color={white}>{n}{id==='banner'?' / 5':''}</T>
  </View>
@@ -53,11 +69,15 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
    <T title color={white} size={short?30:42} style={{textShadowColor:night?'#192744':'#18579F',textShadowRadius:1,textShadowOffset:{width:0,height:3},transform:[{skewX:night?'-9deg':'0deg'}]}}>{name}</T>
   </View>}
   {children}
-  <View style={{marginTop:'auto'}}>
-   <LinearGradient colors={[night?'#0D203B00':'#0D203B00',navy]} style={{paddingTop:9,paddingHorizontal:20,paddingBottom:short?5:15}}>
-    <View testID="map-status" style={{...row,flexDirection:stacked?'column':'row',alignSelf:'center',backgroundColor:ink,borderRadius:14,paddingHorizontal:compact?11:16,paddingVertical:6,marginBottom:7,gap:stacked?1:9}}>
+  <View pointerEvents={cycling?'box-none':'auto'} style={{marginTop:'auto'}}>
+   <LinearGradient pointerEvents={cycling?'box-none':'auto'} colors={[night?'#0D203B00':'#0D203B00',navy]} style={{paddingTop:cycling&&short?1:9,paddingHorizontal:20,paddingBottom:short?5:15}}>
+    <View style={cycling?{...row,alignSelf:'center',width:Math.min(w-14,460),minHeight:46,marginBottom:4,gap:4}:undefined}>
+    {cycling&&painted&&cycle(false)}
+    <View testID="map-status" accessibilityLiveRegion={cycling?'polite':undefined} style={{...row,flexDirection:stacked?'column':'row',alignSelf:'center',backgroundColor:ink,borderRadius:14,paddingHorizontal:compact?11:16,paddingVertical:6,marginBottom:cycling?0:7,gap:stacked?1:9,...(cycling?{flex:1,paddingVertical:2,minHeight:42,justifyContent:'center',flexDirection:'column',gap:0}:null)}}>
      {!captureOnly&&<T title size={compact?15:17} color={white} style={{flexShrink:1}}>{land}</T>}
      <T title color={gold} size={compact?15:16} style={{flexShrink:1}}>{target??('Beat '+score)}</T>
+    </View>
+    {cycling&&painted&&cycle(true)}
     </View>
     <CTA disabled={!painted} label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon="icons/banner" onPress={start} testID="attack"/>
    </LinearGradient>
