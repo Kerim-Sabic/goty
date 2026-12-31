@@ -7,7 +7,7 @@ import {MAX_ANSWER, foldNobody, matchNobody, reviewedRoster, type NobodyRound, t
 import {fallbackLook, readLook, type PublicLook} from '../packages/game-core/publicLook.ts'
 import {SIEGE_MS, advanceWithBots, applySiege, createSiege, siegeOutcome, type SiegeState} from '../packages/game-core/siege.ts'
 import {
-  BOSS, DAY, advance, attackTicket, build, buildings, createWorld, finishRound, inspectHex, joinCrew, nextSeason,
+  BOSS, DAY, HOUR, advance, attackTicket, build, buildings, createWorld, finishRound, inspectHex, joinCrew, nextSeason,
   phrases, quickChat, raid, recordSiege, scout, settleAttack, siegePairs, type World,
 } from '../packages/game-core/world.ts'
 import {WIRE, type Capture, type DailyGame, type Duel, type Fault, type Feed, type Finish, type Match, type Me, type Realm, type Reply, type Report, type Seat, type Ticket} from './contract.ts'
@@ -504,14 +504,24 @@ export function createEngine(o: EngineOptions) {
   }
 
   // ---------------------------------------------------------------- war
-  async function inRealm(user: string, as: string | undefined, change: (w: World, tx: Tx, rid: string, at: number) => World): Promise<Realm> {
+  async function inRealm(user: string, as: string | undefined, change: (w: World, tx: Tx, rid: string, at: number) => World,
+                         refreshOffer = false): Promise<Realm> {
     return atomically(async tx => {
       const at = now(), {data: player} = await playerOf(user)
       const rdoc = player.realm ? await store.doc('realm', player.realm) : null
       if (!rdoc) return refuse('no_realm')
       const w = step(rdoc.data.world as World, at)
       if (!w.players[user]) return refuse('no_realm')
-      const next = rule(() => change(w, tx, rdoc.id, at))
+      let next: World
+      try {
+        next = rule(() => change(w, tx, rdoc.id, at))
+      } catch (error) {
+        if (!refreshOffer || !(error instanceof Refusal) || error.fault !== 'rule') throw error
+        // Return the caller's view of the version that rejected the offer.
+        // No debit, feed post or second write goes through this branch.
+        const current = await showRealm(rdoc.id, rdoc.v, w, rdoc.data, user, as)
+        return refuse('rule', {...error.extra, current})
+      }
       tx.put('realm', rdoc.id, {...rdoc.data, world: next}, room(next), rdoc)
       return showRealm(rdoc.id, rdoc.v + 1, next, rdoc.data, user, as)
     })
@@ -547,11 +557,15 @@ export function createEngine(o: EngineOptions) {
     const as = aliasOf(ask.as), {data: player} = await playerOf(user)
     const rdoc = player.realm ? await store.doc('realm', player.realm) : null
     if (!rdoc) return refuse('no_realm')
-    // The same stored board can have different eligible battles, banners
-    // and seasonal state tomorrow, even if no player made a write.
+    // Income changes every UTC hour without a write. Older clients may
+    // still check only the version or the day of their snapshot.
+    const at = now()
     if (ask.v !== undefined && int(ask.v, 0, MAX) === rdoc.v &&
-        (ask.day === undefined || ask.day === utcDate(now()))) return {realm: rdoc.id, v: rdoc.v, same: true as const}
-    const w = step(rdoc.data.world as World, now())
+        (ask.day === undefined || ask.day === utcDate(at)) &&
+        (ask.hour === undefined || int(ask.hour, 0, MAX) === Math.floor(at/HOUR))) {
+      return {realm: rdoc.id, v: rdoc.v, same: true as const}
+    }
+    const w = step(rdoc.data.world as World, at)
     return w.players[user] ? showRealm(rdoc.id, rdoc.v, w, rdoc.data, user, as) : refuse('no_realm')
   }
   /** Deal the round for an attack or a ruin. One war round is open at a time. */
@@ -969,7 +983,7 @@ export function createEngine(o: EngineOptions) {
         const crew = w.players[user].crew, next = build(w, crew, building, region, w.now)
         tx.feed(others(next, [crew], user), 'war', at, {realm: rid, kind: 'build', building})
         return next
-      })
+      }, true)
     },
     'war.chat': (user, ask) => {
       const code = oneOf(ask.code, phrases), hex = ask.hex === undefined || ask.hex === null ? null : int(ask.hex, 0, 9999)

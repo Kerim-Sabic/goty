@@ -982,7 +982,20 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   }} focus={page.split('/')[1]}/>
   if(page==='Crew'||page==='Capital')return <Crew key={page} {...hub} looks={liveRealm?.looks} captures={liveRealm?.captures} state={liveRealm?.world??world} online={net.hello?{
     active:!!liveRealm,joined:!!net.realm,localTest:net.hostedTest,enter:startShared,exit:()=>{selectMap(false);go('War')},
-    construct:(building,region)=>void transact(async()=>{net.update(await net.request({op:'war.build',as:local,building,region}));fx('hex-flips')}),
+    construct:(building,region,denied)=>void transact(async()=>{
+      try{
+        net.update(await net.request({op:'war.build',as:local,building,region}))
+        fx('hex-flips')
+      }catch(e){
+        if(!(e instanceof RuleError)||e.fault!=='rule'&&e.fault!=='conflict')throw e
+        const fresh=e.current??await net.refresh()
+        if(!fresh||fresh.realm!==liveRealm?.realm)return
+        if(e.current)net.update(fresh)
+        const team=fresh.world.crews[fresh.me.crew]
+        denied(team.buildings.includes(building)?'Your crew already built this.':
+          team.buildings.length>=3?'All slots full':e.message==='Insufficient gold'?'Not enough crew gold.':'The world changed. Try again.')
+      }
+    }),
     chat:code=>void transact(async()=>net.update(await net.request({op:'war.chat',as:local,code})))
   }:undefined} capital={page==='Capital'} join={join} update={update}/>
   if(page==='Miss')return <View style={{flex:1,backgroundColor:navy,padding:18}}>

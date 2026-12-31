@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 21:08:50 UTC · Wall time elapsed 8h 36m 37s · Remaining 39h 23m 23s
+Checkpoint 2026-12-31 21:31:28 UTC · Wall time elapsed 8h 59m 15s · Remaining 39h 0m 45s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -20,7 +20,9 @@ GitHub main, the verified source bundle and the 892-file playtest match `46e7000
 
 ## Current development checks
 
-- The current build fixes [credit across two calendars](docs/season-boundary-play.md), [local reminder choices](docs/ios-project.md) and [MP4 clock handling](docs/moment-export-play.md#indexed-downloads). TypeScript and 727 tests passed with PostgreSQL. Verify the complete archive from the clean checkout before promotion.
+- [Two teammates at the capital](design-log/crew-offers/README.md) now see the changed balance and building after competing for the same offer. Chromium and WebKit verified one market debit, a usable Road attack and separate personal saves. Repeat in a clean archive before promotion.
+- [Android dependency checks](docs/android-inputs.md) covered 18 packaged native library inputs. Final bundle and physical device checks remain open. A [crew economy study](docs/crew-investment.md) measured the three-slot cap on 120 synthetic seasons. It changes no game prices or rewards.
+- The 4692068 archive passed 727 tests with PostgreSQL, [credit across two calendars](docs/season-boundary-play.md), [local reminder choices](docs/ios-project.md) and [MP4 clock handling](docs/moment-export-play.md#indexed-downloads). Its contested construction offer exposed a stale action.
 - [Shared Mastery](design-log/shared-mastery/README.md) passed eight browser profiles and all 375 season checks. A fresh engine read the saved flag for all 15 players in memory and PostgreSQL. The c4c7887 playtest passed the shared crew journeys but exposed the next map boundary and an indexed MP4 timestamp issue.
 
 - [Saturday opponents](design-log/crew-battles/README.md) now select one another even in a realm with three eligible crews. Both browsers saw the same flag award and updated on Sunday and the next Saturday. The memory and PostgreSQL versions passed a coordinated ten-seat join. TypeScript and 698 tests passed with PostgreSQL. A clean checkout of `fb2dfd8` and its extracted package passed, including 110 fresh guest arrivals. The package also reproduced missing Mastery credit and a lost personal crew selection. Include both corrections in the next stable package.

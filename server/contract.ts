@@ -111,7 +111,7 @@ export type Ask = Supports & (
   | {op: 'round.report', prompt: string, text: string, locale: Locale}
   | {op: 'reports.mine'}
   | {op: 'war.join', crew?: number, as?: string}
-  | {op: 'war.state', v?: number, day?: string, as?: string}
+  | {op: 'war.state', v?: number, day?: string, hour?: number, as?: string}
   | {op: 'war.scout', hex: number, as?: string}
   | {op: 'war.build', building: Building, region: GameId, as?: string}
   | {op: 'war.chat', code: Phrase, hex?: number | null, as?: string}
@@ -207,7 +207,9 @@ export type Fault = typeof errors[number]
 
 export type Reply<T = unknown> =
   | ({ok: true, now: number} & T)
-  | {ok: false, now: number, error: Fault, reason?: string, startAt?: number, need?: string}
+  | {ok: false, now: number, error: Fault, reason?: string, startAt?: number, need?: string,
+     /** The same masked view as war.state when a building offer has gone stale. */
+     current?: Realm}
 export type Call = <A extends Ask>(ask: A) => Promise<Reply<Answers[A['op']]>>
 
 /** Private Realtime Broadcast topics, cloud only. Call client.realtime.setAuth() first. */

@@ -1,0 +1,14 @@
+{
+  "description": "Pinned Android preflight inputs. React Native and fbjni reuse the hashes in android-clip-deps.json.",
+  "sqlite": {
+    "file": "expo.modules.sqlite-58.0.20.aar",
+    "sha256": "e875d016635148479c4464351e938f95b775e9a920e87f020725b6fb909edfbe"
+  },
+  "maven": {
+    "com/facebook/hermes/hermes-android/260318099.0.5/hermes-android-260318099.0.5-release.aar": "1c171d2ace4057127a91ee543c3fd17206fce5053c2ea85aa9376473f1e200eb",
+    "com/revenuecat/purchases/purchases-hybrid-common/22.4.0/purchases-hybrid-common-22.4.0.pom": "ec575ec4fa81bfb29a5cb75374b1c9dc782d25be7467a7948c65f0e155528326",
+    "com/revenuecat/purchases/purchases/11.11.1/purchases-11.11.1.pom": "0d2f141ce5ca321c4eb25bb6447fe60115a34a7d1f0e02183e8314751cb49d7a",
+    "com/android/billingclient/billing/9.2.1/billing-9.2.1.pom": "726289711d62f2372f881b3e82e3f3a81d25302cfe836fb0eaf6c31ff58b7977",
+    "com/android/billingclient/billing/9.2.1/billing-9.2.1.aar": "6b337b7c7231ac09fa0eb60d7dba45d4f33f1912875192d2a5ec282c136ddbbb"
+  }
+}

@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2026-12-31 · Building together
+
+- A teammate who misses a construction offer sees the new balance and a localized explanation. Hourly income appears on the next poll, even when nobody makes a move.
+- A legal Road attack remains available with zero scouts. Players can still earn a scout instead. [Compare both layouts](design-log/crew-offers/README.md).
+- [Simulated seasons](docs/crew-investment.md) tracked spare gold across small and large realms. Building costs and all combat rules stay the same.
+- [Android input checks](docs/android-inputs.md) now verify dependency versions and native segment alignment before release packaging.
+
 ## 2026-12-31 · Season boundaries, reminders and shared movies
 
 - A January 23 crew win counts on January 28 even after a realm reset. [Both calendars](docs/season-boundary-play.md) now roll over independently. February starts without the previous reward.

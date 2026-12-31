@@ -20,7 +20,7 @@ import {Face,lookText,useLookSheet} from './PublicLook'
 import {FlightFlag} from './FirstFlight'
 const reactions=['bravo','oops','wow','respect']
 const copy=['Attack','Defend','Scout','Build','Thanks','Good game']
-const benefits=['Preview nearby targets','Reach across two friendly hexes','Add 3 defense in a land','Earn 20% more gold','Cross water','Lose 4 defense daily at borders']
+const benefits=['Preview nearby targets','Reach across two friendly hexes','Add 3 defense in a land','Earn 20% more gold','Cross water','Cuts daily border defense loss from 6 to 4']
 const marks=[1,13,0,9,3,6]
 function Choice({label,id,active,pick,board=false}:{label:string,id?:string,active:boolean,pick:()=>void,board?:boolean}){
  const {large,w}=useScreen()
@@ -34,7 +34,7 @@ export function Reaction({id,large=false}:{id:number,large?:boolean}){
  const {calm}=useScreen(),t=useTimeline(1000,!calm,large,14)
  return <Frame name={'divine/'+reactions[id]} index={Math.min(11,Math.floor(12*t))} size={large?100:58}/>
 }
-type CrewProps=Hub&{online?:{localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null,small?:boolean)=>void,capital?:boolean,
+type CrewProps=Hub&{online?:{localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId,denied:(message:string)=>void)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null,small?:boolean)=>void,capital?:boolean,
  /** From the shared realm: what each name on the map wears, and the last captures with what their captors wore. */
  looks?:Record<string,PublicLook>,captures?:readonly Capture[]}
 const two=(n:number)=>String(n).padStart(2,'0')
@@ -52,6 +52,7 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
  const [picked,pick]=useState(0),[preview,setPreview]=useState<Building>('watchtower')
  const [small,changeSize]=useState(true)
  const [region,chooseRegion]=useState<GameId>('scale')
+ const [buildNotice,explain]=useState('')
  const [emote,show]=useState<number|null>(null),[nonce,send]=useState(0)
  useEffect(()=>{if(emote==null)return;const t=setTimeout(()=>show(null),2150);return ()=>clearTimeout(t)},[nonce])
  const text=capital?'Capital':solo?'Your crew':crewNames[me.crew]
@@ -62,7 +63,7 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
  const joinLabel='Join '+crewNames[picked]
  const war=siegePairs(w).find(pair=>pair.includes(me.crew))
  function construct(){
-  if(live){online!.construct(preview,region);return}
+  if(live){explain('');online!.construct(preview,region,explain);return}
   const v=current(w)
   update(build(v,team.id,preview,region,v.now))
   fx('hex-flips')
@@ -98,7 +99,7 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
     })}
    </View>}
    {capital?<><View style={{...spread,flexWrap:'wrap',rowGap:8,alignItems:'stretch'}}>
-     {buildings.map((k,i)=><Tap key={k} testID={'building-'+k} label={k} selected={preview===k} onPress={()=>setPreview(k)} style={{width:'32%'}}>
+     {buildings.map((k,i)=><Tap key={k} testID={'building-'+k} label={k} selected={preview===k} onPress={()=>{if(k!==preview)explain('');setPreview(k)}} style={{width:'32%'}}>
        <IconFace size={compact?57:68} active={k===preview}><Pic name={'realm/'+marks[i]} size={compact?47:55}/></IconFace>
        <T title size={15} color={k===preview?gold:white}>{cap(k)}</T>
      </Tap>)}
@@ -114,6 +115,11 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
      </Tap>)}
     <T size={16} color={gold}>{team.buildings.length} / 3 built   {team.buildings.map(cap).join(' · ')}</T>
     <CTA size={narrow?18:23} style={{minHeight:compact?54:64}} label={owned?'Built':full?'All slots full':(costs[preview]>team.gold?'Costs ':'Build · ')+costs[preview]+' gold'} disabled={owned||full||costs[preview]>team.gold} onPress={construct}/>
+    {live&&buildNotice!==''&&<Tap testID="build-notice" verbatim
+      label={translate(save.locale,buildNotice)+' · '+translate(save.locale,'Dismiss')}
+      style={{...center,minHeight:44,paddingVertical:6,paddingHorizontal:9,borderWidth:1,borderRadius:12,borderColor:gold,backgroundColor:navy}} onPress={()=>explain('')}>
+      <View accessibilityLiveRegion="polite"><T verbatim color={gold} size={16}>{translate(save.locale,buildNotice)}  ×</T></View>
+    </Tap>}
    </>:<>
     {online&&!live&&small&&(compact?<Tap testID="crew-live" face="blue" label={invite} style={{paddingHorizontal:12,paddingVertical:9,minHeight:60}} onPress={()=>online.enter(picked)}>
      <T title color={white} size={17}>{invite}</T>

@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,useCallback} from 'react'
 import type {Ask,Answers,Call,Realm,Ticket,Reply} from '../server/contract'
 import {CLIENT_SCALE_REVS} from '../packages/game-core/scaleRevision'
 import {utcDate} from '../packages/game-core/common'
+import {HOUR} from '../packages/game-core/world'
 import {WIRE,topics} from '../server/contract'
 import {backend,configured} from './cloud'
 import {local} from './campaign'
@@ -21,10 +22,11 @@ const cloud:Call=async ask=>{
 export class RuleError extends Error {
  fault:string
  startAt?:number
- constructor(response:{error:string,reason?:string,startAt?:number}){
+ current?:Realm
+ constructor(response:{error:string,reason?:string,startAt?:number,current?:Realm}){
   const labels:Record<string,string>={upgrade:'Update Witlands to reconnect',limit:'Daily limit reached',invalid_moves:'Round rejected',expired:'Round expired',wait:'Waiting for both players',busy:'Finish the open round first',too_fast:'Moves arrived too early',auth:'Sign in through Save your land',duel:'Check your duel code',daily_used:'Daily already played',no_realm:'Join a crew first',conflict:'The world changed. Try again.',game:'Game unavailable'}
   super(labels[response.error]??response.reason??'Round unavailable')
-  this.fault=response.error;this.startAt=response.startAt
+  this.fault=response.error;this.startAt=response.startAt;this.current=response.current
  }
 }
 export type Request=<A extends Ask>(body:A)=>Promise<Answers[A['op']] & {ok:true,now:number}>
@@ -68,7 +70,7 @@ export function useService(){
  },[])
  const refresh=useCallback(async()=>{
     const res=await request({op:'war.state',as:local})
-    if(!('same' in res))update(res)
+    if(!('same' in res)){update(res);return res}
  },[request,update])
  const daily=useCallback(async()=>{remember(await request({op:'daily.status'}))},[request])
  const bootstrap=useCallback(async()=>{
@@ -151,7 +153,7 @@ export function useService(){
    if(!key||!foreground)return
    const timer=setInterval(async()=>{
      try{
-       const r=await request({op:'war.state',as:local,v:realm.v,day:utcDate(realm.world.now)})
+       const r=await request({op:'war.state',as:local,v:realm.v,day:utcDate(realm.world.now),hour:Math.floor(realm.world.now/HOUR)})
        if(!('same' in r)&&r.realm===key)update(r)
        reach(true)
      }catch{reach(false)}

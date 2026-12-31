@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {seedFor} from '../packages/game-core/common.ts'
-import {attackTicket, inspectHex} from '../packages/game-core/world.ts'
+import {attackTicket, inspectHex, income, HOUR} from '../packages/game-core/world.ts'
 import {DAY, T0, onEachStore, u} from '../server/testkit.mjs'
 
 const MIN = 60_000
@@ -238,6 +238,54 @@ await onEachStore(test, it => {
     const again = await ann(finish(t2, 100))
     assert.deepEqual([again.repeat, again.raid.cleared, again.raid.world.crews[0].gold], [true, true, prize])
     assert.equal((await ann({op: 'war.raid', hex: ruin})).reason, 'No active ruin')
+  })
+
+  it('a quiet capital delivers hourly income on the first poll without changing the version',async s=>{
+    const ann=s.as(u.ann)
+    const {realm,v,world}=await ann({op:'war.join',crew:0})
+    const poll={op:'war.state',v,day:'2026-12-31',hour:Math.floor(T0/HOUR)}
+    s.clock.set(T0+HOUR-1)
+    assert.equal((await ann(poll)).same,true)
+    s.clock.set(T0+HOUR)
+    const hour=await ann(poll)
+    assert.equal(hour.v,v)
+    assert.equal(hour.world.crews[0].gold,world.crews[0].gold+income(world,0))
+    assert.equal((await ann({...poll,hour:poll.hour+1})).same,true)
+    assert.equal((await ann({...poll,hour:undefined})).same,true,'day-only client')
+    assert.equal((await ann({...poll,hour:poll.hour+1.5})).error,'bad_request')
+    assert.equal((await s.store.doc('realm',realm)).v,v,'reads do not spend or commit income')
+  })
+
+  it('concurrent market offers debit once and return the second caller’s masked board immediately',async s=>{
+    const ann=s.as(u.ann),bob=s.as(u.bob),cy=s.as(u.cy)
+    const {realm}=await ann({op:'war.join',crew:0})
+    await bob({op:'war.join',crew:1})
+    await cy({op:'war.join',crew:0})
+    await s.edit('realm',realm,data=>{
+      data.world.crews[0].gold=88
+      data.world.crews[1].gold=241
+    })
+    const before=await ann({op:'war.state'})
+    const ask={op:'war.build',building:'market',region:'scale',as:'traveller'}
+    const callers=[ann,cy]
+    const pair=await Promise.all(callers.map(send=>send(ask)))
+    assert.equal(pair.filter(p=>p.ok).length,1)
+    const index=pair.findIndex(p=>!p.ok), denied=pair[index]
+    assert.equal(denied.error,'rule')
+    assert.equal(denied.reason,'Invalid slot')
+    const {now,ok,...view}=await callers[index]({op:'war.state',as:'traveller'})
+    assert.equal(ok,true)
+    assert.deepEqual(denied.current,view)
+    assert.equal(view.v,before.v+1)
+    assert.deepEqual(view.world.crews[0].buildings,['market'])
+    assert.equal(view.world.crews[0].gold,4)
+    assert.equal(view.world.crews[1].gold,0)
+    assert.ok(!JSON.stringify(denied).includes(u.bob))
+    const low=await ann({...ask,building:'road'})
+    assert.equal(low.reason,'Insufficient gold')
+    assert.equal(low.current.v,view.v)
+    assert.equal(low.current.world.crews[0].gold,4)
+    assert.equal((await truth(s,realm)).crews[1].gold,241)
   })
 
   it('scouts with earned scouts, builds with crew gold, and keeps chat inside the crew', async s => {

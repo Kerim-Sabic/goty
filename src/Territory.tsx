@@ -186,7 +186,11 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  const choose=useCallback((p:Plot)=>handler.current(p),[])
  const resume=open?.hex===t.id
  const full=known.score===100&&t.owner!=null&&t.owner!==c.id&&!t.protected
- const label=far?'Zoom to hex':resume?'Resume round':showCloud?canClear?'Use a scout':'Earn a scout':
+ // With a watchtower preview and a road the player can attack this
+ // particular hex now, even if there are no scouts left. Keep the old
+ // action on completely hidden hexes and when an open ticket takes priority.
+ const roadHere=!open&&!far&&showCloud&&known.score!=null&&me.scouts===0&&atk&&!!(canPlay||liveScout)
+ const label=far?'Zoom to hex':resume?'Resume round':roadHere?'Road attack · 1 banner':showCloud?canClear?'Use a scout':'Earn a scout':
    t.water?'Find land':open&&(boss||atk)?'Find open round':boss&&canPlay?'Challenge the ruins':
    atk&&canPlay?'Attack · 1 banner':t.capital&&t.owner===c.id?'Open capital':
    t.owner===c.id&&canPlay?'Practice here':next===null?'Play':'Find the frontier'
@@ -198,6 +202,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  function act(){
    if(far){zoom(false);return}
    if(open&&resume){fly(t.id,open.kind==='raid'?'boss':'attack');return}
+   if(roadHere){fly(t.id,'attack');return}
    if(showCloud){
     if(!canClear){go('Play');return}
     if(liveScout){liveScout(t.id);return}
@@ -225,7 +230,11 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
    heading={<><WorldTitle world={world} set={setWorld} status={status}/>
     <View style={{...spread,paddingHorizontal:11}}>
      {shortcut(far?'Close up':'All '+w.tiles.length,()=>zoom(!far),'overview')}
-     {open?shortcut('Resume',()=>fly(open.hex,open.kind==='raid'?'boss':'attack'),'resume-war'):share&&detail?shortcut('Share',share,'share-war'):showCloud&&atk&&(canPlay||liveScout)?shortcut('Road attack',()=>fly(t.id,'attack'),'road-attack'):shortcut(next===null?'Capital':'Frontier',()=>focus(next??c.capital),'frontier')}
+     {open?shortcut('Resume',()=>fly(open.hex,open.kind==='raid'?'boss':'attack'),'resume-war'):
+      share&&detail?shortcut('Share',share,'share-war'):
+      roadHere?shortcut('Earn a scout',()=>go('Play'),'earn-scout'):
+      showCloud&&atk&&(canPlay||liveScout)?shortcut('Road attack',()=>fly(t.id,'attack'),'road-attack'):
+      shortcut(next===null?'Capital':'Frontier',()=>focus(next??c.capital),'frontier')}
      {shortcut('Home',()=>go('Islands'),'islands')}
     </View></>}
    land={name} score={known.score??0} details={detail||info} primary={label} start={act} go={go}
