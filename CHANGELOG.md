@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2026-12-31 · Reproducible archive after 6816998
+
+The same client bundle gave different ZIPs across two Windows checkouts. Normalizing only the source text and public notices removed 62 differences. The two 711-file packages now have SHA-256 `7a43698ae3db02a595f6024ce277d8ea4057b6328146bdcc05b503d503412e8d`. The [packaging test](tests/portable.py) checks line endings, isolated host imports and five rejected inputs. This hash identifies the 6816998 playtest repacked with that fix.
+
 ## 2026-12-31 · Survey audio and playtest after a4c0a67
 
 - [Three brass and wood contacts](docs/rail.md) soften a quick ruler sweep. Paw weights alternate by the actual contact pose and follow Pip across the stereo field in Web Audio. Both browser engines retained 20 live contacts and dropped pending ones on interruption. [Recorded frames](design-log/canal/film.png).

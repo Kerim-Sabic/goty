@@ -47,7 +47,9 @@ def package(folder, out=root/"dist"):
                 if name == "store/PLAY.md":
                     member(z, "PLAY.md", (root/name).read_text("utf8").replace("../docs/credits.md", "docs/credits.md"))
                 else:
-                    member(z, name.removeprefix("store/"), (root/name).read_bytes())
+                    # These are all text sources. A second Windows checkout may use
+                    # different autocrlf settings from the files used for development.
+                    member(z, name.removeprefix("store/"), (root/name).read_bytes().replace(b"\r\n", b"\n"))
             for f in sorted(web.rglob("*")):
                 if not f.is_file():
                     continue
@@ -57,6 +59,9 @@ def package(folder, out=root/"dist"):
                 if f.suffix not in {".wasm",".html",".ico",".json",".css",".mp3",".wav",".webp",".ttf",".js",".png",".woff2",".svg"}:
                     raise ValueError(dest)
                 data = f.read_bytes()
+                # Public notices are copied by Expo directly from the checkout.
+                if dest.as_posix() in ("privacy.html", "delete-account.html", "notice.css"):
+                    data = data.replace(b"\r\n", b"\n")
                 if f.suffix in {".js", ".html", ".json"}:
                     check_client(data)
                 member(z, "web/"+dest.as_posix(), data)

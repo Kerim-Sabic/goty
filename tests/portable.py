@@ -24,6 +24,9 @@ def check(export, out):
     game = out / "separate"
     with ZipFile(archive) as z:
         z.extractall(game)
+    for path in [*game.rglob("*.ts"),game / "tools/host.mjs",game / "docs/credits.md",game / "web/privacy.html",
+                 game / "web/delete-account.html",game / "web/notice.css"]:
+        assert b"\r\n" not in path.read_bytes(), f"Checkout-specific line endings in {path}"
     for path in ("tools/host.mjs", "server/crossing.ts", "server/looks.ts", "server/rooms.ts",
                  "PLAY.md", "docs/credits.md", "web/privacy.html", "web/delete-account.html"):
         assert (game / path).is_file(), path
