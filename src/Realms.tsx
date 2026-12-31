@@ -33,14 +33,14 @@ export function SkyWorld({world,flight=true}:{world:number,flight?:boolean}){
  const hour=new Date().getHours()
  const phase=hour<5||hour>=21?'night':hour<8?'dawn':hour<17?'noon':'golden'
  const night=phase==='night'
- const size=Math.min(w*.40,h*.198),right=world===5||world===2
- const x=drift(8600,32),y=drift(2120,-8),depth=drift(6500,-6,200)
+ const size=Math.min(w*.37,h*.171),right=world===5||world===2
+ const x=drift(8600,right?-w*.05:w*.05),y=drift(2120,-8),depth=drift(6500,-6,200)
  return <View style={{...fill,overflow:'hidden'}} pointerEvents="none">
   {world===0?<Sky phase={phase}/>:<>
     <Pic name={'realm/sky/'+id} size={w} style={{height:h}} fit="stretch"/>
     {world===2&&<Animated.View style={{...fill,transform:[{scale:1.024},{translateY:depth}]}}><Pic name="realm/parallax/meridian" size={w} style={{height:h}} fit="stretch"/></Animated.View>}
     {phase!=='noon'&&<View style={{...fill,backgroundColor:night?'#08194D':'#FF8037',opacity:night?.14:.08}}/>}
-    {flight&&<Animated.View style={{position:'absolute',top:h*.148,left:right?w*.46:w*.066,transform:[{translateX:x},{translateY:y}]}}>
+    {flight&&<Animated.View style={{position:'absolute',top:Math.max(h*.154,133),left:right?w-size:w*.002,transform:[{translateX:x},{translateY:y}]}}>
      <Pic name={'realm/flight/'+id} size={size} style={{height:size*2/3}}/>
     </Animated.View>}
   </>}

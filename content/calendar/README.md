@@ -17,7 +17,7 @@ Generates and audits 90 UTC daily rounds (`2026-12-31` → `2027-03-30`, `mode: 
 node tools/calendar.mjs
 ```
 
-`tools/calendar.mjs` dynamically imports `packages/game-core/{scale,nobody,lockpick,perfect,line,top,touchdown,lasso}.ts` when present. Re-run after `lasso.ts` lands to audit all 8 games (and preserve any existing validated append-only `approvals.json`).
+`tools/calendar.mjs` dynamically imports `packages/game-core/{scale,nobody,lockpick,perfect,line,top,touchdown,lasso}.ts` when present. Re-run after changing a generator or a content bank. Preserve the approval history.
 
 ## Approval Schema (`witlands.approvals.v1`) & Server Filtering
 
@@ -52,25 +52,14 @@ node tools/calendar.mjs
 - **Server filtering:** Call `filterActiveApprovals(doc, playDay)` to get `approve_alias`/`approve_new` entries with `effectiveFromUtc <= playDay` excluding entries revoked on or before `playDay`. Inject `folded -> targetQid` into `nobody.ts` exact lookup while rejecting cross-QID collisions and guarded tokens (`congo`, `kongo`, `korea`, `koreja`, `bush`, `adams`, `johnson`, `roosevelt`).
 - **Disputes import:** In `review.html` → **Player Disputes**, click **Import from localStorage** (`witlands.disputes.1`, `[{ prompt, text, locale, time }]`), paste JSON, or upload a `.json` file. Click **Export Tomorrow+ Approvals** to download validated entries ready for server ingestion.
 
-## Current Snapshot (2026-12-31)
+## Build reviewed on 31 December 2026
 
-- Span: `2026-12-31` .. `2027-03-30` (90 UTC days)
-- Modules: **7 / 8 available** (`scale`, `nobody`, `lockpick`, `perfect`, `line`, `top` verified; `touchdown` generated dynamically; `lasso` pending module landing)
-- Checks: **2,250 passed, 0 failed**
-- Review queue: **55 items** including real blockers caught on disk:
-  - Missing `assets/scale/whale.webp` (8 scheduled days) and `assets/scale/tower.webp` (7 scheduled days)
-  - `packages/game-core/lasso.ts` pending landing
-  - Curated open-ended prompts (`flightless`, `instruments`, `kitchen`), sparse traffic priors, adapted/editorial wording awaiting native-speaker review, lockpick digraph/repeat notes, and close `top` margins
+All eight games are available for 90 dates and four languages. The auditor performed 2,610 checks with zero failures. To Scale shares its daily comparison across languages. Touchdown validates the exact destination and Lasso replays a solving sequence. Whale and tower assets are included.
 
-## Verification
+The 52 remaining reviews cover topics such as curated lists, sparse local readership, adapted wording, digraphs and close comparisons. A person still needs to review them. The private report and offline page are generated locally.
 
-- `node tools/calendar.mjs` — exit `0`
-- `npm.cmd run check` (`tsc --noEmit`) — exit `0`
-- `npm.cmd test` (`node --test tests/*.test.mjs`) — exit `0` (`6/6` calendar tests pass)
-- `.cache/calendar/verify-ui.mjs` (Playwright Chromium on `file://` `review.html`) — exit `0`, zero console/page errors, zero external requests, `witlands.disputes.1` import (`3 valid, 1 rejected`), same-day block verified, reload persistence verified, exported tomorrow+ JSON validated, mobile `390×844` overflow `0` with spoiler guard verified. Screenshots in `design-log/calendar/`.
+## Publish reviewed forms into a build
 
-## Caveats
+Run `node tools/rulings.mjs` against the current ledger, or give it a reviewed, append-only export as the first argument. It writes just the approved public forms and validity windows to `content/nobody/rulings.json`. Keep the master review history separate from public releases. Include the compiled file in both the app and the server build. The shared game applies each ruling against the round day and checks for collisions. Re-run the calendar and tests before release.
 
-- `lasso.ts` was not on disk during this run; re-run `node tools/calendar.mjs` once landed.
-- `touchdown.ts` was checked for clean generation across 90×4 rounds; add a solver/validator call once its API settles.
-- Native-speaker editorial checks (Bosnian/Croatian/Serbian adapted names) and server-side approval injection in `nobody.ts` remain open.
+The offline review UI was checked in Chromium at 390 × 844. The fixture imported three valid reports, rejected one invalid report, blocked same-day changes and retained changes across a reload. [Review screenshots](../../design-log/calendar/) show the workflow.

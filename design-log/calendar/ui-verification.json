@@ -1,0 +1,27 @@
+{
+  "htmlPath": "content/calendar/review.html",
+  "todayUtc": "2026-12-31",
+  "tomorrowUtc": "2027-01-01",
+  "checks": {
+    "queueFilteredCount": 12,
+    "disputesImportMsg": "Imported 3 valid, 1 rejected.",
+    "sameDayBlocked": true,
+    "persistedRowsAfterReload": 3,
+    "ledgerValidation": "Valid append-only ledger (3 entries).",
+    "exportedTomorrow": {
+      "filename": "witlands-approvals-from-2027-01-01.json",
+      "entries": 1,
+      "effectiveFloorUtc": "2027-01-01"
+    },
+    "mobileSpoilerGuardOk": true,
+    "mobileScrollWidth": 390
+  },
+  "shots": [
+    "1366-light-queue.png",
+    "1366-dark-disputes.png",
+    "1366-light-approvals.png",
+    "390-light-calendar.png"
+  ],
+  "errors": [],
+  "externalReqs": []
+}

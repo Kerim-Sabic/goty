@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react'
+import React,{useLayoutEffect,useEffect,useRef,useState} from 'react'
 import {Platform,View} from 'react-native'
 import Animated,{type SharedValue,useAnimatedReaction,useSharedValue,useAnimatedStyle,withTiming,withSequence,withSpring,Easing} from 'react-native-reanimated'
 import {scheduleOnRN} from 'react-native-worklets'
@@ -132,9 +132,10 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
      timer.current=setTimeout(()=>settleRef.current(chosen),reduced?465:780)
    },reduced?0:241)
  }
- useEffect(()=>{
+ useLayoutEffect(()=>{
   if(Platform.OS!=='web')return
   const key=(e:KeyboardEvent)=>{
+   if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
    if(e.key.startsWith('Arrow')){e.preventDefault();nudge(e.key==='ArrowUp'||e.key==='ArrowRight'?1:-1)}
    if(e.key==='Enter'&&document.activeElement===document.body)answer()
   }

@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {View,ScrollView,AccessibilityInfo,AppState,Platform} from 'react-native'
+import {View,ScrollView,AccessibilityInfo,AppState,Platform,Animated,Easing} from 'react-native'
 import {dailySeed,seedFor,utcDate,ids,type GameId,type Mode} from '../packages/game-core/common'
 import * as Linking from 'expo-linking'
 import {goals,takeIsland,frontierScore} from '../packages/game-core/achievements'
@@ -14,9 +14,9 @@ import {ScaleView} from './ScaleView'
 import {fx,warm,ambient,configureAudio,mix} from './sound'
 import {Compass,Back,navy} from './Chrome'
 import {Island,type Plot} from './Island'
-import {useTimeline,Tally} from './Motion'
+import {useTimeline,Tally,Frame} from './Motion'
 import {games,titles,parseTicket,PlaySession,type Ticket,type Finished} from './Arcade'
-import {Hero,Treasure,Collections,heroPic} from './Lodge'
+import {Hero,Treasure,Collections,Character,heroPic} from './Lodge'
 import {Play,Results} from './ArcadeHub'
 import {Moment} from './Moment'
 import {Siege} from './Siege'
@@ -386,7 +386,7 @@ export function Game(){
   if(j.territory)return <Territory key={liveRealm?.realm??'local'} {...props} liveScout={liveRealm?id=>void transact(async()=>{
      net.update(await net.request({op:'war.scout',hex:id,as:local}));fx('cloud-clears')
   }):undefined} update={update} share={notice&&result?()=>go('Share'):undefined} start={battle} victory={replay} highlight={target} preference={preference} notice={notice}/>
-  return <FirstMap {...props} best={save.started?(save.stats.scale?.best??0):0} score={score} replay={replay} start={()=>start(round.piece===0?1:0)} preview={j.preview}
+  return <FirstMap {...props} traveller={save} best={save.started?(save.stats.scale?.best??0):0} score={score} replay={replay} start={()=>start(round.piece===0?1:0)} preview={j.preview}
     play={(n,id,from)=>{origin.current=from;marker.current=n;session({id,mode:'endless',difficulty:'easy',locale:save.locale,seed:seedFor(Date.now(),n),target:frontierScore(n,j.preview)})}}/>
  }
  return <Screen.Provider value={{...screen,locale:page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
@@ -402,18 +402,55 @@ function Dive({active,children}:{active:boolean,children:React.ReactNode}){
  const {reduced}=useScreen(),motion=useTimeline(280,active)
  return <View style={{flex:1,opacity:active?.65+motion*.35:1,transform:[{scale:active&&!reduced?.77+.23*(1-(1-motion)**3):1}]}}>{children}</View>
 }
-function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,skin}:{state:World,world:number,setWorld:(n:number)=>void,skin?:string,preview:Record<number,number>,play:(n:number,id:GameId,from:Focus)=>void,best:number,replay:boolean,score:number|null,start:()=>void,go:(v:string)=>void}){
- const {w,h,reduced}=useScreen(),t=useTimeline(1150,replay),phase=t*1150,short=h<735
+// Place the player's actual outfit on the highest terrace. Keep its animation
+// separate from the Skia board so idle frames never redraw the island.
+function Lookout({traveller,width}:{traveller:Save,width:number}){
+ const {calm,reduced}=useScreen()
+ const idle=!calm&&!reduced&&traveller.skin===0&&(traveller.role==='knight'||traveller.role==='mage')
+ const t=useTimeline(1067,idle,true,24)
+ return idle?<Frame name={'realm/heroes/'+traveller.role+'-idle'} index={Math.min(11,Math.floor(t*12))} size={width}/>:<Character role={traveller.role} skin={traveller.skin} width={width}/>
+}
+function TerraceClock({size}:{size:number}){
+ const {calm,reduced}=useScreen()
+ const turn=useRef(new Animated.Value(0)).current
+ useEffect(()=>{
+   if(calm||reduced)return
+   const loop=Animated.loop(Animated.timing(turn,{toValue:1,duration:18000,easing:Easing.linear,useNativeDriver:Platform.OS!=='web'}))
+   loop.start()
+   return ()=>loop.stop()
+ },[calm,reduced,turn])
+ const face={position:'absolute' as const,left:.225*size,top:.292*size,width:size*.55,height:size*.55,alignItems:'center' as const}
+ return <>
+   <Pic name="games/stopwatch" size={size}/>
+   <View style={{...face,transform:[{rotate:'-53deg'}]}}><View style={{width:size*.057,height:size*.21,marginTop:size*.09,backgroundColor:ink,borderRadius:4}}/></View>
+   <Animated.View style={{...face,transform:[{rotate:turn.interpolate({inputRange:[0,1],outputRange:['45deg','405deg']})}]}}>
+    <View style={{width:size*.041,height:size*.34,backgroundColor:'#C22337',borderRadius:4}}/>
+   </Animated.View>
+   <View style={{position:'absolute',width:size*.098,height:size*.098,left:.451*size,top:.518*size,borderRadius:8,backgroundColor:ink}}/>
+ </>
+}
+function Terrace({tile,side,traveller}:{tile:Plot,side:number,traveller:Save}){
+ const {h}=useScreen()
+ const size=Math.round(side*(tile.id===0?(h<715?.52:.65):.49))
+ const feet=tile.y-(tile.lift??0)-side*.005
+ return <View pointerEvents="none" style={{position:'absolute',left:tile.x-size/2,top:feet-size*.92,width:size,height:size}}>
+   <View style={{position:'absolute',width:size*.58,height:size*.136,borderRadius:size,left:size*.21,top:size*.83,backgroundColor:'#2718464A'}}/>
+   {tile.id===0?<Lookout traveller={traveller} width={size}/>:tile.id===10?<TerraceClock size={size}/>:<Pic name="games/rope" size={size}/>}
+ </View>
+}
+function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,skin,traveller}:{traveller:Save,state:World,world:number,setWorld:(n:number)=>void,skin?:string,preview:Record<number,number>,play:(n:number,id:GameId,from:Focus)=>void,best:number,replay:boolean,score:number|null,start:()=>void,go:(v:string)=>void}){
+ const {w,h,large,reduced}=useScreen(),t=useTimeline(1150,replay),phase=t*1150,short=h<740
  const me=state.players[local],team=state.crews[me.crew]
  const [selection,choose]=useState(7)
- const side=Math.min(w*.343,(h-(short?265:349))/3.61)
+ const side=Math.max(56,Math.min(w*.343,(h-(short?294:349)-(large?22:0))/3.61))
+ const terraces:Record<number,number>=world?{0:0,2:2,3:3,10:1,11:0,12:2}:{0:0}
  const rows=[[2],[6,3],[1,7,4],[5,2],[0,3,6],[4,7],[1]],tiles:Plot[]=[]
  for (const [r,arr] of rows.entries())for(const [c,land] of arr.entries()){
    const id=tiles.length,home=id===7
-   const x=w*.5+(c-(arr.length-1)/2)*side*.887,y=h*.5-(short?15:5)+(r-3)*side*.412
+   const x=w*.5+(c-(arr.length-1)/2)*side*.887,y=h*.5-(h<800?19:5)+(r-3)*side*.412
    const pulse=Math.max(0,Math.min(1,(phase-500-Math.round(Math.hypot(x-w*.65,y-h*.46)/side)*35)/440))
    const flip=Math.max(0,Math.min(1,(phase-240)/385))
-   tiles.push({id,x,y,land,plain:[0,2,3,10,11,12].includes(id)?world*4+(id%4):undefined,skin:id===8?skin:undefined,score:home?Math.max(best,42):frontierScore(id,preview),
+   tiles.push({id,x,y,land,name:titles[ids[land]],reach:!id?side*.38:0,plain:terraces[id]===undefined?undefined:world*4+terraces[id],skin:id===8?skin:undefined,score:home?Math.max(best,42):frontierScore(id,preview),
     variant:world>0?realms[world].page:[1,0,0,0,2,1,0,0,0,2,2,2,0,1][id],active:id===selection,owner:home&&best>42||id===8||preview[id]>goals[id]?me.crew:undefined,capital:id===8,
     lift:!reduced?Math.sin(Math.PI*(home?flip:pulse))*(home?27:10):0,flip:home&&!reduced?Math.abs(Math.cos(flip*Math.PI)):1})
  }
@@ -433,7 +470,9 @@ function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,
   heading={<WorldTitle world={world} set={setWorld}/>} phase="noon" tiles={tiles} size={side} banners={me.banners} scouts={me.scouts} coins={team.gold}
   land={titles[game]} score={best} details={details} primary={atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
   content={<View style={{...fill,transform:[{scale:replay&&!reduced?zoom:1}],opacity:1}}>
-   <Island tiles={tiles} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}/>
+   <Island tiles={tiles} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}>
+    {(world?[0,10,11]:[0]).map(id=><Terrace key={id} traveller={traveller} tile={tiles[id]} side={side}/>)}
+   </Island>
   </View>}>
    <View style={{...spread,paddingHorizontal:w<360?7:14}}>
    <Tap label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,backgroundColor:navy,borderColor:'#FFECB5',borderWidth:1.5,borderRadius:12,paddingVertical:5,paddingHorizontal:9,gap:4}}>{w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>

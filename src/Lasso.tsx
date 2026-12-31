@@ -1,4 +1,4 @@
-import React,{forwardRef,memo,useEffect,useImperativeHandle,useMemo,useRef,useState} from 'react'
+import React,{forwardRef,memo,useLayoutEffect,useEffect,useImperativeHandle,useMemo,useRef,useState} from 'react'
 import {AccessibilityInfo,Animated,Easing,Image,PanResponder,Platform,Pressable,Text,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import type {PlayProps} from './play'
@@ -498,7 +498,7 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LassoRound,La
     return ()=>node.removeEventListener('touchmove',hold)
   },[])
   // On a keyboard: Tab reaches every word, Enter pulls four roped words, Escape drops them.
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(native||typeof window==='undefined')return
     const down=(event:KeyboardEvent)=>{
       if(event.ctrlKey||event.metaKey||event.altKey)return

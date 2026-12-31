@@ -1,10 +1,21 @@
-# External verification
+# Release checklist
 
-Missing services must remain explicitly local in play tests. Never put secret keys in the application bundle.
+The private playtest runs locally without credentials. The following checks still need access or a decision before release.
 
-- A physical mid-range Android test phone with debugging authorized, and an iPhone for touch, audio, haptics, safe areas and accessibility. Record model and measured frame times.
-- App identifiers and access to an Expo EAS project, Apple Developer / App Store Connect and Google Play Console for signed internal builds. Publishing requires separate authorization.
-- A Supabase development project, public client URL and publishable key. Service credentials belong only on the server.
-- ElevenLabs sound effects were generated through the signed-in site using 16,020 of 100,000 authorized credits. Verify commercial licence coverage for release. No more generation is needed.
-- RevenueCat project, matching store products, server credentials and sandbox testers for purchase, refund and restore.
-- Confirm the public challenge host, privacy contact and support URL before any distribution.
+## Phones and builds
+
+- Confirm the temporary application ID `game.witlands.app` and provide the Expo project and signing access for iOS and Android. The internal EAS profile and [build guide](docs/environment.md) are ready. Store submission is a separate action.
+- On a physical mid-range Android and an iPhone, check first launch, repeated rounds, keyboard clearance, safe areas, VoiceOver and TalkBack, haptics, silent mode, interruptions and reconnect. Record hardware, OS, frame times, memory and audio latency. Include slow networks, backgrounding and updated installs.
+- Exercise the compiled native clip module, OS share sheet, cancellation, PNG fallback and local notifications. Recheck store screenshots on those devices.
+
+## Services
+
+- Connect an isolated Supabase development project. Test OTP delivery, changing accounts, explicit backup and restore, deletion, private Realtime, role isolation, room expiry, conflicting captures and retry after lost responses. Check cloud imports, latency and load, especially ten-player Siege. Decide retention and schedule cleanup.
+- Configure a RevenueCat sandbox, store products and testers. Verify displayed prices, product classes and periods, cancellation, interruption, expiry, grace period, refunds, account switching, restore after reinstall, duplicate webhook delivery and entitlement removal. Confirm season access duration and restore terms before offering the pass. Keep incomplete product previews disabled.
+- Confirm public challenge and deletion URLs, privacy contact, support URL and privacy disclosures. Review handling of answer reports, room data, logs and the intended age audience before inviting external players.
+
+## Content and commercial use
+
+- Check the 52 editorial review items from the 90-day calendar with native speakers. Review the boundaries of curated answers. Label readership-based popularity estimates wherever results appear.
+- Verify the commercial rights for the signed-in ElevenLabs account on 31 December 2026 and complete dependency notices. The 184 existing sound takes used 16,020 of 100,000 authorized credits. No additional generation is needed.
+- Test the first round with five new players and record voluntary second rounds, confusion and invite completion. Measure later returns and net receipts in opt-in cohorts before projecting revenue.

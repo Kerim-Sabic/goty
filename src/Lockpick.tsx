@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react'
+import React,{useLayoutEffect,useEffect,useMemo,useRef,useState} from 'react'
 import {AccessibilityInfo,Animated,Easing,Image,Keyboard,Platform,Pressable,Text,TextInput,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import type {PlayProps} from './play'
@@ -336,7 +336,7 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
     now.press(letter)
     return true
   }
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(native||typeof window==='undefined')return
     const down=(event:KeyboardEvent)=>{
       if(event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return

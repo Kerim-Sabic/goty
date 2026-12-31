@@ -1,0 +1,89 @@
+{
+  "result": {
+    "top": {
+      "last": {
+        "game": "top",
+        "score": 0,
+        "mode": "duel",
+        "seed": 25,
+        "ms": 1066,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 6
+    },
+    "touchdown": {
+      "last": {
+        "game": "touchdown",
+        "score": 38,
+        "mode": "duel",
+        "seed": 1,
+        "ms": 3595,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 9
+    },
+    "perfect": {
+      "last": {
+        "game": "perfect",
+        "score": 41,
+        "mode": "duel",
+        "seed": 25,
+        "ms": 2282,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 15
+    },
+    "lasso": {
+      "last": {
+        "game": "lasso",
+        "score": 100,
+        "mode": "duel",
+        "seed": 25,
+        "ms": 4468,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 30
+    },
+    "chain": {
+      "last": {
+        "game": "scale",
+        "score": 57,
+        "mode": "endless",
+        "seed": 3397333930,
+        "ms": 1857,
+        "day": "2026-12-31"
+      },
+      "completed": 7,
+      "sounds": 34
+    },
+    "lineDrag": {
+      "last": {
+        "game": "line",
+        "score": 100,
+        "mode": "duel",
+        "seed": 25,
+        "ms": 1218,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 13
+    },
+    "line": {
+      "last": {
+        "game": "line",
+        "score": 100,
+        "mode": "duel",
+        "seed": 25,
+        "ms": 1207,
+        "day": "2026-12-31"
+      },
+      "completed": 1,
+      "sounds": 17
+    }
+  },
+  "issues": []
+}

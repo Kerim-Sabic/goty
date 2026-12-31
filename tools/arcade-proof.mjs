@@ -92,7 +92,24 @@ const tasks={
    await p.waitForFunction(()=>JSON.parse(localStorage.getItem('witlands.journey.2'))?.save?.atlas?.length>=4)
    assert.equal((await stored()).save.history[0].score,100)
   }),
-  line:()=>trial('line','?game=line&seed=25',async({p,id,shot,stored})=>{
+  lineDrag:()=>trial('lineDrag','?game=line&mode=endless&seed=25',async({p,id,shot,stored})=>{
+   const round=line.generate(25,'easy','en','endless'),solution=solveLine(round)
+   const board=id('line-board')
+   await board.waitFor()
+   const box=await board.boundingBox(),pad=Math.round(box.width*62/1024),unit=Math.floor(box.width*900/1024)/round.cols
+   const move=i=>p.mouse.move(box.x+pad+(i%round.cols+.5)*unit,box.y+pad+(Math.floor(i/round.cols)+.5)*unit,{steps:3})
+   await move(solution[0]);await p.mouse.down()
+   for(const n of [1,2,3,2,1])await move(solution[n])
+   await id('line-progress').getByText('2 / 25',{exact:true}).waitFor()
+   for(let n=2;n<solution.length;n++){
+    await move(solution[n])
+    if(n===12)await shot('line-drag')
+   }
+   await p.mouse.up()
+   await id('retry').waitFor()
+   assert.equal((await stored()).save.history[0].score,100)
+  }),
+  line:()=>trial('line','?game=line&mode=endless&seed=25',async({p,id,shot,stored})=>{
    const round=line.generate(25,'easy','en','endless'),solution=solveLine(round)
    await id('line').waitFor()
    for(let i=1;i<solution.length;i++){

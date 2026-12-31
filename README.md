@@ -1,21 +1,47 @@
 # Witlands
 
-Win the game. Take the land.
+Play a puzzle, claim a piece of a floating island and help a crew hold the frontier.
 
-## Run the studio build
+[![Petalreach, the first realm](design-log/summit-realms/Petalreach.png)](design-log/launch/README.md)
 
-Use Node 24 and npm. Run `npm ci`, then `npm run web`. The opening playtest runs directly on load. Drag Pip larger or use the size track, then press Drop it. Beat 42 to take the grove. The surrounding realm is a design study in this first build. Open `/?d=B&gate=map&v2=1`, `/?gate=stadium&spot=ask` and `/?d=B&gate=siege&v2=1` to see the chosen direction. Run `npm test`, `npm run check` and `npm run build`. The source art is in `art/`, with CC0 notices and font licenses under `licenses/`. The local sound bank uses deterministic synthesized effects pending an approved ElevenLabs session.
+## Play on this computer
 
-[First opening playtest](design-log/first-verified/) records Chromium timings from navigation to the capture UI and from retry to the next playable screen. The 360, 390, 430 and 1366 pixel runs are automated. Native timings remain open.
+Use Node.js 24. From the repository root, run the commands below. The install step prepares CanvasKit for Skia. Leave the host running and open [Witlands](http://127.0.0.1:8150/).
 
-## Studio checklist
+```sh
+npm ci
+npx expo export -p web --output-dir .cache/preview
+node tools/host.mjs .cache/preview 8150
+```
 
-- [x] Render and judge the map, stadium and final ten seconds of Siege. Verify the playable cat, capture and restart.
-- [ ] Play Nobody Said That, Lockpick and Perfect, including seeded dailies, endless play and sound.
-- [ ] Verify world captures, crew buildings and decay through 28 days.
-- [ ] Test Siege in two clients, teams, reconnection and labeled practice opponents.
-- [ ] Test Touchdown, Lasso, One Line and Top That. Solve 10,000 generated boards per game.
-- [ ] Verify hero, Atlas, Plus, season rewards, shop and Calm mode.
-- [ ] Verify challenge links, account deletion, store checklists, device performance and sandbox receipts.
+The local host binds to loopback. Use a second browser profile for a second seat. Two tabs in one profile share a player. Browser progress persists locally. Stopping the host ends shared matches. Run `npm run web` for an editable solo preview. Live accounts and checkout require a [separate configuration](docs/environment.md).
 
-See [decisions](DECISIONS.md), [external requirements](NEEDED.md) and [design log](design-log/).
+To make a portable test build, run `python tools/pack.py .cache/preview` with Python 3.12. Extract `dist/Witlands-playtest.zip` and follow [the playtest guide](store/PLAY.md). The extracted server needs Node 24 and no dependency installation.
+
+## The first five minutes
+
+1. **To Scale** starts with Pip and a football. Resize the right object and press **Lock size**. Beat 42 to capture the grove. Press **Play again** to size a TV, then use the TV as a reference for the fridge.
+2. **Play** opens eight games. Find an unusual answer in Nobody Said That, turn letter dials in Lockpick, fill the board in One Line, steer a landing in Touchdown, group words in Lasso, try three precision challenges in Perfect or follow the shrinking gaps in Top That. Try [the flightless bird round](http://127.0.0.1:8150/?game=nobody&seed=25&mode=endless&locale=en).
+3. **Hero** shows a named outfit chest after three completed games. Wear the reward and find the hero on the highest terrace. The Atlas keeps discoveries. Settings offers English, Bosnian, Croatian, Serbian Cyrillic, Calm, larger text, reduced motion and separate feedback controls.
+4. **Map** switches between [six realms](design-log/summit-realms/). The opening island is personal. **War map** opens a 28-day campaign with scouting, buildings and captures. **Crew** leads to Siege. Players can invite friends to a round, start a duel or agree to fill an open Siege lobby with labeled bots.
+
+## Checks
+
+```sh
+npm run check
+npm test
+node tools/season.mjs
+node tools/calendar.mjs
+python audio/verify_bank.py
+```
+
+The last command requires FFmpeg and FFprobe. The [server guide](server/README.md) explains which database tests skip without a disposable PostgreSQL fixture. The [calendar](content/calendar/README.md) separates automatic checks from editorial review. For browser tests install the Playwright Chromium and WebKit binaries, set `GAME_URL` to a local test build and use [the capture and verification guide](design-log/launch/README.md).
+
+On 31 December 2026 the full suite passed 194 tests with the disposable database enabled. Both mobile JavaScript bundles exported. [Release checklist](NEEDED.md) tracks signed devices, service integration, store testing and content review.
+
+## Source guides
+
+- [Rules shared with the server](packages/game-core/) and [Expo screens](src/)
+- [Economy and retention research](docs/monopoly-go.md), [product decisions](DECISIONS.md) and [store copy drafts](store/listing.md)
+- [Realms](art/realm/README.md), [wardrobe](art/wardrobe/README.md), [celestial heroes](art/celestial-heroes/README.md) and [monthly looks](art/monthly/README.md)
+- [Sound production](audio/README.md), [asset credits](docs/credits.md), [web sharing](docs/moments.md) and [native clips](docs/nativeMoment.md)

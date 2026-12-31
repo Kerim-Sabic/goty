@@ -16,3 +16,12 @@
 - A known outfit is earned every three completed games until the set of twelve is complete. Paid Celestial hero sets cost €9.99 and animated capitals €14.99 at the stated Euro tiers. Without live products the shop is preview only.
 - Nobody uses one Endless prompt, three in War and Duel, and five for Daily. An invalid answer costs two seconds of active clock time. Four-lock play allows nine guesses. See the content guides for coverage and translation caveats.
 - The current audio production allowance covers 100,000 ElevenLabs credits for sound effects only. Use four takes and reuse downloaded masters locally. Keep the studio recordings out of the client. No speech generation.
+
+## Integrated playtest
+
+- Keep the tutorial island permanent and the larger shared campaign separate. Center the equipped hero above the top terrace. Keep islands together at horizontal steps of 0.887 and vertical steps of 0.412 tile widths in the opening. Use compact spacing when the phone height would put the hero under the share control.
+- Treat a ten-player Siege lobby as a vote. Only start with bots after unanimous agreement by the human participants. Label the bots. Clients can reconnect without playing old impacts again.
+- Free private rooms allow five seats. A verified Plus host can open a 20-seat room. Invites expire after 24 hours. A local test server gives each browser profile a seat and keeps matches in memory.
+- Use explicit account-bound backup confirmation, including first upload. Refresh paid ownership from the server. Keep provider receipts and purchase state out of personal backups. A monthly outfit rotates with UTC while Plus is active.
+- Preserve free retries. Price and offer previews are provisional. Keep the live shop off until an eligible product, exact billing period, localized price, account and verification service are configured.
+- The film is a 15-second edit of real interactions from the web build. Its effects were mixed separately from the shipped bank. The browser and mobile sharing features generate their own spoiler-free five-second moments.

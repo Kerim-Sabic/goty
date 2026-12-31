@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react'
 import { Platform, Text, View } from 'react-native'
 import { Canvas, Circle, CornerPathEffect, Line as SkiaLine, Path, RoundedRect } from '@shopify/react-native-skia'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
@@ -335,10 +335,10 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   })
 
   // Keyboard support on web (Arrow/WASD to draw or backtrack, Backspace/Z undo, Esc/R clear).
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (Platform.OS !== 'web') return
     const onKey = (e: KeyboardEvent) => {
-      if (solvedRef.current) return
+      if (solvedRef.current || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
       const key = e.key
       if (key === 'ArrowUp' || key === 'w' || key === 'W') {
         e.preventDefault()
