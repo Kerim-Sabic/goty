@@ -39,25 +39,29 @@ export function openSave<T extends {save:{version:number}}>(
   }
  }catch{notice='blocked'}
  const journey=value??fresh()
- function write(next:T):SaveNotice|undefined{
+ function commit(next:T,expected:string|null):SaveNotice|undefined{
   if(notice==='newer'||notice==='blocked')return notice
   try{
    const store=getStorage()
-   if(store.getItem(storageKey)!==previous)return 'changed'
-   if(preserve&&previous!==null){
+   if(store.getItem(storageKey)!==expected)return 'changed'
+   if(preserve&&expected===previous&&previous!==null){
      const key=storageKey+'.damaged.'+Date.now()
      if(store.getItem(key)!==null)return 'blocked'
      store.setItem(key,previous)
      preserve=false
    }
    const nextText=JSON.stringify(next)
-   const knownCopy=mirrorCurrent
-   if(nextText!==previous){
+   const knownCopy=mirrorCurrent&&expected===previous
+   if(nextText!==expected){
      // The primary write comes first, so a full device can still save.
+     if(store.getItem(storageKey)!==expected)return 'changed'
      store.setItem(storageKey,nextText)
-     previous=nextText
-     mirrorCurrent=false
+     const stored=store.getItem(storageKey)
+     if(stored!==nextText)return stored===expected?'blocked':'changed'
    }
+   previous=nextText
+   preserve=false
+   mirrorCurrent=knownCopy&&nextText===expected
    if(mirrorCurrent)return
    // A previous session can stop between these two writes. Repair the mirror
    // on the first layout pass, even when the primary already matches.
@@ -74,5 +78,24 @@ export function openSave<T extends {save:{version:number}}>(
    }catch{/* Keep the successful primary and try the mirror on the next write. */}
   }catch{return 'blocked'}
  }
- return {journey,notice,write}
+ function write(next:T){return commit(next,previous)}
+
+ // Only replay a narrow operation against a fresh, decoded journey. Whole
+ // snapshots still use write(), which rejects every stale replacement.
+ function edit(current:T,apply:(latest:T)=>T|undefined):
+  {ok:true,before:T,value:T}|{ok:false,issue:SaveNotice}{
+   if(notice==='blocked'||notice==='newer')return {ok:false,issue:notice}
+   let raw:string|null
+   try{raw=getStorage().getItem(storageKey)}catch{return {ok:false,issue:'blocked'}}
+   const before=raw===previous?current:parse(raw)
+   // Never substitute a first-run profile or recovery copy for a removed,
+   // damaged or upgraded save in another tab.
+   if(!before)return {ok:false,issue:noticeAfterRead()}
+   const value=apply(before)
+   if(!value)return {ok:false,issue:'changed'}
+   const issue=commit(value,raw)
+   return issue?{ok:false,issue}:{ok:true,before,value}
+ }
+ function noticeAfterRead():SaveNotice{return notice==='newer'?'newer':'changed'}
+ return {journey,notice,write,edit}
 }

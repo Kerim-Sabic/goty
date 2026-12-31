@@ -3,12 +3,12 @@
 A web playthrough cannot establish which assets made it into the iOS and Android packages. Run the following from a checkout with its locked dependencies installed. Give the export a fresh output directory.
 
 ```sh
-npx expo export --platform android --platform ios --output-dir .cache/mobile
+node tools/mobile-export.mjs --out .cache/mobile
 node tools/native-check.mjs .cache/mobile
 node --test tests/mobile-assets.test.mjs tests/nativeMoment.test.mjs
 ```
 
-The command needs Node 24 and tar. Without a directory it performs just the template, module discovery and prebuild checks. Each run records the results in a new directory under `.cache/native-review`.
+The [mobile export helper](mobile-export.md) keeps source maps outside the package and checks the distributable for local paths. The command needs Node 24 and tar. Without a directory it performs just the template, module discovery and prebuild checks. Each run records the results in a new directory under `.cache/native-review`.
 
 ## What the check establishes
 

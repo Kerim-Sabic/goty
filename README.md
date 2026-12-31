@@ -43,6 +43,8 @@ python audio/verify_bank.py
 
 The last command requires FFmpeg and FFprobe. The [server guide](server/README.md) explains which database tests skip without a disposable PostgreSQL fixture. The [calendar](content/calendar/README.md) separates automatic checks from editorial review. For browser tests install the Playwright Chromium and WebKit binaries, set `GAME_URL` to a local test build and use [the capture and verification guide](design-log/launch/README.md).
 
+Use the [mobile export guide](docs/mobile-export.md) to check both Hermes bundles, keep maps private and compare every packaged asset. The [two-tab walkthrough](design-log/tab-progress/README.md) shows recovery after a lost response or a full save area.
+
 Check [current status](CURRENT_STATUS.md) and the [development changelog](CHANGELOG.md) for tested builds. The [release checklist](NEEDED.md) identifies the remaining device, service, store and editorial work. An Expo export tests bundling. Store delivery requires native release binaries and signing.
 
 ## Source guides

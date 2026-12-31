@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2026-12-31 · Playing in two tabs
+
+- Changing sound in one tab while playing in another used to lose progress. [Two-tab playback](design-log/tab-progress/README.md) now keeps the setting and the result, even if the reply is lost. Retry in both tabs pays once.
+- A connected answer must reach the local save before it goes to the host. [Storage pressure](docs/tab-journal.md) now has distinct instructions for an unsent answer and a result waiting to be saved.
+- The [mobile export helper](docs/mobile-export.md) keeps source maps private and checks both platforms for local path markers. It compares media, metadata and executable bytes across runs.
+- [Metre Challenge checks](docs/staff-journey.md) distinguish the hosted guest refresh from game requests. A deliberate pause exercised the refresh during play.
+
 ## 2026-12-31 · Credits on the device
 
 - Settings now includes [Credits and licenses](design-log/credits/README.md) in all four game languages. Search for a software library, select the original notice text, then return to the same position. The credits remain available when a running game loses its connection.

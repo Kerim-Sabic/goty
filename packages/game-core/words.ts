@@ -157,6 +157,8 @@ export const labels:Phrase[]=[
  ['You','Ti','Ti','Ти'],
  ['Next','Dalje','Dalje','Даље'],
  ['Storage unavailable. Session only.','Spremanje nije dostupno. Napredak vrijedi do izlaska.','Spremanje nije dostupno. Napredak vrijedi do izlaska.','Чување није доступно. Напредак важи до изласка.'],
+ ['Could not save your answer. Free up space and retry.','Odgovor nije spremljen. Oslobodi prostor i pokušaj ponovo.','Odgovor nije spremljen. Oslobodi prostor i pokušaj ponovno.','Одговор није сачуван. Ослободи простор и покушај поново.'],
+ ['Keep this screen open and retry to save the result.','Ostavi ovaj ekran otvoren i pokušaj ponovo spremiti rezultat.','Ostavi ovaj zaslon otvoren i pokušaj ponovno spremiti rezultat.','Остави овај екран отворен и покушај поново да сачуваш резултат.'],
  ['Restored your land from the last good save.','Zemlja je vraćena iz zadnje ispravne kopije.','Zemlja je vraćena iz zadnje ispravne kopije.','Земља је враћена из последње исправне копије.'],
  ['The old save could not open. A copy was kept on this device.','Stari zapis se ne može otvoriti. Kopija je sačuvana na uređaju.','Stari zapis nije moguće otvoriti. Kopija je spremljena na uređaju.','Стари запис не може да се отвори. Копија је сачувана на уређају.'],
  ['Progress changed in another tab. Reload to keep saving.','Napredak je promijenjen u drugoj kartici. Osvježi stranicu za spremanje.','Napredak je promijenjen u drugoj kartici. Osvježi stranicu za spremanje.','Напредак је промењен у другој картици. Освежи страницу за чување.'],

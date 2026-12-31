@@ -24,6 +24,8 @@ The existing `generateStaffTrial` deals five items. The screen uses `scaleTrial.
 
 ## Local verification
 
+The shared guest service reads session and Daily status about every twelve seconds, even on the menu. During the challenge the test accepts only that same alternating pair, with no fields beyond the operation name. An early refresh, any answer, any extra payload, a changed save or an unexpected service fails the run. The optional `STAFF_POLL=1` holds the first specimen across a refresh. A Croatian WebKit tablet run on 8492 confirmed the two reads and the unchanged save. The full eight-profile rerun also passed.
+
 From the checkout, run a web export with the integrated menu and an isolated loopback host.
 
 ```powershell

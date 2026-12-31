@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 22:13:52 UTC · Wall time elapsed 9h 41m 39s · Remaining 38h 18m 21s
+Checkpoint 2026-12-31 22:37:03 UTC · Wall time elapsed 10h 4m 50s · Remaining 37h 55m 10s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -20,6 +20,7 @@ GitHub main, the verified source bundle and the 899-file playtest match `571ed6b
 
 ## Current development checks
 
+- [Two-tab recovery](design-log/tab-progress/README.md) passed all sixteen browser cases, including concurrent retries. All [six storage cases](docs/tab-journal.md) passed. Repeat on the packaged archive before promoting. Check the [mobile export](docs/mobile-export.md) from a clean checkout with private maps.
 - [Credits and licenses](design-log/credits/README.md) are available offline once the game loads. Eight UI profiles and six [package checks](docs/native-notice-review.md) verified the catalogue and platform-specific notices. Inspect transitive inputs in signed builds before distribution.
 - [Lantern Fair](design-log/lantern-fair/README.md) is playable in personal and shared capitals. Seven lights in two browsers cost exactly 350 shared gold. The four-language personal journey passed all eight profiles. A complete run with PostgreSQL passed 747 tests. Check a clean archive before promotion.
 - The dff9743 archive confirmed [one debit when two teammates build](design-log/crew-offers/README.md) and 734 tests. It also exposed an [intermittent WebKit miss on Join](design-log/duel-arrival/README.md). The new lobby kept Join still while recent results arrived, and six further live rejoin attempts recovered the pending result.

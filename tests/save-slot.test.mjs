@@ -108,3 +108,64 @@ test('the same Wikidata entry can describe two distinct cards, and the old tower
  assert.deepEqual(migrated.map(c=>c.id),['scale:Q7','Q7','scale:witlands-tower'])
  assert.deepEqual(atlasCards([...cards,...migrated]),migrated)
 })
+
+test('narrow edits apply to the latest device save without discarding other changes',()=>{
+ const {open,values}=device()
+ const a=open()
+ a.write(make(43))
+ const b=open()
+ const newer={...make(87),sound:false,pending:['other']}
+ b.write(newer)
+ assert.equal(a.write(make(50)),'changed')
+ const result=a.edit(make(43),v=>({...v,save:{...v.save,xp:v.save.xp+44}}))
+ assert.equal(result.ok,true)
+ assert.deepEqual(result.before,newer)
+ assert.deepEqual(result.value,{...newer,...make(131)})
+ assert.equal(values.get(storageKey),values.get(safetyKey))
+ assert.deepEqual(open().journey,result.value)
+ assert.equal(b.write(newer),'changed')
+ assert.equal(a.write(result.value),undefined)
+})
+
+test('editing fails closed on deleted, corrupt, unknown and explicitly refused data',()=>{
+ for(const [value,issue] of [[null,'changed'],['{','changed'],['{"save":{"version":3}}','newer']]){
+  const {open,values}=device(),session=open()
+  session.write(make(1))
+  if(value===null)values.delete(storageKey)
+  else values.set(storageKey,value)
+  const before=new Map(values)
+  assert.deepEqual(session.edit(make(1),()=>assert.fail('cannot edit unreadable data')),{ok:false,issue})
+  assert.deepEqual(values,before)
+ }
+ const {open,values}=device(),a=open()
+ a.write(make(12));open().write(make(99))
+ assert.deepEqual(a.edit(make(12),()=>undefined),{ok:false,issue:'changed'})
+ assert.equal(a.write(make(0)),'changed')
+ assert.equal(values.get(storageKey),JSON.stringify(make(99)))
+})
+
+test('a second writer during preparation wins and the failed editor can try again',()=>{
+ const {open,values}=device(),a=open()
+ a.write(make(2));const b=open()
+ const interrupted=a.edit(make(2),v=>{b.write(make(9));return make(v.save.xp+1)})
+ assert.deepEqual(interrupted,{ok:false,issue:'changed'})
+ assert.deepEqual(open().journey,make(9))
+ assert.equal(a.edit(make(2),v=>make(v.save.xp+1)).ok,true)
+ assert.equal(values.get(storageKey),JSON.stringify(make(10)))
+ assert.equal(values.get(storageKey),values.get(safetyKey))
+})
+
+test('silent and thrown quota failures cannot report a durable answer',()=>{
+ for(const deny of [()=>{},()=>{throw Error('full')}]){
+  const {open,store,values}=device(),tab=open()
+  tab.write(make(43))
+  const set=store.setItem,record=v=>({...v,pending:['ticket']})
+  store.setItem=deny
+  assert.deepEqual(tab.edit(make(43),record),{ok:false,issue:'blocked'})
+  assert.deepEqual(open().journey,make(43))
+  assert.equal(values.get(storageKey),values.get(safetyKey))
+  store.setItem=set
+  assert.equal(tab.edit(make(43),record).ok,true)
+  assert.deepEqual(open().journey,record(make(43)))
+ }
+})

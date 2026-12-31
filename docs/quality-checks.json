@@ -880,5 +880,61 @@
     "open_issues": "Loopback with throttling. No physical phone measurements.",
     "evidence": "tests/first-play.mjs",
     "docs": "docs/first-play.md"
+  },
+  {
+    "id": "notice-guest-catalogue",
+    "name": "Credits with the connection off",
+    "git": "217ac89",
+    "family": "",
+    "automated": "Eight browser profiles read the packaged web notices and checked 57 libraries and four asset entries without changing the save.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "Keyboard interaction and focus return passed in both browsers and all four languages.",
+    "open_issues": "Native screen readers and the licences in signed apps need a separate review.",
+    "evidence": "tests/credits-play.mjs",
+    "docs": "docs/native-notice-review.md"
+  },
+  {
+    "id": "notice-handoff",
+    "name": "Interrupted puzzle submissions before the two-tab revision",
+    "git": "217ac89",
+    "family": "",
+    "automated": "All 32 request or reply interruptions recovered across eight games, two browsers and one active player per profile.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "A second tab changing sound during a deal exposed a separate lost progress case. This revision stayed on the development branch.",
+    "evidence": "tests/eight-finishes.mjs; tests/tab-progress.mjs",
+    "docs": "docs/eight-finishes.md; docs/tab-progress.md"
+  },
+  {
+    "id": "notice-hosted-practice",
+    "name": "Metre Challenge during a background refresh",
+    "git": "217ac89",
+    "family": "",
+    "automated": "All eight profiles met the projection and reward checks. A held Croatian tablet run produced only hello and daily.status with no additional fields and no save change.",
+    "visual": "",
+    "audio": "",
+    "performance": "The hosted guest read the session about every 12 seconds. Largest projection error across profiles was below 0.035 CSS px.",
+    "a11y": "",
+    "open_issues": "Browser checks only. The separate hosted refresh does not show offline startup.",
+    "evidence": "tests/staff-journey.mjs",
+    "docs": "docs/staff-journey.md"
+  },
+  {
+    "id": "notice-mobile-paths",
+    "name": "Local paths in the exported mobile bytecode",
+    "git": "217ac89",
+    "family": "",
+    "automated": "Both Android and iOS stock exports exposed local temporary profile markers. Neither external-map bundle contained those detected strings.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Earlier mobile exports were excluded from delivery. The probe checks known path patterns in the export. Signed binaries require inspection.",
+    "evidence": "tests/mobile-export.test.mjs",
+    "docs": "docs/mobile-export.md"
   }
 ]

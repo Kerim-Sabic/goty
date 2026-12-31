@@ -441,26 +441,73 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     if(!net.realm)net.update(await net.request({op:'war.join',crew:n,as:local}))
     selectMap(true);go('War');fx('level-up');void net.bootstrap()
  })
+ // Only use this for narrowly scoped edits that can be computed from the
+ // latest save. A complete replacement still goes through the stale guard.
+ const latestJourney=useRef(j),activeOwner=useRef(owner)
+ useLayoutEffect(()=>{activeOwner.current=owner},[owner])
+ function editJourney(change:(current:Journey)=>Journey|undefined){
+   const result=slot.edit(latestJourney.current,v=>{
+     // A purchase refresh or account transition must be handled by its own
+     // flow. Never accept a different tab's entitlement set as proof.
+     if(v!==latestJourney.current&&JSON.stringify(v.save.owned)!==JSON.stringify(latestJourney.current.save.owned))return
+     return change(v)
+   })
+   if(result.ok){
+     latestJourney.current=result.value
+     saveJourney(result.value)
+     showWarning(old=>old==='changed'||old==='blocked'?undefined:old)
+   }
+   return result
+ }
+ // Serialize the brief journal and reward writes where the browser supports
+ // Web Locks. No lock is held while the network is in flight.
+ function finishEdit(change:(current:Journey)=>Journey|undefined){
+   const edit=()=>activeOwner.current===owner?editJourney(change):undefined
+   return Platform.OS==='web'&&navigator.locks?.request?
+     navigator.locks.request('witlands.journey.2.finish',edit):Promise.resolve(edit())
+ }
+ function saveFailure(issue:SaveNotice,accepted=false){
+   const message=issue==='blocked'?(accepted?'Keep this screen open and retry to save the result.':'Could not save your answer. Free up space and retry.'):saveNotices[issue]
+   setFinishError({message,ended:issue==='newer'})
+ }
  async function settle(r:Finished){
    if(roundOwner.current&&roundOwner.current!==owner){
      hold(undefined);recover(false);net.warn('Account changed');setPage('Play');return
    }
-   const entry=rememberFinish(r,owner)
-   if(entry){
-     // Commit before dispatch. A tab can close before React's next layout pass.
-     const marked={...j,unconfirmed:addFinish(j.unconfirmed,entry)}
-     const issue=slot.write(marked)
-     if(issue)showWarning(issue)
-     saveJourney(v=>v===j?marked:{...v,unconfirmed:addFinish(v.unconfirmed,entry)})
-   }
+   const proposed=rememberFinish(r,owner)
    setFinishError(undefined);hold(r);setPage('Verify')
-   const response=await net.request({op:'round.finish',key:r.ticket.key!,moves:entry?.moves??r.moves,
-     ...(r.ticket.mode==='war'?{as:local}:{})}).catch(e=>{
+   if(!proposed){
+     setFinishError({message:owner?'Round unavailable':'Account changed',ended:true})
+     return
+   }
+   const key=proposed.ticket.key
+   const wasPending=j.unconfirmed?.some(x=>x.ticket.key===key)
+   const staged=await finishEdit(v=>{
+     if(v.lastSettlement===key)return v
+     const existing=v.unconfirmed?.find(x=>x.ticket.key===key)
+     if(existing)return ownsFinish(existing,owner)?v:undefined
+     // Do not recreate another tab's already consumed or erased receipt.
+     if(wasPending)return
+     if((v.unconfirmed?.length??0)>=8)return
+     return {...v,unconfirmed:addFinish(v.unconfirmed,proposed)}
+   })
+   if(!staged)return
+   if(!staged.ok){saveFailure(staged.issue);return}
+   const entry=staged.value.unconfirmed?.find(x=>x.ticket.key===key)
+   // The first submitted answer is the one retried by every tab.
+   if(entry&&entry!==proposed){
+     const original=resumeSubmission(entry)
+     if(!original){setFinishError({message:'Update Witlands to reconnect',ended:true});return}
+     r=original
+     hold(r)
+   }
+   const response=await net.request({op:'round.finish',key,moves:entry?.moves??proposed.moves,
+     ...(r.ticket.mode==='war'?{as:local}:{})}).catch(async e=>{
      const ended=e instanceof RuleError&&['expired','ticket','invalid_moves'].includes(e.fault)
      const message=e instanceof RuleError?(e.fault==='ticket'?'Round unavailable':e.message):'Connection interrupted'
      setFinishError({message,ended})
      if(ended){
-       saveJourney(v=>({...v,unconfirmed:removeFinish(v.unconfirmed,r.ticket.key!)}))
+       await finishEdit(v=>({...v,unconfirmed:removeFinish(v.unconfirmed,key)}))
        recover(false)
      }
      throw e instanceof RuleError?e:Error('Connection interrupted')
@@ -468,22 +515,26 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const {score,elapsedMs,raid,war,duel,daily}=response
    const checked:Finished={...r,score,elapsedMs},t=r.ticket
    const cards=discoveries(checked)
-   const known=new Set(save.atlas.map(c=>c.id))
-   checked.newCards=new Set(cards.filter(c=>!known.has(c.id)).map(c=>c.id)).size
    const issued=t.issuedAt
    const day=daily?.day??utcDate(issued&&Number.isSafeInteger(issued)&&issued>0&&issued<=response.now?issued+elapsedMs:response.now)
-   saveJourney(j=>{
-     const unconfirmed=removeFinish(j.unconfirmed,t.key!)
-     if(j.lastSettlement===t.key)return {...j,unconfirmed}
+   const applied=await finishEdit(j=>{
+     const unconfirmed=removeFinish(j.unconfirmed,key)
+     if(j.lastSettlement===key)return {...j,unconfirmed}
+     // A different tab can consume a receipt and then finish a second round
+     // before this reply arrives. A missing receipt must never pay out again.
+     if(!entry||!j.unconfirmed?.some(row=>row.ticket.key===key&&ownsFinish(row,owner)))return
      const s=t.mode==='daily'?{...j.save,daily:{...j.save.daily,[day+'/'+t.id]:-1}}:j.save
      const newSave=reward(s,{game:t.id,score,ms:elapsedMs,mode:t.mode,day,seed:t.seed,...(t.scaleRev?{scaleRev:t.scaleRev}:{})},cards)
      if(daily&&!newSave.settings.calm)newSave.streak=daily.streak
-     // Server settlement already awards its own crew a scout. The personal
-     // campaign has its own world ledger. Keep the displayed reward there too.
      const w=current(worldOf(j))
-     return putWorld({...j,lastSettlement:t.key,unconfirmed,save:newSave,territory:war||raid?true:j.territory},finishRound(w,local,w.now))
+     return putWorld({...j,lastSettlement:key,unconfirmed,save:newSave,territory:war||raid?true:j.territory},finishRound(w,local,w.now))
    })
-   hold(undefined);recover(false);showResult({...checked,priorCollections:j.lastSettlement===t.key?undefined:earnedCollections(save)})
+   if(!applied)return
+   if(!applied.ok){saveFailure(applied.issue,true);return}
+   const prior=applied.before
+   const known=new Set(prior.save.atlas.map(c=>c.id))
+   checked.newCards=new Set(cards.filter(c=>!known.has(c.id)).map(c=>c.id)).size
+   hold(undefined);recover(false);showResult({...checked,priorCollections:prior.lastSettlement===key?undefined:earnedCollections(prior.save)})
    if(war||raid){
       // A resumed game may have booted onto the personal island before the
       // shared realm finished loading. Show the board this verdict belongs to.
@@ -502,15 +553,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  }
  // A delayed account deletion can complete after Settings has unmounted.
  // Use the current device journey, never the snapshot shown on the old form.
- const latestJourney=useRef(j)
  function clearPendingFinishes(user:string){
    roomReceipts.forget(user)
    const clear=(v:Journey)=>({...v,unconfirmed:forgetFinishes(v.unconfirmed,user)})
-   const next=clear(latestJourney.current)
-   const issue=slot.write(next)
-   if(issue)showWarning(issue)
-   latestJourney.current=next
-   saveJourney(clear)
+   const result=editJourney(clear)
+   if(!result.ok){showWarning(result.issue);saveJourney(clear)}
  }
  useLayoutEffect(()=>{
    latestJourney.current=j
@@ -689,26 +736,40 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const issued=kind==='attack'?attackTicket(w,local,id,w.now):undefined
    session({id:w.tiles[id].game,seed:issued?.seed??seedFor(w.now,id),difficulty:issued?'medium':'hard',locale:save.locale,mode:'war',hex:id,target:issued?(inspectHex(w,w.players[local].crew,id).score??undefined):65},{id,kind,issued})
  }
+ // Recalculate a local outcome from the latest profile. A personal round
+ // still works in memory if storage is unavailable or a save is incompatible.
+ function recordLocal<T extends {journey:Journey}>(play:(base:Journey)=>T){
+   let outcome:T|undefined
+   const stored=editJourney(base=>{
+     outcome=play(base)
+     return outcome.journey
+   })
+   if(stored.ok&&outcome)return {before:stored.before,outcome}
+   if(!stored.ok)showWarning(stored.issue)
+   const localResult=play(j)
+   saveJourney(localResult.journey)
+   return {before:j,outcome:localResult}
+ }
  function complete(r:Finished){
    if(r.ticket.key){void transact(()=>settle(r));return}
    if(r.ticket.archive&&replayOwner.current!==net.user){go('Play');return}
    if(r.ticket.archive||r.ticket.visit){showResult(r);setPage('Results');return}
-   const p=pending.current
-   const end=conclude(j,r,p,utcDate(started.current))
-   let v=end.journey
-   if(marker.current!=null){
-    const id=marker.current
-    const next=takeIsland(id,v.preview,r.score)
-    if(next!==v.preview){
+   const p=pending.current,id=marker.current,day=utcDate(started.current),at=Date.now()
+   const {before,outcome:end}=recordLocal(base=>{
+     const active=worldOf(base)
+     const sameMap=active.season===world.season&&active.seed===world.seed&&base.save.crew===save.crew
+     const result=conclude(base,r,sameMap?p:undefined,day,at)
+     if(p&&!sameMap)result.message='Territory changed · scout earned'
+     const initial=result.journey.preview
+     const preview=id==null||!sameMap?initial:takeIsland(id,initial,r.score)
+     return {...result,journey:{...result.journey,preview},claimed:preview!==initial}
+   })
+   if(id!=null&&end.claimed){
      claimed.current=id
-     // Keep a lasting record of the territory earned on this round, including
-     // when the player shares it or plays again before returning to the map.
      r={...r,captured:true}
-    }
-    v={...v,preview:next}
-    marker.current=undefined
    }
-   saveJourney(v);showResult({...r,priorCollections:earnedCollections(save),newCards:v.save.atlas.length-save.atlas.length})
+   marker.current=undefined
+   showResult({...r,priorCollections:earnedCollections(before.save),newCards:end.journey.save.atlas.length-before.save.atlas.length})
    if(p){
     pending.current=undefined;announce(end.message+' · '+r.score);focus(p.id);runCapture(end.taken)
     fx(end.taken?'camera-out':'miss');setPage('Map')
@@ -742,39 +803,48 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  function lockRoute(guess:number){
    const piece=round.piece
    if(lockedRoute.current!==undefined||piece!==stepOf(save.bridge))return
-   const now=Date.now(),book=save.bridge??newBook(save.locale)
+   const now=Date.now()
    const input={round,moves:{guess},elapsedMs:Math.max(0,now-started.current)}
    if(!scale.validate(input))return
-   const points=scale.score(input),home=world.crews[world.players[local].crew].visible[7]
-   const claim=piece===0&&!save.started&&points>42&&canAttack(world,local,home)
-   const offered=claim?attackTicket(world,local,home,world.now):undefined
+   const points=scale.score(input)
    const result:Finished={...input,score:points,ticket:{id:'scale',variant:'step-'+piece,seed:routeSeed(piece),difficulty:'easy',mode:'endless',locale:save.locale}}
-   const settled=conclude(j,result,offered?{kind:'attack',issued:offered,id:home}:undefined,utcDate(now),now)
-   const bridge=addSection(book,piece,guess,intentional.current,settled.taken)
-   if(bridge===book)return
+   const {before,outcome:settled}=recordLocal(base=>{
+     const book=base.save.bridge??newBook(save.locale)
+     if(piece!==stepOf(book))return {journey:base,bridge:undefined,taken:false}
+     const w=worldOf(base),home=w.crews[w.players[local].crew].visible[7]
+     const claim=piece===0&&!base.save.started&&points>42&&canAttack(w,local,home)
+     const offered=claim?attackTicket(w,local,home,w.now):undefined
+     const end=conclude(base,result,offered?{kind:'attack',issued:offered,id:home}:undefined,utcDate(now),now)
+     const bridge=addSection(book,piece,guess,intentional.current,end.taken)
+     if(bridge===book)return {journey:base,bridge:undefined,taken:false}
+     const next=end.journey
+     return {journey:{...next,territory:false,save:{...next.save,started:base.save.started||end.taken,bridge}},bridge,taken:end.taken}
+   })
+   const {bridge,journey:next}=settled
+   if(!bridge){setPage('Expedition');return}
    lockedRoute.current=piece
-   const next=settled.journey
-   saveJourney({...next,territory:false,save:{...next.save,started:save.started||settled.taken,bridge}})
    if(settled.taken){track('first_capture',{game:'scale',mode:'endless'});sawCapture.current=true}
    if(stepOf(bridge)===3)track('bridge_completed',{game:'scale',mode:'endless'})
-   showResult({...result,newCards:next.save.atlas.length-save.atlas.length})
+   showResult({...result,newCards:next.save.atlas.length-before.save.atlas.length})
  }
  function finish(guess:number){
     const now=Date.now()
     const input={round,moves:{guess},elapsedMs:Math.max(0,now-started.current)}
     if(!scale.validate(input))return
     const n=scale.score(input),win=n>42
-    const id=world.crews[world.players[local].crew].visible[7]
-    const firstAttack=!save.started&&win&&canAttack(world,local,id)
-    const issued=firstAttack?attackTicket(world,local,id,world.now):undefined
     const r:Finished={...input,score:n,ticket:{id:'scale',variant:'step-'+round.piece,seed:round.piece===0?0:started.current>>>0,difficulty:'easy',mode:'endless',locale:save.locale}}
-    const end=conclude(j,r,issued?{kind:'attack',issued,id}:undefined,utcDate(now),now)
-    const v=end.journey
-    saveJourney({...v,save:{...v.save,started:save.started||win}})
-    setScore(n);showResult({...r,newCards:v.save.atlas.length-save.atlas.length})
+    const {before,outcome:end}=recordLocal(base=>{
+      const w=worldOf(base),id=w.crews[w.players[local].crew].visible[7]
+      const claim=!base.save.started&&win&&canAttack(w,local,id)
+      const issued=claim?attackTicket(w,local,id,w.now):undefined
+      const settled=conclude(base,r,issued?{kind:'attack',issued,id}:undefined,utcDate(now),now)
+      const v=settled.journey
+      return {journey:{...v,save:{...v.save,started:base.save.started||win}},taken:settled.taken}
+    })
+    setScore(n);showResult({...r,newCards:end.journey.save.atlas.length-before.save.atlas.length})
     if(round.piece>0&&round.piece<6){start(round.piece+1,true);return}
     if(round.piece===6){setPage('Results');return}
-    if(win||save.started){fx('camera-out');runCapture(firstAttack&&end.taken);setPage('Map')}
+    if(win||before.save.started){fx('camera-out');runCapture(end.taken);setPage('Map')}
     else{fx('miss');setPage('Miss')}
  }
  function quit(){
@@ -920,11 +990,15 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   }
   if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'} returnTo={page==='Atlas'?atlasReturn:'Hero'}/>
   if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} forgetRounds={clearPendingFinishes} accountId={net.hostedTest?undefined:net.user} initialAccount={page==='Connect'} manage={page==='Manage'}
-    patchSettings={patch=>saveJourney(v=>{
-      const settings={...v.save.settings,...patch}
-      if(settings.calm)settings.alerts=false
-      return {...v,save:{...v.save,settings}}
-    })} restore={copy=>{
+    patchSettings={patch=>{
+     const change=(v:Journey)=>{
+       const settings={...v.save.settings,...patch}
+       if(settings.calm)settings.alerts=false
+       return {...v,save:{...v.save,settings}}
+     }
+     const result=editJourney(change)
+     if(!result.ok){showWarning(result.issue);saveJourney(change)}
+    }} restore={copy=>{
     priorChoice.current=undefined
     // A restore changes campaign progress. It cannot import a finish key
     // or discard an unresolved confirmation on this device.

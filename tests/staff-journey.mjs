@@ -27,7 +27,10 @@ async function run(browser,[width,height,locale,seed],seen){
  await ctx.route('**/*',r=>{
    const req=r.request(),u=new URL(req.url())
    if(u.origin+'/'!==base){errors.push('external request');return r.abort()}
-   if(req.method()!=='GET')calls.push(u.pathname)
+   if(req.method()!=='GET'){
+     const msg=u.pathname==='/_play'&&!u.search&&req.method()==='POST'?req.postDataJSON():null
+     calls.push({op:msg&&Object.keys(msg).length===1?msg.op:u.pathname,at:performance.now()})
+   }
    if(blocked&&u.pathname.includes('/scale/'+blocked+'.')&&u.pathname.endsWith('.webp')){
      drops++
      return r.abort('failed')
@@ -68,11 +71,18 @@ async function run(browser,[width,height,locale,seed],seen){
    await id('staff-practice').waitFor()
    await shot('entry')
    const before=await save(),board=generateStaffTrial(seed)
+   // A hosted guest refreshes even on the menu. Time this from the last boot
+   // request with Node's clock, independent of the fixed puzzle seed.
+   let lastHello=calls.findLast(c=>c.op==='hello')?.at
    calls.length=0
    await p.clock.setFixedTime(new Date(418*2**32+seed))
    await tap('staff-practice')
    await ready()
    await shot('start')
+   if(process.env.STAFF_POLL){
+     await p.waitForTimeout(12800)
+     assert.ok(calls.length>=2,'exercise the hosted guest refresh')
+   }
    const check=async(item,n)=>{
      await ready()
      assert.equal(await id('staff-index').innerText(),(n+1)+'/5')
@@ -280,7 +290,15 @@ async function run(browser,[width,height,locale,seed],seen){
    await id('staff-practice').waitFor()
    assert.deepEqual(await save(),before)
    assert.deepEqual(errors,[])
-   assert.deepEqual(calls,[])
+   for(const [i,c] of calls.entries()){
+     // Only the original, payload-free refresh sequence may cross this boundary.
+     assert.equal(c.op,i%2?'daily.status':'hello')
+     if(i%2===0){
+       assert.ok(c.at-lastHello>=11000,'unexpected refresh during practice')
+       lastHello=c.at
+     }
+   }
+   if(calls.length)console.log(tag,'background reads',calls.length)
    console.log(tag,scaleTrial.score(input),'median',comparisons,'projections',maxError.toFixed(4),'max error',minGap.toFixed(2),'gap PASS')
  }catch(e){
    console.error(tag,errors,await p.locator('body').innerText())
