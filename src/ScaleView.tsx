@@ -339,7 +339,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
  useLayoutEffect(()=>{
   if(!web)return
   const key=(e:KeyboardEvent)=>{
-    if(!images.ready())return
+    if(images.failed())return
     if(practice&&e.key==='Escape')cancelDrag()
     if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||busy.current||drag.current)return
     const ruler=document.activeElement?.getAttribute('data-testid')==='ruler'

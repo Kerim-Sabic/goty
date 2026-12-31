@@ -28,25 +28,43 @@ async function exercise(browser,scaleRev,action){
   return i?.complete&&i.naturalWidth>0
  },side)
  const calls=[],errors=[]
- let abort=action!=='normal',drops=0,reloads=0
+ let abort=action!=='normal'&&action!=='held',drops=0,reloads=0
+ const hold=Promise.withResolvers()
  const side=action==='online'?'reference':'target'
  const asset='/scale/'+chain[side==='reference'?round.reference:round.piece].id+'.'
  p.on('pageerror',e=>errors.push(e.message))
  await ctx.routeWebSocket('**/*',s=>{errors.push('socket');s.close()})
- await ctx.route('**/*',r=>{
+ await ctx.route('**/*',async r=>{
   const req=r.request(),u=new URL(req.url())
   if(u.origin!==origin){errors.push('external');return r.abort()}
   if(u.pathname.startsWith('/_'))calls.push(req.postDataJSON()?.op??u.pathname)
   if(u.pathname.includes(asset)&&u.pathname.endsWith('.webp')){
+   if(action==='held')await hold.promise
    if(abort){drops++;return r.abort('failed')}
    reloads++
   }
   return r.continue()
  })
  try{
-  await p.goto(origin+'/?game=scale&seed='+t.seed+'&mode=endless&difficulty=easy&locale='+t.locale+(scaleRev?'&scaleRev='+scaleRev:''))
+  await p.goto(origin+'/?game=scale&seed='+t.seed+'&mode=endless&difficulty=easy&locale='+t.locale+(scaleRev?'&scaleRev='+scaleRev:''),{waitUntil:'domcontentloaded'})
   await p.waitForFunction(k=>!!localStorage.getItem(k),storage)
   const old=await save()
+  if(action==='held'){
+   await id('drop').waitFor()
+   assert.equal(await id('drop').getAttribute('aria-disabled'),'true')
+   await p.keyboard.press('ArrowRight')
+   await p.waitForFunction(start=>Number(document.querySelector('[data-testid=ruler]')?.getAttribute('aria-valuenow'))>start,round.start,{timeout:1700})
+   const moved=await guess()
+   assert.ok(moved>round.start,'first keyboard nudge during the request')
+   await p.keyboard.press('Enter')
+   assert.equal(await id('scale-stamp').count(),0)
+   assert.equal((await save()).rounds,old.rounds)
+   hold.resolve()
+   await p.waitForFunction(()=>document.querySelector('[data-testid=drop]:not([aria-disabled=true])'))
+   assert.equal(await guess(),moved)
+   await p.keyboard.press('ArrowLeft')
+   await p.waitForFunction(start=>Number(document.querySelector('[data-testid=ruler]')?.getAttribute('aria-valuenow'))===start,round.start,{timeout:1700})
+  }
   if(abort){
    if(baseline)await ready('reference')
    else await id('scale-art-problem').waitFor()
@@ -124,6 +142,7 @@ async function exercise(browser,scaleRev,action){
   console.log(name,{drops,reloads,chosen,score:e.score})
  }catch(e){await shot('error');console.error(name,{drops,reloads,calls,errors});throw e}
  finally{
+  hold.resolve()
   await ctx.close()
   assert.deepEqual(errors,[])
   assert.ok(!calls.some(s=>/round|purchase|checkout/.test(s)))
@@ -132,7 +151,7 @@ async function exercise(browser,scaleRev,action){
 for(const engine of [chromium,webkit]){
  const browser=await engine.launch()
  try{
-  for(const revision of [undefined,'sight-1'])for(const action of baseline?['blind']:process.argv.includes('--normal-only')?['normal']:['normal','manual','online','leave'])
+  for(const revision of [undefined,'sight-1'])for(const action of baseline?['blind']:process.argv.includes('--normal-only')?['normal']:process.argv.includes('--held-only')?['held']:['normal','manual','online','leave','held'])
    await exercise(browser,revision,action)
  }finally{await browser.close()}
 }

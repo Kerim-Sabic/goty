@@ -24,3 +24,7 @@ All 16 scenarios passed. Four normal rounds, four manual retries and four online
 [Blind submission before the fix](../design-log/scale-recovery/before.png) · [Recovery in Serbian](../design-log/scale-recovery/retry.png) · [Restored objects and original ruler](../design-log/scale-recovery/recovered.png)
 
 A visible image must finish loading for each of the two roles. The magnifier, a preload, or a late event from a previous attempt cannot satisfy the lock. On web the next Endless round can use a compressed set of 22 objects held for the page lifetime. The cache stops at 24 objects or 2 MiB. These are limits on retained file bytes, separate from temporary downloads and browser decoding. The app retries a failed transfer on connectivity recovery or a deliberate tap. A cold disconnect can still leave the player needing to reconnect. The [ticket rehearsal](scale-wire-play.md) covers server-issued boards.
+
+## Input while the first image is in flight
+
+The first extracted build occasionally ignored a keyboard nudge in the second bridge puzzle. `--held-only` holds the target request open, presses Right, attempts an early Enter, releases the image and checks the nudge still applies. It then reverses the nudge and completes the same drag as the control. This failed on 993fae4. Build 8397 passed all 20 cases, including the four new held requests and both language profiles. Eight bridge journeys passed. The keyboard remains inactive on the failure screen, where the player can retry or exit.

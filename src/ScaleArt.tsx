@@ -88,7 +88,7 @@ export function useScaleArt(){
      return ()=>window.removeEventListener('online',retry)
    }
  },[turn,phase])
- return {subject,retry,phase,ready:()=>state.current.loaded===3&&!state.current.failed}
+ return {subject,retry,phase,failed:()=>state.current.failed,ready:()=>state.current.loaded===3&&!state.current.failed}
 }
 
 export function MissingScaleArt({world,retry,leave}:{world:number,retry:()=>void,leave:()=>void}){
