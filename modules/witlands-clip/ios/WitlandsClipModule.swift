@@ -73,47 +73,36 @@ private func directory() throws -> URL {
 
 public final class WitlandsClipModule: Module {
   private let queue = DispatchQueue(label: "witlands.moments", qos: .userInitiated)
-  private let lock = NSLock()
-  private var cancelled = Set<String>()
-
-  private func check(_ id: String) throws {
-    lock.lock()
-    defer { lock.unlock() }
-    if cancelled.contains(id) { throw ClipError.cancelled }
-  }
+  private let jobs = ClipJobs()
 
   public func definition() -> ModuleDefinition {
     Name("WitlandsClip")
     Events("progress")
 
+    Function("reserve") { (id: String) -> Bool in self.jobs.reserve(id) }
     Function("cancel") { (id: String) in
-      self.lock.lock()
-      self.cancelled.insert(id)
-      self.lock.unlock()
+      self.jobs.finish(id)
+      return ()
     }
+
+    OnCreate {
+      self.queue.async { if let folder = try? directory() { pruneClips(folder) } }
+    }
+    OnDestroy { self.jobs.clear() }
 
     AsyncFunction("render") { (id: String, json: String, promise: Promise) in
       self.queue.async {
-        defer {
-          self.lock.lock()
-          self.cancelled.remove(id)
-          self.lock.unlock()
-        }
+        defer { self.jobs.finish(id) }
         do {
-          try self.check(id)
+          try self.jobs.check(id)
+          let folder = try directory()
+          pruneClips(folder)
           let scene = try Scene(json)
-          let base = try directory().appendingPathComponent(UUID().uuidString)
-          var url = base.appendingPathExtension("mp4")
-          do {
-            try movie(scene, url, check: { try self.check(id) }) { frames in
+          let url = try writeClip(folder, jobs: self.jobs, id: id, video: { target in
+            try movie(scene, target, check: { try self.jobs.check(id) }) { frames in
               self.sendEvent("progress", ["id": id, "frames": frames])
             }
-          } catch {
-            try self.check(id)
-            url = base.appendingPathExtension("png")
-            try scene.card(url)
-          }
-          try self.check(id)
+          }, card: { try scene.card($0) })
           let bytes = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
           guard bytes > 0 else { throw ClipError.file }
           promise.resolve(["url": url.absoluteString, "bytes": bytes,
@@ -126,14 +115,15 @@ public final class WitlandsClipModule: Module {
 
     AsyncFunction("share") { (path: String, promise: Promise) in
       DispatchQueue.main.async {
-        guard let file = URL(string: path), file.isFileURL,
-              ["mp4", "png"].contains(file.pathExtension),
-              UUID(uuidString: file.deletingPathExtension().lastPathComponent) != nil,
-              let folder = try? directory(),
-              file.resolvingSymlinksInPath().deletingLastPathComponent().path == folder.resolvingSymlinksInPath().path,
-              FileManager.default.isReadableFile(atPath: file.path),
-              let vc = self.appContext?.utilities?.currentViewController(), vc.view.window != nil
+        guard let file = URL(string: path), file.isFileURL, (file.host ?? "").isEmpty,
+              file.query == nil, file.fragment == nil, let folder = try? directory(),
+              ownedClip(folder, file), FileManager.default.isReadableFile(atPath: file.path),
+              let vc = self.appContext?.utilities?.currentViewController(),
+              vc.viewIfLoaded?.window?.windowScene?.activationState == .foregroundActive,
+              vc.presentedViewController == nil, !vc.isBeingPresented, !vc.isBeingDismissed
         else { promise.resolve("unavailable"); return }
+        try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
+        let reply = ClipSheetReply { promise.resolve($0) }
         let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
         if let popover = sheet.popoverPresentationController {
           popover.sourceView = vc.view
@@ -141,9 +131,18 @@ public final class WitlandsClipModule: Module {
           popover.permittedArrowDirections = []
         }
         sheet.completionWithItemsHandler = { _, completed, _, error in
-          promise.resolve(error != nil ? "unavailable" : (completed ? "shared" : "dismissed"))
+          DispatchQueue.main.async {
+            reply.resolve(error != nil ? "unavailable" : (completed ? "shared" : "dismissed"))
+          }
         }
         vc.present(sheet, animated: true)
+        // A transition can still replace the presenter between validation and presentation.
+        // Never impose a timeout on a player choosing a destination in a visible sheet.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak sheet] in
+          if sheet?.presentingViewController == nil && sheet?.viewIfLoaded?.window == nil {
+            reply.resolve("unavailable")
+          }
+        }
       }
     }
   }

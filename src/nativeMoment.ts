@@ -6,6 +6,8 @@ import {
   type ClipCapabilities, type ExportOptions, type ExportResult, type MomentInput,
 } from './clip.ts'
 
+import { scoreInvitation } from './challengeCopy.ts'
+
 export const frameCount = CLIP_FPS * CLIP_DURATION_MS / 1000
 type Layer =
   | { kind: 'art'; key: string; x: number; y: number; w: number; h: number; cell: number; cols: number; rows: number; alpha: number }
@@ -18,6 +20,7 @@ export function makeScene(input: MomentInput) {
   const realm = resolveRealmVisual(input.world, game)
   const copy = getMomentCopy(locale)
   const { modeLabel, day, score } = buildSharePayload(input)
+  const challenge = scoreInvitation(locale, score, 'question')
   const keys = new Set<string>()
   const frames = Array.from({ length: frameCount }, (_, i) => {
     const s = sampleClipFrame(i * 1000 / CLIP_FPS, score, hero, reduced)
@@ -72,23 +75,28 @@ export function makeScene(input: MomentInput) {
     for (let j = 0; j < 5; j++) {
       label('◆', 1062, 31, 38, j < s.pipsLit ? '#FFCD28' : '#637996', 1, 360 + (j - 2) * 46)
     }
-    const challenge = { en: 'Can you beat it?', bs: 'Možeš li bolje?', hr: 'Možeš li bolje?', sr: 'Можеш ли боље?' }
-    label(challenge[locale] ?? challenge.en, 1150, 56, 632, '#FFCF34', s.calloutAlpha)
+    if (s.calloutAlpha > 0) label(challenge, 1150, 56, 632, '#FFCF34', s.calloutAlpha)
     return layers
   })
   return { width: CLIP_WIDTH, height: CLIP_HEIGHT, fps: CLIP_FPS, frames, keys: [...keys] }
 }
 
 export type ClipBridge = {
+  reserve?: (id: string) => boolean
   render: (id: string, json: string) => Promise<{ url: string; bytes: number; frames: number }>
   cancel: (id: string) => void
-  share: (url: string) => Promise<'shared' | 'dismissed' | 'unavailable'>
+  share: (url: string) => Promise<'opened' | 'shared' | 'dismissed' | 'unavailable'>
   addListener: (event: 'progress', fn: (event: { id: string; frames: number }) => void) => { remove(): void }
 }
 
 export function capabilities(bridge: ClipBridge | null): ClipCapabilities {
   return { canRecordVideo: !!bridge, canShareFiles: !!bridge, canShareNative: true, canShareWeb: false,
     canCopy: false, preferredMime: bridge ? 'video/mp4' : null, preferredExt: bridge ? 'mp4' : null }
+}
+
+export function isMomentFile(url: string): boolean {
+  return typeof url === 'string' && !url.split('/').includes('..') &&
+    /^file:\/\/\/[^?#\\\s]+\/witlands-clips\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\.(mp4|png)$/i.test(url)
 }
 
 let serial = 0
@@ -100,7 +108,11 @@ export async function encodeMoment(
   if (signal?.aborted) return cancelled
   if (!bridge) return { ok: false, reason: 'codec-unavailable', message: 'Use the challenge link.' }
   const id = String(++serial)
-  const cancel = () => bridge.cancel(id)
+  let reserved = false
+  const cancel = () => {
+    reserved = false
+    try { bridge.cancel(id) } catch { /* Module stopped. Discard any late result. */ }
+  }
   let subscription: { remove(): void } | undefined
   const progress = (ratio: number) => onProgress?.({
     ratio, elapsedMs: Math.round(CLIP_DURATION_MS * ratio), totalMs: CLIP_DURATION_MS,
@@ -113,11 +125,18 @@ export async function encodeMoment(
     subscription = bridge.addListener('progress', event => {
       if (event.id === id && !signal?.aborted) progress(Math.min(.99, event.frames / frameCount))
     })
+    const json = JSON.stringify({ ...scene, files })
+    if (bridge.reserve) {
+      if (!bridge.reserve(id)) throw new Error('Encoder busy')
+      reserved = true
+    }
     signal?.addEventListener('abort', cancel, { once: true })
-    const result = await bridge.render(id, JSON.stringify({ ...scene, files }))
+    if (signal?.aborted) return cancelled
+    const result = await bridge.render(id, json)
+    reserved = false
     if (signal?.aborted) return cancelled
     const video = result.url.endsWith('.mp4')
-    if (!/^file:\/\/\/.*\/witlands-clips\/[\da-f-]+\.(mp4|png)$/i.test(result.url) ||
+    if (!isMomentFile(result.url) ||
         !Number.isSafeInteger(result.bytes) || result.bytes < 1 || result.frames !== (video ? frameCount : 1)) {
       throw new Error('Incomplete clip')
     }
@@ -132,6 +151,7 @@ export async function encodeMoment(
   } catch {
     return signal?.aborted ? cancelled : { ok: false, reason: 'failed', message: 'Use the challenge link.' }
   } finally {
+    if (reserved) cancel()
     signal?.removeEventListener('abort', cancel)
     subscription?.remove()
   }

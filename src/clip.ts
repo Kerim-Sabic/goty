@@ -1,5 +1,6 @@
 import type { GameId, Locale, Mode } from '../packages/game-core/common.ts'
 
+import { scoreInvitation } from './challengeCopy.ts'
 import { isEarnablePortrait } from '../packages/game-core/realmWardrobe.ts'
 
 export const CLIP_WIDTH = 720
@@ -140,7 +141,7 @@ export type ExportOptions = {
 }
 
 export type ShareOutcome = {
-  status: 'shared' | 'dismissed' | 'copied' | 'downloaded' | 'unavailable'
+  status: 'opened' | 'shared' | 'dismissed' | 'copied' | 'downloaded' | 'unavailable'
   detail?: string
 }
 
@@ -191,7 +192,7 @@ const COPY: Record<Locale, MomentCopy> = {
       perfect: 'Perfect',
       top: 'Top That',
     },
-    beatCallout: (score) => `Beat ${score} in browser`,
+    beatCallout: (score) => scoreInvitation('en', score, 'browser'),
     shareChallenge: 'Share challenge',
     shareClip: 'Share 5s clip',
     shareCard: 'Share card',
@@ -210,8 +211,8 @@ const COPY: Record<Locale, MomentCopy> = {
     statusSavedAndCopied: (ext) => `${ext.toUpperCase()} saved & link copied.`,
     statusFallbackCard: 'Video codec unavailable — PNG card saved.',
     statusCancelled: 'Clip cancelled.',
-    statusFailed: 'Could not export clip. Copy link instead.',
-    statusUnavailable: 'Copy the challenge link below to share.',
+    statusFailed: 'Couldn’t make a clip. Try Share challenge.',
+    statusUnavailable: 'Sharing unavailable. Try again.',
   },
   bs: {
     screenTitle: 'Podijeli trenutak',
@@ -229,7 +230,7 @@ const COPY: Record<Locale, MomentCopy> = {
       perfect: 'Savršeno',
       top: 'Nadmaši',
     },
-    beatCallout: (score) => `Nadmaši ${score} u pregledniku`,
+    beatCallout: (score) => scoreInvitation('bs', score, 'browser'),
     shareChallenge: 'Podijeli izazov',
     shareClip: 'Podijeli klip 5s',
     shareCard: 'Podijeli karticu',
@@ -248,8 +249,8 @@ const COPY: Record<Locale, MomentCopy> = {
     statusSavedAndCopied: (ext) => `${ext.toUpperCase()} sačuvan i link kopiran.`,
     statusFallbackCard: 'Video kodek nedostupan — PNG kartica sačuvana.',
     statusCancelled: 'Snimanje otkazano.',
-    statusFailed: 'Izvoz nije uspio. Kopiraj link.',
-    statusUnavailable: 'Kopiraj link ispod za dijeljenje.',
+    statusFailed: 'Izvoz nije uspio. Podijeli izazov.',
+    statusUnavailable: 'Dijeljenje nije dostupno. Pokušaj ponovo.',
   },
   hr: {
     screenTitle: 'Podijeli trenutak',
@@ -267,7 +268,7 @@ const COPY: Record<Locale, MomentCopy> = {
       perfect: 'Savršeno',
       top: 'Nadmaši',
     },
-    beatCallout: (score) => `Nadmaši ${score} u pregledniku`,
+    beatCallout: (score) => scoreInvitation('hr', score, 'browser'),
     shareChallenge: 'Podijeli izazov',
     shareClip: 'Podijeli klip 5s',
     shareCard: 'Podijeli karticu',
@@ -286,8 +287,8 @@ const COPY: Record<Locale, MomentCopy> = {
     statusSavedAndCopied: (ext) => `${ext.toUpperCase()} spremljen i veza kopirana.`,
     statusFallbackCard: 'Video kodek nedostupan — PNG kartica spremljena.',
     statusCancelled: 'Snimanje otkazano.',
-    statusFailed: 'Izvoz nije uspio. Kopiraj vezu.',
-    statusUnavailable: 'Kopiraj vezu ispod za dijeljenje.',
+    statusFailed: 'Izvoz nije uspio. Podijeli izazov.',
+    statusUnavailable: 'Dijeljenje nije dostupno. Pokušaj ponovno.',
   },
   sr: {
     screenTitle: 'Подели тренутак',
@@ -305,7 +306,7 @@ const COPY: Record<Locale, MomentCopy> = {
       perfect: 'Савршено',
       top: 'Надмаши',
     },
-    beatCallout: (score) => `Надмаши ${score} у прегледачу`,
+    beatCallout: (score) => scoreInvitation('sr', score, 'browser'),
     shareChallenge: 'Подели изазов',
     shareClip: 'Подели клип 5s',
     shareCard: 'Подели картицу',
@@ -324,8 +325,8 @@ const COPY: Record<Locale, MomentCopy> = {
     statusSavedAndCopied: (ext) => `${ext.toUpperCase()} сачуван и линк копиран.`,
     statusFallbackCard: 'Видео кодек недоступан — PNG картица сачувана.',
     statusCancelled: 'Снимање отказано.',
-    statusFailed: 'Извоз није успео. Копирај линк.',
-    statusUnavailable: 'Копирај линк испод за дељење.',
+    statusFailed: 'Извоз није успео. Подели изазов.',
+    statusUnavailable: 'Дељење није доступно. Покушај поново.',
   },
 }
 
@@ -500,7 +501,7 @@ export function buildSharePayload(input: MomentInput): SharePayload {
       ? String(input.day).trim()
       : undefined
   const callout = url.startsWith('witlands://play?')
-    ? ({ en: 'Beat ', bs: 'Nadmaši ', hr: 'Nadmaši ', sr: 'Надмаши ' }[input.locale] ?? 'Beat ') + score
+    ? scoreInvitation(input.locale, score)
     : copy.beatCallout(score)
   const pipBar = `${'◆'.repeat(pips)}${'◇'.repeat(5 - pips)}`
   const header = day ? `Witlands ${modeLabel} · ${day}` : `Witlands ${modeLabel}`
@@ -631,7 +632,8 @@ export function sampleClipFrame(
   const flyerY = Math.sin(progress * Math.PI * 4) * -12
   const parallaxY = Math.sin(progress * Math.PI * 2) * -14
 
-  const calloutAlpha = t < 2400 ? 0.28 : t >= 3500 ? 1 : 0.28 + 0.72 * easeOutCubic((t - 2400) / 1100)
+  // Let the medal finish counting before the invitation names the final score.
+  const calloutAlpha = easeOutCubic((t - 2400) / 600)
   const shimmerX = t >= 2200 && t <= 3400 ? (t - 2200) / 1200 : -1
 
   return {

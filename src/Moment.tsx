@@ -4,6 +4,7 @@ import { Asset } from 'expo-asset'
 import { LinearGradient } from 'expo-linear-gradient'
 import type { GameId, Locale, Mode } from '../packages/game-core/common'
 import { art } from './art'
+import { scoreInvitation } from './challengeCopy.ts'
 import { Back, navy } from './Chrome'
 import {
   buildSharePayload,
@@ -81,9 +82,11 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
   const assetRef = useRef<ClipAsset | null>(null)
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const sharingRef = useRef(false)
+  const shareEpoch = useRef(0)
 
   useEffect(() => {
     return () => {
+      shareEpoch.current++
       abortRef.current?.abort()
       abortRef.current = null
       revokeClipAsset(assetRef.current)
@@ -93,6 +96,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
 
   // Clear previously rendered clip if the input payload changes.
   useEffect(() => {
+    shareEpoch.current++
     abortRef.current?.abort()
     abortRef.current = null
     setRecording(false)
@@ -141,7 +145,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
   const calloutFitted = Math.floor((calloutAvailW / Math.max(10, payload.callout.length)) * 1.78)
   const calloutStyleSize = Math.max(15, Math.min(16, calloutFitted))
   const callout = calloutFitted < 15
-    ? ({ en: 'Beat ', bs: 'Nadmaši ', hr: 'Nadmaši ', sr: 'Надмаши ' }[locale] + score)
+    ? scoreInvitation(locale, payload.score)
     : payload.callout
   const stackedHeader = cardW < 246 || (payload.day && cardW < 324)
   // One sentence for a screen reader instead of nine loose fragments and five unnamed diamonds.
@@ -159,20 +163,20 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
         .join('\n')
     : payload.text
 
-  async function onSharePress() {
+  async function onSharePress(media: ClipAsset | null) {
     // One share at a time. A second tap while the sheet is open is refused by the browser,
     // and would otherwise fall through to overwriting the clipboard behind it.
     if (sharingRef.current || abortRef.current) return
     sharingRef.current = true
     try {
-      await shareOnce()
+      await shareOnce(media, shareEpoch.current)
     } finally {
       sharingRef.current = false
     }
   }
 
-  async function shareOnce() {
-    if (!isWeb && !asset) {
+  async function shareOnce(media: ClipAsset | null, epoch: number) {
+    if (!isWeb && !media) {
       try {
         const result = await Share.share(
           {
@@ -182,16 +186,18 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
           },
           { dialogTitle: payload.title },
         )
+        if (epoch !== shareEpoch.current) return
         if (result.action === Share.dismissedAction) setStatus(chrome.statusDismissed)
         else setStatus(chrome.statusShared)
       } catch {
-        setStatus(chrome.statusUnavailable)
+        if (epoch === shareEpoch.current) setStatus(chrome.statusUnavailable)
       }
       return
     }
 
-    const outcome = await shareMomentWeb(input, asset ?? undefined)
-    if (outcome.status === 'shared') setStatus(chrome.statusShared)
+    const outcome = await shareMomentWeb(input, media ?? undefined)
+    if (epoch !== shareEpoch.current) return
+    if (outcome.status === 'shared' || outcome.status === 'opened') setStatus(chrome.statusShared)
     else if (outcome.status === 'dismissed') setStatus(chrome.statusDismissed)
     else if (outcome.status === 'copied') {
       setCopied(true)
@@ -199,9 +205,15 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
       copyTimerRef.current = setTimeout(() => setCopied(false), 2400)
     } else if (outcome.status === 'downloaded') {
-      const ext = asset?.ext ?? 'mp4'
+      const ext = media?.ext ?? 'mp4'
       setStatus(outcome.detail === 'copied' ? chrome.statusSavedAndCopied(ext) : chrome.statusDownloaded(ext))
     } else {
+      if (!isWeb && media && assetRef.current === media) {
+        // The OS may have reclaimed a completed cache file. Allow a fresh export.
+        revokeClipAsset(media)
+        assetRef.current = null
+        setAsset(null)
+      }
       setStatus(chrome.statusUnavailable)
     }
   }
@@ -209,7 +221,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
   async function onClipPress() {
     if (recording || abortRef.current || sharingRef.current) return
     if (asset) {
-      if (!isWeb) {await onSharePress();return}
+      if (!isWeb) return onSharePress(asset)
       const ok = downloadClipAsset(asset)
       setStatus(ok ? chrome.statusDownloaded(asset.ext) : chrome.statusFailed)
       return
@@ -248,16 +260,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
     assetRef.current = result.asset
     setAsset(result.asset)
     setProgress(1)
-    if (!isWeb) {
-      sharingRef.current = true
-      try {
-        const native = await shareMomentWeb(input, result.asset)
-        if (assetRef.current === result.asset) setStatus(native.status==='shared'?chrome.statusShared:native.status==='dismissed'?chrome.statusDismissed:chrome.statusFailed)
-      } finally {
-        sharingRef.current = false
-      }
-      return
-    }
+    if (!isWeb) return onSharePress(result.asset)
     if (!downloadClipAsset(result.asset)) {
       setStatus(chrome.statusFailed)
       return
@@ -286,13 +289,11 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
     }
   }
 
-  const shareLabel = asset
-    ? asset.kind === 'video'
-      ? chrome.shareClip
-      : chrome.shareCard
-    : chrome.shareChallenge
+  const mediaLabel = asset?.kind === 'video' ? chrome.shareClip : chrome.shareCard
+  // On phones the system file chooser and the challenge link are separate actions.
+  const shareLabel = isWeb && asset ? mediaLabel : chrome.shareChallenge
   const clipLabel = asset
-    ? isWeb ? chrome.saveFile(asset.ext) : shareLabel
+    ? isWeb ? chrome.saveFile(asset.ext) : mediaLabel
     : capabilities.canRecordVideo
       ? chrome.makeClip
       : chrome.saveCard
@@ -611,7 +612,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
           icon={narrow ? undefined : 'icons/banner'}
           size={narrow ? 20 : 24}
           testID="moment-share"
-          onPress={onSharePress}
+          onPress={() => onSharePress(isWeb ? asset : null)}
           disabled={recording}
         />
 

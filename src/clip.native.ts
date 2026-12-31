@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from 'expo'
 import { Asset } from 'expo-asset'
 import { art } from './art'
-import { capabilities, encodeMoment, type ClipBridge } from './nativeMoment'
+import { capabilities, encodeMoment, isMomentFile, type ClipBridge } from './nativeMoment'
 import type { ClipAsset, ExportOptions, MomentInput, ShareOutcome } from './clip.ts'
 
 // Explicit extension targets the portable helpers even with platform resolution enabled.
@@ -21,7 +21,7 @@ export const exportClip = (input: MomentInput, options?: ExportOptions) =>
 
 // The shell owns link sharing, including the fallback when the file has expired.
 export async function shareMomentWeb(_input: MomentInput, asset?: ClipAsset): Promise<ShareOutcome> {
-  if (!bridge || !asset) return { status: 'unavailable' }
+  if (!bridge || !asset || !isMomentFile(asset.url)) return { status: 'unavailable' }
   try {
     return { status: await bridge.share(asset.url) }
   } catch {
@@ -30,10 +30,11 @@ export async function shareMomentWeb(_input: MomentInput, asset?: ClipAsset): Pr
 }
 
 export function downloadClipAsset(asset: ClipAsset): boolean {
-  if (!bridge || !asset?.url) return false
+  if (!bridge || !asset?.url || !isMomentFile(asset.url)) return false
   void bridge.share(asset.url).catch(() => {})
   return true
 }
 
-// The OS cache retains the file while other apps read it. There is no object URL.
+// The module keeps temporary files readable for receiving apps. It ages them out
+// at startup and before rendering. Native file URLs have no browser object to revoke.
 export function revokeClipAsset(_asset: ClipAsset | null | undefined): void {}

@@ -72,6 +72,22 @@ test('clip.ts and clip.web.ts keep exact pure-helper parity', () => {
   }
 })
 
+test('the invitation waits for the score, with two seconds to read the settled card', () => {
+  for (const api of [webClip, nativeClip]) {
+    const hero = api.resolveHeroSprite('wardrobe/knight-0')
+    let opacity = 0
+    for (let i = 0; i < 150; i++) {
+      const frame = api.sampleClipFrame(i * 1000 / 30, 100, hero, false)
+      assert.ok(frame.calloutAlpha >= opacity)
+      opacity = frame.calloutAlpha
+      if (i <= 72) assert.equal(opacity, 0)
+      else assert.equal(frame.scoreShown, 100)
+      if (i >= 90) assert.equal(opacity, 1)
+      assert.equal(api.sampleClipFrame(i * 1000 / 30, 100, hero, true).calloutAlpha, 1)
+    }
+  }
+})
+
 test('share payload is strictly spoiler-free and sanitizes unsafe URLs', () => {
   const secretInput = {
     title: 'To Scale\nSecretAnswer: 30cm',
@@ -294,4 +310,22 @@ test('MIME selection priority, native fallback contract, and safe filenames', as
   )
   assert.equal(srName, 'witlands-daily-perfect-2026-12-31-100.mp4')
   assert.match(srName, /^[a-z0-9-]+\.(mp4|webm|png)$/)
+})
+
+test('a perfect score invites a tie in every language without changing lower targets', () => {
+  const compact = {en:'Match 100', bs:'Osvoji 100', hr:'Osvoji 100', sr:'Освоји 100'}
+  const below = {en:'Beat 99', bs:'Nadmaši 99', hr:'Nadmaši 99', sr:'Надмаши 99'}
+  for (const locale of LOCALES) for (const score of [99, 100, 145]) {
+    const expected = (score < 100 ? below : compact)[locale]
+    for (const api of [webClip, nativeClip]) for (const game of GAMES) {
+      const scene = {locale, game, score, title:'', mode:'daily', day:'2026-12-31', world:0, hero:'', href:'https://example.org/play?game='+game}
+      const payload = api.buildSharePayload(scene)
+      assert.equal(payload.score, Math.min(score, 100))
+      assert.ok(payload.callout.startsWith(expected+' '), payload.callout)
+      assert.ok(payload.text.split('\n').includes(payload.callout))
+      const native = nativeClip.buildSharePayload({...scene, href:'witlands://play?game='+game})
+      assert.equal(native.callout, expected)
+      assert.equal(native.text.split('\n').filter(l=>l===expected).length, 1)
+    }
+  }
 })

@@ -1,5 +1,6 @@
 import {wornKeeper} from '../packages/game-core/expedition'
 import React from 'react'
+import {scoreInvitation} from './challengeCopy.ts'
 import {View} from 'react-native'
 import type {Entry,Save} from '../packages/game-core/progress'
 import {monthNames} from '../packages/game-core/monthly'
@@ -112,7 +113,7 @@ function PlayAgain({save,entry,launch,again=false}:{save:Save,entry:Pick<Replay,
 // For the other modes, the score, mode and elapsed time are the entire record.
 export function PracticeLink({save,entry,launch}:{save:Save,entry:Pick<Replay,'game'|'day'|'score'>,launch:Launch}){
  const {locale}=save
- const c=words[locale],label=translate(locale,'Beat '+entry.score),day=dateText(entry.day,locale)
+ const c=words[locale],label=entry.score===100?scoreInvitation(locale,entry.score):translate(locale,'Beat '+entry.score),day=dateText(entry.day,locale)
  return <Tap face="blue" testID="plus-practice" label={[label,day,c.play,c.practice].join(', ')}
   onPress={()=>{if(archiveRound(save,entry.game,entry.day))launch(entry.game,entry.day)}}>
   <View style={{...spread,width:'100%',paddingHorizontal:15,paddingTop:13,paddingBottom:23,gap:10}}>

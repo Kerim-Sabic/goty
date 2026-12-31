@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { GAME_ORDER, getMomentCopy, resolveHeroSprite, buildSharePayload, sanitizeHref, displayHost } from '../src/clip.ts'
 import { collections } from '../packages/game-core/realmWardrobe.ts'
-import { capabilities, encodeMoment, makeScene } from '../src/nativeMoment.ts'
+import { capabilities, encodeMoment, makeScene, isMomentFile } from '../src/nativeMoment.ts'
 
 const input = {
   title: 'SECRET', game: 'nobody', score: 94, mode: 'daily', href: 'witlands://play?game=nobody',
@@ -41,6 +41,17 @@ test('all realms, games and locales use real packaged artwork and allowlisted la
       const spec = resolveHeroSprite(key)
       asset(spec.portraitKey)
       asset(spec.animKey)
+    }
+  }
+})
+
+test('the final native movie and fallback frame invite another perfect score', () => {
+  for(const [locale, question] of Object.entries({en:'Can you match 100?',bs:'Možeš li do 100?',hr:'Možeš li do 100?',sr:'Можеш ли до 100?'})) {
+    for(const reduced of [false,true]) {
+      const {frames} = makeScene({...input, locale, score:100, reduced})
+      if (!reduced) assert.ok(frames.slice(0,73).every(frame=>!frame.some(layer=>layer.text===question)))
+      assert.ok(frames.at(-1).some(layer=>layer.text===question && layer.alpha===1))
+      assert.ok(frames.at(-1).some(layer=>layer.text==='100'))
     }
   }
 })
@@ -83,7 +94,7 @@ function mock(ext = 'mp4', count = ext === 'mp4' ? 150 : 1) {
     state.listener({ id: 'another-job', frames: 128 })
     state.listener({ id, frames: 75 })
     if (state.aborted) throw Error('cancelled')
-    return { url: 'file:///cache/witlands-clips/ace.' + ext, bytes: 8192, frames: count }
+    return { url: 'file:///cache/witlands-clips/8A1BACE6-2016-47F7-8C59-57CB53260D4A.' + ext, bytes: 8192, frames: count }
   } }
   return state
 }
@@ -117,4 +128,54 @@ test('absent module, broken asset, partial MP4 and cancellation never return suc
   assert.equal(result.reason, 'cancelled')
   assert.ok(bridge.aborted && bridge.removed)
   assert.equal((await encodeMoment(null, asset, input, { signal: ac.signal })).reason, 'cancelled')
+})
+
+test('cache file URLs have a complete UUID, folder and local media extension', () => {
+  const stem = '84c55dcb-aa74-4215-a33b-927ba7b456b6'
+  const base = 'file:///data/user/0/app/cache/witlands-clips/'
+  const good = base + stem + '.mp4'
+  for (const url of [good, 'file:///var/mobile/Containers/Data/Application/X/Library/Caches/witlands-clips/' + stem.toUpperCase() + '.png']) {
+    assert.equal(isMomentFile(url), true)
+  }
+  for (const url of [base + 'ace.mp4', base + '00-1-1-1-1.png', good + '?foo', good + '#foo',
+    good.replace('file:', 'content:'), good.replace('app', '..'), good.replace('.mp4', '.txt'),
+    good.replace('witlands-clips', 'downloads'), good.replace('file:///', 'file://remote/')]) {
+    assert.equal(isMomentFile(url), false, url)
+  }
+})
+
+test('encoder admission and cancellation cover dispatch races and late native replies', async () => {
+  for (const action of ['at reserve','refused','dispatch error','late completion','success']) {
+    const ac = new AbortController(), bridge = mock()
+    const calls = []
+    let current
+    bridge.reserve = id => {
+      current = id
+      calls.push('reserve')
+      if (action === 'at reserve') ac.abort()
+      return action !== 'refused'
+    }
+    const render = bridge.render
+    bridge.render = async (id, json) => {
+      assert.equal(id, current)
+      calls.push('render')
+      if (action === 'dispatch error') throw Error()
+      const answer = await render(id, json)
+      if (action === 'late completion') ac.abort()
+      return answer
+    }
+    bridge.cancel = id => { assert.equal(id, current); calls.push('cancel') }
+    const outcome = await encodeMoment(bridge, asset, input, { signal: ac.signal })
+    ac.abort()
+    assert.equal(bridge.removed, true)
+    assert.equal(outcome.ok, action === 'success')
+    if (!outcome.ok) assert.equal(outcome.reason, ['at reserve','late completion'].includes(action) ? 'cancelled' : 'failed')
+    assert.deepEqual(calls, {
+      'at reserve': ['reserve','cancel'],
+      'refused': ['reserve'],
+      'dispatch error': ['reserve','render','cancel'],
+      'late completion': ['reserve','render','cancel'],
+      'success': ['reserve','render'],
+    }[action])
+  }
 })

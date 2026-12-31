@@ -1,5 +1,7 @@
 import type { GameId, Locale, Mode } from '../packages/game-core/common.ts'
 
+import { finalizeMoment } from './momentMp4.ts'
+import { scoreInvitation } from './challengeCopy.ts'
 import { isEarnablePortrait } from '../packages/game-core/realmWardrobe.ts'
 
 export const CLIP_WIDTH = 720
@@ -140,7 +142,7 @@ export type ExportOptions = {
 }
 
 export type ShareOutcome = {
-  status: 'shared' | 'dismissed' | 'copied' | 'downloaded' | 'unavailable'
+  status: 'opened' | 'shared' | 'dismissed' | 'copied' | 'downloaded' | 'unavailable'
   detail?: string
 }
 
@@ -191,7 +193,7 @@ const COPY: Record<Locale, MomentCopy> = {
       perfect: 'Perfect',
       top: 'Top That',
     },
-    beatCallout: (score) => `Beat ${score} in browser`,
+    beatCallout: (score) => scoreInvitation('en', score, 'browser'),
     shareChallenge: 'Share challenge',
     shareClip: 'Share 5s clip',
     shareCard: 'Share card',
@@ -203,7 +205,7 @@ const COPY: Record<Locale, MomentCopy> = {
     copyLink: 'Copy link',
     copied: 'Copied',
     nativeNote: 'Shares card summary & playable browser link. 5s clip export runs on supported browsers.',
-    statusShared: 'Shared cleanly.',
+    statusShared: 'Share sheet opened.',
     statusDismissed: 'Share closed.',
     statusCopied: 'Link copied to clipboard.',
     statusDownloaded: (ext) => `${ext.toUpperCase()} saved to device.`,
@@ -229,7 +231,7 @@ const COPY: Record<Locale, MomentCopy> = {
       perfect: 'Savršeno',
       top: 'Nadmaši',
     },
-    beatCallout: (score) => `Nadmaši ${score} u pregledniku`,
+    beatCallout: (score) => scoreInvitation('bs', score, 'browser'),
     shareChallenge: 'Podijeli izazov',
     shareClip: 'Podijeli klip 5s',
     shareCard: 'Podijeli karticu',
@@ -241,7 +243,7 @@ const COPY: Record<Locale, MomentCopy> = {
     copyLink: 'Kopiraj link',
     copied: 'Kopirano',
     nativeNote: 'Dijeli karticu i link za igru u pregledniku. Klip od 5s pravi se u podržanim preglednicima.',
-    statusShared: 'Podijeljeno.',
+    statusShared: 'Otvorene opcije dijeljenja.',
     statusDismissed: 'Dijeljenje zatvoreno.',
     statusCopied: 'Link kopiran.',
     statusDownloaded: (ext) => `${ext.toUpperCase()} sačuvan.`,
@@ -267,7 +269,7 @@ const COPY: Record<Locale, MomentCopy> = {
       perfect: 'Savršeno',
       top: 'Nadmaši',
     },
-    beatCallout: (score) => `Nadmaši ${score} u pregledniku`,
+    beatCallout: (score) => scoreInvitation('hr', score, 'browser'),
     shareChallenge: 'Podijeli izazov',
     shareClip: 'Podijeli klip 5s',
     shareCard: 'Podijeli karticu',
@@ -279,7 +281,7 @@ const COPY: Record<Locale, MomentCopy> = {
     copyLink: 'Kopiraj vezu',
     copied: 'Kopirano',
     nativeNote: 'Dijeli karticu i poveznicu za igru u pregledniku. Klip od 5s stvara se u podržanim preglednicima.',
-    statusShared: 'Podijeljeno.',
+    statusShared: 'Otvorene opcije dijeljenja.',
     statusDismissed: 'Dijeljenje zatvoreno.',
     statusCopied: 'Veza kopirana.',
     statusDownloaded: (ext) => `${ext.toUpperCase()} spremljen.`,
@@ -305,7 +307,7 @@ const COPY: Record<Locale, MomentCopy> = {
       perfect: 'Савршено',
       top: 'Надмаши',
     },
-    beatCallout: (score) => `Надмаши ${score} у прегледачу`,
+    beatCallout: (score) => scoreInvitation('sr', score, 'browser'),
     shareChallenge: 'Подели изазов',
     shareClip: 'Подели клип 5s',
     shareCard: 'Подели картицу',
@@ -317,7 +319,7 @@ const COPY: Record<Locale, MomentCopy> = {
     copyLink: 'Копирај линк',
     copied: 'Копирано',
     nativeNote: 'Дели картицу и линк за игру у прегледачу. Клип од 5s настаје у подржаним прегледачима.',
-    statusShared: 'Подељено.',
+    statusShared: 'Отворене опције дељења.',
     statusDismissed: 'Дељење затворено.',
     statusCopied: 'Линк копиран.',
     statusDownloaded: (ext) => `${ext.toUpperCase()} сачуван.`,
@@ -627,7 +629,8 @@ export function sampleClipFrame(
   const flyerY = Math.sin(progress * Math.PI * 4) * -12
   const parallaxY = Math.sin(progress * Math.PI * 2) * -14
 
-  const calloutAlpha = t < 2400 ? 0.28 : t >= 3500 ? 1 : 0.28 + 0.72 * easeOutCubic((t - 2400) / 1100)
+  // Let the medal finish counting before the invitation names the final score.
+  const calloutAlpha = easeOutCubic((t - 2400) / 600)
   const shimmerX = t >= 2200 && t <= 3400 ? (t - 2200) / 1200 : -1
 
   return {
@@ -1438,7 +1441,8 @@ async function recordWithMime(
     cleanup()
 
     if (recorderError) return { error: recorderError }
-    const blob = new Blob(chunks, { type: actualMime })
+    const { blob, ms } = await finalizeMoment(new Blob(chunks, { type: actualMime }))
+    if (signal?.aborted) return { cancelled: true }
     if (!blob.size) return { error: 'Recorded blob was empty' }
 
     const url = URL.createObjectURL(blob)
@@ -1451,7 +1455,7 @@ async function recordWithMime(
         baseMimeType: baseMime(actualMime),
         ext,
         filename: clipFilename(input, ext),
-        durationMs: CLIP_DURATION_MS,
+        durationMs: ms ?? CLIP_DURATION_MS,
         width: CLIP_WIDTH,
         height: CLIP_HEIGHT,
         bytes: blob.size,
