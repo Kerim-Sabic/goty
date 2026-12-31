@@ -8,6 +8,7 @@ import {pawMix} from './crossingMix'
 import {fieldSource} from './fieldScore'
 import {createFieldLayer} from './fieldLayer'
 import {scoreForeground,lowerScore} from './score'
+import {onAudioRetry,sustain} from './audioRecovery'
 
 const bank={...effects,...contact}
 const web=Platform.OS==='web'
@@ -45,7 +46,10 @@ function buffer(id:number,field=false){
   const ac=ctx!
   if(!decoded.has(id)){
    const uri=Asset.fromModule(id).uri
-   decoded.set(id,fetch(uri).then(r=>r.arrayBuffer()).then(data=>ac.decodeAudioData(data)).then(clip=>{
+   decoded.set(id,fetch(uri).then(r=>{
+     if(!r.ok)throw new Error('Audio unavailable')
+     return r.arrayBuffer()
+   }).then(data=>ac.decodeAudioData(data)).then(clip=>{
      // Do not retain all 33 long takes as uncompressed PCM after a tour of the arcade.
      if(field||clip.duration>5){
        longClips.add(id)
@@ -218,13 +222,17 @@ function play(name:string,rate:number,loop=false,step?:number){
      if(typeof Audio==='undefined')return ()=>{}
      const p=element(id)
      p.loop=loop;p.preservesPitch=false;p.volume=volume;p.playbackRate=rate
-     if(p.currentTime)p.currentTime=0
-     let stopped=false
-     if(loop)bedVolume=v=>{p.volume=base*v}
+     if(p.error)p.load()
+     else if(p.currentTime)p.currentTime=0
+     if(loop){
+       bedVolume=v=>{p.volume=base*v}
+       const playback=sustain(p,()=>foreground&&ambienceGain>0)
+       playback.start()
+       return ()=>{playback.stop();p.loop=false}
+     }
      if(repeat)keyed.set(slot,()=>p.pause())
-     const resume=()=>{if(!stopped&&foreground&&(loop||audible))void p.play().catch(()=>{})}
-     void p.play().catch(()=>{if(loop&&!stopped)window.addEventListener('pointerdown',resume,{once:true})})
-     return ()=>{stopped=true;window.removeEventListener('pointerdown',resume);p.pause();p.loop=false}
+     void p.play().catch(()=>{})
+     return ()=>p.pause()
    }
    if(ac.state==='suspended')void ac.resume().catch(()=>{})
    let cancelled=false
@@ -257,14 +265,26 @@ function play(name:string,rate:number,loop=false,step?:number){
      if(cancelled||(!loop&&ver!==epoch)||late){release();return}
      source.buffer=b;playing.add(source);source.start()
    }
+   if(loop){
+     const retry=onAudioRetry(start)
+     function start(){
+       if(cancelled)return
+       void buffer(id).then(begin,()=>{if(!cancelled)retry.arm()})
+     }
+     start()
+     return ()=>{
+       cancelled=true
+       retry.cancel()
+       if(!playing.has(source)){release();return}
+       const time=ac.currentTime
+       gain.gain.setTargetAtTime(.001,time,.035)
+       source.stop(time+.18)
+     }
+   }
    const clip=instant.get(id)
    if(clip)begin(clip)
    else void buffer(id).then(begin).catch(release)
-   return ()=>{cancelled=true;if(playing.has(source)){
-    const time=ac.currentTime
-    gain.gain.setTargetAtTime(.001,time,.035)
-    source.stop(time+.18)
-   }}
+   return ()=>{cancelled=true;if(playing.has(source))source.stop()}
  }
  const p=player(id)
  if(loop)bedVolume=v=>{p.volume=base*v}

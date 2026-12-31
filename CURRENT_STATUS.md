@@ -21,7 +21,7 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | Accounts | Verified in browser fixtures | [Consent and recovery](docs/account-journey.md). Provider requests are intercepted. Staging and processor deletion are still open. |
 | Shop, rooms, seasons | Verified in isolated fixtures | [Checkout](docs/checkout-safety.md) handles a competing tab, blocked storage, cancellation and delayed proof. Private rooms use a local host. Store sandbox, cloud and devices are open. |
 | Navigation and skies | Visually inspected on web | [Pier](design-log/navigation/README.md) chosen from five working designs. [Four phases across six realms](design-log/navigation/skies.png). [Controls](docs/interface-gate.md) and [web performance](docs/navigation-cost.md) checked. Cold map entry and handset safe areas remain open. |
-| Music, effects and vibration | Browser playback verified | [Eight music files](AUDIO_DIRECTION.md), 138 original bank files, 33 contacts and 18 field sounds. The new 581-frame crossing recording reached −9.9 dBTP. Test physical output and interruption recovery. |
+| Music, effects and vibration | Browser playback verified | [Eight music files](AUDIO_DIRECTION.md), 138 original bank files, 33 contacts and 18 field sounds. The new 581-frame crossing recording reached −9.9 dBTP. Failed initial requests and WebKit loop recovery verified. Test physical output and native interruptions. |
 | Clean install | Verified on Windows | At `6816998`, a fresh dependency install and export produced the same 711-file ZIP after the packager normalized text line endings. Recheck at every release. |
 
 There are no retention, player preference or revenue findings from these checks. Timing, device, audio and editorial reviews remain open.

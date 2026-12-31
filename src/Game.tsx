@@ -418,11 +418,27 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    if(page==='SiegeMatch'||page==='LiveSiege')ambient('')
  },[page])
  useEffect(()=>{
+   if(Platform.OS!=='web')return
+   let focused=true
+   const sync=()=>audioForeground(focused&&!document.hidden)
+   const blur=()=>{focused=false;sync()}
+   const focus=()=>{focused=true;sync()}
+   sync()
+   document.addEventListener('visibilitychange',sync)
+   window.addEventListener('blur',blur)
+   window.addEventListener('focus',focus)
+   return ()=>{
+     document.removeEventListener('visibilitychange',sync)
+     window.removeEventListener('blur',blur)
+     window.removeEventListener('focus',focus)
+   }
+ },[])
+ useEffect(()=>{
    const bed=page==='Round'||page==='RouteRound'||page==='Survey'?'land-scale':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:phase==='night'?'night':'sky'
    if(!['LiveSiege','SiegeMatch'].includes(page))ambient(bed)
    const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld({...j,save:mirrorRights(j.save,j.save.owned)},current(worldOf(j))))}
    const b=AppState.addEventListener('change',s=>{
-     audioForeground(s==='active')
+     if(Platform.OS!=='web')audioForeground(s==='active')
      if(s==='active')sync()
    })
    const clock=setInterval(sync,60000)

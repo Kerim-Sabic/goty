@@ -1,6 +1,7 @@
 // Short phrases separated by natural ambience. Never speed up music with a game clock.
 import {Platform} from 'react-native'
 import {Asset} from 'expo-asset'
+import {sustain} from './audioRecovery'
 import {createAudioPlayer} from 'expo-audio'
 
 const tracks=[
@@ -32,30 +33,17 @@ function load(index:number):Voice{
  const voice:Voice={index,level:0,volume:()=>{},start:()=>{},stop:()=>{}}
  if(web){
    const player=new Audio(Asset.fromModule(tracks[index]).uri)
-   const remove=()=>{
-     window.removeEventListener('pointerdown',retry)
-     window.removeEventListener('keydown',retry)
-   }
-   const retry=()=>{
-     if(active!==voice)return
-     void player.play().then(remove).catch(()=>{
-       if(active===voice){
-        window.addEventListener('pointerdown',retry,{once:true})
-        window.addEventListener('keydown',retry,{once:true})
-       }
-     })
-   }
+   const playback=sustain(player,()=>active===voice&&foreground)
    player.volume=0
    player.onended=end
    player.onloadedmetadata=()=>{
      if(active===voice&&positions[index]>0&&positions[index]<player.duration-.1)player.currentTime=positions[index]
    }
-   voice.start=retry
+   voice.start=playback.start
    voice.volume=v=>{player.volume=v}
    voice.stop=()=>{
-     remove()
+     playback.stop()
      player.onloadedmetadata=player.onended=null
-     player.pause()
      if(player.currentTime>0)positions[index]=player.currentTime
      player.removeAttribute('src')
      player.load()

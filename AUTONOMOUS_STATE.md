@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 14:21:59 UTC · Wall time elapsed 1h 49m 46s · Remaining 46h 10m 14s
+Checkpoint 2026-12-31 14:27:00 UTC · Wall time elapsed 1h 54m 47s · Remaining 46h 5m 13s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,4 +16,4 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-Remote checked at `6816998`. A fresh checkout passed npm ci, TypeScript and a production web export. The canonical archive matches across two working trees. At this checkpoint 492 tests passed with PostgreSQL, both Hermes exports and a native prebuild passed, and both browser engines exercised the extracted archive. Next verify audio after an interrupted request. Calibrate blind Scale play before enabling new rules and inspect the Cloudbreak designs. Keep account services, billing and signed builds in the release checklist.
+Remote checked at `0302c06`. Paired simulation reproduced the legacy Hard advantage. Versioned ranked play is under development. Corrected failed web media after network loss, focus changes and loop rewinds. Check the next integrated package on both browsers before promotion. Cloudbreak artwork now has 24 exports awaiting player-facing integration. No live release, configuration or sale.
