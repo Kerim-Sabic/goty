@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Credits on the device
+
+- Settings now includes [Credits and licenses](design-log/credits/README.md) in all four game languages. Search for a software library, select the original notice text, then return to the same position. The credits remain available when a running game loses its connection.
+- The [notice generator](docs/native-notice-review.md) compares both mobile exports with the modules selected by native linking. It includes the Android billing archive's 63 component notices in the Android build. The portable web credits also cover the splash screen package. A final audit of the signed apps is still required.
+
 ## 2026-12-31 · Lantern Fair and live duel invitations
 
 - Players who have filled the three building slots can now light the [Lantern Fair](design-log/lantern-fair/README.md) together. Each light uses exactly 50 crew gold after confirmation. The five decorations last until the map resets and confer no combat or progression bonus.

@@ -50,4 +50,4 @@ Check [current status](CURRENT_STATUS.md) and the [development changelog](CHANGE
 - [Rules shared with the server](packages/game-core/) and [Expo screens](src/)
 - [Economy and retention research](docs/monopoly-go.md), [product decisions](DECISIONS.md) and [store submission kit](store/listing/README.md)
 - [Realms](art/realm/README.md), [wardrobe](art/wardrobe/README.md), [celestial heroes](art/celestial-heroes/README.md) and [monthly looks](art/monthly/README.md)
-- [Sound production](audio/README.md), [asset credits](docs/credits.md), [web sharing](docs/moments.md) and [native clips](docs/nativeMoment.md)
+- [Sound production](audio/README.md), [credits in Settings](design-log/credits/README.md), [asset sources](docs/credits.md), [web sharing](docs/moments.md) and [native clips](docs/nativeMoment.md)

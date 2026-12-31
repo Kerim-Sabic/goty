@@ -7,6 +7,8 @@ import {T,Tap,CTA,IconFace,spread,center,white,gold,ink,useScreen} from './ui'
 import {navy} from './Chrome'
 import {Titlebar,Option,type Hub} from './Lodge'
 import {Account} from './Account'
+import {Credits} from './Credits'
+import {creditText} from './CreditCopy'
 import type {Journey} from './campaign'
 import {reminder,reminderLanguage} from './reminder'
 import {getConsent,setConsent} from './analytics'
@@ -84,6 +86,7 @@ function AnalyticsSwitch({locale}:{locale:Save['locale']}){
 export function Settings({save,set,patchSettings,go,back,restore,manage,initialAccount,accountId,forgetRounds}:Hub&{patchSettings:(patch:Partial<Save['settings']>)=>void,forgetRounds?:(id:string)=>void,accountId?:string,initialAccount?:boolean,manage?:boolean,back:()=>void,restore:(j:Journey)=>void}){
  const {h}=useScreen(),small=h<690
  const [account,open]=useState(!!manage||!!initialAccount),[msg,say]=useState('')
+ const [credits,showCredits]=useState(false)
  useEffect(()=>{if(accountId)say('')},[accountId])
  const [reminderNotice,notice]=useState('')
  const [enabling,starting]=useState(false)
@@ -148,6 +151,8 @@ export function Settings({save,set,patchSettings,go,back,restore,manage,initialA
     <AnalyticsSwitch locale={save.locale}/>
     {privacy&&<Option label="Privacy and data" action={()=>void Linking.openURL(privacy).catch(()=>say('Connection interrupted'))}/>}
     <Option label="Shop" action={()=>go('Shop')} icon="icons/crown"/>
+    <Option tid="credits" label={creditText(save.locale).entry} action={()=>showCredits(true)}/>
+    {credits&&<Credits locale={save.locale} close={()=>showCredits(false)}/>}
    </>}
    {!!msg&&<T color={gold}>{msg}</T>}
   </ScrollView>
