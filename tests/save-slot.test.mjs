@@ -52,6 +52,56 @@ test('legacy progress and a first-ever corrupted profile still work',()=>{
  assert.equal(clean.write(make(100)),undefined)
  assert.equal(values.get(safetyKey),JSON.stringify(make(100)))
 })
+test('an interrupted cleanup repairs the stale mirror on restart before progress changes',()=>{
+ const {open,values,store}=device()
+ const current=make(136)
+ const withPending={...current,unconfirmed:[{owner:'a'},{owner:'b'}]}
+ const pruned={...current,unconfirmed:[{owner:'b'}]}
+ open().write(withPending)
+ // Simulate termination after the primary has committed and before the mirror.
+ values.set(storageKey,JSON.stringify(pruned))
+ const writes=[]
+ const set=store.setItem
+ store.setItem=(key,v)=>{writes.push(key);set(key,v)}
+ const session=open()
+ assert.deepEqual(session.journey,pruned)
+ assert.equal(session.write(session.journey),undefined)
+ assert.equal(session.write(session.journey),undefined)
+ assert.deepEqual(writes,[safetyKey])
+ values.set(storageKey,'{bad')
+ assert.deepEqual(open().journey,pruned)
+})
+test('a temporary mirror failure retries separately without undoing a primary save or a newer tab',()=>{
+ const {open,values,store}=device()
+ const current=open()
+ const set=store.setItem
+ let denied=true
+ store.setItem=(k,v)=>{
+  if(denied&&k===safetyKey)throw Error('mirror unavailable')
+  set(k,v)
+ }
+ assert.equal(current.write(make(17)),undefined)
+ assert.equal(values.get(storageKey),JSON.stringify(make(17)))
+ assert.equal(values.has(safetyKey),false)
+ denied=false
+ assert.equal(current.write(make(17)),undefined)
+ assert.equal(values.get(safetyKey),JSON.stringify(make(17)))
+ open().write(make(23))
+ assert.equal(current.write(make(17)),'changed')
+ assert.equal(values.get(safetyKey),JSON.stringify(make(23)))
+})
+test('mirror repair does not downgrade a newer format or rewrite a healthy copy',()=>{
+ const {open,values,store}=device()
+ open().write(make(10))
+ const newer=JSON.stringify({save:{version:3,xp:20}})
+ let writes=0
+ store.setItem=()=>{writes++}
+ open().write(make(10))
+ values.set(safetyKey,newer)
+ open().write(make(10))
+ assert.equal(values.get(safetyKey),newer)
+ assert.equal(writes,0)
+})
 test('the same Wikidata entry can describe two distinct cards, and the old tower never duplicates',()=>{
  const cards=[{id:'Q7',name:'Mug',art:'scale/mug'},{id:'Q7',name:'Mug'},{id:'witlands-tower',art:'scale/tower',name:'Tower'}]
  const migrated=atlasCards(cards)

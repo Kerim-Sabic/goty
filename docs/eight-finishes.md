@@ -4,7 +4,7 @@ Run `node tests/eight-finishes.mjs` with Node 24, Playwright and the local in-me
 
 ## Protocol
 
-Each case has a fresh context, a disposable guest and a local onboarding-complete preference fixture. Chromium uses 390 × 844 English. WebKit uses 320 × 568 Serbian, large text, Calm and reduced motion. The browser enters Play, chooses the game and launches Endless. All inputs go through the game UI. The host issues each deal. The harness uses its seed, locale, variant, revision and snapshot to drive reproducible actions. It uses game-core solutions for One Line, Lasso and Lockpick, one win followed by a miss for Top That and reviewed spellings for Nobody Said That. These are settlement checks, not player skill estimates.
+Each case has a fresh context, a disposable guest and a local onboarding-complete preference fixture. Chromium uses 390 × 844 English. WebKit uses 320 × 568 Serbian, large text, Calm and reduced motion. The browser enters Play, chooses the game and launches Endless. All inputs go through the game UI. The host issues each deal. The harness uses its seed, locale, variant, revision and snapshot to drive reproducible actions. It uses game-core solutions for One Line, Lasso and Lockpick, one win followed by a miss for Top That and reviewed spellings for Nobody Said That. In Perfect the keyboard cuts from the left edge to the right at the midpoint of the visible tile’s height. A fixed centre stroke missed a tile shifted toward the upper left on a compact WebKit run. The game correctly required a new stroke. This exercise measures settlement only.
 
 | Failure | First finish | Required result of manual Retry |
 | --- | --- | --- |
@@ -35,6 +35,10 @@ The supplied a000455 baseline passed all 32 combinations across the matrix and f
 Cells give the confirmed score for separate deals. Only the two deliveries of the same ticket should match. All 16 post-commit retries returned the first score and time. The 16 pre-delivery interruptions yielded first writes. Across those 32 completed cases each profile gained exactly one entry and one scout and retained its save after another reload. All four Nobody cases preserved the reviewed answer without the typed suffix.
 
 There were 32 prompt and 32 result captures. Examples include `webkit-nobody-reply-prompt.png`, `webkit-nobody-reply-result.png`, `webkit-lasso-reply-result.png` and `chromium-top-request-result.png`. The folder also contains early development captures with a failure suffix. Perfect initially missed some immediate strokes in mobile WebKit. Waiting for a stable pad and using paced keyboard input passed both WebKit cases twice. Calm Lasso requires Continue after the last pull.
+
+### Packaged rerun
+
+At `07e7cce`, the extracted archive passed all 32 paths after correcting the Perfect keyboard stroke. For Medium Endless seeds 0 through 4,999 in normal and Calm play, there were 6,789 slice tiles. The original fixed stroke missed 282 of them. The full-width stroke positioned at the nearest 5% row to the tile’s vertical midpoint missed none. No game rule changed.
 
 ### Separate fast-input observations
 

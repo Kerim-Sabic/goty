@@ -11,6 +11,7 @@ export function openSave<T extends {save:{version:number}}>(
  let previous:string|null=null
  let value:T|undefined,notice:SaveNotice|undefined
  let preserve=false
+ let mirrorCurrent=false
  function parse(raw:string|null){
   if(!raw)return
   try{
@@ -50,11 +51,27 @@ export function openSave<T extends {save:{version:number}}>(
      preserve=false
    }
    const nextText=JSON.stringify(next)
-   if(nextText===previous)return
-   store.setItem(storageKey,nextText)
-   previous=nextText
-   // The primary write comes first, so a full device can still save.
-   try{store.setItem(safetyKey,nextText)}catch{}
+   const knownCopy=mirrorCurrent
+   if(nextText!==previous){
+     // The primary write comes first, so a full device can still save.
+     store.setItem(storageKey,nextText)
+     previous=nextText
+     mirrorCurrent=false
+   }
+   if(mirrorCurrent)return
+   // A previous session can stop between these two writes. Repair the mirror
+   // on the first layout pass, even when the primary already matches.
+   try{
+     const copy=knownCopy?null:store.getItem(safetyKey)
+     if(copy!==nextText){
+       if(copy){
+         try{if(JSON.parse(copy)?.save?.version>2)return}catch{/* Replace a damaged mirror. */}
+       }
+       if(store.getItem(storageKey)!==previous)return 'changed'
+       store.setItem(safetyKey,nextText)
+     }
+     mirrorCurrent=true
+   }catch{/* Keep the successful primary and try the mirror on the next write. */}
   }catch{return 'blocked'}
  }
  return {journey,notice,write}

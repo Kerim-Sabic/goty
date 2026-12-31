@@ -328,6 +328,13 @@ async function run(browser,sr){
    await checkDevice([b])
    assert.equal(retries,0)
    if(!sr)await identify(2)
+   // Reproduce a shutdown after the primary committed the deletion, before
+   // its safety copy was updated. No gameplay after boot should be required.
+   await p.evaluate(([key,pending])=>{
+     const mirror=key+'.recovery'
+     const stale={...JSON.parse(localStorage.getItem(key)),unconfirmed:pending}
+     localStorage.setItem(mirror,JSON.stringify(stale))
+   },[journey,queue])
    await p.reload()
    await test('recover-finish').waitFor()
    await checkDevice([b])

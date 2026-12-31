@@ -4,6 +4,8 @@ import {chromium,webkit} from 'playwright'
 import {isDeepStrictEqual as same} from 'node:util'
 import {registry,deal,pluginOf} from '../server/registry.ts'
 import {solveLine} from '../packages/game-core/line.ts'
+import {effectiveTests} from '../packages/game-core/perfect.ts'
+import {sliceOffset} from '../packages/game-core/slicePresentation.ts'
 import {topTurns} from '../packages/game-core/top.ts'
 import {reviewedRoster,nobodyResult} from '../packages/game-core/nobody.ts'
 
@@ -103,9 +105,20 @@ async function exercise(browser,game,phase){
          // The same keyboard stroke works with touch emulation and a mouse.
          await pad.click({trial:true})
          await pad.focus()
-         await pad.press('ArrowRight',{delay:120})
-         await pad.press('Space',{delay:80})
          const arc=await id('circle-pad').count()
+         if(arc)await pad.press('ArrowRight',{delay:120})
+         else {
+           // A floating tile need not cross the centre of the slate. Start at
+           // its left margin and traverse the midpoint of its visible height.
+           const test=effectiveTests(round,small||round.calm||t.variant==='calm')[i]
+           assert.equal(test.kind,'slice')
+           const ys=test.vertices.map(v=>v.y)
+           const y=sliceOffset(test,round).y+(Math.min(...ys)+Math.max(...ys))/2
+           const rows=Math.round((y-.5)/.05)
+           for(let j=0;j<4;j++)await key('ArrowLeft')
+           for(let j=0;j<Math.abs(rows);j++)await key(rows<0?'ArrowUp':'ArrowDown')
+         }
+         await pad.press('Space',{delay:80})
          if(arc){
            let x=0,y=0
            for(let i=1;i<=32;i++){
@@ -114,7 +127,7 @@ async function exercise(browser,game,phase){
              while(x!==u){await key(x<u?'ArrowRight':'ArrowLeft');x+=Math.sign(u-x)}
              while(y!==v){await key(y<v?'ArrowDown':'ArrowUp');y+=Math.sign(v-y)}
            }
-         }else for(let i=0;i<13;i++)await key('ArrowRight')
+         }else for(let j=0;j<20;j++)await key('ArrowRight')
          await pad.press('Space',{delay:80})
        }else{
          const watch=await id('stopwatch-touch').count(),color=await id('color-target').count()

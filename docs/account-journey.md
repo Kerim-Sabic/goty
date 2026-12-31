@@ -49,3 +49,9 @@ The test exercises UI and device storage. Server-side deletion and settlement ar
 All four profiles passed with `--device`, using Chromium and WebKit at 390 × 844 English and 320 × 568 Serbian large with reduced motion. The account fixture observed 28 cloud-save and deletion requests per English run and 31 per Serbian run, including reads and deliberately rejected operations. Each run issued exactly one finish request, from B. Neither the ticket identifiers nor the injected provider error appeared in the checked screens. Review `.cache/quality/mesa/account/device/shots/webkit-sr-pending-a.png`, `webkit-sr-pending-b.png` and `webkit-sr-interrupted.png` in the same directory.
 
 One early WebKit run found the old journal when the purchase marker disappeared. The updated client writes the pruned device journey before clearing that marker. The delayed deletion test inspects both device slots at the instant of marker removal. All four profiles passed on the fresh device-b export, covering 118 intercepted requests. The writes span multiple storage keys. Device shutdown or unavailable storage can still interrupt cleanup. Set `ACCOUNT_BUILD` to the name of a fresh fixture directory when keeping an older export for comparison.
+
+### Interrupted mirror update
+
+On the first layout after startup the client checks the recovery copy even if the current save has no changes. If only the primary update finished, the next write repairs the mirror. A failed mirror update can retry without rewriting the primary. A different tab’s progress and a newer mirror format are preserved.
+
+The restart run reintroduced A’s stale queue into the recovery copy only, then reloaded under B. All four profiles retained B alone in both slots before a retry. The fixture models the resulting storage contents. Physical power loss, permanent storage failure and closing before the primary write remain unverified.
