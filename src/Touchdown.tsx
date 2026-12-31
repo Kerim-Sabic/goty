@@ -80,6 +80,25 @@ half4 main(float2 xy) {
 }`
 
 type Lens = { x:number; y:number; r:number; camera:Camera }
+// An immediate rematch can reuse both decoded textures. Keep this grace
+// period short so leaving the globe releases the references on small phones.
+type GlobeImages = {overview:SkImage; fine:SkImage}
+let recent:GlobeImages|undefined
+function useGlobeImages(onError:()=>void) {
+  const [prior] = useState(()=>recent)
+  const low = useImage(prior?null:distant,onError)
+  const high = useImage(prior?null:texture,onError)
+  const overview = prior?.overview??low, fine = prior?.fine??high
+  useEffect(()=>{
+    if (!overview || !fine) return
+    return ()=>{
+      const pair={overview,fine}
+      recent=pair
+      setTimeout(()=>{if(recent===pair)recent=undefined},12000)
+    }
+  },[overview,fine])
+  return {overview,fine}
+}
 function screenPoint(lens:Lens,p:Point) {
   const v = project(lens.camera,p)
   return {x:lens.x+v.x*lens.r,y:lens.y+v.y*lens.r}
@@ -178,8 +197,7 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   const c = copy[locale], tiny = h < 655, compact = h<750
   const dest = touchdownPlace(round)
   const [mapError,setMapError] = useState(false)
-  const overview = useImage(distant,()=>setMapError(true))
-  const fine = useImage(texture,()=>setMapError(true))
+  const {overview,fine} = useGlobeImages(()=>setMapError(true))
   const map = overview && fine
   const [phase,setPhase] = useState<Phase>('aim')
   const [camera,setCamera] = useState<Camera>({...round.start,zoom:1})
@@ -244,7 +262,7 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
     if (!map || sent.current) return
     if (done && visible) {
       sent.current=true
-      finish({lat:camera.lat,lon:camera.lon})
+      finish({lat:live.current.lat,lon:live.current.lon})
     } else if (dropping && calm) {
       land()
     } else if (phase==='aim') {
@@ -293,8 +311,29 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
       tap('dial-turn')
     }
   }
+  const moveRef = useRef(move)
+  moveRef.current = move
+  useEffect(()=>{
+    if (Platform.OS !== 'web' || !map || done) return
+    const onKey = (e:KeyboardEvent) => {
+      if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      const cur = live.current
+      const delta = 6 / cur.zoom
+      if (e.key === 'ArrowUp') { e.preventDefault(); moveRef.current({...cur,lat:cur.lat+delta}) }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); moveRef.current({...cur,lat:cur.lat-delta}) }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); moveRef.current({...cur,lon:cur.lon-delta}) }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); moveRef.current({...cur,lon:cur.lon+delta}) }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); moveRef.current({...cur,zoom:cur.zoom*1.6}) }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); moveRef.current({...cur,zoom:cur.zoom/1.6}) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  },[map,done])
+
   const zoomButton = (by:1|-1) => <Tap testID={by>0 ? 'zoom-in' : 'zoom-out'}
-    label={c.zoom+(by>0?' +':' −')} onPress={()=>move({...camera,zoom:camera.zoom*Math.pow(1.6,by)})}
+    label={c.zoom+(by>0?' +':' −')} onPress={()=>move({...live.current,zoom:live.current.zoom*Math.pow(1.6,by)})}
     disabled={done || (by===1 ? camera.zoom>=MAX_ZOOM : camera.zoom<=1)}
     style={{width:49,...center}}>
     <LinearGradient colors={['#386EA1','#133356']} style={{...center,width:46,height:46,borderRadius:23,
@@ -325,13 +364,14 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
         <LinearGradient colors={[GROUND+'00',GROUND]} style={{position:abs,bottom:-1,width:w,height:tiny ? 29 : 49}}/>
       </View>
       <View ref={surface} collapsable={false} testID="globe" style={{...fill,...(Platform.OS==='web' ? {touchAction:'none'} : {})}}
+        onLayout={()=>{surface.current?.measureInWindow((px,py)=>{offset.current={x:px,y:py}})}}
         accessible accessibilityRole="adjustable" accessibilityLabel={c.steer+' · '+place}
         accessibilityValue={{text:coords}}
         accessibilityActions={(['north','south','west','east'] as const).map(name=>({name,label:c[name]}))}
         onAccessibilityAction={e=>{
-          const a = e.nativeEvent.actionName, delta=6/camera.zoom
-          move({...camera,lat:camera.lat+(a==='north'?delta:a==='south'?-delta:0),
-            lon:camera.lon+(a==='west'?-delta:a==='east'?delta:0)})
+          const a = e.nativeEvent.actionName, cur=live.current, delta=6/cur.zoom
+          move({...cur,lat:cur.lat+(a==='north'?delta:a==='south'?-delta:0),
+            lon:cur.lon+(a==='west'?-delta:a==='east'?delta:0)})
         }}
         onStartShouldSetResponder={()=>!!map && !done}
         onResponderGrant={begin} onResponderMove={steer} onResponderRelease={endDrag}
@@ -341,7 +381,7 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
           <Tap testID="touchdown-back" label={c.back} onPress={exit} style={{...center,position:abs,left:7,width:45}}>
             <Pic name="icons/back" size={37}/>
           </Tap>
-          <T title size={tiny || (large && target!==undefined) ? 19 : 23} color={white} style={{transform:[{skewX:'-8deg'}]}}>{locale==='sr'?'ТАЧДАУН':'TOUCHDOWN'}</T>
+          <T title size={tiny && large && target!==undefined ? 17 : tiny || (large && target!==undefined) ? 19 : 23} color={white} style={{transform:[{skewX:'-8deg'}]}}>{locale==='sr'?'ТАЧДАУН':'TOUCHDOWN'}</T>
           {target!==undefined && <View style={{position:abs,right:10,...row}}>
             <Pic name="icons/medal" size={21}/><T title size={15} color={gold}>{target}</T>
           </View>}

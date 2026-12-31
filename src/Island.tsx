@@ -1,34 +1,44 @@
 import {translate} from './words'
 import React from 'react'
-import {View,Pressable} from 'react-native'
+import {View,Pressable,Platform} from 'react-native'
 import {Canvas,Image as Sprite,useImage,FilterMode,Group,ColorMatrix, type SkImage} from '@shopify/react-native-skia'
-import {T,Pic,gold,center,fill,ink,white} from './ui'
+import {T,Pic,gold,center,fill,ink,white,useScreen} from './ui'
 import {Frame,useTimeline} from './Motion'
-import {useScreen} from './ui'
 import {art} from './art'
+import type {Focus} from './Camera'
 
-export interface Plot { id:number; reach?:number; x:number; y:number; land:number; score?:number; owner?:number; active?:boolean; cloud?:boolean; capital?:boolean; name?:string;variant?:number;lift?:number;flip?:number;plain?:number;golden?:boolean;skin?:string }
+export interface Plot { id:number; reach?:number; x:number; y:number; land:number; score?:number; owner?:number; active?:boolean; cloud?:boolean; capital?:boolean; name?:string;crew?:string;variant?:number;lift?:number;flip?:number;plain?:number;golden?:boolean;skin?:string }
 export const crewColors=['#00564A','#A71936','#16519D','#532984','#7F3819','#124655']
 const tint = ['#16E5AA','#F52E49','#249FFF','#B767FF','#FF9C19','#1FE4FA']
 export const symbols = ['◆','●','■','▲','✦','✚']
-function tintMatrix(team:number){
- const value=parseInt(tint[team].slice(1),16)
- return [0,1,2].flatMap(i=>[0,0,0,0,((value>>((2-i)*8))&255)/255]).concat([.58,.86,0,0,0])
+// Map coordinates mark the center of the top face (60% down the square).
+// Use the same atlas cell when a terrace or a fog bank is flown into.
+export function focusFor(tile:Plot,side:number):Focus{
+ const {x,y,plain,skin,land,variant,cloud,id,lift}=tile
+ const point={x,y:y-(lift??0),side}
+ if(cloud)return {...point,art:'realm/atlas/mist',frame:id%8}
+ if(skin)return {...point,art:'celestial/'+skin}
+ if(plain!=null)return {...point,art:'realm/atlas/valley-'+Math.floor(plain/8),frame:plain%8}
+ return {...point,art:'realm/'+((variant??0)*8+land)}
 }
-function TileArt({p,side,pages,masks}:{p:Plot,side:number,pages:(SkImage|null)[],masks:(SkImage|null)[]}){
- const index=p.cloud?9:p.plain!=null?8:p.variant??0,frame=p.cloud?p.id%8:p.plain!=null?p.plain%8:p.land%8
+const tintMatrices=tint.map(color=>{
+ const value=parseInt(color.slice(1),16)
+ return [0,1,2].flatMap(i=>[0,0,0,0,((value>>((2-i)*8))&255)/255]).concat([.58,.86,0,0,0])
+})
+const TileArt=React.memo(function TileArt({p,side,page,mask,mist}:{p:Plot,side:number,page:SkImage|null,mask?:SkImage|null,mist:number}){
+ const frame=p.cloud?p.id%8:p.plain!=null?p.plain%8:p.land%8
  const x=p.x-side*.5,y=p.y-side*.60-(p.lift||0)
  const coords={x:x-(frame%4)*side,y:y-Math.floor(frame/4)*side,width:4*side,height:2*side}
  const sampling={filter:FilterMode.Linear}
  return <Group origin={{x:p.x,y:p.y}} transform={[{scaleX:p.flip??1}]}>
-   <Group opacity={p.cloud&&!p.active?.81:1} clip={{x,y,width:side,height:side}}>
-    <Sprite {...coords} image={pages[index]} sampling={sampling}/>
-    {p.owner!==undefined&&masks[index]&&<Sprite {...coords} image={masks[index]} sampling={sampling}>
-      <ColorMatrix matrix={tintMatrix(p.owner)}/>
+   <Group opacity={p.cloud&&!p.active?mist:1} clip={{x,y,width:side,height:side}}>
+    <Sprite {...coords} image={page} sampling={sampling}/>
+    {p.owner!==undefined&&mask&&<Sprite {...coords} image={mask} sampling={sampling}>
+      <ColorMatrix matrix={tintMatrices[p.owner]}/>
     </Sprite>}
    </Group>
  </Group>
-}
+})
 function Capital({skin,p,side}:{skin:string,p:Plot,side:number}){
  const {calm,reduced}=useScreen()
  const t=useTimeline(1600,!calm&&!reduced,true,12)
@@ -37,30 +47,108 @@ function Capital({skin,p,side}:{skin:string,p:Plot,side:number}){
   {calm||reduced?<Pic name={path} size={side}/>:<Frame name={path+'-loop'} size={side} index={Math.floor(t*16)%16} rows={4}/>}
  </View>
 }
-export function Island({tiles,side,select,badges=true,children}:{tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean,children?:React.ReactNode}){
- const {locale}=useScreen()
+
+// The seam between neighboring Blender tiles is short. Trace just the approach
+// to the selected plot, below the scores, without suggesting a path through fog.
+function Approach({from,to,side}:{from:Plot,to:Plot,side:number}){
+ const count=Math.max(3,Math.round(Math.hypot(from.x-to.x,from.y-to.y)*.52/10))
+ const diameter=Math.max(5,Math.min(8,side*.069))
+ const dx=to.x-from.x,dy=to.y-from.y
+ const arc=dy===0?0:Math.sign(dy)*side*.105
+ return <View pointerEvents="none" style={fill} testID={'approach-'+from.id+'-'+to.id}>
+  {Array.from({length:count},(_,i)=>{
+    const t=.29+.42*i/(count-1),d=diameter*(.8+.4*i/(count-1)),bend=arc*Math.sin(Math.PI*t)
+    return <View key={i} style={{position:'absolute',left:from.x+dx*t-Math.sign(dx)*Math.abs(bend)-d/2,
+      top:from.y+dy*t+side*.095+bend-d/2-(from.lift??0)*(1-t)-(to.lift??0)*t,width:d,height:d,borderRadius:d/2,
+      backgroundColor:i===count-1?'#FFFBE4':gold,borderWidth:1.2,borderColor:'#783308',
+      boxShadow:'0 1px 2px #241238AA'}}/>
+  })}
+ </View>
+}
+
+const PlotControl=React.memo(function PlotControl({p,side,select,badges}:{
+ p:Plot,side:number,select?:(tile:Plot)=>void,badges:boolean
+}){
+ const {locale='en',large}=useScreen()
+ const {active,golden,owner,capital,cloud}=p
+ const owned=owner!=null,team=owned?crewColors[owner]:ink
+ const tag=golden?'✦':capital?'★':owned?symbols[owner]:''
+ const title=translate(locale,cloud?'Scout':p.name??'Hex')
+ const label=[title,!cloud&&p.score!=null?String(p.score):'',golden?translate(locale,'Golden hex'):'',
+   !cloud&&p.crew?translate(locale,p.crew):''].filter(Boolean).join(' · ')
+ const compact=side<91
+ const font=(compact?active?17:15:active?19:15)*(large?1.16:1)
+ const stroke=active?2:1.25
+ const height=Math.ceil(font)+2+2*stroke
+ const lift=p.lift??0,raised=lift>.5,flip=p.flip??1
+ const marker=cloud||!badges||p.score==null
+ const reach=p.reach??0
+ // The physical score sits on the near lip, across the next row's rectangular
+ // hit area. Put it above all rows with the same action and just one a11y stop.
+ const size=badges?Math.min(side*.40,46):side*.43
+ const hit={left:p.x-side*.4435,width:side*.887}
+ const bottom=(badges?.158:.206)*side
+ const press=()=>select?.(p)
+ return <>
+   <Pressable testID={'plot-'+p.id} accessibilityRole="button" accessibilityLabel={label}
+    {...(Platform.OS==='web'?{'aria-pressed':!!active}:{accessibilityState:{selected:!!active}})}
+    disabled={!select} onPress={press}
+    style={{...hit,position:'absolute',top:p.y+bottom-side*.412-reach,
+      height:side*.412+reach,alignItems:'center'}}>
+    {marker&&(active||golden?<View pointerEvents="none" style={{...center,position:'absolute',bottom:bottom-size*.5,
+       width:size,height:size,borderRadius:size*.5,borderColor:active?gold:'#FFF8DD',borderWidth:badges?2:3,
+       backgroundColor:active?ink:'#57370F',boxShadow:active?'0 0 10px 3px #FFE669':'0 2px 1px #2C182C'}}>
+       <Pic name={golden?'icons/crown':cloud?'icons/scout':'icons/banner'} size={size*.79}/>
+     </View>:!badges&&owned?<View pointerEvents="none" style={{...center,position:'absolute',bottom:bottom-size*.4,
+       minWidth:size*.8,height:size*.8,borderRadius:size*.4,backgroundColor:team,borderColor:gold,borderWidth:2}}>
+       <T title color={white} size={size*.48}>{tag}</T>
+     </View>:null)}
+   </Pressable>
+   {!marker&&<View pointerEvents="box-none" style={{...hit,position:'absolute',alignItems:'center',
+       top:p.y+side*.146-height*.5-lift,zIndex:active?3:raised?2:1}}>
+    <Pressable testID={'score-'+p.id} accessible={false} focusable={false} tabIndex={-1}
+      aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" disabled={!select}
+      onPress={press} style={{
+       minWidth:compact?26:29,paddingHorizontal:compact?3:4,height,borderWidth:stroke,
+       borderColor:active||golden?'#FFF9BC':owned?gold:'#EDF3FF',borderRadius:compact?7:9,
+       backgroundColor:active?gold:team,...center,flexDirection:'row',gap:compact?2:3,
+       opacity:.14+.86*flip,transform:[{scale:.8+.2*flip}],
+       boxShadow:active?'0 0 10px 3px #FFD72F, 0 2px 0 #6D3805':raised?'0 0 8px 3px #FFF69E':'0 2px 0 #192542'}}>
+       {!!tag&&<T title size={15} color={active?team:golden?gold:white}
+          style={{fontSize:Math.round(font*.77),lineHeight:Math.ceil(font)+1}}>{tag}</T>}
+       <T title size={15} color={active?ink:white} style={{fontSize:font,lineHeight:Math.ceil(font)+1}}>{p.score}</T>
+    </Pressable>
+   </View>}
+ </>
+})
+
+export function Island({tiles,side,select,badges=true,route,children}:{tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean,route?:number[],children?:React.ReactNode}){
  const s=side<72?'128':'256'
  const base='realm/atlas/'
  const season=tiles.find(p=>(p.variant??0)>2)?.variant
- const pages:(SkImage|null)[]=[useImage(art[base+s+'-0']),useImage(art[base+s+'-1']),useImage(art[base+s+'-2'])]
- const masks:(SkImage|null)[]=[useImage(art[base+'mask-256-0']),useImage(art[base+'mask-256-1']),useImage(art[base+'mask-256-2'])]
+ // A themed map only needs its own sheet, the plain terraces and any water.
+ const water=tiles.some(p=>!p.cloud&&p.variant===0&&p.plain==null)
+ const pages:(SkImage|null)[]=[useImage(!season||water?art[base+s+'-0']:null),
+   useImage(season?null:art[base+s+'-1']),useImage(season?null:art[base+s+'-2'])]
+ const masks:(SkImage|null)[]=[useImage(season?null:art[base+'mask-256-0']),
+   useImage(season?null:art[base+'mask-256-1']),useImage(season?null:art[base+'mask-256-2'])]
  const themed=useImage(season?art[base+s+'-'+season]:null)
  const colored=useImage(season?art[base+'mask-256-'+season]:null)
  const valley=tiles.find(p=>p.plain!=null)?.plain
  pages[8]=useImage(valley==null?null:art[base+'valley-'+Math.floor(valley/8)])
- pages[9]=useImage(art[base+'mist'])
+ pages[9]=useImage(tiles.some(p=>p.cloud)?art[base+'mist']:null)
  if(season){pages[season]=themed;masks[season]=colored}
  const layers=[...tiles].sort((a,b)=>a.y-b.y)
  return <View style={fill} pointerEvents="box-none">
    <Canvas style={fill} pointerEvents="none">
-    {layers.map(p=>!p.cloud&&p.skin?null:<TileArt key={p.id} p={p} side={side} pages={pages} masks={masks}/>)}
+    {layers.map(p=>{
+      const index=p.cloud?9:p.plain!=null?8:p.variant??0
+      return !p.cloud&&p.skin?null:<TileArt key={p.id} p={p} side={side} page={pages[index]} mask={masks[index]} mist={badges?.64:.86}/>
+    })}
    </Canvas>
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {children}
-   {layers.map(p=><Pressable key={p.id} testID={'plot-'+p.id} accessibilityRole="button" accessibilityLabel={translate(locale??'en',p.cloud?'Scout':p.name??'Hex')+(p.cloud?'':' '+(p.score??''))} disabled={!select} hitSlop={p.reach?{top:p.reach}:undefined} onPress={()=>select?.(p)} style={{position:'absolute',left:p.x-side*.44,top:p.y-side*.203,width:side*.884,height:side*.421,...center}}>
-     {p.cloud?(p.active||p.golden?<Pic name={p.golden?'icons/crown':'icons/scout'} size={side*.38}/>:null):badges&&<View style={{position:'absolute',top:side*.222-(p.lift||0),minWidth:29,paddingHorizontal:4,borderWidth:p.active?2:1.3,borderColor:p.active||p.golden?'#FFF9BC':p.owner!=null?gold:'#EDF3FF',paddingVertical:0,borderRadius:8,backgroundColor:p.active?gold:p.owner!=null?crewColors[p.owner]:ink,...center,boxShadow:p.active?'0 0 14px 5px #FFD72F':'0 2px 0 #192542'}}>
-       <T size={p.active?19:15} title color={p.active?ink:white}>{p.golden?'✦ ':p.capital?'★ ':p.owner!==undefined?symbols[p.owner]+' ':''}{p.score??''}</T>
-     </View>}
-   </Pressable>)}
+   {badges&&route?.slice(1).map((id,i)=><Approach key={id} from={tiles[route[i]]} to={tiles[id]} side={side}/>)}
+   {layers.map(p=><PlotControl key={p.id} p={p} side={side} badges={badges} select={select}/>)}
  </View>
 }

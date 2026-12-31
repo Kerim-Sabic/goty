@@ -111,7 +111,12 @@ export type Finish = {
 }
 
 export type Answers = {
-  'hello': {user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number}
+  'hello': {
+    user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number
+    /** This player's own unfinished attack or ruin round in the current realm, while it can still be finished.
+     * Ask war.attack or war.raid for the same hex to get its ticket back. Absent otherwise. */
+    war?: {hex: number, kind: 'war' | 'raid', expiresAt: number}
+  }
   'sync': {items: Feed[]}
   'daily.status': {day: string, resetAt: number, streak: number, games: Partial<Record<GameId, DailyGame>>}
   'round.start': {ticket: Ticket}

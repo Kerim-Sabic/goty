@@ -9,15 +9,16 @@ import {createRooms} from '../server/rooms.ts'
 import {createLocal} from '../server/local.ts'
 
 const root=await realpath(resolve(process.argv[2]||'dist'))
-const port=Number(process.argv[3]||8150)
+const auto=process.argv[3]==='auto'
+let port=auto?8150:Number(process.argv[3]||8150)
 if(!Number.isSafeInteger(port)||port<1024||port>65535)throw Error('Invalid port')
 const local=createLocal(),rooms=createRooms()
-const origin='http://127.0.0.1:'+port
+let origin='http://127.0.0.1:'+port
 const types={'.webp':'image/webp','.ico':'image/x-icon','.html':'text/html;charset=UTF-8','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.wasm':'application/wasm','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2'}
-const cookie='witlands_play_'+port
+let cookie='witlands_play_'+port
 const people=new Set()
 const index=(await readFile(resolve(root,'index.html'),'utf8')).replace('<head>','<head><meta name="witlands-local" content="in-memory">')
-createServer(async(req,res)=>{
+const server=createServer(async(req,res)=>{
  const send=(n,s='')=>{res.writeHead(n);res.end(s)}
  try{
    if(req.headers.host!=='127.0.0.1:'+port)return send(403)
@@ -69,4 +70,15 @@ createServer(async(req,res)=>{
    if(req.method==='HEAD')return res.end()
    createReadStream(file,{start,end}).on('error',()=>res.destroy()).pipe(res)
  }catch(e){if(!res.headersSent)send(e?.code==='ENOENT'?404:400);else res.destroy()}
-}).listen(port,'127.0.0.1',()=>console.log('Local multiplayer • in-memory server • '+origin))
+})
+// The portable launcher can coexist with another build. Explicit ports used
+// by test automation still fail on a collision instead of testing a stale app.
+server.once('listening',()=>console.log('Local multiplayer · in memory\nOpen '+origin+'/ in a browser on this computer.'))
+server.on('error',error=>{
+ if(!auto||error.code!=='EADDRINUSE'||port>=8169)throw error
+ port++
+ origin='http://127.0.0.1:'+port
+ cookie='witlands_play_'+port
+ server.listen(port,'127.0.0.1')
+})
+server.listen(port,'127.0.0.1')

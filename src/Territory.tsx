@@ -1,5 +1,6 @@
-import React,{useEffect,useMemo,useState} from 'react'
+import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {View} from 'react-native'
+import {LinearGradient} from 'expo-linear-gradient'
 import Animated,{useAnimatedStyle,useSharedValue,withTiming} from 'react-native-reanimated'
 import {GestureDetector,usePanGesture} from 'react-native-gesture-handler'
 import {ids,type GameId} from '../packages/game-core/common'
@@ -9,90 +10,177 @@ import {current,crewNames,local} from './campaign'
 import {titles,games} from './Arcade'
 import {SkyWorld,WorldTitle,realms} from './Realms'
 import {useScreen,Pic,T,Tap,fill,white,ink,row,gold,spread,center} from './ui'
-import {Island,type Plot} from './Island'
+import {Island,focusFor,crewColors,symbols,type Plot} from './Island'
 import {useTimeline} from './Motion'
 import {Compass,navy} from './Chrome'
 import {fx} from './sound'
 
 export type MapActions={
+ unfinished?:import('../server/contract').Answers['hello']['war'],
  state:World,update:(w:World)=>void,world:number,setWorld:(n:number)=>void,go:(v:string)=>void,
  start:(id:number,kind:'attack'|'boss'|'practice',from?:Focus)=>void,highlight?:number,notice:string,victory:boolean,preference?:GameId,
  liveScout?:(id:number)=>void,share?:()=>void,skin?:string
 }
 const distance=(q:number,r:number)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))
-export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,share,liveScout}:MapActions){
- const {w:width,h,reduced}=useScreen()
- const short=h<745,me=w.players[local],c=w.crews[me.crew]
+export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,share,liveScout,unfinished}:MapActions){
+ const {w:width,h,reduced,large,calm}=useScreen()
+ const short=h<740,me=w.players[local],c=w.crews[me.crew]
  const [detail,setDetail]=useState(notice)
  const [far,zoom]=useState(false)
- const next=nextHex(w,local)
- const candidate=preference?w.tiles.find(t=>inspectHex(w,c.id,t.id).game===preference&&canAttack(w,local,t.id)):undefined
- const [selected,select]=useState(highlight??candidate?.id??next??c.capital)
+ const next=useMemo(()=>nextHex(w,local),[w])
+ const candidate=useMemo(()=>preference?w.tiles.find(t=>inspectHex(w,c.id,t.id).game===preference&&canAttack(w,local,t.id)):undefined,[w,c.id,preference])
+ const open=unfinished&&w.tiles[unfinished.hex]?unfinished:undefined
+ const [selected,select]=useState(highlight??open?.hex??candidate?.id??next??c.capital)
  const t=w.tiles[selected]??w.tiles[c.capital]
  const known=inspectHex(w,c.id,t.id)
  const atk=canAttack(w,local,t.id),boss=known.feature==='ruins'&&!c.cleared.includes(t.id)
  const showCloud=!known.visible
  const canClear=canScout(w,local,t.id)
  const canPlay=!!games[t.game]
- const size=far?(width-7)/(w.small?9.96:13.47):Math.min(width*.316,(h-(short?263:360))/3.6,156)
- const bW=(w.small?10.15:13.78)*size,bH=(w.small?5.38:7.05)*size
- const project=(q:number,r:number)=>({x:bW/2+(q+r*.5)*size*.887,y:bH/2+r*size*.412})
+ const still=calm||reduced
  const title=known.game?titles[known.game]:'Unexplored'
- const aims=(n:number)=>project(w.tiles[n].q,w.tiles[n].r)
- const shift=(n:number)=>{
-  const a=aims(n),near=c.visible.map(id=>w.tiles[id]).filter(u=>distance(u.q-w.tiles[n].q,u.r-w.tiles[n].r)<=2)
-  const av=near.reduce((p,t)=>({x:p.x+project(t.q,t.r).x,y:p.y+project(t.q,t.r).y}),{x:0,y:0})
-  const spreadX=near.map(u=>project(u.q,u.r).x)
-  const middle=near.length?(Math.max(...spreadX)+Math.min(...spreadX))/2:a.x
-  const cx=near.length&&Math.max(...spreadX)-Math.min(...spreadX)+size*.91<width?middle:near.length?(a.x*.45+.55*av.x/near.length):a.x
-  const cy=near.length?(a.y*.45+.55*av.y/near.length):a.y
-  return {x:far?0:bW/2-cx,y:far?0:bH/2-cy}
+ // Reserve the two-line action and the wrapping status strip on narrow phones.
+ // Close-up and overview use the same world and transform about this safe center.
+ const top=short?155:177,bottom=h-(short?180:212)-(large?(width<400?74:45):width<370?31:0)
+ const centerY=(top+bottom)*.5,span=Math.max(136,bottom-top)
+ const radius=w.small?5:7
+ const size=Math.max(82,Math.min(width*.30,span/2.1,149))
+ const stepX=size*.887,stepY=size*.412
+ const bW=(radius*2+1)*stepX+size*.15,bH=radius*2*stepY+size*1.23
+ const overview=Math.min((width-12)/bW,(span-4)/bH)
+ const project=(q:number,r:number)=>({x:bW/2+(q+r*.5)*stepX,y:bH/2+r*stepY})
+ const shift=()=>{
+   const a=project(t.q,t.r)
+   // Follow explored edges only. A remote, newly scouted island should stay
+   // centered rather than sharing the shot with an unrelated cluster.
+   const seen=new Set([t.id]),visible=new Set(c.visible)
+   const nearby=[a]
+   for(const id of seen){
+     for(const n of w.adj[id]){
+       if(seen.has(n)||!visible.has(n))continue
+       const u=w.tiles[n]
+       if(distance(u.q-t.q,u.r-t.r)>4)continue
+       seen.add(n)
+       nearby.push(project(u.q,u.r))
+     }
+   }
+   // Fit the whole group when possible, otherwise keep the target in reach.
+   // Reserve a half badge plus 12 points at each edge, including three digits.
+   function fit(points:number[],at:number,space:number,padding:number){
+     const lo=Math.min(...points),hi=Math.max(...points),mid=(lo+hi)*.5
+     const limit=Math.max(0,space/2-padding)
+     const travel=hi-lo<=2*limit?limit:Math.min(limit,space*.28)
+     return Math.max(at-travel,Math.min(at+travel,mid))
+   }
+   return {x:bW/2-fit(nearby.map(p=>p.x),a.x,width,47),
+           y:bH/2-fit(nearby.map(p=>p.y),a.y,span,size*.18+21)}
  }
- const x=useSharedValue(shift(selected).x),y=useSharedValue(shift(selected).y),originX=useSharedValue(0),originY=useSharedValue(0)
- const boundX=bW/2-size*.45,boundY=bH/2-size*.56
- const pan=usePanGesture({minDistance:8,enabled:!far,onBegin:()=>{originX.value=x.value;originY.value=y.value},
-  onUpdate:e=>{x.value=Math.min(boundX,Math.max(-boundX,originX.value+e.translationX));y.value=Math.min(boundY,Math.max(-boundY,originY.value+e.translationY))}})
- const moved=useAnimatedStyle(()=>({transform:[{translateX:x.value},{translateY:y.value}]}))
- useEffect(()=>{
-   const to=shift(selected)
-   x.value=withTiming(to.x,{duration:reduced?0:265});y.value=withTiming(to.y,{duration:reduced?0:265})
- },[selected,far,width,h])
- const phase=useTimeline(1210,victory),ms=phase*1210
+ const [initial]=useState(shift)
+ const x=useSharedValue(initial.x),y=useSharedValue(initial.y),scale=useSharedValue(1)
+ const originX=useSharedValue(0),originY=useSharedValue(0),drag=useSharedValue(false)
+ const pan=usePanGesture({minDistance:8,enabled:!far,
+  onBegin:()=>{drag.value=false},
+  onActivate:()=>{drag.value=true;originX.value=x.value;originY.value=y.value},
+  onUpdate:e=>{
+    // A hexagonal constraint prevents the empty corners of the rectangular
+    // canvas from replacing the entire map during a long diagonal drag.
+    const limitY=radius*stepY
+    y.value=Math.min(limitY,Math.max(-limitY,originY.value+e.translationY))
+    const limitX=(radius-Math.abs(y.value/stepY)*.5)*stepX
+    x.value=Math.min(limitX,Math.max(-limitX,originX.value+e.translationX))
+  }})
+ const moved=useAnimatedStyle(()=>({transform:[{translateX:x.value},{translateY:y.value},{scale:scale.value}]}))
+ function recenter(){
+   const to=shift(),config={duration:265}
+   const tx=far?0:to.x,ty=far?0:to.y,s=far?overview:1
+   x.value=still?tx:withTiming(tx,config)
+   y.value=still?ty:withTiming(ty,config)
+   scale.value=still?s:withTiming(s,config)
+ }
+ useEffect(()=>{recenter()},[t.id,far,width,h,large,still])
+ useEffect(()=>{setDetail(notice)},[notice])
+ const captured=highlight==null?undefined:w.tiles[highlight]
+ // Freeze the ripple when this capture opens. A later snapshot or another
+ // player's move must not re-order the tiles and replay notes mid-flight.
+ const [pulse]=useState(()=>{
+   const delay=new Map<number,number>()
+   if(victory&&captured){
+     const at=(u:World['tiles'][number])=>distance(u.q-captured.q,u.r-captured.r)
+     w.tiles.filter(u=>u.id!==captured.id&&u.owner===c.id&&c.visible.includes(u.id))
+       .sort((a,b)=>at(a)-at(b)||a.id-b.id).forEach((u,i)=>delay.set(u.id,515+i*35))
+   }
+   return delay
+ })
+ const duration=Math.max(1140,815+pulse.size*35)
+ const phase=useTimeline(duration,victory&&!still),ms=phase*duration
  useEffect(()=>{
   if(!victory)return
-  const timers=[setTimeout(()=>fx('hex-flips'),reduced?0:330),...[0,1,2,3,4].map(n=>setTimeout(()=>fx('territory-ripple',1+n*.075),485+n*35))]
+  const timers=[setTimeout(()=>fx('hex-flips'),still?0:375)]
+  for(const at of pulse.values()){
+    const pitch=.90+.85*(1-Math.exp(-(at-515)/465))
+    timers.push(setTimeout(()=>fx('territory-ripple',pitch),at))
+  }
   return ()=>timers.forEach(clearTimeout)
- },[])
- const tiles=w.tiles.map((u):Plot=>{
-  const shown=c.visible.includes(u.id)
-  const delay=distance(u.q-t.q,u.r-t.r)*35
-  const home=u.id===highlight
-  const wave=Math.max(0,Math.min(1,(ms-(home?165:490+delay))/395))
-  const land=ids.indexOf(u.game)
-  const plain=!u.water&&!u.capital&&!u.feature&&u.id%3===0?world*4+land%4:undefined
-  return {id:u.id,...project(u.q,u.r),land:u.water?3:land,variant:u.water?0:world?realms[world].page:u.id%3,
-    cloud:!shown,owner:shown?u.owner??undefined:undefined,active:selected===u.id,plain,
-    score:shown&&!u.water?defense(w,u.id,w.now):undefined,capital:u.capital,golden:w.golden===u.id,
-    name:shown?u.water?'Water':titles[u.game]:'Scout',skin:u.id===c.capital?skin:undefined,
-    flip:victory&&!reduced&&home?Math.abs(Math.cos(Math.PI*wave)):1,
-    lift:victory&&!reduced&&u.owner===c.id?Math.sin(Math.PI*wave)*(home?25:10):0}
+ },[victory,highlight])
+ const plots=useMemo(()=>w.tiles.map((u):Plot=>{
+   const shown=c.visible.includes(u.id)
+   const land=ids.indexOf(u.game)
+   const plain=!u.water&&!u.capital&&!u.feature&&u.id%3===0?world*4+land%4:undefined
+   const owner=shown?u.owner??undefined:undefined
+   const crew=owner==null?undefined:owner===c.id?'Your land':crewNames[owner]+(liveScout?'':' · bot')
+   return {id:u.id,...project(u.q,u.r),land:u.water?3:land,variant:u.water?0:world?realms[world].page:u.id%3,
+     cloud:!shown,owner,crew,active:t.id===u.id,plain,
+     score:shown&&!u.water?defense(w,u.id,w.now):undefined,capital:u.capital,golden:w.golden===u.id,
+     name:shown?u.water?'Water':titles[u.game]:'Scout',skin:u.id===c.capital?skin:undefined}
+ }),[w,c,world,t.id,size,skin,!!liveScout])
+ const tiles=!victory||still||!captured||phase===1?plots:plots.map(p=>{
+   const ring=p.id!==captured.id,delay=ring?pulse.get(p.id):180
+   if(delay==null||ring&&p.owner!==c.id)return p
+   const wave=(ms-delay)/(ring?275:390)
+   if(wave<=0||wave>=1)return p
+   return {...p,flip:ring?1:Math.abs(Math.cos(Math.PI*wave)),
+     lift:Math.sin(Math.PI*wave)*Math.min(size*(ring?.085:.20),ring?10:25)}
  })
+ // Only connect known, legal approaches. A hidden tile never reveals its
+ // terrain, owner, feature, or score through the approach indicator.
+ const friendly=(id:number)=>c.visible.includes(id)&&w.tiles[id].owner===c.id
+ const via=w.adj[t.id].find(friendly)
+ let route:number[]|undefined
+ if((atk||showCloud)&&via!=null)route=[via,t.id]
+ else if(victory&&!still&&t.id===highlight&&via!=null&&phase>.42&&phase<.91)route=[t.id,via]
+ else if(atk&&!showCloud&&c.buildings.includes('harbor')){
+   const lake=w.adj[t.id].find(id=>c.visible.includes(id)&&w.tiles[id].water&&w.adj[id].some(friendly))
+   if(lake!=null)route=[w.adj[lake].find(friendly)!,lake,t.id]
+ }
  function fly(id:number,kind:'attack'|'boss'|'practice'){
-   const p=tiles[id]
-   start(id,kind,{x:p.x+(width-bW)/2+x.value,y:p.y+(h-bH)/2-12+y.value,side:size,art:p.cloud?'icons/cloud1':'realm/'+((p.variant??0)*8+p.land)})
+   if(open&&kind!=='practice'&&id!==open.hex){focus(open.hex);return}
+   const from=focusFor(tiles[id],size)
+   const point={...from,x:width/2+x.value+(from.x-bW/2)*scale.value,
+     y:centerY+y.value+(from.y-bH/2)*scale.value,side:size*scale.value}
+   // A player can pan away and use the persistent action button.
+   const inView=point.x>=0&&point.x<=width&&point.y>=top-25&&point.y<=h-160
+   start(id,kind,inView?point:undefined)
  }
  function focus(id:number){
-   if(id===selected&&!far){
-    if(atk&&!showCloud&&canPlay){fly(id,boss?'boss':'attack');return}
-    const to=shift(id)
-    x.value=withTiming(to.x);y.value=withTiming(to.y)
-   }
+   if(id===t.id&&!far)recenter()
    select(id);zoom(false);setDetail('');fx('button')
  }
- const label=far?'Zoom to hex':showCloud?canClear?'Use a scout':'Earn a scout':t.water?'Find land':boss&&canPlay?'Challenge the ruins':atk&&canPlay?'Attack · 1 banner':t.capital&&t.owner===c.id?'Open capital':t.owner===c.id&&canPlay?'Practice here':'Find the frontier'
+ function pick(p:Plot){
+   if(drag.value&&!far)return
+   if(p.id===t.id&&!far&&atk&&!showCloud&&canPlay)fly(t.id,boss?'boss':'attack')
+   else focus(p.id)
+ }
+ // The camera animation updates the moving plots only. Keep other controls
+ // mounted with the latest committed action when a snapshot arrives.
+ const handler=useRef(pick)
+ useEffect(()=>{handler.current=pick})
+ const choose=useCallback((p:Plot)=>handler.current(p),[])
+ const resume=open?.hex===t.id
+ const label=far?'Zoom to hex':resume?'Resume round':showCloud?canClear?'Use a scout':'Earn a scout':t.water?'Find land':open&&(boss||atk)?'Find open round':boss&&canPlay?'Challenge the ruins':atk&&canPlay?'Attack · 1 banner':t.capital&&t.owner===c.id?'Open capital':t.owner===c.id&&canPlay?'Practice here':'Find the frontier'
  const info=showCloud?(known.score!=null?'Beat '+known.score:me.scouts?'Scout to reveal':'Finish a round'):boss?'Boss · Beat 65':t.water?'Harbor crossing':atk?'Beat '+known.score:t.protected?'Permanent':t.owner===c.id?'Held · '+known.score:me.banners===0?'No banners left':t.owner!=null&&w.now-t.capturedAt<43200000?'Safe for '+Math.ceil(12-(w.now-t.capturedAt)/3600000)+'h':'Out of reach'
  function act(){
    if(far){zoom(false);return}
+   if(open&&resume){fly(t.id,open.kind==='raid'?'boss':'attack');return}
    if(showCloud){
     if(!canClear){go('Play');return}
     if(liveScout){liveScout(t.id);return}
@@ -110,23 +198,33 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  const shortcut=(label:string,onPress:()=>void,id:string)=><Tap label={label} onPress={onPress} testID={id} style={center}>
   <View style={{backgroundColor:navy,borderWidth:1,borderColor:'#F9E0A4',borderRadius:14,paddingHorizontal:10,paddingVertical:6}}><T title color={white} size={15}>{label}</T></View>
  </Tap>
- const name=t.id===w.golden?'Golden hex':t.water&&known.visible?'Water':title
+ const name=t.water&&known.visible?'Water':t.id===w.golden&&!known.game?'Golden hex':title
+ const selectedPlot=plots[t.id]
+ const team=selectedPlot.owner
+ const pulled=victory&&!still?Math.max(0,1-ms/390)**3:0
+ const origin=project(t.q,t.r)
  return <View testID="map" style={{flex:1}}>
   <Compass name={realms[world].name} sky={<SkyWorld world={world}/>} phase="noon" tiles={tiles} size={size} banners={me.banners} scouts={me.scouts} coins={c.gold}
    heading={<><WorldTitle world={world} set={setWorld}/>
     <View style={{...spread,paddingHorizontal:11}}>
      {shortcut(far?'Close up':'All '+w.tiles.length,()=>zoom(!far),'overview')}
-     {share&&detail?shortcut('Share',share,'share-war'):showCloud&&atk&&(canPlay||liveScout)?shortcut('Road attack',()=>start(t.id,'attack'),'road-attack'):shortcut('Frontier',()=>focus(next??c.capital),'frontier')}
+     {open?shortcut('Resume',()=>fly(open.hex,open.kind==='raid'?'boss':'attack'),'resume-war'):share&&detail?shortcut('Share',share,'share-war'):showCloud&&atk&&(canPlay||liveScout)?shortcut('Road attack',()=>fly(t.id,'attack'),'road-attack'):shortcut('Frontier',()=>focus(next??c.capital),'frontier')}
      {shortcut('Home',()=>go('Islands'),'islands')}
     </View></>}
-   land={name} score={t.score} details={detail||info} primary={label} start={act} go={go}
-   content={<GestureDetector gesture={pan}><Animated.View style={fill}>
-    <Animated.View style={[{width:bW,height:bH,left:(width-bW)/2,top:(h-bH)/2-12},moved]}>
-     <Island tiles={tiles} side={size} select={p=>focus(p.id)} badges={!far}/>
+   land={name} score={known.score??0} details={detail||info} primary={label} start={act} go={go}
+   content={<GestureDetector gesture={pan} touchAction="none"><Animated.View style={fill}>
+    <Animated.View testID="war-board" style={[{width:bW,height:bH,left:(width-bW)/2,top:centerY-bH/2},moved]}>
+     <View style={{...fill,transform:[{translateX:(bW/2-origin.x)*pulled},{translateY:(bH/2-origin.y)*pulled},{scale:1+pulled}]}}>
+      <Island tiles={tiles} side={size} select={choose} badges={!far} route={route}/>
+     </View>
     </Animated.View>
+    {!far&&<LinearGradient pointerEvents="none" colors={['#081936C7','#08193661','#08193600']}
+      locations={[0,.46,1]} style={{position:'absolute',width:'100%',height:top}}/>}
    </Animated.View></GestureDetector>}>
-    {t.owner!=null&&known.visible&&!short&&<View style={{...row,alignSelf:'center',borderRadius:13,paddingHorizontal:10,paddingVertical:3,backgroundColor:ink}} pointerEvents="none">
-     <T color={gold} size={15}>{t.owner===c.id?'Your land':crewNames[t.owner]+(liveScout?'':' · bot')}</T>
+    {team!=null&&<View testID="land-owner" style={{...row,alignSelf:'center',borderRadius:12,gap:5,paddingHorizontal:11,paddingVertical:2,
+      backgroundColor:crewColors[team],borderWidth:1,borderColor:gold}} pointerEvents="none">
+     <T title color={gold} size={15}>{symbols[team]}</T>
+     <T title color={white} size={15}>{selectedPlot.crew}</T>
     </View>}
   </Compass>
  </View>

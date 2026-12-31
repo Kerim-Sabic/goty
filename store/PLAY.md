@@ -1,11 +1,11 @@
 # Witlands playtest
 
-Unzip the whole folder first. Use Node.js 24. On Windows, double-click **Play Witlands.cmd**. On macOS or Linux, open a terminal in the extracted folder and run `node tools/host.mjs web 8150`. The server only listens on this computer. Keep its window open.
+Unzip the whole folder first. Use Node.js 24. On Windows, double-click **Play Witlands.cmd**. On macOS or Linux, open a terminal in the extracted folder and run `node tools/host.mjs web auto`. The server only listens on this computer. Keep its window open.
 
-[Play Witlands](http://127.0.0.1:8150/)
+Open the address printed in the window. It starts at [port 8150](http://127.0.0.1:8150/) and picks another port if needed. Each port has separate local progress.
 
 1. Resize Pip against the football. Lock a size to see the real measurement. Tap **Play again** on the map to try a TV, then size a fridge next to it.
-2. Open **Play** to try the eight games. Use the arrows or swipe the island strip. A chest unlocks after three completed rounds. Find it under **Hero**.
+2. Open **Play** to try the eight games. Use the arrows or tap a miniature. A chest unlocks after three completed rounds. Find it under **Hero**.
 3. Open **Crew** to join a campaign or try Siege. In **Settings**, try Calm, bigger text or a different language.
 
 ## Play with a friend at this computer

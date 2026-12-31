@@ -1,6 +1,6 @@
 import React,{useLayoutEffect,useEffect,useRef,useState} from 'react'
-import {Platform,View} from 'react-native'
-import Animated,{type SharedValue,useAnimatedReaction,useSharedValue,useAnimatedStyle,withTiming,withSequence,withSpring,Easing} from 'react-native-reanimated'
+import {Platform,View,type GestureResponderEvent} from 'react-native'
+import Animated,{type SharedValue,useAnimatedReaction,useSharedValue,useAnimatedStyle,withTiming,withDelay,withSequence,withSpring,Easing} from 'react-native-reanimated'
 import {scheduleOnRN} from 'react-native-worklets'
 import {GestureDetector,usePanGesture,usePinchGesture,useSimultaneousGestures} from 'react-native-gesture-handler'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -11,6 +11,7 @@ import {Back,navy} from './Chrome'
 import {SkyWorld} from './Realms'
 import {art} from './art'
 import {fx} from './sound'
+import {Tally} from './Motion'
 
 type Info={pxWidth:number,pxHeight:number,real:{pxPerMeter:number}}
 const benchmarks: {id:string,width:number,height:number,pxPerMeter:number}[]=require('../art/benchmarks/sizes.json')
@@ -36,6 +37,17 @@ function Measurement({value,step,initial,unit,short,truth}:{value:SharedValue<nu
  )
  return <T title color={gold} size={short?22:26} testID="guess">{truth??reading} {unit}</T>
 }
+function LandingDust({burst,side,size}:{burst:SharedValue<number>,side:number,size:number}){
+ const style=useAnimatedStyle(()=>{
+   const u=burst.value
+   return {opacity:Math.sin(Math.PI*u)*.55,transform:[
+     {translateX:side*size*(.3+u*.8)},{translateY:-size*.52*u},{scale:.4+u*.92}
+   ]}
+ })
+ return <Animated.View style={[{position:'absolute',left:-size*.5,bottom:-size*.18},style]}>
+   <Pic name={side>0?'icons/cloud1':'icons/cloud0'} size={size} style={{height:size*.6}}/>
+ </Animated.View>
+}
 type Props={round:ScaleRound,intro?:boolean,exit:()=>void,finish:(guess:number)=>void,target?:number,step?:number,world?:number}
 export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:Props){
  const {w,h,reduced,large,locale}=useScreen()
@@ -49,11 +61,17 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
  const [available,setAvailable]=useState(Math.max(200,h-335))
  const size=Math.max(145,Math.min(w-12,available*1.14))
  const floor=size*.224,stageW=size*1.108,stageH=stageW*1300/1200
- const unit=Math.min(size*.825/(a.width+b.width*1.08),size*.53/Math.max(a.height,b.height))
- const aw=unit*a.width,bw=unit*b.width,refSize=unit*a.size,mySize=unit*b.size
- const gap=size*.059,first=(size-aw-bw-gap)*.5+aw*.5,second=first+.5*(aw+bw)+gap
+ // Reserve the largest allowed guess up front. Tuning the fridge never
+ // moves the TV, changes the scale of the ruler or slides the feet sideways.
+ const largest=hi/truth
+ const unit=Math.min(size*.863/(a.width+b.width*largest),size*.60/Math.max(a.height,b.height*largest))
+ const aw=unit*a.width,bw=unit*b.width*largest,refSize=unit*a.size,mySize=unit*b.size
+ const gap=size*.054,inset=refSize<30
+ const first=(size-bw-gap)*.5,second=(size+aw+gap)*.5+(inset?size*.083:0)
+ const detail=Math.min(75,size*.18)
  const value=useSharedValue(round.start),base=useSharedValue(round.start)
  const locked=useSharedValue(false),drop=useSharedValue(0),display=useSharedValue(reduced?1:0)
+ const burst=useSharedValue(0)
  const lastMark=useSharedValue(-1),lastAudio=useRef(0)
  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
  const settleRef=useRef(finish);settleRef.current=finish
@@ -89,27 +107,40 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
    value.value=next
    rememberFinal(next)
  }
+ // Browser pinch recognition waits through two successive slop thresholds.
+ // Read the touch span immediately, keeping native recognition on the UI thread.
+ const two=useRef<{span:number,initial:number}|null>(null)
+ function browserPinch(event:GestureResponderEvent){
+   const fingers=event.nativeEvent.touches
+   if(fingers.length<2){
+     if(two.current){two.current=null;release()}
+     return
+   }
+   const [a,b]=[fingers[0],fingers[1]]
+   const span=Math.hypot(a.pageX-b.pageX,a.pageY-b.pageY)
+   if(!span)return
+   if(!two.current){two.current={span,initial:value.value};return}
+   move(two.current.initial*span/two.current.span)
+ }
+ const touch=Platform.OS==='web'?{onTouchStart:browserPinch,onTouchMove:browserPinch,onTouchEnd:browserPinch,onTouchCancel:()=>{two.current=null;release()}}:{}
  const pan=usePanGesture({
    minDistance:1,maxPointers:1,
    onBegin:()=>{base.value=value.value},
    onUpdate:e=>{move(base.value+deltaScale*(e.translationX*.68-e.translationY)/(size*.72))},
    onFinalize:release
  })
- const pinch=usePinchGesture({onBegin:()=>{base.value=value.value},onUpdate:e=>{move(base.value*e.scale)},onFinalize:release})
+ const pinch=usePinchGesture({enabled:Platform.OS!=='web',onBegin:()=>{base.value=value.value},onUpdate:e=>{move(base.value*e.scale)},onFinalize:release})
  const gestures=useSimultaneousGestures(pan,pinch)
  const track=usePanGesture({
    minDistance:0,onBegin:e=>{move(lo+deltaScale*(e.x-14)/(trackWidth-28))},
    onUpdate:e=>{move(lo+deltaScale*(e.x-14)/(trackWidth-28))},onFinalize:release
  })
  const lens=useAnimatedStyle(()=>{
-  const ratio=value.value/truth
-  const fraction=Math.min(1,size*.938/(aw+gap+bw*ratio),size*.62/Math.max(a.height*unit,b.height*unit*ratio))
-  const zoom=fraction*(1+(1-display.value)*(step===0?.04:.38))
+  const zoom=1+(1-display.value)*(step===0?.04:.38)
   return {opacity:.9+.1*display.value,transform:[{translateY:(1-zoom)*size*.335},{scale:zoom}]}
  })
  const leftStyle=useAnimatedStyle(()=>{
-   const adjust=(1-value.value/truth)*bw*.5
-   return {transform:[{translateX:adjust+(step>0?(1-display.value)*size*.23:0)}]}
+   return {transform:[{translateX:step>0?(1-display.value)*size*.23:0}]}
  })
  const rightStyle=useAnimatedStyle(()=>{
    const ratio=value.value/truth
@@ -126,9 +157,13 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
    const chosen=Math.max(lo,Math.min(hi,Number((Math.round(value.value/delta)*delta).toFixed(2))))
    busy.current=true;locked.value=true;remember(chosen);settle(true)
    value.value=withTiming(truth,{duration:reduced?0:233,easing:Easing.out(Easing.cubic)})
-   if(!reduced)drop.value=withSequence(withTiming(-size*.079,{duration:103}),withTiming(3,{duration:138,easing:Easing.in(Easing.quad)}),withSpring(0,{damping:9,stiffness:260}))
+   if(!reduced){
+     drop.value=withSequence(withTiming(-size*.079,{duration:103}),withTiming(3,{duration:138,easing:Easing.in(Easing.quad)}),withSpring(0,{damping:9,stiffness:260}))
+     burst.value=withDelay(241,withTiming(1,{duration:330,easing:Easing.out(Easing.quad)}))
+   }
    timer.current=setTimeout(()=>{
-     fx('object-lands',item.truth>100?.83:1)
+     const weight=truth*(item.unit==='cm'?.01:item.unit==='km'?1000:1)
+     fx('object-lands',weight<.25?1.13:weight<1?1.03:weight<4?.92:.83)
      timer.current=setTimeout(()=>settleRef.current(chosen),reduced?465:780)
    },reduced?0:241)
  }
@@ -166,24 +201,27 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
       </T>
     </View>
     <GestureDetector gesture={gestures} touchAction="none">
-     <View testID="scale-scene" collapsable={false} onLayout={e=>setAvailable(e.nativeEvent.layout.height)}
+     <View testID="scale-scene" {...touch} collapsable={false} onLayout={e=>setAvailable(e.nativeEvent.layout.height)}
         style={{flex:1,justifyContent:'flex-end',alignItems:'center'}}>
        <View pointerEvents="none" style={{width:size,height:size*.9,marginBottom:Math.max(0,available-size*.9)*.28}}>
         {hasStage?<View style={{position:'absolute',width:stageW,height:stageH,left:(size-stageW)/2,bottom:floor-stageH*.22}}>
          <Pic name="scale/stage" size={stageW} style={{height:stageH}}/>
         </View>:<Pic name="icons/dais" size={size*1.07} style={{height:size*.571,position:'absolute',bottom:-size*.077,left:-size*.035}}/>}
-        {refSize<30&&<View style={{position:'absolute',left:size*.08,bottom:floor+size*.07,backgroundColor:ink,borderWidth:1.5,borderRadius:18,borderColor:gold,padding:6,...center}}>
-          <Pic name={'scale/'+left.id} size={size*.22}/>
-          <T color={white} title size={15}>×{Math.round(size*.22/refSize)}</T>
-        </View>}
         <Animated.View style={[{position:'absolute',bottom:floor-size*.165,width:size,height:size},lens]}>
-          <Animated.View style={[{position:'absolute',left:first-refSize*.5,bottom:size*.165-refSize*.06},leftStyle]}>
+          <Animated.View testID="scale-reference" style={[{position:'absolute',left:first-refSize*.5,bottom:size*.165-refSize*.06},leftStyle]}>
            <Pic name={'scale/'+left.id} size={refSize}/>
           </Animated.View>
-          <Animated.View style={[{position:'absolute',left:second-mySize*.5,bottom:size*.165-mySize*.06},rightStyle]}>
+          <Animated.View testID="scale-target" style={[{position:'absolute',left:second-mySize*.5,bottom:size*.165-mySize*.06},rightStyle]}>
            <Pic name={'scale/'+item.id} size={mySize}/>
           </Animated.View>
+          {settling&&!reduced&&<View style={{position:'absolute',left:second,bottom:size*.165}}>
+           {[-1,1].map(side=><LandingDust key={side} side={side} burst={burst} size={Math.max(18,Math.min(47,unit*b.width*.39))}/>)}
+          </View>}
         </Animated.View>
+        {inset&&<View testID="scale-magnifier" style={{position:'absolute',left:size*.025,bottom:floor+size*.135,backgroundColor:ink,borderWidth:1.5,borderRadius:14,borderColor:gold,padding:4,...center}}>
+          <Pic name={'scale/'+left.id} size={detail}/>
+          <T color={white} title size={15}>×{Math.round(detail/refSize)}</T>
+        </View>}
        </View>
      </View>
     </GestureDetector>
@@ -215,7 +253,11 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
         </GestureDetector>
         <Tap label="Larger" onPress={()=>nudge(1)} style={{...center}}><T title size={32} color={white}>+</T></Tap>
       </View>
-      <CTA label={settling?points+' / 100':'Lock size'} onPress={answer} testID="drop" disabled={settling}/>
+      {settling?<View testID="scale-stamp" accessible accessibilityLabel={points+' / 100'} style={{...row,height:64,gap:7}}>
+       {points>=80&&<Pic name="icons/medal" size={42}/>}
+       <Tally end={points} size={35} quiet={reduced||points<=42}/>
+       <T color={white} title size={22}>/ 100</T>
+      </View>:<CTA label="Lock size" onPress={answer} testID="drop"/>}
       {!compact&&<T size={15} color="#C2D9EF">{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+subject)}</T>}
     </LinearGradient>
  </View>

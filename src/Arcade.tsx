@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {View} from 'react-native'
-import {ids,seedFor,type GameId,type Difficulty,type Mode,type Locale,type Plugin} from '../packages/game-core/common'
+import {ids,dailySeed,type GameId,type Difficulty,type Mode,type Locale,type Plugin} from '../packages/game-core/common'
 import {nobody} from '../packages/game-core/nobody'
 import {lockpick} from '../packages/game-core/lockpick'
 import {Lockpick} from './Lockpick'
@@ -40,11 +40,22 @@ export function parseTicket(query:URLSearchParams):Ticket|undefined{
  const id=query.get('game') as GameId
  if(!ids.includes(id)||!games[id])return
  const value=<V extends string>(key:string,options:V[],fallback:V)=>options.find(s=>s===query.get(key))??fallback
- return {id,seed:Number(query.get('seed')??25)>>>0,
+ const seed=Number(query.get('seed')??25)>>>0
+ const date=query.get('day')
+ const day=query.get('mode')==='daily'&&date&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&dailySeed(id,date)===seed?date:undefined
+ return {id,seed,day,
   difficulty:value('difficulty',['easy','medium','hard'],'easy'),
   mode:value('mode',['daily','endless','duel','war'],'endless'),
   locale:value('locale',['en','bs','hr','sr'],'en'),
   variant:query.get('variant')||undefined,challenge:true}
+}
+// A link can pin a preview craft. Only offer repeatable gameplay variants to
+// authenticated sessions. A completed size chain returns to the full pool.
+export function replayVariant(id:GameId,variant?:string){
+ if(!variant)return
+ if(id==='nobody'&&variant==='day'||id==='lockpick'&&variant==='four')return variant
+ if(id==='line'&&/^(5x5|6x6|7x7)$/.test(variant))return variant
+ if(variant==='calm'&&['line','lasso','perfect'].includes(id))return variant
 }
 export function generateRound(ticket:Ticket){
  const {id,seed,difficulty,locale,mode,variant}=ticket
@@ -56,7 +67,7 @@ export function generateRound(ticket:Ticket){
  if(id==='perfect')return perfect.generate(seed,difficulty,locale,mode,variant as any)
  return games[id]!.game.generate(seed,difficulty,locale,mode)
 }
-export type Finished={score:number,elapsedMs:number,round:any,moves:any,ticket:Ticket}
+export type Finished={score:number,elapsedMs:number,round:any,moves:any,ticket:Ticket,captured?:boolean}
 export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(count:number)=>void,ticket:Ticket,exit:()=>void,complete:(result:Finished)=>void,report?:(prompt:string,text:string)=>void}){
  const [started]=useState(Date.now)
  const [round]=useState(()=>generateRound(ticket))

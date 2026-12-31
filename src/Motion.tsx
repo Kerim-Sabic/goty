@@ -25,8 +25,12 @@ export function useTimeline(length:number,active=true,loop=false,fps=60){
  },[active,length,loop,reduced,fps])
  return !active?0:reduced?1:value
 }
-export function Tally({end,size=37}:{end:number,size?:number}){
- const t=useTimeline(600,true,false,30),step=Math.round((1-(1-t)**3)*end)
- useEffect(()=>{if(t>=1)fx('score-lands');else if(t>0)fx('score-tick',.8+t*.67)},[Math.floor(t*7)])
+export function Tally({end,size=37,quiet=false}:{end:number,size?:number,quiet?:boolean}){
+ const t=useTimeline(600,end>0&&!quiet,false,30),step=quiet?end:Math.round((1-(1-t)**3)*end)
+ useEffect(()=>{
+  if(quiet||end===0)return
+  if(t>=1)fx('score-lands')
+  else if(t>0)fx('score-tick',.8+t*.67)
+ },[Math.floor(t*7)])
  return <T title size={size} color={gold} testID="result-score">{step}</T>
 }

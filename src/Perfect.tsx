@@ -103,6 +103,10 @@ type Copy = {
   hue: string
   sat: string
   light: string
+  minusLabel: (label: string) => string
+  plusLabel: (label: string) => string
+  decAngle: string
+  incAngle: string
   doneTitle: string
   doneSub: (avg: number) => string
   circleFb: Record<CircleEvaluation['feedbackKey'], string>
@@ -174,6 +178,10 @@ const COPY: Record<Locale, Copy> = {
     hue: 'Hue',
     sat: 'Rich',
     light: 'Light',
+    minusLabel: (l) => `Decrease ${l}`,
+    plusLabel: (l) => `Increase ${l}`,
+    decAngle: 'Decrease angle',
+    incAngle: 'Increase angle',
     doneTitle: 'Craft complete',
     doneSub: (avg) => `Average precision ${avg}%`,
     circleFb: {
@@ -255,6 +263,10 @@ const COPY: Record<Locale, Copy> = {
     hue: 'Ton',
     sat: 'Jarko',
     light: 'Svjetlo',
+    minusLabel: (l) => `Smanji ${l}`,
+    plusLabel: (l) => `Povećaj ${l}`,
+    decAngle: 'Smanji ugao',
+    incAngle: 'Povećaj ugao',
     doneTitle: 'Završeno',
     doneSub: (avg) => `Prosječna preciznost ${avg}%`,
     circleFb: {
@@ -336,6 +348,10 @@ const COPY: Record<Locale, Copy> = {
     hue: 'Ton',
     sat: 'Jarko',
     light: 'Svjetlo',
+    minusLabel: (l) => `Smanji ${l}`,
+    plusLabel: (l) => `Povećaj ${l}`,
+    decAngle: 'Smanji kut',
+    incAngle: 'Povećaj kut',
     doneTitle: 'Završeno',
     doneSub: (avg) => `Prosječna preciznost ${avg}%`,
     circleFb: {
@@ -417,6 +433,10 @@ const COPY: Record<Locale, Copy> = {
     hue: 'Тон',
     sat: 'Јарко',
     light: 'Светло',
+    minusLabel: (l) => `Смањи ${l}`,
+    plusLabel: (l) => `Повећај ${l}`,
+    decAngle: 'Смањи угао',
+    incAngle: 'Повећај угао',
     doneTitle: 'Завршено',
     doneSub: (avg) => `Просечна прецизност ${avg}%`,
     circleFb: {
@@ -531,10 +551,22 @@ function feedbackText(ev: TestEvaluation, c: Copy): string {
 }
 
 export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
-  const { round, difficulty, locale, exit, finish, report, variant, target, progress } = props
+  const { round, locale, variant } = props
+  return (
+    <PerfectSession
+      key={[round.seed, round.difficulty, round.mode, round.calm, locale, variant ?? ''].join('/')}
+      {...props}
+    />
+  )
+}
+
+function PerfectSession(props: PlayProps<PerfectRound, PerfectMoves>) {
+  const { round, difficulty, locale, exit, finish, variant, target, progress } = props
   const { w, h, reduced, large, calm } = useScreen()
   const c = COPY[locale] ?? COPY.en
   const short = h < 750
+  const tight = w < 360 || (w < 400 && large)
+  const finishedRef = useRef(false)
 
   const effectiveCalm = Boolean(calm || round.calm || variant === 'calm')
   const activeTests = useMemo(
@@ -576,16 +608,15 @@ export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
   }
 
   const advance = () => {
-    if (!currentEval) return
+    if (!currentEval || finishedRef.current) return
     if (step < 2) {
       setStatusLine('')
       setCtaState(null)
       setStep(step + 1)
     } else {
+      finishedRef.current = true
       fx('score-lands')
       const finalMoves = moves as [PerfectMove, PerfectMove, PerfectMove]
-      const summary = activeTests.map((t, i) => `${t.kind}:${evals[i]?.score ?? 0}`).join(' ')
-      report?.(c.badge, `${summary} avg=${runningAvg}`)
       finish({
         tests: finalMoves,
         ...(effectiveCalm ? { calm: true } : {}),
@@ -603,6 +634,9 @@ export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
       : c.finish
     : ctaState?.label ?? c.idleCta[currentTest.kind]
 
+  const titleSize = Math.min(short ? (large ? 22 : 26) : 33, w * (large ? 0.068 : 0.082))
+  const titleLineH = Math.ceil(Math.max(15, titleSize) * (large ? 1.16 : 1) * 1.26)
+
   return (
     <View testID="perfect" style={{ flex: 1 }}>
       <Sky phase="noon" />
@@ -611,8 +645,9 @@ export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
       <View
         style={{
           ...spread,
+          gap: tight ? 4 : 8,
           paddingTop: short ? 4 : 12,
-          paddingHorizontal: 10,
+          paddingHorizontal: tight ? 6 : 10,
           minHeight: short ? 48 : 56,
         }}
       >
@@ -620,19 +655,30 @@ export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
         <View
           style={{
             ...row,
-            gap: 8,
+            flexShrink: 1,
+            gap: tight ? 5 : 8,
             backgroundColor: navy,
-            paddingHorizontal: 12,
+            paddingHorizontal: tight ? 7 : 12,
             paddingVertical: 5,
             borderRadius: 13,
             borderWidth: 1.5,
             borderColor: '#FCF4D1',
           }}
         >
-          <T title color={gold} size={15} style={{ letterSpacing: 1.2 }}>
+          <T
+            title
+            color={gold}
+            size={15}
+            lines={1}
+            style={{
+              ...(tight ? { fontSize: 13 } : null),
+              letterSpacing: tight ? 0.3 : 1.2,
+              flexShrink: 1,
+            }}
+          >
             {c.badge}
           </T>
-          <View style={{ ...row, gap: 4 }}>
+          <View style={{ ...row, gap: tight ? 3 : 4 }}>
             {[0, 1, 2].map((i) => {
               const e = evals[i]
               const active = i === step
@@ -641,9 +687,9 @@ export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
                   key={i}
                   testID={`perfect-pip-${i}`}
                   style={{
-                    minWidth: e ? 30 : 20,
+                    minWidth: e ? (tight ? 24 : 30) : tight ? 16 : 20,
                     height: 20,
-                    paddingHorizontal: e ? 4 : 0,
+                    paddingHorizontal: e ? (tight ? 3 : 4) : 0,
                     borderRadius: 10,
                     backgroundColor: e ? scoreColor(e.score) : active ? gold : '#2C425E',
                     borderWidth: active ? 2 : 1,
@@ -655,7 +701,7 @@ export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
                     <Text
                       style={{
                         fontFamily: 'Onest',
-                        fontSize: 11,
+                        fontSize: tight ? 10 : 11,
                         fontWeight: '700',
                         color: ink,
                         fontVariant: ['tabular-nums'],
@@ -673,22 +719,30 @@ export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
         <View
           style={{
             ...row,
-            gap: 4,
+            flexShrink: 0,
+            gap: tight ? 3 : 4,
             backgroundColor: navy,
-            paddingHorizontal: 9,
+            paddingHorizontal: tight ? 6 : 9,
             paddingVertical: 5,
             borderRadius: 12,
             minHeight: 32,
           }}
         >
           {effectiveCalm && completedCount === 0 ? (
-            <T title color="#7AFFD9" size={15}>
+            <T title color="#7AFFD9" size={15} lines={1} style={tight ? { fontSize: 13 } : undefined}>
               {c.calm}
             </T>
           ) : (
             <>
-              <Pic name="icons/medal" size={20} />
-              <T title color={white} size={15} testID="perfect-avg">
+              <Pic name="icons/medal" size={tight ? 16 : 20} />
+              <T
+                title
+                color={white}
+                size={15}
+                lines={1}
+                style={tight ? { fontSize: 14 } : undefined}
+                testID="perfect-avg"
+              >
                 {runningAvg}
               </T>
             </>
@@ -701,9 +755,9 @@ export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
         <T
           title
           color={ink}
-          size={Math.min(short ? 27 : 33, w * 0.082)}
+          size={titleSize}
           lines={1}
-          style={{ lineHeight: short ? 31 : 38 }}
+          style={{ lineHeight: titleLineH }}
         >
           {c.titles[currentTest.kind]}
         </T>
@@ -781,6 +835,7 @@ export function Perfect(props: PlayProps<PerfectRound, PerfectMoves>) {
             maxH={stageBox.h - 8}
             difficulty={difficulty}
             calm={effectiveCalm}
+            large={large}
             evaluation={currentEval as ColorEvaluation | null}
             c={c}
             onHint={setStatusLine}
@@ -936,6 +991,8 @@ function CircleCraft({
         arc += Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y)
       }
       if (raw.length < 8 || arc < 0.25) {
+        ptsRef.current = []
+        setPts([])
         onHintRef.current(c.redrawHint)
         return
       }
@@ -1089,6 +1146,8 @@ function StopwatchCraft({
   const stoppedRef = useRef(!!evaluation)
   const lastSecRef = useRef(0)
   const hidRef = useRef(false)
+  const handledPressInRef = useRef(false)
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const stopWatch = () => {
     if (stoppedRef.current || startRef.current === 0) return
@@ -1106,7 +1165,7 @@ function StopwatchCraft({
   }
 
   const startWatch = () => {
-    if (stoppedRef.current || phase === 'running') return
+    if (stoppedRef.current || startRef.current !== 0 || phase === 'running') return
     startRef.current = performance.now()
     lastSecRef.current = 0
     hidRef.current = false
@@ -1154,6 +1213,7 @@ function StopwatchCraft({
   useEffect(() => {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
     }
   }, [])
 
@@ -1185,10 +1245,25 @@ function StopwatchCraft({
         accessibilityRole="button"
         accessibilityLabel={phase === 'running' ? c.stop : c.start}
         onPressIn={() => {
+          if (resetTimerRef.current) {
+            clearTimeout(resetTimerRef.current)
+            resetTimerRef.current = null
+          }
+          handledPressInRef.current = true
           if (phase === 'running') stopWatch()
           else if (phase === 'idle') startWatch()
         }}
+        onPressOut={() => {
+          if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
+          resetTimerRef.current = setTimeout(() => {
+            handledPressInRef.current = false
+          }, 0)
+        }}
         onPress={() => {
+          if (handledPressInRef.current) {
+            handledPressInRef.current = false
+            return
+          }
           if (phase === 'running') stopWatch()
           else if (phase === 'idle') startWatch()
         }}
@@ -1547,6 +1622,9 @@ function PigmentSlider({
   onChange,
   disabled,
   testID,
+  large,
+  minusLabel,
+  plusLabel,
 }: {
   label: string
   value: number
@@ -1556,6 +1634,9 @@ function PigmentSlider({
   onChange: (next: number) => void
   disabled: boolean
   testID: string
+  large: boolean
+  minusLabel: string
+  plusLabel: string
 }) {
   const [trackW, setTrackW] = useState(200)
   const wRef = useRef(trackW)
@@ -1585,8 +1666,9 @@ function PigmentSlider({
   return (
     <View style={{ ...row, gap: 6, width: '100%' }}>
       <Text
+        numberOfLines={1}
         style={{
-          width: 44,
+          width: large ? 54 : 46,
           fontFamily: 'Onest',
           fontSize: 13,
           fontWeight: '700',
@@ -1597,7 +1679,8 @@ function PigmentSlider({
         {label}
       </Text>
       <Tap
-        label={`${label} minus`}
+        testID={`${testID}-minus`}
+        label={minusLabel}
         disabled={disabled}
         onPress={() => onChange(clampN(value - step, min, max))}
         style={{
@@ -1615,6 +1698,10 @@ function PigmentSlider({
       <GestureDetector gesture={pan} touchAction="none">
         <View
           testID={testID}
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={label}
+          accessibilityValue={{ min, max, now: value }}
           collapsable={false}
           onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}
           style={{
@@ -1652,7 +1739,8 @@ function PigmentSlider({
         </View>
       </GestureDetector>
       <Tap
-        label={`${label} plus`}
+        testID={`${testID}-plus`}
+        label={plusLabel}
         disabled={disabled}
         onPress={() => onChange(clampN(value + step, min, max))}
         style={{
@@ -1677,6 +1765,7 @@ function ColorCraft({
   maxH,
   difficulty,
   calm,
+  large,
   evaluation,
   c,
   onHint,
@@ -1688,6 +1777,7 @@ function ColorCraft({
   maxH: number
   difficulty: PerfectRound['difficulty']
   calm: boolean
+  large: boolean
   evaluation: ColorEvaluation | null
   c: Copy
   onHint: (msg: string) => void
@@ -1867,6 +1957,9 @@ function ColorCraft({
                 max={360}
                 gradientColors={hueStops}
                 disabled={false}
+                large={large}
+                minusLabel={c.minusLabel(c.hue)}
+                plusLabel={c.plusLabel(c.hue)}
                 onChange={(h) => setGuess((g) => ({ ...g, h }))}
               />
               <PigmentSlider
@@ -1877,6 +1970,9 @@ function ColorCraft({
                 max={100}
                 gradientColors={satStops}
                 disabled={false}
+                large={large}
+                minusLabel={c.minusLabel(c.sat)}
+                plusLabel={c.plusLabel(c.sat)}
                 onChange={(s) => setGuess((g) => ({ ...g, s }))}
               />
               <PigmentSlider
@@ -1887,6 +1983,9 @@ function ColorCraft({
                 max={92}
                 gradientColors={lightStops}
                 disabled={false}
+                large={large}
+                minusLabel={c.minusLabel(c.light)}
+                plusLabel={c.plusLabel(c.light)}
                 onChange={(l) => setGuess((g) => ({ ...g, l }))}
               />
             </View>
@@ -2057,6 +2156,10 @@ function AngleCraft({
         <GestureDetector gesture={pan} touchAction="none">
           <View
             testID="angle-pad"
+            accessible
+            accessibilityRole="adjustable"
+            accessibilityLabel={c.titles.angle}
+            accessibilityValue={{ min: 1, max: 179, now: angleDeg }}
             collapsable={false}
             style={{ position: 'absolute', left: off, top: off, width: inner, height: inner }}
           >
@@ -2109,7 +2212,8 @@ function AngleCraft({
       {!evaluation && (
         <View style={{ ...row, gap: 10 }}>
           <Tap
-            label="Decrease angle"
+            testID="angle-dec"
+            label={c.decAngle}
             onPress={() => setAngleDeg((d) => clampN(d - 1, 1, 179))}
             style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: navy, ...center }}
           >
@@ -2134,7 +2238,8 @@ function AngleCraft({
             </T>
           </View>
           <Tap
-            label="Increase angle"
+            testID="angle-inc"
+            label={c.incAngle}
             onPress={() => setAngleDeg((d) => clampN(d + 1, 1, 179))}
             style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: navy, ...center }}
           >

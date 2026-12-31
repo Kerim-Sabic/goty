@@ -24,8 +24,8 @@ sources += [f"server/{name}.ts" for name in ("local", "contract", "engine", "sto
 sources += [f.relative_to(root).as_posix() for f in (root / "packages/game-core").glob("*.ts")]
 sources += [f.relative_to(root).as_posix() for f in (root / "licenses").glob("*") if f.suffix in (".md",".txt")]
 with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=5) as z:
-    z.writestr("package.json", json.dumps({"private":True,"type":"module","scripts":{"start":"node tools/host.mjs web 8150"}}))
-    z.writestr("Play Witlands.cmd", '@echo off\r\ncd /d "%~dp0"\r\nwhere node.exe >nul 2>nul || (echo Install Node.js 24 first. & pause & exit /b 1)\r\necho Open http://127.0.0.1:8150/ in a browser on this computer.\r\nnode.exe tools/host.mjs web 8150\r\npause\r\n')
+    z.writestr("package.json", json.dumps({"private":True,"type":"module","scripts":{"start":"node tools/host.mjs web auto"}}))
+    z.writestr("Play Witlands.cmd", '@echo off\r\ncd /d "%~dp0"\r\nwhere node.exe >nul 2>nul || (echo Install Node.js 24 first. & pause & exit /b 1)\r\nnode.exe tools/host.mjs web auto\r\npause\r\n')
     for name in sorted(sources):
         assert (root/name).resolve().is_relative_to(root)
         z.write(root/name, "PLAY.md" if name=="store/PLAY.md" else name)

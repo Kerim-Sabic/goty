@@ -8,6 +8,8 @@ import type {Save} from '../packages/game-core/progress'
 import type {Hub} from './Lodge'
 import {games,titles} from './Arcade'
 import {translate} from './words'
+import {monthNames} from '../packages/game-core/monthly'
+import {useUtcMonth} from './Monthly'
 import {T,Pic,Tap,row,center,spread,white,gold,fill,ink,useScreen} from './ui'
 
 type Props=Hub&{archive:(game:GameId,day:string)=>void}
@@ -20,43 +22,39 @@ const inks=[
 const copy={
  en:{
   tabs:['Archive','Stats','Emblem'],
-  benefits:['Replay past Daily rounds unranked.','Track your scores in each game.','Mix colours and symbols earned in play.'],
+  rooms:'Private rooms',benefits:['Play past Dailies off the leaderboard.','Track your scores in each game.','Mix colours and symbols earned in play.','Host up to 20 players. Free rooms fit 5.'],
   shop:'See Plus plans',older:'Previous month',newer:'Next month',play:'Play',practice:'Unranked · No rewards',original:'Original score',
   opens:'The first Daily rounds enter the archive on 1 January 2027 at 00:00 UTC.',
   none:'Finish a round in this game to see your scores.',count:'Rounds',mean:'Average',best:'Best',trend:'Recent scores',change:'Average · Last 3 vs previous 3',perfect:'Perfect rounds',history:'Saved rounds only · All modes',
   mark:'Symbol',ink:'Colour',rounds:'Rounds played',next:'Rounds to unlock',apply:'Use emblem',saved:'In use',selected:'Selected',
   shapes:['Crown','Flag','Helm','Shield','Medal'],colours:['Blue','Jade','Ruby','Violet','Onyx'],
-  months:'January February March April May June July August September October November December',
  },
  bs:{
   tabs:['Arhiva','Učinak','Grb'],
-  benefits:['Igraj stare dnevne runde bez rangiranja.','Prati bodove za svaku igru.','Spoji osvojene boje i simbole.'],
+  rooms:'Privatne sobe',benefits:['Igraj stare dnevne runde bez rangiranja.','Prati bodove za svaku igru.','Spoji osvojene boje i simbole.','5 mjesta besplatno, 20 uz Plus.'],
   shop:'Pogledaj Plus pakete',older:'Prethodni mjesec',newer:'Sljedeći mjesec',play:'Igraj',practice:'Bez rangiranja i nagrada',original:'Prvi rezultat',
   opens:'Prve dnevne runde ulaze u arhivu 1. januara 2027. u 00:00 UTC.',
   none:'Završi rundu u ovoj igri za prikaz bodova.',count:'Runde',mean:'Prosjek',best:'Rekord',trend:'Zadnji rezultati',change:'Zadnje 3 prema prethodne 3',perfect:'Savršene runde',history:'Samo sačuvane runde · Svi načini igre',
   mark:'Simbol',ink:'Boja',rounds:'Odigrane runde',next:'Runde za otključavanje',apply:'Postavi grb',saved:'Grb je postavljen',selected:'Odabrano',
   shapes:['Kruna','Zastava','Kaciga','Štit','Medalja'],colours:['Plava','Zelena','Crvena','Ljubičasta','Crna'],
-  months:'Januar Februar Mart April Maj Juni Juli August Septembar Oktobar Novembar Decembar',
  },
  hr:{
   tabs:['Arhiva','Učinak','Grb'],
-  benefits:['Igraj prošle dnevne runde bez poretka.','Prati bodove za svaku igru.','Spoji osvojene boje i simbole.'],
+  rooms:'Privatne sobe',benefits:['Igraj prošle dnevne runde bez poretka.','Prati bodove za svaku igru.','Spoji osvojene boje i simbole.','5 mjesta besplatno, 20 uz Plus.'],
   shop:'Pogledaj Plus pakete',older:'Prethodni mjesec',newer:'Sljedeći mjesec',play:'Igraj',practice:'Bez poretka i nagrada',original:'Prvi rezultat',
   opens:'Prve dnevne runde ulaze u arhivu 1. siječnja 2027. u 00:00 UTC.',
   none:'Završi rundu u ovoj igri za prikaz bodova.',count:'Runde',mean:'Prosjek',best:'Rekord',trend:'Zadnji rezultati',change:'Zadnje 3 prema prethodne 3',perfect:'Savršene runde',history:'Samo spremljene runde · Svi načini igre',
   mark:'Simbol',ink:'Boja',rounds:'Odigrane runde',next:'Runde za otključavanje',apply:'Postavi grb',saved:'Grb je postavljen',selected:'Odabrano',
   shapes:['Kruna','Zastava','Kaciga','Štit','Medalja'],colours:['Plava','Zelena','Crvena','Ljubičasta','Crna'],
-  months:'Siječanj Veljača Ožujak Travanj Svibanj Lipanj Srpanj Kolovoz Rujan Listopad Studeni Prosinac',
  },
  sr:{
   tabs:['Архива','Учинак','Грб'],
-  benefits:['Играј старе дневне рунде без рангирања.','Прати бодове за сваку игру.','Споји освојене боје и симболе.'],
+  rooms:'Приватне собе',benefits:['Играј старе дневне рунде без рангирања.','Прати бодове за сваку игру.','Споји освојене боје и симболе.','5 места бесплатно, 20 уз Plus.'],
   shop:'Погледај Plus пакете',older:'Претходни месец',newer:'Следећи месец',play:'Играј',practice:'Без рангирања и награда',original:'Први резултат',
   opens:'Прве дневне рунде улазе у архиву 1. јануара 2027. у 00:00 UTC.',
   none:'Заврши рунду у овој игри за приказ бодова.',count:'Рунде',mean:'Просек',best:'Рекорд',trend:'Последњи резултати',change:'Последње 3 према претходне 3',perfect:'Савршене рунде',history:'Само сачуване рунде · Сви режими игре',
   mark:'Симбол',ink:'Боја',rounds:'Одигране рунде',next:'Рунде за откључавање',apply:'Постави грб',saved:'Грб је постављен',selected:'Изабрано',
   shapes:['Круна','Застава','Кацига','Штит','Медаља'],colours:['Плава','Зелена','Црвена','Љубичаста','Црна'],
-  months:'Јануар Фебруар Март Април Мај Јун Јул Август Септембар Октобар Новембар Децембар',
  }
 }
 
@@ -94,24 +92,34 @@ function Panorama({choice,size}:{choice:EmblemChoice,size:number}){
   <Coin size={size} choice={choice}/>
  </View>
 }
-function Benefits({locale,go}:{locale:Locale,go:Hub['go']}){
- const {h,w,large}=useScreen(),c=copy[locale],small=h<690
- return <ScrollView testID="plus-benefits" contentContainerStyle={{flexGrow:1,paddingBottom:16,justifyContent:'space-evenly'}}>
-  <Panorama size={Math.min(w*.49,h*(small?.145:large?.21:.24))} choice={{mark:0,ink:0}}/>
-  <View style={{paddingHorizontal:small?12:18,gap:small?3:10}}>
-   {c.benefits.map((text,i)=><View key={text} style={{...row,gap:small?9:12,paddingVertical:small?3:9}}>
-    <Pic name={['icons/map','icons/medal','icons/crew'][i]} size={w<350?42:56}/>
-    <View style={{flex:1,gap:2}}>
-     <T verbatim title color={honey} size={20} style={{textAlign:'left'}}>{c.tabs[i]}</T>
-     <T verbatim color={white} size={16} style={{textAlign:'left'}}>{text}</T>
-    </View>
-   </View>)}
-   <Tap label="Monthly outfit" testID="monthly-link" onPress={()=>go('Monthly')}>
-       <View style={{...row,gap:10}}><Pic name={'monthly/'+new Date().getUTCMonth()} size={48}/><T title color={honey}>Monthly outfit</T><Pic name="icons/back" size={22} style={{transform:[{rotate:'180deg'}]}}/></View>
-     </Tap>
-    <View style={{marginTop:small?5:10}}><Action label={c.shop} press={()=>go('Shop/plus-month')}/></View>
+function Benefits({locale,go,month}:{locale:Locale,month:number,go:Hub['go']}){
+ const {h,w,large}=useScreen(),c=copy[locale],small=h<710
+ const icon=small?38:w<350?42:52
+ const heading=[...c.tabs,c.rooms]
+ return <>
+  <ScrollView testID="plus-benefits" contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly'}}>
+   <Panorama size={Math.min(w*.45,h*(small?large?.092:.122:large?.161:.19))} choice={{mark:0,ink:0}}/>
+   <View style={{paddingHorizontal:small?12:18,gap:small?3:8}}>
+    {c.benefits.map((text,i)=><View key={text} style={{...row,gap:small?9:12,paddingVertical:small?2:6}}>
+     <Pic name={['icons/map','icons/medal','icons/crew','icons/banner'][i]} size={icon}/>
+     <View style={{flex:1,gap:small?0:2}}>
+      <T verbatim title color={honey} size={small?17:20} style={{textAlign:'left'}}>{heading[i]}</T>
+      <T verbatim color={white} size={small?15:16} style={{textAlign:'left'}}>{text}</T>
+     </View>
+    </View>)}
+    <Tap label="Monthly outfit" testID="monthly-link" onPress={()=>go('Monthly')}>
+     <View style={{...row,gap:small?9:12,minHeight:46}}>
+      <Pic name={'monthly/'+month} size={icon}/>
+      <T title size={small?17:20} color={honey} style={{flex:1,textAlign:'left'}}>Monthly outfit</T>
+      <Pic name="icons/back" size={22} style={{transform:[{rotate:'180deg'}]}}/>
+     </View>
+    </Tap>
+   </View>
+  </ScrollView>
+  <View style={{paddingHorizontal:small?12:18,paddingVertical:small?8:16}}>
+   <Action label={c.shop} press={()=>go('Shop/plus-month')}/>
   </View>
- </ScrollView>
+ </>
 }
 
 function Arrow({next=false,label,press}:{next?:boolean,label:string,press?:()=>void}){
@@ -144,7 +152,7 @@ function GamePicker({locale,game,pick}:{locale:Locale,game:GameId,pick:(id:GameI
 }
 function dateText(day:string,locale:Locale){
  const [y,m,d]=day.split('-')
- return locale==='en'?Number(d)+' '+copy.en.months.split(' ')[Number(m)-1].slice(0,3)+' '+y:[Number(d),Number(m),y].join('. ')+'.'
+ return locale==='en'?Number(d)+' '+monthNames.en[Number(m)-1].slice(0,3)+' '+y:[Number(d),Number(m),y].join('. ')+'.'
 }
 function Archive({save,game,archive}:{save:Save,game:GameId,archive:Props['archive']}){
  const {locale}=save,c=copy[locale]
@@ -156,7 +164,7 @@ function Archive({save,game,archive}:{save:Save,game:GameId,archive:Props['archi
  return <View style={{gap:8}}>
   <View style={spread}>
    <Arrow label={c.older} press={page.older?()=>move(offset+1):undefined}/>
-   <T verbatim title color={white} size={20} style={{flexShrink:1}}>{c.months.split(' ')[Number(month)-1]} {year}</T>
+   <T verbatim title color={white} size={20} style={{flexShrink:1}}>{monthNames[locale][Number(month)-1]} {year}</T>
    <Arrow next label={c.newer} press={page.newer?()=>move(offset-1):undefined}/>
   </View>
   <T verbatim size={15} color={honey} style={{marginBottom:4}}>{c.practice}</T>
@@ -194,7 +202,7 @@ function Stats({save,game}:{save:Save,game:GameId}){
   <View style={{backgroundColor:'#102947',paddingVertical:15,borderRadius:18,gap:10}}>
    <T verbatim title size={19} color={white}>{c.trend}</T>
    <View style={{...row,paddingHorizontal:4}}>
-    {recent.map((e,i)=><Tap key={i} label={dateText(e.day,save.locale)+', '+e.score} testID={'plus-score-'+i} onPress={()=>select(i)} style={{flex:1,maxWidth:66}}>
+    {recent.map((e,i)=><Tap key={i} label={dateText(e.day,save.locale)+', '+e.score} testID={'plus-score-'+i} selected={i===active} onPress={()=>select(i)} style={{flex:1,maxWidth:66}}>
      <View style={{...center,height:127,justifyContent:'flex-end',gap:5}}>
       <T verbatim title size={16} color={i===active?honey:white}>{e.score}</T>
       <LinearGradient colors={i===active?['#FFF28E',gold,'#E77B09']:['#63EBFF','#137BF6','#144983']}
@@ -246,7 +254,7 @@ function Workshop({save,set}:Pick<Hub,'save'|'set'>){
          <T verbatim title color={soft} size={15}>{cost}</T>
         </View>
        </View>
-       return <Tap key={i} label={label} testID={'plus-'+part+'-'+i} onPress={()=>choose({...draft,[part]:i})}>
+       return <Tap key={i} label={label} testID={'plus-'+part+'-'+i} selected={selected} onPress={()=>choose({...draft,[part]:i})}>
         <View style={{...center,width:size,height:size,backgroundColor:selected?'#2A5180':blue,borderColor:selected?gold:'#295178',borderWidth:selected?3:1,borderRadius:15}}>
          {part==='mark'?<Pic size={size*.76} name={'icons/'+marks[i]}/>:
           <LinearGradient colors={inks[i]} style={{width:size*.66,height:size*.66,borderRadius:size,borderColor:'#FFFFFF99',borderWidth:1}}/>}
@@ -262,18 +270,18 @@ function Workshop({save,set}:Pick<Hub,'save'|'set'>){
 }
 
 export function Plus({save,set,go,archive}:Props){
- const {locale}=save,c=copy[locale],paid=hasPlus(save)
+ const {locale}=save,c=copy[locale],paid=hasPlus(save),month=useUtcMonth()
  const {tap}=useScreen()
- const [tab,open]=useState(0),[game,pick]=useState<GameId>(()=>ids.find(id=>games[id])!)
+ const [tab,open]=useState(0),[game,pick]=useState<GameId>(()=>save.history.find(e=>games[e.game])?.game??ids.find(id=>games[id])!)
  return <View testID="plus" style={{flex:1,backgroundColor:night}}>
   <View style={{...spread,paddingHorizontal:7,paddingVertical:6}}>
    <Arrow label={translate(locale,'Back')} press={()=>go('Hero')}/>
-   <T verbatim title size={24} color={white}>Witlands Plus</T>
+   <T verbatim title size={24} color={white} style={{flexShrink:1}}>Witlands Plus</T>
    {paid?<Tap label={c.tabs[2]} onPress={()=>open(2)} style={{...center,width:44}}>
     <Emblem save={save} size={38}/>
    </Tap>:<View style={{width:44}}/>}
   </View>
-  {!paid?<Benefits locale={locale} go={go}/>:<>
+  {!paid?<Benefits locale={locale} go={go} month={month}/>:<>
    <View style={{...row,marginHorizontal:10,borderRadius:15,backgroundColor:'#122D4B',padding:3}}>
     {c.tabs.map((title,i)=><Pressable key={title} accessibilityRole="tab" accessibilityState={{selected:tab===i}}
       accessibilityLabel={title} testID={'plus-tab-'+i} style={{flex:1}} onPress={()=>{tap();open(i)}}>
@@ -285,10 +293,10 @@ export function Plus({save,set,go,archive}:Props){
    <ScrollView key={tab} contentContainerStyle={{paddingBottom:24,paddingTop:12}}>
     {tab===2?<Workshop save={save} set={set}/>:<View style={{paddingHorizontal:12,gap:14}}>
      {tab===0&&<Tap label="Play with friends" testID="plus-room" onPress={()=>go('Rooms')}>
-       <View style={{...row,gap:10}}><Pic name="icons/crew" size={44}/><T title color={honey}>Play with friends</T></View>
+       <View style={{...row,gap:10}}><Pic name="icons/crew" size={44}/><T title color={honey} style={{flexShrink:1}}>Play with friends</T></View>
      </Tap>}
      {tab===0&&<Tap label="Monthly outfit" testID="monthly-link" onPress={()=>go('Monthly')}>
-       <View style={{...row,gap:10}}><Pic name={'monthly/'+new Date().getUTCMonth()} size={48}/><T title color={honey}>Monthly outfit</T><Pic name="icons/back" size={22} style={{transform:[{rotate:'180deg'}]}}/></View>
+       <View style={{...row,gap:10}}><Pic name={'monthly/'+month} size={48}/><T title color={honey} style={{flexShrink:1}}>Monthly outfit</T><Pic name="icons/back" size={22} style={{transform:[{rotate:'180deg'}]}}/></View>
      </Tap>}
      <GamePicker game={game} pick={pick} locale={locale}/>
      {tab===0?<Archive save={save} game={game} archive={archive}/>:<Stats key={game} save={save} game={game}/>}

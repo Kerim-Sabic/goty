@@ -1186,8 +1186,8 @@ export function validate(input: PerfectInput): boolean {
   const { round, moves, elapsedMs } = input
   if (typeof round !== 'object' || round === null) return false
   if (typeof moves !== 'object' || moves === null) return false
-  if (!Number.isFinite(elapsedMs) || elapsedMs < 0) return false
-  if (typeof round.seed !== 'number' || !Number.isFinite(round.seed)) return false
+  if (typeof elapsedMs !== 'number' || !Number.isFinite(elapsedMs) || elapsedMs < 0) return false
+  if (typeof round.seed !== 'number' || !Number.isSafeInteger(round.seed)) return false
   if (!VALID_DIFFICULTIES.has(round.difficulty)) return false
   if (!VALID_MODES.has(round.mode)) return false
   if (typeof round.calm !== 'boolean') return false

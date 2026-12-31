@@ -186,9 +186,14 @@ test('every app-defined connection fault, backup and store error has an exact tr
  assert.ok(faults.length>=12)
  for(const label of [...faults,'Round unavailable'])check(label)
  for(const body of [service,source('cloud'),source('checkout')]){
-  const errors=[...body.matchAll(/throw (?:new )?Error\('([^']+)'\)/g)]
+  const constants=new Map([...body.matchAll(/^const (\w+)\s*=\s*'([^']+)'/gm)].map(([,id,text])=>[id,text]))
+  const errors=[...body.matchAll(/throw (?:new )?(?:Store)?Error\((?:'([^']+)'|(\w+))\)/g)]
   assert.ok(errors.length)
-  for(const [,label] of errors)check(label)
+  for(const [,label,key] of errors){
+   const message=label??constants.get(key)
+   assert.ok(message,'Unresolved error label: '+key)
+   check(message)
+  }
  }
 })
 

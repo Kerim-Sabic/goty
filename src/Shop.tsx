@@ -2,14 +2,14 @@ import React,{useEffect,useRef,useState} from 'react'
 import {View,ScrollView,Switch,TextInput,Platform,Linking} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {translate} from './words'
-import {deliverable,products,planStatus,restoreNotice} from '../packages/game-core/catalog'
+import {deliverable,products,planStatus,restoreNotice,type Product} from '../packages/game-core/catalog'
 import type {Save} from '../packages/game-core/progress'
 import {T,Tap,CTA,Pic,row,spread,center,fill,white,ink,gold,useScreen} from './ui'
 import {navy} from './Chrome'
 import {SkyWorld} from './Realms'
 import {Frame,useTimeline} from './Motion'
 import {Titlebar,Option,type Hub} from './Lodge'
-import {billingPortal,prices,checkout,canBuy} from './checkout'
+import {billingPortal,prices,checkout,canBuy,storeMessage} from './checkout'
 import {Account} from './Account'
 import type {Journey} from './campaign'
 import {reminder} from './reminder'
@@ -51,63 +51,141 @@ export function Settings({save,set,go,back,restore,manage,initialAccount,account
   <CTA style={{margin:17}} label="Back to map" testID="back-map" onPress={()=>go('Map')}/>
  </View>
 }
-export function Store({save,set,go,focus,verified}:Hub&{focus?:string,verified:(owned:string[])=>void}){
- const alive=useRef(true)
- useEffect(()=>{alive.current=true;return ()=>{alive.current=false}},[])
- const {w,h,calm,reduced}=useScreen()
- const [id,pick]=useState(Math.max(0,products.findIndex(p=>p.id===(focus??'divine-'+save.role))))
- const [status,say]=useState(''),[busy,pause]=useState(false),[rates,quote]=useState<Record<string,string>>({})
- const product=products[id],price=rates[product.id],plus=product.id.startsWith('plus-')
+const shopCopy={
+ en:{remove:'Remove style',using:'On your map',season:'Earn 10 free pins to keep. Unlock 30 pass pins with this season’s XP.',cancelled:'Purchase cancelled',retry:'Refresh prices'},
+ bs:{remove:'Ukloni izgled',using:'Na tvojoj mapi',season:'Osvoji 10 trajnih znački. Za još 30 trebaju propusnica i XP ove sezone.',cancelled:'Kupovina otkazana',retry:'Osvježi cijene'},
+ hr:{remove:'Ukloni izgled',using:'Na tvojoj karti',season:'Osvoji 10 trajnih znački. Za još 30 trebaju propusnica i XP ove sezone.',cancelled:'Kupnja otkazana',retry:'Osvježi cijene'},
+ sr:{remove:'Уклони изглед',using:'На твојој мапи',season:'Освој 10 трајних значки. За још 30 требају пропусница и XP ове сезоне.',cancelled:'Куповина отказана',retry:'Освежи цене'}
+}
+const interval=(id:string)=>id==='plus-month'?'Monthly plan':id==='plus-year'?'Annual plan':undefined
+function productArt(product:Product){
+ return product.id==='season'?'regalia/35':product.art
+}
+// Only the animation needs to update at 10 fps, not the product rail.
+function Display({product,size}:{product:Product,size:number}){
+ const {calm,reduced}=useScreen(),moving=product.animation&&!calm&&!reduced
+ const time=useTimeline(1600,!!moving,true,10)
+ return moving&&product.animation?<Frame name={product.animation} rows={4} size={size} index={Math.floor(16*time)%16}/>:<Pic name={productArt(product)} size={size}/>
+}
+
+export function Store({save,set,go,focus,verified,accountId}:Hub&{focus?:string,verified:(owned:string[])=>void,accountId?:string}){
+ const {w,h,large,reduced,calm}=useScreen(),small=h<700
+ const copy=shopCopy[save.locale],tr=(text:string)=>translate(save.locale,text)
+ const [id,pick]=useState(()=>Math.max(0,products.findIndex(p=>p.id===(focus??'divine-'+save.role))))
+ const [status,say]=useState(''),[busy,pause]=useState(false),[retry,reload]=useState(0)
+ const [quotes,quote]=useState<{owner:string,rates:Record<string,string>}>()
+ const [failed,fail]=useState(false)
+ const rail=useRef<React.ComponentRef<typeof ScrollView>>(null),alive=useRef(false),working=useRef(false)
+ const product=products[id],term=interval(product.id)
+ const price=quotes?.owner===accountId?quotes?.rates[product.id]:undefined
  const owned=save.owned.includes(product.id)&&deliverable(product.id)
- const plan=plus?planStatus(save.owned,product.id):undefined
- const time=useTimeline(1600,!calm&&!!product.animation&&!reduced,true,10)
- const size=Math.min(w*.75,h*.34)
- useEffect(()=>{void prices().then(quote).catch(e=>say(e.message))},[])
- async function buy(id?:string){
-   if(busy)return
-   pause(true)
-   try{
-    const rights=await checkout(id,price)
-    if(!alive.current)return
-    verified(rights);say(!id?restoreNotice(rights):rights.includes(id)?'Added to your collection':'Store verification pending. Restore to check again.')
-   }catch(e){say((e as Error).message)}finally{pause(false)}
+ const plan=term?planStatus(save.owned,product.id):undefined
+ const capital=product.id.startsWith('capital-')?product.id.slice(8):undefined
+ const wearing=owned&&(capital?capital===save.landmark:product.hero===save.role&&save.skin===4)
+ const available=!!plan||owned||!!price
+ const size=Math.floor(Math.min(w-98,h*(small?term?.21:.27:.32))),tile=small?55:70
+ const caption=plan||(wearing?capital?copy.using:'Equipped':owned?'In your collection':price?'No gameplay advantage':'Preview only · purchases unavailable')
+ const review=(index:number,animated:boolean)=>{
+  rail.current?.scrollTo({x:Math.max(0,12+index*(tile+6)+tile/2-w/2),animated:animated&&!reduced&&!calm})
+ }
+ function select(index:number){
+  if(working.current)return
+  pick(index);review(index,true);say('')
+ }
+ useEffect(()=>{
+  alive.current=true
+  return ()=>{alive.current=false}
+ },[])
+ useEffect(()=>{
+  let current=true
+  quote(undefined);fail(false)
+  if(accountId&&canBuy)void prices(accountId).then(rates=>{
+   if(current)quote({owner:accountId,rates})
+  }).catch(error=>{if(current){fail(true);say(storeMessage(error))}})
+  return ()=>{current=false}
+ },[accountId,retry])
+ async function act(intent:'buy'|'restore'|'manage'){
+  if(working.current)return
+  if(!canBuy||!accountId){
+   if(intent==='manage')say('Manage billing in your original store.')
+   else if(canBuy)go('Connect')
+   else say('Preview only · store connection unavailable')
+   return
+  }
+  working.current=true
+  pause(true);say('Store verification pending')
+  try{
+   if(intent==='manage'){
+    const link=await billingPortal(accountId)
+    if(alive.current){await Linking.openURL(link);say('')}
+    return
+   }
+   const restoring=intent==='restore'
+   const rights=await checkout(accountId,restoring?undefined:product.id,price,()=>alive.current)
+   if(!alive.current)return
+   verified(rights)
+   say(restoring?restoreNotice(rights):rights.includes(product.id)?'Added to your collection':
+    (term&&planStatus(rights,product.id))||'Store verification pending. Restore to check again.')
+  }catch(error){
+   if(!alive.current)return
+   const message=storeMessage(error)
+   say(intent==='manage'?'Manage billing in your original store.':message==='Cancelled'?copy.cancelled:message)
+   if(intent==='buy'&&message!=='Cancelled'){quote(undefined);fail(true)}
+  }finally{
+   working.current=false
+   if(alive.current)pause(false)
+  }
  }
  function equip(){
-   if(product.id==='season'){go('Pass');return}
-   if(product.id.startsWith('plus-')){go('Plus');return}
-   if(product.hero)set({skin:4,role:product.hero})
-   else if(product.id.startsWith('capital-'))set({landmark:product.id.slice(8)})
-   go(product.hero?'Hero':'War')
+  if(working.current)return
+  if(term){go('Plus');return}
+  if(!owned)return
+  if(product.id==='season'){go('Pass');return}
+  if(product.hero)set({skin:4,role:product.hero,chosen:true})
+  else if(capital)set({landmark:wearing?undefined:capital})
+  go(product.hero?'Hero':'War')
  }
- const arrow=(v:number)=><Tap label={v<0?'Previous item':'Next item'} style={center} onPress={()=>{pick((products.length+id+v)%products.length);say('')}}><Pic name="icons/back" size={36} style={{transform:[{rotate:v>0?'180deg':'0deg'}]}}/></Tap>
+ const action=plan?'View Plus':owned?(wearing&&capital?copy.remove:product.animation&&!wearing?'Equip':'View'):'Buy · '+price
+ const arrow=(v:number)=><Tap label={v<0?'Previous item':'Next item'} disabled={busy} style={{...center,width:45,height:54}} onPress={()=>select((products.length+id+v)%products.length)}>
+  <Pic name="icons/back" size={33} style={{alignSelf:'center',transform:[{rotate:v>0?'180deg':'0deg'}]}}/>
+ </Tap>
+ const link=(label:string,action:()=>void,testID?:string)=><Tap label={label} testID={testID} disabled={busy} style={center} onPress={action}>
+   <T title size={small?15:17} color="#DBE8FD">{label}</T>
+ </Tap>
  return <View style={{flex:1,backgroundColor:navy}}>
   <SkyWorld world={4} flight={false}/>
-  <LinearGradient style={fill} colors={['#04163855','#12224B22',navy,navy]} locations={[0,.17,.53,1]}/>
-  <Titlebar label="Shop" back={()=>go('Hero')}/>
-   <ScrollView contentContainerStyle={{flexGrow:1,gap:10,justifyContent:'space-between',paddingBottom:14}}>
-    <View style={spread}>{arrow(-1)}
-     {product.animation&&!reduced&&!calm?<Frame name={product.animation} rows={4} size={size} index={Math.floor(16*time)%16}/>:<Pic name={product.art} size={size}/>}
-     {arrow(1)}</View>
-    <View style={{gap:8,paddingHorizontal:20}}>
-     <T color={gold} title size={17}>{product.animation?'CELESTIAL  ·  SHOP EXCLUSIVE':'WITLANDS'}</T>
-     <T color={white} title size={32}>{product.title}</T>
-     <T color={white}>{product.about}</T>
-     {plus&&<Tap label="Monthly outfit" onPress={()=>go('Monthly')} style={center}><T title color={gold}>Monthly outfit</T></Tap>}
-    </View>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}} contentContainerStyle={{paddingHorizontal:12,gap:5}}>
-     {products.map((p,i)=><Tap key={p.id} label={p.title} testID={'product-'+p.id} style={{borderBottomWidth:3,borderColor:i===id?gold:'#41678D'}} onPress={()=>{pick(i);say('')}}><Pic name={p.art} size={73}/></Tap>)}
-    </ScrollView>
-    <View style={{paddingHorizontal:18,gap:7}}>
-     <T color={gold} size={16}>{status||(canBuy&&price?'No gameplay advantage':'Preview only · purchases unavailable')}</T>
-     {plus&&<View style={{gap:6}}>
-       <T title size={19} color={white}>{product.id==='plus-month'?'Monthly plan':'Annual plan'}</T>
-       {plan?<T title color={gold}>{plan}</T>:<T color="#DBE8FD" size={15}>{product.id==='plus-month'?'Optional. Renews monthly until you cancel in the store.':'Optional. Renews yearly until you cancel in the store.'}</T>}
-       {plan&&<Tap label="Manage subscription" style={center} onPress={()=>void billingPortal().then(link=>Linking.openURL(link)).catch(()=>say('Manage billing in your original store.'))}><T color={gold} title>Manage subscription</T></Tap>}
-     </View>}
-     <CTA label={plan?'View Plus':owned?(product.animation?'Equip':'View'):price?'Buy · '+price:product.price} disabled={busy||!plan&&!owned&&!price} onPress={()=>plan||owned?equip():buy(product.id)}/>
-     <View style={spread}><Tap label="Season items" style={center} onPress={()=>go('Pass')}><T color={white}>All 40 tiers</T></Tap>
-     <Tap label="Restore" testID="restore" style={center} onPress={()=>buy()} disabled={busy}><T color={white}>Restore purchases</T></Tap></View>
-    </View>
+  <LinearGradient style={fill} colors={['#04163866','#12224B22',navy,navy]} locations={[0,.13,.46,1]}/>
+  <Titlebar label="Shop" back={()=>go('Hero')} tail={<T title size={15} color={white} style={{minWidth:44}}>{id+1}/{products.length}</T>}/>
+  <ScrollView contentContainerStyle={{flexGrow:1,gap:small?6:12,justifyContent:'space-evenly',paddingBottom:small?6:15}}>
+   <View style={spread}>{arrow(-1)}<Display product={product} size={size}/>{arrow(1)}</View>
+   <View style={{gap:small?3:6,paddingHorizontal:small?12:20}}>
+    <T color={gold} title size={small?15:17} style={{textShadowColor:ink,textShadowRadius:5}}>{term??(product.animation?'CELESTIAL · SHOP EXCLUSIVE':'WITLANDS')}</T>
+    <T color={white} title size={small?large?23:26:32} style={{textShadowColor:ink,textShadowRadius:5}}>{product.title}</T>
+    <T color="#E0ECFB" size={small?15:17}>{product.id==='season'?copy.season:product.about}</T>
+   </View>
+   <ScrollView ref={rail} onContentSizeChange={()=>review(id,false)} horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0,flexShrink:0}} contentContainerStyle={{paddingHorizontal:12,gap:6}}>
+    {products.map((p,i)=><Tap key={p.id} label={interval(p.id)??p.title} selected={i===id} disabled={busy} testID={'product-'+p.id} onPress={()=>select(i)}>
+     <View style={{...center,width:tile,height:tile,borderWidth:i===id?2:1,borderRadius:14,backgroundColor:i===id?'#284F76':'#112F50',borderColor:i===id?gold:'#33587D'}}>
+      <Pic name={productArt(p)} size={interval(p.id)?tile-16:tile-6} style={interval(p.id)?{marginBottom:12}:undefined}/>
+      {!!interval(p.id)&&<View style={{position:'absolute',bottom:0,alignSelf:'center',backgroundColor:navy,borderRadius:7,paddingHorizontal:3}}>
+       <T title size={15} color={gold}>{p.id==='plus-month'?1:12}{save.locale==='sr'?'м':save.locale==='en'?'mo':'mj'}</T>
+      </View>}
+     </View>
+    </Tap>)}
    </ScrollView>
+   <View style={{paddingHorizontal:small?11:18,gap:small?4:8}}>
+    <View accessibilityLiveRegion="polite" style={{...center,borderRadius:13,backgroundColor:'#142F50',paddingHorizontal:9,paddingVertical:small?7:10}}>
+     <T title color={gold} size={small?15:17}>{status||caption}</T>
+    </View>
+    {term&&!plan&&price&&<T color="#DBE8FD" size={15}>{product.id==='plus-month'?'Optional. Renews monthly until you cancel in the store.':'Optional. Renews yearly until you cancel in the store.'}</T>}
+    {available&&<CTA testID="shop-action" label={action} disabled={busy} onPress={()=>plan||owned?equip():void act('buy')}/>}
+    {failed&&link(copy.retry,()=>{say('');reload(retry+1)})}
+    {plan&&link('Manage subscription',()=>void act('manage'))}
+    <View style={{...row,gap:12}}>
+     <View style={{flex:1}}>{term?link('Monthly outfit',()=>go('Monthly'),'shop-outfit'):link('All 40 tiers',()=>go('Pass'),'shop-tiers')}</View>
+     <View style={{flex:1}}>{canBuy&&!accountId?link('Save your land',()=>go('Connect'),'restore'):link(small?'Restore':'Restore purchases',()=>void act('restore'),'restore')}</View>
+    </View>
+   </View>
+  </ScrollView>
  </View>
 }

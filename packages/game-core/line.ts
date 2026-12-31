@@ -267,8 +267,13 @@ function sortWalls(walls: LineWall[]): LineWall[] {
 
 function isValidRound(round: LineRound): boolean {
   if (!round || typeof round !== 'object') return false
-  const { rows, cols, waypoints, walls, parTimeMs } = round
+  const { seed, difficulty, mode, locale, calm, rows, cols, waypoints, walls, parTimeMs } = round
   if (
+    !Number.isSafeInteger(seed) ||
+    (difficulty !== 'easy' && difficulty !== 'medium' && difficulty !== 'hard') ||
+    (mode !== 'daily' && mode !== 'endless' && mode !== 'duel' && mode !== 'war') ||
+    (locale !== 'en' && locale !== 'bs' && locale !== 'hr' && locale !== 'sr') ||
+    typeof calm !== 'boolean' ||
     !Number.isInteger(rows) ||
     !Number.isInteger(cols) ||
     rows < 3 ||

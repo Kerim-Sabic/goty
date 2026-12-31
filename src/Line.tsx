@@ -27,12 +27,17 @@ const CHALK_TIP_Y = 0.902
 
 type Copy = {
   title: string
+  back: string
   calm: string
   par: (s: number) => string
   target: (n: number) => string
   modes: Record<Mode, string>
   undo: string
   clear: string
+  up: string
+  down: string
+  left: string
+  right: string
   startHint: (k: number) => string
   nextHint: (n: number) => string
   wallHint: string
@@ -47,12 +52,17 @@ type Copy = {
 const COPY: Record<Locale, Copy> = {
   en: {
     title: 'One Line',
+    back: 'Back',
     calm: 'Calm',
     par: (s) => `Par ${s}s`,
     target: (n) => `Beat ${n}`,
     modes: { daily: 'Daily', endless: 'Endless', duel: 'Duel', war: 'War' },
     undo: 'Undo',
     clear: 'Clear',
+    up: 'Move up',
+    down: 'Move down',
+    left: 'Move left',
+    right: 'Move right',
     startHint: (k) => `One line · 1 → ${k}`,
     nextHint: (n) => `Next #${n}`,
     wallHint: 'Wall blocks that edge',
@@ -65,12 +75,17 @@ const COPY: Record<Locale, Copy> = {
   },
   bs: {
     title: 'Jedna linija',
+    back: 'Nazad',
     calm: 'Bez sata',
     par: (s) => `Cilj ${s}s`,
     target: (n) => `Nadmaši ${n}`,
     modes: { daily: 'Dnevna', endless: 'Bez kraja', duel: 'Dvoboj', war: 'Rat' },
     undo: 'Nazad',
     clear: 'Obriši',
+    up: 'Gore',
+    down: 'Dolje',
+    left: 'Lijevo',
+    right: 'Desno',
     startHint: (k) => `Jedna linija · 1 → ${k}`,
     nextHint: (n) => `Sljedeći #${n}`,
     wallHint: 'Zid blokira taj prolaz',
@@ -83,12 +98,17 @@ const COPY: Record<Locale, Copy> = {
   },
   hr: {
     title: 'Jedna crta',
+    back: 'Natrag',
     calm: 'Bez sata',
     par: (s) => `Cilj ${s}s`,
     target: (n) => `Nadmaši ${n}`,
     modes: { daily: 'Dnevna', endless: 'Bez kraja', duel: 'Dvoboj', war: 'Rat' },
     undo: 'Natrag',
     clear: 'Očisti',
+    up: 'Gore',
+    down: 'Dolje',
+    left: 'Lijevo',
+    right: 'Desno',
     startHint: (k) => `Jedna crta · 1 → ${k}`,
     nextHint: (n) => `Sljedeći #${n}`,
     wallHint: 'Zid blokira taj prolaz',
@@ -101,12 +121,17 @@ const COPY: Record<Locale, Copy> = {
   },
   sr: {
     title: 'Једна линија',
+    back: 'Назад',
     calm: 'Без сата',
     par: (s) => `Циљ ${s}s`,
     target: (n) => `Надмаши ${n}`,
     modes: { daily: 'Дневна', endless: 'Без краја', duel: 'Двобој', war: 'Рат' },
     undo: 'Корак назад',
     clear: 'Обриши',
+    up: 'Горе',
+    down: 'Доле',
+    left: 'Лево',
+    right: 'Десно',
     startHint: (k) => `Једна линија · 1 → ${k}`,
     nextHint: (n) => `Следећи #${n}`,
     wallHint: 'Зид блокира тај пролаз',
@@ -133,6 +158,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   const isCalm = shellCalm || round.calm
   const c = COPY[locale] ?? COPY.en
   const compact = h < 755
+  const tight = w < 360
   const total = round.rows * round.cols
   const endCell = round.waypoints[round.waypoints.length - 1]
   const k = round.waypoints.length
@@ -334,30 +360,35 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     },
   })
 
+  const actionsRef = useRef({ applyResult, handleUndo, handleClear })
+  actionsRef.current = { applyResult, handleUndo, handleClear }
+
   // Keyboard support on web (Arrow/WASD to draw or backtrack, Backspace/Z undo, Esc/R clear).
   useLayoutEffect(() => {
     if (Platform.OS !== 'web') return
     const onKey = (e: KeyboardEvent) => {
       if (solvedRef.current || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       const key = e.key
       if (key === 'ArrowUp' || key === 'w' || key === 'W') {
         e.preventDefault()
-        applyResult(stepDirection(round, pathRef.current, -1, 0))
+        actionsRef.current.applyResult(stepDirection(round, pathRef.current, -1, 0))
       } else if (key === 'ArrowDown' || key === 's' || key === 'S') {
         e.preventDefault()
-        applyResult(stepDirection(round, pathRef.current, 1, 0))
+        actionsRef.current.applyResult(stepDirection(round, pathRef.current, 1, 0))
       } else if (key === 'ArrowLeft' || key === 'a' || key === 'A') {
         e.preventDefault()
-        applyResult(stepDirection(round, pathRef.current, 0, -1))
+        actionsRef.current.applyResult(stepDirection(round, pathRef.current, 0, -1))
       } else if (key === 'ArrowRight' || key === 'd' || key === 'D') {
         e.preventDefault()
-        applyResult(stepDirection(round, pathRef.current, 0, 1))
+        actionsRef.current.applyResult(stepDirection(round, pathRef.current, 0, 1))
       } else if (key === 'Backspace' || key === 'z' || key === 'Z') {
         e.preventDefault()
-        handleUndo()
+        actionsRef.current.handleUndo()
       } else if (key === 'Escape' || key === 'Delete' || key === 'r' || key === 'R') {
         e.preventDefault()
-        handleClear()
+        actionsRef.current.handleClear()
       }
     }
     window.addEventListener('keydown', onKey)
@@ -413,7 +444,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
           paddingBottom: compact ? 4 : 6,
         }}
       >
-        <Tap label="Back" testID="line-exit" onPress={exit} style={{ ...center, width: 44, height: 44 }}>
+        <Tap label={c.back} testID="line-exit" onPress={exit} style={{ ...center, width: 44, height: 44 }}>
           <Pic name="icons/back" size={34} style={{ alignSelf: 'center' }} />
         </Tap>
 
@@ -526,6 +557,24 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
           testID="line-board"
           accessible
           accessibilityLabel={c.boardLabel(path.length, total, nextNumber)}
+          accessibilityActions={[
+            { name: 'up', label: c.up },
+            { name: 'down', label: c.down },
+            { name: 'left', label: c.left },
+            { name: 'right', label: c.right },
+            { name: 'undo', label: c.undoLabel },
+            { name: 'clear', label: c.clearLabel },
+          ]}
+          onAccessibilityAction={(e) => {
+            if (solvedRef.current) return
+            const name = e.nativeEvent.actionName
+            if (name === 'up') actionsRef.current.applyResult(stepDirection(round, pathRef.current, -1, 0))
+            else if (name === 'down') actionsRef.current.applyResult(stepDirection(round, pathRef.current, 1, 0))
+            else if (name === 'left') actionsRef.current.applyResult(stepDirection(round, pathRef.current, 0, -1))
+            else if (name === 'right') actionsRef.current.applyResult(stepDirection(round, pathRef.current, 0, 1))
+            else if (name === 'undo') actionsRef.current.handleUndo()
+            else if (name === 'clear') actionsRef.current.handleClear()
+          }}
           style={{ width: boardSize, height: boardSize }}
         >
           <Pic name="games/slate" size={boardSize} fit="stretch" style={{ position: 'absolute', left: 0, top: 0 }} />
@@ -786,10 +835,16 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
               borderColor: '#5B84B5',
               backgroundColor: '#132C4E',
               paddingVertical: compact ? 8 : 10,
-              paddingHorizontal: 10,
+              paddingHorizontal: tight ? 5 : 10,
             }}
           >
-            <T title size={large ? 17 : 16} color={white} lines={1}>
+            <T
+              title
+              size={tight ? 15 : large ? 17 : 16}
+              color={white}
+              lines={1}
+              style={tight && large ? { fontSize: 15.5 } : undefined}
+            >
               {c.undo}
             </T>
           </Tap>
@@ -807,10 +862,16 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
               borderColor: coral,
               backgroundColor: '#3B1E29',
               paddingVertical: compact ? 8 : 10,
-              paddingHorizontal: 10,
+              paddingHorizontal: tight ? 5 : 10,
             }}
           >
-            <T title size={large ? 17 : 16} color="#FFE0DB" lines={1}>
+            <T
+              title
+              size={tight ? 15 : large ? 17 : 16}
+              color="#FFE0DB"
+              lines={1}
+              style={tight && large ? { fontSize: 15.5 } : undefined}
+            >
               {c.clear}
             </T>
           </Tap>

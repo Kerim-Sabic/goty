@@ -19,12 +19,13 @@ import {
   type ClipAsset,
   type MomentInput,
 } from './clip'
-import { Frame, Tally, useTimeline } from './Motion'
+import { Frame, useTimeline } from './Motion'
 import { SkyWorld } from './Realms'
 import { fx } from './sound'
 import { CTA, Pic, T, Tap, center, fill, gold, ink, mint, row, spread, useScreen, white } from './ui'
 
 export type MomentProps = {
+  day?: string
   title: string
   game: GameId
   score: number
@@ -50,7 +51,7 @@ function resolveAssetUrl(key: string): string | null {
   }
 }
 
-export function Moment({ title, game, score, mode, href, world, hero, locale, exit }: MomentProps) {
+export function Moment({ title, game, score, mode, href, world, hero, locale, day, exit }: MomentProps) {
   const { w, h, reduced, calm, large } = useScreen()
   const isWeb = Platform.OS === 'web'
   const compact = h < 760
@@ -59,8 +60,8 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
   const realm = useMemo(() => resolveRealmVisual(world, game), [world, game])
 
   const input = useMemo<MomentInput>(
-    () => ({ title, game, score, mode, href, world, hero, locale, reduced }),
-    [title, game, score, mode, href, world, hero, locale, reduced],
+    () => ({ title, game, score, mode, href, world, hero, locale, day, reduced }),
+    [title, game, score, mode, href, world, hero, locale, day, reduced],
   )
   const payload = useMemo(() => buildSharePayload(input), [input])
   const capabilities = useMemo(() => getClipCapabilities(), [])
@@ -93,7 +94,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
     }
     setStatus('')
     setCopied(false)
-  }, [title, game, score, mode, href, world, hero, locale, reduced])
+  }, [title, game, score, mode, href, world, hero, locale, day, reduced])
 
   const animReady = !reduced && !calm && Boolean(art[heroSpec.animKey])
   const timeline = useTimeline(heroSpec.durationMs, animReady, true, heroSpec.fps)
@@ -407,17 +408,13 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ex
                 style={{ position: 'absolute', top: -Math.round(sealSize * 0.085) }}
               />
               <View style={{ alignItems: 'center', justifyContent: 'center', paddingTop: Math.round(sealSize * 0.06) }}>
-                {reduced || calm ? (
-                  <T title size={scoreFont} color={gold} style={{ lineHeight: Math.round(scoreFont * 1.02) }}>
-                    {payload.score}
-                  </T>
-                ) : (
-                  <Tally end={payload.score} size={scoreFont} />
-                )}
+                <T title size={scoreFont} color={gold} style={{ lineHeight: Math.round(scoreFont * 1.02) }}>
+                  {payload.score}
+                </T>
                 <T
                   color="#EEF3FA"
                   size={15}
-                  style={{ fontSize: Math.max(12, Math.min(14, Math.round(sealSize * 0.12))), marginTop: -2 }}
+                  style={{ marginTop: -2 }}
                 >
                   {copy.outOf}
                 </T>

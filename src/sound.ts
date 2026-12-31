@@ -8,9 +8,10 @@ const web=Platform.OS==='web'
 const media=new Map<number,HTMLAudioElement>()
 const native=new Map<number,AudioPlayer>()
 const decoded=new Map<number,Promise<AudioBuffer>>()
+const longClips=new Set<number>()
 const playing=new Set<AudioBufferSourceNode>()
 let ctx:AudioContext|undefined
-let audible=true,buzz=true
+let audible=true,buzz=true,foreground=true
 let ambienceGain=1, effectGain=.74
 const picked:Record<string,number>={}
 const last:Record<string,number>={}
@@ -18,14 +19,25 @@ const levels:Record<string,number>={button:.57,back:.61,stretching:.28,'score-ti
 const cooldowns:Record<string,number>={button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
 export function mix(effects:number,ambience:number){
   effectGain=Math.min(1,Math.max(0,effects))
-  if(ambienceGain!==ambience){ambient('');ambienceGain=Math.min(1,Math.max(0,ambience))}
+  const level=Math.min(1,Math.max(0,ambience))
+  if(ambienceGain!==level){ambienceGain=level;syncLoop()}
 }
-let bed='',stopBed=()=>{},epoch=0
+let bed='',requested='',accelerated=false,stopBed=()=>{},epoch=0
 function buffer(id:number){
   const ac=ctx!
   if(!decoded.has(id)){
    const uri=Asset.fromModule(id).uri
-   decoded.set(id,fetch(uri).then(r=>r.arrayBuffer()).then(data=>ac.decodeAudioData(data)).catch(e=>{decoded.delete(id);throw e}))
+   decoded.set(id,fetch(uri).then(r=>r.arrayBuffer()).then(data=>ac.decodeAudioData(data)).then(clip=>{
+     // Do not retain all 33 long takes as uncompressed PCM after a tour of the arcade.
+     if(clip.duration>5){
+       longClips.add(id)
+       if(longClips.size>3){
+         const oldest=longClips.values().next().value!
+         longClips.delete(oldest);decoded.delete(oldest)
+       }
+     }
+     return clip
+   }).catch(e=>{decoded.delete(id);throw e}))
   }
   return decoded.get(id)!
 }
@@ -51,21 +63,36 @@ function player(id:number){
 export function warm(){
  if(web&&!ctx&&typeof AudioContext!=='undefined')try{ctx=new AudioContext({latencyHint:'interactive'})}catch{}
  if(!web)void setAudioModeAsync({playsInSilentMode:false,interruptionMode:'mixWithOthers',shouldPlayInBackground:false,allowsRecording:false}).catch(()=>{})
- for (const name of ['button','stretching','object-lands','camera-out','hex-flips','score-tick','score-lands','territory-ripple','great-hit','good-hit','miss','camera-dive']){
+ // Keep the first press and stretch in the native player pool. Preloading
+ // every alternate first evicted those takes before the opening gesture.
+ for (const name of ['camera-out','hex-flips','score-tick','score-lands','territory-ripple','miss','camera-dive','object-lands','stretching','button',...web?['great-hit','good-hit']:[]]){
     for(const id of bank[name]||[])if(web){if(ctx)void buffer(id).catch(()=>{});else if(typeof Audio!=='undefined')element(id)}else player(id)
  }
 }
 export function configureAudio(sound:boolean,hapticsOn:boolean){
  audible=sound;buzz=hapticsOn
- if(!sound){epoch++;ambient('');for(const s of playing)s.stop();for(const p of native.values())p.pause();for(const p of media.values())p.pause()}
+ syncLoop()
+ if(!sound)silence()
+}
+function silence(){
+ epoch++
+ for(const s of playing)s.stop()
+ for(const p of native.values())p.pause()
+ for(const p of media.values())p.pause()
+}
+export function audioForeground(active:boolean){
+ if(active===foreground)return
+ foreground=active
+ syncLoop()
+ if(!active)silence()
 }
 function play(name:string,rate:number,loop=false){
  const takes=bank[name]
- if(!takes||!audible)return ()=>{}
+ if(!takes||!audible||!foreground)return ()=>{}
  const now=performance.now()
  if(!loop && now-(last[name]??-Infinity)<(cooldowns[name]??25))return ()=>{}
  last[name]=now
- const volume=(levels[name]??.9)*(loop&&name!=='siege-drums'?ambienceGain:effectGain)
+ const volume=(levels[name]??.9)*(loop?ambienceGain:effectGain)
  if(!volume)return ()=>{}
  const index=picked[name]===undefined?Math.floor(Math.random()*takes.length):(picked[name]+1+Math.floor(Math.random()*(takes.length-1)))%takes.length
  const id=takes[index]
@@ -106,12 +133,17 @@ function play(name:string,rate:number,loop=false){
  return ()=>{p.pause();p.loop=false}
 }
 export function ambient(name:string,fast=false){
- const next=name+(fast?'!':'')
+ requested=name;accelerated=fast
+ syncLoop()
+}
+function syncLoop(){
+ const next=requested&&audible&&foreground&&ambienceGain?requested+(accelerated?'!':''):''
  if(bed===next)return
- stopBed();bed=audible?next:''
- stopBed=name&&audible?play(name,fast?1.15:1,true):()=>{}
+ stopBed();bed=next
+ stopBed=next?play(requested,accelerated?1.15:1,true):()=>{}
 }
 export function fx(name='button',rate=1){
+ if(!foreground)return
  if(name==='button'&&ctx?.state==='suspended')void ctx.resume().catch(()=>{})
  play(name,rate*(.96+Math.random()*.08))
  if(!buzz)return

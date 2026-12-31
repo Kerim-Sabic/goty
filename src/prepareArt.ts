@@ -4,13 +4,20 @@ import {art} from './art'
 import {roles,type Save} from '../packages/game-core/progress'
 import {outfitAsset} from '../packages/game-core/monthly'
 import {realms} from './Realms'
+import {gameProps} from './ArcadeDisplay'
 
 const ready=new Set<string>()
 // A resumed match can go straight from the menu to a running shot.
 const siege=['siege/field','siege/flags','siege/catapults','siege/smoke','icons/clock',
  'siege/light','siege/heavy','siege/shield','siege/projectile']
 export function prepareArt(save:Save,screen:string){
- if(screen==='Siege')return preload(siege)
+ if(screen==='Siege'||screen==='LiveSiege'||screen==='SiegeMatch')return preload(siege)
+ const stage='realm/atlas/valley-'+Math.floor(save.world/2)
+ if(screen==='Play')return preload([stage,...Object.values(gameProps),'divine/bravo','divine/respect','divine/wow','games/dial','games/vault','scale/ball','scale/duck','scale/mug','games/slate','touchdown/pin'])
+ if(screen==='Session'){
+   const outfit=outfitAsset(save.role,save.skin)
+   return preload([stage,'icons/medal',outfit,...(save.settings.reduced||save.settings.calm?[]:[outfit+(save.skin===4?'-loop':'-cheer')])])
+ }
  const sky=realms[save.world]?.key
  const map=['icons/play','icons/map','icons/hero','icons/crew','icons/gear','icons/scout','icons/gold','icons/banner','icons/back','games/locked']
  const hero=[...roles.map(r=>'wardrobe/'+r+'-0'),'icons/medal','icons/crown','treasure/closed',outfitAsset(save.role,save.skin)]

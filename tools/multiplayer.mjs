@@ -108,13 +108,22 @@ try{
  await a.shot('first-frontier')
  await a.tap('attack')
  await a.see('drop')
+ const open=(await a.call({op:'hello'})).war
+ assert.equal(open.kind,'war')
+ const openingGuess=await a.id('guess').textContent()
+ await a.choose('Back');await a.see('resume-war')
+ await a.home();await a.crew();await a.tap('crew-live')
+ await a.see('resume-war');await a.tap('resume-war');await a.see('drop')
+ assert.equal(await a.id('guess').textContent(),openingGuess)
+ assert.deepEqual((await a.call({op:'hello'})).war,open)
  await a.tap('drop');await a.see('map')
+ assert.equal((await a.call({op:'hello'})).war,undefined)
  const after=await realm(a)
  assert.equal(ra.me.banners-after.me.banners,1)
  await a.choose('Crew');await b.choose('Crew')
  await a.tap('emote-wow')
  await b.p.getByText(/· Wow/i).last().waitFor()
- proof.war={members:after.world.crews[ra.me.crew].members.length,banners:after.me.banners,emoteReceived:true}
+ proof.war={members:after.world.crews[ra.me.crew].members.length,banners:after.me.banners,resumed:true,emoteReceived:true}
  console.log('Joined and settled',proof.war)
  await both(d=>d.home())
  const size=Number(process.env.TEAM||1)

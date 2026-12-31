@@ -142,6 +142,27 @@ function Play({round,exit,finish,progress,target}:Props){
    if(end){finish({picks});return}
    advance(index+1)
  }
+ const keyRef=useRef({choose,about,reveal})
+ keyRef.current={choose,about,reveal}
+ useEffect(()=>{
+   if(Platform.OS!=='web')return
+   const onKey=(e:KeyboardEvent)=>{
+     if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+     const tag=(e.target as HTMLElement|null)?.tagName
+     if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return
+     const s=keyRef.current
+     if(s.about){
+       if(e.key==='Escape'){e.preventDefault();show(false)}
+       return
+     }
+     if(!s.reveal){
+       if(e.key==='ArrowLeft'){e.preventDefault();s.choose(0)}
+       else if(e.key==='ArrowRight'){e.preventDefault();s.choose(1)}
+     }
+   }
+   window.addEventListener('keydown',onKey)
+   return ()=>window.removeEventListener('keydown',onKey)
+ },[])
  const small=h<690,narrow=w<365
  const margin=narrow?10:16
  const gap=small?6:10
@@ -172,7 +193,7 @@ function Play({round,exit,finish,progress,target}:Props){
    </View>
    <View style={{height:header,paddingTop:small?0:9,paddingHorizontal:margin}}>
      <View style={spread}>
-       <Tap label={copy.back} onPress={exit} style={{width:60,justifyContent:'center',marginLeft:-5}}><Pic name="icons/back" size={37}/></Tap>
+       <Tap testID="top-back" label={copy.back} onPress={exit} style={{width:60,justifyContent:'center',marginLeft:-5}}><Pic name="icons/back" size={37}/></Tap>
        <T title size={narrow?19:22} color={white}>{copy.title}</T>
        <View style={{...row,width:60,justifyContent:'flex-end',gap:3}}>
          <Pic name="icons/medal" size={24}/><T title testID="top-score" size={20} color={white}>{points}</T>

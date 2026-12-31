@@ -8,29 +8,46 @@ export type Subscriber={
  subscriptions?:Record<string,StoreTransaction>
  non_subscriptions?:Record<string,StoreTransaction[]>
 }
+// RevenueCat supplies ISO dates. Avoid Date.parse coercing numbers or malformed
+// calendar days into a different, apparently valid grant.
+function timestamp(value:unknown) {
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T.+(?:Z|[+-]\d\d:\d\d))?$/.test(value))return NaN
+ const day=value.slice(0,10),midnight=Date.parse(day)
+ return Number.isFinite(midnight)&&new Date(midnight).toISOString().slice(0,10)===day?Date.parse(value):NaN
+}
 // Input comes solely from an authenticated RevenueCat v1 subscriber lookup.
-// Entitlement removal is authoritative even for a non-expiring product.
+// Neither an entitlement alone nor a transaction alone establishes ownership.
 export function rights(s:Subscriber,now:number,allowTest=false):string[]{
- if(!Number.isFinite(now)||!s?.entitlements||typeof s.entitlements!=='object')throw Error('Invalid store snapshot')
+ if(!Number.isFinite(now)||!s?.entitlements||typeof s.entitlements!=='object'||Array.isArray(s.entitlements))throw Error('Invalid store snapshot')
  const found=new Set<string>()
  for(const e of Object.values(s.entitlements)){
   const id=e?.product_identifier
-  if(!id||!known.has(id)||e.expires_date===undefined)continue
-  const exp=e.expires_date===null?Infinity:Date.parse(e.expires_date)
-  if(!(exp>now||Date.parse(e.grace_period_expires_date??'')>now))continue
-  const subscription=s.subscriptions?.[id]
-  const isPlan=id==='plus-month'||id==='plus-year'
-  if(isPlan!==!!subscription||isPlan&&e.expires_date===null)continue
-  const items=subscription?[subscription]:s.non_subscriptions?.[id]??[]
-  const paid=items.some(i=>i&&i.refunded_at==null&&(i.is_sandbox===false||allowTest&&i.is_sandbox===true)
-      &&!!i.purchase_date&&Date.parse(i.purchase_date)<=now)
+  if(!id||!known.has(id))continue
+  const plan=id==='plus-month'||id==='plus-year'
+  const exp=e.expires_date===null&&!plan?Infinity:timestamp(e.expires_date)
+  const grace=plan&&exp<=now&&timestamp(e.grace_period_expires_date)>now
+  if(!(exp>now||grace))continue
+  const sub=s.subscriptions?.[id]
+  if(plan!==!!sub)continue
+  const items=sub?[sub]:s.non_subscriptions?.[id]
+  if(!Array.isArray(items))continue
+  const paid=items.some(i=>{
+   if(!i||i.refunded_at!=null||!(i.is_sandbox===false||allowTest&&i.is_sandbox===true))return false
+   const start=timestamp(i.purchase_date)
+   if(!(start<=now&&start<exp))return false
+   // Some providers omit the transaction expiry. When present it must
+   // independently be active, or match the term receiving verified grace.
+   if(i.expires_date===undefined||!plan&&i.expires_date===null)return true
+   const end=timestamp(i.expires_date)
+   return end>now||grace&&end===exp
+  })
   if(paid)found.add(id)
  }
  return [...found].sort()
 }
-export function mirrorRights<T extends {skin:number,role:string,landmark?:string,owned:string[]}>(profile:T,owned:string[]){
- const allowed=owned.filter(id=>known.has(id))
- const month=new Date().getUTCMonth()
+export function mirrorRights<T extends {skin:number,role:string,landmark?:string,owned:string[]}>(profile:T,owned:string[],now=Date.now()){
+ const allowed=[...new Set(owned.filter(id=>known.has(id)))]
+ const month=new Date(now).getUTCMonth()
  const subscription=allowed.some(k=>k==='plus-month'||k==='plus-year')
  const monthly=subscription&&profile.skin===5+month&&profile.role===roles[month%4]
  const divine=profile.skin===4&&allowed.includes('divine-'+profile.role)

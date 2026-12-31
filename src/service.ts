@@ -26,6 +26,14 @@ export class RuleError extends Error {
  }
 }
 export type Request=<A extends Ask>(body:A)=>Promise<Answers[A['op']] & {ok:true,now:number}>
+// Let the UI offer a manual retry with the original ticket if the connection
+// disappears during a save. Do not replay writes on a timer.
+function withDeadline<T>(call:Promise<T>):Promise<T>{
+ return new Promise<T>((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(Error('Connection interrupted')),12000)
+   call.then(v=>{clearTimeout(timeout);resolve(v)},e=>{clearTimeout(timeout);reject(e)})
+ })
+}
 export function useService(){
  const [user,identify]=useState<string|undefined>(hostedTest?'local':undefined)
  const [hello,welcome]=useState<Answers['hello']>()
@@ -35,10 +43,15 @@ export function useService(){
  const [connected,reach]=useState(true)
  const [foreground,visible]=useState(true)
  const generation=useRef(0)
+ const revision=useRef(0)
+ const changeWar=useCallback((war?:Answers['hello']['war'])=>{
+   ++revision.current
+   welcome(prev=>prev&&{...prev,war})
+ },[])
  const call=hostedTest?development:cloud
  const request:Request=useCallback(async <A extends Ask>(body:A)=>{
     const id=generation.current
-    const result=await call(body)
+    const result=await withDeadline(call(body))
     if(id!==generation.current)throw Error('Account changed')
     if(!result.ok)throw new RuleError(result)
     return result
@@ -54,14 +67,16 @@ export function useService(){
  const daily=useCallback(async()=>{remember(await request({op:'daily.status'}))},[request])
  const bootstrap=useCallback(async()=>{
    if(!user)return
+   const id=generation.current,version=++revision.current
    try{
     const info=await request({op:'hello'})
+    if(version!==revision.current)return
     if(info.wire!==WIRE)throw Error('Update Witlands to reconnect')
     welcome(info)
     if(!info.realm)keep(undefined)
     await Promise.all([daily(),info.realm?refresh():null])
     reach(true);warn('')
-   }catch{reach(false);warn('Connection interrupted')}
+   }catch{if(id===generation.current&&version===revision.current){reach(false);warn('Connection interrupted')}}
  },[request,user,daily,refresh])
  useEffect(()=>{
     if(hostedTest||!configured)return
@@ -81,7 +96,7 @@ export function useService(){
  },[user,bootstrap])
  useEffect(()=>{
    if(!user||!foreground)return
-   if(!hello){const retry=setInterval(bootstrap,8000);return ()=>clearInterval(retry)}
+   if(!hello){const retry=setInterval(bootstrap,13000);return ()=>clearInterval(retry)}
    const sync=()=>void bootstrap()
    const interval=setInterval(sync,hostedTest?12000:30000)
    if(hostedTest)return ()=>clearInterval(interval)
@@ -106,6 +121,6 @@ export function useService(){
    },hostedTest?1300:5000)
    return ()=>clearInterval(timer)
  },[realm?.realm,realm?.v,foreground,request,update])
- return {call,request,user,realm,hello,hostedTest,connected,status,refresh,daily,bootstrap,update,problem,warn}
+ return {call,request,user,realm,hello,hostedTest,connected,status,refresh,daily,bootstrap,update,changeWar,problem,warn}
 }
 export type Connection=ReturnType<typeof useService>

@@ -29,7 +29,11 @@ const PLAYER = /^[a-zA-Z0-9_.:@-]{1,128}$/
 const UNSAFE_TEXT = /[\u0000-\u001f\u007f]|[^\p{L}\p{M}\p{N}\p{Zs}.'’ʻ–—\-&,()/]/u
 const alphabet = '23456789abcdefghjkmnpqrstuvwxyz'
 
-type Player = {realm: string | null, siege: string | null, duels: string[], war: string | null}
+type Player = {
+  realm: string | null, siege: string | null, duels: string[], war: string | null
+  /** Banners that were left on the UTC day this player last walked out of a realm. */
+  left?: {day: string, banners: number}
+}
 type DuelSeat = {user: string, locale: Locale, ready: boolean, key: string | null, due: number | null, done: boolean, score: number | null, ms: number | null, progress: number}
 type DuelData = {
   code: string, game: GameId, seed: number, difficulty: Difficulty, variant: string | null, sync: boolean, cutoff: number | null
@@ -101,6 +105,12 @@ export function step(w: World, at: number): World {
   return t >= w.end ? nextSeason(w, t) : advance(w, t)
 }
 const room = (w: World) => w.now < w.end && w.crews.some(c => c.members.length < w.limit) ? 'open' : null
+/** Banners already used today travel with the player: leaving a realm and coming back restores none. */
+function rested(w: World, user: string, left: Player['left']): World {
+  const me = w.players[user]
+  return left && me && left.day === utcDate(w.now) && left.banners < me.banners
+    ? {...w, players: {...w.players, [user]: {...me, banners: left.banners}}} : w
+}
 const others = (w: World, crews: readonly (number | null)[], except: string) =>
   crews.flatMap(c => c === null ? [] : w.crews[c]?.members ?? []).filter(u => u !== except)
 /** What one crew may know. Hidden hexes lose their game, strength and secrets, rival crews
@@ -123,16 +133,23 @@ export function mask(w: World, user: string, as?: string): {world: World, me: Me
   return {world, me: {id: mine, crew, banners: p.banners, scouts: p.scouts}}
 }
 
+/** A dealt round that is not finished. A seat whose account is gone plays no more, and its round never counts. */
+const playing = (s: DuelSeat) => !!s.user && !s.done && s.due !== null
+const running = (d: DuelData) => d.seats.some(playing)
+/** Over, with no round still being played. Only then is a result shown, and from then on it never changes. */
+const decided = (d: DuelData) => d.over && !running(d)
 function closeDuel(d: DuelData, at: number): DuelData {
-  if (d.over) return d
-  const late = (s: DuelSeat) => !s.done && s.due !== null && at > s.due
-  const seats = d.seats.some(late) ? d.seats.map(s => late(s) ? {...s, done: true, score: 0, ms: LIMIT_MS.duel} : s) : d.seats
-  const over = seats.length === 2 && seats.every(s => s.done) || at > d.expiresAt
-  return over || seats !== d.seats ? {...d, seats, over} : d
+  const late = (s: DuelSeat) => playing(s) && at > s.due!
+  const now = d.seats.some(late) ? {...d, seats: d.seats.map(s => late(s) ? {...s, done: true, score: 0, ms: LIMIT_MS.duel} : s)} : d
+  if (d.over) return now
+  // The duel's own deadline is for getting a round started. It never cuts off a round that is still
+  // inside its time, so nobody is shown a result that a rival who is still playing could change.
+  const over = now.seats.length === 2 && now.seats.every(s => s.done) || at > d.expiresAt && !running(now)
+  return over ? {...now, over} : now
 }
 function winner(d: DuelData): 0 | 1 | 'draw' | null {
   const [a, b] = d.seats
-  if (!d.over || !a || !b || !a.done && !b.done) return null
+  if (!decided(d) || !a || !b || !a.done && !b.done) return null
   if (!a.done || !b.done) return a.done ? 0 : 1
   if (a.score !== b.score) return a.score! > b.score! ? 0 : 1
   return a.ms === b.ms ? 'draw' : a.ms! < b.ms! ? 0 : 1
@@ -144,7 +161,7 @@ function duelView(id: string, d: DuelData, user: string): Duel {
   const show = (s: DuelSeat, own: boolean): Seat => ({ready: s.ready, started: s.key !== null, done: s.done, progress: s.progress,
     score: s.done && (own || open) ? s.score : null, ms: s.done && (own || open) ? s.ms : null})
   return {id, code: d.code, game: d.game, difficulty: d.difficulty, ...(d.variant ? {variant: d.variant} : {}), sync: d.sync,
-    state: d.over ? 'done' : d.seats.length < 2 ? 'open' : d.sync && d.startAt === null ? 'ready' : 'live',
+    state: decided(d) ? 'done' : d.seats.length < 2 ? 'open' : d.sync && d.startAt === null ? 'ready' : 'live',
     startAt: d.startAt, expiresAt: d.expiresAt, seat, me: show(d.seats[seat], true), rival: rival ? show(rival, false) : null, winner: winner(d)}
 }
 
@@ -320,7 +337,7 @@ export function createEngine(o: EngineOptions) {
         const said = entry.answers?.(input.round, moves) ?? []
         if (said.length) tx.batch.answers = said.map(a => ({user, locale: t.locale, prompt: a.prompt, qid: a.qid, at}))
         const {doc: pdoc, data: player} = await playerOf(user)
-        let next = t.kind === 'war' || t.kind === 'raid' ? {...player, war: null} : player
+        let next = player.war === key ? {...player, war: null} : player     // only this round is closed, not a newer one
         const rdoc = player.realm ? await store.doc('realm', player.realm) : null
         let w = rdoc ? step(rdoc.data.world as World, at) : null
         if (rdoc && w && w.players[user]) {
@@ -420,14 +437,14 @@ export function createEngine(o: EngineOptions) {
       for (const rdoc of await store.tagged('realm', 'open', 4)) {
         const w = step(rdoc.data.world as World, at), crew = w.players[user]?.crew ?? pick(w, want)
         if (crew === null) continue
-        const next = w.players[user] ? w : rule(() => joinCrew(w, user, crew, w.now))
+        const next = w.players[user] ? w : rested(rule(() => joinCrew(w, user, crew, w.now)), user, player.left)
         if (next !== w) tx.feed(others(next, [crew], user), 'war', at, {realm: rdoc.id, kind: 'join', crew})
         tx.put('realm', rdoc.id, {world: next}, room(next), rdoc)
         tx.put('player', user, {...player, realm: rdoc.id}, null, pdoc)
         return {realm: rdoc.id, v: rdoc.v + 1, ...mask(next, user, as)}
       }
       const fresh = createWorld(seed32(), o.small ?? true, at), rid = id(12)
-      const next = rule(() => joinCrew(fresh, user, pick(fresh, want) ?? 0, at))
+      const next = rested(rule(() => joinCrew(fresh, user, pick(fresh, want) ?? 0, at)), user, player.left)
       tx.put('realm', rid, {world: next}, room(next), null)
       tx.put('player', user, {...player, realm: rid}, null, pdoc)
       return {realm: rid, v: 1, ...mask(next, user, as)}
@@ -479,14 +496,21 @@ export function createEngine(o: EngineOptions) {
     return refuse('conflict')
   }
   async function leave(user: string) {
+    // Walking away from a dealt attack loses it, like letting it run out.
+    const {data: before} = await playerOf(user)
+    const open = before.war ? await store.ticket(before.war) : null
+    if (open && open.settledAt === null) await burn(open)
     return atomically(async tx => {
       const {doc: pdoc, data: player} = await playerOf(user)
       const rdoc = player.realm ? await store.doc('realm', player.realm) : null
+      let left = player.left
       if (rdoc) {
-        const w = withoutPlayer(step(rdoc.data.world as World, now()), user)
-        tx.put('realm', rdoc.id, {world: w}, room(w), rdoc)
+        const w = step(rdoc.data.world as World, now()), me = w.players[user]
+        if (me) left = {day: utcDate(w.now), banners: me.banners}
+        const gone = withoutPlayer(w, user)
+        tx.put('realm', rdoc.id, {world: gone}, room(gone), rdoc)
       }
-      if (player.realm || player.war) tx.put('player', user, {...player, realm: null, war: null}, null, pdoc)
+      if (player.realm || player.war) tx.put('player', user, {...player, realm: null, war: null, ...(left ? {left} : {})}, null, pdoc)
       return {}
     })
   }
@@ -507,7 +531,7 @@ export function createEngine(o: EngineOptions) {
       const at = now(), {doc: pdoc, data: player} = await playerOf(user), live: string[] = []
       for (const did of player.duels) {
         const doc = await store.doc('duel', did)
-        if (doc && !closeDuel(doc.data, at).over) live.push(did)
+        if (doc && !decided(closeDuel(doc.data, at))) live.push(did)
       }
       if (live.length >= 8) return refuse('limit')
       let code = id(6).toUpperCase()
@@ -528,7 +552,7 @@ export function createEngine(o: EngineOptions) {
       if (!ddoc) return refuse('duel')
       const d = closeDuel(ddoc.data as DuelData, at)
       if (d.seats.some(s => s.user === user)) return {duel: duelView(ddoc.id, d, user)}
-      if (d.over || d.seats.length > 1) return refuse('duel')
+      if (d.over || d.seats.length > 1 || at > d.expiresAt) return refuse('duel')
       const {doc: pdoc, data: player} = await playerOf(user)
       const joined = {...d, seats: [...d.seats, seatFor(user, d.seats[0].locale)]}
       tx.put('duel', ddoc.id, joined, ddoc.tag, ddoc)
@@ -542,6 +566,8 @@ export function createEngine(o: EngineOptions) {
     return atomically(async tx => {
       const {ddoc, d} = await duelOf(user, ask), at = now()
       if (!d.sync || d.over) return refuse('duel')
+      // A second tap, or a request sent again after a lost reply, changes nothing and tells nobody.
+      if (d.seats.some(s => s.user === user && s.ready)) return {duel: duelView(ddoc.id, d, user)}
       let seats = d.seats.map(s => s.user === user ? {...s, ready: true} : s), startAt = d.startAt
       if (startAt === null && seats.length === 2 && seats.every(s => s.ready)) {
         startAt = at + COUNTDOWN_MS
@@ -558,7 +584,8 @@ export function createEngine(o: EngineOptions) {
       const {ddoc, d} = await duelOf(user, ask), at = now(), seat = d.seats.find(s => s.user === user)!
       const dealt = seat.key ? await store.ticket(seat.key) : null
       if (dealt) return {duel: duelView(ddoc.id, d, user), ticket: await ticketFor(dealt)}
-      if (d.over) return refuse('duel')
+      // No round is dealt once the duel is over, this seat let its round run out, or the time to get going has passed.
+      if (d.over || seat.done || at > d.expiresAt && seat.due === null) return refuse('duel')
       if (d.sync && (d.startAt === null || at < d.startAt)) return refuse('wait', d.startAt === null ? {} : {startAt: d.startAt})
       const locale = ask.locale === undefined ? seat.locale : oneOf(ask.locale, locales), rival = d.seats.find(s => s.user !== user)
       const t = row(user, 'duel', d.game, 'duel', d.seed, d.difficulty, locale, d.variant, d.sync ? d.startAt! : at,
@@ -631,8 +658,20 @@ export function createEngine(o: EngineOptions) {
     }
     return doc.v + 1
   }
+  /** A lobby without one of its players. */
+  const vacated = (d: SiegeData, seat: number): SiegeData =>
+    ({...d, seats: d.seats.map((u, i) => i === seat ? null : u), wants: d.wants.map((w, i) => i !== seat && w)})
+  /** A match that ran out while none of its players was asking still gets its result, and its crews their flag. */
+  async function settled(user: string, doc: Doc | null, at: number): Promise<boolean> {
+    const d = doc?.data as SiegeData | undefined
+    if (!doc || !d || !d.seats.includes(user) || tick(d, at).status !== 'done') return false
+    if (d.status === 'live') try { await siegeState(user, {match: doc.id}) } catch (e) { if (!(e instanceof Refusal)) throw e }
+    return true
+  }
   async function siegeJoin(user: string, ask: any) {
     const size = oneOf(ask.size, [1, 5] as const), bots = ask.bots === true, crew = ask.crew === true
+    const {data: before} = await playerOf(user)
+    if (before.siege) await settled(user, await store.doc('siege', before.siege), now())
     return atomically(async tx => {
       const at = now(), {doc: pdoc, data: player} = await playerOf(user)
       const sit = (d: SiegeData, seat: number): SiegeData => ({...d, seats: d.seats.map((u, i) => i === seat ? user : u),
@@ -642,8 +681,13 @@ export function createEngine(o: EngineOptions) {
       const seat = mine ? (mine.data as SiegeData).seats.indexOf(user) : -1
       if (mine && seat >= 0) {
         const d = mine.data as SiegeData
-        const now1 = tick(d.status === 'lobby' ? {...d, wants: d.wants.map((w, i) => i === seat ? w || bots : w), seen: d.seen.map((t, i) => i === seat ? at : t)} : d, at)
-        if (now1.status !== 'done') return {match: matchView(mine.id, keep(tx, mine, now1, at), now1, user)}
+        if (d.status === 'lobby' && (d.size !== size || !!d.crews !== crew)) {
+          // A lobby of another kind is a seat this player walked away from. It is given up, not handed back.
+          keep(tx, mine, tick(vacated(d, seat), at), at)
+        } else {
+          const now1 = tick(d.status === 'lobby' ? {...d, wants: d.wants.map((w, i) => i === seat ? w || bots : w), seen: d.seen.map((t, i) => i === seat ? at : t)} : d, at)
+          if (now1.status !== 'done') return {match: matchView(mine.id, keep(tx, mine, now1, at), now1, user)}
+        }
       }
       let queue = bots ? '' : 'lobby:' + size, extra: Partial<SiegeData> = {}, side: number | null = null
       if (crew) {
@@ -719,7 +763,7 @@ export function createEngine(o: EngineOptions) {
       if (doc && seat >= 0) {
         const d = doc.data as SiegeData, at = now()
         if (d.status === 'live') return refuse('rule', {reason: 'Match is live'})
-        if (d.status === 'lobby') keep(tx, doc, tick({...d, seats: d.seats.map((u, i) => i === seat ? null : u), wants: d.wants.map((w, i) => i !== seat && w)}, at), at)
+        if (d.status === 'lobby') keep(tx, doc, tick(vacated(d, seat), at), at)
       }
       if (player.siege === mid) tx.put('player', user, {...player, siege: null}, null, pdoc)
       return {}
@@ -730,12 +774,19 @@ export function createEngine(o: EngineOptions) {
   async function hello(user: string) {
     const at = now(), {data: player} = await playerOf(user), duels: string[] = []
     const match = player.siege ? await store.doc('siege', player.siege) : null
-    const seated = !!match && (match.data as SiegeData).seats.includes(user) && tick(match.data, at).status !== 'done'
+    // Opening the app after a match ran out records its result, also when nobody watched it end.
+    const seated = !!match && (match.data as SiegeData).seats.includes(user) && !await settled(user, match, at)
     for (const did of player.duels) {
       const doc = await store.doc('duel', did)
-      if (doc && !closeDuel(doc.data, at).over) duels.push(did)
+      if (doc && !decided(closeDuel(doc.data, at))) duels.push(did)
     }
-    return {user, day: utcDate(at), realm: player.realm, siege: seated ? match!.id : null, duels, feed: await store.feedHead(user), wire: WIRE}
+    // Where an unfinished war round is waiting, so the app can lead the player back to it. Never the round itself.
+    const open = player.war && player.realm ? await store.ticket(player.war) : null
+    const war = open && open.user === user && open.settledAt === null && at <= open.expiresAt && open.ref === player.realm &&
+      (open.kind === 'war' || open.kind === 'raid') && typeof open.meta?.hex === 'number'
+      ? {hex: open.meta.hex as number, kind: open.kind, expiresAt: open.expiresAt} : null
+    return {user, day: utcDate(at), realm: player.realm, siege: seated ? match!.id : null, duels, feed: await store.feedHead(user), wire: WIRE,
+      ...(war ? {war} : {})}
   }
 
   const ops: Record<string, (user: string, ask: any) => Promise<object>> = {

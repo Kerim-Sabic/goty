@@ -80,7 +80,7 @@ export function Hero({save,set,go,picking=false}:Hub&{picking?:boolean}){
     {!picking&&<View style={{...spread,marginVertical:7}}>
      <Tap label="Previous outfit" style={center} onPress={()=>step(-1)}><Pic name="icons/back" size={30}/></Tap>
      <View style={{flex:1}}><T color={white} title size={24}>{outfits[skin]??monthlyNames[skin-5]}</T>
-      <T color={gold} size={15}>{equipped?'Equipped':owned?'In wardrobe':skin===4?'Shop exclusive · €9.99':'Earned in the free chest'}</T></View>
+      <T color={gold} size={15}>{equipped?'Equipped':owned?'In wardrobe':skin===4?'Shop exclusive':'Earned in the free chest'}</T></View>
      <Tap label="Next outfit" style={center} onPress={()=>step(1)}><Pic name="icons/back" size={30} style={{transform:[{rotate:'180deg'}]}}/></Tap>
     </View>}
     {(picking||!equipped)&&<CTA label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>}

@@ -3,6 +3,10 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {lasso,lassoSolution} from '../packages/game-core/lasso.ts'
 import {line,solveLine} from '../packages/game-core/line.ts'
+import {lockpick,lockpickLetters} from '../packages/game-core/lockpick.ts'
+const timing=process.env.TIMING==='1'
+const controls={chain:'drop',top:'top-right',touchdown:'touchdown-action',line:'line-board',lineDrag:'line-board',
+  lasso:'tile-0',perfect:['circle-pad','slice-pad','stopwatch-touch','color-target','angle-pad'],nobody:'answer',lockpick:'key-a'}
 const base=process.env.GAME_URL||'http://localhost:8137/'
 const out='design-log/'+(process.argv[2]||'arcade-journey')
 const driver=process.env.BROWSER==='webkit'?webkit:chromium
@@ -39,6 +43,30 @@ async function trial(key,query,play) {
   const hist=(await stored()).save.history
   const sounds=await p.evaluate(()=>window.audible.filter(x=>x[0]==='running').length)
   result[key]={last:hist[0],completed:hist.length,sounds}
+  if(timing){
+    // Measure the release through the next painted, enabled board. Include
+    // the real local round-start request. Do not include driver tap latency.
+    const box=await id('retry').boundingBox()
+    assert.ok(box&&box.y>=0&&box.y+box.height<=height&&box.x>=0&&box.x+box.width<=width)
+    await p.evaluate(control=>{
+      document.addEventListener('pointerup',()=>{
+        const start=performance.now()
+        function check(){
+          const el=document.querySelector([control].flat().map(name=>'[data-testid="'+name+'"]').join(','))
+          if(!el||el.closest('[aria-disabled="true"],[disabled]')||el.getBoundingClientRect().height<=0){
+            requestAnimationFrame(check);return
+          }
+          requestAnimationFrame(()=>{window.restartElapsed=performance.now()-start})
+        }
+        requestAnimationFrame(check)
+      },{once:true,capture:true})
+    },controls[key])
+    await tap('retry')
+    await p.waitForFunction(()=>window.restartElapsed>0)
+    result[key].restartMs=Math.round(await p.evaluate(()=>window.restartElapsed))
+    assert.equal((await stored()).save.history.length,hist.length)
+    assert.ok(result[key].restartMs<400,'restart '+result[key].restartMs+'ms')
+  }
   console.log(key,JSON.stringify(result[key]))
  }catch(e){issues.push(key+' '+e.message.slice(0,210));console.error(key,issues.at(-1),(await p.locator('body').innerText()).slice(-140));await shot('failure-'+key)}
  finally{await p.close()}
@@ -56,11 +84,25 @@ const tasks={
    await id('retry').waitFor()
    assert.equal((await stored()).save.history.length,7)
    await tap('share');await id('moment-card').waitFor();await shot('chain-end')
+   if(timing){await tap('moment-exit');await id('retry').waitFor()}
+  }),
+  nobody:()=>trial('nobody','?game=nobody&seed=25&locale=en&mode=endless',async({id,tap,shot})=>{
+   await id('answer').fill('Kiwi')
+   await tap('answer-submit');await id('nobody-next').waitFor()
+   await shot('stadium',900);await tap('nobody-next');await id('retry').waitFor()
+  }),
+  lockpick:()=>trial('lockpick','?game=lockpick&seed=25&locale=en&mode=endless',async({id,tap,shot,stored})=>{
+   const round=lockpick.generate(25,'easy','en','endless')
+   for(const k of lockpickLetters(round.secrets[0],'en'))await tap('key-'+k)
+   await tap('lockpick-try');await id('lockpick-continue').waitFor();await shot('opened')
+   await tap('lockpick-continue');await id('retry').waitFor()
+   assert.equal((await stored()).save.history[0].score,100)
   }),
   top:()=>trial('top','?game=top&seed=25',async({p,id,tap,shot,stored})=>{
    await id('top-right').waitFor();await shot('top')
    await tap('top-right');await id('top-next').waitFor();await shot('top-reveal',470);await tap('top-next')
-   await id('retry').waitFor();assert.equal((await stored()).save.history[0].score,0);await tap('retry');await id('top-question').waitFor()
+   await id('retry').waitFor();assert.equal((await stored()).save.history[0].score,0)
+   if(!timing){await tap('retry');await id('top-question').waitFor()}
   }),
   touchdown:()=>trial('touchdown','?game=touchdown&seed=1',async({p,id,tap,shot})=>{
    await id('globe').waitFor()
@@ -125,7 +167,8 @@ try{
  const requested=(process.env.GAMES||Object.keys(tasks).join(' ')).split(' ')
  const queue=requested.map(name=>tasks[name])
  async function run(){while(queue.length)await queue.shift()()}
- await Promise.all([run(),run()])
+ if(timing)await run()
+ else await Promise.all([run(),run()])
  await writeFile(out+'/summary.json',JSON.stringify({result,issues},null,2))
  assert.deepEqual(issues,[])
 }finally{await browser.close()}

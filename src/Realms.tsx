@@ -17,7 +17,7 @@ export function drift(duration:number,amplitude:number,delay=0){
  const {reduced,calm}=useScreen()
  const value=useRef(new Animated.Value(0)).current
  useEffect(()=>{
-  if(calm||reduced){value.setValue(0);return}
+  if(calm||reduced||!amplitude){value.setValue(0);return}
   function go(toValue:number,time:number){
    return Animated.timing(value,{toValue,duration:time,easing:Easing.inOut(Easing.sin),useNativeDriver:native})
   }
@@ -34,7 +34,8 @@ export function SkyWorld({world,flight=true}:{world:number,flight?:boolean}){
  const phase=hour<5||hour>=21?'night':hour<8?'dawn':hour<17?'noon':'golden'
  const night=phase==='night'
  const size=Math.min(w*.37,h*.171),right=world===5||world===2
- const x=drift(8600,right?-w*.05:w*.05),y=drift(2120,-8),depth=drift(6500,-6,200)
+ const flying=flight&&world!==0
+ const x=drift(8600,flying?(right?-w*.05:w*.05):0),y=drift(2120,flying?-8:0),depth=drift(6500,world===2?-6:0,200)
  return <View style={{...fill,overflow:'hidden'}} pointerEvents="none">
   {world===0?<Sky phase={phase}/>:<>
     <Pic name={'realm/sky/'+id} size={w} style={{height:h}} fit="stretch"/>
@@ -50,11 +51,13 @@ export function SkyWorld({world,flight=true}:{world:number,flight?:boolean}){
 export function WorldTitle({world,set}:{world:number,set:(id:number)=>void}){
  const {w,h,large}=useScreen(),small=h<760
  const arrow=(forward:boolean)=><Tap label={forward?'Next realm':'Previous realm'} testID={forward?'next-realm':'previous-realm'} onPress={()=>set((realms.length+world+(forward?1:-1))%realms.length)} style={{...center,width:47}}>
-    <Pic name="icons/back" size={32} style={{transform:[{rotate:forward?'180deg':'0deg'}]}}/>
+    <View style={{...center,alignSelf:'center',width:34,height:34,backgroundColor:'#091936C9',borderRadius:17,borderColor:'#FDE7AB',borderWidth:1.25}}>
+     <Pic name="icons/back" size={27} style={{transform:[{rotate:forward?'180deg':'0deg'}]}}/>
+    </View>
  </Tap>
- return <View style={{...row,alignSelf:'center',marginTop:small?0:1}}>
+ return <View style={{...row,width:Math.min(w-12,420),alignSelf:'center',marginTop:small?0:1}}>
     {arrow(false)}
-    <T title size={Math.min(w/(large?13.8:11),small?29:37)} color={white} testID="realm-title" style={{textShadowOffset:{width:0,height:3},textShadowColor:'#163451',textShadowRadius:2}}>{realms[world].name}</T>
+    <T title lines={1} size={Math.min(w/(large?13.8:11),small?29:37)} color={white} testID="realm-title" style={{flex:1,textShadowOffset:{width:0,height:3},textShadowColor:'#163451',textShadowRadius:3}}>{realms[world].name}</T>
     {arrow(true)}
  </View>
 }

@@ -28,21 +28,23 @@ export function T({children,verbatim=false,size=17,color=ink,title=false,style,l
 export function Pic({name,size=36,style,fit='contain'}:{name:string,size?:number,style?:ViewStyle,fit?:'contain'|'cover'|'stretch'}){
   return <Image accessible={false} source={art[name]} resizeMode={fit} fadeDuration={0} style={{width:size,height:size,...style} as any}/>
 }
-export function Tap({onPress,children,style,label,disabled=false,testID,quiet=false}:{onPress?:()=>void,children:React.ReactNode,style?:ViewStyle,label:string,disabled?:boolean,testID?:string,quiet?:boolean}){
+export function Tap({onPress,children,style,label,disabled=false,testID,quiet=false,selected}:{onPress?:()=>void,children:React.ReactNode,style?:ViewStyle,label:string,disabled?:boolean,testID?:string,quiet?:boolean,selected?:boolean}){
   const {tap,reduced,locale}=useScreen()
   const shift=useRef(new Animated.Value(0)).current
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={locale?translate(locale,label):label} disabled={disabled} onPressIn={()=>{
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{disabled,selected}}
+    {...(Platform.OS==='web'&&selected!=null?{'aria-pressed':selected}:{})}
+    accessibilityLabel={locale?translate(locale,label):label} disabled={disabled} onPressIn={()=>{
     if(!quiet)tap()
     if(!reduced)Animated.timing(shift,{toValue:5,duration:40,useNativeDriver:Platform.OS!=='web'}).start()
   }} onPressOut={()=>Animated.spring(shift,{toValue:0,speed:42,bounciness:7,useNativeDriver:Platform.OS!=='web'}).start()} onPress={onPress} style={({pressed})=>({opacity:disabled?.52:pressed&&reduced?.76:1,minHeight:44,minWidth:44, ...style})}>
     <Animated.View style={{alignSelf:'stretch',transform:[{translateY:shift}]}}>{children}</Animated.View>
   </Pressable>
 }
-export function CTA({label,onPress,disabled,icon,style,testID}:{label:string,onPress?:()=>void,disabled?:boolean,icon?:string,style?:ViewStyle,testID?:string}){
-  return <Tap label={label} style={style} onPress={onPress} disabled={disabled} testID={testID}>
+export function CTA({label,accessibilityLabel,onPress,disabled,icon,style,testID,size=24}:{label:string,accessibilityLabel?:string,onPress?:()=>void,disabled?:boolean,icon?:string,style?:ViewStyle,testID?:string,size?:number}){
+  return <Tap label={accessibilityLabel??label} style={style} onPress={onPress} disabled={disabled} testID={testID}>
     <View style={{borderColor:'#63370D',borderWidth:2,borderRadius:19,paddingBottom:5,backgroundColor:'#D99400'}}>
       <LinearGradient colors={['#FFE580',gold,gold]} style={{...row,minHeight:55,borderRadius:16,paddingVertical:8,paddingHorizontal:12,borderWidth:2,borderColor:'#FFE88E',gap:9}}>
-        {icon&&<Pic name={icon} size={31}/>}<T title size={24} style={{flexShrink:1}}>{label}</T>
+        {icon&&<Pic name={icon} size={31}/>}<T title size={size} style={{flexShrink:1}}>{label}</T>
       </LinearGradient>
     </View>
   </Tap>
