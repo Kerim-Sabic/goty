@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {init} from '../packages/game-core/progress.ts'
 import {createWorld,joinCrew} from '../packages/game-core/world.ts'
-import {shapeOfBackup,publicBackup,restoreBackup} from '../packages/game-core/backup.ts'
+import {shapeOfBackup,publicBackup,restoreBackup,prepareUpload,savedRevision} from '../packages/game-core/backup.ts'
 const solo=joinCrew(createWorld(14,true,520000),'traveller',0,520000)
 test('a legacy silent journey stays silent when restored on another device',()=>{
  for(const [sound,music] of [[false,true],[false,false],[true,false],[true,true]]){
@@ -20,6 +20,26 @@ test('a legacy silent journey stays silent when restored on another device',()=>
  assert.equal(restoreBackup(newer,[]).save.settings.score,true)
 })
 const local=()=>({save:init(),territory:false,solo,preview:{}})
+test('read and write receipts bind a positive safe revision to the reviewed account',()=>{
+ const row={user_id:'a',revision:1}
+ assert.equal(savedRevision('a',row),1)
+ for(const value of [null,{}, {...row,user_id:'b'},{revision:1}])assert.throws(()=>savedRevision('a',value),/Account changed/)
+ for(const revision of [-1,0,'2',1.2,null,Number.MAX_SAFE_INTEGER+1]){
+  assert.throws(()=>savedRevision('a',{...row,revision}),/check the cloud/)
+ }
+})
+test('an upload cannot substitute another local save during authentication or advance an invalid revision',()=>{
+ const before=local()
+ before.save.owned=['divine-knight']
+ const text=JSON.stringify(before),later=JSON.stringify({...before,territory:true})
+ for(const changed of [later,null])assert.throws(()=>prepareUpload(4,text,changed),/Save changed/)
+ for(const n of [0,-4,1.2,Number.MAX_SAFE_INTEGER,NaN])assert.throws(()=>prepareUpload(n,text,text),/Save changed/)
+ assert.throws(()=>prepareUpload(1,'{','{'),/Play a round/)
+ const upload=prepareUpload(null,text,text)
+ assert.equal(upload.revision,1)
+ assert.deepEqual(upload.journey.save.owned,[])
+ assert.equal(prepareUpload(4,text,text).revision,5)
+})
 test('personal saves omit purchases and notification opt-in, leaving this device alone',()=>{
  const j=local()
  j.save.owned=['capital-sun','divine-knight']

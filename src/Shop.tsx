@@ -84,6 +84,7 @@ function AnalyticsSwitch({locale}:{locale:Save['locale']}){
 export function Settings({save,set,go,back,restore,manage,initialAccount,accountId}:Hub&{accountId?:string,initialAccount?:boolean,manage?:boolean,back:()=>void,restore:(j:Journey)=>void}){
  const {h}=useScreen(),small=h<690
  const [account,open]=useState(!!manage||!!initialAccount),[msg,say]=useState('')
+ useEffect(()=>{if(accountId)say('')},[accountId])
  async function change(k:keyof typeof labels,v:boolean){
   const options={...save.settings,[k]:v}
   if(k==='calm'&&v){options.alerts=false;await reminder(false).catch(()=>false)}

@@ -8,6 +8,25 @@ export function requireAccount(reviewed:string,active?:string){
  if(!reviewed||reviewed!==active)throw Error('Account changed')
  return reviewed
 }
+export function savedRevision(owner:string,row:unknown){
+ const value=row as {user_id?:string,revision?:unknown}|null
+ requireAccount(owner,value?.user_id)
+ const n=value?.revision
+ if(typeof n!=='number'||!Number.isSafeInteger(n)||n<1)throw Error('Could not check the cloud save.')
+ return n
+}
+
+// The player confirmed a particular device save. Nothing read after the
+// asynchronous account check should silently replace that choice.
+export function prepareUpload(expected:number|null,reviewed:string|null,current:string|null){
+ if(!reviewed||reviewed!==current||expected!==null&&(!Number.isSafeInteger(expected)||expected<1||expected===Number.MAX_SAFE_INTEGER)){
+  throw Error('Save changed. Review it again.')
+ }
+ let value:unknown
+ try{value=JSON.parse(reviewed)}catch{}
+ if(!shapeOfBackup(value))throw Error('Play a round before saving.')
+ return {journey:publicBackup(value),revision:(expected??0)+1}
+}
 type Copy={reserves?:Record<string,World>,save:Save,solo:World,realm?:World,preview:Record<string,number>,territory:boolean}
 function localMap(w:World){
  const size=w?.small?91:169

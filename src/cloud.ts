@@ -1,6 +1,6 @@
 import 'react-native-url-polyfill/auto'
 import {createClient,type SupabaseClient} from '@supabase/supabase-js'
-import {shapeOfBackup,publicBackup,requireAccount} from '../packages/game-core/backup'
+import {shapeOfBackup,prepareUpload,requireAccount,savedRevision} from '../packages/game-core/backup'
 import type {Journey} from './campaign'
 import {Platform} from 'react-native'
 
@@ -28,32 +28,40 @@ export async function confirmSave(email:string,code:string){
 }
 export type Backup={revision:number,journey:Journey}
 export async function requireSession(owner:string){
- const {data}=await backend().auth.getSession()
- return requireAccount(owner,data.session?.user.id)
+ const {data,error}=await backend().auth.getSession()
+ return requireAccount(owner,error?undefined:data.session?.user.id)
 }
 export async function cloudBackup(owner:string):Promise<Backup|null>{
  const client=backend(),user_id=requireAccount(owner,await userId())
- const {error,data}=await client.from('personal_saves').select('journey,revision').eq('user_id',user_id).maybeSingle()
+ const {error,data}=await client.from('personal_saves').select('user_id,journey,revision').eq('user_id',user_id).maybeSingle()
  await requireSession(owner)
  if(error)throw Error('Could not check the cloud save.')
- if(data&&!shapeOfBackup(data.journey))throw Error('This save needs a compatible version of Witlands.')
- return data as Backup|null
+ if(data===null)return null
+ const revision=savedRevision(owner,data)
+ if(!shapeOfBackup(data.journey))throw Error('This save needs a compatible version of Witlands.')
+ return {revision,journey:data.journey as Journey}
 }
 export async function syncSave(owner:string,expected:number|null){
- const client=backend(),user_id=requireAccount(owner,await userId())
- const local=JSON.parse(localStorage.getItem('witlands.journey.2')??'null')
- if(!shapeOfBackup(local))throw Error('Play a round before saving.')
- const journey=publicBackup(local)
- const q=client.from('personal_saves')
- const attempt=expected===null?q.insert({user_id,journey,revision:1}):q.update({journey,revision:expected+1}).eq('user_id',user_id).eq('revision',expected)
- const {data,error}=await attempt.select('revision').maybeSingle()
+ const client=backend()
+ const read=()=>localStorage.getItem('witlands.journey.2')
+ const reviewed=read()
+ const user_id=requireAccount(owner,await userId())
  await requireSession(owner)
- if(error||!data)throw Error('Cloud save changed or unavailable. Reopen this screen to check it.')
+ const {journey,revision}=prepareUpload(expected,reviewed,read())
+ const q=client.from('personal_saves')
+ const attempt=expected===null?q.insert({user_id,journey,revision}):q.update({journey,revision}).eq('user_id',user_id).eq('revision',expected)
+ const {data,error}=await attempt.select('user_id,revision').maybeSingle()
+ await requireSession(owner)
+ if(error||!data||savedRevision(owner,data)!==revision)throw Error('Cloud save changed or unavailable. Reopen this screen to check it.')
+ if(read()!==reviewed)throw Error('Save changed. Review it again.')
 }
 export async function removeAccount(owner:string){
  const client=backend()
  requireAccount(owner,await userId())
+ await requireSession(owner)
  const {error,data}=await client.functions.invoke('account-delete',{body:{confirm:'delete',user:owner}})
- if(error||!data?.deleted)throw Error('Account is still active. Try again later.')
- if((await client.auth.getSession()).data.session?.user.id===owner)await client.auth.signOut({scope:'local'})
+ if(error||data?.deleted!==true||data.user!=null&&data.user!==owner)throw Error('Could not confirm account deletion. Check your connection before trying again.')
+ // A deletion reply may arrive after another account has signed in.
+ const current=await client.auth.getSession()
+ if(!current.error&&current.data.session?.user.id===owner)await client.auth.signOut({scope:'local'})
 }

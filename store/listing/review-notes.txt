@@ -9,7 +9,7 @@ How to test
 
 Account and deletion
 - Settings > Save your land signs in with an email address and a one-time code. There is no password and no third-party login.
-- To delete: Settings > Save your land > Delete account > Permanently delete cloud account. This deletes the account and its cloud records. A store subscription is cancelled in the store's own settings.
+- To delete the account, choose Settings > Save your land > Delete account > I understand > Permanently delete cloud account. This deletes the account and its cloud records. A store subscription is cancelled in the store's own settings.
 - Web deletion page: [PENDING: public address of the delete-account page]
 - Reviewer access: [PENDING: an email address and a way to receive the code, or a demo account, created in the release backend. Enter credentials only in the review form.]
 

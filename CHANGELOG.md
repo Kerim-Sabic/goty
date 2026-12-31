@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Account changes after af6a811
+
+- The [account flow](docs/account-journey.md) binds each review to a local copy, account and cloud revision. Reads and acknowledgements must match the reviewed owner. Cancel or Escape clears confirmation. Missing proof after a delete no longer produces a claim about the state of the account.
+- Four isolated profiles exercised 114 intercepted requests including timeouts, late replies, account changes, revision conflicts and repeated confirmation. Tests also cover a device save changing during authentication. Live provider deletion remains open.
+
 ## 2026-12-31 · Solo mastery after fd52032
 
 - All seven marks are available through individual play. [Mastery](docs/solo-prestige.md) shows a crew route and a solo route for three of them. Meeting both awards a single mark. Prior achievements remain intact. Ground captured outside the current season no longer counts toward the new goal.

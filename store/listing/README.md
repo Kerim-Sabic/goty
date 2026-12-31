@@ -52,7 +52,7 @@ The app itself ships en, bs, hr and sr (`src/Arcade.tsx`), independent of store 
 
 - Apple 5.1.1(v): apps that support account creation must let people initiate deletion in the app, easy to find. [Guideline](https://developer.apple.com/support/offering-account-deletion-in-your-app/).
 - Google: deletion must be available in the app **and** on an external web page, entered in the Data safety form. [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311), [deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111).
-- Build today: gear icon, then Settings → Save your land → Delete account → Permanently delete cloud account (`src/Account.tsx`). The `account-delete` edge function deletes the auth user. Ten of the twelve tables erase by foreign-key cascade, `play_docs` is scrubbed by the `play_user_gone` trigger and `play_snapshots` holds counts only. The test checks this against the migrations.
+- In the build, use Settings → Save your land → Delete account → I understand → Permanently delete cloud account (`src/Account.tsx`). The `account-delete` edge function deletes the auth user. Ten of the twelve tables erase by foreign-key cascade, `play_docs` is scrubbed by the `play_user_gone` trigger and `play_snapshots` holds counts only. The test checks this against the migrations.
 - A web page exists as a playtest notice: `public/delete-account.html`.
 - **Open:** host that page at a public HTTPS address and rewrite its playtest wording. The function does not delete the RevenueCat customer record, and Google asks developers to request deletion from their service providers. Deletion is untested against a real project (NEEDED.md). A retention statement is missing.
 
