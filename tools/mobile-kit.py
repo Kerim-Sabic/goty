@@ -18,7 +18,8 @@ server/contract.ts server/rooms.ts server/looks.ts server/registry.ts server/sto
 tools/mobile-assets.mjs tools/mobile-export.mjs tools/native-check.mjs tools/native-links.mjs tools/ios-project.py
 """.split())
 REQUIRED.update(MODULE + f for f in """
-expo-module.config.json ios/WitlandsClip.podspec ios/Scene.swift ios/ClipFiles.swift ios/WitlandsClipModule.swift
+expo-module.config.json ios/WitlandsClip.podspec ios/PrivacyInfo.xcprivacy
+ios/Scene.swift ios/ClipFiles.swift ios/WitlandsClipModule.swift
 android/build.gradle android/src/main/AndroidManifest.xml android/src/main/res/xml/witlands_clip_paths.xml
 """.split())
 REQUIRED.update(MODULE + 'android/src/main/java/expo/modules/witlandsclip/' + name + '.kt'

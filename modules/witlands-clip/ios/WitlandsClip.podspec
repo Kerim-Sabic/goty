@@ -12,4 +12,5 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
   s.frameworks = 'AVFoundation', 'UIKit', 'CoreVideo'
   s.source_files = '**/*.swift'
+  s.resource_bundles = { 'WitlandsClip_privacy' => ['PrivacyInfo.xcprivacy'] }
 end
