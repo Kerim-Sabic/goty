@@ -93,19 +93,22 @@ const take=async()=>{
 }
 if(!process.argv.includes('--edit'))await take()
 if(!process.argv.includes('--capture')){
+ // Each landing starts a 600 ms score roll. Keep room around the impact.
+ const tally=frame=>[...[0,1,2].map(i=>['score-tick',frame+3+5*i,.16,.92+i*.08]),['score-lands',frame+18,.44]]
  const cues=[
   ['sky',0,.44],['land-nobody',233,.46],['night',349,.36],['stretching',11,.46],['button',51,.44],
-  ['object-lands',58,.78],['camera-out',82,.65],['hex-flips',94,.81],['territory-ripple',99,.47],
-  ['camera-dive',145,.55],['stretching',157,.51],['button',204,.54],['object-lands',211,.75],
+  ['object-lands',58,.78,1.03],...tally(51),['camera-out',82,.65],['hex-flips',94,.81],['territory-ripple',99,.47],
+  ['camera-dive',145,.55],['stretching',157,.51],['button',204,.54],['object-lands',211,.75,.92],...tally(204),
   ['button',246,.25],['button',251,.25],['button',255,.25],['many-hands',271,.25],['score-lands',293,.58],
   ['button',380,.31],['dial-turn',388,.70],['dial-locks',393,.68],['good-hit',400,.92]]
  const inputs=files.flatMap(k=>['-framerate',String(fps),'-i',output+'/'+k+'/%03d.jpg'])
  const filter=files.map((k,i)=>'['+i+':v]trim=end_frame='+count[k]+',setpts=PTS-STARTPTS,scale=720:1280:in_range=full:out_range=tv,format=yuv420p[v'+i+']')
  filter.push('[v0][v1][v2][v3]concat=n=4:v=1:a=0[v]')
- cues.forEach(([sound,f,gain],i)=>{
+ cues.forEach(([sound,f,gain,rate=1],i)=>{
    inputs.push('-i','assets/audio/'+sound+'-0.mp3')
    const bed=sound==='sky'?'afade=out:st=7.33:d=0.44,':sound==='land-nobody'?'afade=in:st=0:d=0.22,afade=out:st=3.45:d=0.4,':sound==='night'?'afade=in:st=0:d=0.28,':''
-   filter.push('['+(i+files.length)+':a]aresample=48000,'+bed+'volume='+gain+',adelay='+Math.round(1000*f/fps)+':all=1[a'+i+']')
+   const pitch=rate===1?'':'asetrate='+Math.round(rate*48000)+',aresample=48000,'
+   filter.push('['+(i+files.length)+':a]aresample=48000,'+pitch+bed+'volume='+gain+',adelay='+Math.round(1000*f/fps)+':all=1[a'+i+']')
  })
  filter.push(cues.map((_,i)=>'[a'+i+']').join('')+'amix=inputs='+cues.length+':normalize=0,apad,atrim=duration=15,afade=out:st=14.55:d=0.45,alimiter=limit=0.82:level=false:latency=true[a]')
  await mkdir('dist',{recursive:true})

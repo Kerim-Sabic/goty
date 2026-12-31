@@ -14,4 +14,6 @@ Use two independent browser profiles or different browsers. Two tabs in a single
 
 Local multiplayer uses a temporary cookie and in-memory match data. Stopping the server ends shared sessions. The personal map, wardrobe and history stay in each browser profile. Stop the server with Ctrl+C. Use a fresh browser profile to start over safely. No sign-up, public hosting or live checkout is required.
 
-This is a private, local test build. See [credits](docs/credits.md).
+This is a private, local test build. See [credits](../docs/credits.md).
+
+If you are observing someone else's first session, keep the [five-player sheet](OBSERVE.md) separate from the game. The playtest sends no results to the studio.

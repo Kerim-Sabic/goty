@@ -14,7 +14,7 @@ out = root / "dist"
 out.mkdir(exist_ok=True)
 target = out / "Witlands-playtest.zip"
 sources = [
-    "tools/host.mjs", "store/PLAY.md", "art/benchmarks/sizes.json",
+    "tools/host.mjs", "store/PLAY.md", "store/OBSERVE.md", "art/benchmarks/sizes.json",
     "content/nobody/prompts.json", "content/nobody/rulings.json",
     "content/lockpick/words.json", "content/touchdown/places.json",
     "content/touchdown/LICENSE.md", "content/top/panels.json", "content/lasso/groups.json",
@@ -28,7 +28,10 @@ with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=5) as z:
     z.writestr("Play Witlands.cmd", '@echo off\r\ncd /d "%~dp0"\r\nwhere node.exe >nul 2>nul || (echo Install Node.js 24 first. & pause & exit /b 1)\r\nnode.exe tools/host.mjs web auto\r\npause\r\n')
     for name in sorted(sources):
         assert (root/name).resolve().is_relative_to(root)
-        z.write(root/name, "PLAY.md" if name=="store/PLAY.md" else name)
+        if name == "store/PLAY.md":
+            z.writestr("PLAY.md", (root/name).read_text("utf8").replace("../docs/credits.md", "docs/credits.md"))
+        else:
+            z.write(root/name, name.removeprefix("store/"))
     for f in sorted(web.rglob("*")):
         if not f.is_file():
             continue

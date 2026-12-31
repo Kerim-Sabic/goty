@@ -517,13 +517,17 @@ function playScoreFx(n: number) {
   else fx('miss')
 }
 
+function seconds(ms: number, c: Copy) {
+  return (ms / 1000).toFixed(2).replace('.', c === COPY.en ? '.' : ',')
+}
+
 function feedbackText(ev: TestEvaluation, c: Copy): string {
   switch (ev.kind) {
     case 'circle':
       return c.circleFb[ev.feedbackKey]
     case 'stopwatch': {
       if (ev.feedbackKey === 'exact') return c.swFb.exact
-      const s = (Math.abs(ev.diffMs) / 1000).toFixed(2)
+      const s = seconds(Math.abs(ev.diffMs), c)
       return ev.feedbackKey === 'early' ? c.swFb.early(s) : c.swFb.late(s)
     }
     case 'slice': {
@@ -671,12 +675,12 @@ function PerfectSession(props: PlayProps<PerfectRound, PerfectMoves>) {
             size={15}
             lines={1}
             style={{
-              ...(tight ? { fontSize: 13 } : null),
+              ...(tight ? { fontSize: 15 } : null),
               letterSpacing: tight ? 0.3 : 1.2,
               flexShrink: 1,
             }}
           >
-            {c.badge}
+            {tight && completedCount > 0 ? `${step + 1}/3` : c.badge}
           </T>
           <View style={{ ...row, gap: tight ? 3 : 4 }}>
             {[0, 1, 2].map((i) => {
@@ -687,8 +691,8 @@ function PerfectSession(props: PlayProps<PerfectRound, PerfectMoves>) {
                   key={i}
                   testID={`perfect-pip-${i}`}
                   style={{
-                    minWidth: e ? (tight ? 24 : 30) : tight ? 16 : 20,
-                    height: 20,
+                    minWidth: e ? 33 : tight ? 16 : 20,
+                    height: 22,
                     paddingHorizontal: e ? (tight ? 3 : 4) : 0,
                     borderRadius: 10,
                     backgroundColor: e ? scoreColor(e.score) : active ? gold : '#2C425E',
@@ -701,7 +705,7 @@ function PerfectSession(props: PlayProps<PerfectRound, PerfectMoves>) {
                     <Text
                       style={{
                         fontFamily: 'Onest',
-                        fontSize: tight ? 10 : 11,
+                        fontSize: 15,
                         fontWeight: '700',
                         color: ink,
                         fontVariant: ['tabular-nums'],
@@ -729,7 +733,7 @@ function PerfectSession(props: PlayProps<PerfectRound, PerfectMoves>) {
           }}
         >
           {effectiveCalm && completedCount === 0 ? (
-            <T title color="#7AFFD9" size={15} lines={1} style={tight ? { fontSize: 13 } : undefined}>
+            <T title color="#7AFFD9" size={15} lines={1}>
               {c.calm}
             </T>
           ) : (
@@ -740,7 +744,6 @@ function PerfectSession(props: PlayProps<PerfectRound, PerfectMoves>) {
                 color={white}
                 size={15}
                 lines={1}
-                style={tight ? { fontSize: 14 } : undefined}
                 testID="perfect-avg"
               >
                 {runningAvg}
@@ -1097,7 +1100,7 @@ function CircleCraft({
               <Text
                 style={{
                   fontFamily: 'Onest',
-                  fontSize: 13,
+                  fontSize: 15,
                   color: '#CFE4FF',
                   fontVariant: ['tabular-nums'],
                 }}
@@ -1220,7 +1223,7 @@ function StopwatchCraft({
   const hidden = phase === 'running' && elapsedMs >= test.hideAfterMs
   const displaySec = evaluation ? evaluation.stoppedMs : elapsedMs
   const readoutText =
-    phase === 'idle' ? '0.00' : hidden ? '• • •' : (displaySec / 1000).toFixed(2)
+    phase === 'idle' ? seconds(0, c) : hidden ? '• • •' : seconds(displaySec, c)
 
   // Dial coordinates anchored precisely on assets/games/stopwatch.webp (768×768)
   const cx = size * SW_CX
@@ -1346,25 +1349,25 @@ function StopwatchCraft({
         <Text
           style={{
             fontFamily: 'Onest',
-            fontSize: 13,
+            fontSize: 15,
             color: '#CFE4FF',
             fontVariant: ['tabular-nums'],
           }}
         >
-          {c.targetChip} <Text style={{ color: gold, fontWeight: '700' }}>7.00s</Text>
+          {c.targetChip} <Text style={{ color: gold, fontWeight: '700' }}>{seconds(7000, c)}s</Text>
         </Text>
         {evaluation && (
           <Text
             style={{
               fontFamily: 'Onest',
-              fontSize: 13,
+              fontSize: 15,
               color: scoreColor(evaluation.score),
               fontWeight: '700',
               fontVariant: ['tabular-nums'],
             }}
           >
             {evaluation.diffMs >= 0 ? '+' : ''}
-            {(evaluation.diffMs / 1000).toFixed(2)}s
+            {seconds(evaluation.diffMs, c)}s
           </Text>
         )}
       </View>
@@ -1592,7 +1595,7 @@ function SliceCraft({
                   <Text
                     style={{
                       fontFamily: 'Onest',
-                      fontSize: 13,
+                      fontSize: 15,
                       fontWeight: '700',
                       color: white,
                       fontVariant: ['tabular-nums'],
@@ -1668,9 +1671,9 @@ function PigmentSlider({
       <Text
         numberOfLines={1}
         style={{
-          width: large ? 54 : 46,
+          width: large ? 62 : 54,
           fontFamily: 'Onest',
-          fontSize: 13,
+          fontSize: 15,
           fontWeight: '700',
           color: ink,
           textAlign: 'left',

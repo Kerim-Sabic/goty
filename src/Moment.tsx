@@ -106,10 +106,14 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, da
   const cardH = Math.round(Math.min(slot.height, cardW * (16 / 9)))
   const tight = cardH < 490 || (compact && large)
 
-  const daisW = Math.round(cardW * 0.78)
+  // The daily date can occupy its own line. Measure the remaining space so
+  // tall hats and halos clear both the realm name and the shield below.
+  const [stageH, setStageH] = useState(0)
+  const stageW = Math.min(cardW, stageH ? Math.max(0, (stageH - 6) / 0.82) : cardW)
+  const daisW = Math.round(stageW * 0.78)
   const daisH = Math.round(daisW * (592 / 1024))
-  const heroSize = Math.round(Math.min(cardW * 0.62, cardH * 0.34))
-  const sideSize = Math.round(cardW * 0.19)
+  const heroSize = Math.round(Math.min(stageW * 0.62, cardH * 0.34))
+  const sideSize = Math.round(stageW * 0.19)
   const sealSize = Math.round(Math.min(cardW * 0.36, cardH * 0.205))
   const plateW = Math.round(cardW * 0.9)
   const plateH = Math.round(plateW * (240 / 1024))
@@ -121,7 +125,11 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, da
   const platePad = Math.round(plateW * 0.105)
   const calloutAvailW = Math.max(80, plateW - platePad * 2 - bannerSize - 8)
   const calloutFitted = Math.floor((calloutAvailW / Math.max(10, payload.callout.length)) * 1.78)
-  const calloutStyleSize = Math.max(11, Math.min(tight ? 14 : 16, calloutFitted))
+  const calloutStyleSize = Math.max(15, Math.min(16, calloutFitted))
+  const callout = calloutFitted < 15
+    ? ({ en: 'Beat ', bs: 'Nadmaši ', hr: 'Nadmaši ', sr: 'Надмаши ' }[locale] + score)
+    : payload.callout
+  const stackedHeader = cardW < 246 || (payload.day && cardW < 324)
   const iosMessage = payload.url
     ? payload.text
         .split('\n')
@@ -299,7 +307,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, da
 
           {/* Card header */}
           <View style={{ paddingHorizontal: 12, paddingTop: tight ? 8 : 12, gap: tight ? 2 : 5 }}>
-            <View style={{ ...spread, gap: 6 }}>
+            <View style={{ ...spread, flexDirection: stackedHeader ? 'column' : 'row', gap: stackedHeader ? 1 : 6 }}>
               <View style={{ ...row, gap: 4 }}>
                 <Pic name="icons/crown" size={tight ? 18 : 22} />
                 <T title size={15} color="#FFE580" lines={1} style={{ letterSpacing: 0.4 }}>
@@ -314,10 +322,10 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, da
                   borderRadius: 12,
                   paddingHorizontal: 8,
                   paddingVertical: 2,
-                  maxWidth: cardW * 0.56,
+                  maxWidth: stackedHeader ? cardW - 28 : cardW * 0.56,
                 }}
               >
-                <T size={15} color={white} lines={1} style={{ fontSize: Math.max(12, Math.min(14, cardW * 0.04)) }}>
+                <T size={15} color={white} lines={1} style={{ fontSize: 15 }}>
                   {modePill}
                 </T>
               </View>
@@ -328,8 +336,9 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, da
                 title
                 color={white}
                 size={titleSize}
-                lines={1}
+                lines={2}
                 style={{
+                  ...(cardW < 270 && payload.gameTitle.length > 14 ? {fontSize: 16} : {}),
                   textShadowColor: '#163451',
                   textShadowOffset: { width: 0, height: 2 },
                   textShadowRadius: 3,
@@ -342,7 +351,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, da
                 size={15}
                 lines={1}
                 style={{
-                  fontSize: Math.max(13, Math.min(15, cardW * 0.043)),
+                  fontSize: 15,
                   textShadowColor: ink,
                   textShadowOffset: { width: 0, height: 1 },
                   textShadowRadius: 2,
@@ -354,7 +363,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, da
           </View>
 
           {/* Center diorama stage with real Blender hero animation */}
-          <View style={{ flex: 1, ...center }}>
+          <View style={{ flex: 1, ...center }} onLayout={e => setStageH(Math.floor(e.nativeEvent.layout.height))}>
             <View
               pointerEvents="none"
               style={{
@@ -408,7 +417,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, da
                 style={{ position: 'absolute', top: -Math.round(sealSize * 0.085) }}
               />
               <View style={{ alignItems: 'center', justifyContent: 'center', paddingTop: Math.round(sealSize * 0.06) }}>
-                <T title size={scoreFont} color={gold} style={{ lineHeight: Math.round(scoreFont * 1.02) }}>
+                <T title size={scoreFont} color={gold} style={{ fontSize: scoreFont, lineHeight: Math.round(scoreFont * 1.02) }}>
                   {payload.score}
                 </T>
                 <T
@@ -455,7 +464,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, da
                     letterSpacing: -0.25,
                   }}
                 >
-                  {payload.callout}
+                  {callout}
                 </T>
               </View>
             </View>
@@ -464,9 +473,9 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, da
               color="#C9DCF5"
               size={15}
               lines={1}
-              style={{ fontSize: Math.max(12, Math.min(14, cardW * 0.04)) }}
+              style={{ fontSize: 15 }}
             >
-              {payload.displayHost} · {copy.spoilerFree}
+              {cardW < 270 || payload.displayHost.length > 18 ? copy.spoilerFree : payload.displayHost + ' · ' + copy.spoilerFree}
             </T>
           </View>
         </View>

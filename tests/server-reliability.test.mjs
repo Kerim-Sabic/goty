@@ -222,6 +222,19 @@ await onEachStore(test, (it, store) => {
     assert.equal((await truth(s, realm)).flags.length, 1)
   }, {at: SATURDAY})
 
+  it('plants no flag for a crew Siege that nobody came back to on its own Saturday', async s => {
+    const realm = await border(s), ann = s.as(u.ann), fay = s.as(u.fay), ask = {op: 'siege.join', size: 5, crew: true, bots: true}
+    await ann(ask)
+    const go = (await fay(ask)).match
+    s.clock.set(SATURDAY + 7 * DAY)                         // the next Saturday
+    assert.equal((await fay({op: 'hello'})).siege, null)
+    const kept = (await s.store.doc('siege', go.id)).data
+    assert.deepEqual([kept.status, kept.recorded, (await truth(s, realm)).flags.length], ['done', true, 0], 'last week is over')
+    assert.equal((await news(s, u.bob)).filter(x => x[1] === 'flag').length, 0)
+    const lobby = (await ann({...ask, bots: false})).match
+    assert.deepEqual([lobby.id !== go.id, lobby.status, lobby.size], [true, 'lobby', 5], 'and this week can still be played')
+  }, {at: SATURDAY})
+
   it('forfeits the open attack of a player who leaves a realm, and gives no banners back that day', async s => {
     const ann = s.as(u.ann), {realm} = await ann({op: 'war.join', crew: 0}), hex = starter(await truth(s, realm), 0)
     const t1 = (await ann({op: 'war.attack', hex})).ticket
@@ -239,6 +252,19 @@ await onEachStore(test, (it, store) => {
     assert.equal((await ann({op: 'war.state'})).me.banners, 5)
     await ann({op: 'war.leave'})
     assert.equal((await ann({op: 'war.join'})).me.banners, 5, 'a new day brings them back, as for everyone')
+  })
+
+  it('loses an attack that is dealt at the very moment its player leaves the realm', async s => {
+    const ann = s.as(u.ann), {realm} = await ann({op: 'war.join', crew: 0}), hex = starter(await truth(s, realm), 0), commit = s.store.commit
+    let slipped
+    s.store.commit = async batch => {                        // from another device, while war.leave is on its way to the store
+      if (!slipped && batch.docs?.some(d => d.kind === 'player' && d.data.realm === null)) slipped = (await ann({op: 'war.attack', hex})).ticket
+      return commit(batch)
+    }
+    assert.deepEqual(await ann({op: 'war.leave'}), {ok: true, now: T0})
+    s.store.commit = commit
+    assert.equal((await ann(finish(slipped, 100))).error, 'expired', 'it does not outlive the leaving')
+    assert.deepEqual([(await ann({op: 'hello'})).war, (await ann({op: 'war.join', crew: 0})).me.banners], [undefined, 4])
   })
 
   it('tells a returning player where their unfinished war round is, until it is settled, runs out or is left behind', async s => {
@@ -375,7 +401,7 @@ async function traffic(s, seed, bursts) {
   const users = names.slice(0, 12).map(n => u[n]), short = id => id.slice(0, 8)
   const mem = Object.fromEntries(users.map(id => [id, {tickets: [], duels: [], match: null, view: null, todo: []}]))
   const realms = new Set(), duels = new Map(), matches = new Map(), codes = []
-  const finished = new Map(), verdicts = new Map(), banners = new Map()
+  const finished = new Map(), verdicts = new Map(), shown = [], gone = new Set(), banners = new Map()
   const fail = (what, detail) => { throw new Error(`seed ${seed}: ${what} ${JSON.stringify(detail)}`) }
 
   // Two full crews with a shared border, and every ruin in sight.
@@ -437,19 +463,28 @@ async function traffic(s, seed, bursts) {
     return {op: 'account.forget'}
   }
 
-  /** Once a player was shown a finished duel, its result stays what they were shown. */
+  /** Once a player was shown a finished duel, its result stays what they were shown. Replies of one
+   * burst may overtake each other, so each is held against what was shown before the burst began. */
   function judge(user, d) {
     const key = d.id + '|' + user, was = verdicts.get(key)
     if (was && d.state !== 'done') fail('a finished duel went back to ' + d.state, {duel: d.id})
     if (was && was.winner !== d.winner) fail('a finished duel changed its winner', {duel: d.id, was: was.winner, now: d.winner})
-    if (d.state === 'done') verdicts.set(key, {winner: d.winner})
+    if (d.state === 'done') shown.push([key, d.id, d.winner])
   }
-  function learn(user, sent, reply) {
+  function remember() {
+    for (const [key, duel, winner] of shown.splice(0)) {
+      const was = verdicts.get(key)
+      if (was && was.winner !== winner) fail('a finished duel changed its winner', {duel, was: was.winner, now: winner})
+      verdicts.set(key, {winner})
+    }
+  }
+  function learn(user, sent, reply, mine) {
     const m = mem[user]
     if (sent.op === 'account.forget' && reply.ok) { Object.assign(m, {tickets: [], duels: [], match: null, view: null, todo: []}); banners.delete(user); return }
-    if (sent.op === 'round.finish') {
-      // A key answers one result for ever: nothing is played or paid twice, and a settled round never turns into a refusal.
-      const was = finished.get(sent.key), mine = m.tickets.some(t => t.key === sent.key)
+    // A key answers one result for ever: nothing is played or paid twice, and a settled round never turns into
+    // a refusal. Requests that cross the deletion of their own account prove nothing either way.
+    if (sent.op === 'round.finish' && !gone.has(user)) {
+      const was = finished.get(sent.key)
       if (!mine && reply.ok) fail('a round was settled by another player', {key: sent.key})
       if (mine && reply.ok) {
         if (was !== undefined && (was !== reply.score || reply.repeat !== true)) fail('a settled round was settled again', {key: sent.key, was, now: reply.score})
@@ -521,7 +556,7 @@ async function traffic(s, seed, bursts) {
       const views = []
       for (const user of seats) {
         const reply = await s.as(user)({op: 'duel.state', duel: id})
-        if (reply.ok) { judge(user, reply.duel); views.push(reply.duel) }
+        if (reply.ok) { judge(user, reply.duel); remember(); views.push(reply.duel) }
       }
       if (views.length === 2 && (views[0].state !== views[1].state || views[0].winner !== views[1].winner)) fail('two players see different results of one duel', {id})
     }
@@ -550,10 +585,13 @@ async function traffic(s, seed, bursts) {
   for (let i = 0; i < bursts; i++) {
     const calls = []
     for (let k = 1 + int(chance(.2) ? 8 : 3); k > 0; k--) {
-      const user = pick(users), sent = await ask(user)
-      calls.push(s.as(user)(sent).then(reply => learn(user, sent, reply)))
+      const user = pick(users), sent = await ask(user), mine = sent.op === 'round.finish' && mem[user].tickets.some(t => t.key === sent.key)
+      if (sent.op === 'account.forget') gone.add(user)
+      calls.push(s.as(user)(sent).then(reply => learn(user, sent, reply, mine)))
     }
     await Promise.all(calls)
+    gone.clear()
+    remember()
     await check()
     const t = r()
     s.clock.tick(t < .5 ? int(1500) : t < .75 ? int(9000) : t < .87 ? int(70_000) : t < .975 ? int(14 * MIN) : t < .996 ? int(30 * HOUR) : int(31 * DAY))

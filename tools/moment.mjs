@@ -328,6 +328,12 @@ async function run() {
         checkMotion: true,
       },
       {
+        file: '320-daily-sr-large.png',
+        viewport: { width: 320, height: 568 },
+        colorScheme: 'dark',
+        query: 'mode=daily&game=nobody&score=100&world=2&hero=monthly/0&locale=sr&large=1&title=' + encodeURIComponent('Нико то није рекао'),
+      },
+      {
         file: '360-win-sr-emberfall-large.png',
         viewport: { width: 360, height: 740 },
         colorScheme: 'dark',

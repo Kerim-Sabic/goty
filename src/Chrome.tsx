@@ -34,7 +34,10 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
  // Keep the game name in the status strip, without repeating it on a second
  // line of the button over the front row of tiles.
  const target=compact&&details==='Beat '+score&&land==='Nobody Said That'?'> '+score:details
- const stacked=compact&&!!details&&details.length>20
+ // On short phones the second line would cover the last Lockpick badge.
+ // The capture message already identifies the grove.
+ const captureOnly=h<(large?690:640)&&details?.startsWith('Grove captured')
+ const stacked=!captureOnly&&compact&&!!details&&details.length>20
  const badge=(n:number,id:string)=><View style={{...row,backgroundColor:navy,borderRadius:13,paddingRight:10,paddingLeft:2,borderColor:'#FCF4D1',borderWidth:1.5,height:33,gap:2}}>
     <Pic name={'icons/'+id} size={36} style={{marginLeft:-8}}/><T size={17} title color={white}>{n}{id==='banner'?' / 5':''}</T>
  </View>
@@ -54,7 +57,7 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
   <View style={{marginTop:'auto'}}>
    <LinearGradient colors={[night?'#0D203B00':'#0D203B00',navy]} style={{paddingTop:9,paddingHorizontal:20,paddingBottom:short?5:15}}>
     <View testID="map-status" style={{...row,flexDirection:stacked?'column':'row',alignSelf:'center',backgroundColor:ink,borderRadius:14,paddingHorizontal:compact?11:16,paddingVertical:6,marginBottom:7,gap:stacked?1:9}}>
-     <T title size={compact?15:17} color={white} style={{flexShrink:1}}>{land}</T>
+     {!captureOnly&&<T title size={compact?15:17} color={white} style={{flexShrink:1}}>{land}</T>}
      <T title color={gold} size={compact?15:16} style={{flexShrink:1}}>{target??('Beat '+score)}</T>
     </View>
     <CTA label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon="icons/banner" onPress={start} testID="attack"/>

@@ -496,23 +496,31 @@ export function createEngine(o: EngineOptions) {
     return refuse('conflict')
   }
   async function leave(user: string) {
-    // Walking away from a dealt attack loses it, like letting it run out.
-    const {data: before} = await playerOf(user)
-    const open = before.war ? await store.ticket(before.war) : null
-    if (open && open.settledAt === null) await burn(open)
-    return atomically(async tx => {
-      const {doc: pdoc, data: player} = await playerOf(user)
-      const rdoc = player.realm ? await store.doc('realm', player.realm) : null
-      let left = player.left
-      if (rdoc) {
-        const w = step(rdoc.data.world as World, now()), me = w.players[user]
-        if (me) left = {day: utcDate(w.now), banners: me.banners}
-        const gone = withoutPlayer(w, user)
-        tx.put('realm', rdoc.id, {world: gone}, room(gone), rdoc)
+    for (let i = 0; i < 3; i++) {
+      try {
+        return await atomically(async tx => {
+          const {doc: pdoc, data: player} = await playerOf(user)
+          // Walking away from a dealt attack loses it, like letting it run out. One dealt at this very
+          // moment changes the player, so this batch is refused and the round is found the next time round.
+          const open = player.war ? await store.ticket(player.war) : null
+          if (open && open.settledAt === null) throw new Late(open)
+          const rdoc = player.realm ? await store.doc('realm', player.realm) : null
+          let left = player.left
+          if (rdoc) {
+            const w = step(rdoc.data.world as World, now()), me = w.players[user]
+            if (me) left = {day: utcDate(w.now), banners: me.banners}
+            const gone = withoutPlayer(w, user)
+            tx.put('realm', rdoc.id, {world: gone}, room(gone), rdoc)
+          }
+          if (player.realm || player.war) tx.put('player', user, {...player, realm: null, war: null, ...(left ? {left} : {})}, null, pdoc)
+          return {}
+        })
+      } catch (e) {
+        if (!(e instanceof Late)) throw e
+        await burn(e.ticket)
       }
-      if (player.realm || player.war) tx.put('player', user, {...player, realm: null, war: null, ...(left ? {left} : {})}, null, pdoc)
-      return {}
-    })
+    }
+    return refuse('conflict')
   }
 
   // ---------------------------------------------------------------- duels
@@ -633,7 +641,9 @@ export function createEngine(o: EngineOptions) {
   /** A decided crew Siege plants its flag in the realm, in the same batch that ends the match. */
   async function flag(tx: Tx, mid: string, d: SiegeData, at: number): Promise<SiegeData> {
     if (d.status !== 'done' || !d.state.ended || !d.crews || !d.realm || d.recorded) return d
-    const [a, b] = d.state.hp, rdoc = a === b ? null : await store.doc('realm', d.realm)
+    // A result that nobody came back for on the day of the match plants nothing on a later Saturday.
+    const [a, b] = d.state.hp, today = utcDate(d.startAt! + d.state.at) === utcDate(at)
+    const rdoc = a === b || !today ? null : await store.doc('realm', d.realm)
     if (rdoc) {
       const win = d.crews[a > b ? 0 : 1], lose = d.crews[a > b ? 1 : 0]
       try {

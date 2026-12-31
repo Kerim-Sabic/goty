@@ -6,4 +6,4 @@ Game content includes [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensin
 
 The client ships the edited sound effects selected from 184 ElevenLabs Sound Effects takes. The offline test mix also has [CC0 material recordings](../licenses/impact-sounds.md). No licensed songs or voice clones were included. Check applicable ElevenLabs commercial rights for the generation date before marketing or public distribution.
 
-The playtest uses Expo, React Native, Skia and other open-source packages. Exact versions and dependency licenses are recorded in the source checkout's npm lockfile. Prepare a complete third-party notice report for the signed release.
+The playtest includes [web dependency notices](../licenses/web-dependencies.txt) for the modules in the Expo web export, including CanvasKit. To regenerate them, run `npx expo export --platform web --source-maps external --output-dir .cache/notices` followed by `python tools/notices.py .cache/notices`. The source maps stay in the local build directory. Check native dependencies separately against the signed binaries.

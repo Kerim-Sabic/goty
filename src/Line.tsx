@@ -417,7 +417,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
   const cellPad = Math.max(2, Math.round(cellSize * 0.065))
   const badgeSize = Math.round(Math.max(24, Math.min(46, cellSize * 0.62)))
-  const badgeFont = Math.round(Math.max(13, Math.min(22, badgeSize * 0.54)))
+  const badgeFont = Math.round(Math.max(15, Math.min(22, badgeSize * 0.54)))
   const lineColor = solved ? gold : '#FFF8E7'
   const lineGlow = solved ? 'rgba(255,194,26,0.34)' : 'rgba(255,248,231,0.22)'
   const wallStroke = Math.max(5, Math.round(cellSize * 0.14))
@@ -458,8 +458,8 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
           >
             {c.title}
           </T>
-          <T size={15} color="#BFE0FF" lines={1} style={{ fontSize: 13 }}>
-            {c.modes[mode]} · {round.rows}×{round.cols}
+          <T size={15} color="#BFE0FF" lines={1}>
+            {(!isCalm && (tight || large)) ? '' : c.modes[mode] + ' · '}{round.rows}×{round.cols}
             {!isCalm ? ` · ${c.par(parSeconds)}` : ''}
           </T>
         </View>
@@ -477,7 +477,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
             backgroundColor: isCalm ? '#0A473A' : '#101A2BE0',
           }}
         >
-          <T title size={15} color={isCalm ? '#CFFCEB' : white} lines={1} style={{ fontSize: large ? 15 : 14 }}>
+          <T title size={15} color={isCalm ? '#CFFCEB' : white} lines={1}>
             {isCalm ? c.calm : formatClock(elapsedMs)}
           </T>
         </View>
@@ -504,7 +504,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
             paddingVertical: 3,
           }}
         >
-          <T title size={15} color={solved ? gold : white} style={{ fontSize: large ? 15 : 14 }}>
+          <T title size={15} color={solved ? gold : white}>
             {path.length} / {total}
           </T>
         </View>
@@ -519,7 +519,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
             paddingVertical: 3,
           }}
         >
-          <T title size={15} color={gold} style={{ fontSize: large ? 15 : 14 }}>
+          <T title size={15} color={gold}>
             #{nextNumber} / {k}
           </T>
         </View>
@@ -538,7 +538,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
             }}
           >
             <Pic name="icons/banner" size={16} />
-            <T title size={15} color={white} style={{ fontSize: 13 }}>
+            <T title size={15} color={white}>
               {c.target(target)}
             </T>
           </View>

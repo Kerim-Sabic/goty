@@ -1,5 +1,5 @@
 {
-  "url": "http://127.0.0.1:52223/",
+  "url": "http://127.0.0.1:54772/",
   "shots": [
     {
       "file": "390-daily-en-petalreach.png",
@@ -9,6 +9,15 @@
       },
       "scrollWidth": 390,
       "images": 14
+    },
+    {
+      "file": "320-daily-sr-large.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scrollWidth": 320,
+      "images": 15
     },
     {
       "file": "360-win-sr-emberfall-large.png",
@@ -55,7 +64,7 @@
     "webShareFileTap": {
       "name": "witlands-daily-scale-92.mp4",
       "type": "video/mp4",
-      "size": 1018938
+      "size": 1075691
     },
     "shareUnavailableFallbackToCopy": true
   },
@@ -65,14 +74,14 @@
       "codec": "h264",
       "width": 720,
       "height": 1280,
-      "durationSec": 4.979,
-      "frames": 142,
-      "bytes": 1018938,
+      "durationSec": 4.961,
+      "frames": 149,
+      "bytes": 1075691,
       "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
       "frameDiffs": [
-        12.242,
-        8.654,
-        7.004
+        12.425,
+        8.701,
+        6.923
       ]
     },
     "webm": {
@@ -80,9 +89,9 @@
       "codec": "vp9",
       "width": 720,
       "height": 1280,
-      "durationSec": 4.924,
-      "frames": 147,
-      "bytes": 1786533,
+      "durationSec": 4.945,
+      "frames": 146,
+      "bytes": 1815076,
       "formatName": "matroska,webm"
     },
     "pngFallback": {

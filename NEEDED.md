@@ -17,5 +17,5 @@ The private playtest runs locally without credentials. The following checks stil
 ## Content and commercial use
 
 - Check the 52 editorial review items from the 90-day calendar with native speakers. Review the boundaries of curated answers. Label readership-based popularity estimates wherever results appear.
-- Verify the commercial rights for the signed-in ElevenLabs account on 31 December 2026 and complete dependency notices. The 184 existing sound takes used 16,020 of 100,000 authorized credits. No additional generation is needed.
+- Verify the commercial rights for the signed-in ElevenLabs account on 31 December 2026 and complete the native dependency notices. The web playtest includes its [package notices](licenses/web-dependencies.txt). The 184 existing sound takes used 16,020 of 100,000 authorized credits. No additional generation is needed.
 - Test the first round with five new players and record voluntary second rounds, confusion and invite completion. Measure later returns and net receipts in opt-in cohorts before projecting revenue.

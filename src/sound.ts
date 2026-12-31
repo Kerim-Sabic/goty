@@ -62,11 +62,15 @@ function player(id:number){
 }
 export function warm(){
  if(web&&!ctx&&typeof AudioContext!=='undefined')try{ctx=new AudioContext({latencyHint:'interactive'})}catch{}
+ // Browsers without Web Audio open a whole media pipeline per element.
+ // Preparing every alternate during boot queued the very first tap behind
+ // 36 competing decoders. Request just the selected take on those browsers.
+ if(web&&!ctx)return
  if(!web)void setAudioModeAsync({playsInSilentMode:false,interruptionMode:'mixWithOthers',shouldPlayInBackground:false,allowsRecording:false}).catch(()=>{})
  // Keep the first press and stretch in the native player pool. Preloading
  // every alternate first evicted those takes before the opening gesture.
  for (const name of ['camera-out','hex-flips','score-tick','score-lands','territory-ripple','miss','camera-dive','object-lands','stretching','button',...web?['great-hit','good-hit']:[]]){
-    for(const id of bank[name]||[])if(web){if(ctx)void buffer(id).catch(()=>{});else if(typeof Audio!=='undefined')element(id)}else player(id)
+    for(const id of bank[name]||[])if(web)void buffer(id).catch(()=>{});else player(id)
  }
 }
 export function configureAudio(sound:boolean,hapticsOn:boolean){
