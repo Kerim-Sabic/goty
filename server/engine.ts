@@ -366,12 +366,12 @@ export function createEngine(o: EngineOptions) {
     return rdoc && w && w.players[user] ? showRealm(rdoc.id, rdoc.v, w, rdoc.data, user, as) : null
   }
   /** The stored result of a settled key. Nothing is played or paid twice. */
-  async function again(t: TicketRow, user: string): Promise<Finish> {
+  async function again(t: TicketRow, user: string, as?: string): Promise<Finish> {
     const kept = (t.result ?? {}) as Record<string, any>
     if (kept.expired) refuse('expired')
     const out: Finish = {score: t.score ?? 0, elapsedMs: t.elapsedMs ?? 0, repeat: true}
     if (kept.daily) out.daily = kept.daily
-    const realm = (kept.war || kept.raid) && t.ref ? await realmView(user, t.ref) : null
+    const realm = (kept.war || kept.raid) && t.ref ? await realmView(user, t.ref, as) : null
     if (realm && kept.war) out.war = {...realm, ...kept.war}
     if (realm && kept.raid) out.raid = {...realm, ...kept.raid}
     const ddoc = t.kind === 'duel' && t.ref ? await store.doc('duel', t.ref) : null
@@ -398,12 +398,12 @@ export function createEngine(o: EngineOptions) {
     } catch (e) { if (!(e instanceof Outcome)) throw e }
   }
   async function finish(user: string, ask: any): Promise<Finish> {
-    const key = str(ask.key, 64), moves = ask.moves
+    const key = str(ask.key, 64), moves = ask.moves, as = aliasOf(ask.as)
     try {
       return await atomically(async tx => {
         const t = await store.ticket(key)
         if (!t || t.user !== user) return refuse('ticket')
-        if (t.settledAt !== null) return again(t, user)
+        if (t.settledAt !== null) return again(t, user, as)
         const at = now(), entry = registry[t.game]
         if (!entry) return refuse('game')
         if (at > t.expiresAt) throw new Late(t)
@@ -449,7 +449,7 @@ export function createEngine(o: EngineOptions) {
           }
           const data: RealmData = {...rdoc.data, world: w, ...(captures ? {captures} : {})}
           tx.put('realm', rdoc.id, data, room(w), rdoc)
-          const realm = await showRealm(rdoc.id, rdoc.v + 1, w, data, user)
+          const realm = await showRealm(rdoc.id, rdoc.v + 1, w, data, user, as)
           if (kept.war) out.war = {...realm, ...kept.war as {hex: number, captured: boolean, defense: number | null, stale: boolean}}
           if (kept.raid) out.raid = {...realm, ...kept.raid as {hex: number, cleared: boolean}}
         }
@@ -476,7 +476,7 @@ export function createEngine(o: EngineOptions) {
         return refuse('expired')
       }
       const t = e instanceof Outcome && e.done === 'settled' ? await store.ticket(key) : null
-      if (t) return again(t, user)
+      if (t) return again(t, user, as)
       throw e
     }
   }

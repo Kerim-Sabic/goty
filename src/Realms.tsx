@@ -165,14 +165,14 @@ export function SkyWorld({world,flight=true}:{world:number,flight?:boolean}){
   <LinearGradient colors={['#091936A6','#09193600']} style={{position:'absolute',top:0,height:h*.215,width:w}}/>
  </View>
 }
-export function WorldTitle({world,set}:{world:number,set:(id:number)=>void}){
+export function WorldTitle({world,set,status}:{world:number,set:(id:number)=>void,status?:React.ReactNode}){
  const {w,h,large}=useScreen(),small=h<760
  const arrow=(forward:boolean)=><Tap label={forward?'Next realm':'Previous realm'} testID={forward?'next-realm':'previous-realm'} onPress={()=>set((realms.length+world+(forward?1:-1))%realms.length)} style={{...center,width:47}}>
     <ArrowFace forward={forward} size={35}/>
  </Tap>
  return <View style={{...row,width:Math.min(w-12,420),alignSelf:'center',marginTop:small?0:1}}>
     {arrow(false)}
-    <T title lines={1} size={Math.min(w/(large?13.8:11),small?29:37)} color={white} testID="realm-title" style={{flex:1,textShadowOffset:{width:0,height:3},textShadowColor:'#163451',textShadowRadius:3}}>{realms[world].name}</T>
+    {status??<T title lines={1} size={Math.min(w/(large?13.8:11),small?29:37)} color={white} testID="realm-title" style={{flex:1,textShadowOffset:{width:0,height:3},textShadowColor:'#163451',textShadowRadius:3}}>{realms[world].name}</T>}
     {arrow(true)}
  </View>
 }

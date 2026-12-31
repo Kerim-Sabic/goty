@@ -17,8 +17,8 @@ import {useInviteAttempt} from './inviteAttempt'
 import {fallbackLook,lookOf} from '../packages/game-core/publicLook'
 import {Face,useLookSheet} from './PublicLook'
 
-type Props=Hub&{net:Connection,game:GameId,duel?:Duel,select:(d?:Duel)=>void,start:(t:Ticket)=>void,code?:string}
-export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
+type Props=Hub&{net:Connection,game:GameId,duel?:Duel,select:(d?:Duel)=>void,start:(t:Ticket)=>void,code?:string,resume?:()=>void}
+export function Duels({net,game,duel:d,select,start,save,go,code,resume}:Props){
  const [entry,write]=useState(code??''),[message,say]=useState(''),[busy,pause]=useState(false)
  const [recent,list]=useState<Duel[]>([])
  const mounted=useRef(true),pending=useRef(false)
@@ -62,14 +62,14 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
        if(!live||pending.current||version!==requests.current)return
        select(next.duel)
        const room=next.duel
-       if(room.sync&&room.me.ready&&!room.me.done&&room.rival?.ready&&room.startAt!=null&&next.now>=room.startAt)
+       if(!resume&&room.sync&&room.me.ready&&!room.me.done&&room.rival?.ready&&room.startAt!=null&&next.now>=room.startAt)
         await send({op:'duel.start',duel:room.id,locale:save.locale})
      }catch(e){if(live)say((e as Error).message)}
      finally{running=false}
    }
    const timer=setInterval(poll,650);void poll()
    return ()=>{live=false;clearInterval(timer)}
- },[d?.id,d?.state==='done'])
+ },[d?.id,d?.state==='done',!!resume])
  async function share(){
    if(!d)return
    const root=Platform.OS==='web'?location.origin+location.pathname:process.env.EXPO_PUBLIC_WEB_URL||'witlands://play'
@@ -148,10 +148,11 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
        })}
      </View>
      {done&&d.me.score===d.rival?.score&&d.me.ms!==d.rival?.ms&&<T title color={gold}>{({en:'Faster time wins the tie',bs:'Kod istog rezultata pobjeđuje brži',hr:'Kod izjednačenja pobjeđuje brži',sr:'Код изједначења побеђује бржи'})[save.locale]}</T>}
+     {resume&&<CTA {...primary} label="Check last round" testID="duel-resume" onPress={resume}/>}
      {!done&&<>
        <T color="#CBE3F2">{d.rival?'Both players joined':'Room code'}</T>
        <T title size={32} color={white} verbatim testID="duel-code">{d.code}</T>
-       {d.sync&&!d.me.done?(d.me.ready?<T color={gold}>Waiting for both players</T>:
+       {resume?null:d.sync&&!d.me.done?(d.me.ready?<T color={gold}>Waiting for both players</T>:
        <CTA {...primary} label="Ready" testID="duel-ready" disabled={busy} onPress={()=>send({op:'duel.ready',duel:d.id})}/>):
        !d.me.done?<CTA {...primary} label="Start round" testID="duel-start" disabled={busy} onPress={()=>send({op:'duel.start',duel:d.id,locale:save.locale})}/>:<T color={gold}>Waiting for your rival</T>}
        <Option label="Share room" tid="duel-share" tone="blue" action={share} icon="icons/banner"/>

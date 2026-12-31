@@ -176,12 +176,13 @@ async function exercise(browser,game,phase){
    assert.ok(first.ask.key===t.key)
    if(phase==='reply')assert.ok(first.body?.ok&&!first.body.repeat)
    else assert.ok(!first.body)
-   const moves=structuredClone(first.ask.moves)
+   const moves=structuredClone(first.ask.moves),entered=structuredClone(moves)
    if(game==='nobody'){
      assert.equal(moves.answers.length,typed.length)
      moves.answers.forEach((a,i)=>{
-       assert.ok(a.text===typed[i],'typed variant did not reach first request')
-       a.text=nobodyResult(round,i,a.text).pick.name
+       const reviewed=nobodyResult(round,i,typed[i]).pick.name
+       assert.ok(a.text===reviewed&&a.text!==typed[i],'send only the reviewed answer')
+       entered.answers[i].text=typed[i]
      })
    }
    const pending=await state()
@@ -208,7 +209,7 @@ async function exercise(browser,game,phase){
      assert.equal(elapsedMs,first.body.elapsedMs)
    }
    const plugin=pluginOf(entry,d)
-   for(const m of [first.ask.moves,moves]){
+   for(const m of [entered,first.ask.moves,ask.moves]){
      const input={moves:m,round,elapsedMs}
      assert.ok(plugin.validate(input))
      assert.equal(plugin.score(input),score)

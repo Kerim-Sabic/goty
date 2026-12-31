@@ -105,7 +105,7 @@ export type Ask = Supports & (
   | {op: 'sync', after: number}
   | {op: 'daily.status'}
   | {op: 'round.start', game: GameId, mode: 'daily' | 'endless', locale: Locale, difficulty?: Difficulty, variant?: string}
-  | {op: 'round.finish', key: string, moves: unknown}
+  | {op: 'round.finish', key: string, moves: unknown, as?: string}
   | {op: 'round.report', prompt: string, text: string, locale: Locale}
   | {op: 'reports.mine'}
   | {op: 'war.join', crew?: number, as?: string}

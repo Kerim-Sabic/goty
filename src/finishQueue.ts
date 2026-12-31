@@ -1,22 +1,31 @@
-// A short device-only journal of unconfirmed solo submissions. Never store
+// A short device-only journal of unconfirmed server tickets. Never store
 // auth tokens, player IDs, scores, purchases, generated boards or raw free text.
 import {ids,seedFor} from '../packages/game-core/common.ts'
 import {nobodyResult,type NobodyMoves} from '../packages/game-core/nobody.ts'
 import type {Finished,Ticket} from './Arcade'
 
-type SoloTicket=Ticket&{key:string,kind:'daily'|'endless'}
-export type Unconfirmed={ticket:SoloTicket,moves:unknown,elapsedMs:number,owner:string,at:number}
+type IssuedTicket=Ticket&{key:string,kind:NonNullable<Ticket['kind']>}
+export type Unconfirmed={ticket:IssuedTicket,moves:unknown,elapsedMs:number,owner:string,at:number}
 const limit=8, lifetime=48*3600000
 // This tag only selects whose prompt to show. The host checks ownership of the
 // original ticket again and supplies the score and elapsed time on every retry.
 const tag=(account:string,key:string)=>seedFor(key,account).toString(36)+'-'+seedFor(account,key,'finish').toString(36)
-const validTicket=(t:Ticket):t is SoloTicket=>!!t&&typeof t.key==='string'&&/^[a-z0-9]{26}$/.test(t.key)&&
- (t.kind==='daily'||t.kind==='endless')&&t.mode===t.kind&&ids.includes(t.id)&&
- ['en','bs','hr','sr'].includes(t.locale)&&['easy','medium','hard'].includes(t.difficulty)&&
- Number.isSafeInteger(t.seed)&&!t.challenge&&!t.archive&&!t.visit&&!t.incompatible&&
- t.target===undefined&&t.duel===undefined&&t.hex===undefined&&
- (t.scaleRev===undefined||t.id==='scale'&&t.scaleRev==='sight-1')&&
- (t.kind!=='daily'||typeof t.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(t.day))
+function validTicket(t:Ticket):t is IssuedTicket{
+ if(!t||typeof t.key!=='string'||!/^[a-z0-9]{26}$/.test(t.key)||!ids.includes(t.id)||
+   !['en','bs','hr','sr'].includes(t.locale)||!['easy','medium','hard'].includes(t.difficulty)||
+   !Number.isSafeInteger(t.seed)||t.challenge||t.archive||t.visit||t.incompatible||
+   t.scaleRev!==undefined&&(t.id!=='scale'||t.scaleRev!=='sight-1'))return false
+ if(t.kind==='daily'||t.kind==='endless')return t.mode===t.kind&&t.target===undefined&&
+   t.duel===undefined&&t.hex===undefined&&(t.kind==='daily'?typeof t.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(t.day):t.day===undefined)
+ // A late retry may recover a verdict the host already recorded. Do not
+ // discard it on the device just because the play clock has run out.
+ if(t.day!==undefined||typeof t.issuedAt!=='number'||typeof t.expiresAt!=='number'||
+   !Number.isSafeInteger(t.issuedAt)||!Number.isSafeInteger(t.expiresAt)||t.expiresAt<=t.issuedAt||
+   t.target!==undefined&&(!Number.isInteger(t.target)||t.target<0||t.target>100))return false
+ if(t.kind==='duel')return t.mode==='duel'&&typeof t.duel==='string'&&/^[a-z2-9]{12}$/.test(t.duel)&&t.hex===undefined
+ return (t.kind==='war'||t.kind==='raid')&&t.mode==='war'&&t.duel===undefined&&t.target!==undefined&&
+   typeof t.hex==='number'&&Number.isInteger(t.hex)&&t.hex>=0&&t.hex<169
+}
 function valid(r:Unconfirmed,now:number){
  return !!r&&validTicket(r.ticket)&&typeof r.owner==='string'&&r.owner.length<=16&&
    Number.isSafeInteger(r.at)&&r.at<=now+60000&&r.at>now-lifetime&&
@@ -62,6 +71,6 @@ export function forgetFinishes(queue:Unconfirmed[]|undefined,user:string){
  const left=queue?.filter(r=>!ownsFinish(r,user))
  return left?.length?left:undefined
 }
-export function nextFinish(queue:Unconfirmed[]|undefined,user?:string,now=Date.now()){
- return queue?.find(r=>r.at>now-lifetime&&ownsFinish(r,user))
+export function nextFinish(queue:Unconfirmed[]|undefined,user?:string,now=Date.now(),match?:(t:IssuedTicket)=>boolean){
+ return queue?.find(r=>r.at>now-lifetime&&ownsFinish(r,user)&&(!match||match(r.ticket)))
 }

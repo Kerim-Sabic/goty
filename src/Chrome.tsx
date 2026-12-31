@@ -48,7 +48,7 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
      <ArrowFace forward={forward} size={38}/>
    </Tap>
  }
- const badge=(n:number,id:string)=><View style={{...row,backgroundColor:'#0A1D35EB',borderRadius:17,paddingRight:10,paddingLeft:2,borderColor:'#456483',borderTopColor:'#070F21',borderBottomColor:'#89A5B9',borderWidth:1.5,height:33,gap:2}}>
+ const badge=(n:number,id:string)=><View testID={'map-'+id} style={{...row,backgroundColor:'#0A1D35EB',borderRadius:17,paddingRight:10,paddingLeft:2,borderColor:'#456483',borderTopColor:'#070F21',borderBottomColor:'#89A5B9',borderWidth:1.5,height:33,gap:2}}>
     <Pic name={'icons/'+id} size={36} style={{marginLeft:-8}}/><T size={17} title color={white}>{n}{id==='banner'?' / 5':''}</T>
  </View>
  return <View style={{flex:1,overflow:'hidden'}}>

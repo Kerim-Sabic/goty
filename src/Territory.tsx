@@ -16,13 +16,14 @@ import {Compass,navy} from './Chrome'
 import {fx} from './sound'
 
 export type MapActions={
+ status?:React.ReactNode,
  unfinished?:import('../server/contract').Answers['hello']['war'],
  state:World,update:(w:World)=>void,world:number,setWorld:(n:number)=>void,go:(v:string)=>void,
  start:(id:number,kind:'attack'|'boss'|'practice',from?:Focus)=>void,highlight?:number,notice:string,victory:boolean,preference?:GameId,
  liveScout?:(id:number)=>void,share?:()=>void,skin?:string,founder?:boolean
 }
 const distance=(q:number,r:number)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))
-export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,founder,share,liveScout,unfinished}:MapActions){
+export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,founder,share,liveScout,unfinished,status}:MapActions){
  const {w:width,h,reduced,large,calm}=useScreen()
  const short=h<740,me=w.players[local],c=w.crews[me.crew]
  const [detail,setDetail]=useState(notice)
@@ -205,7 +206,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  const origin=project(t.q,t.r)
  return <View testID="map" style={{flex:1}}>
   <Compass name={realms[world].name} sky={<SkyWorld world={world}/>} phase="noon" tiles={tiles} size={size} banners={me.banners} scouts={me.scouts} coins={c.gold}
-   heading={<><WorldTitle world={world} set={setWorld}/>
+   heading={<><WorldTitle world={world} set={setWorld} status={status}/>
     <View style={{...spread,paddingHorizontal:11}}>
      {shortcut(far?'Close up':'All '+w.tiles.length,()=>zoom(!far),'overview')}
      {open?shortcut('Resume',()=>fly(open.hex,open.kind==='raid'?'boss':'attack'),'resume-war'):share&&detail?shortcut('Share',share,'share-war'):showCloud&&atk&&(canPlay||liveScout)?shortcut('Road attack',()=>fly(t.id,'attack'),'road-attack'):shortcut('Frontier',()=>focus(next??c.capital),'frontier')}

@@ -1,6 +1,6 @@
 # Connected Endless recovery
 
-Run `node tests/eight-finishes.mjs` with Node 24, Playwright and the local in-memory host serving the integrated export on port 8418. `GAME_URL` accepts a loopback URL like `http://127.0.0.1:8418/`. The test blocks third-party origins, sockets and service workers. No cloud configuration is required. Set optional environment variables `ENGINE=chromium` or `ENGINE=webkit`, `GAMES=perfect,nobody` and `LOSS=reply` or `LOSS=request` to narrow a run.
+Run `node tests/eight-finishes.mjs` with Node 24, Playwright and the local in-memory host serving the integrated export on the selected port. `GAME_URL` accepts a loopback URL like `http://127.0.0.1:8418/`. The test blocks third-party origins, sockets and service workers. No cloud configuration is required. Set optional environment variables `ENGINE=chromium` or `ENGINE=webkit`, `GAMES=perfect,nobody` and `LOSS=reply` or `LOSS=request` to narrow a run.
 
 ## Protocol
 
@@ -11,7 +11,7 @@ Each case has a fresh context, a disposable guest and a local onboarding-complet
 | reply | Forward exactly once and abort delivery only after HTTP 200 and success | Host reports a repeat with unchanged score and elapsed milliseconds |
 | request | Drop the POST before it reaches the host | Host accepts its first delivery and scores it with the new elapsed time |
 
-Before retry, the test checks one local journal entry, an unchanged save and scout balance, and a recovery prompt after reload. It checks the same guest, no automatic finish, the original key, and structurally identical moves. Nobody Said That is intentionally different. The player types a reviewed name followed by three periods. The first POST must contain that spelling. The journal and retry must contain the canonical answer, same prompt and timing. Both original and replay moves must validate and score identically at the host's elapsed time. The distinctive input must be absent from local and session storage after loss and settlement.
+Before retry, the test checks one local journal entry, an unchanged save and scout balance, and a recovery prompt after reload. It checks the same guest, no automatic finish, the original key, and structurally identical moves. Nobody Said That is intentionally different. The player types a reviewed name followed by three periods. The first POST, device record and retry all use the reviewed answer, same prompt and timing. This also checks the first submission for unnecessary player text. The typed, submitted and replayed moves must validate and score identically at the host's elapsed time. The distinctive input must be absent from local and session storage after loss and settlement.
 
 Each result must show the host score after the tally animation, add one matching history entry, increment the game count once and award `10 + ceil(score × 0.6)` XP. Personal and solo-world scout counters must each reflect one grant. The journal clears, the settlement marker matches and the full save stays unchanged on a further reload. The test rejects a second start, extra finishes, stale prompts, unexpected collection awards and changes to Daily or owned products.
 
