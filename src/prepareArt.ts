@@ -6,12 +6,20 @@ import {outfitAsset} from '../packages/game-core/monthly'
 import {realms} from './Realms'
 
 const ready=new Set<string>()
+// A resumed match can go straight from the menu to a running shot.
+const siege=['siege/field','siege/flags','siege/catapults','siege/smoke','icons/clock',
+ 'siege/light','siege/heavy','siege/shield','siege/projectile']
 export function prepareArt(save:Save,screen:string){
+ if(screen==='Siege')return preload(siege)
  const sky=realms[save.world]?.key
  const map=['icons/play','icons/map','icons/hero','icons/crew','icons/gear','icons/scout','icons/gold','icons/banner','icons/back','games/locked']
  const hero=[...roles.map(r=>'wardrobe/'+r+'-0'),'icons/medal','icons/crown','treasure/closed',outfitAsset(save.role,save.skin)]
  const lookout=save.skin===0&&(save.role==='mage'||save.role==='knight')&&!save.settings.calm&&!save.settings.reduced?'realm/heroes/'+save.role+'-idle':outfitAsset(save.role,save.skin)
  const names=screen==='Round'?[...map,lookout,'games/rope','games/stopwatch','scale/tv','scale/fridge']:screen==='Map'||screen==='Pass'||screen==='Results'?[...map,...hero,'realm/sky/'+sky,'realm/flight/'+sky]:screen==='Hero'?[...hero,'treasure/open',...(save.settings.reduced||save.settings.calm?[]:['treasure/reveal-0','treasure/reveal-1','treasure/reveal-2'])]:[]
+ preload(names)
+}
+
+function preload(names:string[]){
  for(const name of names){
    if(ready.has(name)||!art[name])continue
    ready.add(name)

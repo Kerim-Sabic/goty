@@ -47,6 +47,7 @@ const call: Call = (async (a: Ask) => {
   if (a.op === 'hello') return {...ok, siege:'arena'}
   if (a.op === 'siege.leave') return {...ok}
   if (a.op === 'siege.join') {
+    if (q.has('pending')) await new Promise<void>(resolve => Object.assign(window, {releaseJoin: resolve}))
     if (a.bots) {
       f.consent++
       f.consented = true

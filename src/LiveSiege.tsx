@@ -175,8 +175,9 @@ function session(host: () => LiveSiegeProps, publish: (state: Lobby) => void) {
       void request({ op: 'siege.join', size: lobby.match?.size ?? (crew ? 5 : size), bots,
         crew: lobby.match ? !!lobby.match.crews : !!crew })
     },
-    leave() {
-      if (disposed || paused || lobby.phase === 'leaving') return
+    leave(confirmLive: () => void) {
+      if (disposed || paused || lobby.busy) return
+      if (lobby.match?.status === 'live') return confirmLive()
       if (!id || lobby.match?.status !== 'lobby') return close()
       update({ phase: 'leaving', busy: true, match: lobby.match })
       void request({ op: 'siege.leave', match: id })
@@ -263,7 +264,9 @@ function Minor({ label, id, press, disabled }: { label: string; id: string; pres
   </Tap>
 }
 
-function Room({ lobby, props, actions }: { lobby: Lobby; props: LiveSiegeProps; actions: React.RefObject<Actions | null> }) {
+function Room({ lobby, props, actions, back }: {
+  lobby: Lobby; props: LiveSiegeProps; actions: React.RefObject<Actions | null>; back: () => void
+}) {
   const { w, h, large } = useScreen()
   const c = liveCopy[props.locale]
   const { match, phase, seconds, notice } = lobby
@@ -282,10 +285,6 @@ function Room({ lobby, props, actions }: { lobby: Lobby; props: LiveSiegeProps; 
   const sub = idle ? c.rule : waiting ? (notice ? c[notice] : countdown ? c.starting : crew && agreed ? c.both : c.people)
     : network ? c[notice ?? 'offline'] : ''
   const artH = Math.min(w*.92, Math.max(Math.min(w*.63, h*.36), h - (compact ? 359 : 450) - (large ? 54 : 0)), h*.45)
-  const back = () => {
-    if (match?.status === 'lobby') actions.current?.leave()
-    else actions.current?.close()
-  }
   const canFill = !crew && idle
   const botLabel = size === 1 ? c.botDuel : c.fill
   return <ScrollView testID="live-room" style={{ flex:1,backgroundColor:navy }}
@@ -296,7 +295,7 @@ function Room({ lobby, props, actions }: { lobby: Lobby; props: LiveSiegeProps; 
         <T title size={compact ? 25 : 32} color={white} style={{transform:[{skewX:'-8deg'}]}}>{c.title}</T>
       </View>
       <T title color="#FFDC6A" size={16} style={{letterSpacing:1.1}}>{size+'v'+size+'   ·   1:00'}</T>
-      <Tap label={waiting ? c.leave : c.back} testID="live-back" onPress={back} disabled={phase === 'leaving'}
+      <Tap label={waiting ? c.leave : c.back} testID="live-back" onPress={back} disabled={lobby.busy}
         style={{position:'absolute',left:9,...center}}>
         <Pic name="icons/back" size={36} style={{alignSelf:'center'}}/>
       </Tap>
@@ -320,10 +319,10 @@ function Room({ lobby, props, actions }: { lobby: Lobby; props: LiveSiegeProps; 
           {consent > 0 && <T title testID="live-consent" color={gold}>{c.vote+'   '+consent+' / '+match.humans}</T>}
           {!agreed && <CTA testID="live-consent-button" disabled={lobby.busy} label={c.agree} onPress={()=>actions.current?.join(true)}/>}
         </>}
-        {waiting && <Minor id="live-leave" label={c.leave} press={()=>actions.current?.leave()}/>}
+        {waiting && <Minor id="live-leave" label={c.leave} press={back} disabled={lobby.busy}/>}
         {network && <>
           <CTA testID="live-retry" label={c.retry} onPress={()=>actions.current?.retry()}/>
-          {match && <Minor id="live-leave" label={c.leave} press={()=>actions.current?.leave()}/>}
+          {match && <Minor id="live-leave" label={c.leave} press={back} disabled={lobby.busy}/>}
         </>}
         {error && <CTA testID="live-close" label={c.close} onPress={()=>actions.current?.close()}/>}
         {!idle && !waiting && !network && !error && <T color={gold} size={17}>{c.checking}</T>}
@@ -351,16 +350,16 @@ function Front(props: LiveSiegeProps) {
   }, [])
   const { match, phase, notice } = lobby
   const battle = match && phase === 'battle'
-  const modal = confirm && battle && match.status === 'live'
+  const modal = confirm && match?.status === 'live'
   const compact = h < 750
   const space = h < 655 || (compact && large) ? 218 : compact ? 249 : 317
   const bar = compact ? 101 : 131
   const field = Math.max(85,Math.min(w*.9,h*.46,h-bar-space))
   return <Screen.Provider value={{...screen,locale:undefined}}>
     <View testID="live-siege" style={{flex:1,backgroundColor:navy}}>
-      {battle ? <>
-        <View style={{flex:1}} pointerEvents={modal ? 'none' : 'auto'}
-          accessibilityElementsHidden={!!modal} importantForAccessibility={modal ? 'no-hide-descendants' : 'auto'}>
+      <View style={{flex:1}} pointerEvents={modal ? 'none' : 'auto'}
+        accessibilityElementsHidden={modal} importantForAccessibility={modal ? 'no-hide-descendants' : 'auto'}>
+        {battle ? <>
           <Siege seed={match.state.seed} locale={locale} size={match.size}
             exit={()=>match.status === 'done' ? actions.current?.finish(match.outcome!) : ask(true)}
             finish={outcome=>actions.current?.finish(outcome)}
@@ -371,16 +370,16 @@ function Front(props: LiveSiegeProps) {
               {notice ? c[notice] : c.humans+'  '+match.humans+'    ·    '+c.bots+'  '+match.bots.length}
             </T>
           </View>
+        </> : <Room actions={actions} lobby={lobby} props={props} back={()=>actions.current?.leave(()=>ask(true))}/>}
+      </View>
+      {modal && <View accessibilityViewIsModal style={{...fill,backgroundColor:'#040F24BB',justifyContent:'flex-end'}}>
+        <View style={{backgroundColor:navy,padding:20,paddingBottom:28,gap:13,borderTopWidth:2,borderColor:gold}}>
+          <T title size={27} color={white}>{c.question}</T>
+          <T color="#D2EAFF">{c.running}</T>
+          <CTA label={c.stay} testID="live-stay" onPress={()=>ask(false)}/>
+          <Minor label={c.confirmLeave} id="live-confirm" press={()=>{ ask(false);actions.current?.close() }}/>
         </View>
-        {modal && <View accessibilityViewIsModal style={{...fill,backgroundColor:'#040F24BB',justifyContent:'flex-end'}}>
-          <View style={{backgroundColor:navy,padding:20,paddingBottom:28,gap:13,borderTopWidth:2,borderColor:gold}}>
-            <T title size={27} color={white}>{c.question}</T>
-            <T color="#D2EAFF">{c.running}</T>
-            <CTA label={c.stay} testID="live-stay" onPress={()=>ask(false)}/>
-            <Minor label={c.confirmLeave} id="live-confirm" press={()=>{ ask(false);actions.current?.close() }}/>
-          </View>
-        </View>}
-      </> : <Room actions={actions} lobby={lobby} props={props}/>}
+      </View>}
     </View>
   </Screen.Provider>
 }

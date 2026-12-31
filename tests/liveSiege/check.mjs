@@ -38,13 +38,39 @@ async function verify(engine) {
       await page.evaluate(() => document.fonts.ready.then(()=>true))
     }
     const capture = async name => {
-      if (engine !== chromium) return
+      if (engine !== chromium || process.argv.includes('--checks-only')) return
       await page.evaluate(() => Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))))
       await page.screenshot({path:resolve(log,name+'.png')})
     }
     const label = (name, value) => id(name).filter({hasText:value}).waitFor()
     const mutate = obj => page.evaluate(obj => Object.assign(window.fixture,obj) && true, obj)
     const calls = () => page.evaluate(() => window.fixture.log)
+    await open('pending&reduced')
+    await tap('live-join')
+    await label('live-status','Joining battle')
+    const back = await id('live-back').boundingBox()
+    await page.touchscreen.tap(back.x+back.width/2,back.y+back.height/2)
+    await page.evaluate(()=>window.releaseJoin())
+    await label('live-counts','1 / 2')
+    await tap('live-back')
+    await label('result','exit')
+    assert.equal((await calls()).at(-1).op,'siege.leave')
+
+    await open('reduced')
+    await tap('live-fill')
+    await label('live-status','Get ready')
+    await tap('live-back')
+    await id('live-confirm').waitFor()
+    await tap('live-stay')
+    await tap('live-leave')
+    await id('live-confirm').waitFor()
+    if (engine === chromium) await page.screenshot({path:resolve(root,'countdown-confirm.png')})
+    await id('siege').waitFor()
+    await tap('live-confirm')
+    await label('result','exit')
+    assert.equal((await calls()).some(a=>a.op==='siege.leave'),false)
+    console.log(engine.name(), 'PASS pending join guard, countdown back, stay, confirm across start')
+
     await open('five&last')
     await id('live-join').waitFor()
     await capture('lobby')
