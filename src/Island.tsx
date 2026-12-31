@@ -2,9 +2,11 @@ import React from 'react'
 import {View,Pressable} from 'react-native'
 import {Canvas,Image as Sprite,useImage,FilterMode,Group,ColorMatrix, type SkImage} from '@shopify/react-native-skia'
 import {T,Pic,gold,center,fill,ink,white} from './ui'
+import {Frame,useTimeline} from './Motion'
+import {useScreen} from './ui'
 import {art} from './art'
 
-export interface Plot { id:number; x:number; y:number; land:number; score?:number; owner?:number; active?:boolean; cloud?:boolean; capital?:boolean; name?:string;variant?:number;lift?:number;flip?:number;plain?:number;golden?:boolean }
+export interface Plot { id:number; x:number; y:number; land:number; score?:number; owner?:number; active?:boolean; cloud?:boolean; capital?:boolean; name?:string;variant?:number;lift?:number;flip?:number;plain?:number;golden?:boolean;skin?:string }
 export const crewColors=['#00564A','#A71936','#16519D','#532984','#7F3819','#124655']
 const tint = ['#16E5AA','#F52E49','#249FFF','#B767FF','#FF9C19','#1FE4FA']
 export const symbols = ['◆','●','■','▲','✦','✚']
@@ -26,6 +28,14 @@ function TileArt({p,side,pages,masks}:{p:Plot,side:number,pages:(SkImage|null)[]
    </Group>
  </Group>
 }
+function Capital({skin,p,side}:{skin:string,p:Plot,side:number}){
+ const {calm,reduced}=useScreen()
+ const t=useTimeline(1600,!calm&&!reduced,true,12)
+ const path='celestial/'+skin
+ return <View style={{position:'absolute',left:p.x-side*.5,top:p.y-side*.60-(p.lift||0)}} pointerEvents="none">
+  {calm||reduced?<Pic name={path} size={side}/>:<Frame name={path+'-loop'} size={side} index={Math.floor(t*16)%16} rows={4}/>}
+ </View>
+}
 export function Island({tiles,side,select,badges=true}:{tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean}){
  const s=side<72?'128':'256'
  const base='realm/atlas/'
@@ -40,11 +50,12 @@ export function Island({tiles,side,select,badges=true}:{tiles:Plot[],side:number
  const layers=[...tiles].sort((a,b)=>a.y-b.y)
  return <View style={fill} pointerEvents="box-none">
    <Canvas style={fill} pointerEvents="none">
-    {layers.map(p=>p.cloud?null:<TileArt key={p.id} p={p} side={side} pages={pages} masks={masks}/>)}
+    {layers.map(p=>p.cloud||p.skin?null:<TileArt key={p.id} p={p} side={side} pages={pages} masks={masks}/>)}
    </Canvas>
+   {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {layers.map(p=><Pressable key={p.id} testID={'plot-'+p.id} accessibilityRole="button" accessibilityLabel={p.cloud?'Scout':(p.name??'Hex')+' '+(p.score??'')} disabled={!select} onPress={()=>select?.(p)} style={{position:'absolute',left:p.x-side*.44,top:p.y-side*.203,width:side*.884,height:side*.421,...center}}>
-     {p.cloud?<Pic name={'icons/cloud'+p.id%3} size={side*1.16}/>:badges&&<View style={{position:'absolute',top:side*.222-(p.lift||0),minWidth:29,paddingHorizontal:4,borderWidth:p.active?2:1.3,borderColor:p.active||p.golden?'#FFF9BC':p.owner!=null?gold:'#EDF3FF',paddingVertical:0,borderRadius:8,backgroundColor:p.active?gold:p.owner!=null?crewColors[p.owner]:ink,...center,boxShadow:p.active?'0 0 14px 5px #FFD72F':'0 2px 0 #192542'}}>
-       <T size={p.active?19:15} title color={p.active?ink:white}>{p.capital?'★ ':p.owner!==undefined?symbols[p.owner]+' ':''}{p.score??''}</T>
+     {p.cloud?<Pic name={'icons/cloud'+p.id%3} size={side*.98} style={{height:side*.66,opacity:p.active?1:.9}}/>:badges&&<View style={{position:'absolute',top:side*.222-(p.lift||0),minWidth:29,paddingHorizontal:4,borderWidth:p.active?2:1.3,borderColor:p.active||p.golden?'#FFF9BC':p.owner!=null?gold:'#EDF3FF',paddingVertical:0,borderRadius:8,backgroundColor:p.active?gold:p.owner!=null?crewColors[p.owner]:ink,...center,boxShadow:p.active?'0 0 14px 5px #FFD72F':'0 2px 0 #192542'}}>
+       <T size={p.active?19:15} title color={p.active?ink:white}>{p.golden?'✦ ':p.capital?'★ ':p.owner!==undefined?symbols[p.owner]+' ':''}{p.score??''}</T>
      </View>}
    </Pressable>)}
  </View>

@@ -392,6 +392,15 @@ def metal(name="metal", rough=0.18):
     return mat
 
 
+def color_mat(name="vcol", rough=0.55, coat=0.0):
+    """Plain painted surface; its colour comes from the c0 vertex attribute."""
+    mat = bpy.data.materials.new(name)
+    N = Nodes(mat.node_tree)
+    N.surface(N.principled(Base_Color=N.attr("c0", "Color"), Roughness=rough, Coat_Weight=coat,
+                           Specular_IOR_Level=0.4).outputs[0])
+    return mat
+
+
 def matte(name, color, rough=0.9):
     mat = bpy.data.materials.new(name)
     N = Nodes(mat.node_tree)

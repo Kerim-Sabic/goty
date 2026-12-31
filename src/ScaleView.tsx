@@ -12,7 +12,9 @@ import {art} from './art'
 import {fx} from './sound'
 
 type Info={pxWidth:number,pxHeight:number,real:{pxPerMeter:number}}
+const benchmarks: {id:string,width:number,height:number,pxPerMeter:number}[]=require('../art/benchmarks/sizes.json')
 const measurements:Record<string,Info>={
+ ...Object.fromEntries(benchmarks.map(p=>[p.id,{pxWidth:p.width,pxHeight:p.height,real:p}])),
  ...require('../art/scale/anchors.json'),
  fridge:{pxWidth:338,pxHeight:687,real:{pxPerMeter:357.358}},
 }
@@ -130,7 +132,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
  const points=scaleScore(guess,truth)
  const name=item.id==='cat'?'Pip':item.id==='tv'?'TV':item.name
  const shortName=left.id==='cat'?'Pip':left.id==='tv'?'TV':left.name
- const hasStage=false
+ const hasStage=!!art['scale/stage']&&world===0
  return <View testID="scale" style={{flex:1,backgroundColor:navy}}>
     <SkyWorld world={world} flight={false}/>
     <LinearGradient colors={['#111D3AC4','#101A2B00']} style={{...fill,height:h*.221}}/>
@@ -142,11 +144,11 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
      <View style={{width:44,...row}}>{(target!==undefined||intro)&&<><Pic name="icons/banner" size={26}/><T size={17} title color={white}>{target??42}</T></>}</View>
     </View>
     <View style={{...center,paddingHorizontal:12,marginTop:compact?0:short?6:18,gap:3}}>
-      <T title color={white} size={Math.min(name.length>10?32:44,short?32:w*.113)} style={{textShadowColor:'#492C54',textShadowRadius:3,textShadowOffset:{width:0,height:3}}}>
-        {settling?(points===100?'Spot on!':points>=80?'Sharp eye!':guess<truth?'A little small':'A little big'):'Size up '+name}
+      <T title color={white} size={Math.min(name.length>10?29:44,short?32:w*.113)} style={{textShadowColor:'#492C54',textShadowRadius:3,textShadowOffset:{width:0,height:3}}}>
+        {settling?(points===100?'Spot on!':points>=80?'Sharp eye!':guess<truth?'A little small':'A little big'):item.id==='cat'?'Size up Pip':'Size the '+(item.id==='tv'?'TV':item.name.toLowerCase())}
       </T>
       <T title color={white} size={short?17:19} style={{textShadowRadius:4,textShadowColor:ink,textShadowOffset:{width:0,height:1}}}>
-       {settling?'You chose '+guess+' '+item.unit:item.id==='cat'?'How tall is he next to the ball?':item.id==='fridge'?'How tall is it next to the TV?':'Match the real '+(item.axis==='diameter'?'size':item.axis)}
+       {settling?'You chose '+guess+' '+item.unit:item.id==='cat'&&left.id==='ball'?'How tall is he next to the ball?':item.id==='fridge'&&left.id==='tv'?'How tall is it next to the TV?':'Match the real '+(item.axis==='diameter'?'size':item.axis)}
       </T>
     </View>
     <GestureDetector gesture={gestures} touchAction="none">
@@ -196,7 +198,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
         <Tap label="Larger" onPress={()=>nudge(1)} style={{...center}}><T title size={32} color={white}>+</T></Tap>
       </View>
       <CTA label={settling?points+' / 100':'Lock size'} onPress={answer} testID="drop" disabled={settling}/>
-      {!compact&&<T size={15} color="#C2D9EF">{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+name.toLowerCase())}</T>}
+      {!compact&&<T size={15} color="#C2D9EF">{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+(name==='TV'?'TV':name.toLowerCase()))}</T>}
     </LinearGradient>
  </View>
 }

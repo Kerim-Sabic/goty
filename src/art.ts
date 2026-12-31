@@ -191,6 +191,7 @@ export const art:Record<string,number> = {
   'scale/piano': require('../assets/scale/piano.webp'),
   'scale/postbox': require('../assets/scale/postbox.webp'),
   'scale/scooter': require('../assets/scale/scooter.webp'),
+  'scale/stage': require('../assets/scale/stage.webp'),
   'scale/suitcase': require('../assets/scale/suitcase.webp'),
   'scale/teapot': require('../assets/scale/teapot.webp'),
   'scale/tv': require('../assets/scale/tv.webp'),

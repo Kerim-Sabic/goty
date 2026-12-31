@@ -45,11 +45,11 @@ async function test(width,height,theme,mouse=false){
   await id('drop').waitFor({timeout:1900})
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
   const restart=await page.evaluate(()=>performance.now())-start
-  assert.match(await page.locator('body').innerText(),/Size up TV/)
+  assert.match(await page.locator('body').innerText(),/Size the TV/)
   await page.evaluate(()=>new Promise(done=>{let t=performance.now();function frame(){if(performance.now()-t>500)done();else requestAnimationFrame(frame)}frame()}))
   await shot('television')
   await press('drop')
-  await page.getByText(/Size up Fridge/).waitFor({timeout:4000})
+  await page.getByText(/Size the fridge/).waitFor({timeout:4000})
   await page.evaluate(()=>new Promise(done=>{let t=performance.now();function frame(){if(performance.now()-t>570)done();else requestAnimationFrame(frame)}frame()}))
   await shot('fridge')
   await page.reload()

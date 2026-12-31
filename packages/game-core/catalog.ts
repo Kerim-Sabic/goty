@@ -1,0 +1,21 @@
+import {roles,type Role} from './progress.ts'
+export type Product={id:string,title:string,about:string,price:string,art:string,hero?:Role,animation?:string}
+export const products:Product[]=[
+ ...roles.map((hero,i)=>({id:'divine-'+hero,hero,title:['Ivory Seraph','Star Keeper','Aurora Veil','Rose Sun'][i],price:'€9.99',art:'divine/'+hero,about:'Celestial '+hero+' · wings, weapon and halo',animation:'divine/'+hero+'-loop'})),
+ ...['sun','moon'].map((name,i)=>({id:'capital-'+name,title:i?'Moon Sanctuary':'Sun Throne',price:'€14.99',art:'celestial/'+name,animation:'celestial/'+name+'-loop',about:'Animated capital · visible on your map'})),
+ {id:'starter',title:'First flight',about:'Outfit, castle flag and capture effect · once',price:'€1.99',art:'wardrobe/rogue-1'},
+ {id:'season',title:'Season Pass',about:'Forty tiers of cosmetics. Preview every tier.',price:'€5.99',art:'realm/57'},
+ {id:'deluxe',title:'Season Pass Deluxe',about:'Pass, landmark skin and a crew gift',price:'€12.99',art:'realm/49'},
+ {id:'plus-month',title:'Witlands Plus',about:'Daily archive, detailed stats, larger private rooms, custom emblem and a monthly look',price:'€4.99 / month',art:'icons/crown'},
+ {id:'plus-year',title:'Witlands Plus',about:'Daily archive, detailed stats, larger private rooms, custom emblem and a monthly look',price:'€29.99 / year',art:'icons/crown'},
+ {id:'festival',title:'Crew festival',about:'Matching apparel for the crew and your name on the banner',price:'€9.99',art:'realm/56'},
+ {id:'comet',title:'Comet trail',about:'Starlight on the lasso, catapult and capture',price:'€2.99',art:'siege/projectile'},
+ {id:'monument',title:'Your monument',about:'A named statue on this season’s map',price:'€24.99',art:'realm/44'},
+ {id:'castle-hills',title:'Hilltop keep',about:'Meadow capital skin',price:'€4.99',art:'realm/0'},
+ {id:'falcon',title:'Sky ranger',about:'Outfit, bow, bird and victory move',price:'€3.99',art:'wardrobe/rogue-0'}
+]
+export const tiers=Array.from({length:40},(_,i)=>({
+ id:i+1,xp:(i+1)*60,free:(i+1)%4===0,
+ title:['Banner','Tower','Trail','Companion','Crest'][i%5]+' of '+['Dawn','Ash','Frost','Tides','Blossom','Clockwork','Moonlight','Daybreak'][Math.floor(i/5)],
+ art:'realm/'+(8+i)
+}))

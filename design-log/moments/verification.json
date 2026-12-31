@@ -1,0 +1,97 @@
+{
+  "url": "http://127.0.0.1:52223/",
+  "shots": [
+    {
+      "file": "390-daily-en-petalreach.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollWidth": 390,
+      "images": 14
+    },
+    {
+      "file": "360-win-sr-emberfall-large.png",
+      "viewport": {
+        "width": 360,
+        "height": 740
+      },
+      "scrollWidth": 360,
+      "images": 14
+    },
+    {
+      "file": "430-duel-bs-sunken.png",
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "scrollWidth": 430,
+      "images": 14
+    },
+    {
+      "file": "1366-daily-hr-cloudbreak.png",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollWidth": 1366,
+      "images": 25
+    },
+    {
+      "file": "390-reduced-meridian.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollWidth": 390,
+      "images": 15
+    }
+  ],
+  "checks": {
+    "cardAnimates": true,
+    "copyLink": true,
+    "webShareLinkTap": true,
+    "progressBarShown": true,
+    "webShareFileTap": {
+      "name": "witlands-daily-scale-92.mp4",
+      "type": "video/mp4",
+      "size": 1018938
+    },
+    "shareUnavailableFallbackToCopy": true
+  },
+  "exports": {
+    "mp4": {
+      "filename": "witlands-daily-scale-92.mp4",
+      "codec": "h264",
+      "width": 720,
+      "height": 1280,
+      "durationSec": 4.979,
+      "frames": 142,
+      "bytes": 1018938,
+      "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+      "frameDiffs": [
+        12.242,
+        8.654,
+        7.004
+      ]
+    },
+    "webm": {
+      "filename": "witlands-daily-perfect-88.webm",
+      "codec": "vp9",
+      "width": 720,
+      "height": 1280,
+      "durationSec": 4.924,
+      "frames": 147,
+      "bytes": 1786533,
+      "formatName": "matroska,webm"
+    },
+    "pngFallback": {
+      "filename": "witlands-daily-scale-92.png",
+      "width": 720,
+      "height": 1280,
+      "bytes": 1192746
+    }
+  },
+  "errors": [],
+  "httpErrors": []
+}

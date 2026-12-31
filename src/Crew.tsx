@@ -1,0 +1,91 @@
+import React,{useEffect,useState} from 'react'
+import {View,ScrollView} from 'react-native'
+import {LinearGradient} from 'expo-linear-gradient'
+import {ids,type GameId} from '../packages/game-core/common'
+import {build,buildings,costs,phrases,quickChat,siegePairs,income,type World,type Building} from '../packages/game-core/world'
+import {local,crewNames,current} from './campaign'
+import {titles} from './Arcade'
+import {Pic,Tap,T,CTA,useScreen,spread,center,fill,row,ink,gold,white} from './ui'
+import {SkyWorld,realms} from './Realms'
+import {navy,Tabs} from './Chrome'
+import {Titlebar,Option,cap,type Hub} from './Lodge'
+import {useTimeline,Frame} from './Motion'
+import {fx} from './sound'
+const reactions=['bravo','oops','wow','respect']
+const copy=['Attack','Defend','Scout','Build','Thanks','Good game']
+const benefits=['Preview nearby targets','Reach across two friendly hexes','Add 3 defense in a land','Earn 20% more gold','Cross water','Lose 4 defense daily at borders']
+const marks=[1,13,0,9,3,6]
+export function Reaction({id,large=false}:{id:number,large?:boolean}){
+ const {calm}=useScreen(),t=useTimeline(1000,!calm,large,14)
+ return <Frame name={'divine/'+reactions[id]} index={Math.min(11,Math.floor(12*t))} size={large?100:58}/>
+}
+type CrewProps=Hub&{state:World,update:(next:World)=>void,join:(id:number|null)=>void,capital?:boolean}
+export function Crew({save,go,state:w,update,join,capital=false}:CrewProps){
+ const {w:width,h}=useScreen()
+ const me=w.players[local],team=w.crews[me.crew],solo=save.crew==null
+ const [picked,pick]=useState(0),[preview,setPreview]=useState<Building>('watchtower')
+ const [region,chooseRegion]=useState<GameId>('scale')
+ const [emote,show]=useState<number|null>(null),[nonce,send]=useState(0)
+ useEffect(()=>{if(emote==null)return;const t=setTimeout(()=>show(null),2150);return ()=>clearTimeout(t)},[nonce])
+ const text=capital?'Capital':solo?'Your crew':crewNames[me.crew]
+ const number=buildings.indexOf(preview)
+ const owned=team.buildings.includes(preview)
+ const full=team.buildings.length>=3
+ const war=siegePairs(w).find(pair=>pair.includes(me.crew))
+ function construct(){
+  const v=current(w)
+  update(build(v,team.id,preview,region,v.now))
+  fx('hex-flips')
+ }
+ function phrase(index:number){
+  const v=current(w)
+  update(quickChat(v,local,phrases[index],null,v.now))
+  send(n=>n+1);show(index>=6?index-6:null)
+ }
+ return <View style={{backgroundColor:navy,flex:1}}>
+  <SkyWorld world={save.world} flight={false}/>
+  <LinearGradient style={fill} colors={['#0A1B3342','#0D203B22',navy,navy]} locations={[0,.12,.38,1]}/>
+  <Titlebar label={text} back={()=>go(capital?'Crew':'Map')}/>
+  <ScrollView contentContainerStyle={{paddingHorizontal:18,paddingBottom:15,gap:10}} testID="crew-content">
+   <View style={center}>
+    <Pic name={capital?'realm/'+marks[number]:'realm/'+realms[save.world].page*8} size={Math.min(h*.265,width*.58)}/>
+    <T title color={white} size={29}>{capital?cap(preview):solo?'Pick a banner':w.landmark}</T>
+    <T color={gold} size={17}>{capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':solo?'Local crew practice · solo map kept':team.members.length+' / '+w.limit+' members · local practice'}</T>
+   </View>
+   {capital?<><View style={{...row,justifyContent:'space-around',flexWrap:'wrap'}}>
+     {buildings.map((k,i)=><Tap key={k} testID={'building-'+k} label={k} onPress={()=>setPreview(k)} style={{...center,width:'32%',paddingVertical:6,borderBottomWidth:2,borderColor:k===preview?gold:'#375973'}}>
+       <Pic name={'realm/'+marks[i]} size={62} style={{alignSelf:'center'}}/>
+       <T title size={15} color={k===preview?gold:white}>{cap(k)}</T>
+     </Tap>)}
+    </View>
+    <T size={18} color={white}>{benefits[number]}</T>
+    {preview==='wall'&&<Tap label="Select region" onPress={()=>chooseRegion(ids[(ids.indexOf(region)+1)%ids.length])} style={center}><T color={gold} title>{titles[team.wall??region]} · Next</T></Tap>}
+    <T size={16} color={gold}>{team.buildings.length} / 3 built   {team.buildings.map(cap).join(' · ')}</T>
+    <CTA label={owned?'Built':full?'All slots full':(costs[preview]>team.gold?'Costs ':'Build · ')+costs[preview]+' gold'} disabled={owned||full||costs[preview]>team.gold} onPress={construct}/>
+   </>:<>
+    {solo&&<><View style={{...spread,flexWrap:'wrap'}}>
+     {crewNames.slice(0,4).map((name,i)=><Tap label={name} style={{...center,width:'49%',borderBottomWidth:2,borderColor:picked===i?gold:'#33537B'}} key={name} onPress={()=>pick(i)}>
+      <T color={picked===i?gold:white} title size={18}>{name}</T>
+     </Tap>)}
+    </View><CTA testID="join" label={'Join '+crewNames[picked]} onPress={()=>join(picked)}/></>}
+    <Option label={solo?'Solo campaign':'Crew territory'} icon="icons/map" tid="campaign" note={w.tiles.length+' hexes · '+team.visible.length+' explored'} action={()=>go('War')}/>
+    <Option label="Build at the capital" tid="capital" icon="realm/0" note={team.gold+' gold · '+team.buildings.length+' / 3 slots'} action={()=>go('Capital')}/>
+    <Option label="Siege" icon="siege/heavy" note={war?'Saturday flag battle':'Catapult practice · 1v1 or 5v5'} action={()=>go('Siege')}/>
+    <Option label="Golden hex" icon="icons/crown" note={'#'+w.golden+' · held '+Math.floor(w.hold[team.id]/60000)+' minutes today'} action={()=>go('Golden')}/>
+    <T title color={white} size={22}>Crew signals</T>
+    <T size={15} color={gold}>{solo?'Try a reaction':'Quick messages on this device'}</T>
+    <View style={spread}>
+     {reactions.map((id,i)=><Tap key={id} label={id} testID={'emote-'+id} onPress={()=>phrase(i+6)}><Reaction id={i}/></Tap>)}
+    </View>
+    {emote!=null&&<View style={center}><Reaction key={nonce} id={emote} large/></View>}
+    <View style={{...row,flexWrap:'wrap'}}>{copy.map((v,i)=><Tap key={v} label={v} style={{...center,width:'33%'}} onPress={()=>phrase(i)}><T color={white} title size={16}>{v}</T></Tap>)}</View>
+    {w.chat.filter(m=>m.crew===team.id).slice(-4).reverse().map((m,i)=>{
+      const n=phrases.indexOf(m.code)
+      return <T size={16} color={gold} key={i}>{m.player===local?'You':m.player} · {copy[n]??cap(reactions[n-6])}</T>
+    })}
+    {!solo&&<Option label="Return to solo" note="Keep both maps" action={()=>join(null)}/>}
+   </>}
+  </ScrollView>
+  <Tabs current="Crew" go={go}/>
+ </View>
+}

@@ -1,0 +1,34 @@
+import {Platform} from 'react-native'
+import {backend,configured,userId} from './cloud'
+const key=Platform.OS==='ios'?process.env.EXPO_PUBLIC_REVENUECAT_IOS:Platform.OS==='android'?process.env.EXPO_PUBLIC_REVENUECAT_ANDROID:process.env.EXPO_PUBLIC_REVENUECAT_WEB
+export const canBuy=configured&&!!key
+let active:string|undefined
+async function store(){
+ if(!key||!configured)throw Error('Preview only · store connection unavailable')
+ const id=await userId()
+ const {default:RC}=await import('react-native-purchases')
+ if(active===undefined)RC.configure({apiKey:key,appUserID:id})
+ else if(active!==id)await RC.logIn(id)
+ active=id
+ return RC
+}
+async function list(){
+ const rc=await store()
+ return (await rc.getOfferings()).current?.availablePackages??[]
+}
+export async function prices(){
+ if(!canBuy)return {}
+ return Object.fromEntries((await list()).map(p=>[p.product.identifier,p.product.priceString]))
+}
+export async function checkout(id?:string,price?:string):Promise<string[]>{
+ const rc=await store()
+ if(!id)await rc.restorePurchases()
+ else{
+  const offer=(await list()).find(o=>o.product.identifier===id)
+  if(!offer||offer.product.priceString!==price)throw Error('Store price changed. Reopen the shop to review it.')
+  await rc.purchasePackage(offer)
+ }
+ const {data,error}=await backend().functions.invoke('purchases',{body:{restore:!id}})
+ if(error||!Array.isArray(data?.owned))throw Error('Store verification pending. Restore to check again.')
+ return data.owned
+}

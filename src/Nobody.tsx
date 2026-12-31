@@ -13,28 +13,28 @@ const copy={
    try:'Try another answer',flag:'Flag answer',flagged:'Flagged for review',missed:'Five you missed',miss:'No answer',corrected:'Matched',
    about:'How hands work',estimate:'The 100 people are simulated. Fewer hands means more points. Your score is the average of 100 minus the hands on each answer.',
    base:'We estimate popularity from Wikipedia views in your language. If data is sparse, we use English or a neutral estimate.',
-   votes:'Real answers before this round',weight:`The estimate counts as ${PRIOR_WEIGHT} answers. Each recorded answer adds one vote. The counts stay fixed during play.`,
+   votes:'Real answers before this round',weight:`The estimate counts as ${PRIOR_WEIGHT} answers. Each recorded answer adds one vote. We round to the nearest hand and keep counts fixed during play.`,
    rules:'Each prompt lasts 20 seconds. A miss costs 2 seconds. If time runs out, you score zero.',calm:'There’s no timer. Try again or pass for zero points.',close:'Got it'},
  bs:{
    daily:'Dnevna',war:'Rat',duel:'Dvoboj',endless:'Bez kraja',answer:'Tvoj odgovor',submit:'Pokaži ruke',pass:'Preskoči',next:'Sljedeće pitanje',done:'Vidi rezultat',
    try:'Pokušaj ponovo',flag:'Prijavi odgovor',flagged:'Prijavljeno za provjeru',missed:'Još pet odgovora',miss:'Bez odgovora',corrected:'Priznato',
    about:'Kako brojimo ruke',estimate:'Publika od 100 ljudi je simulirana. Manje ruku znači više bodova. Rezultat je prosjek bodova po pitanju, a svaka ruka oduzima bod od 100.',
    base:'Popularnost procjenjujemo prema pregledima Wikipedije na tvom jeziku. Kad podataka nema dovoljno, koristimo engleski ili neutralnu procjenu.',
-   votes:'Stvarni odgovori prije ove runde',weight:`Procjena vrijedi ${PRIOR_WEIGHT} glasova. Svaki stvarni odgovor dodaje jedan glas. Brojevi se ne mijenjaju tokom igre.`,
+   votes:'Stvarni odgovori prije ove runde',weight:`Procjena vrijedi ${PRIOR_WEIGHT} glasova. Svaki stvarni odgovor dodaje jedan glas. Broj ruku zaokružujemo na najbliži cijeli broj i zadržavamo ga tokom igre.`,
    rules:'Imaš 20 sekundi po pitanju. Greška košta 2 sekunde. Bez odgovora dobijaš nulu.',calm:'Nema sata. Pokušaj ponovo ili preskoči za nula bodova.',close:'Jasno'},
  hr:{
    daily:'Dnevna',war:'Rat',duel:'Dvoboj',endless:'Bez kraja',answer:'Tvoj odgovor',submit:'Pokaži ruke',pass:'Preskoči',next:'Sljedeće pitanje',done:'Vidi rezultat',
    try:'Pokušaj ponovno',flag:'Prijavi odgovor',flagged:'Prijavljeno za provjeru',missed:'Još pet odgovora',miss:'Bez odgovora',corrected:'Priznato',
    about:'Kako brojimo ruke',estimate:'Publika od 100 ljudi je simulirana. Manje ruku znači više bodova. Rezultat je prosjek bodova po pitanju, a svaka ruka oduzima bod od 100.',
    base:'Popularnost procjenjujemo prema pregledima Wikipedije na tvom jeziku. Ako nema dovoljno podataka, koristimo engleski ili neutralnu procjenu.',
-   votes:'Stvarni odgovori prije ove runde',weight:`Procjena vrijedi ${PRIOR_WEIGHT} glasova. Svaki stvarni odgovor dodaje jedan glas. Brojevi se ne mijenjaju tijekom igre.`,
+   votes:'Stvarni odgovori prije ove runde',weight:`Procjena vrijedi ${PRIOR_WEIGHT} glasova. Svaki stvarni odgovor dodaje jedan glas. Broj ruku zaokružujemo na najbliži cijeli broj i zadržavamo ga tijekom igre.`,
    rules:'Imaš 20 sekundi po pitanju. Pogreška košta 2 sekunde. Bez odgovora dobivaš nulu.',calm:'Nema sata. Pokušaj ponovno ili preskoči za nula bodova.',close:'Jasno'},
  sr:{
    daily:'Дневна',war:'Рат',duel:'Двобој',endless:'Без краја',answer:'Твој одговор',submit:'Покажи руке',pass:'Прескочи',next:'Следеће питање',done:'Види резултат',
    try:'Покушај поново',flag:'Пријави одговор',flagged:'Послато на проверу',missed:'Још пет одговора',miss:'Без одговора',corrected:'Признато',
    about:'Како бројимо руке',estimate:'Публика од 100 људи је симулирана. Мање руку значи више поена. Резултат је просек поена по питању, а свака рука одузима поен од 100.',
    base:'Популарност процењујемо према прегледима Википедије на твом језику. Ако нема довољно података, користимо енглески или неутралну процену.',
-   votes:'Стварни одговори пре ове рунде',weight:`Процена вреди ${PRIOR_WEIGHT} гласова. Сваки стварни одговор додаје један глас. Бројеви се не мењају током игре.`,
+   votes:'Стварни одговори пре ове рунде',weight:`Процена вреди ${PRIOR_WEIGHT} гласова. Сваки стварни одговор додаје један глас. Број руку заокружујемо на најближи цео број и задржавамо га током игре.`,
    rules:'Имаш 20 секунди по питању. Грешка кошта 2 секунде. Без одговора добијаш нулу.',calm:'Нема сата. Покушај поново или прескочи за нула поена.',close:'Јасно'},
 }
 type Strings=typeof copy.en
@@ -76,10 +76,10 @@ function Missed({result,s}:{result:NobodyResult,s:Strings}){
     <Pic name="icons/hand" size={20}/>
    </View>
    {result.missed.map(({qid,name,hands},i)=>
-    <View key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:9,gap:7,borderRadius:7,
+    <View key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:9,gap:14,borderRadius:7,
      minHeight:compact?20:23,backgroundColor:i%2===0?'#112E50':'transparent'}}>
       <T size={compact||name.length>32?15:16} color="#E3EFFF" lines={2}
-         style={{flexShrink:1,textAlign:'left',lineHeight:large?23:compact?19:21}}>{name}</T>
+         style={{flexShrink:1,...(w<355&&large&&name.length>24?{fontSize:16}:{}),textAlign:'left',lineHeight:large?23:compact?19:21}}>{name}</T>
       <T title color={hands?white:gold} size={w<360?15:16}>{hands}</T>
     </View>)}
  </View>
@@ -168,11 +168,12 @@ function Play({round,report,progress,variant,exit,finish}:Props){
    report(id,miss)
    mark(true)
  }
+ const flag=report&&miss&&!flagged?<Tap testID="nobody-report" label={s.flag} onPress={dispute} style={center}>
+    <T color={gold} size={15} style={{textDecorationLine:'underline'}}>{s.flag}</T>
+ </Tap>:undefined
  const feedback=!!miss&&!result?<View style={{...row,gap:7,flex:1}}>
    <T color="#FFC5B7" size={15} lines={2} style={{flexShrink:1}}>{flagged?s.flagged:s.try+(calm?'':'  −2s')}</T>
-   {report&&!flagged&&<Tap testID="nobody-report" label={s.flag} onPress={dispute} style={center}>
-      <T color={gold} size={15} style={{textDecorationLine:'underline'}}>{s.flag}</T>
-   </Tap>}
+   {flag}
  </View>:undefined
  const answer=result?.pick?(result.corrected?s.corrected+' · ':'')+result.pick.name:s.miss
  return <>
@@ -180,6 +181,7 @@ function Play({round,report,progress,variant,exit,finish}:Props){
     exit={exit} info={()=>{Keyboard.dismiss();about(true)}} hands={result?.pick?.hands}
     noAnswer={result&&!result.pick?(calm?'skip':'timeout'):undefined}
     clock={time(seconds)} question={panel.question} feedback={feedback} answer={answer}
+    dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
     announce={result?answer+' +'+result.score:undefined}>
     {result?<><Missed result={result} s={s}/>
      <CTA label={index===ids.length-1?s.done:s.next} testID="nobody-next" onPress={next}/>

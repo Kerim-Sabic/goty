@@ -19,7 +19,7 @@ type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  nobody:{game:nobody,Screen:Nobody},
  perfect:{game:perfect,Screen:Perfect},
- scale:{game:scale,Screen:({round,exit,finish})=><ScaleView round={round} exit={exit} finish={guess=>finish({guess})}/>}
+ scale:{game:scale,Screen:({round,exit,finish,target})=><ScaleView round={round} target={target} exit={exit} finish={guess=>finish({guess})}/>}
 }
 export function parseTicket(query:URLSearchParams):Ticket|undefined{
  const id=query.get('game') as GameId
@@ -39,7 +39,7 @@ export function generateRound(ticket:Ticket){
  return r
 }
 export type Finished={score:number,elapsedMs:number,round:any,moves:any,ticket:Ticket}
-export function PlaySession({ticket,exit,complete,report}:{ticket:Ticket,exit:()=>void,complete:(result:Finished)=>void,report?:(prompt:string,text:string)=>void}){
+export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(count:number)=>void,ticket:Ticket,exit:()=>void,complete:(result:Finished)=>void,report?:(prompt:string,text:string)=>void}){
  const [started]=useState(Date.now)
  const [round]=useState(()=>generateRound(ticket))
  const locked=useRef(false)
@@ -53,5 +53,5 @@ export function PlaySession({ticket,exit,complete,report}:{ticket:Ticket,exit:()
   complete({...input,ticket,score:game.score(input)})
  }
  if(error)return <View style={{...center,flex:1,padding:20,gap:19}}><T title color={white} size={24}>This round couldn’t be verified.</T><CTA label="Return" onPress={exit}/></View>
- return <Screen {...ticket} round={round} finish={finish} report={report} exit={exit}/>
+ return <Screen {...ticket} round={round} finish={finish} progress={progress} report={report} exit={exit}/>
 }

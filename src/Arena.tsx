@@ -98,7 +98,7 @@ function Ovation({clock,size,still}:{clock:Animated.Value,size:number,still:bool
 type ArenaProps={
  question:string,hands?:number,children:React.ReactNode,clock:string,round:string,points:number,
  exit?:()=>void,info?:()=>void,answer?:string,active?:boolean,locale?:Locale,day?:boolean,
- noAnswer?:'skip'|'timeout',feedback?:React.ReactNode,announce?:string
+ noAnswer?:'skip'|'timeout',feedback?:React.ReactNode,dispute?:React.ReactNode,announce?:string
 }
 
 function Marquee({text,color,width,compact=false}:{text:string,color:string,width:number,compact?:boolean}){
@@ -112,14 +112,15 @@ function Marquee({text,color,width,compact=false}:{text:string,color:string,widt
      if(cost<best){best=cost;lines=[a,b]}
    }
  }
- const size=Math.min(compact?22:width*(lines.length===1?.135:.109),width*1.83/Math.max(...lines.map(l=>l.length)))
+ const density=/[\u0400-\u04ff]/.test(text)?1.70:1.83
+ const size=Math.min(compact?22:width*(lines.length===1?.135:.109),width*density/Math.max(...lines.map(l=>l.length)))
  const font=Math.max(compact?14:12,Math.floor(size))
  return <T testID="arena-marquee" title lines={compact?3:2} color={color}
     style={{fontSize:font,lineHeight:Math.ceil(font*1.07),letterSpacing:-font*.028,
     textShadowColor:ink,textShadowRadius:2,textShadowOffset:{width:0,height:2}}}>{lines.join('\n')}</T>
 }
 
-function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,answer,feedback,announce}:Omit<ArenaProps,'children'|'round'|'points'> & {height:number}){
+function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,answer,feedback,dispute,announce}:Omit<ArenaProps,'children'|'round'|'points'> & {height:number}){
  const {w,reduced,calm,large}=useScreen(),copy=words[locale]
  const reveal=hands!==undefined||!!noAnswer
  const n=hands??0
@@ -154,8 +155,17 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
    paddingVertical:2,paddingHorizontal:10,backgroundColor:reveal&&!noAnswer?'#07644C':'#A21028',boxShadow:'0 3px 1px #391121'}}>
    <T testID="arena-clock" title color={white} size={compact?17:20} style={{lineHeight:compact?22:25}}>{badge}</T>
  </View>
- const sign=compact?<View style={{...row,paddingHorizontal:12,gap:9,minHeight:50}}>
-    <View style={{flex:1}}><Marquee text={banner} color={reveal?gold:white} width={w-112} compact/></View>{clockView}
+ // A short reveal keeps the lit sign beside the score. Crop the original
+ // grandstand precisely around the bulbs so the image stays in proportion.
+ const mini=compact&&reveal&&height>=190?Math.min(w-102,260):0
+ const signHeight=mini?Math.ceil(mini*.291):50
+ const sign=compact?<View style={{...row,paddingHorizontal:10,gap:7,minHeight:signHeight}}>
+    {mini?<View style={{...center,width:mini,height:signHeight,overflow:'hidden',borderRadius:6}}>
+      <Pic name="grandstand/arena" size={mini} style={{position:'absolute',height:mini*1.5,top:-mini*.096}}/>
+      {hands===0&&<View style={{...fill,top:-mini*.096}}><Ovation clock={t} size={mini} still={reduced}/></View>}
+      <Marquee text={banner} color={gold} width={mini*.62}/>
+    </View>:<View style={{flex:1}}><Marquee text={banner} color={reveal?gold:white} width={w-112} compact/></View>}
+    {clockView}
  </View>:null
  const infoButton=<Tap label={copy.info} quiet testID="nobody-info" onPress={info} style={{...center,paddingHorizontal:6}}>
    <View style={{...row,gap:6}}>
@@ -164,7 +174,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
     <View style={{...center,width:20,height:20,borderRadius:10,backgroundColor:'#203E61',borderWidth:1,borderColor:'#C0DFFD'}}><T title size={15} color={white}>i</T></View>
    </View>
  </Tap>
- const available=height-(compact?50:0)
+ const available=height-(compact?signHeight:0)
  const s=compact?Math.min(w,Math.max(0,(available-hintHeight)/.81)):scene
  const pulse=reduced?1:t.interpolate({inputRange:[0,.16,.31,.56,1],outputRange:[.75,1.1,.97,1,1]})
  return <View style={{height,overflow:'hidden'}} accessibilityLiveRegion={announce?'polite':'none'}>
@@ -173,7 +183,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
    {s>60&&<View style={{width:s,height:s*1.5,alignSelf:'center',top:compact?-s*.41:0}}>
     <Pic name="grandstand/arena" size={s} style={{height:s*1.5}}/>
     {day&&<Pic name="crowd/stadium" size={s} style={{position:'absolute',height:s*.9,top:s*.37}}/>}
-    <LinearGradient colors={[dark,'#07183000']} style={{...fill,height:s*(compact?.5:.118)}}/>
+    <LinearGradient colors={[dark,'#07183000']} style={{position:'absolute',width:'100%',top:compact?s*.41:0,height:s*(compact?.062:.118)}}/>
     {!compact&&<>
      {hands===0&&<Ovation clock={t} size={s} still={reduced}/>}
      <Animated.View style={{position:'absolute',top:s*.148,left:s*.182,width:s*.636,height:s*.186,...center,transform:[{scale:hands===0?pulse:1}]}}>
@@ -182,14 +192,14 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
      <View style={{position:'absolute',top:s*.343,alignSelf:'center'}}>{clockView}</View>
     </>}
     {reveal&&n>0&&<People day={day} scene={s} hands={n} t={t}/>}
-    {s<w-1&&<LinearGradient pointerEvents="none" colors={[dark,"#07183000","#07183000",dark]} locations={[0,.048,.952,1]}
+    {s<w-1&&<LinearGradient pointerEvents="none" colors={[dark,"#07183000","#07183000",dark]} locations={compact?[0,.074,.926,1]:[0,.048,.952,1]}
       start={{x:0,y:0}} end={{x:1,y:0}} style={fill}/>}
    </View>}
    <LinearGradient colors={['#07183000',dark,dark]} locations={[0,.6,1]} pointerEvents="none"
     style={{position:'absolute',width:'100%',height:Math.min(available,95),bottom:-2}}/>
    {compact&&available<45?null:<View style={{position:'absolute',left:9,right:9,bottom:0,...row,gap:5}}>
      {feedback??(reveal?<><View style={{flex:1,paddingLeft:6}} accessibilityLabel={announce}>
-      <T title testID="arena-answer" color={gold} size={answer&&answer.length>20?16:large?18:21} lines={2} style={{textAlign:'left'}}>{answer}</T>
+      {dispute??<T title testID="arena-answer" color={gold} size={answer&&answer.length>20?16:large?18:21} lines={2} style={{textAlign:'left'}}>{answer}</T>}
      </View>{infoButton}</>:infoButton)}
    </View>}
   </View>
@@ -207,7 +217,7 @@ export function Arena({children,points,round,exit,active=true,...props}:ArenaPro
    <View style={{...spread,paddingTop:compact?0:4,paddingHorizontal:10,height:header}}>
      <Tap label={copy.back} testID="nobody-exit" onPress={exit} style={{...center,width:44}}><Pic name="icons/back" size={36} style={{alignSelf:'center'}}/></Tap>
      <View style={{...center,flex:1,paddingHorizontal:4}}>
-      {!compact&&<T title color={white} lines={1} size={w<360||large?18:22}>{copy.title}</T>}
+      {!compact&&<T title color={white} lines={1} size={w<355&&large?16:w<360||large?18:22}>{copy.title}</T>}
       <T color={gold} lines={1} size={15}>{round}</T>
      </View>
      <View style={{...row,minWidth:48}}><Pic name="icons/medal" size={27}/><T testID="arena-score" title size={w<355?16:18} color={white}>{points}</T></View>
@@ -232,11 +242,11 @@ export function AnswerEntry({text,onText,onSubmit,label='Show hands',placeholder
  return <>
   <View style={{...row,gap:8}}>
    <View style={{flex:1,...row,borderWidth:2,borderRadius:14,backgroundColor:'#FEF7E7',
-     borderColor:focus?gold:'#E2B362',paddingHorizontal:14}}>
+     borderColor:focus?gold:'#E2B362',boxShadow:focus?'0 0 0 3px #379BEE':undefined,paddingHorizontal:14}}>
     <TextInput value={text} testID="answer" accessibilityLabel={placeholder} placeholder={placeholder} onChangeText={onText}
      onSubmitEditing={onSubmit} submitBehavior="submit" selectTextOnFocus onFocus={()=>focused(true)} onBlur={()=>focused(false)}
      maxLength={64} returnKeyType="done" spellCheck={false} autoCorrect={false} autoComplete="off"
-     placeholderTextColor="#516172" style={{minWidth:0,flex:1,fontFamily:'Onest',fontSize:large?23:20,color:ink,height:compact?43:49,paddingVertical:0,outlineWidth:0}}/>
+     placeholderTextColor="#516172" style={{minWidth:0,flex:1,fontFamily:'Onest',fontSize:large?23:20,color:ink,height:compact?43:49,paddingVertical:0,outlineWidth:0,outlineColor:'transparent'}}/>
    </View>
    {onSkip&&skip&&<Tap quiet label={skip} testID="nobody-skip" onPress={onSkip} style={center}><T color="#CDE8FF" size={15}>{skip}</T></Tap>}
    {compact&&<Tap label={label} disabled={disabled} onPress={onSubmit} testID="answer-submit" style={{...center,backgroundColor:gold,borderRadius:13,width:55,height:47}}>

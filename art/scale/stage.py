@@ -182,13 +182,13 @@ def island_sculpt(voxel=0.007, seed=11):
     ops.append(("add", ellipsoid((0, 0, -0.42), (0.84 * R, 0.84 * R, 0.34), tag="rock"), 0.03))
     ops.append(("add", ellipsoid((0.04, -0.02, -0.70), (0.56 * R, 0.54 * R, 0.30), tag="rock"), 0.05))
     ops.append(("add", ellipsoid((0.0, 0.03, -0.98), (0.30 * R, 0.30 * R, 0.27), tag="rock"), 0.05))
-    for count, r0, r1, z0, z1, s0, s1 in ((15, 0.68, 0.80, -0.37, -0.27, 0.11, 0.18), (9, 0.30, 0.52, -0.78, -0.60, 0.11, 0.17)):
+    for count, r0, r1, z0, z1, s0, s1 in ((10, 0.66, 0.76, -0.40, -0.30, 0.16, 0.24), (7, 0.30, 0.50, -0.80, -0.62, 0.14, 0.20)):
         for i in range(count):
-            th = 2 * math.pi * (i + rng.uniform(-0.25, 0.25)) / count
+            th = 2 * math.pi * (i + rng.uniform(-0.2, 0.2)) / count
             rad = R * rng.uniform(r0, r1)
-            half = rng.uniform(s0, s1, 3) * np.array([1.0, 0.9, 0.82])
-            Rm = rot(rx=rng.uniform(-28, 28), ry=rng.uniform(-28, 28), rz=rng.uniform(0, 90))
-            ops.append(("add", box((rad * math.cos(th), rad * math.sin(th), rng.uniform(z0, z1)), half, r=0.03, R=Rm, tag="rock"), 0.03))
+            half = rng.uniform(s0, s1, 3) * np.array([1.0, 0.9, 0.85])
+            Rm = rot(rx=rng.uniform(-22, 22), ry=rng.uniform(-22, 22), rz=math.degrees(th) + rng.uniform(-25, 25))
+            ops.append(("add", box((rad * math.cos(th), rad * math.sin(th), rng.uniform(z0, z1)), half, r=0.045, R=Rm, tag="rock"), 0.025))
     # pale pebbles bedded in the soil band
     for i in range(18):
         th = rng.uniform(0, 2 * math.pi)
@@ -222,20 +222,25 @@ def island_object(S, name="island", parent=None):
     co, quads = S.mesh()
     e = sdf.quad_edges(quads, len(co))
     co = sdf.smooth(co, e, iters=2, lam=0.3)
-    no = sdf.normals(co, quads)
     d_rock, d_soil, d_grass, d_peb = S.dist(co, "rock"), S.dist(co, "soil"), S.dist(co, "grass"), S.dist(co, "pebble")
+    # the stone gets extra smoothing first: it irons out the meshing sawtooth along creases
+    # so that the knife planes cut afterwards stay clean
+    stone_w = ((d_rock < np.minimum(d_soil, d_grass)) & (d_peb > 0.01)).astype(float)
+    co = sdf.smooth(co, e, iters=5, lam=0.42, weight=sdf.blur(stone_w, e, 2))
+    no = sdf.normals(co, quads)
     is_top = sstep(0.55, 0.85, no[:, 2]) * (d_grass < 0.03)
     amount = np.clip(1.0 - 0.55 * (d_soil < d_rock) - 0.9 * (d_grass < np.minimum(d_rock, d_soil) + 0.004), 0.05, 1.0)
     amount = amount * (1.0 - is_top) * (d_peb > 0.01)
-    co, cutd = sdf.whittle(co, no, spacing=0.105, depth=(0.014, 0.032), seed=5, amount=amount, tilt=0.20)
-    co = sdf.smooth(co, e, iters=1, lam=0.2)
+    # broad clean knife planes: chunky carved stone rather than crumpled foil
+    co, cutd = sdf.whittle(co, no, spacing=0.17, depth=(0.012, 0.030), seed=5, amount=amount, tilt=0.24)
+    co = sdf.smooth(co, e, iters=1, lam=0.15)
     no = sdf.normals(co, quads)
     curv = sdf.blur(sdf.curvature(co, e, no), e, 1)
     x, y, z = co.T
-    # rock: sunny tan under the soil, umber below, cool violet-brown at the root; faint strata
-    strata = 0.5 + 0.5 * np.sin(z * 46.0 + 3.0 * wob(co, 3.0, 1.0))
-    c0 = lerp_col("#A87650", "#70493A", np.clip(sstep(-0.16, -0.62, z) + 0.20 * (strata - 0.5), 0, 1))
-    c0 = c0 + (np.array(studio.lin("#4B3445")) - c0) * sstep(-0.55, -1.25, z)[:, None]
+    # rock: warm sunlit stone under the soil, cooler and darker towards the root; faint strata
+    strata = 0.5 + 0.5 * np.sin(z * 30.0 + 2.5 * wob(co, 3.0, 1.0))
+    c0 = lerp_col("#A68D78", "#77655C", np.clip(sstep(-0.16, -0.62, z) + 0.22 * (strata - 0.5), 0, 1))
+    c0 = c0 + (np.array(studio.lin("#4C4354")) - c0) * sstep(-0.55, -1.25, z)[:, None]
     # soil band
     m1 = np.minimum(0.014 - d_soil, z + 0.18)
     c1 = lerp_col("#CC7E45", "#A65A31", np.clip(sstep(-0.04, -0.15, z) + 0.25 * wob(co, 14.0, 4.0), 0, 1))
@@ -363,9 +368,11 @@ def grass_object(island, avoid=None, parent=None, count=44000, seed=2):
     P = np.stack([x, y, z], 1)
     patch = 0.5 + 0.5 * wob(P, 4.2, 2.0)
     fine = 0.5 + 0.5 * wob(P, 17.0, 6.0)
-    tip = lerp_col("#35C99F", "#9BF0CC", np.clip(0.22 + 0.34 * patch + 0.22 * fine + 0.20 * lawn + rng.uniform(-0.12, 0.12, n), 0, 1))
-    warm = (rng.uniform(0, 1, n) < 0.16)[:, None]
-    tip = tip + (np.array(studio.lin("#D4F083")) - tip) * warm * 0.55
+    sunny = np.clip(0.5 - 0.22 * x - 0.10 * y, 0.0, 1.0)                 # a touch brighter towards the sun
+    tip = lerp_col("#2FCB9C", "#94F1C6", np.clip(0.18 + 0.30 * patch + 0.18 * fine + 0.24 * lawn + 0.16 * sunny
+                                                  + rng.uniform(-0.12, 0.12, n), 0, 1))
+    warm = (rng.uniform(0, 1, n) < 0.22)[:, None]
+    tip = tip + (np.array(studio.lin("#DDF28A")) - tip) * warm * 0.60
     root = lerp_col(MINT_DEEP, MINT, np.clip(patch + 0.3 * lawn, 0, 1)) * 0.82
     col = np.zeros((n, 13, 3))
     for i, t in enumerate(ts):
@@ -384,7 +391,7 @@ FLOWER_SPOTS = [  # (x, y, radius of patch, count, palette index): rims and back
     (-0.30, -0.85, 0.05, 3, 1), (0.28, -0.86, 0.05, 3, 2), (0.0, -0.87, 0.04, 2, 0),
 ]
 PETALS = [("#FFFFFF", "#FFC21A"), ("#FF8FB8", "#FFE08A"), ("#B9A6FF", "#FFD25E")]
-MUSHROOMS = [(-0.800, -0.215, 0.034), (-0.742, -0.262, 0.024), (-0.838, -0.283, 0.019), (0.385, 0.615, 0.028), (0.438, 0.596, 0.020)]
+MUSHROOMS = [(-0.470, -0.790, 0.046), (-0.395, -0.842, 0.032), (-0.528, -0.862, 0.026), (0.800, -0.330, 0.040), (0.862, -0.285, 0.027)]
 
 
 def _flower(B, ico, rng, p, hgt, size, pal):

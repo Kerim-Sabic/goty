@@ -1,96 +1,219 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {View,AccessibilityInfo,AppState,ScrollView,Switch,Platform} from 'react-native'
-import {newComparison,nextScale,scale,chain,type ScaleRound} from '../packages/game-core'
-import {useScreen,Screen,Pic,T,CTA,Tap,Sky,fill,white,ink,row,center,gold,spread} from './ui'
+import {View,AccessibilityInfo,AppState,Platform} from 'react-native'
+import {dailySeed,seedFor,utcDate,ids,type GameId,type Mode} from '../packages/game-core/common'
+import {consumeDaily,type Save} from '../packages/game-core/progress'
+import {attackTicket,defense,canAttack,type World} from '../packages/game-core/world'
+import {newComparison,scale,chain,type ScaleRound} from '../packages/game-core/scale'
+import {useScreen,Screen,Pic,T,CTA,Tap,fill,white,ink,row,center,gold,spread} from './ui'
 import {ScaleView} from './ScaleView'
-import {fx,warm,ambient,configureAudio} from './sound'
+import {fx,warm,ambient,configureAudio,mix} from './sound'
 import {Compass,Back,navy} from './Chrome'
 import {Island,type Plot} from './Island'
 import {useTimeline,Tally} from './Motion'
-import {parseTicket,PlaySession,type Ticket,type Finished} from './Arcade'
+import {games,titles,parseTicket,PlaySession,type Ticket,type Finished} from './Arcade'
+import {Hero,Treasure,Collections,heroPic} from './Lodge'
+import {Play,Results} from './ArcadeHub'
+import {Moment} from './Moment'
+import {Siege} from './Siege'
+import {finishRound} from '../packages/game-core/world'
+import {Territory} from './Territory'
+import {Crew} from './Crew'
+import {Settings,Store} from './Shop'
+import {loadJourney,current,newWorld,worldOf,putWorld,local,conclude,storageKey,dispute,type Pending} from './campaign'
 import {art} from './art'
 import {SkyWorld,WorldTitle,realms} from './Realms'
 
-type Profile={best:number,captured:boolean,attempts:number,sound:boolean,haptics:boolean,reduced:boolean,calm:boolean,large:boolean}
-const fresh:Profile={best:0,captured:false,attempts:0,sound:true,haptics:true,reduced:false,calm:false,large:false}
-const storeKey='witlands.save.1'
-function read(){
- try{return {...fresh,...JSON.parse(localStorage.getItem(storeKey)??'{}')} as Profile}catch{return fresh}
+function challenge(ticket:Ticket){
+ const base=Platform.OS==='web'?window.location.origin+window.location.pathname:process.env.EXPO_PUBLIC_WEB_URL||'/'
+ const q=new URLSearchParams({game:ticket.id,mode:ticket.mode,locale:ticket.locale,difficulty:ticket.difficulty,seed:String(ticket.seed)})
+ if(ticket.variant)q.set('variant',ticket.variant)
+ return base+'?'+q
 }
 export function Game(){
- const screen=useScreen(),[profile,save]=useState(read)
- const [systemReduced,setReduced]=useState(false)
+ const screen=useScreen()
+ const [j,saveJourney]=useState(loadJourney),{save}=j,world=worldOf(j)
+ const [osReduced,reduce]=useState(false)
  const [ticket,enter]=useState<Ticket|undefined>(()=>parseTicket(new URLSearchParams(Platform.OS==='web'?window.location.search:'')))
  const [result,showResult]=useState<Finished>()
- const [page,setPage]=useState(ticket?'session':profile.captured?'map':'round')
- const [intro,first]=useState(!profile.captured)
+ const url=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
+ const [size,players]=useState<1|5>(url.get('size')==='5'?5:1)
+ const [siegeSeed,startSiege]=useState(()=>Number(url.get('seed'))||Date.now()%2**31)
+ const [outcome,mark]=useState('')
+ const [page,setPage]=useState(url.get('game')==='siege'?'SiegeMatch':ticket?'Session':save.started?'Map':'Round')
+ const [intro,first]=useState(!save.started)
  const [round,setRound]=useState<ScaleRound>(()=>scale.generate(0,'easy'))
  const [nonce,rerun]=useState(0)
  const [score,setScore]=useState<number|null>(null)
  const [replay,runCapture]=useState(false)
  const [warning,warn]=useState(false)
- const [diving,dive]=useState(false)
- const reduced=systemReduced||profile.reduced
- function change(patch:Partial<Profile>){save(p=>({...p,...patch}))}
+ const [preference,prefer]=useState<GameId>()
+ const [target,focus]=useState<number>()
+ const [notice,announce]=useState('')
+ const [initial,pick]=useState<GameId>(ticket?.id??'scale')
+ const [back,previous]=useState('Map')
+ const pending=useRef<Pending|undefined>(undefined),started=useRef(Date.now()),marker=useRef<number|undefined>(undefined)
+ const {settings}=save,reduced=osReduced||settings.reduced||settings.calm
+ function set(p:Partial<Save>){saveJourney(j=>({...j,save:{...j.save,...p}}))}
+ function update(w:World){saveJourney(j=>putWorld(j,w))}
+ function go(where:string){
+   runCapture(false);focus(undefined);prefer(undefined);announce('');setScore(null)
+   if(where==='Settings'){previous(page);setPage(where);return}
+   if(where==='War'||where==='Golden'||where==='Islands'){
+     if(where==='Golden')focus(world.golden)
+     saveJourney(j=>({...j,territory:where!=='Islands'}))
+     where='Map'
+   }
+   if(where==='Map')saveJourney(j=>putWorld(j,current(worldOf(j))))
+   setPage(where)
+ }
+ const hub={save,set,go}
  useEffect(()=>{
-   try{localStorage.setItem(storeKey,JSON.stringify(profile));warn(false)}catch{warn(true)}
-   configureAudio(profile.sound,profile.haptics)
-   if(profile.sound)ambient(page==='round'?'land-scale':page==='session'?'land-'+ticket?.id:'sky')
- },[profile,page])
+   try{localStorage.setItem(storageKey,JSON.stringify(j));warn(false)}catch{warn(true)}
+ },[j])
  useEffect(()=>{
    warm()
-   void AccessibilityInfo.isReduceMotionEnabled().then(setReduced)
-   const a=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduced)
-   const b=AppState.addEventListener('change',s=>{if(s!=='active')ambient('')})
-   return ()=>{a.remove();b.remove();ambient('')}
+   void AccessibilityInfo.isReduceMotionEnabled().then(reduce)
+   const a=AccessibilityInfo.addEventListener('reduceMotionChanged',reduce)
+   return ()=>{a.remove();ambient('')}
  },[])
- function start(piece=round.piece){
+ useEffect(()=>{
+   configureAudio(settings.sound,settings.haptics)
+   mix(.78,settings.music?.73:0)
+   const sky=new Date().getHours()
+   const bed=page==='Round'?'land-scale':page==='Session'?'land-'+ticket?.id:sky<5||sky>=21?'night':'sky'
+   if(settings.sound&&page!=='SiegeMatch')ambient(bed)
+   const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld(j,current(worldOf(j))))}
+   const b=AppState.addEventListener('change',s=>{
+     if(s!=='active')ambient('')
+     else {sync();if(settings.sound&&page!=='SiegeMatch')ambient(bed)}
+   })
+   const clock=setInterval(sync,60000)
+   return ()=>{b.remove();clearInterval(clock)}
+ },[settings,page,ticket])
+ function join(n:number|null){
+   const realm=n==null?j.realm:j.realm?.players[local]?.crew===n?current(j.realm):newWorld(n)
+   const v={...j,realm,save:{...save,crew:n},territory:true}
+   saveJourney(putWorld(v,current(worldOf(v))))
+   setPage('Map');fx('level-up')
+ }
+ function session(t:Ticket,p?:Pending){
+    pending.current=p;started.current=Date.now()
+    first(false);runCapture(false);fx('camera-dive')
+    enter(t);pick(t.id);rerun(n=>n+1);setPage('Session')
+ }
+ function launch(id:GameId,mode:Mode,variant?:string){
+   if(mode==='war'){go('War');prefer(id);return}
+   const day=utcDate()
+   if(mode==='daily'){
+     if(save.daily[day+'/'+id]!=null)return
+     set(consumeDaily(save,id,day))
+   }
+   session({id,mode,variant,locale:save.locale,difficulty:mode==='endless'?'easy':'medium',
+    seed:mode==='daily'?dailySeed(id,day):seedFor(Date.now(),nonce,id)})
+ }
+ function battle(id:number,kind:'attack'|'boss'|'practice'){
+   const w=current(world)
+   if(kind==='practice'){launch(w.tiles[id].game,'endless');return}
+   const issued=kind==='attack'?attackTicket(w,local,id,w.now):undefined
+   session({id:w.tiles[id].game,seed:issued?.seed??seedFor(w.now,id),difficulty:issued?'medium':'hard',locale:save.locale,mode:'war',hex:id,target:issued?defense(w,id,w.now):65},{id,kind,issued})
+ }
+ function complete(r:Finished){
+   const p=pending.current
+   const end=conclude(j,r,p,utcDate(started.current))
+   let v=end.journey
+   if(marker.current!=null){
+    const id=marker.current
+    v={...v,preview:{...v.preview,[id]:Math.max(r.score,v.preview[id]??0)}}
+    marker.current=undefined
+   }
+   saveJourney(v);showResult(r)
+   if(p){
+    pending.current=undefined;announce(end.message+' · '+r.score);focus(p.id);runCapture(end.taken)
+    fx(end.taken?'camera-out':'miss');setPage('Map')
+   }else setPage('Results')
+ }
+ function start(piece=1){
     if(!chain[piece]||!art['scale/'+chain[piece].id])piece=0
-    first(false);runCapture(false);dive(true);fx('camera-dive')
-    setRound(newComparison(piece,piece===0?0:Date.now(),'easy','endless'))
-    setScore(null);rerun(n=>n+1);setPage('round')
+    first(false);runCapture(false);fx('camera-dive')
+    started.current=Date.now()
+    setRound(newComparison(piece,piece===0?0:started.current,'easy','endless'))
+    setScore(null);rerun(n=>n+1);setPage('Round')
  }
  function finish(guess:number){
-    const n=scale.score({round,moves:{guess},elapsedMs:performance.now()})
-    const win=n>42
-    setScore(n)
-    change({attempts:profile.attempts+1,captured:profile.captured||win,best:Math.max(n,profile.best)})
-    if(!intro&&round.piece>0&&art['scale/'+chain[round.piece+1]?.id]){first(false);setRound(nextScale(round,Date.now()));rerun(n=>n+1);return}
-    if(win){fx('camera-out');runCapture(true);dive(false);setPage('map')}
-    else{fx('miss');setPage('miss')}
+    const now=Date.now()
+    const input={round,moves:{guess},elapsedMs:Math.max(0,now-started.current)}
+    if(!scale.validate(input))return
+    const n=scale.score(input),win=n>42
+    const id=world.crews[world.players[local].crew].visible[7]
+    const firstAttack=!save.started&&win&&canAttack(world,local,id)
+    const issued=firstAttack?attackTicket(world,local,id,world.now):undefined
+    const r:Finished={...input,score:n,ticket:{id:'scale',seed:0,difficulty:'easy',mode:'endless',locale:save.locale}}
+    const end=conclude(j,r,issued?{kind:'attack',issued,id}:undefined,utcDate(now),now)
+    const v=end.journey
+    saveJourney({...v,save:{...v.save,started:save.started||win}})
+    setScore(n);showResult(r)
+    if(round.piece>0&&round.piece!==6&&round.piece<chain.length-1){
+      let next=round.piece+1
+      if(!art['scale/'+chain[next]?.id])next=7
+      if(next<chain.length-1&&art['scale/'+chain[next].id]){start(next);return}
+    }
+    if(win||save.started){fx('camera-out');runCapture(win);setPage('Map')}
+    else{fx('miss');setPage('Miss')}
  }
- const motion=useTimeline(280,diving)
- return <Screen.Provider value={{...screen,tap:fx,calm:profile.calm,large:profile.large,reduced}}>
-  <View style={{flex:1}} key={nonce}>
-   {page==='session'&&ticket?<PlaySession ticket={ticket} report={(prompt,text)=>{if(ticket.id==='nobody'){
-       const key='witlands.disputes.1'
-       try{const queue=JSON.parse(localStorage.getItem(key)??'[]');localStorage.setItem(key,JSON.stringify([...queue.slice(-499),{prompt,text,locale:ticket.locale,time:Date.now()}]))}catch{warn(true)}
-     }}} exit={()=>setPage('map')} complete={result=>{showResult(result);setPage('results')}}/>:
-    page==='results'&&result?<View style={{flex:1,padding:20,justifyContent:'space-between'}}>
-     <Back onPress={()=>setPage('map')}/><Tally end={result.score} size={75}/>
-     <CTA testID="retry" label="Play again" onPress={()=>{rerun(n=>n+1);setPage('session')}}/>
-    </View>:page==='round'?<View style={{flex:1,opacity:diving?.65+motion*.35:1,transform:[{scale:diving&&!reduced?.77+.23*(1-(1-motion)**3):1}]}}>
-    <ScaleView intro={intro} step={round.piece} round={round} finish={finish} exit={()=>{setPage('map');dive(false)}}/>
-   </View>:page==='map'?<FirstMap key={profile.attempts} best={profile.best} score={score} replay={replay} start={()=>start(round.piece===0?1:0)} go={v=>{runCapture(false);if(v==='Play')start();else setPage(v)}}/>:
-   <View style={{flex:1,backgroundColor:navy,padding:18}}>
-    <View style={spread}><Back onPress={()=>setPage('map')}/><T title size={28} color={white}>{page==='miss'?'A whisker off':page}</T><View style={{width:44}}/></View>
-    {page==='Settings'?<ScrollView>{(['sound','haptics','calm','large','reduced'] as const).map((key,i)=><View key={key} style={{...spread,paddingVertical:17,borderBottomColor:'#324D68',borderBottomWidth:1}}>
-     <T color={white}>{['Sound','Vibration','Calm mode','Large text','Reduced motion'][i]}</T><Switch accessibilityLabel={key} value={profile[key]} onValueChange={v=>change({[key]:v})}/>
-    </View>)}</ScrollView>:<View style={{...center,flex:1,gap:14}}>
-      <Pic name={page==='miss'?'scale/cat':'wardrobe/knight-0'} size={220}/>
-      {page==='miss'&&<><Tally end={score??0}/><T color={white}>Pip is 30 cm tall. Beat 42 to claim the grove.</T></>}
-      {page==='Hero'&&<T color={white}>To Scale   ·   Best {profile.best}   ·   {profile.attempts} rounds</T>}
-      {page==='Crew'&&<T color={white}>Solo campaign   ·   {profile.captured?1:0} grove claimed</T>}
-    </View>}
-    <CTA label={page==='miss'?'Retry':'Back to map'} testID={page==='miss'?'retry':'back-map'} onPress={()=>page==='miss'?start():setPage('map')}/>
-   </View>}
+ function quit(){
+  const war=!!pending.current
+  marker.current=undefined;pending.current=undefined;go(war?'Map':'Play')
+ }
+ const view=()=>{
+  if(page==='Session'&&ticket)return <PlaySession key={nonce} ticket={ticket} report={(prompt,text)=>{try{dispute(ticket,prompt,text)}catch{warn(true)}}} exit={quit} complete={complete}/>
+  if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>setPage('Share')}/>
+  if(page==='Share'&&result)return <Moment title={titles[result.ticket.id]} game={result.ticket.id} score={result.score} mode={result.ticket.mode} href={challenge(result.ticket)} world={save.world} hero={heroPic(save.role,save.skin)} locale={result.ticket.locale} exit={()=>setPage('Results')}/>
+  if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
+  if(page==='SiegeMatch')return <Siege size={size} seed={siegeSeed} locale={save.locale} exit={()=>go('Siege')} finish={res=>{
+    mark(res);const w=current(world);update(finishRound(w,local,w.now));go('Siege')
+  }}/>
+  if(page==='Siege')return <View testID="siege-lobby" style={{flex:1,justifyContent:'space-between',backgroundColor:navy,paddingVertical:15}}>
+   <View style={{...spread,paddingHorizontal:14}}><Back onPress={()=>go('Crew')}/><T title size={34} color={white}>Siege</T><View style={{width:44}}/></View>
+   <Pic name="siege/battle" size={screen.w} style={{height:Math.min(screen.w*.9,screen.h*.43)}}/>
+   <View style={{gap:9,paddingHorizontal:18}}>
+    <T title color={gold} size={23}>{outcome?({win:'Victory',loss:'Wall fell',draw:'Draw'} as Record<string,string>)[outcome]+' · +1 scout':'Hold the line'}</T>
+    <T color={white}>{settings.calm?'Untimed practice':'60 seconds'} · Bot opponents</T>
+    {([1,5] as const).map(n=><CTA key={n} label={n+'v'+n+' practice'} testID={'siege-'+n} onPress={()=>{players(n);startSiege(seedFor('siege',Date.now()));setPage('SiegeMatch')}}/>)}
+   </View>
+  </View>
+  if(page==='Play')return <Play {...hub} initial={initial} launch={launch}/>
+  if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'}/>
+  if(page==='Treasure')return <Treasure {...hub}/>
+  if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'}/>
+  if(page==='Settings')return <Settings {...hub} back={()=>go(back)}/>
+  if(page==='Pass'||page==='Shop')return <Store {...hub} pass={page==='Pass'}/>
+  if(page==='Crew'||page==='Capital')return <Crew {...hub} state={world} capital={page==='Capital'} join={join} update={update}/>
+  if(page==='Miss')return <View style={{flex:1,backgroundColor:navy,padding:18}}>
+    <View style={spread}><Back onPress={()=>go('Map')}/><T title size={28} color={white}>A whisker off</T><View style={{width:44}}/></View>
+    <View style={{...center,flex:1,gap:14}}>
+      <Pic name="scale/cat" size={220}/><Tally end={score??0}/><T color={white}>Pip is 30 cm tall. Beat 42 to claim the grove.</T>
+    </View>
+    <CTA label="Retry" testID="retry" onPress={()=>start(0)}/>
+  </View>
+  const props={state:world,go,world:save.world,setWorld:(id:number)=>set({world:id}),skin:save.landmark}
+  if(j.territory)return <Territory {...props} update={update} start={battle} victory={replay} highlight={target} preference={preference} notice={notice}/>
+  return <FirstMap {...props} best={save.stats.scale?.best??0} score={score} replay={replay} start={()=>start(round.piece===0?1:0)} preview={j.preview}
+    play={(n,id)=>{marker.current=n;launch(id,'endless')}}/>
+ }
+ return <Screen.Provider value={{...screen,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
+  <View style={{flex:1}}>{view()}
    {warning&&<View style={{position:'absolute',bottom:0,backgroundColor:ink,width:'100%'}}><T color={gold}>Storage unavailable. Session only.</T></View>}
   </View>
  </Screen.Provider>
 }
-function FirstMap({best,replay,score,start,go}:{best:number,replay:boolean,score:number|null,start:()=>void,go:(v:string)=>void}){
+function Dive({active,children}:{active:boolean,children:React.ReactNode}){
+ const {reduced}=useScreen(),motion=useTimeline(280,active)
+ return <View style={{flex:1,opacity:active?.65+motion*.35:1,transform:[{scale:active&&!reduced?.77+.23*(1-(1-motion)**3):1}]}}>{children}</View>
+}
+function FirstMap({best,replay,score,start,go,state,world,setWorld,preview,play,skin}:{state:World,world:number,setWorld:(n:number)=>void,skin?:string,preview:Record<number,number>,play:(n:number,id:GameId)=>void,best:number,replay:boolean,score:number|null,start:()=>void,go:(v:string)=>void}){
  const {w,h,reduced}=useScreen(),t=useTimeline(1150,replay),phase=t*1150,short=h<735
- const [world,setWorld]=useState(1)
+ const me=state.players[local],team=state.crews[me.crew]
+ const [selection,choose]=useState(7)
  const side=Math.min(w*.343,(h-(short?265:349))/3.61)
  const rows=[[2],[6,3],[1,7,4],[5,2],[0,3,6],[4,7],[1]],tiles:Plot[]=[]
  for (const [r,arr] of rows.entries())for(const [c,land] of arr.entries()){
@@ -98,8 +221,8 @@ function FirstMap({best,replay,score,start,go}:{best:number,replay:boolean,score
    const x=w*.5+(c-(arr.length-1)/2)*side*.887,y=h*.5-(short?15:5)+(r-3)*side*.412
    const pulse=Math.max(0,Math.min(1,(phase-500-Math.round(Math.hypot(x-w*.65,y-h*.46)/side)*35)/440))
    const flip=Math.max(0,Math.min(1,(phase-240)/385))
-   tiles.push({id,x,y,land,plain:[0,2,3,10,11,12].includes(id)?world*4+(id%4):undefined,score:home?best:[63,74,52,48,68,71,61,42,73,56,58,49,80,55][id],
-    variant:world>0?realms[world].page:[1,0,0,0,2,1,0,0,0,2,2,2,0,1][id],active:home,owner:home||id===6||id===8?0:id===3?1:undefined,capital:id===8,
+   tiles.push({id,x,y,land,plain:[0,2,3,10,11,12].includes(id)?world*4+(id%4):undefined,skin:id===8?skin:undefined,score:home?best:preview[id]??[63,74,52,48,68,71,61,42,73,56,58,49,80,55][id],
+    variant:world>0?realms[world].page:[1,0,0,0,2,1,0,0,0,2,2,2,0,1][id],active:id===selection,owner:home&&best>42||id===8||preview[id]!=null?me.crew:undefined,capital:id===8,
     lift:!reduced?Math.sin(Math.PI*(home?flip:pulse))*(home?27:10):0,flip:home&&!reduced?Math.abs(Math.cos(flip*Math.PI)):1})
  }
  useEffect(()=>{
@@ -108,5 +231,22 @@ function FirstMap({best,replay,score,start,go}:{best:number,replay:boolean,score
   return ()=>timers.forEach(clearTimeout)
  },[])
  const zoom=1+3.5*(1-Math.min(1,phase/645))**3
- return <View style={{flex:1}} testID="map"><Compass name={realms[world].name} sky={<SkyWorld world={world}/>} heading={<WorldTitle world={world} set={setWorld}/>} phase="noon" tiles={tiles} size={side} banners={5} scouts={1} coins={0} land="To Scale" score={best} details={score==null?'Best '+best:'Grove captured  ·  '+score} primary="Play again" start={start} go={go} content={<View style={{...fill,transform:[{scale:replay&&!reduced?zoom:1}],opacity:1}}><Island tiles={tiles} side={side} select={p=>{if(p.id===7)start()}}/></View>}/></View>
+ const game=ids[tiles[selection].land],atHome=selection===7
+ const pick=(n:number)=>{const id=ids[tiles[n].land];if(!games[id]){go('War');return}
+   if(n===7)start()
+   else play(n,id)
+ }
+ const details=atHome?(score==null?'Best '+best:replay?'Grove captured  ·  '+score:'Score '+score):preview[selection]!=null?'Best '+preview[selection]:'Beat '+tiles[selection].score
+ return <View style={{flex:1}} testID="map"><Compass name={realms[world].name} sky={<SkyWorld world={world}/>}
+  heading={<WorldTitle world={world} set={setWorld}/>} phase="noon" tiles={tiles} size={side} banners={me.banners} scouts={me.scouts} coins={team.gold}
+  land={titles[game]} score={best} details={details} primary={atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
+  content={<View style={{...fill,transform:[{scale:replay&&!reduced?zoom:1}],opacity:1}}>
+   <Island tiles={tiles} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}/>
+  </View>}>
+   <Tap testID="war-map" label="War map" style={{...center,alignSelf:'flex-end',marginRight:14}} onPress={()=>go('War')}>
+    <View style={{...row,borderWidth:1.5,borderColor:'#FFECB5',borderRadius:12,backgroundColor:navy,paddingVertical:5,paddingHorizontal:9,gap:4}}>
+     <Pic name="icons/map" size={25}/><T title color={white} size={16}>War map</T>
+    </View>
+   </Tap>
+  </Compass></View>
 }
