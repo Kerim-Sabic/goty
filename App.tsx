@@ -1,3 +1,5 @@
+import 'expo-sqlite/localStorage/install'
+import {Game} from './src/Game'
 import React from 'react'
 import {useWindowDimensions,View,Platform,StatusBar} from 'react-native'
 import {GestureHandlerRootView} from 'react-native-gesture-handler'
@@ -18,7 +20,7 @@ function Stage(){
  return <View style={{flex:1,...center,marginTop:safe.top,marginBottom:safe.bottom}}>
   <Screen.Provider value={{w,h,reduced:true,large:query.has('large'),calm:false,tap:()=>{}}}>
    <View style={{width:w,height:h,overflow:'hidden',backgroundColor:ink}}>
-    <Gate query={query}/>
+    {query.has('gate')?<Gate query={query}/>:<Game/>}
    </View>
   </Screen.Provider>
  </View>

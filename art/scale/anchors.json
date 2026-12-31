@@ -1,0 +1,53 @@
+{
+  "cat": {
+    "file": "cat.webp",
+    "size": [
+      768,
+      768
+    ],
+    "bbox": [
+      54,
+      148,
+      713,
+      722
+    ],
+    "pxWidth": 659,
+    "pxHeight": 574,
+    "feetY": 722,
+    "centerX": 383.5,
+    "bboxWithShadow": [
+      22,
+      148,
+      756,
+      748
+    ],
+    "pxPerUnitX": 517.287,
+    "pxPerUnitZ": 499.661,
+    "projection": "orthographic, camera elevation 15 deg",
+    "earTip": [
+      411.9,
+      163.7
+    ],
+    "groundCenter": [
+      354.3,
+      689.8
+    ],
+    "eyeL": [
+      582.9,
+      359.9
+    ],
+    "eyeR": [
+      486.7,
+      357.8
+    ],
+    "tailTop": [
+      122.8,
+      148.7
+    ],
+    "real": {
+      "metersPerUnit": 0.2747,
+      "reference": "ground to ear tip = 0.30 m",
+      "earTipUnits": 1.09211
+    }
+  }
+}

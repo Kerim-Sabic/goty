@@ -1,0 +1,274 @@
+"""Witlands · crowd · cut one raised-hand patch per person and write the atlas + metadata.
+
+Runs inside Blender's bundled Python (numpy + OpenImageIO), no scene needed:
+
+  blender -b --factory-startup --python art/crowd/pack_crowd.py -- [--src .cache/crowd] [--tag ""]
+
+Inputs  (from build_stadium.py --poses down,up --passes):  down.png/.exr, up.png/.exr, layout.json
+Outputs (scratch):  base.png, up8.png, atlas_rgb.png, atlas_a.png, check_*.png
+Output  (shipped):  assets/crowd/crowd.json   (WebPs are encoded afterwards by encode_webp.py)
+
+How a patch is defined: every part of person N renders with object index N. The patch for N is the
+"up" frame inside the union of N's pixels in both poses, grown by a few pixels so every
+anti-aliased edge is inside it, with a short feather where up == down anyway. Because no two people
+touch on screen (checked below), base + any subset of patches reproduces the true render.
+"""
+import argparse
+import json
+import math
+import os
+import random
+import sys
+
+import numpy as np
+import OpenImageIO as oiio
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+ap = argparse.ArgumentParser()
+ap.add_argument("--src", default=os.path.join(REPO, ".cache", "crowd"))
+ap.add_argument("--tag", default="")
+ap.add_argument("--dst", default=os.path.join(REPO, "assets", "crowd"))
+ap.add_argument("--atlas-width", type=int, default=1024)
+ARGS = ap.parse_args(argv)
+
+OPAQUE_R = 3      # px grown around the index mask that must be fully opaque (covers AA + index jitter)
+FEATHER = (0.66, 0.33)   # two more 1 px rings
+KEEP_OFF = 2      # px around another person's pixels that a patch may not touch
+PAD = 4           # padding around every atlas cell, filled with real pixels at alpha 0 so chroma never bleeds
+N_PEOPLE = 100
+
+
+def P(name):
+    return os.path.join(ARGS.src, name)
+
+
+def read_rgb8(path):
+    buf = oiio.ImageBuf(path)
+    arr = buf.get_pixels(oiio.UINT8)
+    return np.ascontiguousarray(arr[:, :, :3])
+
+
+def read_index(path):
+    inp = oiio.ImageInput.open(path)
+    if inp is None:
+        raise RuntimeError("cannot open %s: %s" % (path, oiio.geterror()))
+    sub, found = 0, None
+    while inp.seek_subimage(sub, 0):
+        spec = inp.spec()
+        for ci, nm in enumerate(spec.channelnames):
+            if "IndexOB" in nm or "Object Index" in nm:      # pass name differs between Blender versions
+                found = inp.read_image(sub, 0, ci, ci + 1, oiio.FLOAT)
+        sub += 1
+    inp.close()
+    if found is None:
+        raise RuntimeError("no object index pass in " + path)
+    return np.rint(np.asarray(found)[:, :, 0]).astype(np.int32)
+
+
+def write_png(path, arr):
+    arr = np.ascontiguousarray(arr)
+    if arr.ndim == 2:
+        arr = arr[:, :, None]
+    h, w, c = arr.shape
+    spec = oiio.ImageSpec(w, h, c, oiio.UINT8)
+    out = oiio.ImageBuf(spec)
+    out.set_pixels(oiio.ROI(0, w, 0, h), arr)
+    if not out.write(path):
+        raise RuntimeError(out.geterror())
+
+
+def disk(r):
+    return [(dy, dx) for dy in range(-r, r + 1) for dx in range(-r, r + 1) if dy * dy + dx * dx <= r * r + 0.5 * r]
+
+
+def dilate(mask, r):
+    if r <= 0:
+        return mask.copy()
+    h, w = mask.shape
+    pad = np.pad(mask, r)
+    out = np.zeros_like(mask)
+    for dy, dx in disk(r):
+        out |= pad[r + dy:r + dy + h, r + dx:r + dx + w]
+    return out
+
+
+def main():
+    t = ARGS.tag
+    A = read_rgb8(P("down%s.png" % t))
+    B = read_rgb8(P("up%s.png" % t))
+    ia = read_index(P("down%s.exr" % t))
+    ib = read_index(P("up%s.exr" % t))
+    layout = json.load(open(P("layout%s.json" % t)))
+    H, W = A.shape[:2]
+    assert (W, H) == (1200, 1080), (W, H)
+    assert ia.shape == (H, W) and ib.shape == (H, W)
+
+    # ---- exactly 100 people, all fully inside the frame, in both poses
+    ids_a = sorted(set(np.unique(ia).tolist()) - {0})
+    ids_b = sorted(set(np.unique(ib).tolist()) - {0})
+    print("people ids in down frame: %d, in up frame: %d" % (len(ids_a), len(ids_b)))
+    assert ids_a == list(range(1, N_PEOPLE + 1)), "down frame does not hold exactly ids 1..100"
+    assert ids_b == list(range(1, N_PEOPLE + 1)), "up frame does not hold exactly ids 1..100"
+
+    both = (ia > 0) & (ib > 0) & (ia != ib)
+    print("pixels owned by different people in the two poses:", int(both.sum()))
+    owner = np.where(ia > 0, ia, ib)
+
+    people = []
+    worst_gap = []
+    margin = OPAQUE_R + len(FEATHER) + KEEP_OFF + 2
+    total_conflict = 0
+    for pid in range(1, N_PEOPLE + 1):
+        m_full = (ia == pid) | (ib == pid)
+        ys, xs = np.nonzero(m_full)
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        if x0 <= 1 or y0 <= 1 or x1 >= W - 1 or y1 >= H - 1:
+            raise RuntimeError("person %d touches the frame edge" % pid)
+        cy0, cy1, cx0, cx1 = max(0, y0 - margin), min(H, y1 + margin), max(0, x0 - margin), min(W, x1 + margin)
+        m = m_full[cy0:cy1, cx0:cx1]
+        own = owner[cy0:cy1, cx0:cx1]
+        other = (own != 0) & (own != pid)
+        near_other = dilate(other, KEEP_OFF)
+        core = dilate(m, OPAQUE_R)
+        alpha = np.zeros(m.shape, np.float32)
+        for k in range(len(FEATHER), 0, -1):
+            alpha[dilate(m, OPAQUE_R + k)] = FEATHER[k - 1]
+        alpha[core] = 1.0
+        conflict = int((core & near_other).sum())
+        total_conflict += conflict
+        alpha[near_other] = 0.0
+        # gap to the nearest other person (px), for the report
+        gap = 99
+        for r in range(1, 13):
+            if (dilate(m, r) & other).any():
+                gap = r
+                break
+        near_ids = sorted(set(own[dilate(m, 6) & other].tolist()))
+        worst_gap.append((gap, pid, near_ids))
+        ys2, xs2 = np.nonzero(alpha > 0)
+        py0, py1, px0, px1 = ys2.min(), ys2.max() + 1, xs2.min(), xs2.max() + 1
+        a8 = np.rint(alpha[py0:py1, px0:px1] * 255).astype(np.uint8)
+        rgb = B[cy0 + py0:cy0 + py1, cx0 + px0:cx0 + px1].copy()
+        seated = (ia == pid)
+        sy, sx = np.nonzero(seated)
+        people.append(dict(id=pid, x=int(cx0 + px0), y=int(cy0 + py0), w=int(px1 - px0), h=int(py1 - py0), rgb=rgb, a=a8,
+                           px_down=int(seated.sum()), px_up=int((ib == pid).sum()), conflict=conflict,
+                           body=[int(sx.min()), int(sy.min()), int(sx.max() + 1 - sx.min()), int(sy.max() + 1 - sy.min())]))
+    worst_gap.sort()
+    print("gaps under 7 px (gap, id, neighbours within 6 px):", [g for g in worst_gap if g[0] < 7][:40])
+    print("smallest gap: %d px" % worst_gap[0][0])
+    print("opaque-core pixels that sit within %d px of another person: %d" % (KEEP_OFF, total_conflict))
+    print("patch size: w %d..%d  h %d..%d" % (min(p["w"] for p in people), max(p["w"] for p in people),
+                                              min(p["h"] for p in people), max(p["h"] for p in people)))
+    print("smallest person: %d px seated" % min(p["px_down"] for p in people))
+
+    # ---- shelf pack, tallest first
+    aw = ARGS.atlas_width
+    order_h = sorted(people, key=lambda p: (-p["h"], -p["w"]))
+    x = y = PAD
+    shelf_h = 0
+    for p in order_h:
+        if x + p["w"] + PAD > aw:
+            x = PAD
+            y += shelf_h + 2 * PAD
+            shelf_h = 0
+        p["ax"], p["ay"] = x, y
+        x += p["w"] + 2 * PAD
+        shelf_h = max(shelf_h, p["h"])
+    ah_used = y + shelf_h + PAD
+    ah = 1 << (ah_used - 1).bit_length()
+    if ah > 1024 and ah_used <= 1024 + 0:
+        ah = 1024
+    ah = max(ah_used, 16) if ah_used > 1024 else ah
+    atlas_rgb = np.zeros((ah, aw, 3), np.uint8)
+    atlas_a = np.zeros((ah, aw), np.uint8)
+    for p in people:
+        # colour: the up frame for the cell plus its padding ring; alpha: the patch only
+        sx0, sy0 = p["x"] - PAD, p["y"] - PAD
+        sx1, sy1 = p["x"] + p["w"] + PAD, p["y"] + p["h"] + PAD
+        assert sx0 >= 0 and sy0 >= 0 and sx1 <= W and sy1 <= H
+        atlas_rgb[p["ay"] - PAD:p["ay"] + p["h"] + PAD, p["ax"] - PAD:p["ax"] + p["w"] + PAD] = B[sy0:sy1, sx0:sx1]
+        atlas_a[p["ay"]:p["ay"] + p["h"], p["ax"]:p["ax"] + p["w"]] = p["a"]
+    print("atlas %dx%d (used height %d)" % (aw, ah, ah_used))
+
+    # ---- raise order: progressive blue noise so every count 0..100 looks evenly spread
+    lay = {d["id"]: d for d in layout["people"]}
+    pts = np.array([lay[i]["head"] for i in range(1, N_PEOPLE + 1)], np.float64)
+    rnd = random.Random(20261231)
+    start = int(np.argmin(((pts - np.array([452.0, 585.0])) ** 2).sum(1)))
+    chosen = [start]
+    mind = np.sqrt(((pts - pts[start]) ** 2).sum(1))
+    while len(chosen) < N_PEOPLE:
+        score = mind * np.array([1.0 + 0.22 * rnd.random() for _ in range(N_PEOPLE)])
+        score[chosen] = -1
+        nxt = int(np.argmax(score))
+        chosen.append(nxt)
+        mind = np.minimum(mind, np.sqrt(((pts - pts[nxt]) ** 2).sum(1)))
+    order = [c + 1 for c in chosen]
+    rank = {pid: k for k, pid in enumerate(order)}
+
+    meta = dict(
+        version=1,
+        about="Nobody Said That stadium. Draw base, then for a count N draw the atlas rect of each of the first N ids in "
+              "'order' at that person's x,y (same pixel scale as the base). Patches never overlap, so draw order is free.",
+        base=dict(file="stadium.webp", width=W, height=H),
+        atlas=dict(file="hands.webp", width=aw, height=ah, padding=PAD),
+        display=dict(width=390, height=351, scale=round(390.0 / W, 6)),
+        count=N_PEOPLE,
+        rows=[sum(1 for d in layout["people"] if d["row"] == r) for r in range(6)],
+        anchors=dict(stage=[int(round(layout["stage"][0])), int(round(layout["stage"][1]))]),
+        order=order,
+        people=[],
+    )
+    for p in people:
+        d = lay[p["id"]]
+        meta["people"].append(dict(
+            id=p["id"], row=d["row"], col=d["col"], side="L" if d["side"] < 0 else "R",
+            x=p["x"], y=p["y"], w=p["w"], h=p["h"], atlas=[p["ax"], p["ay"], p["w"], p["h"]],
+            hand=[int(round(d["tip"][0])), int(round(d["tip"][1]))],
+            fist=[int(round(d["hand"][0])), int(round(d["hand"][1]))],
+            head=[int(round(d["head"][0])), int(round(d["head"][1]))],
+            seat=[int(round(d["seat"][0])), int(round(d["seat"][1]))],
+            body=p["body"], arm="L" if d["raise_side"] < 0 else "R", rank=rank[p["id"]]))
+    os.makedirs(ARGS.dst, exist_ok=True)
+    with open(os.path.join(ARGS.dst, "crowd.json"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(meta, separators=(",", ":")).replace('{"id"', '\n{"id"').replace('],"order"', '],\n"order"')
+                 .replace(',"people"', ',\n"people"'))
+        fh.write("\n")
+    print("wrote", os.path.join(ARGS.dst, "crowd.json"))
+
+    write_png(P("base.png"), A)
+    write_png(P("up8.png"), B)
+    write_png(P("atlas_rgb.png"), atlas_rgb)
+    write_png(P("atlas_a.png"), atlas_a)
+    write_png(P("atlas.png"), np.dstack([atlas_rgb, atlas_a]))   # straight (unassociated) alpha; see encode_webp.py
+
+    # ---- lossless self check: base + all patches must equal the up frame
+    comp = A.astype(np.float32).copy()
+    for p in people:
+        a = (p["a"].astype(np.float32) / 255.0)[:, :, None]
+        reg = comp[p["y"]:p["y"] + p["h"], p["x"]:p["x"] + p["w"]]
+        reg[:] = reg * (1 - a) + p["rgb"].astype(np.float32) * a
+    err = np.abs(comp - B.astype(np.float32)).max(axis=2)
+    print("lossless composite vs true up frame: mean %.4f, >4: %d px, >8: %d px, >16: %d px, max %.0f" % (
+        err.mean(), int((err > 4).sum()), int((err > 8).sum()), int((err > 16).sum()), err.max()))
+    write_png(P("check_residual_x8.png"), np.clip(err * 8, 0, 255).astype(np.uint8))
+    # atlas on a checkerboard + patch rectangles drawn on the base, for eyeballing
+    yy, xx = np.mgrid[0:ah, 0:aw]
+    chk = (((yy // 16) + (xx // 16)) % 2 * 40 + 150).astype(np.float32)[:, :, None]
+    aa = (atlas_a.astype(np.float32) / 255.0)[:, :, None]
+    write_png(P("check_atlas.png"), np.clip(chk * (1 - aa) + atlas_rgb.astype(np.float32) * aa, 0, 255).astype(np.uint8))
+    box = B.copy()
+    for p in people:
+        x0, y0, x1, y1 = p["x"], p["y"], p["x"] + p["w"] - 1, p["y"] + p["h"] - 1
+        box[y0, x0:x1 + 1] = (255, 255, 255)
+        box[y1, x0:x1 + 1] = (255, 255, 255)
+        box[y0:y1 + 1, x0] = (255, 255, 255)
+        box[y0:y1 + 1, x1] = (255, 255, 255)
+    write_png(P("check_boxes.png"), box)
+    print("done")
+
+
+main()

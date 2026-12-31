@@ -1,5 +1,5 @@
 import React,{createContext,useContext,useRef} from 'react'
-import {Animated, Image, Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle} from 'react-native'
+import {Animated, Platform, Image, Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {art} from './art'
 export const ink='#101A2B',gold='#FFC21A',white='#FFFFFF', well='#EEF3FA',coral='#FF5B4A',crimson='#C81E3A',mint='#17B890'
@@ -27,8 +27,8 @@ export function Tap({onPress,children,style,label,disabled=false,testID,quiet=fa
   const shift=useRef(new Animated.Value(0)).current
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPressIn={()=>{
     if(!quiet)tap()
-    if(!reduced)Animated.timing(shift,{toValue:5,duration:40,useNativeDriver:true}).start()
-  }} onPressOut={()=>Animated.spring(shift,{toValue:0,speed:42,bounciness:7,useNativeDriver:true}).start()} onPress={onPress} style={({pressed})=>({opacity:disabled?.52:pressed&&reduced?.76:1,minHeight:44,minWidth:44, ...style})}>
+    if(!reduced)Animated.timing(shift,{toValue:5,duration:40,useNativeDriver:Platform.OS!=='web'}).start()
+  }} onPressOut={()=>Animated.spring(shift,{toValue:0,speed:42,bounciness:7,useNativeDriver:Platform.OS!=='web'}).start()} onPress={onPress} style={({pressed})=>({opacity:disabled?.52:pressed&&reduced?.76:1,minHeight:44,minWidth:44, ...style})}>
     <Animated.View style={{alignSelf:'stretch',transform:[{translateY:shift}]}}>{children}</Animated.View>
   </Pressable>
 }

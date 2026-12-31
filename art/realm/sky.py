@@ -14,7 +14,7 @@ SKY = {
     5:[(0,'165A96'),(.09,'219AC5'),(.182,'81D5D5'),(.273,'FFD088'),(.327,'FFE4AE'),
        (.42,'72C3C7'),(.628,'39A6B6'),(.827,'0D839B'),(1,'184575')]
 }
-SUN = {3:(.746,.193,.077),4:(.781,.159,.073),5:(.713,.228,.087)}
+SUN = {3:(.746,.193,.077),4:(.737,.162,.069),5:(.28,.187,.082)}
 def mix(a,b,w):
     w=max(0,min(1,w))
     return tuple(x+(y-x)*w for x,y in zip(a,b))
@@ -63,7 +63,7 @@ def background(sc,page):
                 glow=shaft*.109*exp(-radius*3.73)
                 b=[val+glow*c for val,c in zip(b,halo)]
             vignette = 1-.36*((u-.5)*2)**4*(.53+.47*sin(pi*v))
-            points.append((u-.5,2.38-(u-.5)**2,(.5-v)*H))
+            points.append(((u-.5)*1.007,2.38-(u-.5)**2,(.5-v)*H*1.007))
             colors.extend([value*vignette for value in b]+[1])
             if j and i:
                 a=len(points)-1
@@ -76,7 +76,7 @@ def background(sc,page):
     sc.collection.objects.link(obj)
     obj.visible_diffuse=obj.visible_glossy=obj.visible_shadow=False
     mat=bpy.data.materials.new('Sky radiance')
-    mat.use_nodes=True
+    # Blender 5.2 creates a node tree with the material.
     nt=mat.node_tree
     attr=nt.nodes.new('ShaderNodeVertexColor')
     attr.layer_name='radiance'
@@ -147,11 +147,17 @@ def cloud(x,v,depth,s,color):
 
 def clouds(p):
     far,near,under = (('FFA273','EB7D7B','6A3970'),('346497','29689E','1F3573'),('FFDBA1','FFEEE1','28769E'))[p-3]
-    for x,v,d,s in [(.023,.157,1.45,.293),(.197,.217,1.327,.176),(.44,.278,1.258,.166),
-                    (.84,.252,1.344,.265),(.978,.19,1.02,.212)]:
+    offsets = [(0,.149,.273),(.201,.249,.149),(.382,.286,.098),
+               (.88,.265,.333),(.994,.176,.276)]
+    for index,(x,v,s) in enumerate(offsets):
+        d=1.54-index*.087
+        if p==5:
+            x,v=1-x,v-.023
+        if p==4:
+            v+=.029
         cloud(x,v,d,s,haze(far,.42))
-    for x,v,d,s in [(-.03,.275,.721,.324),(.064,.301,.635,.304),(.937,.301,.676,.251),
-                    (1.017,.283,.529,.273)]:
+    for x,v,d,s in [(-.029,.305,.471,.409),(.141,.341,.399,.216),(.892,.32,.381,.295),
+                    (1.03,.278,.379,.315)]:
         cloud(x,v,d,s,haze(near,.24))
     for x,v,d,s in [(-.072,.469,.362,.298),(1.052,.627,.417,.281),(.043,.779,.55,.297),
                     (.964,.839,.422,.443),(.171,.943,-.317,.464),(-.106,.896,-.611,.491),
@@ -164,7 +170,19 @@ def mountain(x,v,depth,h,p,near):
         color,top = (('CA6069','F48250'),('3477B1','87CEEE'),('6797AA','8CC3C2'))[p-3]
     with place(*position(x,v,depth),h):
         a=rand(0,1)
-        disc(haze(color,.29),0,0,-1,.784,1,.129 if p==3 else .039,7,.005,a)
+        radii=[(.013,.084),(-.261,.281),(-.718,.573),(-.93,.315),(-1.261,.061)]
+        if p==3:
+            radii[0]=(.012,.154)
+        layers(haze(color,.236),[[(r*cos(tau*i/9+a),r*sin(tau*i/9+a),z) for i in range(9)]
+                                  for z,r in reversed(radii)],.004)
+        for i in range(8):
+            u=a+i*pi/4
+            z=rand(-1.163,-.971)
+            disc(haze(color,.249),.399*cos(u),.399*sin(u),z,.025,-.664-z,.147,6)
+        if p==5 and near and h<.3:
+            for i in (-1,1):
+                tube(haze('65F2F7',.375),[(i*.33,-.357,-.677),(i*.348,-.536,-.738),
+                     (i*.352,-.556,-.978),(i*.375,-.607,-1.583)],(.061,.044,.034,.011))
         if p==4:
             disc(haze(top,.21),0,0,-.376,.341,.408,.017,7,.006,a)
             for i in range(5):
@@ -175,9 +193,18 @@ def mountain(x,v,depth,h,p,near):
             for i in range(4):
                 t=pi+i*pi/4
                 rod(luminous('FF6E39'),(.131*cos(t),.131*sin(t),.005),(.438*cos(t),.438*sin(t),-.426),.023,.005)
-            if near:
-                for j in range(7):
-                    ball(haze('9A4860',.49),-j*.066,-.023,.075+j*.089,.061+j*.011,.081,.09)
+            if near and h<.30:
+                for j in range(8):
+                    t=j/8
+                    px=-.414*t*t+.034*sin(j*1.21)
+                    ball(haze('A14652',.327),px,rand(-.03,.018),.071+t*.491,.066+t*.107,.078,.079+t*.041)
+                    if j>2:
+                        ball(haze('BA5460',.339),px-.127,.008,.091+t*.513,.054+t*.085,.082,.098)
+                for j in range(27):
+                    ball(luminous('FFA544',1.375),rand(-.35,.33),-.227,rand(.019,.562),rand(.004,.014))
+            if near and h>.3:
+                for j in range(11):
+                    ball(luminous('FF9A42',1.63),rand(-.311,.311),-.297,rand(.014,.481),rand(.003,.012))
         else:
             ball(haze(top,.23),0,0,-.179,.268,.206,.217)
             for j in range(5):
@@ -186,15 +213,54 @@ def mountain(x,v,depth,h,p,near):
 
 def terrain(p):
     for sign in (0,1):
-        for j in range(4):
-            u=(1-j*.084) if sign else j*.079
-            mountain(u,.241+.019*j+rand(-.017,.011),1.111-j*.065,.178-j*.014,p,False)
         for j in range(3):
-            u=(1-j*.069) if sign else j*.073
-            mountain(u,.195+.043*j+.032*sign,.829-.036*j,.24-.053*j,p,True)
-        for j in range(4):
-            u=1.018-j*.084 if sign else -.019+j*.091
-            mountain(u,.789+.061*j+.05*sign,-.123-j*.127,.529-.068*j,p,True)
+            u=(1-j*.093) if sign else j*.099
+            mountain(u,.256+.016*j+rand(-.028,.004),1.132-j*.071,.146-j*.024,p,False)
+        for j in range(2):
+            u=(1-j*.097) if sign else j*.091
+            v=.201+.057*j+.035*sign
+            if p==4:
+                v+=.027*cos((1+sign+j)*pi)
+            if p==5:
+                v-=.016*sign
+            mountain(u,v,.863-.156*j,.229-.092*j,p,True)
+        for j in range(3):
+            u=1.03-j*.087 if sign else -.018+j*.083
+            mountain(u,.797+.066*j+.046*sign,-.123-j*.127,.562-.089*j,p,True)
+    if p==5:
+        # Eroded tide arches and columns at the far edge of the lagoon.
+        with place(*position(.899,.265,.426),.192):
+            for j in range(4):
+                x=-.623+.373*j
+                disc(haze('ECB783',.402),x,0,-.448,.074,.739,n=9)
+                disc(haze('FFE6A4',.424),x,0,.229,.099,.054,n=8)
+                disc(haze('DB986C',.394),x,0,-.347,.116,.066,n=8)
+            box(haze('D38566',.377),-.051,0,.273,1.34,.19,.141,.017)
+            box(haze('FFE7AD',.382),-.051,0,.383,1.411,.203,.064,.013)
+            ball(haze('138D7E',.36),-.176,0,.441,.406,.162,.091)
+            palm(-.271,0,.728)
+            palm(.109,0,.506)
+        for j in range(8):
+            x=.359+j*.038
+            v=.222+.016*sin(j*.654)-j*.003
+            with place(*position(x,v,.56),rand(.008,.016),rz=rand(-.62,.62)):
+                for sign in (-1,1):
+                    sweep('524456',[(0,0,0),(sign*.333,0,.637),(sign*.743,0,.481),(sign,0,.323)],
+                          [.08,.109,.057,.004])
+    if p==3:
+        # A descending chain glints between the two nearest outcrops.
+        for j in range(27):
+            t=j/26
+            with place(*position(.004+.172*t,.84+.103*t+.025*sin(t*pi),-.781),
+                       .011,rx=pi/2,ry=.943*(j%2)):
+                ring(COPPER,0,0,0,.941,.214,12)
+    if p==4:
+        for side in (-1,1):
+            for j in range(4):
+                x=.5+side*(.488-.063*j)
+                with place(*position(x,.888+j*.05,-.684),s=rand(.156,.344),ry=-side*.51):
+                    gem(haze('365EB3',.231),0,0,0,.851)
+                    gem(haze('35A8BA',.21),.317,-.136,.008,.517,.305)
 
 def floating(x,v,d,s,p):
     # Hanging cliff silhouettes carry distant villages at the page margins.
@@ -244,7 +310,7 @@ def atmosphere(sc,p):
     orbs(p)
     clouds(p)
     terrain(p)
-    for x,v,s in ((.053,.39,.169),(.929,.473,.137),(.117,.68,.079),(.89,.723,.113)):
+    for x,v,s in ((.058,.414,.158),(.929,.493,.123),(.096,.695,.101),(.91,.728,.132)):
         floating(x,v,-.48,s,p)
     spark=('FFD986','C4F5FF','F4FFE0')[p-3]
     for j in range(84):
