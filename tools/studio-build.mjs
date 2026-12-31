@@ -189,7 +189,7 @@ async function looksToday(root){
  try{return (await import(pathToFileURL(join(root,'packages/game-core/petalLooks.ts')).href)).petalLooks}catch{return null}
 }
 
-export async function buildRegister({root=ROOT,base=BASE,input}={}){
+export async function buildRegister({root=ROOT,base=BASE,input,currentText}={}){
  const git=gitAt(root)
  let commit
  try{commit=git('show','-s','--format=%H%n%cI%n%s',base+'^{commit}').trim().split('\n')}
@@ -197,7 +197,10 @@ export async function buildRegister({root=ROOT,base=BASE,input}={}){
  input??=JSON.parse(readFileSync(join(root,'docs/studio/v2-input.json'),'utf8'))
  const atBase=path=>git('show',base+':'+path)
  const baseBlobs=new Map(git('ls-tree','-r',base,'--','assets').trim().split('\n').map(line=>{const [meta,path]=line.split('\t');return [path,meta.split(' ')[2]]}))
- const current=path=>existsSync(join(root,path))?lines(readFileSync(join(root,path),'utf8')):null
+ const current=path=>{
+  const text=currentText?currentText(path):existsSync(join(root,path))?readFileSync(join(root,path),'utf8'):undefined
+  return text===undefined?null:lines(text)
+ }
  const items=[],add=item=>items.push({id:formatId(items.length+1),...item})
 
  // Controls: the supplied places, each matched to the element on that line.
