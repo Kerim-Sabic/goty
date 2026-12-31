@@ -56,10 +56,16 @@ import {
   type SliceMaterial,
   type SliceTest,
   type StopwatchEvaluation,
-  type StopwatchTest,
+  type StopwatchDial,
   type TestEvaluation,
   type TestKind,
 } from '../packages/game-core/perfect'
+
+import {
+  circleFit, gradePrecision, precisionScore,
+  type PrecisionRound, type PrecisionTest, type PracticeEvaluation,
+} from '../packages/game-core/precision'
+import { precisionText } from './PrecisionCopy'
 
 const INNER_FRAC = 900 / 1024 // 0.8789 — matches art/games/build.py slate inner area
 const INNER_OFFSET = 62 / 1024 // 0.0605
@@ -149,7 +155,7 @@ const COPY: Record<Locale, Copy> = {
     },
     hints: {
       circle: 'Draw one smooth loop on the slate',
-      stopwatch: 'Tap to start · digits veil early',
+      stopwatch: 'Keep counting when the dial goes dark',
       slice: 'Drag straight across to split 50 / 50',
       color: 'Study the glaze before mixing',
       angle: 'Swing the brass arm to match above',
@@ -198,15 +204,15 @@ const COPY: Record<Locale, Copy> = {
       close: 'Tidy circle with small wobble',
     },
     swFb: {
-      exact: 'Dead on the seventh chime!',
-      early: (s) => `${s}s early — let the beat breathe`,
-      late: (s) => `${s}s late — tap a hair sooner`,
+      exact: 'Right on time!',
+      early: (s) => `${s}s early`,
+      late: (s) => `${s}s late`,
     },
     sliceFb: {
       miss: 'Line missed the tile',
-      exact: (a, b) => `Razor even: ${a}% / ${b}%`,
-      close: (a, b) => `Very close: ${a}% / ${b}%`,
-      off: (a, b) => `Split ${a}% / ${b}% — follow gold line`,
+      exact: (a, b) => `Even cut · ${a}% / ${b}%`,
+      close: (a, b) => `Very close · ${a}% / ${b}%`,
+      off: (a, b) => `${a}% / ${b}% · Aim along the gold line`,
     },
     colorFb: {
       exact: 'Spot-on kiln glaze!',
@@ -217,7 +223,7 @@ const COPY: Record<Locale, Copy> = {
       hue: (d) => `${d}° off in hue — compare side by side`,
     },
     angleFb: {
-      exact: (t, g) => `Exact eye! ${g}° vs ${t}°`,
+      exact: (t, g) => `Sharp eye! ${g}° vs ${t}°`,
       narrow: (d, t, g) => `${d}° too narrow (${g}° vs ${t}°)`,
       wide: (d, t, g) => `${d}° too wide (${g}° vs ${t}°)`,
     },
@@ -284,9 +290,9 @@ const COPY: Record<Locale, Copy> = {
       close: 'Uredan krug uz malo odstupanje',
     },
     swFb: {
-      exact: 'Tačno na sedmu sekundu!',
-      early: (s) => `${s}s prerano — sačekaj još malo`,
-      late: (s) => `${s}s prekasno — dodirni ranije`,
+      exact: 'Tačno na vrijeme!',
+      early: (s) => `${s}s prerano`,
+      late: (s) => `${s}s prekasno`,
     },
     sliceFb: {
       miss: 'Linija je promašila pločicu',
@@ -370,9 +376,9 @@ const COPY: Record<Locale, Copy> = {
       close: 'Uredan krug uz sitno odstupanje',
     },
     swFb: {
-      exact: 'Točno na sedmu sekundu!',
-      early: (s) => `${s}s prerano — pričekaj trenutak`,
-      late: (s) => `${s}s prekasno — dodirni ranije`,
+      exact: 'Točno na vrijeme!',
+      early: (s) => `${s}s prerano`,
+      late: (s) => `${s}s prekasno`,
     },
     sliceFb: {
       miss: 'Linija nije presjekla pločicu',
@@ -456,9 +462,9 @@ const COPY: Record<Locale, Copy> = {
       close: 'Уредан круг уз мало одступање',
     },
     swFb: {
-      exact: 'Тачно на седму секунду!',
-      early: (s) => `${s}s прерано — сачекај још мало`,
-      late: (s) => `${s}s прекасно — додирни раније`,
+      exact: 'Тачно на време!',
+      early: (s) => `${s}s прерано`,
+      late: (s) => `${s}s прекасно`,
     },
     sliceFb: {
       miss: 'Линија је промашила плочицу',
@@ -528,6 +534,10 @@ function seconds(ms: number, c: Copy) {
   return (ms / 1000).toFixed(2).replace('.', c === COPY.en ? '.' : ',')
 }
 
+function percent(fraction: number, c: Copy) {
+  return (fraction * 100).toFixed(1).replace('.', c === COPY.en ? '.' : ',')
+}
+
 function feedbackText(ev: TestEvaluation, c: Copy): string {
   switch (ev.kind) {
     case 'circle':
@@ -539,8 +549,8 @@ function feedbackText(ev: TestEvaluation, c: Copy): string {
     }
     case 'slice': {
       if (!ev.crossed || ev.feedbackKey === 'miss') return c.sliceFb.miss
-      const a = (ev.ratioA * 100).toFixed(1)
-      const b = (ev.ratioB * 100).toFixed(1)
+      const a = percent(ev.ratioA, c)
+      const b = percent(ev.ratioB, c)
       return c.sliceFb[ev.feedbackKey](a, b)
     }
     case 'color': {
@@ -573,8 +583,38 @@ export function Perfect(props: PerfectProps) {
   )
 }
 
-function PerfectSession(props: PerfectProps) {
-  const { round, difficulty, locale, exit, finish, variant, target, progress } = props
+type PrivatePractice = { keyboard: React.RefObject<boolean>; board: PrecisionRound; retry?: number; record: (move: PerfectMove) => void }
+
+export function PracticeBench({locale, exit, finish, practice}: {
+  locale: Locale; exit: () => void; finish: (moves: PerfectMoves) => void; practice: PrivatePractice
+}) {
+  const round = practice.board.source
+  return <PerfectSession round={round} seed={round.seed} mode="endless" difficulty="medium"
+    locale={locale} exit={exit} finish={finish} practice={practice} />
+}
+
+function dialText(s: string, ms: number, c: Copy) {
+  return s.replace(seconds(STOPWATCH_TARGET_MS, c), seconds(ms, c))
+}
+
+function titleFor(test: PrecisionTest, c: Copy) {
+  return test.kind === 'stopwatch' ? dialText(c.titles.stopwatch, test.targetMs, c) : c.titles[test.kind]
+}
+
+export function practiceHeading(test: PrecisionTest, locale: Locale) {
+  return test.kind === 'circle' ? precisionText(locale, 'trace') : titleFor(test, COPY[locale])
+}
+
+export function practiceFeedback(e: PracticeEvaluation, locale: Locale) {
+  if (e.kind === 'circle' && e.score >= 95) return precisionText(locale, 'traced')
+  if (e.kind === 'circle' && (e.feedbackKey === 'perfect' || ((e.guideMiss ?? 0) > .18 && e.coverage >= 70)))
+    return precisionText(locale, 'missed')
+  return feedbackText(e, COPY[locale])
+}
+
+function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
+  const { round, difficulty, locale, exit, finish, variant, target, progress, practice } = props
+  const single = practice?.retry != null
   const { w, h, reduced, large, calm } = useScreen()
   const c = COPY[locale] ?? COPY.en
   const short = h < 750
@@ -583,13 +623,13 @@ function PerfectSession(props: PerfectProps) {
 
   const effectiveCalm = Boolean(calm || round.calm || variant === 'calm')
   const activeTests = useMemo(
-    () => effectiveTests(round, effectiveCalm),
-    [round, effectiveCalm],
+    () => practice?.board.tests ?? effectiveTests(round, effectiveCalm),
+    [round, effectiveCalm, practice?.board],
   )
 
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(practice?.retry ?? 0)
   const [moves, setMoves] = useState<Array<PerfectMove | null>>([null, null, null])
-  const [evals, setEvals] = useState<Array<TestEvaluation | null>>([null, null, null])
+  const [evals, setEvals] = useState<Array<PracticeEvaluation | null>>([null, null, null])
   const [stageBox, setStageBox] = useState({ w: w - 20, h: Math.max(240, h - 320) })
 
   const currentTest = activeTests[step]
@@ -599,29 +639,47 @@ function PerfectSession(props: PerfectProps) {
   const runningAvg = useMemo(() => {
     const done = evals.filter((e): e is TestEvaluation => e !== null)
     if (done.length === 0) return 0
+    if (practice && done.length === 3) return precisionScore(done[0].score,done[1].score,done[2].score)
     return Math.round(done.reduce((sum, e) => sum + e.score, 0) / done.length)
-  }, [evals])
+  }, [evals, practice])
 
-  const boardSize = Math.max(188, Math.min(stageBox.w - 18, stageBox.h - 14, 336))
-  const watchSize = Math.max(188, Math.min(stageBox.w - 12, stageBox.h - 10, 340))
+  const boardSize = Math.max(188, Math.min(stageBox.w - 18, stageBox.h - (practice ? 50 : 14), 336))
+  const watchSize = Math.max(188, Math.min(stageBox.w - 12, stageBox.h - (practice ? 60 : 10), 340))
 
   const [statusLine, setStatusLine] = useState<string>('')
   const [ctaState, setCtaState] = useState<{ label: string; disabled: boolean; action: () => void } | null>(null)
 
-  const commitCraft = (move: PerfectMove, ev: TestEvaluation) => {
+  // Preserve the keyboard path across unmounts without stealing focus from touch.
+  const keyboard = practice?.keyboard
+  const focusId = currentEval ? 'perfect-cta'
+    : currentTest.kind === 'color' && ctaState?.label === c.lockColor ? 'slider-hue'
+    : currentTest.kind === 'color' || currentTest.kind === 'stopwatch' ? (ctaState ? 'perfect-cta' : null)
+    : currentTest.kind + '-pad'
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !keyboard?.current || !focusId) return
+    document.querySelector<HTMLElement>('[data-testid="' + focusId + '"]')?.focus({preventScroll:true})
+  }, [step, keyboard, focusId])
+
+  const commitCraft = (move: PerfectMove, standard: TestEvaluation) => {
+    if (currentEval || finishedRef.current) return
+    const ev = practice ? gradePrecision(currentTest, standard) : standard
     const nextMoves = [...moves]
     nextMoves[step] = move
     const nextEvals = [...evals]
     nextEvals[step] = ev
     setMoves(nextMoves)
     setEvals(nextEvals)
-    setStatusLine(feedbackText(ev, c))
     playScoreFx(ev.score)
     progress?.(nextEvals.filter(Boolean).length)
   }
 
   const advance = () => {
     if (!currentEval || finishedRef.current) return
+    if (single && practice) {
+      finishedRef.current = true
+      practice.record(moves[step]!)
+      return
+    }
     if (step < 2) {
       setStatusLine('')
       setCtaState(null)
@@ -638,13 +696,13 @@ function PerfectSession(props: PerfectProps) {
   }
 
   const footerFeedback = currentEval
-    ? feedbackText(currentEval, c)
-    : statusLine || c.hints[currentTest.kind]
+    ? practice ? practiceFeedback(currentEval, locale) : feedbackText(currentEval, c)
+    : statusLine || (practice && currentTest.kind === 'circle' ? precisionText(locale,'ring') : c.hints[currentTest.kind])
 
   const ctaLabel = currentEval
-    ? step < 2
+    ? step < 2 && !single
       ? c.next
-      : c.finish
+      : practice ? precisionText(locale, 'review') : c.finish
     : ctaState?.label ?? c.idleCta[currentTest.kind]
 
   const titleSize = Math.min(short ? (large ? 22 : 26) : 33, w * (large ? 0.068 : 0.082))
@@ -652,7 +710,7 @@ function PerfectSession(props: PerfectProps) {
 
   return (
     <View testID="perfect" style={{ flex: 1 }}>
-      <Sky phase="noon" />
+      {!practice && <Sky phase="noon" />}
 
       {/* Compact Top Bar */}
       <View
@@ -664,7 +722,7 @@ function PerfectSession(props: PerfectProps) {
           minHeight: short ? 48 : 56,
         }}
       >
-        <Back onPress={exit} />
+        <Back testID={practice ? 'precision-exit' : undefined} onPress={exit} />
         <View
           style={{
             ...row,
@@ -689,10 +747,10 @@ function PerfectSession(props: PerfectProps) {
               flexShrink: 1,
             }}
           >
-            {tight && completedCount > 0 ? `${step + 1}/3` : c.badge}
+            {practice ? precisionText(locale, single ? 'drill' : 'badge') : tight && completedCount > 0 ? `${step + 1}/3` : c.badge}
           </T>
           <View style={{ ...row, gap: tight ? 3 : 4 }}>
-            {[0, 1, 2].map((i) => {
+            {(single ? [step] : [0, 1, 2]).map((i) => {
               const e = evals[i]
               const active = i === step
               return (
@@ -741,7 +799,9 @@ function PerfectSession(props: PerfectProps) {
             minHeight: 32,
           }}
         >
-          {effectiveCalm && completedCount === 0 ? (
+          {practice && completedCount < 3 ? (
+            <T title verbatim color={white} size={15}>{single ? '1/1' : `${step+1}/3`}</T>
+          ) : effectiveCalm && completedCount === 0 ? (
             <T title color="#7AFFD9" size={15} lines={1}>
               {c.calm}
             </T>
@@ -766,13 +826,16 @@ function PerfectSession(props: PerfectProps) {
       <View style={{ alignItems: 'center', paddingHorizontal: 14, marginTop: short ? 2 : 6 }}>
         <T
           title
-          color={ink}
+          color={practice ? white : ink}
           size={titleSize}
           lines={1}
-          style={{ lineHeight: titleLineH }}
+          style={{ lineHeight: titleLineH, ...(practice ? {textShadowColor:navy,textShadowRadius:4,textShadowOffset:{width:0,height:2}} : {}) }}
         >
-          {c.titles[currentTest.kind]}
+          {practice ? practiceHeading(currentTest,locale) : titleFor(currentTest,c)}
         </T>
+        {practice && <View style={{backgroundColor: navy, borderRadius: 12, paddingVertical: 2, paddingHorizontal: 10, marginTop: 3}}>
+          <T testID="precision-rule" color={gold} verbatim size={15}>{precisionText(locale,single?'original':'weight')}</T>
+        </View>}
         {target !== undefined && (
           <View style={{ ...row, gap: 4, marginTop: 2 }}>
             <Pic name="icons/banner" size={18} />
@@ -802,10 +865,11 @@ function PerfectSession(props: PerfectProps) {
         {currentTest.kind === 'circle' && (
           <CircleCraft
             key={`circle-${step}`}
+            guided={practice ? locale : undefined}
             test={currentTest}
             size={boardSize}
             difficulty={difficulty}
-            evaluation={currentEval as CircleEvaluation | null}
+            evaluation={currentEval?.kind === 'circle' ? currentEval : null}
             c={c}
             onHint={setStatusLine}
             onCommit={commitCraft}
@@ -814,6 +878,7 @@ function PerfectSession(props: PerfectProps) {
         {currentTest.kind === 'stopwatch' && (
           <StopwatchCraft
             key={`sw-${step}`}
+            blindFinish={Boolean(practice)}
             test={currentTest}
             size={watchSize}
             difficulty={difficulty}
@@ -884,9 +949,11 @@ function PerfectSession(props: PerfectProps) {
         }}
       >
         <View
+          accessibilityLiveRegion="polite"
           style={{
             ...row,
             alignSelf: 'center',
+            minHeight: practice ? (large ? 60 : 55) : undefined,
             backgroundColor: currentEval ? '#143054' : navy,
             borderRadius: 16,
             borderWidth: 1.5,
@@ -1016,6 +1083,11 @@ function adjustable(value:number, min:number, max:number, step:number, change:(n
     ...(Platform.OS==='web'?{tabIndex:0 as const,onKeyDownCapture:(e:PadKey)=>{
       if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();return}
       if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return
+      if(e.key==='Home'||e.key==='End'){
+        e.preventDefault()
+        change(e.key==='Home'?min:max)
+        return
+      }
       const sign=['ArrowRight','ArrowUp'].includes(e.key??'')?1:['ArrowLeft','ArrowDown'].includes(e.key??'')?-1:0
       if(!sign)return
       e.preventDefault()
@@ -1026,6 +1098,7 @@ function adjustable(value:number, min:number, max:number, step:number, change:(n
 
 function CircleCraft({
   test,
+  guided,
   size,
   difficulty,
   evaluation,
@@ -1034,9 +1107,10 @@ function CircleCraft({
   onCommit,
 }: {
   test: CircleTest
+  guided?: Locale
   size: number
   difficulty: PerfectRound['difficulty']
-  evaluation: CircleEvaluation | null
+  evaluation: (CircleEvaluation & {guideMiss?: number}) | null
   c: Copy
   onHint: (msg: string) => void
   onCommit: (move: PerfectMove, ev: TestEvaluation) => void
@@ -1128,13 +1202,18 @@ function CircleCraft({
         <GestureDetector gesture={pan} touchAction="none">
           <View
             testID="circle-pad"
-            accessibilityLabel={c.titles.circle}
+            accessibilityLabel={guided ? precisionText(guided,'ring') : c.titles.circle}
             {...keyboard}
             collapsable={false}
             style={{ position: 'absolute', left: off, top: off, width: inner, height: inner }}
           >
             <Canvas style={{ width: inner, height: inner }} pointerEvents="none">
-              {/* Subtle center pin dot — no traceable ring */}
+              {guided && (
+                <Circle cx={test.guideCenter.x * inner} cy={test.guideCenter.y * inner}
+                  r={test.targetRadius * inner} color={mint} style="stroke" strokeWidth={2.5} strokeCap="round">
+                  <DashPathEffect intervals={[2.5,6]} />
+                </Circle>
+              )}
               <Circle
                 cx={test.guideCenter.x * inner}
                 cy={test.guideCenter.y * inner}
@@ -1177,12 +1256,14 @@ function CircleCraft({
         />
       </View>
 
+      {!evaluation && guided && <View style={{height:28}}/>}
       {evaluation && (
-        <View style={{ ...row, gap: 6 }}>
+        <View style={{ ...row, gap: 6, height: guided ? 28 : undefined }}>
           {[
             [c.roundness, evaluation.roundness],
             [c.loop, evaluation.coverage],
-            [c.join, evaluation.closure],
+            guided ? [precisionText(guided,'fit'),Math.round(100 * circleFit(evaluation.guideMiss ?? 0))]
+              : [c.join, evaluation.closure],
           ].map(([label, val]) => (
             <View
               key={String(label)}
@@ -1219,6 +1300,7 @@ function CircleCraft({
 
 function StopwatchCraft({
   test,
+  blindFinish,
   size,
   difficulty,
   evaluation,
@@ -1229,7 +1311,8 @@ function StopwatchCraft({
   onCta,
   onCommit,
 }: {
-  test: StopwatchTest
+  test: StopwatchDial
+  blindFinish: boolean
   size: number
   difficulty: PerfectRound['difficulty']
   evaluation: StopwatchEvaluation | null
@@ -1272,7 +1355,7 @@ function StopwatchCraft({
     hidRef.current = false
     setPhase('running')
     fx('dial-locks', 1.15)
-    onHint(c.holdSteady)
+    onHint(dialText(c.holdSteady, test.targetMs, c))
 
     let lastPaint = 0
     const frame = (t: number) => {
@@ -1285,7 +1368,7 @@ function StopwatchCraft({
       const sec = Math.floor(ms / 1000)
       if (sec > lastSecRef.current) {
         lastSecRef.current = sec
-        fx('dial-turn', 0.94 + sec * 0.02)
+        if (!blindFinish || ms < test.hideAfterMs) fx('dial-turn', 0.94 + sec * 0.02)
       }
       if (!hidRef.current && ms >= test.hideAfterMs) {
         hidRef.current = true
@@ -1327,7 +1410,7 @@ function StopwatchCraft({
   const cx = size * SW_CX
   const cy = size * SW_CY
   const jewelR = size * (260 / 768)
-  const targetAngle = (STOPWATCH_TARGET_MS / 1000 / 60) * Math.PI * 2 - Math.PI / 2
+  const targetAngle = (test.targetMs / 1000 / 60) * Math.PI * 2 - Math.PI / 2
   const jx = cx + Math.cos(targetAngle) * jewelR
   const jy = cy + Math.sin(targetAngle) * jewelR
 
@@ -1381,7 +1464,7 @@ function StopwatchCraft({
             style={{ width: size, height: size, pointerEvents: 'none' } as any}
             pointerEvents="none"
           >
-            {/* Gold jewel marking tick 7 (7.00s) */}
+            {/* Gold jewel aligned with the current goal. */}
             <Circle cx={jx} cy={jy} r={Math.max(5.5, size * 0.02)} color="#734000" />
             <Circle cx={jx} cy={jy} r={Math.max(4, size * 0.015)} color={gold} />
             {needleVisible && phase !== 'idle' ? (
@@ -1452,7 +1535,7 @@ function StopwatchCraft({
             fontVariant: ['tabular-nums'],
           }}
         >
-          {c.targetChip} <Text style={{ color: gold, fontWeight: '700' }}>{seconds(7000, c)}s</Text>
+          {c.targetChip} <Text style={{ color: gold, fontWeight: '700' }}>{seconds(test.targetMs, c)}s</Text>
         </Text>
         {evaluation && (
           <Text
@@ -1712,7 +1795,7 @@ function SliceCraft({
                       fontVariant: ['tabular-nums'],
                     }}
                   >
-                    {(half.pct * 100).toFixed(1)}%
+                    {percent(half.pct, c)}%
                   </Text>
                 </View>
             ))}
@@ -1751,17 +1834,22 @@ function PigmentSlider({
   minusLabel: string
   plusLabel: string
 }) {
-  const [trackW, setTrackW] = useState(200)
-  const wRef = useRef(trackW)
+  const track = useRef<React.ComponentRef<typeof View>>(null)
+  const wRef = useRef(0)
   const onChangeRef = useRef(onChange)
   const disabledRef = useRef(disabled)
-  wRef.current = trackW
   onChangeRef.current = onChange
   disabledRef.current = disabled
 
   const updateFromX = (x: number) => {
     if (disabledRef.current) return
-    const ratio = clampN(x / Math.max(1, wRef.current), 0, 1)
+    // A tap can beat the first layout observation in mobile WebKit.
+    // Gesture x and the rendered track must use the same CSS pixels.
+    const width = Platform.OS === 'web' && track.current instanceof HTMLElement
+      ? track.current.getBoundingClientRect().width
+      : wRef.current
+    if (!width || width <= 0) return
+    const ratio = clampN(x / width, 0, 1)
     onChangeRef.current(Math.round(min + ratio * (max - min)))
   }
 
@@ -1817,7 +1905,8 @@ function PigmentSlider({
           accessibilityValue={{ min, max, now: value }}
           {...adjustable(value,min,max,step,onChange,disabled)}
           collapsable={false}
-          onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}
+          ref={track}
+          onLayout={(e) => { wRef.current = e.nativeEvent.layout.width }}
           style={{
             flex: 1,
             height: 44,
@@ -2062,7 +2151,7 @@ function ColorCraft({
           </View>
 
           {!evaluation && (
-            <View style={{ width: cardW, gap: 4 }}>
+            <View style={{ width: cardW, gap: 4, backgroundColor: '#EEF5F8F5', borderRadius: 13, padding: 5 }}>
               <PigmentSlider
                 testID="slider-hue"
                 label={c.hue}
@@ -2149,8 +2238,11 @@ function AngleCraft({
   const angleRef = useRef(angleDeg)
   angleRef.current = angleDeg
 
-  const refH = clampN(Math.round(maxH * 0.3), 92, 126)
-  const boardSize = Math.max(176, Math.min(maxW - 8, maxH - refH - 54, 286))
+  // Budget the entire 44 px nudge row and both 6 px gaps before sizing
+  // the slate. Moving the label left of the sample keeps every arm visible.
+  const refH = clampN(Math.round(maxH * (maxH < 340 ? .235 : .28)), 64, 126)
+  const boardSize = Math.max(110, Math.min(maxW - 8, maxH - refH - 56, 286))
+  const refW = Math.min(maxW - 8, Math.max(246,boardSize))
   const inner = Math.round(boardSize * INNER_FRAC)
   const off = Math.round(boardSize * INNER_OFFSET)
 
@@ -2195,7 +2287,7 @@ function AngleCraft({
     else onCta({ label: c.lockAngle, disabled: false, action: lock })
   }, [evaluation])
 
-  const refCx = boardSize * 0.5
+  const refCx = refW * 0.68
   const refCy = refH * 0.52
   const refR = Math.min(boardSize, refH) * 0.36
   const refBaseRad = (test.referenceBaseDeg * Math.PI) / 180
@@ -2217,7 +2309,7 @@ function AngleCraft({
       <View
         testID="angle-ref"
         style={{
-          width: boardSize,
+          width: refW,
           height: refH,
           borderRadius: 16,
           backgroundColor: navy,
@@ -2227,7 +2319,7 @@ function AngleCraft({
           boxShadow: '0 4px 12px rgba(7,21,47,0.32)',
         }}
       >
-        <Canvas style={{ width: boardSize, height: refH }} pointerEvents="none">
+        <Canvas style={{ width: refW, height: refH }} pointerEvents="none">
           <Path
             path={wedgePath(refCx, refCy, refR * 0.72, test.referenceBaseDeg, test.targetDeg)}
             color="rgba(255,194,26,0.28)"
@@ -2250,7 +2342,7 @@ function AngleCraft({
           />
           <Circle cx={refCx} cy={refCy} r={6} color={gold} />
         </Canvas>
-        <View style={{ position: 'absolute', left: 10, top: 6 }}>
+        <View style={{ position: 'absolute', left: 6, top: 0, bottom: 0, width: refW * .42, ...center }}>
           <T title size={15} color="#B8D4F5">
             {evaluation ? `${c.targetChip} ${test.targetDeg}°` : c.targetChip}
           </T>
@@ -2325,8 +2417,14 @@ function AngleCraft({
         </GestureDetector>
       </View>
 
-      {/* Fine Nudge Row */}
-      {!evaluation && (
+      {/* Keep the caliper in place when the adjustments turn into the readout. */}
+      {evaluation ? (
+        <View style={{height:44,...center}}>
+          <View style={{backgroundColor:navy,borderRadius:10,paddingHorizontal:14,paddingVertical:5}}>
+            <T title size={16} color={gold}>{c.yoursChip} {Math.round(evaluation.guessDeg)}°</T>
+          </View>
+        </View>
+      ) : (
         <View style={{ ...row, gap: 10 }}>
           <Tap
             testID="angle-dec"

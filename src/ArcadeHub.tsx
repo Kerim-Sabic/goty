@@ -5,6 +5,7 @@ import {ids,utcDate,type Mode,type GameId} from '../packages/game-core/common'
 import {gameRank,heroLevel,rankCosts,ranks} from '../packages/game-core/progress'
 import {T,Tap,CTA,Pic,IconFace,ArrowFace,white,ink,gold,colors,row,center,spread,fill,useScreen} from './ui'
 import {staffText} from './StaffCopy'
+import {precisionText} from './PrecisionCopy'
 import {ArcadeDisplay,gameProps,TerraceBase} from './ArcadeDisplay'
 import {Pin} from './Pin'
 import {Tabs,navy} from './Chrome'
@@ -110,6 +111,13 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
          <Pic name="crossing/rail" size={42} style={{height:14}}/>
          <T title verbatim size={compact?15:17} color={white}>{staffText(save.locale,'title')}</T>
          <T verbatim size={15} color={gold}>×5</T>
+       </View>
+     </Tap>:mode==='endless'&&chosen==='perfect'?<Tap face="blue" label={precisionText(save.locale,'title')} verbatim
+       testID="precision-entry" onPress={()=>go('PrecisionPractice')} style={{...center,minHeight:44}}>
+       <View style={{...row,gap:7,justifyContent:'center'}}>
+         <Pic name="games/chalk" size={30}/>
+         <T title verbatim size={compact?15:17} color={white}>{precisionText(save.locale,'title')}</T>
+         <T verbatim size={15} color={gold}>×3</T>
        </View>
      </Tap>:mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap face="blue" label="Switch variant" onPress={()=>choose(!alt)} style={center}>
        <T color={white} title size={compact?15:17}>{chosen==='nobody'?(alt?'Day stadium':'Night stadium'):(alt?'Four locks':'Single lock')}  ·  Switch</T>

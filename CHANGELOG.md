@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Precision practice
+
+- Try [three crafts at Meridian](design-log/precision/README.md), review the actual strokes and practise the weakest one again. The first mark and campaign stay unchanged.
+- Fixed the first hue adjustment on WebKit and kept angle controls in place when the answer appears. The [ordinary game checks](docs/perfect-controls.md) cover both touch and keyboard input.
+- [Practice checks](docs/precision-practice.md) covered four languages, 192 stopwatch cases and a keyboard retry. The full suite passed 665 checks with PostgreSQL.
+
 ## 2026-12-31 · Frontier playtest and Precision practice study
 
 - Verified `3eacf06` from a clean checkout with 655 passing tests including PostgreSQL. Three packages matched at 65,903,494 bytes. [Cold startup](docs/first-play.md) took 5.85 seconds to the first playable ruler in the throttled mobile check.

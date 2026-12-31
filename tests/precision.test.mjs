@@ -1,8 +1,8 @@
 // Only the private practice board uses these goals and marks.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {generate,solveTest,evaluateRound,validate} from '../packages/game-core/perfect.ts'
-import {generatePrecision,precisionEvaluation,precisionReview,precisionScore} from '../packages/game-core/precision.ts'
+import {generate,solveTest,evaluateRound,validate,evaluateTest,evaluateCircle} from '../packages/game-core/perfect.ts'
+import {generatePrecision,precisionEvaluation,precisionReview,precisionScore,gradePrecision,circleFit} from '../packages/game-core/precision.ts'
 import {threshold} from '../tools/perfect-threshold.mjs'
 
 test('practice is deterministic, varied and isolated from the original deal',()=>{
@@ -67,6 +67,36 @@ test('a smooth loop can miss its guide and a late stop is worth less than an exa
   assert.equal(tries[0],100)
   assert.equal(tries.at(-1),0)
   assert.deepEqual(tries,tries.toSorted((a,b)=>b-a))
+})
+
+test('the feedback chip and a replay agree on an off-centre stroke and all other crafts',()=>{
+  const kinds=new Set()
+  for(let seed=1;seed<=150;seed++){
+    for(const t of generatePrecision(seed,false).tests){
+      const move=solveTest(t)
+      if(t.kind==='circle'){
+        for(const p of move.points)p.x+=.047
+      }else if(t.kind==='stopwatch')move.stoppedMs+=730
+      else if(t.kind==='angle')move.angleDeg=Math.max(1,t.targetDeg-10)
+      else if(t.kind==='color')move.guess={...move.guess,h:(move.guess.h+20)%360}
+      else move.a={...move.a,y:move.a.y+.05}
+      const original=evaluateTest(t,move,'medium')
+      const grade=gradePrecision(t,original)
+      assert.deepEqual(grade,precisionEvaluation(t,move))
+      assert.ok(grade.score>=0&&grade.score<=100)
+      if(t.kind==='circle'){
+        assert.ok(grade.guideMiss>.15 && grade.guideMiss<.24)
+        assert.equal(grade.score,Math.round(original.score*circleFit(grade.guideMiss)))
+        assert.deepEqual(original,evaluateCircle(t,move,'medium'))
+      }
+      kinds.add(t.kind)
+    }
+  }
+  assert.equal(kinds.size,5)
+  assert.equal(circleFit(0),1)
+  assert.equal(circleFit(.46),0)
+  assert.equal(circleFit(3),0)
+  assert.throws(()=>gradePrecision({kind:'angle'},{kind:'slice'}),/Wrong craft/)
 })
 
 test('the threshold learner uses complete boards and scores a separate sample',()=>{

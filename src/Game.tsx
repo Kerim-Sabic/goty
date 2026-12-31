@@ -37,6 +37,7 @@ import {Events,EventCrest} from './Events'
 import {readIsland,heldTiles,islandChallenge,type IslandCard} from '../packages/game-core/postcard'
 import {Hero,Treasure,Collections,Character,heroPic} from './Lodge'
 import {StaffTrial} from './StaffTrial'
+import {PrecisionPractice} from './PrecisionPractice'
 import {Play,Results} from './ArcadeHub'
 import {TerraceClock,gameProps} from './ArcadeDisplay'
 import {Moment} from './Moment'
@@ -259,17 +260,25 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    outfitFocus.current=undefined
    if(Platform.OS==='web')document.querySelector<HTMLElement>('[data-testid="outfit-earned-'+family+'"]')?.focus()
  },[page])
+ const practiceKeyboard=useRef(false)
  const tabFocus=useRef<string|undefined>(undefined)
  useLayoutEffect(()=>{
    const name=tabFocus.current
    tabFocus.current=undefined
    if(Platform.OS==='web'&&name===page){
      document.querySelector<HTMLElement>('[data-testid="tab-'+name+'"]')?.focus({preventScroll:true})
+   }else if(Platform.OS==='web' && page==='Play' && practiceKeyboard.current){
+     practiceKeyboard.current=false
+     document.querySelector<HTMLElement>('[data-testid="precision-entry"]')?.focus()
    }
  },[page])
  function go(where:string){
    tabFocus.current=Platform.OS==='web'&&document.activeElement?.getAttribute('data-testid')==='tab-'+where?where:undefined
    if(where==='StaffTrial')pick('scale')
+   if(where==='PrecisionPractice'){
+     practiceKeyboard.current=Platform.OS==='web' && !!document.activeElement?.matches('[data-testid="precision-entry"]:focus-visible')
+     pick('perfect')
+   }
    if(where==='Survey'){
      fromGrove.current=page==='Map'
      if(fromGrove.current){runCapture(false);setPage('Survey');return}
@@ -341,7 +350,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(page==='Play'||page==='Hero'||page==='Crew'){go('Map');return true}
      if(page==='PetalWardrobe'){go(petalOrigin.current);return true}
      if(page==='CanalArrival'){closeCanal();return true}
-     if(page==='StaffTrial'){go('Play');return true}
+     if(page==='StaffTrial'||page==='PrecisionPractice'){go('Play');return true}
      if(page==='Survey'){leaveSurvey();return true}
      if(page==='Market'){go('Garden');return true}
      if(page==='RouteRound'||page==='Garden'){go('Expedition');return true}
@@ -551,7 +560,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    }
  },[])
  useEffect(()=>{
-   const bed=page==='Round'||page==='RouteRound'||page==='Survey'||page==='StaffTrial'?'land-scale':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:phase==='night'?'night':'sky'
+   const bed=page==='Round'||page==='RouteRound'||page==='Survey'||page==='StaffTrial'?'land-scale':page==='PrecisionPractice'?'land-perfect':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:phase==='night'?'night':'sky'
    if(!['LiveSiege','SiegeMatch'].includes(page))ambient(bed)
    const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld({...j,save:mirrorRights(j.save,j.save.owned)},current(worldOf(j))))}
    const b=AppState.addEventListener('change',s=>{
@@ -856,6 +865,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    </View>
    </ScrollView>
   </View>
+  if(page==='PrecisionPractice')return <PrecisionPractice keyboard={practiceKeyboard} locale={save.locale} back={()=>go('Play')}/>
   if(page==='StaffTrial')return <StaffTrial locale={save.locale} back={()=>go('Play')}/>
   if(page==='Play')return <Play {...hub} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={launch}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>

@@ -46,6 +46,10 @@ export function guideError(test: CircleTest, e: CircleEvaluation) {
   return (Math.hypot(e.fitted.cx - x, e.fitted.cy - y) + Math.abs(e.fitted.r - test.targetRadius)) / test.targetRadius
 }
 
+export function circleFit(guideMiss: number) {
+  return clamp(1 - (guideMiss / .46) ** 3, 0, 1)
+}
+
 // Soft near the target, then a fast drop. Keep a perfect mark for exact work.
 export function precisionMark(e: TestEvaluation, guideMiss = 0) {
   let fraction = 0
@@ -54,11 +58,10 @@ export function precisionMark(e: TestEvaluation, guideMiss = 0) {
     case 'slice': fraction = e.crossed ? Math.abs(e.ratioA - .5) / .185 : 1; break
     case 'color': fraction = Math.max(0, e.deltaE - .006) / .181; break
     case 'stopwatch': fraction = Math.max(0, Math.abs(e.diffMs) - 15) / 1500; break
-    case 'circle': fraction = guideMiss / .46
+    case 'circle': return Math.min(e.score === 100 && guideMiss <= .025 ? 100 : 99,
+      points(e.score * circleFit(guideMiss)))
   }
-  const base = e.kind === 'circle' ? e.score : 100
-  const full = e.score === 100 && (e.kind !== 'circle' || guideMiss <= .025)
-  return Math.min(full ? 100 : 99, points(base * clamp(1 - fraction ** 3, 0, 1)))
+  return Math.min(e.score === 100 ? 100 : 99, points(100 * clamp(1 - fraction ** 3, 0, 1)))
 }
 
 export function precisionEvaluation(test: PrecisionTest, move: PerfectMove): PracticeEvaluation {
@@ -67,6 +70,11 @@ export function precisionEvaluation(test: PrecisionTest, move: PerfectMove): Pra
     ? evaluateStopwatch(test, move, 'medium')
     : test.kind !== 'stopwatch' ? evaluateTest(test, move, 'medium') : null
   if (!e) throw new Error('Missing craft')
+  return gradePrecision(test, e)
+}
+
+export function gradePrecision(test: PrecisionTest, e: TestEvaluation): PracticeEvaluation {
+  if (e.kind !== test.kind) throw new Error('Wrong craft')
   const guideMiss = test.kind === 'circle' && e.kind === 'circle' ? guideError(test, e) : undefined
   return {...e, score: precisionMark(e, guideMiss), ...(guideMiss === undefined ? {} : {guideMiss})}
 }
