@@ -13,9 +13,9 @@ export function backend(){
  if(!db)db=createClient(url,key,{auth:{storage:localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:Platform.OS==='web'}})
  return db
 }
-export async function userId(){
+export async function userId(forStore=false){
  const {data,error}=await backend().auth.getUser()
- if(error||!data.user)throw Error('Choose Save your land to connect your account.')
+ if(error||!data.user||forStore&&data.user.app_metadata?.erasing===true)throw Error('Choose Save your land to connect your account.')
  return data.user.id
 }
 export async function requestSave(email:string,shouldCreateUser=true){

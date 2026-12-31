@@ -84,7 +84,7 @@ let transacting=false
 async function withStore<T>(owner:string,run:(rc:Client,check:()=>Promise<void>)=>Promise<T>):Promise<T>{
  if(!canBuy||!key||!owner)throw new StoreError(unavailable)
  const work=tail.then(async()=>{
-  if(await userId()!==owner)throw new StoreError(account)
+  if(await userId(true)!==owner)throw new StoreError(account)
   const {default:rc}=await import('react-native-purchases')
   const ready=await rc.isConfigured()
   await sameUser(owner)
@@ -101,6 +101,24 @@ async function withStore<T>(owner:string,run:(rc:Client,check:()=>Promise<void>)
   const result=await run(rc,check)
   await check()
   return result
+ })
+ tail=work.then(()=>{},()=>{})
+ return work
+}
+
+// Serialize detachment with every operation that changes the native billing
+// identity. A later sign-in must never log out the wrong store account.
+export function detachForDeletion(owner:string,remove:()=>Promise<void>){
+ if(!canBuy)return remove()
+ const work=tail.then(async()=>{
+   if(!owner||owner!==await userId())throw new StoreError(account)
+   const {default:rc}=await import('react-native-purchases')
+   if(await rc.isConfigured()&&await rc.getAppUserID()===owner){
+     await sameUser(owner)
+     await rc.logOut()
+   }
+   await sameUser(owner)
+   await remove()
  })
  tail=work.then(()=>{},()=>{})
  return work

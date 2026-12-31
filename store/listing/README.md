@@ -54,7 +54,7 @@ The app itself ships en, bs, hr and sr (`src/Arcade.tsx`), independent of store 
 - Google: deletion must be available in the app **and** on an external web page, entered in the Data safety form. [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311), [deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111).
 - In the build, use Settings → Save your land → Delete account → I understand → Permanently delete cloud account (`src/Account.tsx`). The `account-delete` edge function deletes the auth user. Ten of the twelve tables erase by foreign-key cascade, `play_docs` is scrubbed by the `play_user_gone` trigger and `play_snapshots` holds counts only. The test checks this against the migrations.
 - A web page exists as a playtest notice: `public/delete-account.html`.
-- **Open:** host that page at a public HTTPS address and rewrite its playtest wording. The function does not delete the RevenueCat customer record, and Google asks developers to request deletion from their service providers. Deletion is untested against a real project (NEEDED.md). A retention statement is missing.
+- **Open:** host that page at a public HTTPS address and rewrite its playtest wording. The [RevenueCat customer removal path](../../docs/erasure-gate.md) requires separate server configuration and a verified provider project. The account-only path applies when no billing service is configured. Deletion is untested against a real project (NEEDED.md). A retention statement is missing.
 
 ## Provisional privacy and data flow (from code and config on this date)
 

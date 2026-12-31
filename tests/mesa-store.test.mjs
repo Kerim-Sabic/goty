@@ -18,6 +18,7 @@ const rc={
  isConfigured:async()=>!!state.active,
  configure:({appUserID})=>{state.active=appUserID},
  getAppUserID:async()=>state.active,
+ logOut:async()=>{state.calls.push(['detach',state.active]);await state.detach?.();state.active='anonymous'},
  logIn:async user=>{state.active=user;await state.login?.()},
  getOfferings:async()=>{
   await state.list?.()
@@ -48,7 +49,7 @@ const cloud={
   return {data:{owned:state.owned},error:state.error}
  }}
 }
-globalThis.__witlandsStore={rc,cloud,user:async()=>state.user}
+globalThis.__witlandsStore={rc,cloud,user:async forStore=>{if(forStore&&state.erasing)throw Error('pending');return state.user}}
 const replacements=new Map([
  ['react-native',"export const Platform={OS:'web'}"],
  ['react-native-purchases','export default globalThis.__witlandsStore.rc'],
@@ -64,7 +65,7 @@ const hooks=registerHooks({resolve(name,context,next){
 const env='EXPO_PUBLIC_REVENUECAT_WEB'
 const original=process.env[env]
 process.env[env]='local-fixture'
-const {prices,checkout,refreshRights,billingPortal,storeMessage,purchasePending,clearPendingPurchases}=await import('../src/checkout.ts')
+const {prices,checkout,refreshRights,billingPortal,storeMessage,purchasePending,clearPendingPurchases,detachForDeletion}=await import('../src/checkout.ts')
 if(original===undefined)delete process.env[env]
 else process.env[env]=original
 after(()=>{hooks.deregister();delete globalThis.__witlandsStore})
@@ -437,4 +438,26 @@ test('archive and outfits have twelve named months in all four languages',()=>{
  assert.equal(monthNames.bs[0],'Januar')
  assert.equal(monthNames.hr[11],'Prosinac')
  assert.equal(monthNames.sr[11],'Децембар')
+})
+
+test('deletion releases only the matching store account, before the server request',async()=>{
+ state.active=owner
+ await detachForDeletion(owner,async()=>state.calls.push(['request',state.active]))
+ assert.deepEqual(state.calls,[['detach',owner],['request','anonymous']])
+ state.calls=[]
+ state.active='another-player'
+ await detachForDeletion(owner,async()=>state.calls.push(['request',state.active]))
+ assert.deepEqual(state.calls,[['request','another-player']])
+})
+
+test('store operations cannot reattach an erasing identity or delete after a session switch',async()=>{
+ state.active=owner
+ state.detach=async()=>{state.user='another-player'}
+ let attempts=0
+ await assert.rejects(detachForDeletion(owner,async()=>{attempts++}))
+ assert.equal(attempts,0)
+ state.user=owner
+ state.erasing=true
+ await assert.rejects(billingPortal(owner))
+ assert.equal(state.active,'anonymous')
 })

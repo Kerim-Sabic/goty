@@ -218,8 +218,9 @@ test('proposed store answers use the types and purposes the forms offer', () => 
 
 test('open points in the README still describe the code', () => {
   // Each note is kept only while the code still behaves that way.
-  if (!/revenuecat/i.test(source('supabase', 'functions', 'account-delete', 'index.ts')))
-    assert.match(readme, /does not delete the RevenueCat customer record/)
+  assert.match(source('supabase', 'functions', 'account-delete', 'index.ts'), /accountErasure\(/)
+  assert.match(source('server', 'accountErasure.ts'), /REVENUECAT_ERASE_V2/)
+  assert.match(readme, /docs\/erasure-gate\.md/)
   if (/privacy&&<Option label="Privacy and data"/.test(source('src', 'Shop.tsx')))
     assert.match(readme, /EXPO_PUBLIC_WEB_URL/)
   if (/!owner\)throw new StoreError/.test(source('src', 'checkout.ts')))

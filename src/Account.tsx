@@ -7,7 +7,7 @@ import {backend,cloudBackup,configured,requireSession,confirmSave,removeAccount,
 import type {Journey} from './campaign'
 import {publicBackup} from '../packages/game-core/backup'
 import {reminder} from './reminder'
-import {clearPendingPurchases} from './checkout'
+import {clearPendingPurchases,detachForDeletion} from './checkout'
 
 // A pending write outlives Back and remount. Never replay it on a deadline.
 const writes=new Map<string,Promise<void>>()
@@ -130,7 +130,7 @@ export function Account({save,restore,manage,owner,deleted,connecting}:Props){
    await requireSession(owner)
    if(!active())return
    if(intent==='delete'){
-    await removeAccount(owner)
+    await detachForDeletion(owner,()=>removeAccount(owner))
     clearPendingPurchases(owner)
     const current=(await backend().auth.getSession()).data.session
     if(!current||active()&&current.user.id===owner)deleted?.()

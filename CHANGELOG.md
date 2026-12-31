@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Customer identity after 311f118
+
+- [Account erasure](docs/erasure-gate.md) now detaches an active store session before the deletion request. The opt-in server flow checks provider identity and aliases, protects pending customers from late events, and requires confirmation before removing the auth account.
+- [Purchase reconciliation](docs/purchase-sync.md) handles both legs of a transfer, rejects stale identities and skips reads for absent accounts. The live provider remains disconnected. Staging, alias and cross-device tests are outstanding.
+
 ## 2026-12-31 · Meridian after 889fb24
 
 - Added [Sky Station and Clockwork Concert](design-log/meridian/README.md). The first four outfits unlock through skill or exploration. The other four are previews. The hero, island and personal backup keep the selected outfit across family changes. No store SKU or public identity changes.

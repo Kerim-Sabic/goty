@@ -39,6 +39,8 @@ For Realtime, require authenticated private channels and test both a permitted a
 
 Use `REVENUECAT_REST_V1` and a separate `REVENUECAT_WEBHOOK_AUTH` only in the purchases function. Configure the matching full Authorization value for the webhook. Set `ALLOW_SANDBOX=true` only in the isolated test environment. Use the signed-in player's UUID as the app user ID and check product identifiers in a real subscriber response.
 
+Before connecting payments, configure and exercise [account removal](erasure-gate.md) and [transfer reconciliation](purchase-sync.md) on the same isolated project. A billing deployment missing the v2 erasure configuration rejects account removal. Keep it out of release.
+
 | Offer | Required identifier and class |
 | --- | --- |
 | Celestial heroes | `divine-knight`, `divine-mage`, `divine-rogue`, `divine-barbarian` as non-subscriptions |

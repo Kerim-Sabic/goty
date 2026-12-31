@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 15:06:22 UTC · Wall time elapsed 2h 34m 9s · Remaining 45h 25m 51s
+Checkpoint 2026-12-31 15:14:16 UTC · Wall time elapsed 2h 42m 3s · Remaining 45h 17m 57s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,4 +16,4 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-Remote checked at `889fb24`. GitHub main verified at d1498ce. A clean checkout passed 525 tests including PostgreSQL. The 745-file package was reproducible over three runs, with eight first crossings, eight expeditions, four withheld image requests and both browser sound checks after extraction. Fresh Expo Android and iOS exports succeeded. Meridian art is on the development branch. Ten new wardrobe journeys with 128 equipment changes passed. Next work covers manual cheer audio, customer erasure and new realm collections. The ranked schedule is off. No merchant, deployment or signing work is claimed.
+Remote checked at `311f118`. Meridian and Station sounds verified remotely on development. The latest local integration ran 561 tests with PostgreSQL, including uncommitted trial and Emberfall checks. The two new server handlers passed an interleaved renewal and transfer rehearsal. All five edge functions passed Deno type checking. Four browser profiles exercised 114 intercepted requests. No provider or production writes. Next work covers Emberfall, gameplay capture, and blind strategy calibration. Main is d1498ce with 525 tests from a clean checkout.

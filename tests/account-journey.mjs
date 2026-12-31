@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {resolve,sep} from 'node:path'
 import {chromium,webkit} from 'playwright'
 const baseline=process.argv.includes('--before')
-const root='.cache/quality/mesa/account/'+(baseline?'before':'after')
+const root='.cache/quality/mesa/account/'+(baseline?'before':process.argv.includes('--erasure')?'erasure':'after')
 const origin='http://127.0.0.1:8351',api='http://127.0.0.1:8188'
 const journey='witlands.journey.2'
 const user=n=>({id:'00000000-0000-4000-8000-00000000000'+n,email:'player'+n+'@example.invalid',role:'authenticated',aud:'authenticated',app_metadata:{provider:'email'},user_metadata:{}})
