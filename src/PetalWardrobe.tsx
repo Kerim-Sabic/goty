@@ -99,7 +99,8 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
  const [cheer,play]=useState(0)
  const lastCheer=useRef(0)
  const still=calm||reduced
- const voice=!still&&(look.set==='ridge'||look.set==='station')?look.set+'-'+look.index:undefined
+ const bank=look.set==='survey'?'winter':look.set==='ridge'||look.set==='station'||look.set==='kiln'?look.set:undefined
+ const voice=still||!bank?undefined:bank+'-'+look.index
  useEffect(()=>{if(voice!==undefined)prepareCheer(voice)},[voice])
  useEffect(()=>{
    const fresh=cheer!==lastCheer.current

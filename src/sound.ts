@@ -11,6 +11,14 @@ import {scoreForeground,lowerScore} from './score'
 import {onAudioRetry,sustain} from './audioRecovery'
 
 const cheers:Record<string,number[]>={
+ 'kiln-0':[require('../assets/kiln/kiln-0-0.mp3'),require('../assets/kiln/kiln-0-1.mp3')],
+ 'kiln-1':[require('../assets/kiln/kiln-1-0.mp3'),require('../assets/kiln/kiln-1-1.mp3')],
+ 'kiln-2':[require('../assets/kiln/kiln-2-0.mp3'),require('../assets/kiln/kiln-2-1.mp3')],
+ 'kiln-3':[require('../assets/kiln/kiln-3-0.mp3'),require('../assets/kiln/kiln-3-1.mp3')],
+ 'winter-0':[require('../assets/winter/winter-0-0.mp3'),require('../assets/winter/winter-0-1.mp3')],
+ 'winter-1':[require('../assets/winter/winter-1-0.mp3'),require('../assets/winter/winter-1-1.mp3')],
+ 'winter-2':[require('../assets/winter/winter-2-0.mp3'),require('../assets/winter/winter-2-1.mp3')],
+ 'winter-3':[require('../assets/winter/winter-3-0.mp3'),require('../assets/winter/winter-3-1.mp3')],
  'station-0':[require('../assets/station/station-0-0.mp3'),require('../assets/station/station-0-1.mp3')],
  'station-1':[require('../assets/station/station-1-0.mp3'),require('../assets/station/station-1-1.mp3')],
  'station-2':[require('../assets/station/station-2-0.mp3'),require('../assets/station/station-2-1.mp3')],

@@ -1,0 +1,393 @@
+{
+  "rate": 48000,
+  "kbps": 96,
+  "channels": 1,
+  "timelineMs": 1670,
+  "level": 0.33,
+  "names": [
+    "Fjord Ranger",
+    "Snow Archivist",
+    "Glacier Skater",
+    "Cabin Builder"
+  ],
+  "bytes": 166248,
+  "overlapPeakDb": -15.357,
+  "takes": [
+    {
+      "file": "winter-0-0.mp3",
+      "bytes": 20781,
+      "sha256": "2caae8ec6e9fe1912217e0ebaf7265233b4a6909fb5fd0ff87cecaf2ed7771d1",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 95.771,
+      "peakDb": -10.21,
+      "truePeakDb": -10.208,
+      "k50Db": -18.295,
+      "rmsDb": -29.491,
+      "dc": 8e-07,
+      "edgeDb": -139.535,
+      "look": 0,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "fringe",
+          "atMs": 203,
+          "peakMs": 233.6,
+          "k50Db": -25.96
+        },
+        {
+          "frame": 4,
+          "action": "floe",
+          "atMs": 621,
+          "peakMs": 629.46,
+          "k50Db": -18.3
+        },
+        {
+          "frame": 5,
+          "action": "seal",
+          "atMs": 760,
+          "peakMs": 735.23,
+          "k50Db": -22.55
+        },
+        {
+          "frame": 8,
+          "action": "towel",
+          "atMs": 1177,
+          "peakMs": 1205.75,
+          "k50Db": -25.86
+        }
+      ]
+    },
+    {
+      "file": "winter-0-1.mp3",
+      "bytes": 20781,
+      "sha256": "f1c8371643f0078e9982e46f8634f46dc1810145eb51787a69a2838b3958cd36",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 96.354,
+      "peakDb": -11.042,
+      "truePeakDb": -11.041,
+      "k50Db": -18.295,
+      "rmsDb": -28.767,
+      "dc": -9.3e-07,
+      "edgeDb": -149.847,
+      "look": 0,
+      "take": 1,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "fringe",
+          "atMs": 203,
+          "peakMs": 202.6,
+          "k50Db": -25.18
+        },
+        {
+          "frame": 4,
+          "action": "floe",
+          "atMs": 621,
+          "peakMs": 630.19,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 5,
+          "action": "seal",
+          "atMs": 760,
+          "peakMs": 742.9,
+          "k50Db": -22.02
+        },
+        {
+          "frame": 8,
+          "action": "towel",
+          "atMs": 1177,
+          "peakMs": 1155.67,
+          "k50Db": -25.88
+        }
+      ]
+    },
+    {
+      "file": "winter-1-0.mp3",
+      "bytes": 20781,
+      "sha256": "1e7a277510abd7597797faa9d2ebdbd9453517e3bf0cf958ce3876ddeb2ec2e2",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 118.146,
+      "peakDb": -8.771,
+      "truePeakDb": -8.768,
+      "k50Db": -18.318,
+      "rmsDb": -31.44,
+      "dc": 6.1e-07,
+      "edgeDb": -159.807,
+      "look": 1,
+      "take": 0,
+      "atDefaultK50Db": -30.11,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "page",
+          "atMs": 342,
+          "peakMs": 354.48,
+          "k50Db": -25.47
+        },
+        {
+          "frame": 3,
+          "action": "vole",
+          "atMs": 482,
+          "peakMs": 478.67,
+          "k50Db": -28.82
+        },
+        {
+          "frame": 5,
+          "action": "stamp",
+          "atMs": 760,
+          "peakMs": 768.4,
+          "k50Db": -18.32
+        },
+        {
+          "frame": 8,
+          "action": "powder",
+          "atMs": 1177,
+          "peakMs": 1146.56,
+          "k50Db": -26.03
+        }
+      ]
+    },
+    {
+      "file": "winter-1-1.mp3",
+      "bytes": 20781,
+      "sha256": "482df11ad4ed6fc9f548b6668bcbf884ca2ff070e55ef9bd081338f5e7e89ea7",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 105.667,
+      "peakDb": -9.205,
+      "truePeakDb": -9.205,
+      "k50Db": -18.272,
+      "rmsDb": -30.567,
+      "dc": 1.6e-07,
+      "edgeDb": -156.079,
+      "look": 1,
+      "take": 1,
+      "atDefaultK50Db": -30.06,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "page",
+          "atMs": 342,
+          "peakMs": 345.54,
+          "k50Db": -23.14
+        },
+        {
+          "frame": 3,
+          "action": "vole",
+          "atMs": 482,
+          "peakMs": 477.29,
+          "k50Db": -27.51
+        },
+        {
+          "frame": 5,
+          "action": "stamp",
+          "atMs": 760,
+          "peakMs": 773.19,
+          "k50Db": -18.27
+        },
+        {
+          "frame": 8,
+          "action": "powder",
+          "atMs": 1177,
+          "peakMs": 1202.71,
+          "k50Db": -25.34
+        }
+      ]
+    },
+    {
+      "file": "winter-2-0.mp3",
+      "bytes": 20781,
+      "sha256": "1ad316db231d88bb8c477d95b085457e8efe3c371fbe3e74931381f13ecb8511",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 26.312,
+      "peakDb": -10.552,
+      "truePeakDb": -10.544,
+      "k50Db": -18.342,
+      "rmsDb": -26.722,
+      "dc": -3.9e-07,
+      "edgeDb": -105.18,
+      "look": 2,
+      "take": 0,
+      "atDefaultK50Db": -30.13,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "first edge",
+          "atMs": 342,
+          "peakMs": 331.58,
+          "k50Db": -20.07
+        },
+        {
+          "frame": 5,
+          "action": "cross",
+          "atMs": 760,
+          "peakMs": 767.29,
+          "k50Db": -23.18
+        },
+        {
+          "frame": 7,
+          "action": "return edge",
+          "atMs": 1038,
+          "peakMs": 1055.98,
+          "k50Db": -20.2
+        },
+        {
+          "frame": 10,
+          "action": "stop",
+          "atMs": 1456,
+          "peakMs": 1472.56,
+          "k50Db": -18.34
+        }
+      ]
+    },
+    {
+      "file": "winter-2-1.mp3",
+      "bytes": 20781,
+      "sha256": "9b9364ca07d1685101fc86032de9b7a172835e080997999fa41317006400485f",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 78.0,
+      "peakDb": -8.902,
+      "truePeakDb": -8.9,
+      "k50Db": -18.294,
+      "rmsDb": -26.532,
+      "dc": -6e-07,
+      "edgeDb": -124.935,
+      "look": 2,
+      "take": 1,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "first edge",
+          "atMs": 342,
+          "peakMs": 339.06,
+          "k50Db": -20.04
+        },
+        {
+          "frame": 5,
+          "action": "cross",
+          "atMs": 760,
+          "peakMs": 763.98,
+          "k50Db": -23.69
+        },
+        {
+          "frame": 7,
+          "action": "return edge",
+          "atMs": 1038,
+          "peakMs": 1033.17,
+          "k50Db": -19.76
+        },
+        {
+          "frame": 10,
+          "action": "stop",
+          "atMs": 1456,
+          "peakMs": 1468.85,
+          "k50Db": -18.29
+        }
+      ]
+    },
+    {
+      "file": "winter-3-0.mp3",
+      "bytes": 20781,
+      "sha256": "8a6ee0d06d2a6284d8952832c514d481cbbb7be3331476d4945c5fdd549aa35c",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 104.312,
+      "peakDb": -10.552,
+      "truePeakDb": -10.548,
+      "k50Db": -18.288,
+      "rmsDb": -28.779,
+      "dc": 1.5e-07,
+      "edgeDb": -124.803,
+      "look": 3,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "lift",
+          "atMs": 342,
+          "peakMs": 359.94,
+          "k50Db": -24.2
+        },
+        {
+          "frame": 5,
+          "action": "roof",
+          "atMs": 760,
+          "peakMs": 766.62,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 7,
+          "action": "puff",
+          "atMs": 1038,
+          "peakMs": 1039.52,
+          "k50Db": -21.31
+        },
+        {
+          "frame": 10,
+          "action": "paws",
+          "atMs": 1456,
+          "peakMs": 1476.38,
+          "k50Db": -26.49
+        }
+      ]
+    },
+    {
+      "file": "winter-3-1.mp3",
+      "bytes": 20781,
+      "sha256": "9809935d53a35e8dce66ae69cdbf39f65949f80eee080e258335ec1771b7c72a",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 104.708,
+      "peakDb": -10.556,
+      "truePeakDb": -10.553,
+      "k50Db": -18.292,
+      "rmsDb": -27.822,
+      "dc": 1.4e-07,
+      "edgeDb": -147.347,
+      "look": 3,
+      "take": 1,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "lift",
+          "atMs": 342,
+          "peakMs": 352.77,
+          "k50Db": -23.77
+        },
+        {
+          "frame": 5,
+          "action": "roof",
+          "atMs": 760,
+          "peakMs": 766.31,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 7,
+          "action": "puff",
+          "atMs": 1038,
+          "peakMs": 1031.38,
+          "k50Db": -20.72
+        },
+        {
+          "frame": 10,
+          "action": "paws",
+          "atMs": 1456,
+          "peakMs": 1456.65,
+          "k50Db": -26.04
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "rate": 48000,
+  "kbps": 96,
+  "channels": 1,
+  "timelineMs": 1670,
+  "level": 0.33,
+  "names": [
+    "Glaze Keeper",
+    "Smoke Calligrapher",
+    "Coal Sparrow",
+    "Clay Turner"
+  ],
+  "bytes": 166248,
+  "overlapPeakDb": -15.944,
+  "takes": [
+    {
+      "file": "kiln-0-0.mp3",
+      "bytes": 20781,
+      "sha256": "20c31e7820f830e354fc90d7329924aef6455835fec588214702f447ff2cb35d",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 65.292,
+      "peakDb": -10.365,
+      "truePeakDb": -10.358,
+      "k50Db": -18.297,
+      "rmsDb": -29.506,
+      "dc": 1.03e-06,
+      "edgeDb": -121.338,
+      "look": 0,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "clay",
+          "atMs": 342,
+          "peakMs": 347.88,
+          "k50Db": -20.75
+        },
+        {
+          "frame": 5,
+          "action": "cup",
+          "atMs": 760,
+          "peakMs": 764.9,
+          "k50Db": -18.3
+        },
+        {
+          "frame": 7,
+          "action": "glaze",
+          "atMs": 1038,
+          "peakMs": 1044.67,
+          "k50Db": -29.22
+        },
+        {
+          "frame": 10,
+          "action": "nest",
+          "atMs": 1456,
+          "peakMs": 1462.94,
+          "k50Db": -23.4
+        }
+      ]
+    },
+    {
+      "file": "kiln-0-1.mp3",
+      "bytes": 20781,
+      "sha256": "071b2975ba338dd1580f4727d8fbb6ea387e1c93ac202824d16fd90f806f2899",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 57.25,
+      "peakDb": -10.937,
+      "truePeakDb": -10.922,
+      "k50Db": -18.289,
+      "rmsDb": -29.432,
+      "dc": 9e-08,
+      "edgeDb": -126.327,
+      "look": 0,
+      "take": 1,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "clay",
+          "atMs": 342,
+          "peakMs": 348.44,
+          "k50Db": -20.6
+        },
+        {
+          "frame": 5,
+          "action": "cup",
+          "atMs": 760,
+          "peakMs": 766.31,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 7,
+          "action": "glaze",
+          "atMs": 1038,
+          "peakMs": 1043.58,
+          "k50Db": -28.23
+        },
+        {
+          "frame": 10,
+          "action": "nest",
+          "atMs": 1456,
+          "peakMs": 1467.35,
+          "k50Db": -23.36
+        }
+      ]
+    },
+    {
+      "file": "kiln-1-0.mp3",
+      "bytes": 20781,
+      "sha256": "24a14b85a12ec6cbc43403e6d390ff4972c243b1b126d78ee118aa0e28504760",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 134.167,
+      "peakDb": -8.705,
+      "truePeakDb": -8.688,
+      "k50Db": -18.288,
+      "rmsDb": -26.897,
+      "dc": 7.1e-07,
+      "edgeDb": -200.0,
+      "look": 1,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "moth",
+          "atMs": 342,
+          "peakMs": 339.88,
+          "k50Db": -22.71
+        },
+        {
+          "frame": 4,
+          "action": "ink",
+          "atMs": 621,
+          "peakMs": 632.81,
+          "k50Db": -19.31
+        },
+        {
+          "frame": 6,
+          "action": "curl",
+          "atMs": 899,
+          "peakMs": 891.42,
+          "k50Db": -20.24
+        },
+        {
+          "frame": 8,
+          "action": "leaf",
+          "atMs": 1177,
+          "peakMs": 1174.88,
+          "k50Db": -18.29
+        }
+      ]
+    },
+    {
+      "file": "kiln-1-1.mp3",
+      "bytes": 20781,
+      "sha256": "f1107a85b4779b89949bb3c97e9faa7ee992b3d58adc20712d36a0d08cf06606",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 144.562,
+      "peakDb": -9.573,
+      "truePeakDb": -9.573,
+      "k50Db": -18.315,
+      "rmsDb": -26.151,
+      "dc": 1.3e-07,
+      "edgeDb": -200.0,
+      "look": 1,
+      "take": 1,
+      "atDefaultK50Db": -30.1,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "moth",
+          "atMs": 342,
+          "peakMs": 343.88,
+          "k50Db": -22.22
+        },
+        {
+          "frame": 4,
+          "action": "ink",
+          "atMs": 621,
+          "peakMs": 611.56,
+          "k50Db": -18.32
+        },
+        {
+          "frame": 6,
+          "action": "curl",
+          "atMs": 899,
+          "peakMs": 880.85,
+          "k50Db": -20.35
+        },
+        {
+          "frame": 8,
+          "action": "leaf",
+          "atMs": 1177,
+          "peakMs": 1188.19,
+          "k50Db": -20.09
+        }
+      ]
+    },
+    {
+      "file": "kiln-2-0.mp3",
+      "bytes": 20781,
+      "sha256": "7ce7a6ca94ed6ebf06d8900f739bb7d37ac08694102ef86a889aba710404b28e",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 194.333,
+      "peakDb": -9.948,
+      "truePeakDb": -9.948,
+      "k50Db": -18.287,
+      "rmsDb": -30.168,
+      "dc": -4.7e-07,
+      "edgeDb": -200.0,
+      "look": 2,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "fan",
+          "atMs": 342,
+          "peakMs": 330.0,
+          "k50Db": -26.79
+        },
+        {
+          "frame": 3,
+          "action": "peck",
+          "atMs": 482,
+          "peakMs": 497.71,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 5,
+          "action": "split",
+          "atMs": 760,
+          "peakMs": 764.46,
+          "k50Db": -22.12
+        },
+        {
+          "frame": 7,
+          "action": "finch",
+          "atMs": 1038,
+          "peakMs": 1044.35,
+          "k50Db": -20.91
+        }
+      ]
+    },
+    {
+      "file": "kiln-2-1.mp3",
+      "bytes": 20781,
+      "sha256": "d63d7480f71a01eb886cb7487de415ecec5af075367e90074b30dbe2813c9b13",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 193.917,
+      "peakDb": -10.035,
+      "truePeakDb": -10.028,
+      "k50Db": -18.313,
+      "rmsDb": -29.348,
+      "dc": 6.2e-07,
+      "edgeDb": -200.0,
+      "look": 2,
+      "take": 1,
+      "atDefaultK50Db": -30.1,
+      "accents": [
+        {
+          "frame": 2,
+          "action": "fan",
+          "atMs": 342,
+          "peakMs": 370.85,
+          "k50Db": -25.6
+        },
+        {
+          "frame": 3,
+          "action": "peck",
+          "atMs": 482,
+          "peakMs": 489.29,
+          "k50Db": -18.31
+        },
+        {
+          "frame": 5,
+          "action": "split",
+          "atMs": 760,
+          "peakMs": 766.08,
+          "k50Db": -21.2
+        },
+        {
+          "frame": 7,
+          "action": "finch",
+          "atMs": 1038,
+          "peakMs": 1042.27,
+          "k50Db": -20.86
+        }
+      ]
+    },
+    {
+      "file": "kiln-3-0.mp3",
+      "bytes": 20781,
+      "sha256": "856838b732b77742e06861d295e68a5f990842bcbf107418a7a7bcbddbf5e97a",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 130.312,
+      "peakDb": -9.763,
+      "truePeakDb": -9.761,
+      "k50Db": -18.289,
+      "rmsDb": -26.317,
+      "dc": 8.7e-07,
+      "edgeDb": -163.676,
+      "look": 3,
+      "take": 0,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "mitt",
+          "atMs": 203,
+          "peakMs": 208.71,
+          "k50Db": -19.07
+        },
+        {
+          "frame": 4,
+          "action": "wobble",
+          "atMs": 621,
+          "peakMs": 631.4,
+          "k50Db": -18.55
+        },
+        {
+          "frame": 7,
+          "action": "correct",
+          "atMs": 1038,
+          "peakMs": 1042.27,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 10,
+          "action": "set",
+          "atMs": 1456,
+          "peakMs": 1470.12,
+          "k50Db": -19.43
+        }
+      ]
+    },
+    {
+      "file": "kiln-3-1.mp3",
+      "bytes": 20781,
+      "sha256": "da7dcd85612793c35ff9548751146f5bf22fb61a1c7959503b94f618b2506165",
+      "samples": 80160,
+      "ms": 1670.0,
+      "onsetMs": 128.479,
+      "peakDb": -9.905,
+      "truePeakDb": -9.901,
+      "k50Db": -18.293,
+      "rmsDb": -26.116,
+      "dc": -3.2e-07,
+      "edgeDb": -166.331,
+      "look": 3,
+      "take": 1,
+      "atDefaultK50Db": -30.08,
+      "accents": [
+        {
+          "frame": 1,
+          "action": "mitt",
+          "atMs": 203,
+          "peakMs": 214.02,
+          "k50Db": -18.91
+        },
+        {
+          "frame": 4,
+          "action": "wobble",
+          "atMs": 621,
+          "peakMs": 627.15,
+          "k50Db": -18.29
+        },
+        {
+          "frame": 7,
+          "action": "correct",
+          "atMs": 1038,
+          "peakMs": 1065.88,
+          "k50Db": -19.01
+        },
+        {
+          "frame": 10,
+          "action": "set",
+          "atMs": 1456,
+          "peakMs": 1464.65,
+          "k50Db": -19.0
+        }
+      ]
+    }
+  ]
+}
