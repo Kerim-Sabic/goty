@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Reproducible local package
+
+- The clean `0eccaa3` checkout passed 612 tests including PostgreSQL. Three builds produced the same 65,899,371-byte archive. The extracted game passed 32 lost finishes, 30 connected rounds, nine return cases, 22 timing and expiry cases and ten graphics storage checks in Chromium and WebKit.
+- [Returns and expiry](design-log/returning/README.md) shows the previous and revised layouts in English and Serbian. Both mobile exports matched all 804 declared files. Native builds and signed device checks remain open.
+
 ## 2026-12-31 · Returning to an island
 
 - The [returning guest checks](docs/return-play.md) exercise missing or interrupted terrain, real browser caching and build changes. A slow map shows a loading message. After a ten-second web download timeout the guest can retry the missing artwork without losing the current score.

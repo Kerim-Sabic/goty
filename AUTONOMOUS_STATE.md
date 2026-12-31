@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 16:57:04 UTC · Wall time elapsed 4h 24m 51s · Remaining 43h 35m 9s
+Checkpoint 2026-12-31 17:11:44 UTC · Wall time elapsed 4h 39m 31s · Remaining 43h 20m 29s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,4 +16,4 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-Remote checked at `fa1b102`. Verified `main` at `07e7cce` and published its local 891-file ZIP with matching full-history bundle. Clean checkout passed 607 tests including PostgreSQL. Both mobile exports matched 804 files. The extracted guest passed eight-game retry, island loading, launch and sharing checks on Chromium and WebKit. Development now repairs stale device backup copies after interrupted cleanup. Four profiles passed with two simulated accounts. Next check rapid rounds, expired receipts, warm startup and interrupted terrain. Live services, signed builds, store submissions and physical tests remain open.
+Remote checked at `0eccaa3`. GitHub main, the 891-file ZIP and a verified full-history Git bundle match. Clean checkout passed 612 tests with PostgreSQL. Both mobile exports matched 804 files. The extracted package passed cold launch, 30 connected rounds, 32 interrupted finishes, 22 rapid-action cases, ten renderer storage profiles and nine return cases. First lock ready at 5.92 seconds on a simulated 8 Mbps link with 150 ms latency. Next check shared play interruptions and the native release path. Signed device builds, live services, purchases and store submission remain open.

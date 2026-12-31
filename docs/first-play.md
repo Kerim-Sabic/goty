@@ -1,5 +1,9 @@
 # Cold guest launch through the first capture
 
+## Extracted playtest 0eccaa3
+
+In a fresh 390 × 844 Chromium session at 8 Mbps with 150 ms network latency, first content appeared at 212 ms. Both pieces and the lock were ready at 5,920 ms. A real automated tap landed at 6,139 ms. The reveal followed 13 ms later. The map appeared at 7,244 ms and all plots were interactive at 7,420 ms. The missing script, renderer, subject and button face cases, delayed subject and 320 × 568 WebKit launch all recovered. [Returning to the same island](return-play.md) measures the next session.
+
 ## Integrated build
 
 [Inspect the paired screenshots](../design-log/first-light/README.md). On port 8426 the loading page stayed visible until React mounted the game. The initial screen and its font fallback no longer race. Both the splash removal and the first controls appeared at 5,403 ms on the throttled profile. The slider, arrows, lock and map button now have a fallback before the full artwork loads. A delayed specimen cannot open the lock or trigger the introductory arrow.

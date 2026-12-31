@@ -292,5 +292,47 @@
     "open_issues": "Device shutdown was modelled by reproducing interrupted storage contents. No live accounts.",
     "evidence": "tests/account-journey.mjs",
     "docs": "docs/account-journey.md"
+  },
+  {
+    "id": "return-journeys",
+    "name": "Returns and interrupted terrain",
+    "git": "0eccaa3",
+    "family": "",
+    "automated": "Nine guest return cases on the extracted archive. Ninety shared assets matched across two builds.",
+    "visual": "Inspected the missing sheet, retry and return at 390 and 320 px.",
+    "audio": "",
+    "performance": "WebKit reload transferred 317,304 bytes. First play transferred 6,292,248 bytes in the same profile.",
+    "a11y": "Checked the polite live region in the browser DOM.",
+    "open_issues": "Measure native screen readers, physical hardware and fully offline startup separately.",
+    "evidence": "tests/return-play.mjs",
+    "docs": "docs/return-play.md"
+  },
+  {
+    "id": "expired-round",
+    "name": "Rapid picks and expired rounds",
+    "git": "0eccaa3",
+    "family": "",
+    "automated": "22 packaged cases cover rapid Next, retries and expiry. The host returned completed results once even after expiry.",
+    "visual": "Reviewed the Serbian expired round and returned score at 320 × 568.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Rapid keyboard picks in Top That accepted one advance.",
+    "open_issues": "Expiry uses an isolated server clock. Real hosted timeouts remain open.",
+    "evidence": "tests/quick-turns.mjs",
+    "docs": "docs/quick-turns.md"
+  },
+  {
+    "id": "graphics-bytes",
+    "name": "Saved graphics engine",
+    "git": "0eccaa3",
+    "family": "",
+    "automated": "Five profiles per engine. Stale or damaged bytes recovered. Blocked, stalled and failed storage used the network.",
+    "visual": "",
+    "audio": "",
+    "performance": "A valid copy avoided both repeated renderer downloads in Chromium and WebKit.",
+    "a11y": "",
+    "open_issues": "Browser storage can be evicted. Account, gameplay and other assets stay outside this record.",
+    "evidence": "tests/renderer-store.mjs",
+    "docs": "docs/return-play.md"
   }
 ]

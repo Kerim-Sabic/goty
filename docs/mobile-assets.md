@@ -16,6 +16,10 @@ The command needs Node 24 and tar. Without a directory it performs just the temp
 - [Media coverage](../tools/mobile-assets.mjs) reads literal media imports and require calls under the two entry files and src, skipping web and opposite-platform source files. JSON data travels inside the bundle. The test compares each declared file with the exported payloads by type and SHA-256. It reports any extra payloads separately. It rejects missing assets, wrong bytes, duplicate paths, paths outside the export and bundles with the wrong platform or header.
 - This covers the declared media catalogue. It does not follow arbitrary runtime paths, prove that every object is displayed, validate arbitrary bytecode or inspect a signed binary. The executable client still needs to launch and play on a phone. See the [remaining release checks](../RELEASE_READINESS.md).
 
+## Clean export of 0eccaa3
+
+Both exports matched all 804 declared files, 61,047,245 bytes per platform, with no extra media. The Hermes bundles were 8,875,185 bytes on iOS and 8,886,670 bytes on Android. Expo introspection, native module resolution and the isolated Android prebuild ran from the same checkout. A signed package, device memory and native playback still require separate tests.
+
 ## Clean export of a000455
 
 Both platforms contained all 804 declared media files with identical bytes. The files comprise 556 WebP images, 239 MP3s, six WAV files and three fonts. They total 61,047,245 bytes per platform before packaging. The iOS Hermes file was 8,872,944 bytes and the Android file was 8,884,590 bytes. Download size, installation size and memory use remain open.

@@ -54,6 +54,10 @@ On 8433, WebKit transferred 6,292,248 bytes on first play, 2,799,507 on opening 
 
 A separate run forced fresh HTTP transfers on every browser request. On both engines a valid copy supported a blocked renderer request, and a stale or damaged copy was replaced. Unavailable storage, an indefinitely pending open, a refused write and a plain static page all reached the first control on two visits. The cache only holds the graphics engine. It cannot launch the game by itself.
 
+## Extracted build 0eccaa3
+
+All nine cases passed on the extracted package, including a 1,024-byte partial body in WebKit, a timed out request in Chromium and a live change of builds from `07e7cce`. The 90 shared static paths tested matched byte for byte. The new entry script loaded and the browser kept the original 62 points and one round. WebKit reload transferred 317,304 bytes. Neither engine fetched CanvasKit on either repeat in its cache profile. The separate renderer storage suite passed five profiles per engine. [Screenshots of retry, return and expiry](../design-log/returning/README.md).
+
 ## Recovery and build changes
 
 - The interrupt and webkit profiles withhold Petalreach's base terrain, reload during that download, then release it. While held, no plots or scores were exposed. Tapping the disabled primary stayed on the map. On 8429 the WebKit status appeared after 533 ms. The saved selection, score and controls recovered.
