@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {init,blank,atlasCards,reward} from '../packages/game-core/progress.ts'
 import {ids} from '../packages/game-core/common.ts'
-import {addSection,newBook,routeRound,wearLook,wornKeeper,surveyProgress,harborProgress} from '../packages/game-core/expedition.ts'
+import {addSection,newBook,routeRound,wearLook,wornKeeper,surveyProgress,harborProgress,earnedCollections,awardedCollections} from '../packages/game-core/expedition.ts'
 import {collections,findOutfit,wardrobeWorld,isRewardSet} from '../packages/game-core/realmWardrobe.ts'
 import {heroSelection} from '../packages/game-core/petalLooks.ts'
 import {shapeOfBackup,restoreBackup,publicBackup} from '../packages/game-core/backup.ts'
@@ -32,6 +32,22 @@ test('48 distinct identities map to their realm and one of 24 free or 24 preview
  }
  assert.equal(ids.size,48)
  for(const key of [undefined,'bad','constructor','__proto__'])assert.equal(findOutfit(key),undefined)
+})
+test('a single settlement can reveal four collections without a second reward or any preview unlock',()=>{
+ const stats=Object.fromEntries(ids.map((k,i)=>[k,{...blank,count:[4,4,2,1][i]??0,best:i<2?70:i===2?69:0}]))
+ const save={...init(),stats,atlas:cards.slice(0,23),rounds:11}
+ const previous=earnedCollections(save)
+ assert.deepEqual(previous,[0])
+ const settled=reward(save,{game:ids[2],score:70,ms:5000,day:'2026-12-31',seed:1,mode:'endless'},[cards[23]])
+ const snapshot=structuredClone(settled)
+ assert.deepEqual(awardedCollections(previous,settled),[2,3,4,5])
+ assert.deepEqual(awardedCollections(undefined,settled),[])
+ assert.deepEqual(awardedCollections(earnedCollections(settled),settled),[])
+ assert.deepEqual(settled,snapshot)
+ assert.deepEqual(previous,[0])
+ for(const world of awardedCollections(previous,settled)){
+   for(const x of collections[world].looks)assert.equal(!!wearLook(settled,x.id),x.index<4)
+ }
 })
 test('Winter Survey needs three completed rounds in each of three games',()=>{
  const save=practice()

@@ -64,8 +64,8 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
   const realm = useMemo(() => resolveRealmVisual(world, game), [world, game])
 
   const input = useMemo<MomentInput>(
-    () => ({ title, game, score, mode, href, world, hero, locale, day, reduced }),
-    [title, game, score, mode, href, world, hero, locale, day, reduced],
+    () => ({ title, game, score, mode, href, world, hero, locale, day, reduced: reduced || calm }),
+    [title, game, score, mode, href, world, hero, locale, day, reduced, calm],
   )
   const payload = useMemo(() => buildSharePayload(input), [input])
   const capabilities = useMemo(() => getClipCapabilities(), [])
@@ -104,7 +104,7 @@ export function Moment({ title, game, score, mode, href, world, hero, locale, ui
     }
     setStatus('')
     setCopied(false)
-  }, [title, game, score, mode, href, world, hero, locale, day, reduced])
+  }, [title, game, score, mode, href, world, hero, locale, day, reduced, calm])
 
   useEffect(() => {
     if (Platform.OS === 'ios' && status.trim()) AccessibilityInfo.announceForAccessibility(status)

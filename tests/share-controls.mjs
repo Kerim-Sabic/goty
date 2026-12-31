@@ -3,6 +3,9 @@ import {chromium,webkit} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
+import {init} from '../packages/game-core/progress.ts'
+import {wearLook} from '../packages/game-core/expedition.ts'
+import {collections} from '../packages/game-core/realmWardrobe.ts'
 const root=process.env.GAME_URL??'http://127.0.0.1:8150/'
 assert.match(root,/^http:\/\/127\.0\.0\.1:\d+\/$/)
 const driver=process.env.BROWSER==='webkit'?webkit:chromium
@@ -20,6 +23,14 @@ try{
   await p.route('**/*',r=>new URL(r.request().url()).origin===new URL(root).origin?r.continue():r.abort())
   await p.addInitScript(l=>{
     localStorage.setItem('witlands.save.1',JSON.stringify({captured:true,locale:l,large:l!=='en',sound:false,calm:l==='sr'}))
+    window.painted=[]
+    const draw=CanvasRenderingContext2D.prototype.drawImage
+    CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+      if(this.canvas.width===720&&this.canvas.height===1280&&image?.src&&/wear|wardrobe/.test(image.src)){
+        window.painted.push(new URL(image.src).pathname)
+      }
+      return draw.call(this,image,...args)
+    }
     window.shares=0
     window.copies=[]
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.copies.push(t)}})
@@ -41,6 +52,18 @@ try{
     assert.deepEqual(bad,[],label+JSON.stringify(bad))
   }
   try{
+   const hero=collections[5].looks[1]
+   if(locale==='en'||locale==='sr'){
+    const s={...init(locale),started:true,atlas:Array.from({length:24},(_,i)=>({id:'card-'+i,name:'Card '+i}))}
+    Object.assign(s.settings,{sound:false,music:false,large:locale==='sr',calm:locale==='sr'})
+    Object.assign(s,wearLook(s,hero.id))
+    await p.goto(root)
+    await p.waitForFunction(()=>!!localStorage.getItem('witlands.journey.2'))
+    await p.evaluate(save=>{
+      const key='witlands.journey.2'
+      localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),save}))
+    },s)
+   }
    await p.goto(root+'?game=scale&mode=endless&seed=8&locale='+locale)
    await tap('drop')
    await tap('share')
@@ -60,6 +83,27 @@ try{
     await id('moment-card').waitFor()
    }
    if(locale==='sr'||(locale==='en'&&driver===chromium)){
+    if(locale==='sr'){
+     // Drop just the exporter's first portrait load. The on-page preview
+     // was already presented and the next tap must start a fresh load.
+     await p.evaluate(()=>{
+       const proto=HTMLImageElement.prototype
+       const src=Object.getOwnPropertyDescriptor(proto,'src')
+       Object.defineProperty(proto,'src',{...src,set(url){
+         if(String(url).includes('/sunken-wear/1.')){
+           Object.defineProperty(proto,'src',src)
+           window.lostPortrait=true
+           return src.set.call(this,'data:image/webp;base64,AA==')
+         }
+         return src.set.call(this,url)
+       }})
+     })
+     await tap('moment-clip')
+     await p.waitForFunction(()=>window.lostPortrait&&document.querySelector('[data-testid="moment-status"]')?.textContent.trim())
+     await id('moment-progress').waitFor({state:'hidden'})
+     assert.deepEqual(await p.evaluate(()=>window.painted),[])
+     assert.equal(downloads.length,0)
+    }
     const received=p.waitForEvent('download',{timeout:30000})
     await tap('moment-clip')
     const file=await received
@@ -69,6 +113,10 @@ try{
     await file.saveAs(target)
     const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=width,height,codec_name','-of','json',target]))
     assert.equal(info.streams[0].width*16,info.streams[0].height*9)
+    const painted=await p.evaluate(()=>window.painted)
+    assert.ok(painted.length>0)
+    const expected=locale==='sr'?hero.art:hero.cheer
+    assert.ok(painted.every(path=>path.includes('/'+expected+'.')),JSON.stringify([...new Set(painted)]))
     await review('export')
     console.log(locale,info.streams[0])
    }

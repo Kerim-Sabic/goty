@@ -1,5 +1,7 @@
 import type { GameId, Locale, Mode } from '../packages/game-core/common.ts'
 
+import { isEarnablePortrait } from '../packages/game-core/realmWardrobe.ts'
+
 export const CLIP_WIDTH = 720
 export const CLIP_HEIGHT = 1280
 export const CLIP_FPS = 30
@@ -393,9 +395,7 @@ export function displayHost(href: string): string {
 export function resolveHeroSprite(hero: string): HeroSpriteSpec {
   const raw = String(hero ?? '').trim().toLowerCase()
   const wardrobe = /^wardrobe\/(knight|mage|rogue|barbarian)-([0-3])$/.exec(raw)
-  // Only earned Canal Keepers can appear in a share. Their animation has
-  // twelve poses timed to the same cycle as the local wardrobe.
-  const keeper = /^petalreach\/[0-3]$/.test(raw)
+  const keeper = isEarnablePortrait(raw)
   if (
     keeper || wardrobe ||
     /^monthly\/(?:[0-9]|1[01])$/.test(raw) ||
@@ -710,17 +710,24 @@ const imageCache = new Map<string, Promise<HTMLImageElement | null>>()
 function loadImage(url: string | null): Promise<HTMLImageElement | null> {
   if (!url || typeof Image === 'undefined') return Promise.resolve(null)
   const existing = imageCache.get(url)
-  if (existing) return existing
+  if (existing) {
+    imageCache.delete(url)
+    imageCache.set(url, existing)
+    return existing
+  }
   const promise = new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image()
     if (/^https?:/i.test(url)) img.crossOrigin = 'anonymous'
     img.onload = () => resolve(img)
     img.onerror = () => {
-      imageCache.delete(url)
+      if (imageCache.get(url) === promise) imageCache.delete(url)
       resolve(null)
     }
     img.src = url
   })
+  // An export requests at most 17 images. Keep one scene and a few common
+  // layers warm without retaining every realm and costume seen this session.
+  if (imageCache.size >= 24) imageCache.delete(imageCache.keys().next().value!)
   imageCache.set(url, promise)
   return promise
 }
@@ -1216,8 +1223,7 @@ async function loadMomentArt(
     flight,
     atlas,
     gameIcon,
-    // Like the card on screen: an outfit whose art is missing is drawn as the first knight, never as an empty dais.
-    heroPortrait: heroPortrait ?? (await get('wardrobe/knight-0')),
+    heroPortrait,
     heroAnim,
     dais,
     seal,
@@ -1459,6 +1465,13 @@ async function recordWithMime(
   }
 }
 
+// Short descriptions printed only beneath realm names on the exported card.
+const realmSubtitles = {
+  bs: ['Visoke livade', 'Vrtovi proljeća', 'Grad satova', 'Zmajska ostrva', 'Zimsko more', 'Kraljevstvo plime'],
+  hr: ['Visoke livade', 'Proljetni vrtovi', 'Grad satova', 'Zmajski otoci', 'Zimsko more', 'Kraljevstvo plime'],
+  sr: ['Високе ливаде', 'Пролећни вртови', 'Град сатова', 'Змајска острва', 'Зимско море', 'Краљевство плиме'],
+}
+
 export async function exportClip(input: MomentInput, options?: ExportOptions): Promise<ExportResult> {
   if (options?.signal?.aborted) {
     return { ok: false, reason: 'cancelled', message: 'Clip export cancelled.' }
@@ -1467,7 +1480,9 @@ export async function exportClip(input: MomentInput, options?: ExportOptions): P
     return { ok: false, reason: 'failed', message: 'Browser canvas is unavailable.' }
   }
   const payload = buildSharePayload(input)
-  const realm = resolveRealmVisual(input.world, input.game)
+  const scene = resolveRealmVisual(input.world, input.game)
+  const tag = input.locale === 'en' ? scene.tag : realmSubtitles[input.locale]?.[scene.index]
+  const realm = tag ? { ...scene, tag } : scene
   const hero = resolveHeroSprite(input.hero)
   const copy = getMomentCopy(input.locale)
 
@@ -1480,6 +1495,9 @@ export async function exportClip(input: MomentInput, options?: ExportOptions): P
       return { ok: false, reason: 'cancelled', message: 'Clip export cancelled.' }
     }
 
+    // A still needs the portrait even if a codec fails late. Let the player
+    // retry a dropped download instead of saving an empty hero platform.
+    if (!assets.heroPortrait) return { ok: false, reason: 'failed', message: 'Portrait unavailable.' }
     const canvas = document.createElement('canvas')
     canvas.width = CLIP_WIDTH
     canvas.height = CLIP_HEIGHT

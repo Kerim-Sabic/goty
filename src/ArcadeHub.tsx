@@ -12,6 +12,7 @@ import {SkyWorld} from './Realms'
 import {Tally,Frame} from './Motion'
 import {translate} from './words'
 import {Character,Titlebar,cap,type Hub} from './Lodge'
+import {collections,type Family} from '../packages/game-core/realmWardrobe'
 import {wornKeeper} from '../packages/game-core/expedition'
 import {games,titles,type Finished} from './Arcade'
 export type Launch=(game:GameId,mode:Mode,variant?:string)=>void
@@ -119,7 +120,7 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
  </View>
 }
 
-export function Results({save,go,result,again,share}:Hub&{result:Finished,again:()=>void,share:()=>void}){
+export function Results({save,go,result,again,share,unlocked=[]}:Hub&{unlocked?:Family[],result:Finished,again:()=>void,share:()=>void}){
  const {h,w,large}=useScreen(),{ticket,score}=result
  const record=save.stats[ticket.id],xp=record?.xp??0
  const rank=gameRank(xp),i=ranks.indexOf(rank)
@@ -127,7 +128,8 @@ export function Results({save,go,result,again,share}:Hub&{result:Finished,again:
  const pick=ticket.id==='lockpick'&&!save.chosen&&!ticket.archive&&!ticket.visit
  const found=ticket.archive?0:result.newCards??0
  const short=h<700,compact=h<625||short&&large
- const size=Math.round(Math.min(w*.83,Math.max(130,(h-(compact?400:435)-(large?22:0))/.96)))
+ const rewardHeight=Math.min(2,unlocked.length)*52
+ const size=Math.round(Math.min(w*.83,Math.max(rewardHeight?108:130,(h-(compact?400:435)-(large?22:0)-rewardHeight)/.96)))
  const heading=ticket.archive?ticket.day:ticket.target!=null?(score>ticket.target?'Beat '+ticket.target:'Target '+ticket.target):ticket.challenge?'Challenge':cap(ticket.mode)
  const summary=result.captured?'Hex captured':score===100?'Perfect':score>=80?'Great round':score>0?'Round complete':'The wind changed'
  const headingText=result.captured?summary:heading+' · '+summary
@@ -151,6 +153,8 @@ export function Results({save,go,result,again,share}:Hub&{result:Finished,again:
     </View>
    </View>
    <View style={{...center,gap:short?5:10}}>
+    <View testID="result-stats" style={{...center,width:'100%',maxWidth:398,gap:short?5:10,
+       ...(unlocked.length?{backgroundColor:'#081C38ED',paddingVertical:short?5:8,borderRadius:14}:{})}}>
      {!ticket.visit&&<T size={compact?18:22} title color={white}>{rank} · Best {record?.best??score}</T>}
      {!ticket.archive&&!ticket.visit&&<View accessibilityRole="progressbar" accessibilityLabel={translate(save.locale,rank)} accessibilityValue={{now:Math.round(ratio*100),min:0,max:100}}
        testID="rank-progress" style={{width:'81%',height:10,backgroundColor:'#243F60',borderRadius:6,overflow:'hidden'}}>
@@ -158,6 +162,28 @@ export function Results({save,go,result,again,share}:Hub&{result:Finished,again:
      </View>}
      {!ticket.archive&&!ticket.visit&&!!next&&!compact&&<T verbatim size={15} color="#C4DEF1">{translate(save.locale,ranks[i+1])} · {xp} / {next} XP</T>}
      {ticket.visit?<T size={16} color={gold}>Unranked</T>:ticket.archive?<T size={16} color={gold}>Archive</T>:<T size={compact?15:17} color={gold}>Level {heroLevel(save.xp)}   +{10+Math.ceil(score*.6)} XP   ·   +1 scout</T>}
+     {unlocked.length>1&&<T verbatim title size={compact?14:16} color="#69E6C3" testID="outfit-total">
+       {{en:'New collections',bs:'Nove kolekcije',hr:'Nove kolekcije',sr:'Нове колекције'}[save.locale]} · {unlocked.length} ↓
+     </T>}
+    </View>
+     {unlocked.map(world=>{
+       const family=collections[world]
+       const award={en:'4 outfits earned',bs:'4 nova odijela',hr:'4 nove odore',sr:'4 нове одоре'}[save.locale]
+       return <Tap key={world} testID={'outfit-earned-'+world} verbatim label={family.title+', '+award}
+         onPress={()=>go('Earned/'+world)} style={{width:'100%',maxWidth:398,backgroundColor:'#174567',
+         borderWidth:1,borderColor:'#4495AD',borderRadius:14,minHeight:50,justifyContent:'center'}}>
+         <View style={{...row,paddingHorizontal:6,gap:6}}>
+           <View style={{...row,paddingLeft:5}} pointerEvents="none">
+             {family.looks.slice(0,4).map(x=><Pic key={x.id} name={x.pet} size={compact?27:34} style={{marginLeft:-5}}/>)}
+           </View>
+           <View accessibilityLiveRegion="polite" style={{...center,flex:1,paddingVertical:4}}>
+             <T title verbatim size={compact?15:17} color={gold}>{family.title}</T>
+             <T verbatim color={white} size={15}>{award}</T>
+           </View>
+           <ArrowFace size={34} forward/>
+         </View>
+       </Tap>
+     })}
      {ticket.id==='nobody'&&ticket.challenge&&<T size={15} color="#C4DEF1">This challenge uses estimated hands.</T>}
    </View>
   </ScrollView>

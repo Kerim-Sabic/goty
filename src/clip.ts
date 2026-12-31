@@ -1,5 +1,7 @@
 import type { GameId, Locale, Mode } from '../packages/game-core/common.ts'
 
+import { isEarnablePortrait } from '../packages/game-core/realmWardrobe.ts'
+
 export const CLIP_WIDTH = 720
 export const CLIP_HEIGHT = 1280
 export const CLIP_FPS = 30
@@ -395,9 +397,7 @@ export function displayHost(href: string): string {
 export function resolveHeroSprite(hero: string): HeroSpriteSpec {
   const raw = String(hero ?? '').trim().toLowerCase()
   const wardrobe = /^wardrobe\/(knight|mage|rogue|barbarian)-([0-3])$/.exec(raw)
-  // Only earned Canal Keepers can appear in a share. Their animation has
-  // twelve poses timed to the same cycle as the local wardrobe.
-  const keeper = /^petalreach\/[0-3]$/.test(raw)
+  const keeper = isEarnablePortrait(raw)
   if (
     keeper || wardrobe ||
     /^monthly\/(?:[0-9]|1[01])$/.test(raw) ||

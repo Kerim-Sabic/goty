@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { GAME_ORDER, getMomentCopy, resolveHeroSprite, buildSharePayload, sanitizeHref, displayHost } from '../src/clip.ts'
+import { collections } from '../packages/game-core/realmWardrobe.ts'
 import { capabilities, encodeMoment, makeScene } from '../src/nativeMoment.ts'
 
 const input = {
@@ -40,6 +41,20 @@ test('all realms, games and locales use real packaged artwork and allowlisted la
       const spec = resolveHeroSprite(key)
       asset(spec.portraitKey)
       asset(spec.animKey)
+    }
+  }
+})
+
+test('every earned outfit supplies a portrait and its own twelve poses to native shares', () => {
+  for (const {looks} of collections) for (const look of looks.slice(0, 4)) {
+    for (const reduced of [true, false]) {
+      const scene = makeScene({ ...input, hero: look.art, reduced })
+      const key = reduced ? look.art : look.cheer
+      asset(key)
+      assert.ok(scene.keys.includes(key))
+      const poses = scene.frames.map(frame => frame.find(layer => layer.key === key)?.cell)
+      assert.ok(!poses.includes(undefined))
+      assert.equal(new Set(poses).size, reduced ? 1 : 12)
     }
   }
 })

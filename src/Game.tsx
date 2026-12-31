@@ -13,7 +13,7 @@ import {useScreen,Screen,Pic,T,CTA,Tap,fill,white,ink,row,center,gold,spread} fr
 import {usesScalePractice} from '../packages/game-core/scalePresentation'
 import {ScaleView} from './ScaleView'
 import {wardrobeWorld,type Family} from '../packages/game-core/realmWardrobe'
-import {addSection,built,newBook,routeRound,routeSeed,stepOf,keepersEarned,wornKeeper,wearLook} from '../packages/game-core/expedition'
+import {addSection,built,newBook,routeRound,routeSeed,stepOf,keepersEarned,wornKeeper,wearLook,earnedCollections,awardedCollections} from '../packages/game-core/expedition'
 import {wordsFor} from './bridgeCopy'
 import {Expedition} from './Expedition'
 import {crossing,crossingToken} from '../packages/game-core/crossing'
@@ -103,7 +103,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [osReduced,reduce]=useState(false)
  const [ticket,enter]=useState<Ticket|undefined>(()=>parseTicket(new URLSearchParams(Platform.OS==='web'?window.location.search:'')))
  const [returnTo,returnAfterSharing]=useState('Results')
- const [result,showResult]=useState<Finished>()
+ const [result,showResult]=useState<Finished&{priorCollections?:Family[]}>()
  const url=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
  const [arrivalToken,acceptLink]=useState(()=>crossingToken(url.get('crossing')))
  const [challenge,playCanal]=useState<CrossingChallenge>()
@@ -219,6 +219,13 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  function update(w:World){saveJourney(j=>putWorld(j,w))}
  // Each destination owns its layout, so its dock remounts on a switch.
  // Only transfer focus when the player activated that same dock button.
+ const outfitFocus=useRef<Family|undefined>(undefined)
+ useLayoutEffect(()=>{
+   if(page!=='Results'||outfitFocus.current===undefined)return
+   const family=outfitFocus.current
+   outfitFocus.current=undefined
+   if(Platform.OS==='web')document.querySelector<HTMLElement>('[data-testid="outfit-earned-'+family+'"]')?.focus()
+ },[page])
  const tabFocus=useRef<string|undefined>(undefined)
  useLayoutEffect(()=>{
    const name=tabFocus.current
@@ -235,6 +242,16 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(fromGrove.current){runCapture(false);setPage('Survey');return}
    }
    if(page==='Expedition')arrive(false)
+   if(page==='Results'&&where.startsWith('Earned/')){
+     const family=awardedCollections(result?.priorCollections,save).find(k=>where==='Earned/'+k)
+     if(family===undefined)return
+     if(Platform.OS==='web'&&document.activeElement?.getAttribute('data-testid')==='outfit-earned-'+family)outfitFocus.current=family
+     petalOrigin.current='Results'
+     setCollection(family)
+     petalPreview.current=undefined
+     setPage('PetalWardrobe')
+     return
+   }
    if(where==='PetalWardrobe'||/^PetalWardrobe\/[0-3]$/.test(where)){
      petalOrigin.current=page
      const look=wornKeeper(save)
@@ -381,7 +398,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      const w=current(worldOf(j))
      return putWorld({...j,lastSettlement:t.key,save:newSave},finishRound(w,local,w.now))
    })
-   hold(undefined);showResult(checked)
+   hold(undefined);showResult({...checked,priorCollections:j.lastSettlement===t.key?undefined:earnedCollections(save)})
    if(war||raid){
       net.changeWar()
       const taken=war?.captured??raid?.cleared??false
@@ -562,7 +579,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     v={...v,preview:next}
     marker.current=undefined
    }
-   saveJourney(v);showResult({...r,newCards:v.save.atlas.length-save.atlas.length})
+   saveJourney(v);showResult({...r,priorCollections:earnedCollections(save),newCards:v.save.atlas.length-save.atlas.length})
    if(p){
     pending.current=undefined;announce(end.message+' · '+r.score);focus(p.id);runCapture(end.taken)
     fx(end.taken?'camera-out':'miss');setPage('Map')
@@ -687,7 +704,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='Rooms'&&net.hello)return <Rooms key={groupCode} {...hub} initial={initial} code={groupCode}/>
   if(page==='Duels'||page==='Rooms')return net.hello?<Duels {...hub} game={initial} net={net} duel={room} code={invite} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Connect')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
   if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
-  if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>result.ticket.visit?session(result.ticket):result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
+  if(page==='Results'&&result)return <Results {...hub} result={result} unlocked={awardedCollections(result.priorCollections,save)} again={()=>result.ticket.visit?session(result.ticket):result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
   if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={shareChallengeLink(result.ticket)} world={save.world} hero={wornKeeper(save)?.art??heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
   if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView onAdjust={()=>{finishOpening();if(save.rounds===1&&firstReplay.current)track('second_round_adjusted',{game:'scale',mode:'endless'})}} world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
   if(page==='LiveSiege')return <LiveSiege go={go} call={net.call} active={resume} size={size} crew={crewSiege} locale={save.locale} exit={()=>{go('Siege');void net.bootstrap()}} finish={res=>{

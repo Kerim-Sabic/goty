@@ -3,7 +3,7 @@ import {type Locale,seedFor,ids} from './common.ts'
 import {petalLook,canEquipPetal} from './petalLooks.ts'
 import {validCanal,ornaments,type Ornament} from './garden.ts'
 import type {Save} from './progress.ts'
-import {findOutfit,type Outfit} from './realmWardrobe.ts'
+import {findOutfit,type Family,type Outfit} from './realmWardrobe.ts'
 import {meridianLook} from './meridianLooks.ts'
 import {cloudLook} from './cloudLooks.ts'
 
@@ -61,6 +61,20 @@ export function harborProgress(cards?:Save['atlas']){
    if(seen.size>=harborGoal)break
  }
  return seen.size
+}
+// The result belongs to one round. A snapshot of the previous milestones
+// lets the results screen present every new set without another claim or write.
+export function earnedCollections(save:Pick<Save,'rounds'|'stats'|'atlas'>):Family[]{
+ const earned:Family[]=[]
+ if(ridgeEarned(save.stats))earned.push(0)
+ if(stationProgress(save.stats).earned)earned.push(2)
+ if(kilnEarned(save.rounds))earned.push(3)
+ if(surveyProgress(save.stats)>=surveyGoal)earned.push(4)
+ if(harborProgress(save.atlas)>=harborGoal)earned.push(5)
+ return earned
+}
+export function awardedCollections(before:readonly Family[]|undefined,save:Save):Family[]{
+ return before?earnedCollections(save).filter(world=>!before.includes(world)):[]
 }
 function realmReward(look:Outfit,save:Pick<LocalLook,'stats'|'rounds'|'atlas'>){
  if(look.set==='kiln')return kilnEarned(save.rounds)

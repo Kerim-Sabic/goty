@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as nativeClip from '../src/clip.ts'
 import * as webClip from '../src/clip.web.ts'
+import {collections} from '../packages/game-core/realmWardrobe.ts'
 
 const GAMES = ['nobody', 'lockpick', 'scale', 'touchdown', 'lasso', 'line', 'perfect', 'top']
 const MODES = ['daily', 'endless', 'duel', 'war']
@@ -155,10 +156,13 @@ test('hero sprite resolution covers all 16 wardrobe, 4 divine, 2 realm heroes, a
     assert.equal(rSpec.frames, 12)
   }
 
-  for (let i=0; i<4; i++) {
-    const name='petalreach/'+i
+  for (const {looks} of collections) for (const {art:name,index} of looks) {
     const spec=nativeClip.resolveHeroSprite(name)
     assert.deepEqual(spec,webClip.resolveHeroSprite(name))
+    if (index>=4) {
+      assert.equal(spec.heroKey,'wardrobe/knight-0',name)
+      continue
+    }
     assert.equal(spec.portraitKey,name)
     assert.equal(spec.animKey,name+'-cheer')
     assert.equal(spec.columns*spec.rows,12)

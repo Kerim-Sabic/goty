@@ -19,10 +19,16 @@ export type Family=0|1|2|3|4|5
 export type Outfit=typeof collections[number]['looks'][number]
 const index=new Map<string,{world:Family,look:Outfit}>()
 const wearableSets=new Set<string>()
+const shareArt=new Set<string>()
 collections.forEach(({looks},world)=>{
  wearableSets.add(looks[0].set)
- for(const look of looks)index.set(look.id,{world:world as Family,look})
+ for(const look of looks){
+   index.set(look.id,{world:world as Family,look})
+   if(look.set===looks[0].set)shareArt.add(look.art)
+ }
 })
+// Share previews and exports use the same catalogue as the local wardrobe.
+export const isEarnablePortrait=(key:string)=>shareArt.has(key)
 export const isRewardSet=(name:string)=>wearableSets.has(name)
 export const findOutfit=(id?:string)=>id===undefined?undefined:index.get(id)
 export const wardrobeWorld=(id?:string):Family|undefined=>findOutfit(id)?.world
