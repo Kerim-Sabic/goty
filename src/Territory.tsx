@@ -17,10 +17,10 @@ import {fx} from './sound'
 export type MapActions={
  state:World,update:(w:World)=>void,world:number,setWorld:(n:number)=>void,go:(v:string)=>void,
  start:(id:number,kind:'attack'|'boss'|'practice',from?:Focus)=>void,highlight?:number,notice:string,victory:boolean,preference?:GameId,
- share?:()=>void,skin?:string
+ liveScout?:(id:number)=>void,share?:()=>void,skin?:string
 }
 const distance=(q:number,r:number)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))
-export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,share}:MapActions){
+export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,share,liveScout}:MapActions){
  const {w:width,h,reduced}=useScreen()
  const short=h<745,me=w.players[local],c=w.crews[me.crew]
  const [detail,setDetail]=useState(notice)
@@ -95,6 +95,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
    if(far){zoom(false);return}
    if(showCloud){
     if(!canClear){go('Play');return}
+    if(liveScout){liveScout(t.id);return}
     const now=current(w)
     const after=scout(now,local,t.id,now.now)
     fx('cloud-clears');update(after)
@@ -125,7 +126,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
     </Animated.View>
    </Animated.View></GestureDetector>}>
     {t.owner!=null&&known.visible&&!short&&<View style={{...row,alignSelf:'center',borderRadius:13,paddingHorizontal:10,paddingVertical:3,backgroundColor:ink}} pointerEvents="none">
-     <T color={gold} size={15}>{t.owner===c.id?'Your land':crewNames[t.owner]+' · bot'}</T>
+     <T color={gold} size={15}>{t.owner===c.id?'Your land':crewNames[t.owner]+(liveScout?'':' · bot')}</T>
     </View>}
   </Compass>
  </View>

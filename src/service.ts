@@ -1,0 +1,111 @@
+import {Platform,AppState} from 'react-native'
+import {useEffect,useRef,useState,useCallback} from 'react'
+import type {Ask,Answers,Call,Realm,Ticket,Reply} from '../server/contract'
+import {WIRE,topics} from '../server/contract'
+import {backend,configured} from './cloud'
+import {local} from './campaign'
+
+export const hostedTest=Platform.OS==='web'&&typeof document!=='undefined'&&document.querySelector('meta[name="witlands-local"]')!==null
+const development:Call=async ask=>{
+ const res=await fetch('/_play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)})
+ if(!res.ok)throw Error('Connection interrupted')
+ return res.json()
+}
+const cloud:Call=async ask=>{
+ const {data,error}=await backend().functions.invoke('play',{body:ask})
+ if(error||!data)throw Error('Connection interrupted')
+ return data
+}
+export class RuleError extends Error {
+ fault:string
+ startAt?:number
+ constructor(response:{error:string,reason?:string,startAt?:number}){
+  const labels:Record<string,string>={limit:'Daily limit reached',invalid_moves:'Round rejected',expired:'Round expired',wait:'Waiting for both players',busy:'Finish the open round first',too_fast:'Moves arrived too early',auth:'Sign in through Save your land',duel:'Check your duel code',daily_used:'Daily already played',no_realm:'Join a crew first',conflict:'The world changed. Try again.',game:'Game unavailable'}
+  super(labels[response.error]??response.reason??'Round unavailable')
+  this.fault=response.error;this.startAt=response.startAt
+ }
+}
+export type Request=<A extends Ask>(body:A)=>Promise<Answers[A['op']] & {ok:true,now:number}>
+export function useService(){
+ const [user,identify]=useState<string|undefined>(hostedTest?'local':undefined)
+ const [hello,welcome]=useState<Answers['hello']>()
+ const [realm,keep]=useState<Realm>()
+ const [status,remember]=useState<Answers['daily.status']>()
+ const [problem,warn]=useState('')
+ const [connected,reach]=useState(true)
+ const [foreground,visible]=useState(true)
+ const generation=useRef(0)
+ const call=hostedTest?development:cloud
+ const request:Request=useCallback(async <A extends Ask>(body:A)=>{
+    const id=generation.current
+    const result=await call(body)
+    if(id!==generation.current)throw Error('Account changed')
+    if(!result.ok)throw new RuleError(result)
+    return result
+ },[call])
+ const update=useCallback((v:Realm)=>{
+    if(!v.world?.players?.[local])return
+    keep(p=>p&&p.realm===v.realm&&p.v>v.v?p:v)
+ },[])
+ const refresh=useCallback(async()=>{
+    const res=await request({op:'war.state',as:local})
+    if(!('same' in res))update(res)
+ },[request,update])
+ const daily=useCallback(async()=>{remember(await request({op:'daily.status'}))},[request])
+ const bootstrap=useCallback(async()=>{
+   if(!user)return
+   try{
+    const info=await request({op:'hello'})
+    if(info.wire!==WIRE)throw Error('Update Witlands to reconnect')
+    welcome(info)
+    if(!info.realm)keep(undefined)
+    await Promise.all([daily(),info.realm?refresh():null])
+    reach(true);warn('')
+   }catch{reach(false);warn('Connection interrupted')}
+ },[request,user,daily,refresh])
+ useEffect(()=>{
+    if(hostedTest||!configured)return
+    const sub=backend().auth.onAuthStateChange((event,session)=>identify(session?.user.id))
+    return ()=>sub.data.subscription.unsubscribe()
+ },[])
+ useEffect(()=>{
+    const handle=AppState.addEventListener('change',state=>visible(state==='active'))
+    return ()=>handle.remove()
+ },[])
+ useEffect(()=>{
+   generation.current++
+   welcome(undefined);keep(undefined);remember(undefined)
+   if(user)void bootstrap()
+   else warn('')
+   return ()=>{generation.current++}
+ },[user,bootstrap])
+ useEffect(()=>{
+   if(!user||!foreground)return
+   if(!hello){const retry=setInterval(bootstrap,8000);return ()=>clearInterval(retry)}
+   const sync=()=>void bootstrap()
+   const interval=setInterval(sync,hostedTest?12000:30000)
+   if(hostedTest)return ()=>clearInterval(interval)
+   const client=backend()
+   let live=true,channel:ReturnType<typeof client.channel>|undefined
+   void client.realtime.setAuth().then(()=>{
+    if(live)channel=client.channel(topics.user(hello.user),{config:{private:true}})
+      .on('broadcast',{event:'war'},()=>void refresh().catch(()=>reach(false)))
+      .on('broadcast',{event:'duel'},sync).on('broadcast',{event:'siege'},sync).subscribe()
+   }).catch(()=>{})
+   return ()=>{live=false;clearInterval(interval);if(channel)void client.removeChannel(channel)}
+ },[foreground,user,!!hello,hello?.user,refresh,bootstrap])
+ useEffect(()=>{
+   const key=realm?.realm
+   if(!key||!foreground)return
+   const timer=setInterval(async()=>{
+     try{
+       const r=await request({op:'war.state',as:local,v:realm?.v})
+       if(!('same' in r)&&r.realm===key)update(r)
+       reach(true)
+     }catch{reach(false)}
+   },hostedTest?1300:5000)
+   return ()=>clearInterval(timer)
+ },[realm?.realm,realm?.v,foreground,request,update])
+ return {call,request,user,realm,hello,hostedTest,connected,status,refresh,daily,bootstrap,update,problem,warn}
+}
+export type Connection=ReturnType<typeof useService>

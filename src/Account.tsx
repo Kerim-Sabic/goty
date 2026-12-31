@@ -10,8 +10,8 @@ import {publicBackup} from '../packages/game-core/backup'
 import {reminder} from './reminder'
 
 type Intent='delete'|'upload'|'restore'|undefined
-type Props=Pick<Hub,'save'|'set'>&{restore:(j:Journey)=>void}
-export function Account({save,set,restore}:Props){
+type Props=Pick<Hub,'save'|'set'>&{manage?:boolean,restore:(j:Journey)=>void}
+export function Account({save,set,restore,manage}:Props){
  const [email,type]=useState(''),[code,enter]=useState(''),[sent,stage]=useState(false)
  const [msg,say]=useState(''),[logged,user]=useState(false),[intent,arm]=useState<Intent>()
  const [backup,review]=useState<Backup|null|undefined>(),[busy,pause]=useState(false)
@@ -25,15 +25,16 @@ export function Account({save,set,restore}:Props){
  useEffect(()=>{
   if(configured)void request(async()=>{
    const {data}=await backend().auth.getSession()
-   if(data.session){user(true);review(await cloudBackup())}
+   if(data.session){user(true);if(!manage)review(await cloudBackup())}
   })
  },[])
  async function connect(){
-   if(!logged&&!sent){await requestSave(email);stage(true);say('Check your email for your code.');return}
+   if(!logged&&!sent){await requestSave(email,!manage);stage(true);say('Check your email for your code.');return}
    if(!logged){await confirmSave(email,code);user(true);enter('')}
+   if(manage)return
    const copy=await cloudBackup()
    review(copy)
-   if(!copy){await syncSave();review(await cloudBackup());say('Land saved.')}
+   if(!manage&&!copy){await syncSave();review(await cloudBackup());say('Land saved.')}
  }
  function action(key:Intent,fn:()=>Promise<void>){
     if(busy)return
@@ -47,7 +48,7 @@ export function Account({save,set,restore}:Props){
    <>
     {!logged&&<TextInput value={email} onChangeText={type} style={field} autoCapitalize="none" placeholder={translate(save.locale,'Email address')} keyboardType="email-address" editable={!sent&&!busy}/>}
     {sent&&!logged&&<TextInput value={code} onChangeText={enter} style={field} placeholder={translate(save.locale,'Email code')} keyboardType="numeric" textContentType="oneTimeCode"/>}
-    {(!logged||!backup)&&<CTA disabled={busy} label={logged?'Save now':sent?'Verify email':'Email a code'} onPress={()=>void request(connect)}/>}
+    {(!logged||!manage&&!backup)&&<CTA disabled={busy} label={logged?'Save now':sent?'Verify email':'Email a code'} onPress={()=>void request(connect)}/>}
     {logged&&backup&&<>
       <T color={gold}>Cloud</T><T title color={white} size={22}>{backup.journey.save.xp} XP</T>
       <T color={gold}>This device</T><T title color={white} size={22}>{save.xp} XP</T>
@@ -62,6 +63,11 @@ export function Account({save,set,restore}:Props){
         await syncSave(backup.revision);review(await cloudBackup());say('Land saved.')
       })}/>
     </>}
+    {logged&&!manage&&<Option label="Sign out" action={()=>void request(async()=>{
+      const {error}=await backend().auth.signOut({scope:'local'})
+      if(error)throw error
+      user(false);stage(false);review(null);set(mirrorRights(save,[]))
+    })}/>}
     {logged&&<Option label={intent==='delete'?'Permanently delete cloud account':'Delete account'} note={intent==='delete'?'This removes your cloud save and account. Your subscription is managed in the store.':'Review before deleting'} action={()=>action('delete',async()=>{
       await removeAccount();user(false);stage(false);review(null);set(mirrorRights(save,[]));say('Account deleted.')
     })}/>}

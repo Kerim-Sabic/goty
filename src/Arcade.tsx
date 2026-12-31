@@ -22,7 +22,7 @@ import {fx} from './sound'
 import {art} from './art'
 
 export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
-export type Ticket={id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean}
+export type Ticket={key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  touchdown:{game:touchdown,Screen:Touchdown},
@@ -46,6 +46,7 @@ export function parseTicket(query:URLSearchParams):Ticket|undefined{
 export function generateRound(ticket:Ticket){
  const {id,seed,difficulty,locale,mode,variant}=ticket
  if(id==='scale'&&variant&&/^step-[0-6]$/.test(variant))return newComparison(+variant.slice(-1),seed,difficulty,mode)
+ if(id==='nobody')return nobody.generate(seed,difficulty,locale,mode,ticket.snapshot)
  if(id==='line')return line.generate(seed,difficulty,locale,mode,variant)
  if(id==='lockpick')return lockpick.generate(seed,difficulty,locale,mode,variant)
  if(id==='perfect')return perfect.generate(seed,difficulty,locale,mode,variant as any)

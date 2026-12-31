@@ -18,8 +18,8 @@ export async function userId(){
  if(error||!data.user)throw Error('Choose Save your land to connect your account.')
  return data.user.id
 }
-export async function requestSave(email:string){
- const {error}=await backend().auth.signInWithOtp({email:email.trim()})
+export async function requestSave(email:string,shouldCreateUser=true){
+ const {error}=await backend().auth.signInWithOtp({email:email.trim(),options:{shouldCreateUser}})
  if(error)throw error
 }
 export async function confirmSave(email:string,code:string){

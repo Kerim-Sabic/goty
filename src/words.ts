@@ -124,6 +124,17 @@ function dynamic(locale:Local,key:string,dict:Map<string,string>):string|undefin
  const num=(n:string)=>n.replace('.',',')
  let m:RegExpExecArray|null
 
+ // Generated room codes and archive dates must remain byte-for-byte stable.
+ if((m=/^([A-Z0-9]{4,32}) · (open|ready|live|done)$/.exec(key))){
+   const state:Record<string,string>={
+    open:sr?'отворена':'otvorena',ready:sr?'спремна':'spremna',
+    live:sr?'у току':hr?'u tijeku':'u toku',done:sr?'завршена':'završena'
+   }
+   return m[1]+' · '+state[m[2]]
+ }
+ if((m=/^(\d{4}-\d\d-\d\d) · (Perfect|Great round|Round complete|The wind changed)$/.exec(key)))return m[1]+' · '+word(m[2])
+ if((m=/^([15])v\1$/.exec(key)))return m[1]+(sr?' на ':' na ')+m[1]
+
  // To Scale. The numeric range and gesture calculations stay in game units.
  if((m=/^(?:(You chose|True size) (?:· )?)?(\d+(?:\.\d+)?) (cm|km|m)$/.exec(key))){
    return (m[1]?word(m[1])+' · ':'')+num(m[2])+' '+word(m[3])
@@ -161,8 +172,8 @@ function dynamic(locale:Local,key:string,dict:Map<string,string>):string|undefin
  if((m=/^(\d+) gold · \+(\d+(?:\.\d+)?) \/ hour$/.exec(key))){
    return count('gold',m[1])+' · +'+num(m[2])+(sr?' на сат':' na sat')
  }
- if((m=/^(\d+) \/ (\d+) members · local practice$/.exec(key))){
-   return m[1]+' / '+count('member',m[2])+' · '+word('local practice')
+ if((m=/^(\d+) \/ (\d+) members( · local practice)?$/.exec(key))){
+   return m[1]+' / '+count('member',m[2])+(m[3]?' · '+word('local practice'):'')
  }
  if((m=/^(\d+) \/ 3 built(?: (.+))?$/.exec(key))){
    const names=m[2]?.split(' · ')??[]

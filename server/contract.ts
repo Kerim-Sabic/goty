@@ -1,0 +1,176 @@
+// Wire contract v1 between the app and the authoritative server.
+// One call shape for both backends:
+//   cloud  POST /functions/v1/play  (client.functions.invoke('play',{body})), Authorization: Bearer <access token>
+//   local  createLocal() from ./local.ts, an in-memory server with the same rules, labeled local
+// Every reply carries the server clock. The client only ever sends moves, never a score or a time.
+import type {Difficulty, GameId, Locale, Mode} from '../packages/game-core/common.ts'
+import type {NobodySnapshot} from '../packages/game-core/nobody.ts'
+import type {SiegeMove, SiegeOutcome, SiegeState} from '../packages/game-core/siege.ts'
+import type {Building, Phrase, World} from '../packages/game-core/world.ts'
+
+export const WIRE = 1
+
+/** Assignable to the Ticket in src/Arcade.tsx: id is the game, key is the server's one-use round key. */
+export type Ticket = {
+  key: string
+  kind: 'daily' | 'endless' | 'duel' | 'war' | 'raid'
+  id: GameId
+  mode: Mode
+  seed: number
+  difficulty: Difficulty
+  locale: Locale
+  variant?: string
+  /** Score to beat: the defense of an attacked hex, 65 for a ruin, the rival's score in an open duel. */
+  target?: number
+  hex?: number
+  duel?: string
+  day?: string
+  /** Server clock at issue. Elapsed time is measured from here to the receipt of round.finish. */
+  issuedAt: number
+  expiresAt: number
+  /** Nobody Said That only: frozen answer counts. Pass to nobody.generate as its fifth argument. */
+  snapshot?: NobodySnapshot
+}
+
+export type Me = {id: string, crew: number, banners: number, scouts: number}
+/** A World safe for one crew: hidden hexes, rival stores and other player ids are masked. */
+export type Realm = {realm: string, v: number, world: World, me: Me}
+
+export type Seat = {ready: boolean, started: boolean, done: boolean, progress: number, score: number | null, ms: number | null}
+export type Duel = {
+  id: string, code: string, game: GameId, difficulty: Difficulty, variant?: string, sync: boolean
+  state: 'open' | 'ready' | 'live' | 'done'
+  /** Synchronous duels only: both rounds are timed from this server instant. */
+  startAt: number | null
+  expiresAt: number
+  seat: 0 | 1
+  me: Seat
+  rival: Seat | null
+  winner: 0 | 1 | 'draw' | null
+}
+
+export type Match = {
+  id: string, size: 1 | 5, v: number
+  status: 'lobby' | 'live' | 'done'
+  startAt: number | null
+  seat: number
+  /** Seats played by the server. Show them as bots. */
+  bots: number[]
+  humans: number
+  /** Seated humans who asked to fill the empty seats with bots. The lobby starts when all of them have. */
+  consent: number
+  /** This seat's own consent. */
+  consented: boolean
+  /** Authoritative state at reply time. Its seed is withheld (0). */
+  state: SiegeState
+  outcome: SiegeOutcome | null
+  crews?: [number, number]
+}
+
+export type Feed = {id: number, at: number, type: 'war' | 'duel' | 'siege' | 'report', data: Record<string, unknown>}
+export type Report = {id: string, prompt: string, locale: Locale, text: string, day: string, status: 'pending' | 'accepted'}
+export type DailyGame = {state: 'open' | 'started' | 'done', score?: number}
+
+export type Ask =
+  | {op: 'hello'}
+  | {op: 'sync', after: number}
+  | {op: 'daily.status'}
+  | {op: 'round.start', game: GameId, mode: 'daily' | 'endless', locale: Locale, difficulty?: Difficulty, variant?: string}
+  | {op: 'round.finish', key: string, moves: unknown}
+  | {op: 'round.report', prompt: string, text: string, locale: Locale}
+  | {op: 'reports.mine'}
+  | {op: 'war.join', crew?: number, as?: string}
+  | {op: 'war.state', v?: number, as?: string}
+  | {op: 'war.scout', hex: number, as?: string}
+  | {op: 'war.build', building: Building, region: GameId, as?: string}
+  | {op: 'war.chat', code: Phrase, hex?: number | null, as?: string}
+  | {op: 'war.attack', hex: number, locale?: Locale}
+  | {op: 'war.raid', hex: number, locale?: Locale}
+  | {op: 'war.leave'}
+  | {op: 'duel.create', game: GameId, locale: Locale, difficulty?: Difficulty, variant?: string, sync?: boolean}
+  | {op: 'duel.join', code: string}
+  | {op: 'duel.ready', duel: string}
+  | {op: 'duel.start', duel: string, locale?: Locale}
+  | {op: 'duel.progress', duel: string, count: number}
+  | {op: 'duel.state', duel: string}
+  | {op: 'siege.join', size: 1 | 5, bots?: boolean, crew?: boolean}
+  | {op: 'siege.state', match: string}
+  | {op: 'siege.move', match: string, move: SiegeMove}
+  | {op: 'siege.leave', match: string}
+  | {op: 'account.forget'}
+
+export type Finish = {
+  score: number
+  elapsedMs: number
+  /** The same key was already settled. Nothing changed and this is the stored result. */
+  repeat?: true
+  daily?: {day: string, streak: number}
+  duel?: Duel
+  war?: Realm & {hex: number, captured: boolean, defense: number | null, stale: boolean}
+  raid?: Realm & {hex: number, cleared: boolean}
+}
+
+export type Answers = {
+  'hello': {user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number}
+  'sync': {items: Feed[]}
+  'daily.status': {day: string, resetAt: number, streak: number, games: Partial<Record<GameId, DailyGame>>}
+  'round.start': {ticket: Ticket}
+  'round.finish': Finish
+  'round.report': {report: Report}
+  'reports.mine': {reports: Report[]}
+  'war.join': Realm
+  'war.state': Realm | {realm: string, v: number, same: true}
+  'war.scout': Realm
+  'war.build': Realm
+  'war.chat': Realm
+  'war.attack': {ticket: Ticket}
+  'war.raid': {ticket: Ticket}
+  'war.leave': {}
+  'duel.create': {duel: Duel}
+  'duel.join': {duel: Duel}
+  'duel.ready': {duel: Duel}
+  'duel.start': {duel: Duel, ticket: Ticket}
+  'duel.progress': {}
+  'duel.state': {duel: Duel}
+  'siege.join': {match: Match}
+  'siege.state': {match: Match}
+  'siege.move': {match: Match, accepted: boolean}
+  'siege.leave': {}
+  'account.forget': {}
+}
+
+/** HTTP 200 unless noted. A refusal changes nothing on the server. */
+export const errors = [
+  'auth',          // 401 no valid session
+  'bad_request',   // 400 malformed body or argument
+  'unknown_op',    // 400
+  'server',        // 500
+  'conflict',      // too much contention, ask again
+  'game',          // this game has no server plugin yet
+  'daily_used',    // today's daily for this game is already settled
+  'ticket',        // unknown key, or not yours
+  'expired',       // finished after expiresAt
+  'too_fast',      // faster than the game can be played
+  'invalid_moves', // the replay did not validate
+  'busy',          // another war round is still open
+  'rule',          // refused by world.ts or the duel and Siege rules, see reason
+  'no_realm',      // join a realm first
+  'wait',          // synchronous duel has not started, see startAt
+  'duel',          // unknown, full or finished duel
+  'match',         // unknown match, or not seated in it
+  'limit',         // daily report allowance used
+] as const
+export type Fault = typeof errors[number]
+
+export type Reply<T = unknown> =
+  | ({ok: true, now: number} & T)
+  | {ok: false, now: number, error: Fault, reason?: string, startAt?: number}
+export type Call = <A extends Ask>(ask: A) => Promise<Reply<Answers[A['op']]>>
+
+/** Private Realtime Broadcast topics, cloud only. Call client.realtime.setAuth() first. */
+export const topics = {
+  /** event = Feed.type, payload = Feed. Catch up with op sync, or Broadcast replay. */
+  user: (id: string) => 'user:' + id,
+  /** event 'state', payload = Pick<Match,'v'|'status'|'startAt'|'bots'|'state'>. Seated players only. */
+  siege: (match: string) => 'siege:' + match,
+}

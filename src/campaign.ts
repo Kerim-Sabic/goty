@@ -13,7 +13,7 @@ import {getLocales} from 'expo-localization'
 export const local='traveller'
 export const storageKey='witlands.journey.2'
 export const crewNames=['Greenfinches','Red Foxes','Kingfishers','Night Owls','Wildcats','Sea Wolves']
-export type Journey={save:Save,solo:World,realm?:World,preview:Record<number,number>,territory:boolean}
+export type Journey={lastSettlement?:string,save:Save,solo:World,realm?:World,preview:Record<number,number>,territory:boolean}
 export function worldOf(j:Journey){return j.save.crew==null?j.solo:j.realm!}
 export function putWorld(j:Journey,w:World):Journey {
  return {...j,[j.save.crew==null?'solo':'realm']:w,save:{...j.save,keepsakes:settleSeason(j.save,w,local),world:worldOf(j).season!==w.season?(j.save.world+1)%6:j.save.world,scouts:w.players[local].scouts}}

@@ -1,0 +1,800 @@
+// The authoritative rules of every cloud feature, in pure TypeScript. The store, the clock,
+// the dice and the games are passed in, so one engine runs in the Supabase Edge Function,
+// in the local server and in the tests. A player sends moves. The server owns seeds, time,
+// scores, banners and captures, and every change is one all-or-nothing batch.
+import {dailySeed, ids, seedFor, utcDate, type Difficulty, type GameId, type Locale, type Mode} from '../packages/game-core/common.ts'
+import {MAX_ANSWER, foldNobody, matchNobody, reviewedRoster, type NobodyMoves, type NobodyRound, type NobodySnapshot} from '../packages/game-core/nobody.ts'
+import {SIEGE_MS, advanceWithBots, applySiege, createSiege, siegeOutcome, type SiegeState} from '../packages/game-core/siege.ts'
+import {
+  BOSS, DAY, advance, attackTicket, build, buildings, createWorld, finishRound, inspectHex, joinCrew, nextSeason,
+  phrases, quickChat, raid, recordSiege, scout, settleAttack, siegePairs, type World,
+} from '../packages/game-core/world.ts'
+import {WIRE, type DailyGame, type Duel, type Fault, type Feed, type Finish, type Match, type Me, type Realm, type Reply, type Report, type Seat, type Ticket} from './contract.ts'
+import {deal, registry as standard, type Registry} from './registry.ts'
+import {withoutPlayer, type Batch, type Commit, type Doc, type ReportRow, type Store, type TicketRow} from './store.ts'
+
+export const LIMIT_MS = {daily: 15 * 60_000, endless: 15 * 60_000, duel: 10 * 60_000, war: 10 * 60_000, raid: 10 * 60_000}
+export const COUNTDOWN_MS = 3000
+/** A lobby seat is freed when its player has not asked for the match this long. */
+export const LOBBY_SEAT_MS = 30_000
+/** A crew lobby whose rival crew never sat down closes. */
+export const LOBBY_CREW_MS = 120_000
+export const DUEL_OPEN_MS = DAY
+export const DUEL_SYNC_MS = 15 * 60_000
+export const REPORTS_PER_DAY = 20
+const TRIES = 8, HEARTBEAT_MS = 10_000, MAX = Number.MAX_SAFE_INTEGER
+const locales: readonly Locale[] = ['en', 'bs', 'hr', 'sr']
+const levels: readonly Difficulty[] = ['easy', 'medium', 'hard']
+const PLAYER = /^[a-zA-Z0-9_.:@-]{1,128}$/
+const UNSAFE_TEXT = /[\u0000-\u001f\u007f]|[^\p{L}\p{M}\p{N}\p{Zs}.'’ʻ–—\-&,()/]/u
+const alphabet = '23456789abcdefghjkmnpqrstuvwxyz'
+
+type Player = {realm: string | null, siege: string | null, duels: string[], war: string | null}
+type DuelSeat = {user: string, locale: Locale, ready: boolean, key: string | null, due: number | null, done: boolean, score: number | null, ms: number | null, progress: number}
+type DuelData = {
+  code: string, game: GameId, seed: number, difficulty: Difficulty, variant: string | null, sync: boolean, cutoff: number | null
+  createdAt: number, expiresAt: number, startAt: number | null, seats: DuelSeat[], over: boolean
+}
+type SiegeData = {
+  size: 1 | 5, status: 'lobby' | 'live' | 'done', queue: string, createdAt: number, startAt: number | null
+  seats: (string | null)[], wants: boolean[], seen: number[], bots: number[], state: SiegeState
+  realm?: string, crews?: [number, number], recorded?: boolean
+}
+
+class Refusal extends Error {
+  fault: Fault
+  extra: Record<string, unknown>
+  constructor(fault: Fault, extra: Record<string, unknown> = {}) { super(fault); this.fault = fault; this.extra = extra }
+}
+/** A batch the store declined for a reason other than a lost race. */
+class Outcome extends Error {
+  done: Commit
+  constructor(done: Commit) { super(done); this.done = done }
+}
+class Late extends Error {
+  ticket: TicketRow
+  constructor(ticket: TicketRow) { super('late'); this.ticket = ticket }
+}
+class Tx {
+  batch: Batch = {}
+  put(kind: string, id: string, data: unknown, tag: string | null, base: Doc | null) {
+    (this.batch.docs ??= []).push({kind, id, v: base?.v ?? 0, tag, data})
+  }
+  drop(d: Doc) { (this.batch.drop ??= []).push({kind: d.kind, id: d.id, v: d.v}) }
+  feed(users: Iterable<string>, type: Feed['type'], at: number, data: Record<string, unknown>) {
+    for (const user of new Set(users)) if (user) (this.batch.feed ??= []).push({user, type, at, data})
+  }
+  cast(topic: string, event: string, payload: unknown) { (this.batch.cast ??= []).push({topic, event, payload}) }
+}
+
+function refuse(fault: Fault, extra: Record<string, unknown> = {}): never { throw new Refusal(fault, extra) }
+function bad(): never { throw new Refusal('bad_request') }
+function str(v: unknown, max = 128): string { return typeof v === 'string' && v.length > 0 && v.length <= max ? v : bad() }
+function int(v: unknown, min: number, max: number): number {
+  return typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : bad()
+}
+function oneOf<T>(v: unknown, list: readonly T[]): T { return list.includes(v as T) ? v as T : bad() }
+function aliasOf(v: unknown) { return v === undefined ? undefined : typeof v === 'string' && /^[a-zA-Z0-9_.:@-]{1,32}$/.test(v) ? v : bad() }
+/** A refusal of the shared rules becomes an answer, with the rule's own words. */
+function rule<T>(fn: () => T): T {
+  try { return fn() } catch (e) {
+    if (e instanceof Refusal) throw e
+    throw new Refusal('rule', {reason: e instanceof Error ? e.message : 'Refused'})
+  }
+}
+function dice() {
+  const crypto = (globalThis as {crypto?: {getRandomValues?: (a: Uint32Array) => Uint32Array}}).crypto
+  return crypto?.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 : Math.random()
+}
+
+/** Current streak of daily play. Two missed UTC days keep it, as in progress.ts. */
+export function streak(days: readonly string[], today: string) {
+  const list = [...new Set(days)].sort()
+  if (!list.length || (Date.parse(today) - Date.parse(list.at(-1)!)) / DAY > 3) return 0
+  let run = 1
+  for (let i = 1; i < list.length; i++) run = (Date.parse(list[i]) - Date.parse(list[i - 1])) / DAY <= 3 ? run + 1 : 1
+  return run
+}
+/** The world at the server clock. A finished season rolls into the next one. */
+export function step(w: World, at: number): World {
+  const t = Math.max(at, w.now)
+  return t >= w.end ? nextSeason(w, t) : advance(w, t)
+}
+const room = (w: World) => w.now < w.end && w.crews.some(c => c.members.length < w.limit) ? 'open' : null
+const others = (w: World, crews: readonly (number | null)[], except: string) =>
+  crews.flatMap(c => c === null ? [] : w.crews[c]?.members ?? []).filter(u => u !== except)
+/** What one crew may know. Hidden hexes lose their game, strength and secrets, rival crews
+ * their stores, other players their ids, and the seed is withheld, since it derives the map. */
+export function mask(w: World, user: string, as?: string): {world: World, me: Me} {
+  const p = w.players[user], crew = p.crew, mine = as ?? user
+  const name = (id: string) => id === user ? mine : 'p' + seedFor(w.seed, id).toString(36)
+  const known = w.tiles.map(t => inspectHex(w, crew, t.id))
+  const tiles = w.tiles.map((t, i) => known[i].game === null
+    ? {...t, game: 'scale' as GameId, score: 0, decay: 0, feature: null, link: null}
+    : known[i].visible ? t : {...t, feature: null, link: null})
+  const crews = w.crews.map(c => c.id === crew ? {...c, members: c.members.map(name)}
+    : {...c, members: c.members.map(name), gold: 0, fifths: 0, visible: [], relics: [], cleared: []})
+  const players = Object.fromEntries(Object.entries(w.players).map(([id, v]) =>
+    [name(id), id === user ? v : {crew: v.crew, banners: 0, scouts: 0}]))
+  const world: World = {...w, seed: 0, tiles, crews, players,
+    chat: w.chat.filter(m => m.crew === crew).map(m => ({...m, player: name(m.player)})),
+    awards: w.awards.map(a => ({...a, members: a.members.map(name)})),
+    events: w.events.map(e => known[e.id].game === null ? {...e, score: 0} : e)}
+  return {world, me: {id: mine, crew, banners: p.banners, scouts: p.scouts}}
+}
+
+function closeDuel(d: DuelData, at: number): DuelData {
+  if (d.over) return d
+  const late = (s: DuelSeat) => !s.done && s.due !== null && at > s.due
+  const seats = d.seats.some(late) ? d.seats.map(s => late(s) ? {...s, done: true, score: 0, ms: LIMIT_MS.duel} : s) : d.seats
+  const over = seats.length === 2 && seats.every(s => s.done) || at > d.expiresAt
+  return over || seats !== d.seats ? {...d, seats, over} : d
+}
+function winner(d: DuelData): 0 | 1 | 'draw' | null {
+  const [a, b] = d.seats
+  if (!d.over || !a || !b || !a.done && !b.done) return null
+  if (!a.done || !b.done) return a.done ? 0 : 1
+  if (a.score !== b.score) return a.score! > b.score! ? 0 : 1
+  return a.ms === b.ms ? 'draw' : a.ms! < b.ms! ? 0 : 1
+}
+function duelView(id: string, d: DuelData, user: string): Duel {
+  const seat = d.seats.findIndex(s => s.user === user) as 0 | 1, rival = d.seats[1 - seat]
+  // An open duel shows a finished score as the target. A synchronous one hides it until both are in.
+  const open = d.over || !d.sync
+  const show = (s: DuelSeat, own: boolean): Seat => ({ready: s.ready, started: s.key !== null, done: s.done, progress: s.progress,
+    score: s.done && (own || open) ? s.score : null, ms: s.done && (own || open) ? s.ms : null})
+  return {id, code: d.code, game: d.game, difficulty: d.difficulty, ...(d.variant ? {variant: d.variant} : {}), sync: d.sync,
+    state: d.over ? 'done' : d.seats.length < 2 ? 'open' : d.sync && d.startAt === null ? 'ready' : 'live',
+    startAt: d.startAt, expiresAt: d.expiresAt, seat, me: show(d.seats[seat], true), rival: rival ? show(rival, false) : null, winner: winner(d)}
+}
+
+const moved = (a: SiegeState, b: SiegeState) => a.ended !== b.ended || a.events.at(-1)?.id !== b.events.at(-1)?.id ||
+  a.players.some((p, i) => p.seq !== b.players[i].seq)
+const differs = (a: SiegeData, b: SiegeData) => a !== b && (a.status !== b.status || a.recorded !== b.recorded ||
+  JSON.stringify([a.seats, a.wants, a.seen]) !== JSON.stringify([b.seats, b.wants, b.seen]) || moved(a.state, b.state))
+function matchView(id: string, v: number, d: SiegeData, user: string): Match {
+  const seat = d.seats.indexOf(user)
+  return {id, size: d.size, v, status: d.status, startAt: d.startAt, seat, bots: d.bots, humans: d.seats.filter(Boolean).length,
+    consent: d.wants.filter(Boolean).length, consented: seat >= 0 && d.wants[seat], state: {...d.state, seed: 0},
+    outcome: d.status === 'done' ? siegeOutcome(d.state, seat) : null, ...(d.crews ? {crews: d.crews} : {})}
+}
+
+export type EngineOptions = {
+  store: Store
+  registry?: Registry
+  now?: () => number
+  /** Uniform in [0,1). The default uses the platform's secure source. */
+  random?: () => number
+  /** Size of new realms: small is 4 crews of 5, otherwise 6 crews of 12. */
+  small?: boolean
+  onError?: (error: unknown) => void
+}
+
+export function createEngine(o: EngineOptions) {
+  const store = o.store, registry = o.registry ?? standard, now = o.now ?? Date.now, random = o.random ?? dice
+  const id = (n: number) => Array.from({length: n}, () => alphabet[Math.floor(random() * alphabet.length)]).join('')
+  const seed32 = () => Math.floor(random() * 4294967296) >>> 0
+
+  async function atomically<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+    for (let i = 0; i < TRIES; i++) {
+      const tx = new Tx(), out = await work(tx)
+      if (!Object.keys(tx.batch).length) return out
+      const done = await store.commit(tx.batch)
+      if (done === 'ok') return out
+      if (done !== 'conflict') throw new Outcome(done)
+    }
+    return refuse('conflict')
+  }
+  async function playerOf(user: string) {
+    const doc = await store.doc('player', user)
+    return {doc, data: (doc?.data as Player | undefined) ?? {realm: null, siege: null, duels: [], war: null}}
+  }
+
+  // ---------------------------------------------------------------- rounds
+  function variantOf(game: GameId, mode: Mode, v: unknown): string | null {
+    if (v === undefined || v === null) return null
+    if (typeof v !== 'string' || !registry[game]?.variants?.test(v)) bad()
+    return v === 'calm' && mode !== 'endless' ? null : v     // untimed play is never ranked
+  }
+  function row(user: string, kind: TicketRow['kind'], game: GameId, mode: Mode, seed: number, difficulty: Difficulty,
+    locale: Locale, variant: string | null, at: number, more: Partial<TicketRow> = {}): TicketRow {
+    return {key: id(26), user, kind, game, mode, seed, difficulty, locale, variant, day: utcDate(at), issuedAt: at,
+      expiresAt: at + LIMIT_MS[kind], cutoffMs: registry[game]?.snapshot ? Date.parse(utcDate(at)) : null, ref: null, meta: null,
+      settledAt: null, score: null, elapsedMs: null, result: null, ...more}
+  }
+  /** Frozen counts of earlier accepted answers, the same for everyone dealt with this cutoff. */
+  async function snapshotFor(locale: Locale, cutoffMs: number): Promise<NobodySnapshot> {
+    const raw = await store.counts(locale, cutoffMs), day = utcDate(cutoffMs)
+    const counts: Record<string, Record<string, number>> = {}
+    for (const [prompt, tally] of Object.entries(raw)) {
+      let roster: Set<string>
+      try { roster = new Set(reviewedRoster(prompt, locale, day).map(a => a.qid)) } catch { continue }
+      const kept = Object.entries(tally).filter(([qid, n]) => roster.has(qid) && Number.isSafeInteger(n) && n > 0)
+      if (kept.length) counts[prompt] = Object.fromEntries(kept)
+    }
+    return {locale, cutoffMs, counts}
+  }
+  async function ticketFor(t: TicketRow): Promise<Ticket> {
+    const entry = registry[t.game]
+    let snapshot: NobodySnapshot | undefined
+    if (entry?.snapshot && t.cutoffMs !== null) snapshot = (deal(entry, t, await snapshotFor(t.locale, t.cutoffMs)) as NobodyRound).snapshot
+    return {key: t.key, kind: t.kind, id: t.game, mode: t.mode, seed: t.seed, difficulty: t.difficulty, locale: t.locale,
+      ...(t.variant ? {variant: t.variant} : {}), ...(typeof t.meta?.target === 'number' ? {target: t.meta.target} : {}),
+      ...(typeof t.meta?.hex === 'number' ? {hex: t.meta.hex} : {}), ...(t.kind === 'duel' && t.ref ? {duel: t.ref} : {}),
+      ...(t.kind === 'daily' ? {day: t.day} : {}), issuedAt: t.issuedAt, expiresAt: t.expiresAt, ...(snapshot ? {snapshot} : {})}
+  }
+  async function start(user: string, ask: any) {
+    const game = oneOf(ask.game, ids), mode = oneOf(ask.mode, ['daily', 'endless'] as const), locale = oneOf(ask.locale, locales)
+    if (!registry[game]) refuse('game')
+    const at = now()
+    if (mode === 'endless') {
+      const level = ask.difficulty === undefined ? 'easy' : oneOf(ask.difficulty, levels)
+      const t = row(user, 'endless', game, mode, seed32(), level, locale, variantOf(game, mode, ask.variant), at)
+      if (await store.commit({issue: [t]}) !== 'ok') refuse('conflict')
+      return {ticket: await ticketFor(t)}
+    }
+    // One daily per game and UTC day. It locks when it is dealt: asking again returns the same
+    // running ticket, and an unfinished one is spent when its time is up.
+    const day = utcDate(at)
+    for (let i = 0; i < 2; i++) {
+      const dealt = (await store.dailies(user, day)).find(t => t.game === game)
+      if (dealt) return dealt.settledAt !== null || at > dealt.expiresAt ? refuse('daily_used') : {ticket: await ticketFor(dealt)}
+      const t = row(user, 'daily', game, mode, dailySeed(game, day), 'medium', locale, null, at)
+      const done = await store.commit({issue: [t]})
+      if (done === 'ok') return {ticket: await ticketFor(t)}
+      if (done !== 'daily_used') refuse('conflict')
+    }
+    return refuse('daily_used')
+  }
+  async function daily(user: string) {
+    const at = now(), day = utcDate(at), dealt = await store.dailies(user, day), games: Partial<Record<GameId, DailyGame>> = {}
+    for (const game of ids) {
+      if (!registry[game]) continue
+      const t = dealt.find(x => x.game === game)
+      games[game] = !t ? {state: 'open'} : t.settledAt !== null ? {state: 'done', score: t.score ?? 0}
+        : at > t.expiresAt ? {state: 'done'} : {state: 'started'}
+    }
+    return {day, resetAt: Date.parse(day) + DAY, streak: streak(await store.dailyDays(user, 400), day), games}
+  }
+  async function realmView(user: string, rid: string, as?: string): Promise<Realm | null> {
+    const rdoc = await store.doc('realm', rid)
+    const w = rdoc && step(rdoc.data.world as World, now())
+    return rdoc && w && w.players[user] ? {realm: rdoc.id, v: rdoc.v, ...mask(w, user, as)} : null
+  }
+  /** The stored result of a settled key. Nothing is played or paid twice. */
+  async function again(t: TicketRow, user: string): Promise<Finish> {
+    const kept = (t.result ?? {}) as Record<string, any>
+    if (kept.expired) refuse('expired')
+    const out: Finish = {score: t.score ?? 0, elapsedMs: t.elapsedMs ?? 0, repeat: true}
+    if (kept.daily) out.daily = kept.daily
+    const realm = (kept.war || kept.raid) && t.ref ? await realmView(user, t.ref) : null
+    if (realm && kept.war) out.war = {...realm, ...kept.war}
+    if (realm && kept.raid) out.raid = {...realm, ...kept.raid}
+    const ddoc = t.kind === 'duel' && t.ref ? await store.doc('duel', t.ref) : null
+    if (ddoc) out.duel = duelView(ddoc.id, closeDuel(ddoc.data, now()), user)
+    return out
+  }
+  /** A war round that ran out of time is a lost attack: the banner is spent, as for any legal attempt. */
+  async function burn(t: TicketRow) {
+    try {
+      await atomically(async tx => {
+        const fresh = await store.ticket(t.key)
+        if (!fresh || fresh.settledAt !== null) return
+        const at = now(), {doc: pdoc, data: player} = await playerOf(t.user)
+        const rdoc = t.kind === 'war' && t.ref ? await store.doc('realm', t.ref) : null
+        if (rdoc) {
+          try {
+            const w = settleAttack(step(rdoc.data.world as World, at), t.meta.issued, 0, Math.max(at, rdoc.data.world.now))
+            tx.put('realm', rdoc.id, {world: w}, room(w), rdoc)
+          } catch { /* the hex changed hands or the day turned: nothing is owed */ }
+        }
+        if (player.war === t.key) tx.put('player', t.user, {...player, war: null}, null, pdoc)
+        tx.batch.settle = {key: t.key, at, score: 0, elapsedMs: at - t.issuedAt, result: {expired: true}}
+      })
+    } catch (e) { if (!(e instanceof Outcome)) throw e }
+  }
+  async function finish(user: string, ask: any): Promise<Finish> {
+    const key = str(ask.key, 64), moves = ask.moves
+    try {
+      return await atomically(async tx => {
+        const t = await store.ticket(key)
+        if (!t || t.user !== user) return refuse('ticket')
+        if (t.settledAt !== null) return again(t, user)
+        const at = now(), entry = registry[t.game]
+        if (!entry) return refuse('game')
+        if (at > t.expiresAt) throw new Late(t)
+        // Time is the server's: from the instant the round was dealt to the receipt of these moves.
+        const elapsedMs = at - t.issuedAt
+        if (elapsedMs < 0 || elapsedMs < (entry.floor?.(moves) ?? 0)) refuse('too_fast')
+        const snapshot = entry.snapshot && t.cutoffMs !== null ? await snapshotFor(t.locale, t.cutoffMs) : undefined
+        const input = {round: deal(entry, t, snapshot), moves, elapsedMs}
+        let score = -1
+        try { if (entry.plugin.validate(input)) score = entry.plugin.score(input) } catch { /* malformed moves are invalid moves */ }
+        if (score === -1) refuse('invalid_moves')
+        if (!Number.isInteger(score) || score < 0 || score > 100) refuse('server')
+        const out: Finish = {score, elapsedMs}, kept: Record<string, unknown> = {}
+        if (t.game === 'nobody') {
+          const round = input.round as NobodyRound, said: NonNullable<Batch['answers']> = []
+          for (const a of (moves as NobodyMoves).answers) {
+            const hit = a.text === null ? null : matchNobody(a.id, a.text, round.locale, round.day)
+            if (hit) said.push({user, locale: round.locale, prompt: a.id, qid: hit.qid, at})
+          }
+          if (said.length) tx.batch.answers = said
+        }
+        const {doc: pdoc, data: player} = await playerOf(user)
+        let next = t.kind === 'war' || t.kind === 'raid' ? {...player, war: null} : player
+        const rdoc = player.realm ? await store.doc('realm', player.realm) : null
+        let w = rdoc ? step(rdoc.data.world as World, at) : null
+        if (rdoc && w && w.players[user]) {
+          const crew = w.players[user].crew, hex = t.meta?.hex as number
+          w = finishRound(w, user, w.now)     // one scout per verified round, War included
+          if (t.kind === 'war' && t.ref === rdoc.id) {
+            const owner = w.tiles[hex].owner, defense = inspectHex(w, crew, hex).score
+            let stale = false
+            try { w = settleAttack(w, t.meta.issued, score, w.now) } catch { stale = true }
+            const captured = !stale && owner !== crew && w.tiles[hex].owner === crew
+            if (captured) tx.feed(others(w, [crew, owner], user), 'war', at, {realm: rdoc.id, kind: 'flip', hex, from: owner, to: crew})
+            kept.war = {hex, captured, defense, stale}
+          }
+          if (t.kind === 'raid' && t.ref === rdoc.id) {
+            const before = w.crews[crew].cleared.includes(hex)
+            try { w = raid(w, user, hex, score, w.now) } catch { /* another member cleared it first */ }
+            kept.raid = {hex, cleared: !before && w.crews[crew].cleared.includes(hex)}
+          }
+          tx.put('realm', rdoc.id, {world: w}, room(w), rdoc)
+          const realm = {realm: rdoc.id, v: rdoc.v + 1, ...mask(w, user)}
+          if (kept.war) out.war = {...realm, ...kept.war as {hex: number, captured: boolean, defense: number | null, stale: boolean}}
+          if (kept.raid) out.raid = {...realm, ...kept.raid as {hex: number, cleared: boolean}}
+        }
+        const ddoc = t.kind === 'duel' && t.ref ? await store.doc('duel', t.ref) : null
+        if (ddoc) {
+          const d = ddoc.data as DuelData
+          if (d.seats.some(s => s.user === user && !s.done)) {
+            const played = closeDuel({...d, seats: d.seats.map(s => s.user === user ? {...s, done: true, score, ms: elapsedMs} : s)}, at)
+            tx.put('duel', ddoc.id, played, ddoc.tag, ddoc)
+            tx.feed(played.seats.filter(s => s.user !== user).map(s => s.user), 'duel', at, {duel: ddoc.id, kind: played.over ? 'done' : 'played'})
+            out.duel = duelView(ddoc.id, played, user)
+            if (played.over) next = {...next, duels: next.duels.filter(x => x !== ddoc.id)}
+          }
+        }
+        if (t.kind === 'daily') kept.daily = out.daily = {day: t.day, streak: streak([...await store.dailyDays(user, 400), t.day], t.day)}
+        if (next !== player) tx.put('player', user, next, null, pdoc)
+        tx.batch.settle = {key, at, score, elapsedMs, result: kept}
+        return out
+      })
+    } catch (e) {
+      if (e instanceof Late) { await burn(e.ticket); return refuse('expired') }
+      const t = e instanceof Outcome && e.done === 'settled' ? await store.ticket(key) : null
+      if (t) return again(t, user)
+      throw e
+    }
+  }
+
+  // ---------------------------------------------------------------- reports
+  const shown = (r: ReportRow, today: string): Report => ({id: r.id, prompt: r.prompt, locale: r.locale, text: r.text, day: r.day,
+    status: matchNobody(r.prompt, r.text, r.locale, today) ? 'accepted' : 'pending'})
+  /** "My answer should count." Collected for the editors, who rule on a finished day the next day. */
+  async function report(user: string, ask: any) {
+    const prompt = str(ask.prompt, 64), locale = oneOf(ask.locale, locales), at = now(), day = utcDate(at)
+    const text = typeof ask.text === 'string' ? ask.text.trim() : bad()
+    try { reviewedRoster(prompt, locale, day) } catch { bad() }
+    const folded = foldNobody(text)
+    if (!folded || text.length > MAX_ANSWER || UNSAFE_TEXT.test(text)) bad()
+    if (matchNobody(prompt, text, locale, day)) refuse('rule', {reason: 'Already accepted'})
+    const mine = await store.reports(user)
+    const same = mine.find(r => r.prompt === prompt && r.locale === locale && r.folded === folded)
+    if (same) return {report: shown(same, day)}
+    if (mine.filter(r => r.day === day).length >= REPORTS_PER_DAY) refuse('limit')
+    const r: ReportRow = {id: id(16), user, prompt, locale, text, folded, day, at}
+    const done = await store.commit({report: r})
+    if (done !== 'ok' && done !== 'duplicate') refuse('conflict')
+    return {report: shown(r, day)}
+  }
+
+  // ---------------------------------------------------------------- war
+  async function inRealm(user: string, as: string | undefined, change: (w: World, tx: Tx, rid: string, at: number) => World): Promise<Realm> {
+    return atomically(async tx => {
+      const at = now(), {data: player} = await playerOf(user)
+      const rdoc = player.realm ? await store.doc('realm', player.realm) : null
+      if (!rdoc) return refuse('no_realm')
+      const w = step(rdoc.data.world as World, at)
+      if (!w.players[user]) return refuse('no_realm')
+      const next = rule(() => change(w, tx, rdoc.id, at))
+      tx.put('realm', rdoc.id, {world: next}, room(next), rdoc)
+      return {realm: rdoc.id, v: rdoc.v + 1, ...mask(next, user, as)}
+    })
+  }
+  function pick(w: World, want: number | null) {
+    const free = w.crews.filter(c => c.members.length < w.limit)
+    if (want !== null && free.some(c => c.id === want)) return want
+    return free.sort((a, b) => a.members.length - b.members.length || a.id - b.id)[0]?.id ?? null
+  }
+  async function join(user: string, ask: any): Promise<Realm> {
+    const want = ask.crew === undefined ? null : int(ask.crew, 0, 5), as = aliasOf(ask.as)
+    return atomically(async tx => {
+      const at = now(), {doc: pdoc, data: player} = await playerOf(user)
+      const here = player.realm ? await realmView(user, player.realm, as) : null
+      if (here) return here
+      for (const rdoc of await store.tagged('realm', 'open', 4)) {
+        const w = step(rdoc.data.world as World, at), crew = w.players[user]?.crew ?? pick(w, want)
+        if (crew === null) continue
+        const next = w.players[user] ? w : rule(() => joinCrew(w, user, crew, w.now))
+        if (next !== w) tx.feed(others(next, [crew], user), 'war', at, {realm: rdoc.id, kind: 'join', crew})
+        tx.put('realm', rdoc.id, {world: next}, room(next), rdoc)
+        tx.put('player', user, {...player, realm: rdoc.id}, null, pdoc)
+        return {realm: rdoc.id, v: rdoc.v + 1, ...mask(next, user, as)}
+      }
+      const fresh = createWorld(seed32(), o.small ?? true, at), rid = id(12)
+      const next = rule(() => joinCrew(fresh, user, pick(fresh, want) ?? 0, at))
+      tx.put('realm', rid, {world: next}, room(next), null)
+      tx.put('player', user, {...player, realm: rid}, null, pdoc)
+      return {realm: rid, v: 1, ...mask(next, user, as)}
+    })
+  }
+  async function state(user: string, ask: any) {
+    const as = aliasOf(ask.as), {data: player} = await playerOf(user)
+    const rdoc = player.realm ? await store.doc('realm', player.realm) : null
+    if (!rdoc) return refuse('no_realm')
+    if (ask.v !== undefined && int(ask.v, 0, MAX) === rdoc.v) return {realm: rdoc.id, v: rdoc.v, same: true as const}
+    const w = step(rdoc.data.world as World, now())
+    return w.players[user] ? {realm: rdoc.id, v: rdoc.v, ...mask(w, user, as)} : refuse('no_realm')
+  }
+  /** Deal the round for an attack or a ruin. One war round is open at a time. */
+  async function attack(user: string, ask: any, kind: 'war' | 'raid') {
+    const hex = int(ask.hex, 0, 9999), locale = ask.locale === undefined ? 'en' : oneOf(ask.locale, locales)
+    for (let i = 0; i < 2; i++) {
+      try {
+        return await atomically(async tx => {
+          const at = now(), {doc: pdoc, data: player} = await playerOf(user)
+          const rdoc = player.realm ? await store.doc('realm', player.realm) : null
+          if (!rdoc) return refuse('no_realm')
+          const open = player.war ? await store.ticket(player.war) : null
+          if (open && open.settledAt === null) {
+            if (at > open.expiresAt) throw new Late(open)
+            return open.kind === kind && open.meta.hex === hex ? {ticket: await ticketFor(open)} : refuse('busy')
+          }
+          const w = step(rdoc.data.world as World, at)
+          if (!w.players[user]) return refuse('no_realm')
+          let t: TicketRow
+          if (kind === 'war') {
+            const issued = rule(() => attackTicket(w, user, hex, w.now))
+            const target = inspectHex(w, w.players[user].crew, hex).score
+            t = row(user, kind, issued.game, 'war', issued.seed, issued.difficulty, locale, null, at, {ref: rdoc.id, meta: {hex, issued, target}})
+          } else {
+            rule(() => raid(w, user, hex, 0, w.now))      // refuses unless this is a scouted, standing ruin
+            t = row(user, kind, w.tiles[hex].game, 'war', seed32(), 'hard', locale, null, at, {ref: rdoc.id, meta: {hex, target: BOSS}})
+          }
+          if (!registry[t.game]) return refuse('game')
+          tx.batch.issue = [t]
+          tx.put('player', user, {...player, war: t.key}, null, pdoc)
+          return {ticket: await ticketFor(t)}
+        })
+      } catch (e) {
+        if (!(e instanceof Late)) throw e
+        await burn(e.ticket)
+      }
+    }
+    return refuse('conflict')
+  }
+  async function leave(user: string) {
+    return atomically(async tx => {
+      const {doc: pdoc, data: player} = await playerOf(user)
+      const rdoc = player.realm ? await store.doc('realm', player.realm) : null
+      if (rdoc) {
+        const w = withoutPlayer(step(rdoc.data.world as World, now()), user)
+        tx.put('realm', rdoc.id, {world: w}, room(w), rdoc)
+      }
+      if (player.realm || player.war) tx.put('player', user, {...player, realm: null, war: null}, null, pdoc)
+      return {}
+    })
+  }
+
+  // ---------------------------------------------------------------- duels
+  const seatFor = (user: string, locale: Locale): DuelSeat =>
+    ({user, locale, ready: false, key: null, due: null, done: false, score: null, ms: null, progress: 0})
+  async function duelOf(user: string, ask: any) {
+    const ddoc = await store.doc('duel', str(ask.duel, 32))
+    if (!ddoc || !(ddoc.data as DuelData).seats.some(s => s.user === user)) return refuse('duel')
+    return {ddoc, d: closeDuel(ddoc.data as DuelData, now())}
+  }
+  async function duelCreate(user: string, ask: any) {
+    const game = oneOf(ask.game, ids), locale = oneOf(ask.locale, locales), sync = ask.sync === true
+    if (!registry[game]) refuse('game')
+    const level = ask.difficulty === undefined ? 'medium' : oneOf(ask.difficulty, levels), variant = variantOf(game, 'duel', ask.variant)
+    return atomically(async tx => {
+      const at = now(), {doc: pdoc, data: player} = await playerOf(user), live: string[] = []
+      for (const did of player.duels) {
+        const doc = await store.doc('duel', did)
+        if (doc && !closeDuel(doc.data, at).over) live.push(did)
+      }
+      if (live.length >= 8) return refuse('limit')
+      let code = id(6).toUpperCase()
+      while ((await store.tagged('duel', 'code:' + code, 1)).length) code = id(6).toUpperCase()
+      const d: DuelData = {code, game, seed: seed32(), difficulty: level, variant, sync,
+        cutoff: registry[game]?.snapshot ? Date.parse(utcDate(at)) : null, createdAt: at,
+        expiresAt: at + (sync ? DUEL_SYNC_MS : DUEL_OPEN_MS), startAt: null, seats: [seatFor(user, locale)], over: false}
+      const did = id(12)
+      tx.put('duel', did, d, 'code:' + code, null)
+      tx.put('player', user, {...player, duels: [...live, did]}, null, pdoc)
+      return {duel: duelView(did, d, user)}
+    })
+  }
+  async function duelJoin(user: string, ask: any) {
+    const code = str(ask.code, 12).toUpperCase()
+    return atomically(async tx => {
+      const at = now(), [ddoc] = await store.tagged('duel', 'code:' + code, 1)
+      if (!ddoc) return refuse('duel')
+      const d = closeDuel(ddoc.data as DuelData, at)
+      if (d.seats.some(s => s.user === user)) return {duel: duelView(ddoc.id, d, user)}
+      if (d.over || d.seats.length > 1) return refuse('duel')
+      const {doc: pdoc, data: player} = await playerOf(user)
+      const joined = {...d, seats: [...d.seats, seatFor(user, d.seats[0].locale)]}
+      tx.put('duel', ddoc.id, joined, ddoc.tag, ddoc)
+      tx.put('player', user, {...player, duels: [...player.duels.slice(-7), ddoc.id]}, null, pdoc)
+      tx.feed([d.seats[0].user], 'duel', at, {duel: ddoc.id, kind: 'joined'})
+      return {duel: duelView(ddoc.id, joined, user)}
+    })
+  }
+  /** Both ready: the server names the instant from which both rounds are timed. */
+  async function duelReady(user: string, ask: any) {
+    return atomically(async tx => {
+      const {ddoc, d} = await duelOf(user, ask), at = now()
+      if (!d.sync || d.over) return refuse('duel')
+      let seats = d.seats.map(s => s.user === user ? {...s, ready: true} : s), startAt = d.startAt
+      if (startAt === null && seats.length === 2 && seats.every(s => s.ready)) {
+        startAt = at + COUNTDOWN_MS
+        seats = seats.map(s => ({...s, due: startAt! + LIMIT_MS.duel}))
+        tx.feed(seats.map(s => s.user), 'duel', at, {duel: ddoc.id, kind: 'start', startAt})
+      } else tx.feed(seats.filter(s => s.user !== user).map(s => s.user), 'duel', at, {duel: ddoc.id, kind: 'ready'})
+      const next = {...d, seats, startAt}
+      tx.put('duel', ddoc.id, next, ddoc.tag, ddoc)
+      return {duel: duelView(ddoc.id, next, user)}
+    })
+  }
+  async function duelStart(user: string, ask: any) {
+    return atomically(async tx => {
+      const {ddoc, d} = await duelOf(user, ask), at = now(), seat = d.seats.find(s => s.user === user)!
+      const dealt = seat.key ? await store.ticket(seat.key) : null
+      if (dealt) return {duel: duelView(ddoc.id, d, user), ticket: await ticketFor(dealt)}
+      if (d.over) return refuse('duel')
+      if (d.sync && (d.startAt === null || at < d.startAt)) return refuse('wait', d.startAt === null ? {} : {startAt: d.startAt})
+      const locale = ask.locale === undefined ? seat.locale : oneOf(ask.locale, locales), rival = d.seats.find(s => s.user !== user)
+      const t = row(user, 'duel', d.game, 'duel', d.seed, d.difficulty, locale, d.variant, d.sync ? d.startAt! : at,
+        {ref: ddoc.id, cutoffMs: d.cutoff, meta: !d.sync && rival?.done ? {target: rival.score} : null})
+      const next = {...d, seats: d.seats.map(s => s.user === user ? {...s, locale, key: t.key, due: t.expiresAt} : s)}
+      tx.batch.issue = [t]
+      tx.put('duel', ddoc.id, next, ddoc.tag, ddoc)
+      return {duel: duelView(ddoc.id, next, user), ticket: await ticketFor(t)}
+    })
+  }
+  async function duelProgress(user: string, ask: any) {
+    const count = int(ask.count, 0, 9999)
+    return atomically(async tx => {
+      const {ddoc, d} = await duelOf(user, ask), at = now(), seat = d.seats.find(s => s.user === user)!
+      if (d.over || seat.done || seat.progress === count) return {}
+      tx.put('duel', ddoc.id, {...d, seats: d.seats.map(s => s === seat ? {...s, progress: count} : s)}, ddoc.tag, ddoc)
+      for (const s of d.seats) if (s !== seat && s.user) tx.cast('user:' + s.user, 'duel', {id: 0, at, type: 'duel', data: {duel: ddoc.id, kind: 'progress', count}})
+      return {}
+    })
+  }
+  async function duelState(user: string, ask: any) {
+    const {ddoc, d} = await duelOf(user, ask)
+    if (d !== ddoc.data) await store.commit({docs: [{...ddoc, data: d}]})     // record a forfeit or the end; a lost race is fine
+    return {duel: duelView(ddoc.id, d, user)}
+  }
+
+  // ---------------------------------------------------------------- Siege
+  /** The match at the server clock: free silent lobby seats, start, play the bots, end. */
+  function tick(d: SiegeData, at: number): SiegeData {
+    if (d.status === 'lobby') {
+      const silent = d.seats.map((u, i) => !!u && at - d.seen[i] > LOBBY_SEAT_MS)
+      const s = silent.some(Boolean) ? {...d, seats: d.seats.map((u, i) => silent[i] ? null : u), wants: d.wants.map((w, i) => !silent[i] && w)} : d
+      const humans = s.seats.flatMap((u, i) => u ? [i] : [])
+      const both = [0, 1].every(side => humans.some(i => Math.floor(i / s.size) === side))
+      if (!humans.length || s.crews && !both && at - s.createdAt > LOBBY_CREW_MS) return {...s, status: 'done'}
+      // Humans only, unless every seated player asked for bots. Bots never stand in for a whole crew.
+      const agreed = humans.every(i => s.wants[i]) && (!s.crews || both)
+      if (humans.length < s.seats.length && !agreed) return s
+      return {...s, status: 'live', startAt: at + COUNTDOWN_MS, bots: s.seats.flatMap((u, i) => u ? [] : [i]), state: createSiege(seed32(), s.size)}
+    }
+    if (d.status !== 'live' || at < d.startAt!) return d
+    const next = advanceWithBots(d.state, d.bots, Math.min(at - d.startAt!, SIEGE_MS))
+    return next === d.state ? d : {...d, state: next, status: next.ended ? 'done' : 'live'}
+  }
+  /** A decided crew Siege plants its flag in the realm, in the same batch that ends the match. */
+  async function flag(tx: Tx, mid: string, d: SiegeData, at: number): Promise<SiegeData> {
+    if (d.status !== 'done' || !d.state.ended || !d.crews || !d.realm || d.recorded) return d
+    const [a, b] = d.state.hp, rdoc = a === b ? null : await store.doc('realm', d.realm)
+    if (rdoc) {
+      const win = d.crews[a > b ? 0 : 1], lose = d.crews[a > b ? 1 : 0]
+      try {
+        const w = step(rdoc.data.world as World, at), next = recordSiege(w, win, lose, w.now)
+        tx.put('realm', rdoc.id, {world: next}, room(next), rdoc)
+        tx.feed(others(next, d.crews, ''), 'siege', at, {match: mid, kind: 'flag', winner: win, loser: lose})
+      } catch { /* no longer a Saturday pair */ }
+    }
+    return {...d, recorded: true}
+  }
+  /** Stage the match if it changed. Returns the version this reply describes. */
+  function keep(tx: Tx, doc: Doc, d: SiegeData, at: number): number {
+    if (!differs(doc.data, d)) return doc.v
+    if (d.status === 'done' && !d.state.ended && !d.seats.some(Boolean)) { tx.drop(doc); return doc.v + 1 }
+    tx.put('siege', doc.id, d, d.status === 'lobby' && d.queue ? d.queue : null, doc)
+    tx.cast('siege:' + doc.id, 'state', {v: doc.v + 1, status: d.status, startAt: d.startAt, bots: d.bots, state: {...d.state, seed: 0}})
+    if (doc.data.status === 'lobby' && d.status === 'live') {
+      tx.feed(d.seats.filter((u): u is string => !!u), 'siege', at, {match: doc.id, kind: 'start', startAt: d.startAt})
+    }
+    return doc.v + 1
+  }
+  async function siegeJoin(user: string, ask: any) {
+    const size = oneOf(ask.size, [1, 5] as const), bots = ask.bots === true, crew = ask.crew === true
+    return atomically(async tx => {
+      const at = now(), {doc: pdoc, data: player} = await playerOf(user)
+      const sit = (d: SiegeData, seat: number): SiegeData => ({...d, seats: d.seats.map((u, i) => i === seat ? user : u),
+        wants: d.wants.map((w, i) => i === seat ? bots : w), seen: d.seen.map((t, i) => i === seat ? at : t)})
+      // Seated already: a reconnect, or this player's consent to bots.
+      const mine = player.siege ? await store.doc('siege', player.siege) : null
+      const seat = mine ? (mine.data as SiegeData).seats.indexOf(user) : -1
+      if (mine && seat >= 0) {
+        const d = mine.data as SiegeData
+        const now1 = tick(d.status === 'lobby' ? {...d, wants: d.wants.map((w, i) => i === seat ? w || bots : w), seen: d.seen.map((t, i) => i === seat ? at : t)} : d, at)
+        if (now1.status !== 'done') return {match: matchView(mine.id, keep(tx, mine, now1, at), now1, user)}
+      }
+      let queue = bots ? '' : 'lobby:' + size, extra: Partial<SiegeData> = {}, side: number | null = null
+      if (crew) {
+        const rdoc = player.realm ? await store.doc('realm', player.realm) : null
+        if (!rdoc) return refuse('no_realm')
+        const w = step(rdoc.data.world as World, at), own = w.players[user]?.crew
+        const pair = own === undefined ? undefined : siegePairs(w).find(p => p.includes(own))
+        if (size !== 5 || !pair) return refuse('rule', {reason: 'No Saturday match'})
+        queue = ['crew', rdoc.id, pair.join('-'), utcDate(at)].join(':')
+        extra = {realm: rdoc.id, crews: pair}
+        side = pair.indexOf(own!)
+      }
+      const free = (d: SiegeData) => {
+        const sides = side === null ? [0, 1].sort((a, b) => d.seats.filter((u, i) => u && Math.floor(i / size) === a).length -
+          d.seats.filter((u, i) => u && Math.floor(i / size) === b).length || a - b) : [side]
+        for (const s of sides) for (let i = s * size; i < (s + 1) * size; i++) if (!d.seats[i]) return i
+        return -1
+      }
+      for (const doc of queue ? await store.tagged('siege', queue, 4) : []) {
+        const d = tick(doc.data as SiegeData, at), at1 = d.status === 'lobby' ? free(d) : -1
+        if (d.status === 'done') { if (differs(doc.data, d)) tx.drop(doc); continue }     // clear abandoned lobbies out of the queue
+        if (at1 < 0) continue
+        const seated = tick(sit(d, at1), at)
+        tx.put('player', user, {...player, siege: doc.id}, null, pdoc)
+        return {match: matchView(doc.id, keep(tx, doc, seated, at), seated, user)}
+      }
+      const seats: (string | null)[] = Array.from({length: 2 * size}, () => null)
+      const lobby: SiegeData = {size, status: 'lobby', queue, createdAt: at, startAt: null, seats, wants: seats.map(() => false),
+        seen: seats.map(() => at), bots: [], state: createSiege(0, size), ...extra}
+      const seated = tick(sit(lobby, side === null ? 0 : side * size), at), mid = id(12)
+      tx.put('siege', mid, seated, seated.status === 'lobby' && queue ? queue : null, null)
+      tx.put('player', user, {...player, siege: mid}, null, pdoc)
+      return {match: matchView(mid, 1, seated, user)}
+    })
+  }
+  async function siegeState(user: string, ask: any) {
+    const mid = str(ask.match, 32)
+    for (let i = 0; ; i++) {
+      const doc = await store.doc('siege', mid), at = now(), tx = new Tx()
+      const seat = doc ? (doc.data as SiegeData).seats.indexOf(user) : -1
+      if (!doc || seat < 0) return refuse('match')
+      const d0 = doc.data as SiegeData
+      // A waiting player's poll is their heartbeat. It is stored at most every ten seconds.
+      const beat = d0.status === 'lobby' && at - d0.seen[seat] > HEARTBEAT_MS ? {...d0, seen: d0.seen.map((t, k) => k === seat ? at : t)} : d0
+      const d = i < 2 ? await flag(tx, mid, tick(beat, at), at) : tick(d0, at)
+      const v = i < 2 ? keep(tx, doc, d, at) : doc.v
+      // Polls race with moves. After two lost races answer from what is stored, without writing.
+      if (!Object.keys(tx.batch).length || await store.commit(tx.batch) === 'ok') return {match: matchView(mid, v, d, user)}
+    }
+  }
+  async function siegeMove(user: string, ask: any) {
+    const mid = str(ask.match, 32)
+    return atomically(async tx => {
+      const doc = await store.doc('siege', mid), at = now()
+      const seat = doc ? (doc.data as SiegeData).seats.indexOf(user) : -1
+      if (!doc || seat < 0) return refuse('match')
+      let d = tick(doc.data as SiegeData, at), accepted = false
+      if (d.status === 'live' && at >= d.startAt!) {
+        // The seat comes from the session and the time from the server clock. The move is only a wish.
+        const next = applySiege(d.state, seat, ask.move, Math.min(at - d.startAt!, SIEGE_MS))
+        accepted = next !== d.state
+        if (accepted) d = {...d, state: next, status: next.ended ? 'done' : 'live'}
+      }
+      d = await flag(tx, mid, d, at)
+      return {match: matchView(mid, keep(tx, doc, d, at), d, user), accepted}
+    })
+  }
+  async function siegeLeave(user: string, ask: any) {
+    const mid = str(ask.match, 32)
+    return atomically(async tx => {
+      const doc = await store.doc('siege', mid), {doc: pdoc, data: player} = await playerOf(user)
+      const seat = doc ? (doc.data as SiegeData).seats.indexOf(user) : -1
+      if (doc && seat >= 0) {
+        const d = doc.data as SiegeData, at = now()
+        if (d.status === 'live') return refuse('rule', {reason: 'Match is live'})
+        if (d.status === 'lobby') keep(tx, doc, tick({...d, seats: d.seats.map((u, i) => i === seat ? null : u), wants: d.wants.map((w, i) => i !== seat && w)}, at), at)
+      }
+      if (player.siege === mid) tx.put('player', user, {...player, siege: null}, null, pdoc)
+      return {}
+    })
+  }
+
+  // ---------------------------------------------------------------- session
+  async function hello(user: string) {
+    const at = now(), {data: player} = await playerOf(user), duels: string[] = []
+    const match = player.siege ? await store.doc('siege', player.siege) : null
+    const seated = !!match && (match.data as SiegeData).seats.includes(user) && tick(match.data, at).status !== 'done'
+    for (const did of player.duels) {
+      const doc = await store.doc('duel', did)
+      if (doc && !closeDuel(doc.data, at).over) duels.push(did)
+    }
+    return {user, day: utcDate(at), realm: player.realm, siege: seated ? match!.id : null, duels, feed: await store.feedHead(user), wire: WIRE}
+  }
+
+  const ops: Record<string, (user: string, ask: any) => Promise<object>> = {
+    'hello': hello,
+    'sync': async (user, ask) => ({items: await store.feed(user, int(ask.after, 0, MAX), 100)}),
+    'daily.status': daily,
+    'round.start': start,
+    'round.finish': finish,
+    'round.report': report,
+    'reports.mine': async user => ({reports: (await store.reports(user)).map(r => shown(r, utcDate(now())))}),
+    'war.join': join,
+    'war.state': state,
+    'war.scout': (user, ask) => { const hex = int(ask.hex, 0, 9999); return inRealm(user, aliasOf(ask.as), w => scout(w, user, hex, w.now)) },
+    'war.build': (user, ask) => {
+      const building = oneOf(ask.building, buildings), region = oneOf(ask.region, ids)
+      return inRealm(user, aliasOf(ask.as), (w, tx, rid, at) => {
+        const crew = w.players[user].crew, next = build(w, crew, building, region, w.now)
+        tx.feed(others(next, [crew], user), 'war', at, {realm: rid, kind: 'build', building})
+        return next
+      })
+    },
+    'war.chat': (user, ask) => {
+      const code = oneOf(ask.code, phrases), hex = ask.hex === undefined || ask.hex === null ? null : int(ask.hex, 0, 9999)
+      return inRealm(user, aliasOf(ask.as), (w, tx, rid, at) => {
+        const next = quickChat(w, user, code, hex, w.now)
+        tx.feed(others(next, [w.players[user].crew], user), 'war', at, {realm: rid, kind: 'chat', code, hex})
+        return next
+      })
+    },
+    'war.attack': (user, ask) => attack(user, ask, 'war'),
+    'war.raid': (user, ask) => attack(user, ask, 'raid'),
+    'war.leave': leave,
+    'duel.create': duelCreate,
+    'duel.join': duelJoin,
+    'duel.ready': duelReady,
+    'duel.start': duelStart,
+    'duel.progress': duelProgress,
+    'duel.state': duelState,
+    'siege.join': siegeJoin,
+    'siege.state': siegeState,
+    'siege.move': siegeMove,
+    'siege.leave': siegeLeave,
+    // Leave the realm, the duels and the Siege seat, then drop every row kept for this player.
+    'account.forget': async user => { await store.forget(user); return {} },
+  }
+
+  /** user is the verified player id, or null without a session. Never throws. */
+  async function handle(user: string | null, ask: unknown): Promise<{status: number, body: Reply}> {
+    const fail = (status: number, error: Fault, extra: Record<string, unknown> = {}) =>
+      ({status, body: {ok: false as const, now: now(), error, ...extra}})
+    if (typeof user !== 'string' || !PLAYER.test(user) || Object.hasOwn(Object.prototype, user)) return fail(401, 'auth')
+    const op = ask && typeof ask === 'object' && !Array.isArray(ask) ? (ask as {op?: unknown}).op : undefined
+    if (typeof op !== 'string') return fail(400, 'bad_request')
+    if (!Object.hasOwn(ops, op)) return fail(400, 'unknown_op')
+    try {
+      const answer = await ops[op](user, ask)
+      return {status: 200, body: {ok: true, now: now(), ...answer}}
+    } catch (e) {
+      if (e instanceof Refusal) return fail(e.fault === 'bad_request' ? 400 : 200, e.fault, e.extra)
+      if (e instanceof Outcome) return fail(200, 'conflict')
+      o.onError?.(e)
+      return fail(500, 'server')
+    }
+  }
+  return {handle}
+}
+export type Engine = ReturnType<typeof createEngine>

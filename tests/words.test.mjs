@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {translate} from '../src/words.ts'
 import {games,teams,signals,labels,objects} from '../packages/game-core/words.ts'
@@ -17,7 +18,7 @@ function check(text){
    assert.doesNotMatch(value,/undefined|null|NaN|\uFFFD/)
    assert.equal(translate(locale,value),value,'double translation of '+text)
    if(locale==='sr'){
-     const localized=value.replace(/\b(?:Cloudbreak|Emberfall|Frostveil|Sunken Crown|Celestial|CELESTIAL|Deluxe|XP|bot-\d+)\b/g,'')
+     const localized=value.replace(/\b(?:Witlands|Plus|Cloudbreak|Emberfall|Frostveil|Sunken Crown|Celestial|CELESTIAL|Deluxe|XP|bot-\d+)\b/g,'')
      assert.doesNotMatch(localized,/[a-zA-Zčćđšž]/i,text)
    }
  }
@@ -149,6 +150,67 @@ test('store, season ranks and pins preserve prices, dates and entitlements',()=>
  for(const price of ['€9.99','1\u202f234,50\u00a0€','$24.99','BAM 12,99']){
    assert.equal(translate('hr','Buy · '+price),'Kupi · '+price)
    assert.equal(translate('sr','Buy · '+price),'Купи · '+price)
+ }
+})
+
+test('account and multiplayer labels, monthly collection and reminders',()=>{
+ for(const label of [
+  'Manage account','Sign out','Email address','Email code','Verify email','Cloud','This device',
+  'Load from cloud','Replace this device’s progress','Replace cloud save','Save changed. Review it again.',
+  'Daily puzzle','A fresh set of puzzles is ready.','View','Dismiss','Play with friends','Local multiplayer',
+  'Archive','Season Pass','Monthly collection','Plus collection','Monthly outfit','Available with Plus',
+  'Next month','Current month','Current outfit','Polar Regent','Heartspell','Clover Scout','Rainbreaker',
+  'Blossom Guard','Honeywitch','Reef Runner','Sunmane','Ink Knight','Pumpkin Hex','Acorn Thief','Yule Stag',
+  'Return to shared realm','Join a shared realm','Quick messages','Crew battle','Return to battle',
+  'Race live','Play later','Ready','Start round','Duel room','Race live or send a round.','Link copied',
+  'Both players joined','Room code','Use the room code','Join','Share room','Waiting for your rival',
+  'Live race','Rival','Rival wins','Checking round','Report saved on this device','Connecting…',
+ ])check(label)
+ for(const lang of languages){
+  assert.notEqual(translate(lang,'Replace cloud save'),translate(lang,'Replace this device’s progress'))
+  assert.ok(translate(lang,'Sign in through Save your land').includes(translate(lang,'Save your land')))
+ }
+ assert.equal(translate('sr','Room code'),'Код собе')
+ assert.equal(translate('bs','Next month'),'Sljedeći mjesec')
+ assert.equal(translate('hr','Cloud'),'Oblak')
+})
+
+test('every app-defined connection fault, backup and store error has an exact translation',()=>{
+ const source=file=>readFileSync(new URL('../src/'+file+'.ts',import.meta.url),'utf8')
+ const service=source('service')
+ const labels=service.match(/const labels:Record<string,string>=\{([^}]+)\}/)?.[1]
+ assert.ok(labels)
+ const faults=[...labels.matchAll(/:\s*'([^']+)'/g)].map(m=>m[1])
+ assert.ok(faults.length>=12)
+ for(const label of [...faults,'Round unavailable'])check(label)
+ for(const body of [service,source('cloud'),source('checkout')]){
+  const errors=[...body.matchAll(/throw (?:new )?Error\('([^']+)'\)/g)]
+  assert.ok(errors.length)
+  for(const [,label] of errors)check(label)
+ }
+})
+
+test('room status preserves the join code and localizes only closed state names',()=>{
+ const states=['open','ready','live','done']
+ for(const lang of languages){
+  const localized=states.map(state=>translate(lang,'AB3C29 · '+state))
+  assert.equal(new Set(localized).size,4)
+  for(const s of localized){
+   assert.match(s,lang==='sr'?/^AB3C29 · [а-яђљњћџј ]+$/u:/^AB3C29 · [a-zčćžšđ ]+$/)
+   assert.equal(translate(lang,s),s)
+  }
+  for(const s of ['ABC123','Ana · ready','AB3C29 · invalid','ABC123 · thanks','Ana · Scout']){
+   assert.equal(translate(lang,s),s)
+  }
+ }
+ assert.equal(translate('hr','AB3C29 · live'),'AB3C29 · u tijeku')
+ assert.equal(translate('sr','1 / 12 members'),'1 / 12 чланова')
+ assert.equal(translate('bs','1 / 4 members'),'1 / 4 člana')
+ for(const s of ['1v1','5v5','2 / 5 members','1 / 12 members · local practice'])check(s)
+ for(const verdict of ['Perfect','Great round','Round complete','The wind changed']){
+  const text='2026-12-31   ·   '+verdict
+  check(text)
+  for(const lang of languages)assert.equal(translate(lang,text),'2026-12-31 · '+translate(lang,verdict))
  }
 })
 

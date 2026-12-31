@@ -86,6 +86,7 @@ export function Hero({save,set,go,picking=false}:Hub&{picking?:boolean}){
       <Option icon="icons/map" label="The Atlas" note={save.atlas.length+' discoveries'} action={()=>go('Atlas')}/>
       <Option icon="icons/medal" label="My ranks" note={save.rounds+' rounds played'} action={()=>go('Ranks')}/>
       <Option icon="icons/crown" label="Season rewards" action={()=>go('Pass')}/>
+      <Option icon="icons/medal" label="Witlands Plus" tid="plus" action={()=>go('Plus')}/>
       <Option icon="icons/hero" label="Shop" note="Outfits, islands and gifts" action={()=>go('Shop')}/>
     </>}
    </ScrollView>

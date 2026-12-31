@@ -1,0 +1,390 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { AppState, ScrollView, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
+import type { Ask, Call, Fault, Match, Reply } from '../server/contract.ts'
+import type { Locale } from '../packages/game-core/common.ts'
+import type { SiegeMove, SiegeOutcome } from '../packages/game-core/siege.ts'
+import { Siege } from './Siege'
+import { Frame, useTimeline } from './Motion'
+import { Clock, navy } from './Chrome'
+import { Screen, Pic, T, Tap, CTA, center, row, spread, fill, useScreen, white, gold } from './ui'
+import { liveCopy, type LiveLabel } from './liveSiegeCopy'
+
+export type LiveSiegeProps = {
+  call: Call
+  locale: Locale
+  size: 1 | 5
+  active?: string
+  crew?: boolean
+  exit: () => void
+  finish: (result: SiegeOutcome) => void
+}
+
+type Phase = 'idle' | 'joining' | 'lobby' | 'battle' | 'reconnect' | 'network' | 'error' | 'leaving'
+type Lobby = {
+  phase: Phase
+  match?: Match
+  notice?: LiveLabel
+  seconds?: number
+  busy?: boolean
+}
+type Command = Extract<Ask, { op: 'siege.join' | 'siege.move' | 'siege.leave' | 'siege.state' | 'hello' }>
+const refusal: Partial<Record<Fault, LiveLabel>> = {
+  auth: 'auth', no_realm: 'realm', match: 'expired', expired: 'expired', busy: 'busy',
+}
+
+// One scheduler per mount. A write preempts an in-flight poll. A late read,
+// expired request, old mount or previous trip to the background can't roll us back.
+function session(host: () => LiveSiegeProps, publish: (state: Lobby) => void) {
+  let id = host().active || undefined
+  let lobby: Lobby = { phase: id ? 'reconnect' : 'idle' }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let serial = 0, failures = 0, clock = -Infinity, mutedThrough = 0, noticeUntil = 0
+  let disposed = false, paused = false, needsLookup = false, resuming = !!id
+  function update(next: Lobby) {
+    lobby = next
+    if (!disposed) publish(next)
+  }
+  function stop() {
+    disposed = true
+    clearTimeout(timer)
+    serial++
+  }
+  function close() {
+    if (disposed) return
+    stop()
+    host().exit()
+  }
+  function schedule(delay: number) {
+    clearTimeout(timer)
+    if (!disposed && !paused) timer = setTimeout(read, delay)
+  }
+  function read() {
+    if (paused || disposed || lobby.busy) return
+    if (id) void request({ op: 'siege.state', match: id })
+    else if (needsLookup) void request({ op: 'hello' })
+  }
+  function recover() {
+    resuming = true
+    failures++
+    update({ phase: 'network', match: lobby.match, notice: 'offline' })
+    schedule(Math.min(6000, 700 * 2 ** Math.min(4, failures - 1)))
+  }
+  function accept(match: Match, now: number, responseMs: number, notice?: LiveLabel) {
+    const previous = lobby.match
+    if (!match.id || (id && id !== match.id) || !match.state.players[match.seat] ||
+        match.state.size !== match.size || !Number.isFinite(now)) {
+      update({ phase: 'error', notice: 'expired' })
+      return
+    }
+    if (previous && (match.v < previous.v ||
+        (match.v === previous.v && (match.state.at < previous.state.at ||
+          (match.state.at === previous.state.at && now < clock))) ||
+        (previous.status === 'live' && match.status === 'lobby'))) {
+      update({ ...lobby, busy: false })
+      schedule(350)
+      return
+    }
+    id = match.id
+    needsLookup = false
+    failures = 0
+    clock = now
+    if (match.status === 'done' && (!match.outcome || !match.state.ended)) {
+      update({ phase: 'error', notice: 'expired' })
+      return
+    }
+    const state = match.state
+    // At resume, scores include every historical hit. Do not fly those
+    // projectiles again, vibrate, or restore their damage for animation.
+    if (!previous || resuming) mutedThrough = state.events.at(-1)?.id ?? 0
+    resuming = false
+    if (notice) noticeUntil = performance.now() + 1500
+    else if (performance.now() < noticeUntil && lobby.phase !== 'network') notice = lobby.notice
+    const travel = Math.min(250, Math.round(responseMs / 2))
+    const until = match.startAt === null ? 0 : match.startAt - now
+    const waiting = match.status === 'lobby' || (match.status === 'live' && until > 0)
+    const seconds = until > 0 ? Math.max(1, Math.ceil((until - travel) / 1000)) : undefined
+    const snapshot = { ...match, state: { ...state, events: state.events.filter(e => e.id > mutedThrough) } }
+    update({ phase: waiting ? 'lobby' : 'battle', match: snapshot, seconds, notice })
+    if (match.status !== 'done') {
+      const interval = Math.max(100, 500 - responseMs)
+      schedule(until > 0 ? Math.min(interval, Math.max(40, until - travel)) : interval)
+    }
+  }
+
+  async function request(cmd: Command) {
+    if (disposed || paused) return
+    clearTimeout(timer)
+    const token = ++serial
+    const sent = performance.now()
+    const op = cmd.op
+    // Call has no abort signal. Bound the UI wait and ignore the old promise.
+    timer = setTimeout(() => {
+      if (token !== serial) return
+      serial++
+      recover()
+    }, 4800)
+    try {
+      const reply: Reply<{ match?: Match; accepted?: boolean; siege?: string | null }> = await host().call(cmd)
+      if (token !== serial) return
+      clearTimeout(timer)
+      if (!reply.ok) {
+        if (op === 'siege.leave' && reply.error === 'match') return close()
+        if (reply.error === 'server' || reply.error === 'conflict') return recover()
+        if (reply.error === 'wait' && id) {
+          update({ ...lobby, busy: false, notice: 'checking' })
+          schedule(350)
+          return
+        }
+        if (id && !refusal[reply.error] && (op === 'siege.move' || op === 'siege.leave' || op === 'siege.join')) {
+          noticeUntil = performance.now() + 2200
+          update({ ...lobby, phase: op === 'siege.leave' ? 'network' : lobby.phase, busy: false,
+            notice: op === 'siege.move' ? 'rejected' : op === 'siege.join' ? 'unavailable' : 'leaveError' })
+          schedule(150)
+          return
+        }
+        update({ phase: 'error', notice: refusal[reply.error] ?? (host().crew && reply.error === 'rule' ? 'crewRule' : 'refused') })
+        return
+      }
+      if (op === 'siege.leave') return close()
+      if (op === 'hello') {
+        needsLookup = false
+        id = reply.siege ?? undefined
+        update({ phase: id ? 'reconnect' : 'idle' })
+        if (id) read()
+        return
+      }
+      if (!reply.match) return recover()
+      accept(reply.match, reply.now, performance.now() - sent, reply.accepted === false ? 'rejected' : undefined)
+    } catch {
+      if (token === serial) recover()
+    }
+  }
+  return {
+    start() {
+      update(lobby)
+      if (AppState.currentState !== 'background') read()
+      else paused = true
+    },
+    stop, close,
+    join(bots: boolean) {
+      if (paused || disposed || lobby.busy || (lobby.phase !== 'idle' && lobby.phase !== 'lobby')) return
+      const { crew, size } = host()
+      needsLookup = !id
+      update({ ...lobby, busy: true, phase: id ? 'lobby' : 'joining' })
+      void request({ op: 'siege.join', size: lobby.match?.size ?? (crew ? 5 : size), bots,
+        crew: lobby.match ? !!lobby.match.crews : !!crew })
+    },
+    leave() {
+      if (disposed || paused || lobby.phase === 'leaving') return
+      if (!id || lobby.match?.status !== 'lobby') return close()
+      update({ phase: 'leaving', busy: true, match: lobby.match })
+      void request({ op: 'siege.leave', match: id })
+    },
+    send(move: SiegeMove) {
+      const match = lobby.match
+      if (!match || disposed || paused || lobby.busy || lobby.phase !== 'battle' ||
+          match.status !== 'live' || move.seq !== match.state.players[match.seat].seq) return
+      update({ ...lobby, busy: true })
+      void request({ op: 'siege.move', match: match.id, move })
+    },
+    finish(result: SiegeOutcome) {
+      if (disposed || lobby.match?.status !== 'done') return
+      const final = lobby.match.outcome ?? result
+      stop()
+      host().finish(final)
+    },
+    retry() {
+      if (lobby.phase !== 'network') return
+      update({ phase: 'reconnect', match: lobby.match })
+      read()
+    },
+    foreground(active: boolean) {
+      if (paused === !active || disposed || lobby.phase === 'error' || lobby.match?.status === 'done') return
+      paused = !active
+      if (!id && !needsLookup) return
+      serial++
+      clearTimeout(timer)
+      resuming = true
+      update({ phase: 'reconnect', match: lobby.match })
+      if (active) read()
+    },
+  }
+}
+
+type Copy = typeof liveCopy.en
+type Actions = ReturnType<typeof session>
+
+function Castles({ height }: { height: number }) {
+  const { w, reduced } = useScreen()
+  const t = useTimeline(3000, true, true, 12)
+  const k = Math.min(w / 1200, height / 720)
+  return <View pointerEvents="none" style={{ height, overflow: 'hidden' }}>
+    <LinearGradient colors={['#2688DB', '#BDEDFE', navy]} style={fill}/>
+    <View style={{ width: 1200*k, alignSelf: 'center' }}>
+      <Pic name="siege/field" size={1200*k} style={{ height: 1080*k }}/>
+      {[0,1].map(side => <React.Fragment key={side}>
+        <Frame name="siege/smoke" index={((reduced ? 3 : Math.floor(t*24)) + side*6)%12}
+          size={88*k} ratio={208/88} style={{position:'absolute',left:(side ? 1111 : 1)*k,top:58*k}}/>
+        <Frame name="siege/flags" rows={6} index={side*12 + (reduced ? 2 : Math.floor(t*36)%12)}
+          size={176*k} ratio={128/176} style={{position:'absolute',left:(side ? 908 : 116)*k,top:60*k}}/>
+        <Frame name="siege/catapults" rows={6} index={side*12}
+          size={264*k} ratio={288/264} style={{position:'absolute',left:(side ? 741 : 195)*k,top:474*k}}/>
+      </React.Fragment>)}
+    </View>
+    {w > 1200*k + 1 && [0,1].map(side => <LinearGradient key={side} colors={['#102B50','#102B5000']}
+      start={{x:side,y:0}} end={{x:1-side,y:0}}
+      locations={[(w-1200*k)/(w-1200*k+90),1]}
+      style={{position:'absolute',top:0,bottom:0,left:side ? (w+1200*k)/2-45 : 0,width:(w-1200*k)/2+45}}/>)}
+    <LinearGradient colors={['#0D203B00',navy]} style={{position:'absolute',bottom:0,width:'100%',height:height*.23}}/>
+  </View>
+}
+
+function Roster({ match, c }: { match: Match; c: Copy }) {
+  const total = match.size * 2
+  const humans = match.humans, bots = match.bots.length
+  return <View style={{width:'100%',gap:9}} testID="live-counts">
+    <View style={spread}>
+      <T title size={18} color={white}>{c.humans + '   ' + humans + ' / ' + total}</T>
+      <T title size={18} color="#95DBFF">{c.bots + '   ' + bots}</T>
+    </View>
+    <View style={{...row,gap:4}}>
+      {Array.from({length:total},(_,i) => <View key={i} style={{flex:1,height:12,
+        borderWidth:1,borderColor:i < humans ? '#FFF5C8' : i < humans+bots ? '#ACEBFF' : '#476587',
+        backgroundColor:i < humans ? gold : i < humans+bots ? '#43BDFF' : '#08172C',borderRadius:4}}/>)}
+    </View>
+  </View>
+}
+
+function Minor({ label, id, press, disabled }: { label: string; id: string; press: () => void; disabled?: boolean }) {
+  return <Tap label={label} onPress={press} testID={id} disabled={disabled} quiet
+    style={{...center,paddingHorizontal:6,minHeight:48}}>
+    <T title color="#B8E4FF" size={18}>{label}</T>
+  </Tap>
+}
+
+function Room({ lobby, props, actions }: { lobby: Lobby; props: LiveSiegeProps; actions: React.RefObject<Actions | null> }) {
+  const { w, h, large } = useScreen()
+  const c = liveCopy[props.locale]
+  const { match, phase, seconds, notice } = lobby
+  const size = match?.size ?? (props.crew ? 5 : props.size)
+  const crew = !!match?.crews || props.crew
+  const compact = h < 680 || (large && h < 750)
+  const idle = phase === 'idle', waiting = phase === 'lobby', error = phase === 'error'
+  const network = phase === 'network'
+  const countdown = waiting && match?.status === 'live'
+  const consent = match?.consent ?? 0
+  const agreed = match?.consented
+  const title = idle ? (crew ? c.crew : size === 5 ? c.team : c.duel)
+    : waiting ? countdown ? c.ready : c.waiting
+    : error ? c[notice ?? 'refused'] : phase === 'reconnect' && !match ? c.recovering
+    : phase === 'battle' ? c.sync : c[phase]
+  const sub = idle ? c.rule : waiting ? (notice ? c[notice] : countdown ? c.starting : crew && agreed ? c.both : c.people)
+    : network ? c[notice ?? 'offline'] : ''
+  const artH = Math.min(w*.92, Math.max(Math.min(w*.63, h*.36), h - (compact ? 359 : 450) - (large ? 54 : 0)), h*.45)
+  const back = () => {
+    if (match?.status === 'lobby') actions.current?.leave()
+    else actions.current?.close()
+  }
+  const canFill = !crew && idle
+  const botLabel = size === 1 ? c.botDuel : c.fill
+  return <ScrollView testID="live-room" style={{ flex:1,backgroundColor:navy }}
+    contentContainerStyle={{flexGrow:1}} showsVerticalScrollIndicator={false}>
+    <LinearGradient colors={[navy,'#17518F','#2688DB']} style={{...center,height:compact ? 67 : 94,gap:3}}>
+      <View style={{...row,gap:5}}>
+        <Pic name="icons/crew" size={compact ? 26 : 34}/>
+        <T title size={compact ? 25 : 32} color={white} style={{transform:[{skewX:'-8deg'}]}}>{c.title}</T>
+      </View>
+      <T title color="#FFDC6A" size={16} style={{letterSpacing:1.1}}>{size+'v'+size+'   ·   1:00'}</T>
+      <Tap label={waiting ? c.leave : c.back} testID="live-back" onPress={back} disabled={phase === 'leaving'}
+        style={{position:'absolute',left:9,...center}}>
+        <Pic name="icons/back" size={36} style={{alignSelf:'center'}}/>
+      </Tap>
+    </LinearGradient>
+    <Castles height={artH}/>
+    <View style={{flexGrow:1,justifyContent:'space-evenly',width:'100%',maxWidth:540,alignSelf:'center',
+      paddingHorizontal:w < 350 ? 14 : 21,paddingBottom:compact ? 3 : 20,gap:compact ? 3 : 12}}>
+      <View style={{...center,gap:compact ? 5 : 10}} accessibilityLiveRegion="polite">
+        {idle ? <View style={{...row,gap:6}}>
+          <Pic name="siege/shield" size={compact ? 25 : 32}/>
+          <T title color={gold} size={17}>{c.wall + '   ' + size*20}</T>
+        </View> : countdown && seconds ? <Clock text={String(seconds)} size={compact ? 58 : 77}/> : null}
+        <T testID="live-status" title color={white} size={compact || large ? 25 : 32}>{title}</T>
+        {sub ? <T size={17} color="#C7E1FA" style={{maxWidth:364}}>{sub}</T> : null}
+      </View>
+      {match && waiting && <Roster match={match} c={c}/>}
+      <View style={{gap:compact ? 0 : 7}}>
+        {idle && <CTA testID="live-join" label={c.join} icon="icons/crew" onPress={()=>actions.current?.join(false)}/>}
+        {canFill && <Minor id="live-fill" label={botLabel} press={()=>actions.current?.join(true)}/>}
+        {waiting && !countdown && match && <>
+          {consent > 0 && <T title testID="live-consent" color={gold}>{c.vote+'   '+consent+' / '+match.humans}</T>}
+          {!agreed && <CTA testID="live-consent-button" disabled={lobby.busy} label={c.agree} onPress={()=>actions.current?.join(true)}/>}
+        </>}
+        {waiting && <Minor id="live-leave" label={c.leave} press={()=>actions.current?.leave()}/>}
+        {network && <>
+          <CTA testID="live-retry" label={c.retry} onPress={()=>actions.current?.retry()}/>
+          {match && <Minor id="live-leave" label={c.leave} press={()=>actions.current?.leave()}/>}
+        </>}
+        {error && <CTA testID="live-close" label={c.close} onPress={()=>actions.current?.close()}/>}
+        {!idle && !waiting && !network && !error && <T color={gold} size={17}>{c.checking}</T>}
+      </View>
+    </View>
+  </ScrollView>
+}
+
+function Front(props: LiveSiegeProps) {
+  const { locale } = props
+  const screen = useScreen()
+  const { h, w, large } = screen
+  const c = liveCopy[locale]
+  const host = useRef(props)
+  const actions = useRef<Actions | null>(null)
+  const [lobby, set] = useState<Lobby>({ phase: props.active ? 'reconnect' : 'idle' })
+  const [confirm, ask] = useState(false)
+  useEffect(() => { host.current = props })
+  useEffect(() => {
+    const controller = session(() => host.current, set)
+    actions.current = controller
+    const sub = AppState.addEventListener('change', state => controller.foreground(state === 'active'))
+    controller.start()
+    return () => { controller.stop(); sub.remove(); actions.current = null }
+  }, [])
+  const { match, phase, notice } = lobby
+  const battle = match && phase === 'battle'
+  const modal = confirm && battle && match.status === 'live'
+  const compact = h < 750
+  const space = h < 655 || (compact && large) ? 218 : compact ? 249 : 317
+  const bar = compact ? 101 : 131
+  const field = Math.max(85,Math.min(w*.9,h*.46,h-bar-space))
+  return <Screen.Provider value={{...screen,locale:undefined}}>
+    <View testID="live-siege" style={{flex:1,backgroundColor:navy}}>
+      {battle ? <>
+        <View style={{flex:1}} pointerEvents={modal ? 'none' : 'auto'}
+          accessibilityElementsHidden={!!modal} importantForAccessibility={modal ? 'no-hide-descendants' : 'auto'}>
+          <Siege seed={match.state.seed} locale={locale} size={match.size}
+            exit={()=>match.status === 'done' ? actions.current?.finish(match.outcome!) : ask(true)}
+            finish={outcome=>actions.current?.finish(outcome)}
+            remote={{state:match.state,seat:match.seat,bots:match.bots,send:move=>actions.current?.send(move)}}/>
+          <View pointerEvents="none" style={{position:'absolute',alignSelf:'center',top:bar+field-26,
+            backgroundColor:'#0A1A33EB',paddingHorizontal:13,paddingVertical:2,borderRadius:13}}>
+            <T title color={notice ? gold : '#CEE7FF'} size={15} testID="live-roster">
+              {notice ? c[notice] : c.humans+'  '+match.humans+'    ·    '+c.bots+'  '+match.bots.length}
+            </T>
+          </View>
+        </View>
+        {modal && <View accessibilityViewIsModal style={{...fill,backgroundColor:'#040F24BB',justifyContent:'flex-end'}}>
+          <View style={{backgroundColor:navy,padding:20,paddingBottom:28,gap:13,borderTopWidth:2,borderColor:gold}}>
+            <T title size={27} color={white}>{c.question}</T>
+            <T color="#D2EAFF">{c.running}</T>
+            <CTA label={c.stay} testID="live-stay" onPress={()=>ask(false)}/>
+            <Minor label={c.confirmLeave} id="live-confirm" press={()=>{ ask(false);actions.current?.close() }}/>
+          </View>
+        </View>}
+      </> : <Room actions={actions} lobby={lobby} props={props}/>}
+    </View>
+  </Screen.Provider>
+}
+
+export function LiveSiege(props: LiveSiegeProps) {
+  return <Front key={props.active || (props.crew ? 'crew' : 'public-' + props.size)} {...props}/>
+}

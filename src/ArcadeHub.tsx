@@ -22,7 +22,7 @@ const rule:Record<GameId,string>={
   top:'Keep the winner. Get ten decisions right.'
 }
 const modes=['endless','daily','duel','war'] as const
-export function Play({save,go,launch,initial}:Hub&{launch:Launch,initial:GameId}){
+export function Play({save,go,launch,initial,live,status}:Hub&{status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
  const [chosen,pick]=useState(initial)
  const [mode,select]=useState<Mode>('endless')
  const [alt,choose]=useState(false)
@@ -30,9 +30,9 @@ export function Play({save,go,launch,initial}:Hub&{launch:Launch,initial:GameId}
  const list=ids.filter(id=>!!games[id])
  const index=ids.indexOf(chosen)
  const navigate=(delta:number)=>{pick(list[(list.indexOf(chosen)+delta+list.length)%list.length]);choose(false)}
- const used=save.daily[utcDate()+'/'+chosen]
+ const used=status?status.games[chosen]?.state==='done'?status.games[chosen]?.score:undefined:save.daily[utcDate()+'/'+chosen]
  const done=mode==='daily'&&used!==undefined
- const label=done?'Play endless':mode==='war'?'Find a hex':mode==='duel'?'Set a challenge':mode==='daily'?'Play today’s round':'Play endless'
+ const label=done?'Play endless':mode==='war'?'Find a hex':mode==='duel'?live?'Duel room':'Set a challenge':mode==='daily'?'Play today’s round':'Play endless'
  const edge=(d:number)=><Tap label={d<0?'Previous game':'Next game'} onPress={()=>navigate(d)} style={center}><Pic name="icons/back" size={37} style={{transform:[{rotate:d===1?'180deg':'0deg'}]}}/></Tap>
  return <View style={{flex:1,backgroundColor:navy}}>
    <SkyWorld world={save.world} flight={false}/>
@@ -57,7 +57,7 @@ export function Play({save,go,launch,initial}:Hub&{launch:Launch,initial:GameId}
      </View>
      {mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap label="Switch variant" onPress={()=>choose(!alt)} style={center}>
        <T color={gold} title size={17}>{chosen==='nobody'?(alt?'Day stadium':'Night stadium'):(alt?'Four locks':'Single lock')}  ·  Switch</T>
-     </Tap>:<T color="#B6D6EA" size={15}>{done?(used<0?'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?'Give a friend the same round to beat.':'Play for territory on the map.'}</T>}
+     </Tap>:<T color="#B6D6EA" size={15}>{done?(used<0?'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>}
      <CTA label={label} testID="launch" onPress={()=>launch(chosen,done?'endless':mode,mode==='endless'&&alt?(chosen==='nobody'?'day':'four'):undefined)}/>
    </ScrollView>
    <Tabs current="Play" go={go}/>
@@ -72,7 +72,7 @@ export function Results({save,go,result,again,share}:Hub&{result:Finished,again:
   <Titlebar label={titles[ticket.id]} back={()=>go('Play')}/>
   <ScrollView contentContainerStyle={{flexGrow:1,paddingHorizontal:19,paddingBottom:21,gap:9,justifyContent:'space-between'}}>
    <View style={center}>
-    <T color={white} title size={19} style={{textShadowColor:ink,textShadowRadius:5}}>{ticket.target!=null?(score>ticket.target?'Beat '+ticket.target:'Target '+ticket.target):ticket.challenge?'Challenge':cap(ticket.mode)}   ·   {score===100?'Perfect':score>=80?'Great round':score>0?'Round complete':'The wind changed'}</T>
+    <T color={white} title size={19} style={{textShadowColor:ink,textShadowRadius:5}}>{ticket.archive?ticket.day:ticket.target!=null?(score>ticket.target?'Beat '+ticket.target:'Target '+ticket.target):ticket.challenge?'Challenge':cap(ticket.mode)}   ·   {score===100?'Perfect':score>=80?'Great round':score>0?'Round complete':'The wind changed'}</T>
     <View><Character role={save.role} skin={save.skin} width={Math.min(w*.76,h*.34)} cheer={score>=70}/><Pin save={save}/></View>
     <View style={{...row,gap:8,paddingHorizontal:18,paddingVertical:1,borderRadius:18,backgroundColor:ink}}>
      <Tally end={score} size={58}/><T color={white} size={19}>/ 100</T>
@@ -80,13 +80,13 @@ export function Results({save,go,result,again,share}:Hub&{result:Finished,again:
    </View>
    <View style={{gap:7}}>
      <T size={22} title color={white}>{gameRank(record?.xp??0)} · Best {record?.best??score}</T>
-     <T size={16} color={gold}>Level {heroLevel(save.xp)}   +{10+Math.ceil(score*.6)} XP   ·   +1 scout</T>
+     {ticket.archive?<T size={16} color={gold}>Archive</T>:<T size={16} color={gold}>Level {heroLevel(save.xp)}   +{10+Math.ceil(score*.6)} XP   ·   +1 scout</T>}
    </View>
    <View style={{gap:6}}>
      <Tap label="Share" testID="share" onPress={share} style={center}>
        <T title size={20} color={white}>{ticket.mode==='duel'?'Challenge a friend':'Share this round'}</T>
      </Tap>
-     <CTA testID="retry" label={ticket.mode==='daily'?'Play endless':'Play again'} onPress={again}/>
+     <CTA testID="retry" label={ticket.archive?'Witlands Plus':ticket.mode==='daily'?'Play endless':'Play again'} onPress={again}/>
      <Tap label={ticket.id==='lockpick'&&!save.chosen?'Pick a hero':'Back to map'} onPress={()=>go(ticket.id==='lockpick'&&!save.chosen?'Pick':'Map')} style={center}><T color={white}>{ticket.id==='lockpick'&&!save.chosen?'Pick a hero':'Back to map'}</T></Tap>
    </View>
   </ScrollView>

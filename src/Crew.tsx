@@ -4,6 +4,8 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {ids,type GameId} from '../packages/game-core/common'
 import {build,buildings,costs,phrases,quickChat,siegePairs,income,type World,type Building} from '../packages/game-core/world'
 import {local,crewNames,current} from './campaign'
+import {Emblem} from './Plus'
+import {translate} from './words'
 import {Pin} from './Pin'
 import {titles} from './Arcade'
 import {Pic,Tap,T,CTA,useScreen,spread,center,fill,row,ink,gold,white} from './ui'
@@ -20,10 +22,10 @@ export function Reaction({id,large=false}:{id:number,large?:boolean}){
  const {calm}=useScreen(),t=useTimeline(1000,!calm,large,14)
  return <Frame name={'divine/'+reactions[id]} index={Math.min(11,Math.floor(12*t))} size={large?100:58}/>
 }
-type CrewProps=Hub&{state:World,update:(next:World)=>void,join:(id:number|null)=>void,capital?:boolean}
-export function Crew({save,go,state:w,update,join,capital=false}:CrewProps){
+type CrewProps=Hub&{online?:{localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null)=>void,capital?:boolean}
+export function Crew({save,go,state:w,online,update,join,capital=false}:CrewProps){
  const {w:width,h}=useScreen()
- const me=w.players[local],team=w.crews[me.crew],solo=save.crew==null
+ const me=w.players[local],team=w.crews[me.crew],live=!!online?.active,solo=!live&&save.crew==null
  const [picked,pick]=useState(0),[preview,setPreview]=useState<Building>('watchtower')
  const [region,chooseRegion]=useState<GameId>('scale')
  const [emote,show]=useState<number|null>(null),[nonce,send]=useState(0)
@@ -34,13 +36,16 @@ export function Crew({save,go,state:w,update,join,capital=false}:CrewProps){
  const full=team.buildings.length>=3
  const war=siegePairs(w).find(pair=>pair.includes(me.crew))
  function construct(){
+  if(live){online!.construct(preview,region);return}
   const v=current(w)
   update(build(v,team.id,preview,region,v.now))
   fx('hex-flips')
  }
  function phrase(index:number){
-  const v=current(w)
-  update(quickChat(v,local,phrases[index],null,v.now))
+  if(live)online!.chat(phrases[index]);else{
+    const v=current(w)
+    update(quickChat(v,local,phrases[index],null,v.now))
+  }
   send(n=>n+1);show(index>=6?index-6:null)
  }
  return <View style={{backgroundColor:navy,flex:1}}>
@@ -49,9 +54,9 @@ export function Crew({save,go,state:w,update,join,capital=false}:CrewProps){
   <Titlebar label={text} back={()=>go(capital?'Crew':'Map')}/>
   <ScrollView contentContainerStyle={{paddingHorizontal:18,paddingBottom:15,gap:10}} testID="crew-content">
    <View style={center}>
-    <View><Pic name={capital?'realm/'+marks[number]:'realm/'+realms[save.world].page*8} size={Math.min(h*.265,width*.58)}/><Pin save={save}/></View>
+    <View><Pic name={capital?'realm/'+marks[number]:'realm/'+realms[save.world].page*8} size={Math.min(h*.265,width*.58)}/>{!capital&&<View style={{position:'absolute',bottom:0,left:0}}><Emblem save={save} size={61}/></View>}<Pin save={save}/></View>
     <T title color={white} size={29}>{capital?cap(preview):solo?'Pick a banner':w.landmark}</T>
-    <T color={gold} size={17}>{capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':solo?'Local crew practice · solo map kept':team.members.length+' / '+w.limit+' members · local practice'}</T>
+    <T color={gold} size={17}>{capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':solo?'Local crew practice · solo map kept':team.members.length+' / '+w.limit+(live?' members':' members · local practice')}</T>
    </View>
    {capital?<><View style={{...row,justifyContent:'space-around',flexWrap:'wrap'}}>
      {buildings.map((k,i)=><Tap key={k} testID={'building-'+k} label={k} onPress={()=>setPreview(k)} style={{...center,width:'32%',paddingVertical:6,borderBottomWidth:2,borderColor:k===preview?gold:'#375973'}}>
@@ -64,6 +69,8 @@ export function Crew({save,go,state:w,update,join,capital=false}:CrewProps){
     <T size={16} color={gold}>{team.buildings.length} / 3 built   {team.buildings.map(cap).join(' · ')}</T>
     <CTA label={owned?'Built':full?'All slots full':(costs[preview]>team.gold?'Costs ':'Build · ')+costs[preview]+' gold'} disabled={owned||full||costs[preview]>team.gold} onPress={construct}/>
    </>:<>
+    {online&&!live&&<Option tid="crew-live" label={online.joined?'Return to shared realm':'Join a shared realm'} note={online.localTest?'Local multiplayer':'Online'} icon="icons/crew" action={()=>online.enter(picked)}/>}
+    {live&&<Option tid="crew-offline" label="Solo campaign" note="Keep both maps" action={online!.exit}/>}
     {solo&&<><View style={{...spread,flexWrap:'wrap'}}>
      {crewNames.slice(0,4).map((name,i)=><Tap label={name} style={{...center,width:'49%',borderBottomWidth:2,borderColor:picked===i?gold:'#33537B'}} key={name} onPress={()=>pick(i)}>
       <T color={picked===i?gold:white} title size={18}>{name}</T>
@@ -74,7 +81,7 @@ export function Crew({save,go,state:w,update,join,capital=false}:CrewProps){
     <Option label="Siege" icon="siege/heavy" note={war?'Saturday flag battle':'Catapult practice · 1v1 or 5v5'} action={()=>go('Siege')}/>
     <Option label="Golden hex" icon="icons/crown" note={'#'+w.golden+' · held '+Math.floor(w.hold[team.id]/60000)+' minutes today'} action={()=>go('Golden')}/>
     <T title color={white} size={22}>Crew signals</T>
-    <T size={15} color={gold}>{solo?'Try a reaction':'Quick messages on this device'}</T>
+    <T size={15} color={gold}>{live?'Quick messages':solo?'Try a reaction':'Quick messages on this device'}</T>
     <View style={spread}>
      {reactions.map((id,i)=><Tap key={id} label={id} testID={'emote-'+id} onPress={()=>phrase(i+6)}><Reaction id={i}/></Tap>)}
     </View>
@@ -82,9 +89,9 @@ export function Crew({save,go,state:w,update,join,capital=false}:CrewProps){
     <View style={{...row,flexWrap:'wrap'}}>{copy.map((v,i)=><Tap key={v} label={v} style={{...center,width:'33%'}} onPress={()=>phrase(i)}><T color={white} title size={16}>{v}</T></Tap>)}</View>
     {w.chat.filter(m=>m.crew===team.id).slice(-4).reverse().map((m,i)=>{
       const n=phrases.indexOf(m.code)
-      return <T size={16} color={gold} key={i}>{m.player===local?'You':m.player} · {copy[n]??cap(reactions[n-6])}</T>
+      return <T size={16} verbatim color={gold} key={i}>{m.player===local?translate(save.locale,'You'):m.player} · {translate(save.locale,copy[n]??cap(reactions[n-6]))}</T>
     })}
-    {!solo&&<Option label="Return to solo" note="Keep both maps" action={()=>join(null)}/>}
+    {!live&&!solo&&<Option label="Return to solo" note="Keep both maps" action={()=>join(null)}/>}
    </>}
   </ScrollView>
   <Tabs current="Crew" go={go}/>
