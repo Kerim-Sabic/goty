@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 14:05:31 UTC · Wall time elapsed 1h 33m 18s · Remaining 46h 26m 42s
+Checkpoint 2026-12-31 14:15:23 UTC · Wall time elapsed 1h 43m 10s · Remaining 46h 16m 50s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,4 +16,4 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-Remote checked at `8ca62ee`. The map and lens tests passed in Chromium and WebKit. Both engines completed the new first-capture route in four languages, including Back, opt-out and reload. The last PostgreSQL run passed 489 of 489 checks. Next rerun backup and mastery tests, inspect the quieter rail and recapture the portable game with the new skies.
+Remote checked at `a4c0a67`. Full PostgreSQL verification passed 492 of 492. A fresh native prebuild and Android and iOS Hermes exports passed. The 711-file archive passed both routes and mute, interruption and sound checks on Chromium and WebKit after extraction. The latest recording has 581 checked frames. Keep the first eight Cloudbreak looks and any proposed competition migration on the development branch until each passes its own review. Store credentials, provider erasure, official URLs and physical hardware remain open.

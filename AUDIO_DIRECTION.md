@@ -23,11 +23,17 @@ The score uses six original instrumental Sound generations made for this project
 
 At most one live phrase and one fading tail share the music path. It remembers interrupted positions, lets ambience take over for 48 seconds after a phrase, and lowers the level at night and in Calm. Important impacts request a 380 ms dip. Essential input is immediate. Suspension removes music voices. The old `music` flag controls ambience. `score` controls the new music path. Legacy saves with silent effects restore silently. Keep effects and haptics independent.
 
+## Crossing mix
+
+Footfalls use the walk cell to recover foot identity after a frame drop. The closer paw uses 0.23 and the farther paw uses 0.155, scaled by stride and lighter at either end. Mono and native play keep that weight. Web Audio also follows Pip across a narrow stereo field. A skipped or interrupted walk drops late events.
+
+[The new gameplay take](design-log/canal/film.png) ran 23.26 s in Chromium. The stereo AAC mix measured −29.5 LUFS integrated and a −9.9 dBTP peak. The sweep had five ticks and the walk had 20 paw contacts before the arrival call. This sample covers the survey, line puzzle, garden, main tabs and map. It is a browser recording. The device mixer, silent mode, route changes, haptics and Bluetooth latency still need verification.
+
 ## Repeatable checks
 
 - [Effects and ambience](docs/audio-audit.md) cover 138 files, every loop join, the four corrections, the listening limitations and the offline desk.
 - On a loopback export set GAME_URL and run `node tests/mix.mjs` once with BROWSER=chromium and once with BROWSER=webkit. The current runs found six distinct players across the realms, one settled player after rapid switches and none during the puzzle. WebKit used media elements.
-- [Contacts](docs/contact.md) cover 30 new navigation, walk and water takes. [Field sounds](docs/fields.md) add 18 occasional events across the six maps. Only ambient volume affects those events. Leaving the map, disabling ambience, Calm and backgrounding stop them. The next event excludes the previous take and a cancelled timer never advances history.
+- [Contacts](docs/contact.md) cover 30 navigation, walk and water takes. Three [rail contacts](docs/rail.md) replace the Lockpick dial during measurement. A 110 ms minimum interval limits repetition. The next hit within 180 ms uses 70% of normal amplitude. [Field sounds](docs/fields.md) add 18 occasional events across the six maps. Only ambient volume affects those events. Leaving the map, disabling ambience, Calm and backgrounding stop them. The next event excludes the previous take and a cancelled timer never advances history.
 - Set GAME_URL to a local playtest root and run `node tests/sound-stage.mjs` in each engine. Verify first launch, real media starts, the bridge walk, skip, reduced motion, the destination sequence, an abandoned press and mute. Chromium uses Web Audio. WebKit on the current test host uses media elements.
 - `node tools/petal-take.mjs` records the same browser session's rendered frames and mixed audio on Chromium. The two timing marks are trimmed out. The output in `.cache/quality/takes/<port>` includes the source video, Opus capture, event times and an H.264/AAC review copy. The capture adds a recording node and routes music through Web Audio. It cannot measure physical speaker latency.
 - Individual peak values are not a simultaneous mix measurement. Check the combined signal, repeated inputs and interruptions before treating −1 dBTP as a verified ceiling. Listen on physical phones, mono, headphones and Bluetooth. Verify actual Android contact duration and iOS silent mode.

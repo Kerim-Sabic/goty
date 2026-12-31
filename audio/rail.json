@@ -1,0 +1,54 @@
+{
+  "name": "rail-tick",
+  "rate": 48000,
+  "channels": 1,
+  "kbps": 96,
+  "level": 0.2,
+  "sweepLevel": 0.14,
+  "cooldownMs": 110,
+  "bytes": 5319,
+  "takes": [
+    {
+      "file": "rail-tick-0.mp3",
+      "bytes": 1773,
+      "sha256": "2f3ddbb235d7ecf850de2b94d6f36887c85dc8d6f7fc2d5590d0253224dd3418",
+      "samples": 3552,
+      "ms": 74.0,
+      "onsetMs": 0.229,
+      "peakDb": -7.383,
+      "truePeakDb": -7.383,
+      "k50Db": -19.696,
+      "rmsDb": -22.484,
+      "dc": -1.473e-05,
+      "edgeDb": -61.285
+    },
+    {
+      "file": "rail-tick-1.mp3",
+      "bytes": 1773,
+      "sha256": "5739bf344e412431e6a81909169b5435590af2c18b6295968f44b659f20cd68b",
+      "samples": 3888,
+      "ms": 81.0,
+      "onsetMs": 0.146,
+      "peakDb": -6.898,
+      "truePeakDb": -6.896,
+      "k50Db": -19.636,
+      "rmsDb": -23.04,
+      "dc": -8.37e-05,
+      "edgeDb": -67.131
+    },
+    {
+      "file": "rail-tick-2.mp3",
+      "bytes": 1773,
+      "sha256": "dfb1082b813c8a6b8e0dfbcf8ae904ddf56c8cd36a64a2affa23aa1e89b43e2b",
+      "samples": 3696,
+      "ms": 77.0,
+      "onsetMs": 0.792,
+      "peakDb": -6.111,
+      "truePeakDb": -6.084,
+      "k50Db": -19.567,
+      "rmsDb": -22.405,
+      "dc": 4.023e-05,
+      "edgeDb": -62.981
+    }
+  ]
+}

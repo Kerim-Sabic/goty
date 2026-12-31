@@ -39,6 +39,14 @@ try{
  const steps=paws(walk)
  assert.ok(steps.length>=16&&steps.length<=20,'live contacts '+steps.length)
  assert.equal(walk.filter(e=>e.name.startsWith('pip-curious-')).length,1)
+ assert.equal(walk.filter(e=>e.name.startsWith('rail-tick-')).length,1)
+ assert.ok(!walk.some(e=>e.name.startsWith('dial-turn-')))
+ const levels=steps.map(s=>s.level/(s.pan==null?1:Math.SQRT2))
+ assert.ok(Math.max(...levels)<.195&&Math.max(...levels)>.16&&Math.min(...levels)<.12,'two paw weights, tapered ends')
+ if(steps[0].kind==='buffer'){
+   assert.ok(steps[0].pan<-.18&&steps.at(-1).pan>.18,'contact travel')
+   assert.ok(steps.slice(1).every((s,i)=>s.pan>steps[i].pan),'continuous position')
+ }
  for(let i=1;i<steps.length;i++){
    assert.notEqual(steps[i].name,steps[i-1].name)
    assert.equal(steps[i].rate,1)

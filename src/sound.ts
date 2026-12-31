@@ -4,6 +4,7 @@ import {createAudioPlayer,setAudioModeAsync,type AudioPlayer} from 'expo-audio'
 import * as haptics from 'expo-haptics'
 import {bank as effects} from './bank'
 import {contact,contactGain} from './contact'
+import {pawMix} from './crossingMix'
 import {fieldSource} from './fieldScore'
 import {createFieldLayer} from './fieldLayer'
 import {scoreForeground,lowerScore} from './score'
@@ -13,7 +14,7 @@ const web=Platform.OS==='web'
 const media=new Map<number,HTMLAudioElement>()
 const native=new Map<number,AudioPlayer>()
 const decoded=new Map<number,Promise<AudioBuffer>>()
-// Only the 30 small physical contacts have a synchronous playback path.
+// Only the 33 small physical contacts have a synchronous playback path.
 // Keep these out of the large clips cache, which rotates the map ambience.
 const instant=new Map<number,AudioBuffer>()
 const longClips=new Set<number>()
@@ -27,7 +28,7 @@ const picked:Record<string,number>={}
 const firstTake=new Map<string,number>()
 const last:Record<string,number>={}
 const levels:Record<string,number>={...contactGain,button:.57,back:.61,stretching:.28,'score-tick':.28,'score-lands':.69,'hand-raised':.30,'many-hands':.31,nobody:.58,'camera-out':.47,'camera-dive':.53,'territory-ripple':.42,'hex-flips':.78,'dial-turn':.42,'dial-locks':.53,'object-lands':.86,'siege-drums':.31,'good-hit':.69,'great-hit':.76}
-const cooldowns:Record<string,number>={'nav-map':70,'nav-play':70,'nav-crew':150,'nav-hero':70,'pip-paw':80,'pip-curious':5000,'water-step':70,'water-gate':90,'water-float':360,'bridge-seat':250,button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
+const cooldowns:Record<string,number>={'nav-map':70,'nav-play':70,'nav-crew':150,'nav-hero':70,'rail-tick':110,'pip-paw':80,'pip-curious':5000,'water-step':70,'water-gate':90,'water-float':360,'bridge-seat':250,button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
 export function mix(effects:number,ambience:number){
   effectGain=Math.min(1,Math.max(0,effects))
   const level=Math.min(1,Math.max(0,ambience))
@@ -156,7 +157,7 @@ export function warm(){
 // promise can lose the entire attack to a heavy first frame of the new map.
 export function prepareContacts(page:string){
  if(!audible||!foreground)return
- const groups=page==='Survey'||page==='Expedition'?['bridge-seat','pip-paw','pip-curious']
+ const groups=page==='Survey'||page==='Expedition'?['bridge-seat','pip-paw','pip-curious',...page==='Survey'?['rail-tick']:[]]
   :page==='Market'||page==='Garden'?['water-step','water-gate','water-float']
   :['Map','Hero','Play','Crew'].includes(page)?['nav-map','nav-play','nav-crew','nav-hero']:[]
  for(const key of groups){
@@ -192,16 +193,18 @@ export function audioForeground(active:boolean){
  syncField()
  if(!active)silence()
 }
-function play(name:string,rate:number,loop=false){
+function play(name:string,rate:number,loop=false,step?:number){
  const takes=bank[name]
  if(!takes||(!loop&&!audible)||!foreground)return ()=>{}
  const now=performance.now()
- if(!loop && now-(last[name]??-Infinity)<(cooldowns[name]??25))return ()=>{}
+ const since=now-(last[name]??-Infinity)
+ if(!loop&&since<(cooldowns[name]??25))return ()=>{}
  last[name]=now
- const base=levels[name]??(loop?.56:.87)
+ const paw=name==='pip-paw'&&step!==undefined?pawMix(step):undefined
+ const base=name==='rail-tick'&&since<=180?.14:paw?.level??levels[name]??(loop?.56:.87)
  const volume=base*(loop?ambienceGain:effectGain)
  const slot=name.startsWith('nav-')?'navigation':name
- const repeat=!loop&&/^(dial-turn|stretching|score-tick|button|territory-ripple|navigation|pip-paw|water-step)$/.test(slot)
+ const repeat=!loop&&/^(dial-turn|rail-tick|stretching|score-tick|button|territory-ripple|navigation|pip-paw|water-step)$/.test(slot)
  if(repeat)keyed.get(slot)?.()
  if(!volume)return ()=>{}
  const index=picked[name]===undefined?(firstTake.get(name)??Math.floor(Math.random()*takes.length)):(picked[name]+1+Math.floor(Math.random()*(takes.length-1)))%takes.length
@@ -238,16 +241,25 @@ function play(name:string,rate:number,loop=false){
        source.stop(ac.currentTime+.044)
      }
    })
-   source.connect(gain).connect(ac.destination)
-   source.onended=()=>{playing.delete(source);source.disconnect();gain.disconnect()}
+   const pan=paw&&ac.createStereoPanner?ac.createStereoPanner():undefined
+   source.connect(gain)
+   if(pan&&paw){
+     // A centered mono source sends 1/sqrt(2) of the amplitude to each ear.
+     gain.gain.value=volume*Math.SQRT2
+     pan.pan.value=paw.pan
+     gain.connect(pan).connect(ac.destination)
+   }
+   else gain.connect(ac.destination)
+   const release=()=>{playing.delete(source);source.disconnect();gain.disconnect();pan?.disconnect()}
+   source.onended=release
    const begin=(b:AudioBuffer)=>{
      const late=!loop&&performance.now()-now>(contact[name]?110:240)
-     if(cancelled||(!loop&&ver!==epoch)||late){source.disconnect();gain.disconnect();return}
+     if(cancelled||(!loop&&ver!==epoch)||late){release();return}
      source.buffer=b;playing.add(source);source.start()
    }
    const clip=instant.get(id)
    if(clip)begin(clip)
-   else void buffer(id).then(begin).catch(()=>{playing.delete(source);source.disconnect();gain.disconnect()})
+   else void buffer(id).then(begin).catch(release)
    return ()=>{cancelled=true;if(playing.has(source)){
     const time=ac.currentTime
     gain.gain.setTargetAtTime(.001,time,.035)
@@ -273,11 +285,11 @@ function syncLoop(){
  stopBed=next?play(requested,accelerated?1.15:1,true):()=>{}
 }
 let lastHaptic=-Infinity
-export function fx(name='button',rate=1){
+export function fx(name='button',rate=1,step?:number){
  if(!foreground)return
  if(name==='button'&&ctx?.state==='suspended')void ctx.resume().catch(()=>{})
  if(audible&&['score-lands','great-hit','object-lands','bridge-seat','hex-flips','level-up','pin-lands'].includes(name))lowerScore()
- play(name,contact[name]?1:rate*(.96+Math.random()*.08))
+ play(name,contact[name]?1:rate*(.96+Math.random()*.08),false,step)
  if(!buzz)return
  const now=performance.now()
  if(now-lastHaptic<55)return
@@ -286,7 +298,7 @@ export function fx(name='button',rate=1){
    if(!web)void haptics.selectionAsync().catch(()=>{})
    return
  }
- const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','bridge-seat','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','dial-turn','dial-locks','water-gate','water-float'].includes(name)?'Light':null
+ const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','bridge-seat','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','dial-turn','rail-tick','dial-locks','water-gate','water-float'].includes(name)?'Light':null
  if(weight)lastHaptic=now
  if(name==='wall-falls'&&Platform.OS==='android')Vibration.vibrate(42)
  else if(weight)void haptics.impactAsync(haptics.ImpactFeedbackStyle[weight]).catch(()=>{})

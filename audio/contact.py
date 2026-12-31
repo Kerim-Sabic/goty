@@ -241,7 +241,9 @@ def reel(file, sounds, gap):
 
 def audit(folder, reels):
     paths = [folder/f"{name}-{i}.mp3" for name in CUES for i in range(3)]
-    if set(paths) != set(folder.glob("*.mp3")):
+    # Survey detents have a separate source and calibration audit.
+    rail = {folder/f"rail-tick-{i}.mp3" for i in range(3)} if folder == BANK else set()
+    if set(paths) | rail != set(folder.glob("*.mp3")):
         raise ValueError("Unexpected contact inventory")
     with ThreadPoolExecutor(3) as workers:
         decoded = dict(zip(paths, workers.map(measure, paths)))

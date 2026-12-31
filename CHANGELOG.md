@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2026-12-31 · Survey audio and playtest after a4c0a67
+
+- [Three brass and wood contacts](docs/rail.md) soften a quick ruler sweep. Paw weights alternate by the actual contact pose and follow Pip across the stereo field in Web Audio. Both browser engines retained 20 live contacts and dropped pending ones on interruption. [Recorded frames](design-log/canal/film.png).
+- Full run passed 492 tests with local PostgreSQL and no skips. The fresh native project check and both Hermes exports succeeded. The reproducible archive has 711 files, 56,327,813 bytes and SHA-256 `baeb5341129d02af302969643433fdf061f8c48101e0d73e0c542e9d2c5ab8fd`. It passed fresh profile, both expedition routes and sound verification after extraction. Unsigned local playtest only.
+
 ## 2026-12-31 · Account changes after af6a811
 
 - The [account flow](docs/account-journey.md) binds each review to a local copy, account and cloud revision. Reads and acknowledgements must match the reviewed owner. Cancel or Escape clears confirmation. Missing proof after a delete no longer produces a claim about the state of the account.

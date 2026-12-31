@@ -128,8 +128,8 @@ function Build({width,progress,finish,animate,still}:Crossing&{still:boolean}){
   const sound=useRef(tap)
   sound.current=tap
   const live=useRef(false)
-  const cue=useCallback((key:string)=>{
-    if(live.current&&AppState.currentState==='active')sound.current(key)
+  const cue=useCallback((key:string,step?:number)=>{
+    if(live.current&&AppState.currentState==='active')sound.current(key,1,step)
   },[])
   useLayoutEffect(()=>{
     live.current=false
@@ -167,7 +167,7 @@ function Build({width,progress,finish,animate,still}:Crossing&{still:boolean}){
       if(clock.value<HINGE+120)scheduleOnRN(cue,'bridge-seat')
     }else if(event===21){
       if(last!=null&&last>0)scheduleOnRN(cue,'pip-curious')
-    }else if((gait(clock.value)-4)%6<=2)scheduleOnRN(cue,'pip-paw')
+    }else if((gait(clock.value)-4)%6<=2)scheduleOnRN(cue,'pip-paw',event)
   })
   const wash=useAnimatedStyle(()=>({opacity:Math.min(1,clock.value/HINGE)}))
   const oldWash=useAnimatedStyle(()=>({opacity:clock.value<HINGE?1:0}))

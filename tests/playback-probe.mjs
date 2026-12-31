@@ -3,7 +3,7 @@
 export function probe({record=false}={}){
  const events=window.played=[]
  const clips=new WeakMap()
- const stamp=(src,rate,kind)=>events.push({name:(src||'?').split('/').pop().split('.')[0],rate,kind,at:performance.now()})
+ const stamp=(src,rate,kind,level,pan)=>events.push({name:(src||'?').split('/').pop().split('.')[0],rate,kind,level,pan,at:performance.now()})
  const html=HTMLMediaElement.prototype.play
  let capture,context,begin
  const linked=new WeakSet(),data=[]
@@ -21,10 +21,18 @@ export function probe({record=false}={}){
      clips.set(pcm,name)
      return pcm
    }
+   const output=new WeakMap()
+   const wire=AudioNode.prototype.connect
+   AudioNode.prototype.connect=function(dest,...args){
+     const r=wire.call(this,dest,...args)
+     if(this instanceof AudioBufferSourceNode||this instanceof GainNode)output.set(this,dest)
+     return r
+   }
    const start=AudioBufferSourceNode.prototype.start
    AudioBufferSourceNode.prototype.start=function(...args){
      const result=start.apply(this,args)
-     stamp(clips.get(this.buffer),this.playbackRate.value,'buffer')
+     const gain=output.get(this)
+     stamp(clips.get(this.buffer),this.playbackRate.value,'buffer',gain?.gain?.value,output.get(gain)?.pan?.value)
      return result
    }
    if(record){
@@ -65,6 +73,6 @@ export function probe({record=false}={}){
      node.connect(context.destination)
      linked.add(this)
    }
-   return html.apply(this,args).then(v=>{stamp(url,this.playbackRate,'media');return v})
+   return html.apply(this,args).then(v=>{stamp(url,this.playbackRate,'media',this.volume);return v})
  }
 }

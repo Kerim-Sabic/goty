@@ -24,7 +24,7 @@ for (const name of names) {
 }
 assert.equal(new Set(files.map(f=>f.sha256)).size,30)
 assert.equal(files.reduce((sum,f)=>sum+f.bytes,0),manifest.bytes)
-assert.deepEqual((await readdir(dir)).filter(f=>f.endsWith('.mp3')).sort(), files.map(f=>f.file).sort())
+assert.deepEqual((await readdir(dir)).filter(f=>f.endsWith('.mp3')).sort(), [...files.map(f=>f.file),...[0,1,2].map(i=>'rail-tick-'+i+'.mp3')].sort())
 
 async function check(engine) {
   const browser = await engine.launch()

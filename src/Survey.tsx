@@ -88,7 +88,7 @@ export function Survey({locale:l,spec,finish,back,next,onAdjust,onLock,previous,
  const [record,reveal]=useState(previous)
  const locked=useRef(!!previous)
  const [animate,roll]=useState(false)
- const lastCue=useRef(0),moved=useRef(false)
+ const lastCue=useRef(-Infinity),moved=useRef(false)
  const measure=(n:number)=>decimal(n,l,1)+' m'
  const adjust=(i:number)=>{
    const next=bound(i)
@@ -96,7 +96,8 @@ export function Survey({locale:l,spec,finish,back,next,onAdjust,onLock,previous,
    if(!moved.current){moved.current=true;onAdjust?.()}
    value.current=next
    show(next)
-   if(Date.now()-lastCue.current>62){fx('dial-turn',.84+next/220);lastCue.current=Date.now()}
+   const now=performance.now()
+   if(now-lastCue.current>=110){fx('rail-tick');lastCue.current=now}
  }
  useEffect(()=>{
    if(!web||!!record)return
