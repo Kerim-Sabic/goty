@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Witlands",
+    "slug": "witlands",
+    "scheme": "witlands",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "game.witlands.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "game.witlands.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Witlands",
+      "shortName": "Witlands",
+      "themeColor": "#101A2B",
+      "description": "Win the game. Take the land."
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ],
+      "expo-sqlite",
+      "expo-asset",
+      "expo-localization"
+    ]
+  }
+}

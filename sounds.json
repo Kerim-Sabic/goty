@@ -1,0 +1,242 @@
+{
+  "button": {
+    "prompt": "Single soft wooden button press, close and dry, warm low thock, no reverb",
+    "seconds": 0.5,
+    "loop": false
+  },
+  "back": {
+    "prompt": "Small wooden drawer sliding shut, short, soft, dry",
+    "seconds": 0.5,
+    "loop": false
+  },
+  "score-tick": {
+    "prompt": "One tiny brass gear click, clean and dry",
+    "seconds": 0.5,
+    "loop": false
+  },
+  "score-lands": {
+    "prompt": "Heavy stone stamp hitting a wooden table, tight, deep, short tail",
+    "seconds": 0.8,
+    "loop": false
+  },
+  "good-hit": {
+    "prompt": "Bright marimba note with a soft mallet and a light wood snap, satisfying, short",
+    "seconds": 0.7,
+    "loop": false
+  },
+  "great-hit": {
+    "prompt": "Deep drum hit with shimmering glass chimes blooming after it, triumphant, no melody",
+    "seconds": 1.4,
+    "loop": false
+  },
+  "miss": {
+    "prompt": "Soft hollow wood knock with a small falling pitch, gentle and slightly funny",
+    "seconds": 0.6,
+    "loop": false
+  },
+  "hex-flips": {
+    "prompt": "Thick stone tile flipping over and landing on earth, weighty thud, small pebbles",
+    "seconds": 0.9,
+    "loop": false
+  },
+  "territory-ripple": {
+    "prompt": "Single short kalimba pluck, dry, warm",
+    "seconds": 0.5,
+    "loop": false
+  },
+  "camera-dive": {
+    "prompt": "Fast smooth air whoosh falling downward into a soft landing",
+    "seconds": 0.9,
+    "loop": false
+  },
+  "camera-out": {
+    "prompt": "Smooth air whoosh rising upward and opening into open sky",
+    "seconds": 1,
+    "loop": false
+  },
+  "cloud-clears": {
+    "prompt": "Soft breath of wind blowing mist away, one gentle bell at the end",
+    "seconds": 1.2,
+    "loop": false
+  },
+  "dial-turn": {
+    "prompt": "Heavy brass safe dial turning one notch, precise ratchet click",
+    "seconds": 0.5,
+    "loop": false
+  },
+  "dial-locks": {
+    "prompt": "Metal pin dropping into a brass lock, deep satisfying clunk",
+    "seconds": 0.6,
+    "loop": false
+  },
+  "dial-rattles": {
+    "prompt": "Loose metal tumbler rattling briefly inside a lock",
+    "seconds": 0.6,
+    "loop": false
+  },
+  "vault-opens": {
+    "prompt": "Massive vault door unlocking, several bolts retracting, low rumble, air release",
+    "seconds": 2,
+    "loop": false
+  },
+  "hand-raised": {
+    "prompt": "One person's quick cloth rustle raising an arm, very short, close",
+    "seconds": 0.5,
+    "loop": false
+  },
+  "many-hands": {
+    "prompt": "Small crowd murmuring in agreement, light laughter, short",
+    "seconds": 1.2,
+    "loop": false
+  },
+  "nobody": {
+    "prompt": "Stadium falls silent for a moment, then erupts in a huge roar",
+    "seconds": 3,
+    "loop": false
+  },
+  "stretching": {
+    "prompt": "Thick rubber band slowly stretching, subtle creak",
+    "seconds": 1,
+    "loop": false
+  },
+  "object-lands": {
+    "prompt": "Large heavy object dropping onto packed dirt, deep impact, dust",
+    "seconds": 1,
+    "loop": false
+  },
+  "parachute": {
+    "prompt": "Parachute canvas snapping open in wind",
+    "seconds": 0.8,
+    "loop": false
+  },
+  "pin-lands": {
+    "prompt": "Boots landing on grass, short and firm",
+    "seconds": 0.5,
+    "loop": false
+  },
+  "distance-line": {
+    "prompt": "Metal tape measure pulling out fast and stopping",
+    "seconds": 0.9,
+    "loop": false
+  },
+  "rope-circle": {
+    "prompt": "Lasso rope spinning through air, soft rhythmic whoosh",
+    "seconds": 1.5,
+    "loop": true
+  },
+  "rope-tightens": {
+    "prompt": "Leather rope pulled tight with a snap",
+    "seconds": 0.6,
+    "loop": false
+  },
+  "rope-breaks": {
+    "prompt": "Rope snapping and recoiling",
+    "seconds": 0.7,
+    "loop": false
+  },
+  "line-draws": {
+    "prompt": "Chalk drawing one smooth line on slate, soft",
+    "seconds": 1,
+    "loop": true
+  },
+  "catapult-loads": {
+    "prompt": "Wooden catapult arm cranking back, rope creaking under tension",
+    "seconds": 1,
+    "loop": false
+  },
+  "catapult-fires": {
+    "prompt": "Catapult releasing, wood slam and heavy stone whooshing away",
+    "seconds": 1,
+    "loop": false
+  },
+  "wall-hit": {
+    "prompt": "Boulder smashing into a castle wall, stones crumbling",
+    "seconds": 1.3,
+    "loop": false
+  },
+  "wall-falls": {
+    "prompt": "Castle wall collapsing completely, long rumble of falling stone and dust",
+    "seconds": 3,
+    "loop": false
+  },
+  "shield": {
+    "prompt": "Large wooden shield catching a heavy blow, resonant thump",
+    "seconds": 0.7,
+    "loop": false
+  },
+  "hex-under-attack": {
+    "prompt": "Distant war horn, one low note, calm but urgent",
+    "seconds": 1.5,
+    "loop": false
+  },
+  "level-up": {
+    "prompt": "Rising sequence of three warm wooden bell notes with a soft drum",
+    "seconds": 1.6,
+    "loop": false
+  },
+  "sky": {
+    "prompt": "Gentle high wind, distant birds, faint wooden windmill creaking, calm",
+    "seconds": 30,
+    "loop": true,
+    "gainDb": -18
+  },
+  "night": {
+    "prompt": "Quiet night, crickets, soft wind, distant campfire",
+    "seconds": 30,
+    "loop": true,
+    "gainDb": -18
+  },
+  "siege-drums": {
+    "prompt": "Steady tribal war drums, medium tempo, dry, building tension, no melody",
+    "seconds": 30,
+    "loop": true
+  },
+  "land-nobody": {
+    "prompt": "Soft restless cloth and footsteps on wooden bleachers, open stadium breeze, no speech",
+    "seconds": 30,
+    "loop": true,
+    "gainDb": -18
+  },
+  "land-lockpick": {
+    "prompt": "Distant ratcheting brass cogs behind heavy velvet, pendulum, quiet vault",
+    "seconds": 30,
+    "loop": true,
+    "gainDb": -18
+  },
+  "land-scale": {
+    "prompt": "Morning in a clover field with rustling leaves and soft distant meadow birds",
+    "seconds": 30,
+    "loop": true,
+    "gainDb": -18
+  },
+  "land-touchdown": {
+    "prompt": "Gentle surf lapping under cliff, slight breeze snapping canvas above",
+    "seconds": 30,
+    "loop": true,
+    "gainDb": -18
+  },
+  "land-lasso": {
+    "prompt": "Dry desert wind in sand, quiet rope creak, distant tumbleweed",
+    "seconds": 30,
+    "loop": true,
+    "gainDb": -18
+  },
+  "land-line": {
+    "prompt": "Chalk dust workshop, rustling paper and soft wooden gears turning",
+    "seconds": 30,
+    "loop": true,
+    "gainDb": -18
+  },
+  "land-perfect": {
+    "prompt": "Quiet blossom garden, glass stems touching gently, distant stream",
+    "seconds": 30,
+    "loop": true,
+    "gainDb": -18
+  },
+  "land-top": {
+    "prompt": "Cool mountain air, pine boughs rustling, distant snowy waterfall",
+    "seconds": 30,
+    "loop": true,
+    "gainDb": -18
+  }
+}

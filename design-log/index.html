@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Witlands • art review</title>
+<style>body{margin:auto;background:#101a2b;color:#fff;max-width:1280px;padding:20px;font:16px system-ui}h1{margin:0}header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:16px 0}a{color:#ffc21a}main{display:flex;gap:16px;overflow:auto;scroll-snap-type:x mandatory}main a{min-width:min(100%,285px);max-width:390px;flex:1;scroll-snap-align:start}img{display:block;width:100%;height:auto}button{border:2px solid #78a4c8;background:#101a2b;color:white;padding:10px 15px;font-weight:bold;cursor:pointer}button[aria-pressed=true]{background:#ffc21a;color:#101a2b;border-color:#ffc21a}</style>
+<header><h1>Witlands</h1><span>Design study · 390 × 844</span></header><header id="versions"></header><main></main>
+<script>
+const root=document.querySelector("main"),options=document.querySelector("#versions")
+const show=d=>{
+ for(const button of options.children)button.setAttribute("aria-pressed",button.dataset.id===d)
+ root.replaceChildren()
+ for(const scene of (d==='Arena'?['marquee','reveal']:["map","stadium","siege"])){
+ let a=document.createElement("a"),im=new Image()
+ a.href=im.src=d==="Arena"?"./"+scene+"/B/stadium.png":"./"+(scene==="stadium"?d.replace("final/","grade/"):d)+"/"+scene+".png"
+ im.alt=scene
+ im.onerror=()=>a.remove()
+ a.append(im)
+ root.append(a)
+ }
+}
+for(const id of ["v1/A","v1/B","v1/C","v1/D","v2/B","v2/D","final/B","final/D","Arena"]){
+ let b=document.createElement("button")
+ b.textContent=id.split('/').join(' · ')
+ b.dataset.id=id
+ b.onclick=()=>show(id)
+ options.append(b)
+}
+show("Arena")
+</script></html>
