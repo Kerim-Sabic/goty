@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2027-01-01 · Native build inputs
+
+- A [compact source kit](docs/mobile-kit.md) preserves the local native clip module on both platforms, with checks for uncommitted inputs, excluded media and duplicate paths. Its clean installation reproduced every file of the full mobile export.
+
 ## 2027-01-01 · Android library credits
 
 - The Android library list now includes [seven notices traced to pinned upstream sources](docs/native-upstream.md). Checks found all seven full texts in Android bytecode and no Android-only titles in web or iOS. Twenty candidate texts remain outside the catalogue.

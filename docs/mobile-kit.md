@@ -1,0 +1,42 @@
+# Mobile source kit
+
+The ZIP contains the game source, native module, media, notices, dependency lock and offline verification tools for Android and iOS. A separate [mobile export](mobile-export.md) supplies the two Hermes bundles and their shared media. Building an installable app still requires the platform toolchains and signing.
+
+## Repeat from a clean commit
+
+Use Node 24, Python 3.12, Git and the locked dependencies. Run these from the checkout root. Use a fresh destination for each run. Offline installs need the npm cache populated.
+
+```sh
+python3 -B tests/mobile-kit.py
+python3 -B tools/mobile-kit.py --out .cache/mobile-source.zip
+python3 -B -m zipfile -e .cache/mobile-source.zip .cache/mobile-source
+node tools/mobile-export.mjs --out .cache/full --report .cache/full.json
+cd .cache/mobile-source
+npm ci --offline --no-audit --no-fund
+npm run check
+node tools/mobile-export.mjs --out .cache/from-kit --report .cache/from-kit.json --compare ../full
+node tools/native-check.mjs .cache/from-kit
+```
+
+For an isolated install, extract to a sibling directory outside the repository and give `--compare` the corresponding path to the full export. Check `samePayload`, `sameAssets`, `scan` and `editedDuringRun` in the report. On Linux, WSL or macOS run `python3 -B tools/ios-project.py` inside the kit. See [generated iOS project](ios-project.md) for independent inspection from the full checkout. Keep maps and build logs private.
+
+## Input boundary
+
+[Expo's ignore guide](https://docs.expo.dev/build-reference/easignore/) specifies that the root `.easignore` replaces Git ignore files for the build archive. The [local module search](https://docs.expo.dev/modules/autolinking/) starts in `./modules` by default. Both guides were checked on 1 January 2027. The project excludes the generated root platform trees and keeps the authored Swift, Kotlin, podspec, manifest and Gradle sources under `modules/witlands-clip`. The kit also includes the server wire types and files TypeScript resolves for them. Neither the host nor a database is required to export the app.
+
+The offline packer compares the index with the commit, refuses extra eligible working files, and reads the canonical Git blobs. It checks names, required paths, regular files, output order and the digest of every archived member. The tests compare Git's rules to the installed npm ignore parser and probe excluded credentials, proof captures, private maps and native build outputs. This checks paths. Review the content before any transfer. No hosted build, archive upload or signing took place.
+
+## Measured on 1 January 2027
+
+Two ZIPs from `7aff359` matched byte for byte. Five test cases passed. A later uncommitted change to the game correctly stopped a third package attempt.
+
+| Input | Bytes |
+| --- | ---: |
+| All tracked source at that revision | 278,193,175 |
+| 1,157 selected files | 69,472,048 |
+| Outside the kit | 208,721,127 |
+| Compressed ZIP | 66,467,910 |
+
+The ZIP SHA-256 was `9750c837ad8aaeeae928febd2fbb72462f3f4871185d29e3cb316e82c945a1ec`. An isolated extraction and a full clean checkout each installed 568 packages offline and passed TypeScript. The two exports matched across 813 paths and every file digest, totalling 77,516,419 bytes. Both reported aggregate SHA-256 `a7c2aba648cd5d4785b0f09f3ff3d6ae72cc32e0d26abefb86177bf5160b3e73`, zero detected private path markers and zero source changes.
+
+The kit passed the Android prebuild, platform module discovery and mobile media checks. The WSL prebuild produced an iOS project with the 16.4 target in all four configurations. Windows rechecked it and rejected nine deliberately altered copies. The Android template still uses its debug signing configuration. No Pods, final Gradle dependency graph, signed binaries or device results are implied.
