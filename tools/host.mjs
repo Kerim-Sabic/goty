@@ -5,12 +5,13 @@ import {createReadStream} from 'node:fs'
 import {stat,readFile,realpath} from 'node:fs/promises'
 import {randomUUID} from 'node:crypto'
 import {resolve,sep,extname} from 'node:path'
+import {createRooms} from '../server/rooms.ts'
 import {createLocal} from '../server/local.ts'
 
 const root=await realpath(resolve(process.argv[2]||'dist'))
 const port=Number(process.argv[3]||8150)
 if(!Number.isSafeInteger(port)||port<1024||port>65535)throw Error('Invalid port')
-const local=createLocal()
+const local=createLocal(),rooms=createRooms()
 const origin='http://127.0.0.1:'+port
 const types={'.webp':'image/webp','.ico':'image/x-icon','.html':'text/html;charset=UTF-8','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.wasm':'application/wasm','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2'}
 const cookie='witlands_play_'+port
@@ -24,7 +25,7 @@ createServer(async(req,res)=>{
    if(url.origin!==origin)return send(403)
    const path=decodeURIComponent(url.pathname)
    res.setHeader('Cache-Control','no-store')
-   if(path==='/_play'){
+   if(path==='/_play'||path==='/_rooms'){
      if(req.method!=='POST'||req.headers.origin!==origin||!req.headers['content-type']?.startsWith('application/json'))return send(403)
      const uid=req.headers.cookie?.split(/; */).find(x=>x.startsWith(cookie+'='))?.split('=')[1]
      if(!people.has(uid))return send(401)
@@ -35,8 +36,9 @@ createServer(async(req,res)=>{
        if(length>262144)return send(413)
        message+=chunk
      }
-     const r=await local.call(uid,JSON.parse(message))
      res.setHeader('Content-Type','application/json')
+     if(path==='/_rooms')return send(200,JSON.stringify(await rooms.call(uid,JSON.parse(message))))
+     const r=await local.call(uid,JSON.parse(message))
      return send(r.status,JSON.stringify(r.body))
    }
    if(req.method!=='GET'&&req.method!=='HEAD')return send(405)

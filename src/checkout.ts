@@ -1,4 +1,4 @@
-import {deliverable} from '../packages/game-core/catalog'
+import {deliverable,matchesProduct} from '../packages/game-core/catalog'
 import {Platform} from 'react-native'
 import {backend,configured,userId} from './cloud'
 const key=Platform.OS==='ios'?process.env.EXPO_PUBLIC_REVENUECAT_IOS:Platform.OS==='android'?process.env.EXPO_PUBLIC_REVENUECAT_ANDROID:process.env.EXPO_PUBLIC_REVENUECAT_WEB
@@ -9,6 +9,12 @@ export async function refreshRights(user?:string):Promise<string[]>{
  const {data,error}=await backend().functions.invoke('purchases',{body:{restore:false}})
  if(error||!Array.isArray(data?.owned))throw Error('Store verification pending')
  return data.owned
+}
+export async function billingPortal(){
+ const rc=await store()
+ const link=(await rc.getCustomerInfo()).managementURL
+ if(!link||!link.startsWith('https://'))throw Error('Manage billing in your original store.')
+ return link
 }
 async function store(){
  if(!key||!configured)throw Error('Preview only · store connection unavailable')
@@ -25,7 +31,7 @@ async function list(){
 }
 export async function prices(){
  if(!canBuy)return {}
- return Object.fromEntries((await list()).filter(p=>deliverable(p.product.identifier)).map(p=>[p.product.identifier,p.product.priceString]))
+ return Object.fromEntries((await list()).filter(p=>matchesProduct(p.product)).map(p=>[p.product.identifier,p.product.priceString]))
 }
 export async function checkout(id?:string,price?:string):Promise<string[]>{
  const rc=await store()
@@ -33,7 +39,7 @@ export async function checkout(id?:string,price?:string):Promise<string[]>{
  else{
   if(!deliverable(id))throw Error('Preview only · purchases unavailable')
   const offer=(await list()).find(o=>o.product.identifier===id)
-  if(!offer||offer.product.priceString!==price)throw Error('Store price changed. Reopen the shop to review it.')
+  if(!offer||!matchesProduct(offer.product)||offer.product.priceString!==price)throw Error('Store price changed. Reopen the shop to review it.')
   await rc.purchasePackage(offer)
  }
  const {data,error}=await backend().functions.invoke('purchases',{body:{restore:!id}})

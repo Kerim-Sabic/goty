@@ -1,0 +1,272 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {AppState,Platform,ScrollView,Share,TextInput,View} from 'react-native'
+import {LinearGradient} from 'expo-linear-gradient'
+import {ids,type GameId,type Locale} from '../packages/game-core/common'
+import {roles} from '../packages/game-core/progress'
+import type {RoomAsk,RoomReply,RoomError,RoomView,RoomTicket} from '../server/rooms'
+import {games,PlaySession,titles} from './Arcade'
+import {Character,type Hub} from './Lodge'
+import {SkyWorld} from './Realms'
+import {backend,configured} from './cloud'
+import {hostedTest} from './service'
+import {translate} from './words'
+import {T,Tap,Pic,row,center,spread,fill,white,ink,gold,useScreen,Screen} from './ui'
+
+type Props=Hub&{initial:GameId,code?:string}
+const night='#091C37',cream='#FFF0BD',mist='#C2DCF7'
+type Line=[string,string,string,string]
+const copy={
+ rooms:['Private rooms','Privatne sobe','Privatne sobe','Приватне собе'],
+ invite:['Invite friends','Pozovi prijatelje','Pozovi prijatelje','Позови пријатеље'],
+ board:['Standings','Poredak','Poredak','Поредак'],
+ final:['Final standings','Konačni poredak','Konačni poredak','Коначни поредак'],
+ single:['One round each. Faster time breaks a tie.','Svako igra jednom. Kod istog broja bodova odlučuje vrijeme.','Svatko igra jednom. Kod istog broja bodova odlučuje vrijeme.','Свако игра једном. Код истог броја поена одлучује време.'],
+ rules:['Friendly only · No rewards','Prijateljska igra · Bez nagrada','Prijateljska igra · Bez nagrada','Пријатељска игра · Без награда'],
+ create:['Create room','Napravi sobu','Otvori sobu','Направи собу'],
+ host:['Host','Domaćin','Domaćin','Домаћин'],
+ free:['Free','Besplatno','Besplatno','Бесплатно'],
+ seats:['seats','mjesta','mjesta','места'],
+ guests:['Guests always play free.','Gosti uvijek igraju besplatno.','Gosti uvijek igraju besplatno.','Гости увек играју бесплатно.'],
+ join:['Join','Uđi','Uđi','Уђи'],
+ code:['Room code','Kod sobe','Kod sobe','Код собе'],
+ share:['Share invite','Podijeli poziv','Podijeli poziv','Подели позив'],
+ copied:['Link copied','Link je kopiran','Poveznica je kopirana','Линк је копиран'],
+ start:['Close invites & start','Zaključi prijave i počni','Zaključi prijave i počni','Закључи пријаве и почни'],
+ waiting:['Waiting for the host','Čekamo domaćina','Čekamo domaćina','Чекамо домаћина'],
+ play:['Play my round','Igraj rundu','Igraj rundu','Играј рунду'],
+ resume:['Replay from start','Počni ispočetka','Počni ispočetka','Почни испочетка'],
+ timing:['Your clock keeps running if you leave.','Vrijeme teče i ako izađeš.','Vrijeme teče i ako izađeš.','Време тече и ако изађеш.'],
+ recent:['My rooms','Moje sobe','Moje sobe','Моје собе'],
+ expiry:['Closes','Zatvara se','Zatvara se','Затвара се'],
+ ttl:['Rooms close after 24 hours.','Sobe se zatvaraju nakon 24 sata.','Sobe se zatvaraju nakon 24 sata.','Собе се затварају после 24 сата.'],
+ me:['You','Ti','Ti','Ти'],
+ playing:['Playing','Igra','Igra','Игра'],
+ ready:['Ready','Spremno','Spremno','Спремно'],
+ sent:['Checking moves…','Provjera poteza…','Provjera poteza…','Провера потеза…'],
+ retry:['Retry','Pokušaj ponovo','Pokušaj ponovno','Покушај поново'],
+ local:['Local multiplayer','Lokalna igra za više igrača','Lokalna igra za više igrača','Локална игра за више играча'],
+ online:['Online','Na mreži','Na mreži','На мрежи'],
+ yourCode:['Use the code above','Koristi kod iznad','Upotrijebi gornji kod','Користи горњи код'],
+ unavailable:['Rooms need an online connection.','Za sobe je potrebna veza s internetom.','Za sobe je potrebna internetska veza.','За собе је потребна интернет веза.'],
+} satisfies Record<string,Line>
+const errors:Record<RoomError,Line>={
+ auth:['Sign in to play with friends.','Prijavi se za igru s prijateljima.','Prijavi se za igru s prijateljima.','Пријави се за игру с пријатељима.'],
+ invalid:['Check the eight-character code.','Provjeri kod od osam znakova.','Provjeri kod od osam znakova.','Провери код од осам знакова.'],
+ expired:['Room closed or code not found.','Soba je zatvorena ili kod ne postoji.','Soba je zatvorena ili kod ne postoji.','Соба је затворена или код не постоји.'],
+ full:['Room full.','Soba je puna.','Soba je puna.','Соба је пуна.'],
+ closed:['Invites closed.','Prijave su završene.','Prijave su završene.','Пријаве су завршене.'],
+ host:['Only the host can start.','Samo domaćin može početi.','Samo domaćin može početi.','Само домаћин може да покрене игру.'],
+ invite:['Invite at least one friend.','Pozovi barem jednog prijatelja.','Pozovi barem jednog prijatelja.','Позови бар једног пријатеља.'],
+ wait:['Wait for the host.','Sačekaj domaćina.','Pričekaj domaćina.','Сачекај домаћина.'],
+ moves:['Moves not accepted.','Potezi nisu prihvaćeni.','Potezi nisu prihvaćeni.','Потези нису прихваћени.'],
+ early:['Too soon. Retry.','Prerano. Pokušaj ponovo.','Prerano. Pokušaj ponovno.','Прерано. Покушај поново.'],
+ plus:['20 seats need verified Plus. You can host 5 for free.','Za 20 mjesta treba potvrđen Plus. Pet mjesta je besplatno.','Za 20 mjesta treba potvrđen Plus. Pet mjesta je besplatno.','За 20 места треба потврђен Plus. Пет места је бесплатно.'],
+ busy:['Room changed. Retry.','Soba se promijenila. Pokušaj ponovo.','Soba se promijenila. Pokušaj ponovno.','Соба се променила. Покушај поново.'],
+ network:['Connection interrupted','Veza je prekinuta','Veza je prekinuta','Веза је прекинута'],
+}
+
+async function request(ask:RoomAsk):Promise<RoomReply>{
+ try{
+  if(hostedTest){
+   const response=await fetch('/_rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)})
+   if(response.ok)return await response.json()
+   return {ok:false,error:response.status===401?'auth':'network'}
+  }
+  if(!configured)return {ok:false,error:'auth'}
+  const client=backend()
+  if(!(await client.auth.getSession()).data.session)return {ok:false,error:'auth'}
+  const {data,error}=await client.functions.invoke('rooms',{body:ask})
+  if(!error&&data)return data
+  if(error?.context?.status===401)return {ok:false,error:'auth'}
+ }catch{/* Keep the pending moves until the player can retry. */}
+ return {ok:false,error:'network'}
+}
+
+function Control({id,label,press,disabled,secondary}:{id:string,label:string,press:()=>void,disabled?:boolean,secondary?:boolean}){
+ return <Tap testID={'room-'+id} label={label} disabled={disabled} onPress={press}>
+  <View style={{backgroundColor:secondary?'#0A315A':'#A35804',paddingBottom:4,borderRadius:17}}>
+   <LinearGradient colors={secondary?['#285C91','#174271']:['#FFE997',gold,'#FFB609']} style={{...center,minHeight:48,padding:8,borderRadius:16,borderWidth:2,borderColor:secondary?'#5C92C3':'#FFE997'}}>
+    <T verbatim title size={19} color={secondary?white:ink}>{label}</T>
+   </LinearGradient>
+  </View>
+ </Tap>
+}
+const clean=(code:string)=>code.toUpperCase().replace(/[\s-]/g,'')
+const locales:Locale[]=['en','bs','hr','sr']
+const names=['English','Bosanski','Hrvatski','Српски']
+export function Rooms({save,go,code,initial}:Props){
+ const screen=useScreen(),{w,h}=screen,short=h<700
+ const locale=save.locale,i=locales.indexOf(locale)
+ const t=(k:keyof typeof copy)=>copy[k][i]
+ const tr=(s:string)=>translate(locale,s)
+ const available=ids.filter(id=>games[id])
+ const [game,pick]=useState(games[initial]?initial:available[0])
+ const [capacity,choose]=useState<5|20>(5)
+ const [entry,type]=useState(clean(code??''))
+ const [room,update]=useState<RoomView>()
+ const [ticket,launch]=useState<RoomTicket>()
+ const [recent,list]=useState<string[]>([])
+ const [busy,block]=useState(false),[error,problem]=useState<RoomError>()
+ const [notice,say]=useState('')
+ const [pending,hold]=useState<Extract<RoomAsk,{op:'finish'}>>()
+ const [foreground,visible]=useState(true)
+ const lock=useRef(false),generation=useRef(0)
+ const back=()=>{generation.current++;go('Play')}
+ async function send(ask:RoomAsk){
+  if(lock.current)return
+  const n=++generation.current
+  lock.current=true;block(true);problem(undefined);say('')
+  const reply=await request(ask)
+  if(n!==generation.current)return
+  lock.current=false;block(false)
+  if(!reply.ok){
+   problem(reply.error)
+   if(reply.error==='moves'||reply.error==='expired')hold(undefined)
+   return
+  }
+  if('room' in reply){
+   update(reply.room);launch(reply.ticket);hold(undefined)
+  }else list(reply.recent)
+ }
+ useEffect(()=>{
+  const sub=AppState.addEventListener('change',s=>visible(s==='active'))
+  return ()=>{sub.remove();generation.current++;lock.current=false}
+ },[])
+ useEffect(()=>{
+  if(!foreground||ticket||pending||room?.phase==='done')return
+  let live=true,polling=false
+  const poll=async()=>{
+   if(!live||polling||lock.current)return
+   const n=generation.current
+   polling=true
+   const reply=await request(room?{op:'state',code:room.code}:{op:'recent'})
+   polling=false
+   if(!live||generation.current!==n)return
+   if(!reply.ok){problem(reply.error);return}
+   problem(e=>e==='network'||e==='auth'?undefined:e)
+   if('room' in reply)update(reply.room)
+   else list(reply.recent)
+  }
+  if(!room)void poll()
+  const timer=setInterval(poll,room?2000:15000)
+  return ()=>{live=false;clearInterval(timer)}
+ },[foreground,ticket,pending,room?.code,room?.phase,busy])
+ async function share(){
+  if(!room)return
+  const root=Platform.OS==='web'?location.origin+location.pathname:process.env.EXPO_PUBLIC_WEB_URL||'witlands://play'
+  const url=root+'?room='+room.code
+  try{
+   if(Platform.OS!=='web')await Share.share({message:'Witlands · '+tr(titles[room.game])+' '+url})
+   else if(navigator.share)await navigator.share({title:'Witlands',url})
+   else {await navigator.clipboard.writeText(url);say(t('copied'))}
+  }catch(e){if((e as Error).name!=='AbortError')say(t('yourCode'))}
+ }
+ if(ticket&&room&&games[ticket.id])return <Screen.Provider value={{...screen,locale:ticket.id==='scale'?ticket.locale:undefined}}>
+  <PlaySession ticket={ticket} exit={()=>launch(undefined)} complete={({moves})=>{
+   const finish={op:'finish',code:room.code,moves} as const
+   launch(undefined);hold(finish);void send(finish)
+  }}/>
+ </Screen.Provider>
+ const move=(n:number)=>pick(available[(available.indexOf(game)+n+available.length)%available.length])
+ const invite=room?.phase==='invite',done=room?.phase==='done'
+ const self=room?.standings.find(s=>s.seat===room.me)
+ const heading=t(!room?'rooms':invite?'invite':done?'final':'board')
+ const size=Math.min(w*.44,h*.212)
+ const offline=!hostedTest&&!configured
+ const unavailable=offline||error==='auth'
+ const join=(code:string)=>void send({op:'join',code})
+ const scoreTime=(ms:number)=>(ms/1000).toFixed(3).replace('.',locale==='en'?'.':',')+(locale==='sr'?' с':' s')
+ const seatName=(seat:number)=>{
+  const role=roles[(seat-1)%roles.length]
+  return tr(role[0].toUpperCase()+role.slice(1))+' '+seat
+ }
+ return <View testID="rooms" style={{flex:1,backgroundColor:night}}>
+  <SkyWorld world={save.world} flight={false}/>
+  <LinearGradient colors={['#071831CC','#07183155',night,night]} locations={[0,.15,.43,1]} style={fill}/>
+  <View style={{...spread,paddingHorizontal:8,paddingVertical:5}}>
+   <Tap label={tr('Back')} testID="room-back" style={center} onPress={back}><Pic name="icons/back" size={36}/></Tap>
+   <T verbatim title color={white} size={22} style={{flexShrink:1}}>{heading}</T>
+   <View style={{width:44}}/>
+  </View>
+  <ScrollView key={room?.phase??'home'} keyboardShouldPersistTaps="handled"
+   contentContainerStyle={{paddingHorizontal:short?14:20,paddingBottom:22,flexGrow:1,gap:short?8:13}}>
+   {!room?<View style={{...spread,gap:4}}>
+    <Tap label={tr('Previous game')} testID="room-prev" style={center} onPress={()=>move(-1)}>
+     <Pic name="icons/back" size={37}/>
+    </Tap>
+    <View style={{...center,flex:1}}>
+     <Pic name={'realm/'+ids.indexOf(game)} size={size}/>
+     <T verbatim title color={white} size={23}>{tr(titles[game])}</T>
+    </View>
+    <Tap label={tr('Next game')} testID="room-next" style={center} onPress={()=>move(1)}>
+     <Pic name="icons/back" size={37} style={{transform:[{scaleX:-1}]}}/>
+    </Tap>
+   </View>:<View style={{...center,gap:3}}>
+    {done?<Character role={roles[(room.standings[0].seat-1)%4]} skin={0} width={size*.8} cheer/>:
+     <Pic name={'realm/'+ids.indexOf(room.game)} size={size*.74}/>}
+    <T verbatim title color={white} size={22}>{tr(titles[room.game])}</T>
+    <T verbatim color={cream} size={15}>{names[locales.indexOf(room.locale)]} · {room.standings.length} / {room.capacity}</T>
+   </View>}
+   <T verbatim color={cream} size={15}>{hostedTest?t('local'):offline?t('unavailable'):t('online')}</T>
+   {!!error&&!offline&&<T verbatim color="#FFDA94" testID="room-error">{errors[error][i]}</T>}
+   {error==='auth'&&!offline&&<Control id="signin" label={tr('Save your land')} press={()=>go('Connect')}/>}
+   {!room?<>
+    <View style={{...row,gap:8}}>
+     <TextInput accessibilityLabel={t('code')} testID="room-code-input" autoCapitalize="characters" autoCorrect={false} maxLength={14}
+      placeholder={t('code')} placeholderTextColor="#546479" value={entry} onChangeText={v=>type(clean(v))}
+      onSubmitEditing={()=>{if(entry.length===8&&!busy&&!unavailable)join(entry)}}
+      style={{flex:1,width:0,minWidth:0,paddingHorizontal:12,height:50,borderRadius:15,fontFamily:'Onest',fontSize:18,backgroundColor:white,color:ink}}/>
+     <Control id="join" label={t('join')} disabled={busy||unavailable||entry.length!==8} press={()=>join(entry)}/>
+    </View>
+    <View style={{...row,marginTop:6,gap:9}}>
+     {([5,20] as const).map(n=><Tap key={n} label={(n===5?t('free'):'Plus')+' · '+n+' '+t('seats')} testID={'room-cap-'+n}
+      style={{flex:1}} onPress={()=>choose(n)}>
+      <View style={{...center,minHeight:66,borderWidth:2,borderColor:n===capacity?gold:'#3B5C83',backgroundColor:n===capacity?'#214673':'#152D4C',borderRadius:16,padding:5}}>
+       <T verbatim title color={n===capacity?gold:white} size={18}>{n===5?t('free'):'Plus'}</T>
+       <T verbatim color={white} size={16}>{n} {t('seats')}</T>
+      </View>
+     </Tap>)}
+    </View>
+    <Control id="create" label={t('create')} disabled={busy||unavailable}
+     press={()=>void send({op:'create',game,locale,capacity})}/>
+    {error==='plus'&&<Control secondary id="plus" label="Witlands Plus" press={()=>go('Plus')}/>}
+    <T verbatim size={16} color={white}>{t('single')} {t('guests')}</T>
+    <T verbatim size={15} color={mist}>{t('rules')} · {t('ttl')}</T>
+    {!!recent.length&&<T verbatim title color={white}>{t('recent')}</T>}
+    {recent.map(k=><Control key={k} secondary id={'recent-'+k} label={k} disabled={busy} press={()=>join(k)}/>)}
+   </>:<>
+    {invite&&<View style={{...center,backgroundColor:'#123659',borderRadius:17,padding:9,gap:2}}>
+     <T verbatim color={mist} size={15}>{t('code')}</T>
+     <T verbatim title testID="room-code" color={gold} size={31} style={{letterSpacing:2}}>{room.code}</T>
+    </View>}
+    {invite&&<Control id="share" label={t('share')} press={share} secondary/>}
+    {!!notice&&<T verbatim color={cream}>{notice}</T>}
+    {invite&&room.me===1&&<Control id="start" label={t('start')} disabled={busy||room.standings.length<2} press={()=>void send({op:'start',code:room.code})}/>}
+    {invite&&<T verbatim size={16} color={white}>{room.me===1?(room.standings.length<2?errors.invite[i]:t('single')):t('waiting')}</T>}
+    {pending?(busy?<T verbatim color={gold}>{t('sent')}</T>:<Control id="retry" label={t('retry')} press={()=>void send(pending)}/>):
+     !invite&&self?.score===null&&<>
+      <Control id="play" disabled={busy||!games[room.game]} label={self.started?t('resume'):t('play')}
+       press={()=>void send({op:'play',code:room.code})}/>
+      <T verbatim size={15} color={mist}>{t('timing')}</T>
+     </>}
+    {!invite&&<T verbatim size={15} color={mist}>{t('single')}</T>}
+    {room.standings.map((s,j)=>{
+     const mine=s.seat===room.me,leader=j===0&&s.score!==null
+     return <View key={s.seat} style={{...spread,borderRadius:15,gap:7,paddingHorizontal:9,paddingVertical:8,backgroundColor:mine?'#204976':'#132E50',borderWidth:1.5,borderColor:leader?gold:mine?'#67C9FF':'#274460'}}>
+      {leader?<Pic name="icons/crown" size={30}/>:!invite&&s.score!==null?<T verbatim title color={mist}>#{j+1}</T>:null}
+      <Character role={roles[(s.seat-1)%4]} skin={0} width={short?38:47}/>
+      <View style={{flex:1}}>
+       <T verbatim title color={white} size={17} style={{textAlign:'left'}}>{seatName(s.seat)}</T>
+       {(mine||s.seat===1)&&<T verbatim color={cream} size={15} style={{textAlign:'left'}}>{[mine?t('me'):'',s.seat===1?t('host'):''].filter(Boolean).join(' · ')}</T>}
+      </View>
+      {s.score===null?<T verbatim size={15} color={mist}>{s.started?t('playing'):t('ready')}</T>:
+       <View><T verbatim title size={22} testID={'room-score-'+s.seat} color={gold}>{s.score}</T><T verbatim size={15} color={mist}>{scoreTime(s.ms!)}</T></View>}
+     </View>
+    })}
+    {!invite&&<T verbatim size={15} color={cream}>{t('code')} · {room.code}</T>}
+    <T verbatim color={mist} size={15}>{t('expiry')} · {new Date(room.expires).toISOString().slice(0,16).replace('T',' ')} UTC</T>
+    <T verbatim color={mist} size={15}>{t('rules')}</T>
+   </>}
+  </ScrollView>
+ </View>
+}

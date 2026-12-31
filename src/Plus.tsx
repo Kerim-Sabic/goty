@@ -284,6 +284,9 @@ export function Plus({save,set,go,archive}:Props){
    </View>
    <ScrollView key={tab} contentContainerStyle={{paddingBottom:24,paddingTop:12}}>
     {tab===2?<Workshop save={save} set={set}/>:<View style={{paddingHorizontal:12,gap:14}}>
+     {tab===0&&<Tap label="Play with friends" testID="plus-room" onPress={()=>go('Rooms')}>
+       <View style={{...row,gap:10}}><Pic name="icons/crew" size={44}/><T title color={honey}>Play with friends</T></View>
+     </Tap>}
      {tab===0&&<Tap label="Monthly outfit" testID="monthly-link" onPress={()=>go('Monthly')}>
        <View style={{...row,gap:10}}><Pic name={'monthly/'+new Date().getUTCMonth()} size={48}/><T title color={honey}>Monthly outfit</T><Pic name="icons/back" size={22} style={{transform:[{rotate:'180deg'}]}}/></View>
      </Tap>}

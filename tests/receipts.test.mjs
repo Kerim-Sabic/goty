@@ -30,3 +30,19 @@ test('subscriptions require current entitlement and verified purchase',()=>{
  sample.entitlements={}
  assert.deepEqual(rights(sample,now),[])
 })
+
+test('a stale preview, a changed renewal term or an unknown price can never reach checkout',async()=>{
+ const {matchesProduct}=await import('../packages/game-core/catalog.ts')
+ const m={identifier:'plus-month',priceString:'€4.99',productCategory:'SUBSCRIPTION',subscriptionPeriod:'P1M'}
+ assert.ok(matchesProduct(m))
+ assert.ok(matchesProduct({...m,identifier:'plus-year',subscriptionPeriod:'P1Y'}))
+ assert.ok(!matchesProduct({...m,identifier:'plus-year'}))
+ assert.ok(!matchesProduct({...m,identifier:key}))
+ const cosmetic={...m,identifier:key,subscriptionPeriod:null,productCategory:'NON_SUBSCRIPTION'}
+ assert.ok(matchesProduct(cosmetic))
+ assert.ok(!matchesProduct({...cosmetic,priceString:'  '}))
+ assert.ok(!matchesProduct({...cosmetic,identifier:'deluxe'}))
+ assert.ok(!matchesProduct({...cosmetic,identifier:'plus-year'}))
+ assert.deepEqual(rights({entitlements:{fake:{product_identifier:'plus-year',expires_date:null}},non_subscriptions:{'plus-year':[tx]}},now,true),[])
+ assert.deepEqual(rights({entitlements:{fake:{product_identifier:'deluxe',expires_date:null}},non_subscriptions:{deluxe:[tx]}},now,true),[])
+})

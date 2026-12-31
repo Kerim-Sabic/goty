@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react'
-import {View,ScrollView,Switch,TextInput,Platform} from 'react-native'
+import {View,ScrollView,Switch,TextInput,Platform,Linking} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {translate} from './words'
 import {mirrorRights} from '../packages/game-core/receipts'
@@ -10,15 +10,17 @@ import {navy} from './Chrome'
 import {SkyWorld} from './Realms'
 import {Frame,useTimeline} from './Motion'
 import {Titlebar,Option,type Hub} from './Lodge'
-import {prices,checkout,canBuy} from './checkout'
+import {billingPortal,prices,checkout,canBuy} from './checkout'
 import {Account} from './Account'
 import type {Journey} from './campaign'
 import {reminder} from './reminder'
 
+const pages=Platform.OS==='web'&&typeof location!=='undefined'?location.origin:process.env.EXPO_PUBLIC_WEB_URL
+const privacy=pages&&/^https?:\/\//.test(pages)?new URL('/privacy.html',pages).href:undefined
 const labels={sound:'Sound effects',music:'Ambience',haptics:'Vibration',calm:'Calm mode',alerts:'Daily reminder',reduced:'Reduced motion',large:'Large text'}
 const languages={en:'English',bs:'Bosanski',hr:'Hrvatski',sr:'Српски'} as const
-export function Settings({save,set,go,back,restore,manage}:Hub&{manage?:boolean,back:()=>void,restore:(j:Journey)=>void}){
- const [account,open]=useState(!!manage),[msg,say]=useState('')
+export function Settings({save,set,go,back,restore,manage,initialAccount}:Hub&{initialAccount?:boolean,manage?:boolean,back:()=>void,restore:(j:Journey)=>void}){
+ const [account,open]=useState(!!manage||!!initialAccount),[msg,say]=useState('')
  async function change(k:keyof typeof labels,v:boolean){
   const options={...save.settings,[k]:v}
   if(k==='calm'&&v){options.alerts=false;await reminder(false).catch(()=>false)}
@@ -29,7 +31,7 @@ export function Settings({save,set,go,back,restore,manage}:Hub&{manage?:boolean,
   set({settings:options})
  }
  return <View style={{flex:1,backgroundColor:navy}}>
-  <Titlebar label={account?manage?'Manage account':'Save your land':'Settings'} back={()=>account?open(false):back()}/>
+  <Titlebar label={account?manage?'Manage account':'Save your land':'Settings'} back={()=>account&&!initialAccount&&!manage?open(false):back()}/>
   <ScrollView contentContainerStyle={{padding:20,gap:10}} keyboardShouldPersistTaps="handled">
    {account?<Account manage={manage} save={save} set={set} restore={restore}/>:<>
     {(Object.keys(labels) as (keyof typeof labels)[]).map(k=><View key={k} style={{...spread,minHeight:46}}>
@@ -42,6 +44,7 @@ export function Settings({save,set,go,back,restore,manage}:Hub&{manage?:boolean,
       <Tap key={k} label={languages[k]} style={{...center,width:'48%',borderBottomWidth:2,borderColor:k===save.locale?gold:'#466A8B'}} onPress={()=>{set({locale:k});if(save.settings.alerts)void reminder(true,k).catch(()=>set({settings:{...save.settings,alerts:false}}))}}><T title color={white}>{languages[k]}</T></Tap>)}</View>
     {!save.settings.calm&&save.streak>0&&<T color={gold}>Daily streak · {save.streak} · two rest days included</T>}
     <Option label="Save your land" action={()=>open(true)} icon="icons/seal"/>
+    {privacy&&<Option label="Privacy and data" action={()=>void Linking.openURL(privacy).catch(()=>say('Connection interrupted'))}/>}
     <Option label="Shop" action={()=>go('Shop')} icon="icons/crown"/>
    </>}
    {!!msg&&<T color={gold}>{msg}</T>}
@@ -53,8 +56,9 @@ export function Store({save,set,go,focus}:Hub&{focus?:string}){
  const {w,h,calm,reduced}=useScreen()
  const [id,pick]=useState(Math.max(0,products.findIndex(p=>p.id===(focus??'divine-'+save.role))))
  const [status,say]=useState(''),[busy,pause]=useState(false),[rates,quote]=useState<Record<string,string>>({})
- const product=products[id],price=rates[product.id],owned=save.owned.includes(product.id)&&deliverable(product.id)
- const time=useTimeline(1600,!calm&&!!product.animation,true,10)
+ const product=products[id],price=rates[product.id],plus=product.id.startsWith('plus-')
+ const owned=plus?save.owned.some(k=>k==='plus-year'||k==='plus-month'):save.owned.includes(product.id)&&deliverable(product.id)
+ const time=useTimeline(1600,!calm&&!!product.animation&&!reduced,true,10)
  const size=Math.min(w*.75,h*.34)
  useEffect(()=>{void prices().then(quote).catch(e=>say(e.message))},[])
  async function buy(id?:string){
@@ -62,7 +66,7 @@ export function Store({save,set,go,focus}:Hub&{focus?:string}){
    pause(true)
    try{
     const rights=await checkout(id,price)
-    set(mirrorRights(save,rights));say(id?'Added to your collection':'Purchases restored')
+    set(mirrorRights(save,rights));say(!id?'Purchases restored':rights.includes(id)?'Added to your collection':'Store verification pending. Restore to check again.')
    }catch(e){say((e as Error).message)}finally{pause(false)}
  }
  function equip(){
@@ -85,13 +89,18 @@ export function Store({save,set,go,focus}:Hub&{focus?:string}){
      <T color={gold} title size={17}>{product.animation?'CELESTIAL  ·  SHOP EXCLUSIVE':'WITLANDS'}</T>
      <T color={white} title size={32}>{product.title}</T>
      <T color={white}>{product.about}</T>
-     {product.id.startsWith('plus-')&&<Tap label="Monthly outfit" onPress={()=>go('Monthly')} style={center}><T title color={gold}>Monthly outfit</T></Tap>}
+     {plus&&<Tap label="Monthly outfit" onPress={()=>go('Monthly')} style={center}><T title color={gold}>Monthly outfit</T></Tap>}
     </View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}} contentContainerStyle={{paddingHorizontal:12,gap:5}}>
      {products.map((p,i)=><Tap key={p.id} label={p.title} testID={'product-'+p.id} style={{borderBottomWidth:3,borderColor:i===id?gold:'#41678D'}} onPress={()=>{pick(i);say('')}}><Pic name={p.art} size={73}/></Tap>)}
     </ScrollView>
     <View style={{paddingHorizontal:18,gap:7}}>
      <T color={gold} size={16}>{status||(canBuy&&price?'No gameplay advantage':'Preview only · purchases unavailable')}</T>
+     {plus&&<View style={{gap:6}}>
+       <T title size={19} color={white}>{product.id==='plus-month'?'Monthly plan':'Annual plan'}</T>
+       <T color="#DBE8FD" size={15}>{product.id==='plus-month'?'Optional. Renews monthly until you cancel in the store.':'Optional. Renews yearly until you cancel in the store.'}</T>
+       {owned&&<Tap label="Manage subscription" style={center} onPress={()=>void billingPortal().then(link=>Linking.openURL(link)).catch(()=>say('Manage billing in your original store.'))}><T color={gold} title>Manage subscription</T></Tap>}
+     </View>}
      <CTA label={owned?(product.animation?'Equip':'View'):price?'Buy · '+price:product.price} disabled={busy||!owned&&!price} onPress={()=>owned?equip():buy(product.id)}/>
      <View style={spread}><Tap label="Season items" style={center} onPress={()=>go('Pass')}><T color={white}>All 40 tiers</T></Tap>
      <Tap label="Restore" testID="restore" style={center} onPress={()=>buy()} disabled={busy}><T color={white}>Restore purchases</T></Tap></View>

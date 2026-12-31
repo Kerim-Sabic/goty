@@ -6,8 +6,8 @@ export const products:Product[]=[
  {id:'starter',title:'First flight',about:'Outfit, castle flag and capture effect · once',price:'€1.99',art:'wardrobe/rogue-1'},
  {id:'season',title:'Season Pass',about:'Forty tiers of cosmetics. Preview every tier.',price:'€5.99',art:'realm/57'},
  {id:'deluxe',title:'Season Pass Deluxe',about:'Pass, landmark skin and a crew gift',price:'€12.99',art:'realm/49'},
- {id:'plus-month',title:'Witlands Plus',about:'Daily archive, detailed stats and a custom crew emblem',price:'€4.99 / month',art:'icons/crown'},
- {id:'plus-year',title:'Witlands Plus',about:'Daily archive, detailed stats and a custom crew emblem',price:'€29.99 / year',art:'icons/crown'},
+ {id:'plus-month',title:'Witlands Plus',about:'Daily archive, detailed stats, larger private rooms, custom emblem and a monthly look',price:'€4.99 / month',art:'icons/crown'},
+ {id:'plus-year',title:'Witlands Plus',about:'Daily archive, detailed stats, larger private rooms, custom emblem and a monthly look',price:'€29.99 / year',art:'icons/crown'},
  {id:'festival',title:'Crew festival',about:'Matching apparel for the crew and your name on the banner',price:'€9.99',art:'realm/56'},
  {id:'comet',title:'Comet trail',about:'Starlight on the lasso, catapult and capture',price:'€2.99',art:'siege/projectile'},
  {id:'monument',title:'Your monument',about:'A named statue on this season’s map',price:'€24.99',art:'realm/44'},
@@ -17,6 +17,12 @@ export const products:Product[]=[
 // An item in the preview catalog is only sold when all stated benefits exist.
 export function deliverable(id:string){
  return products.some(p=>p.id===id&&(!!p.animation||id==='season'||id==='plus-month'||id==='plus-year'))
+}
+// The provider must quote the exact billing interval advertised on the card.
+export function matchesProduct(p:{identifier:string,priceString:string,subscriptionPeriod:string|null,productCategory:string|null}){
+ if(!deliverable(p.identifier)||!p.priceString.trim())return false
+ const period=p.identifier==='plus-month'?'P1M':p.identifier==='plus-year'?'P1Y':null
+ return p.productCategory===(period?'SUBSCRIPTION':'NON_SUBSCRIPTION')&&p.subscriptionPeriod===period
 }
 export const tiers=Array.from({length:40},(_,i)=>({
  id:i+1,xp:(i+1)*60,free:(i+1)%4===0,

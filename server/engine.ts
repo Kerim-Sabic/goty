@@ -3,7 +3,7 @@
 // in the local server and in the tests. A player sends moves. The server owns seeds, time,
 // scores, banners and captures, and every change is one all-or-nothing batch.
 import {dailySeed, ids, seedFor, utcDate, type Difficulty, type GameId, type Locale, type Mode} from '../packages/game-core/common.ts'
-import {MAX_ANSWER, foldNobody, matchNobody, reviewedRoster, type NobodyMoves, type NobodyRound, type NobodySnapshot} from '../packages/game-core/nobody.ts'
+import {MAX_ANSWER, foldNobody, matchNobody, reviewedRoster, type NobodyRound, type NobodySnapshot} from '../packages/game-core/nobody.ts'
 import {SIEGE_MS, advanceWithBots, applySiege, createSiege, siegeOutcome, type SiegeState} from '../packages/game-core/siege.ts'
 import {
   BOSS, DAY, advance, attackTicket, build, buildings, createWorld, finishRound, inspectHex, joinCrew, nextSeason,
@@ -150,8 +150,12 @@ function duelView(id: string, d: DuelData, user: string): Duel {
 
 const moved = (a: SiegeState, b: SiegeState) => a.ended !== b.ended || a.events.at(-1)?.id !== b.events.at(-1)?.id ||
   a.players.some((p, i) => p.seq !== b.players[i].seq)
-const differs = (a: SiegeData, b: SiegeData) => a !== b && (a.status !== b.status || a.recorded !== b.recorded ||
-  JSON.stringify([a.seats, a.wants, a.seen]) !== JSON.stringify([b.seats, b.wants, b.seen]) || moved(a.state, b.state))
+/** Something a player can see changed: who sits, who agreed to bots, the phase, or the fight itself. */
+const shows = (a: SiegeData, b: SiegeData) => a.status !== b.status ||
+  JSON.stringify([a.seats, a.wants]) !== JSON.stringify([b.seats, b.wants]) || moved(a.state, b.state)
+/** Worth storing: the above, the flag, or a waiting player's heartbeat. */
+const differs = (a: SiegeData, b: SiegeData) => a !== b && (shows(a, b) || a.recorded !== b.recorded ||
+  JSON.stringify(a.seen) !== JSON.stringify(b.seen))
 function matchView(id: string, v: number, d: SiegeData, user: string): Match {
   const seat = d.seats.indexOf(user)
   return {id, size: d.size, v, status: d.status, startAt: d.startAt, seat, bots: d.bots, humans: d.seats.filter(Boolean).length,
@@ -313,14 +317,8 @@ export function createEngine(o: EngineOptions) {
         if (score === -1) refuse('invalid_moves')
         if (!Number.isInteger(score) || score < 0 || score > 100) refuse('server')
         const out: Finish = {score, elapsedMs}, kept: Record<string, unknown> = {}
-        if (t.game === 'nobody') {
-          const round = input.round as NobodyRound, said: NonNullable<Batch['answers']> = []
-          for (const a of (moves as NobodyMoves).answers) {
-            const hit = a.text === null ? null : matchNobody(a.id, a.text, round.locale, round.day)
-            if (hit) said.push({user, locale: round.locale, prompt: a.id, qid: hit.qid, at})
-          }
-          if (said.length) tx.batch.answers = said
-        }
+        const said = entry.answers?.(input.round, moves) ?? []
+        if (said.length) tx.batch.answers = said.map(a => ({user, locale: t.locale, prompt: a.prompt, qid: a.qid, at}))
         const {doc: pdoc, data: player} = await playerOf(user)
         let next = t.kind === 'war' || t.kind === 'raid' ? {...player, war: null} : player
         const rdoc = player.realm ? await store.doc('realm', player.realm) : null
@@ -363,7 +361,11 @@ export function createEngine(o: EngineOptions) {
         return out
       })
     } catch (e) {
-      if (e instanceof Late) { await burn(e.ticket); return refuse('expired') }
+      if (e instanceof Late) {
+        // Only a war round has something to pay when it runs out. Any other late round simply does not count.
+        if (e.ticket.kind === 'war' || e.ticket.kind === 'raid') await burn(e.ticket)
+        return refuse('expired')
+      }
       const t = e instanceof Outcome && e.done === 'settled' ? await store.ticket(key) : null
       if (t) return again(t, user)
       throw e
@@ -620,7 +622,10 @@ export function createEngine(o: EngineOptions) {
     if (!differs(doc.data, d)) return doc.v
     if (d.status === 'done' && !d.state.ended && !d.seats.some(Boolean)) { tx.drop(doc); return doc.v + 1 }
     tx.put('siege', doc.id, d, d.status === 'lobby' && d.queue ? d.queue : null, doc)
-    tx.cast('siege:' + doc.id, 'state', {v: doc.v + 1, status: d.status, startAt: d.startAt, bots: d.bots, state: {...d.state, seed: 0}})
+    if (shows(doc.data, d)) {
+      tx.cast('siege:' + doc.id, 'state', {v: doc.v + 1, status: d.status, startAt: d.startAt, bots: d.bots,
+        humans: d.seats.filter(Boolean).length, consent: d.wants.filter(Boolean).length, state: {...d.state, seed: 0}})
+    }
     if (doc.data.status === 'lobby' && d.status === 'live') {
       tx.feed(d.seats.filter((u): u is string => !!u), 'siege', at, {match: doc.id, kind: 'start', startAt: d.startAt})
     }

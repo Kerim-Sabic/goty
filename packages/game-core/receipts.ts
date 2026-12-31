@@ -1,5 +1,5 @@
-import {products} from './catalog.ts'
-const known=new Set(products.map(p=>p.id))
+import {products,deliverable} from './catalog.ts'
+const known=new Set(products.map(p=>p.id).filter(deliverable))
 type StoreTransaction={is_sandbox?:boolean,refunded_at?:string|null,purchase_date?:string,expires_date?:string|null}
 type Entitlement={product_identifier?:string,expires_date?:string|null,grace_period_expires_date?:string|null}
 export type Subscriber={
@@ -18,6 +18,8 @@ export function rights(s:Subscriber,now:number,allowTest=false):string[]{
   const exp=e.expires_date===null?Infinity:Date.parse(e.expires_date)
   if(!(exp>now||Date.parse(e.grace_period_expires_date??'')>now))continue
   const subscription=s.subscriptions?.[id]
+  const isPlan=id==='plus-month'||id==='plus-year'
+  if(isPlan!==!!subscription||isPlan&&e.expires_date===null)continue
   const items=subscription?[subscription]:s.non_subscriptions?.[id]??[]
   const paid=items.some(i=>i&&i.refunded_at==null&&(i.is_sandbox===false||allowTest&&i.is_sandbox===true)
       &&!!i.purchase_date&&Date.parse(i.purchase_date)<=now)

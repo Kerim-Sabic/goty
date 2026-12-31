@@ -1,0 +1,150 @@
+{
+  "source": "Chromium · web previews",
+  "frames": [
+    {
+      "model": "tall",
+      "name": "07-pip",
+      "dims": [
+        1320,
+        2868
+      ],
+      "bytes": 2266713
+    },
+    {
+      "model": "tall",
+      "name": "01-bloom",
+      "dims": [
+        1320,
+        2868
+      ],
+      "bytes": 3094145
+    },
+    {
+      "model": "tall",
+      "name": "02-fridge",
+      "dims": [
+        1320,
+        2868
+      ],
+      "bytes": 2213045
+    },
+    {
+      "model": "tall",
+      "name": "06-treasure",
+      "dims": [
+        1320,
+        2868
+      ],
+      "bytes": 2517774
+    },
+    {
+      "model": "tall",
+      "name": "04-arena",
+      "dims": [
+        1320,
+        2868
+      ],
+      "bytes": 2926972
+    },
+    {
+      "model": "tall",
+      "name": "03-siege",
+      "dims": [
+        1320,
+        2868
+      ],
+      "bytes": 1658298
+    },
+    {
+      "model": "tall",
+      "name": "05-globe",
+      "dims": [
+        1320,
+        2868
+      ],
+      "bytes": 2341361
+    },
+    {
+      "model": "tall",
+      "name": "08-lock",
+      "dims": [
+        1320,
+        2868
+      ],
+      "bytes": 2080218
+    },
+    {
+      "model": "compact",
+      "name": "07-pip",
+      "dims": [
+        1080,
+        1920
+      ],
+      "bytes": 1489165
+    },
+    {
+      "model": "compact",
+      "name": "01-bloom",
+      "dims": [
+        1080,
+        1920
+      ],
+      "bytes": 1737161
+    },
+    {
+      "model": "compact",
+      "name": "02-fridge",
+      "dims": [
+        1080,
+        1920
+      ],
+      "bytes": 1446698
+    },
+    {
+      "model": "compact",
+      "name": "06-treasure",
+      "dims": [
+        1080,
+        1920
+      ],
+      "bytes": 1624972
+    },
+    {
+      "model": "compact",
+      "name": "04-arena",
+      "dims": [
+        1080,
+        1920
+      ],
+      "bytes": 1459778
+    },
+    {
+      "model": "compact",
+      "name": "03-siege",
+      "dims": [
+        1080,
+        1920
+      ],
+      "bytes": 1124326
+    },
+    {
+      "model": "compact",
+      "name": "05-globe",
+      "dims": [
+        1080,
+        1920
+      ],
+      "bytes": 1494157
+    },
+    {
+      "model": "compact",
+      "name": "08-lock",
+      "dims": [
+        1080,
+        1920
+      ],
+      "bytes": 1311533
+    }
+  ],
+  "failures": []
+}

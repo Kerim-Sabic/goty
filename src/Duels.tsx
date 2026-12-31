@@ -111,6 +111,7 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
        <TextInput accessibilityLabel={translate(save.locale,'Room code')} testID="duel-entry" style={{backgroundColor:white,padding:13,fontSize:18,fontFamily:'Onest',borderRadius:12,color:ink,flex:1,width:0,minWidth:0}} value={entry} onChangeText={write} maxLength={32} placeholder="ABC123" autoCapitalize="characters" autoCorrect={false}/>
        <CTA label="Join" testID="duel-join" disabled={!entry.trim()||busy} onPress={()=>send({op:'duel.join',code:entry.trim()})}/>
      </View>
+     <Option tid="friends" label="Play with friends" icon="icons/crew" action={()=>go('Rooms')}/>
      {recent.map(r=><Option key={r.id} label={titles[r.game]} note={r.code+' · '+r.state} action={()=>select(r)}/>)}
     </>:<>
      <View style={{...spread,gap:12,paddingTop:8}}>

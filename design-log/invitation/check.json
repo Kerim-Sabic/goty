@@ -1,0 +1,22 @@
+{
+  "engine": "chromium",
+  "invitePrefilled": true,
+  "rejoined": true,
+  "scores": [
+    "55",
+    "55"
+  ],
+  "fields": [
+    [
+      "code",
+      "moves",
+      "op"
+    ],
+    [
+      "code",
+      "moves",
+      "op"
+    ]
+  ],
+  "errors": []
+}

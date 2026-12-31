@@ -171,6 +171,8 @@ export type Call = <A extends Ask>(ask: A) => Promise<Reply<Answers[A['op']]>>
 export const topics = {
   /** event = Feed.type, payload = Feed. Catch up with op sync, or Broadcast replay. */
   user: (id: string) => 'user:' + id,
-  /** event 'state', payload = Pick<Match,'v'|'status'|'startAt'|'bots'|'state'>. Seated players only. */
+  /** event 'state', payload = Pick<Match,'v'|'status'|'startAt'|'bots'|'humans'|'consent'|'state'>, sent when
+   * the match visibly changes. Seated players only. Use it to skip polls, not instead of them: bots and
+   * timeouts advance only when someone asks (siege.state or siege.move). */
   siege: (match: string) => 'siege:' + match,
 }

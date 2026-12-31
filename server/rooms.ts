@@ -1,0 +1,145 @@
+import {ids,type GameId,type Locale} from '../packages/game-core/common.ts'
+import {deal,registry} from './registry.ts'
+import type {Rpc} from './supabase.ts'
+
+const DAY=86400000
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+function invite(){
+ return [...crypto.getRandomValues(new Uint8Array(8))].map(n=>alphabet[n%32]).join('')
+}
+type Seat={user:string,seat:number,start:number|null,score:number|null,ms:number|null}
+type Document={code:string,game:GameId,locale:Locale,capacity:5|20,expires:number,seed:number,running:boolean,version:number,seats:Seat[]}
+type Commit='ok'|'plus'|'conflict'
+interface Store {
+ read(code:string):Promise<Document|null>
+ recent(user:string,now:number):Promise<string[]>
+ commit(doc:Document,actor:Seat):Promise<Commit>
+}
+export type RoomView={
+ code:string,game:GameId,locale:Locale,capacity:5|20,expires:number,me:number,phase:'invite'|'playing'|'done',
+ standings:{seat:number,started:boolean,score:number|null,ms:number|null}[]
+}
+export type RoomTicket={id:GameId,seed:number,locale:Locale,difficulty:'medium',mode:'duel'}
+export type RoomError='auth'|'invalid'|'expired'|'full'|'closed'|'host'|'invite'|'wait'|'moves'|'early'|'plus'|'busy'|'network'
+export type RoomReply={ok:false,error:RoomError}|{ok:true,room:RoomView,ticket?:RoomTicket}|{ok:true,recent:string[]}
+export type RoomAsk={op:'recent'}|{op:'create',game:GameId,locale:Locale,capacity:5|20}|
+ {op:'join'|'state'|'start'|'play',code:string}|{op:'finish',code:string,moves:unknown}
+
+export function roomStore(rpc:Rpc):Store{
+ return {
+  read:code=>rpc('room_read',{p_code:code}) as Promise<Document|null>,
+  recent:user=>rpc('room_recent',{p_user:user}) as Promise<string[]>,
+  commit:({version,seats:_,...room},{user,...seat})=>rpc('room_commit',{
+    p_user:user,p_version:version,p_room:room,p_seat:seat
+  }) as Promise<Commit>
+ }
+}
+
+// Development only. The local HTTP host never passes a fixture.
+function memory(plusFixture?:ReadonlySet<string>):Store{
+ const docs=new Map<string,Document>()
+ return {
+  async read(code){return structuredClone(docs.get(code)??null)},
+  async recent(user,now){
+   const found:string[]=[]
+   for(const [code,d] of docs){
+    if(d.expires<=now)docs.delete(code)
+    else if(d.seats.some(s=>s.user===user))found.push(code)
+   }
+   return found.slice(-8).reverse()
+  },
+  async commit(doc,actor){
+   if(!doc.version&&doc.capacity===20&&!plusFixture?.has(actor.user))return 'plus'
+   if((docs.get(doc.code)?.version??0)!==doc.version)return 'conflict'
+   docs.set(doc.code,structuredClone({...doc,version:doc.version+1}))
+   return 'ok'
+  }
+ }
+}
+function view(doc:Document,me:Seat):RoomView{
+ const {code,game,locale,capacity,expires}=doc
+ const standings=doc.seats.map(({seat,score,ms,start})=>({seat,started:start!==null,score,ms}))
+ standings.sort((a,b)=>(b.score??-1)-(a.score??-1)||(a.ms??0)-(b.ms??0)||a.seat-b.seat)
+ return {code,game,locale,capacity,expires,me:me.seat,standings,
+   phase:!doc.running?'invite':standings.every(s=>s.score!==null)?'done':'playing'}
+}
+const fail=(error:RoomError)=>({ok:false as const,error})
+function replay(doc:Document,moves:unknown,elapsedMs:number){
+ const entry=registry[doc.game]
+ if(!entry||moves===undefined)return 'moves'
+ try{
+   const round=deal(entry,{game:doc.game,locale:doc.locale,seed:doc.seed,mode:'duel',difficulty:'medium',variant:null})
+   const input={moves,round,elapsedMs}
+   if(!entry.plugin.validate(input))return 'moves'
+   if(elapsedMs<Math.max(250,entry.floor?.(moves)??0))return 'early'
+   const score=entry.plugin.score(input)
+   return Number.isInteger(score)&&score>=0&&score<=100?score:'moves'
+ }catch{return 'moves'}
+}
+
+export function createRooms(options:{store?:Store,now?:()=>number,plusFixture?:ReadonlySet<string>}={}){
+ const store=options.store??memory(options.plusFixture)
+ const clock=options.now??Date.now
+ async function call(user:string,ask:unknown):Promise<RoomReply>{
+  if(typeof user!=='string'||!user.trim())return fail('auth')
+  if(!ask||typeof ask!=='object'||Array.isArray(ask))return fail('invalid')
+  const a=ask as RoomAsk
+  const fields=a.op==='create'?['op','game','locale','capacity']:a.op==='recent'?['op']:
+   a.op==='finish'?['op','code','moves']:['op','code']
+  if(Object.keys(a).some(k=>!fields.includes(k)))return fail('invalid')
+  if(!['recent','create','join','state','start','play','finish'].includes(a.op))return fail('invalid')
+  const now=clock()
+  if(a.op==='recent')return {ok:true,recent:await store.recent(user,now)}
+  if(a.op==='create'){
+   if(!ids.includes(a.game)||!registry[a.game]||!['en','bs','hr','sr'].includes(a.locale)||
+      (a.capacity!==5&&a.capacity!==20))return fail('invalid')
+  }else if(typeof a.code!=='string'||!/^[A-Z2-9]{8}$/.test(a.code))return fail('invalid')
+  // Each retry reads a fresh snapshot. Keep the original receipt time for fair ties.
+  for(let i=0;i<32;i++){
+   const doc:Document|null=a.op==='create'?{
+    code:invite(),game:a.game,locale:a.locale,capacity:a.capacity,expires:now+DAY,
+    seed:crypto.getRandomValues(new Uint32Array(1))[0],version:0,running:false,seats:[]
+   }:await store.read(a.code)
+   if(!doc||now>=doc.expires)return fail('expired')
+   let me=doc.seats.find(s=>s.user===user)
+   let ticket:RoomTicket|undefined
+   let dirty=false
+   if(!me){
+    if(a.op!=='create'&&a.op!=='join')return fail('expired')
+    if(doc.running)return fail('closed')
+    if(doc.seats.length>=doc.capacity)return fail('full')
+    let seat=1
+    while(doc.seats.some(s=>s.seat===seat))seat++
+    me={user,seat,start:null,score:null,ms:null}
+    doc.seats.push(me)
+    dirty=true
+   }
+   if(a.op==='start'){
+    if(me.seat!==1)return fail('host')
+    if(doc.seats.length<2&&!doc.running)return fail('invite')
+    if(!doc.running){doc.running=true;dirty=true}
+   }
+   if(a.op==='play'&&me.score===null){
+    if(!doc.running)return fail('wait')
+    if(me.start===null){me.start=now;dirty=true}
+    ticket={id:doc.game,seed:doc.seed,locale:doc.locale,difficulty:'medium',mode:'duel'}
+   }
+   if(a.op==='finish'&&me.score===null){
+    if(!doc.running||me.start===null)return fail('wait')
+    const ms=now-me.start
+    const score=replay(doc,a.moves,ms)
+    if(typeof score!=='number')return fail(score)
+    me.score=score;me.ms=ms;dirty=true
+   }
+   if(dirty){
+    const result=await store.commit(doc,me)
+    if(result==='plus')return fail('plus')
+    if(result==='conflict')continue
+    if(result!=='ok')return fail('network')
+   }
+   return {ok:true,room:view(doc,me),...(ticket?{ticket}:{})}
+  }
+  return fail('busy')
+ }
+ return {call}
+}

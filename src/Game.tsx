@@ -25,6 +25,7 @@ import {Territory} from './Territory'
 import {Crew} from './Crew'
 import {translate} from './words'
 import {Duels} from './Duels'
+import {Rooms} from './Rooms'
 import {useService} from './service'
 import type {Duel} from '../server/contract'
 import {LiveSiege} from './LiveSiege'
@@ -62,7 +63,8 @@ export function Game(){
  const [size,players]=useState<1|5>(url.get('size')==='5'?5:1)
  const [siegeSeed,startSiege]=useState(()=>Number(url.get('seed'))||Date.now()%2**31)
  const [outcome,mark]=useState('')
- const [page,setPage]=useState(url.get('account')==='delete'?'Manage':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':save.started?'Map':'Round')
+ const [groupCode,group]=useState<string|undefined>(()=>url.get('room')?.slice(0,16))
+ const [page,setPage]=useState(url.get('account')==='delete'?'Manage':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':save.started?'Map':'Round')
  const [intro,first]=useState(!save.started)
  const [round,setRound]=useState<ScaleRound>(()=>scale.generate(0,'easy'))
  const [nonce,rerun]=useState(0)
@@ -85,7 +87,8 @@ export function Game(){
    if(where==='Islands')selectMap(false)
    if(where==='Share'){returnAfterSharing(page);runCapture(false);setPage(where);return}
    runCapture(false);focus(undefined);prefer(undefined);announce('');setScore(null)
-   if(where==='Settings'||where==='Manage'){previous(page);setPage(where);return}
+   if(where==='Rooms')group(undefined)
+   if(where==='Settings'||where==='Manage'||where==='Connect'){previous(page);setPage(where);return}
    if(where==='War'||where==='Golden'||where==='Islands'){
      if(where==='Golden')focus((liveRealm?.world??world).golden)
      saveJourney(j=>({...j,territory:where!=='Islands'}))
@@ -95,7 +98,7 @@ export function Game(){
    setPage(where)
  }
  const hub={save,set,go}
- const inbound=useRef(url.get('duel'))
+ const inbound=useRef(url.has('room')||url.has('account')?null:url.get('duel'))
  useEffect(()=>{
    if(!net.user){selectMap(false);selectRoom(undefined)}
    let valid=true
@@ -197,6 +200,7 @@ export function Game(){
    const open=(url:string|null)=>{
      if(!mounted||!url||!url.includes('?')||url.length>2048)return
      const q=new URLSearchParams(url.slice(url.indexOf('?')+1).split('#')[0])
+     if(q.get('room')){group(q.get('room')!.slice(0,16));setPage('Rooms');return}
      if(q.get('duel')){
        inviteTo(q.get('duel')!.slice(0,32));selectRoom(undefined);setPage('Duels');return
      }
@@ -298,8 +302,9 @@ export function Game(){
     <T title size={24} color={white}>{waiting?'Checking round':net.problem||'Connection interrupted'}</T>
     {!waiting&&retry&&<><CTA label="Retry" testID="retry-finish" onPress={()=>void transact(()=>settle(retry))}/><Tap label="Back" onPress={()=>{net.warn('');quit()}}><T color={gold}>Back</T></Tap></>}
   </View>
-  if(page==='Duels'&&net.user&&!net.hello&&net.connected)return <View style={{...center,flex:1,backgroundColor:navy}}><Pic name="icons/crew" size={120}/><T color={gold} title>Connecting…</T></View>
-  if(page==='Duels')return net.hello?<Duels {...hub} game={initial} net={net} duel={room} code={invite} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Manage')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
+  if((page==='Duels'||page==='Rooms')&&net.user&&!net.hello&&net.connected)return <View style={{...center,flex:1,backgroundColor:navy}}><Pic name="icons/crew" size={120}/><T color={gold} title>Connecting…</T></View>
+  if(page==='Rooms'&&net.hello)return <Rooms key={groupCode} {...hub} initial={initial} code={groupCode}/>
+  if(page==='Duels'||page==='Rooms')return net.hello?<Duels {...hub} game={initial} net={net} duel={room} code={invite} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Connect')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
   if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{warn(true)}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
   if(page==='Results'&&result)return <Results {...hub} result={result} again={()=>result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
   if(page==='Share'&&result)return <Moment title={titles[result.ticket.id]} game={result.ticket.id} score={result.score} mode={result.ticket.mode} href={challenge(result.ticket)} world={save.world} hero={heroPic(save.role,save.skin)} locale={result.ticket.locale} exit={()=>setPage(returnTo)}/>
@@ -327,11 +332,11 @@ export function Game(){
    </View>
    </ScrollView>
   </View>
-  if(page==='Play')return <Play {...hub} live={!!net.hello} status={net.status} initial={initial} launch={launch}/>
+  if(page==='Play')return <Play {...hub} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={launch}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'}/>
   if(page==='Treasure')return <Treasure {...hub}/>
   if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'}/>
-  if(page==='Settings'||page==='Manage')return <Settings {...hub} manage={page==='Manage'} restore={copy=>{saveJourney(putWorld(copy,current(worldOf(copy))));go('Map')}} back={()=>go(back)}/>
+  if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} initialAccount={page==='Connect'} manage={page==='Manage'} restore={copy=>{saveJourney(putWorld(copy,current(worldOf(copy))));go('Map')}} back={()=>go(back)}/>
   if(page==='Monthly')return <Monthly {...hub}/>
   if(page==='Plus')return <Plus {...hub} archive={(id,day)=>{
     const t=archiveRound(save,id,day)

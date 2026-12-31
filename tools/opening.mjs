@@ -29,7 +29,9 @@ async function test(width,height,theme,mouse=false){
   const box=await id('ruler').boundingBox()
   if(mouse){
     await page.mouse.move(box.x+box.width*.28,box.y+24);await page.mouse.down()
-    await page.mouse.move(box.x+box.width*.52,box.y+24,{steps:5});await page.mouse.up()
+    await page.mouse.move(box.x+box.width*.52,box.y+24,{steps:5})
+    await page.waitForFunction(v=>document.querySelector('[data-testid=guess]')?.textContent!==v,before,{timeout:2000})
+    await page.mouse.up()
   }else await page.touchscreen.tap(box.x+box.width*.52,box.y+26)
   await page.waitForFunction(value=>document.querySelector('[data-testid="guess"]')?.textContent!==value,before,{timeout:2500})
   const guess=await id('guess').textContent()

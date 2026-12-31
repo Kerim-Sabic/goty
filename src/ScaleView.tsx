@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {Platform,View} from 'react-native'
-import Animated,{useSharedValue,useAnimatedStyle,withTiming,withSequence,withSpring,Easing} from 'react-native-reanimated'
+import Animated,{type SharedValue,useAnimatedReaction,useSharedValue,useAnimatedStyle,withTiming,withSequence,withSpring,Easing} from 'react-native-reanimated'
 import {scheduleOnRN} from 'react-native-worklets'
 import {GestureDetector,usePanGesture,usePinchGesture,useSimultaneousGestures} from 'react-native-gesture-handler'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -24,6 +24,17 @@ function dimensions(id:string){
  if(!obj)throw Error('Missing calibrated scale art for '+id)
  const px=obj.real.pxPerMeter
  return {width:obj.pxWidth/px,height:obj.pxHeight/px,size:768/px}
+}
+// Animate the scenery on the UI thread. Only the number needs a React update
+// when the ruler crosses a measurement that can be submitted.
+function Measurement({value,step,initial,unit,short,truth}:{value:SharedValue<number>,step:number,initial:number,unit:string,short:boolean,truth?:number}){
+ const [reading,setReading]=useState(initial)
+ useAnimatedReaction(
+  ()=>Math.round(Math.round(value.value/step)*step*100)/100,
+  (n,last)=>{if(last!==n&&truth===undefined)scheduleOnRN(setReading,n)},
+  [step,truth,value]
+ )
+ return <T title color={gold} size={short?22:26} testID="guess">{truth??reading} {unit}</T>
 }
 type Props={round:ScaleRound,intro?:boolean,exit:()=>void,finish:(guess:number)=>void,target?:number,step?:number,world?:number}
 export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:Props){
@@ -94,7 +105,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
   const ratio=value.value/truth
   const fraction=Math.min(1,size*.938/(aw+gap+bw*ratio),size*.62/Math.max(a.height*unit,b.height*unit*ratio))
   const zoom=fraction*(1+(1-display.value)*(step===0?.04:.38))
-  return {opacity:.7+.3*display.value,transform:[{translateY:(1-zoom)*size*.335},{scale:zoom}]}
+  return {opacity:.9+.1*display.value,transform:[{translateY:(1-zoom)*size*.335},{scale:zoom}]}
  })
  const leftStyle=useAnimatedStyle(()=>{
    const adjust=(1-value.value/truth)*bw*.5
@@ -102,7 +113,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
  })
  const rightStyle=useAnimatedStyle(()=>{
    const ratio=value.value/truth
-   return {opacity:display.value,transform:[{translateY:(1-ratio)*mySize*.44+drop.value},{scale:ratio}]}
+   return {opacity:Math.min(1,display.value*1.7),transform:[{translateY:(1-ratio)*mySize*.44+drop.value},{scale:ratio}]}
  })
  const thumb=useAnimatedStyle(()=>({transform:[{translateX:(value.value-lo)/deltaScale*(trackWidth-28)}]}))
  const meter=useAnimatedStyle(()=>({transform:[{translateX:((value.value-lo)/deltaScale-1)*(trackWidth-28)}]}))
@@ -184,7 +195,7 @@ export function ScaleView({round,intro=false,exit,finish,target,step=0,world=1}:
        <View style={{width:1,height:44,backgroundColor:'#597290'}}/>
        <View style={{flex:1,...center}}>
         <T title color={white} size={short?17:19}>{name}</T>
-        <T title color={gold} size={short?22:26} testID="guess">{settling?truth:guess} {item.unit}</T>
+        <Measurement value={value} step={delta} initial={round.start} short={short} unit={item.unit} truth={settling?truth:undefined}/>
        </View>
       </View>
       <View style={spread}>

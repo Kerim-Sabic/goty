@@ -28,7 +28,7 @@ const rule:Record<GameId,string>={
   top:'Keep the winner. Get ten decisions right.'
 }
 const modes=['endless','daily','duel','war'] as const
-export function Play({save,go,launch,initial,live,status}:Hub&{status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
+export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
  const [chosen,pick]=useState(initial)
  const [mode,select]=useState<Mode>('endless')
  const [alt,choose]=useState(false)
@@ -47,8 +47,8 @@ export function Play({save,go,launch,initial,live,status}:Hub&{status?:import('.
    <SkyWorld world={save.world} flight={false}/>
    <LinearGradient colors={['#1025473A','#091D390B',navy,navy]} locations={[0,.26,.51,1]} style={fill}/>
    <Titlebar label="Play" back={()=>go('Map')} tail={<Tap label="Settings" onPress={()=>go('Settings')} style={center}><Pic name="icons/gear" size={40}/></Tap>}/>
-   <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:16,gap:short?4:10,paddingBottom:12}}>
-     <View style={spread}>{edge(-1)}<LivingIsland key={index} index={index} size={Math.min(w*.66,h*(short?.26:.30))}/>{edge(1)}</View>
+   <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:16,gap:short?4:live?6:10,paddingBottom:live?6:12}}>
+     <View style={spread}>{edge(-1)}<LivingIsland key={index} index={index} size={Math.min(w*.66,h*(short?.26:.30))-(live?25:0)}/>{edge(1)}</View>
      <View style={{...center,gap:5,marginTop:-16}}>
       <T title size={chosen==='nobody'?Math.min(34,w*.081):36} color={white} style={{textShadowColor:navy,textShadowRadius:6}}>{titles[chosen]}</T>
       <T title size={15} color={gold}>{gameRank(save.stats[chosen]?.xp??0)}   ·   Best {save.stats[chosen]?.best??'–'}</T>
@@ -68,6 +68,9 @@ export function Play({save,go,launch,initial,live,status}:Hub&{status?:import('.
        <T color={gold} title size={17}>{chosen==='nobody'?(alt?'Day stadium':'Night stadium'):(alt?'Four locks':'Single lock')}  ·  Switch</T>
      </Tap>:<T color="#B6D6EA" size={15}>{done?(used<0?'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>}
      <CTA label={label} testID="launch" onPress={()=>launch(chosen,done?'endless':mode,mode==='endless'&&alt?(chosen==='nobody'?'day':'four'):undefined)}/>
+     {live&&friends&&<Tap label="Play with friends" testID="play-room" onPress={()=>friends(chosen)} style={{...row,gap:8,justifyContent:'center',minHeight:46}}>
+       <Pic name="icons/crew" size={30}/><T title color={gold} size={17}>Play with friends</T>
+     </Tap>}
    </ScrollView>
    <Tabs current="Play" go={go}/>
  </View>
