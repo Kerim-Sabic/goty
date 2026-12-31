@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2026-12-31 · Cloudbreak artwork after 22e0c79
+
+Eight [Blender outfits and companions](docs/cloud-looks.md) use four classes, two collections and four languages. The 24 WebPs contain 96 articulated cheer poses, eight portraits and eight companion views. All 112 transparency planes matched the source renders. Runtime placement, sound and the progression check follow separately.
+
 ## 2026-12-31 · Clean-install checks after 9f794d1
 
 The [map audio suite](docs/mix-endurance.md) passed 87 Chromium and 78 WebKit checks, including real failed requests and more than one complete ambient cycle. A fresh source checkout exposed a stale dependency on an ignored calendar review page. The [calendar test](tests/calendar.test.mjs) now renders the report and compares the embedded decisions with the tracked approvals.
