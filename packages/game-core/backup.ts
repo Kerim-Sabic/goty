@@ -42,6 +42,9 @@ function localMap(w:World){
    &&Array.isArray(w.awards)&&w.awards.every(a=>Array.isArray(a?.members))
    &&Number.isSafeInteger(w.start)&&Number.isSafeInteger(w.now)&&w.start<=w.now
    &&Number.isSafeInteger(w.end)&&w.now<=w.end
+   &&(w.lanterns===undefined||(w.lanterns!=null&&Number.isSafeInteger(w.lanterns.stage)
+     &&w.lanterns.stage>=0&&w.lanterns.stage<=5&&w.lanterns.count===w.lanterns.stage))
+   &&(w.players.traveller.litDay===undefined||Number.isSafeInteger(w.players.traveller.litDay))
 }
 // An opt-in personal backup can never grant a paid entitlement or settle a match.
 export function shapeOfBackup(value:unknown):value is Copy{

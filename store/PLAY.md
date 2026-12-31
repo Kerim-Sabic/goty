@@ -7,6 +7,7 @@ Open the address printed in the window. It starts at [port 8150](http://127.0.0.
 1. Resize Pip against the football. Lock a size to see the real measurement. On the map, choose **Pip’s bridge** to help him cross the canal or **Play again** to try a TV and a fridge.
 2. Open **Play** to try the eight games. Use the arrows or tap a miniature. A chest unlocks after three completed rounds. Find it under **Hero**.
 3. Open **Crew** to join a campaign or try Siege. In **Settings**, try Calm, bigger text or a different language.
+4. To light the **Lantern Fair**, go to **Crew → Build at the capital**. Build three different buildings with the gold your land earns each hour. You can then choose to spend 50 gold once per UTC day. Five lights bring the flying koi to your own map. On a shared map all crews help, and larger groups need more lights. Decorations last until the map resets.
 
 ## Practise without changing your campaign
 

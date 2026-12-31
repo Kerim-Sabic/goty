@@ -55,6 +55,8 @@ export type Me = {id: string, crew: number, banners: number, scouts: number}
 export type Capture = {at: number, hex: number, crew: number, look?: PublicLook}
 /** A World safe for one crew: hidden hexes, rival stores and other player ids are masked. */
 export type Realm = {
+  /** Only the displayed landmark and this player's UTC turn leave the host. */
+  fair?: import('../packages/game-core/lanterns.ts').FairView
   realm: string, v: number, world: World, me: Me
   /** Looks by the same names as world.players and crews[].members: your own key, aliases for everyone else. */
   looks?: Record<string, PublicLook>
@@ -114,6 +116,7 @@ export type Ask = Supports & (
   | {op: 'war.state', v?: number, day?: string, hour?: number, as?: string}
   | {op: 'war.scout', hex: number, as?: string}
   | {op: 'war.build', building: Building, region: GameId, as?: string}
+  | ({op: 'war.light', realm: string, owner: string, as?: string} & import('../packages/game-core/lanterns.ts').LightOffer)
   | {op: 'war.chat', code: Phrase, hex?: number | null, as?: string}
   | {op: 'war.attack', hex: number, locale?: Locale}
   | {op: 'war.raid', hex: number, locale?: Locale}
@@ -163,6 +166,7 @@ export type Answers = {
   'war.state': Realm | {realm: string, v: number, same: true}
   'war.scout': Realm
   'war.build': Realm
+  'war.light': Realm
   'war.chat': Realm
   'war.attack': {ticket: Ticket}
   'war.raid': {ticket: Ticket}
@@ -208,7 +212,7 @@ export type Fault = typeof errors[number]
 export type Reply<T = unknown> =
   | ({ok: true, now: number} & T)
   | {ok: false, now: number, error: Fault, reason?: string, startAt?: number, need?: string,
-     /** The same masked view as war.state when a building offer has gone stale. */
+     /** The same masked view as war.state when a capital offer has gone stale. */
      current?: Realm}
 export type Call = <A extends Ask>(ask: A) => Promise<Reply<Answers[A['op']]>>
 

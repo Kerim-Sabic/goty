@@ -15,6 +15,7 @@ import {lookResolver, type Looks} from './looks.ts'
 import {deal, pluginOf, registry as standard, type Registry} from './registry.ts'
 import {OFF, clientSupports, parseClientRevs, scaleSchedule, stampScale, type IssueInput, type ScaleSchedule} from '../packages/game-core/scaleRevision.ts'
 import {withoutPlayer, type Batch, type Commit, type Doc, type ReportRow, type Store, type TicketRow} from './store.ts'
+import {fairDay, fairView, lightLantern, LANTERN_GOLD} from '../packages/game-core/lanterns.ts'
 
 export const LIMIT_MS = {daily: 15 * 60_000, endless: 15 * 60_000, duel: 10 * 60_000, war: 10 * 60_000, raid: 10 * 60_000}
 // A round already on screen can submit a stale result for its scout. Never
@@ -42,7 +43,7 @@ const alphabet = '23456789abcdefghjkmnpqrstuvwxyz'
 type Player = {
   realm: string | null, siege: string | null, duels: string[], war: string | null
   /** Banners that were left on the UTC day this player last walked out of a realm. */
-  left?: {day: string, banners: number}
+  left?: {day: string, banners: number, lit?: true}
   /** The hero and outfit this player chose to show. A claim: what others see is decided when they look. */
   look?: PublicLook
 }
@@ -122,11 +123,12 @@ export function step(w: World, at: number): World {
   return t >= w.end ? nextSeason(w, t) : advance(w, t)
 }
 const room = (w: World) => w.now < w.end && w.crews.some(c => c.members.length < w.limit) ? 'open' : null
-/** Banners already used today travel with the player: leaving a realm and coming back restores none. */
+/** Leaving a realm cannot renew banners or reset the daily lantern. */
 function rested(w: World, user: string, left: Player['left']): World {
   const me = w.players[user]
-  return left && me && left.day === utcDate(w.now) && left.banners < me.banners
-    ? {...w, players: {...w.players, [user]: {...me, banners: left.banners}}} : w
+  if (!left || !me || left.day !== utcDate(w.now)) return w
+  return {...w, players: {...w.players, [user]: {...me, banners: Math.min(me.banners, left.banners),
+    ...(left.lit ? {litDay: fairDay(w)} : {})}}}
 }
 const others = (w: World, crews: readonly (number | null)[], except: string) =>
   crews.flatMap(c => c === null ? [] : w.crews[c]?.members ?? []).filter(u => u !== except)
@@ -156,11 +158,12 @@ export function mask(w: World, user: string, as?: string): {world: World, me: Me
   const crews = w.crews.map(c => c.id === crew ? {...c, members: c.members.map(name)}
     : {...c, members: c.members.map(name), gold: 0, fifths: 0, visible: [], relics: [], cleared: []})
   const players = Object.fromEntries(Object.entries(w.players).map(([id, v]) =>
-    [name(id), id === user ? v : {crew: v.crew, banners: 0, scouts: 0}]))
+    [name(id), id === user ? {crew: v.crew, banners: v.banners, scouts: v.scouts} : {crew: v.crew, banners: 0, scouts: 0}]))
   const world: World = {...w, seed: 0, tiles, crews, players,
     chat: w.chat.filter(m => m.crew === crew).map(m => ({...m, player: name(m.player)})),
     awards: w.awards.map(a => ({...a, members: a.members.map(name)})),
     events: w.events.map(e => known[e.id].game === null ? {...e, score: 0} : e)}
+  delete world.lanterns
   return {world, me: {id: mine, crew, banners: p.banners, scouts: p.scouts}}
 }
 
@@ -276,7 +279,7 @@ export function createEngine(o: EngineOptions) {
     const name = namer(w, user, as), worn: Record<string, PublicLook> = {}
     for (const [id, look] of await looks.of(Object.keys(w.players))) worn[name(id)] = look
     const captures = capturesOf(data, w)
-    return {realm: rid, v, ...mask(w, user, as), ...(Object.keys(worn).length ? {looks: worn} : {}), ...(captures.length ? {captures} : {})}
+    return {realm: rid, v, fair: fairView(w, user), ...mask(w, user, as), ...(Object.keys(worn).length ? {looks: worn} : {}), ...(captures.length ? {captures} : {})}
   }
   /** Remember the look this player wants to show. Only the two fields are kept. Whether a paid outfit is
    * really shown is decided each time somebody looks, from the shop's record, never from this request. */
@@ -515,6 +518,7 @@ export function createEngine(o: EngineOptions) {
       let next: World
       try {
         next = rule(() => change(w, tx, rdoc.id, at))
+        if (next === w) return showRealm(rdoc.id, rdoc.v, w, rdoc.data, user, as)
       } catch (error) {
         if (!refreshOffer || !(error instanceof Refusal) || error.fault !== 'rule') throw error
         // Return the caller's view of the version that rejected the offer.
@@ -622,7 +626,7 @@ export function createEngine(o: EngineOptions) {
           let left = player.left
           if (rdoc) {
             const w = step(rdoc.data.world as World, now()), me = w.players[user]
-            if (me) left = {day: utcDate(w.now), banners: me.banners}
+            if (me) left = {day: utcDate(w.now), banners: me.banners, ...(me.litDay === fairDay(w) ? {lit: true as const} : {})}
             const gone = withoutPlayer(w, user)
             tx.put('realm', rdoc.id, {...rdoc.data, world: gone}, room(gone), rdoc)
           }
@@ -983,6 +987,14 @@ export function createEngine(o: EngineOptions) {
         const crew = w.players[user].crew, next = build(w, crew, building, region, w.now)
         tx.feed(others(next, [crew], user), 'war', at, {realm: rid, kind: 'build', building})
         return next
+      }, true)
+    },
+    'war.light': (user, ask) => {
+      const realm = str(ask.realm), crew = int(ask.crew, 0, 5), day = int(ask.day, 0, MAX)
+      if (str(ask.owner) !== user || ask.cost !== LANTERN_GOLD) return bad()
+      return inRealm(user, aliasOf(ask.as), (w, _tx, rid) => {
+        if (realm !== rid) throw Error('Offer expired')
+        return lightLantern(w, user, {crew, day, cost: LANTERN_GOLD}, 'shared')
       }, true)
     },
     'war.chat': (user, ask) => {

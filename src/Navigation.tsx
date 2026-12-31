@@ -2,7 +2,7 @@ import React,{useEffect,useRef} from 'react'
 import {View,Animated,Easing,Platform} from 'react-native'
 import {useScreen,Pic,T,Tap,ink,fill,white,center} from './ui'
 
-export type TabsProps={current?:string,go?:(page:string)=>void}
+export type TabsProps={current?:string,reselect?:boolean,go?:(page:string)=>void}
 const sections=['Map','Play','Crew','Hero'] as const
 const web=Platform.OS==='web'
 function Icon({name,active,size,lift}:{name:string,active:boolean,size:number,lift:number}){
@@ -20,7 +20,7 @@ function Icon({name,active,size,lift}:{name:string,active:boolean,size:number,li
    <Pic name={'controls/dock-'+name.toLowerCase()} size={size}/>
  </Animated.View>
 }
-export function Tabs({current='Map',go}:TabsProps){
+export function Tabs({current='Map',go,reselect=false}:TabsProps){
  const {h,w,large,tap}=useScreen(),short=h<740,small=w<355
  const iconArea=short?32:41
  const line=large?24:20
@@ -32,7 +32,7 @@ export function Tabs({current='Map',go}:TabsProps){
    {sections.map(tab=>{
      const active=current===tab
      return <Tap key={tab} feedback="tab" quiet testID={'tab-'+tab} label={tab} selected={active}
-       style={{width:'25%',height,borderRadius:14}} onPress={()=>{if(!active&&go){tap('nav-'+tab.toLowerCase());go(tab)}}}>
+       style={{width:'25%',height,borderRadius:14}} onPress={()=>{if(go&&(!active||reselect)){tap('nav-'+tab.toLowerCase());go(tab)}}}>
       <View pointerEvents="none" style={{...center,height,paddingBottom:bottom,justifyContent:'flex-end'}}>
        {active&&<Pic name="controls/dock-lantern" size={w/4} style={{position:'absolute',height,bottom:0}} fit="stretch"/>}
        <View style={{...center,width:w/4,height:iconArea}}>

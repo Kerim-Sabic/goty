@@ -21,7 +21,7 @@ export type Crew={
  id:number,capital:number,members:string[],gold:number,fifths:number,buildings:Building[],wall:GameId|null,
  visible:number[],relics:number[],cleared:number[]
 }
-type Player={crew:number,banners:number,scouts:number}
+type Player={crew:number,banners:number,scouts:number,litDay?:number}
 type Flip={at:number,id:number,from:number|null,to:number,score:number}
 type Award={day:number,crew:number,hex:number,ms:number,members:string[],outfit:string}
 type Flag={at:number,winner:number,loser:number,capital:number}
@@ -34,6 +34,8 @@ export type World={
  // Campaign dates can straddle a rewards season. Keep only a team's dated
  // win for Mastery, separate from the current map's playable rivalries.
  previousFlagWins?:Pick<Flag,'at'|'winner'>[]
+ // Optional for saves made before the fair. Private in shared realms.
+ lanterns?:{stage:number,count:number}
 }
 const moves=[[-1,1],[-1,0],[0,-1],[1,-1],[1,0],[0,1]]
 const day=(at:number)=>Math.floor(at/DAY)
@@ -226,7 +228,7 @@ export function nextSeason(w:World,now=w.end):World{
  const start=w.start+Math.floor((now-w.start)/SEASON)*SEASON
  const next=createWorld(w.seed,w.small,start)
  for(const [p,v] of Object.entries(w.players)){
-   next.players[p]={...v,banners:BANNERS}
+   next.players[p]={crew:v.crew,scouts:v.scouts,banners:BANNERS}
    next.crews[v.crew].members.push(p)
  }
  // The previous day's recipients may still be offline at rollover. Retain

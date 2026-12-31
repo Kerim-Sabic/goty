@@ -65,7 +65,13 @@ async function guest(engine,n){
    if(req.method()==='GET'&&url.pathname!=='/_play')return route.continue()
    if(req.url()!==base+'_play'||req.method()!=='POST'){report.errors.push('route');return route.abort()}
    const ask=req.postDataJSON()
+   // Anchor the measurement to the host clock at dispatch. A previous poll
+   // can finish after a jump, and a new one can arrive while either browser
+   // is still applying setFixedTime. Neither should change which call is first.
+   const watch=ask.op==='war.state'&&ask.v!==undefined&&x.hourWatch?.start===now?x.hourWatch:null
+   if(watch)x.hourWatch=null
    const {body,status}=await local.call(user,ask)
+   if(watch)watch.resolve({body,previous:ask.hour,name})
    if(ask.op==='war.state'&&x.delay)await x.delay.promise
    if(ask.op==='war.build'){
      report.builds.push({name,building:ask.building,ok:body.ok,reason:body.reason,current:body.current?.v})
@@ -169,14 +175,14 @@ async function exercise(){
  const hours=Math.ceil((costs.market-gold)/rate)
  stage='hourly accrual'
  const measured=performance.now(),polls=clients.map(x=>x.polls)
+ const watches=clients.map(x=>x.hourWatch={...Promise.withResolvers(),start:epoch+hours*HOUR})
  await time(epoch+hours*HOUR)
- const balances=await Promise.all(clients.map(x=>x.p.waitForResponse(r=>{
-   if(r.url()!==base+'_play')return false
-   const ask=r.request().postDataJSON()
-   return ask.op==='war.state'&&ask.v!==undefined
- })))
- if(!before)for(const response of balances){
-   const body=await response.json()
+ const timeout=AbortSignal.timeout(15500)
+ const balances=await Promise.race([Promise.all(watches.map(w=>w.promise)),new Promise((_,reject)=>
+   timeout.addEventListener('abort',()=>reject(Object.assign(Error(),{label:'first hourly poll missing'}))))])
+ report.firstPoll=balances.map(({body,previous,name})=>({name,previous,at:body.world?.now,balance:body.world?.crews[0].gold,same:!!body.same}))
+ if(!before)for(const {body,previous} of balances){
+   check(previous===Math.floor(epoch/HOUR),'first poll uses prior hour')
    check(body.world?.now===now&&body.world.crews[0].gold===gold+hours*rate,'first hourly poll contains the balance')
  }
  const funded=await snapshot('funded',a)

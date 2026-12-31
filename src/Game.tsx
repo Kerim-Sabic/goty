@@ -982,6 +982,32 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   }} focus={page.split('/')[1]}/>
   if(page==='Crew'||page==='Capital')return <Crew key={page} {...hub} looks={liveRealm?.looks} captures={liveRealm?.captures} state={liveRealm?.world??world} online={net.hello?{
     active:!!liveRealm,joined:!!net.realm,localTest:net.hostedTest,enter:startShared,exit:()=>{selectMap(false);go('War')},
+    fair:liveRealm?.fair&&owner?{scope:liveRealm.realm+'-'+owner+'-'+liveRealm.world.start,view:liveRealm.fair,apply:async offer=>{
+      if(lock.current)return 'blocked'
+      lock.current=true
+      try{
+        if(!offer){
+          const current=await net.refresh()
+          return current?.fair?'ok':'uncertain'
+        }
+        const fresh=await net.request({op:'war.light',realm:liveRealm.realm,owner,as:local,...offer})
+        net.update(fresh)
+        if(fresh.fair?.lit)fx('hex-flips')
+        return fresh.fair?.lit?'ok':'blocked'
+      }catch(e){
+        if(e instanceof RuleError&&e.current?.realm===liveRealm.realm){
+          net.update(e.current)
+          return 'blocked'
+        }
+        // The server may already have accepted a write. Read it back before
+        // offering to spend again. A second check never submits a light.
+        try{
+          const fresh=await net.refresh()
+          if(fresh?.fair?.lit)return 'ok'
+        }catch{}
+        return 'uncertain'
+      }finally{lock.current=false}
+    }}:undefined,
     construct:(building,region,denied)=>void transact(async()=>{
       try{
         net.update(await net.request({op:'war.build',as:local,building,region}))

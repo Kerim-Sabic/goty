@@ -37,7 +37,12 @@ async function exercise(browser,name){
        // Only fixed control names and counts. Invitations and tickets are private.
        const controls=await p.evaluate(()=>Array.from(document.querySelectorAll('[data-testid]'))
          .map(el=>el.getAttribute('data-testid')).filter(k=>/^(duels|duel-(entry|join|resume|start|me|ready|again)|guess|recover-finish|retry-finish|navigation|finish-later)$/.test(k))).catch(()=>[])
-       console.error(tag,'seat',seat,'expected',k,'visible screen controls',controls.join(','),'issues',x.starts.length,'finishes',x.finishes.length)
+       const probe=await id(k).evaluate(el=>{
+         const b=el.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)
+         return [b.x,b.y,b.width,b.height].map(Math.round).concat([el.getAttribute('aria-disabled')==='true',!!hit&&el.contains(hit)])
+       }).catch(()=>null)
+       if(code)await x.shot('stalled').catch(()=>{})
+       console.error(tag,'seat',seat,'expected',k,'visible screen controls',controls.join(','),probe,'issues',x.starts.length,'finishes',x.finishes.length)
        throw e
      }
    }
@@ -84,8 +89,16 @@ async function exercise(browser,name){
        if(interrupt&&loss==='request')return route.abort('connectionreset')
      }
      // Only forward requests initiated by the actual UI. No generated tickets or scores.
-     const response=await route.fetch({maxRedirects:0,maxRetries:0})
-     const body=await response.json()
+     let response,body
+     try{
+       response=await route.fetch({maxRedirects:0,maxRetries:0})
+       body=await response.json()
+     }catch{
+       // Closing a context cancels in-flight status reads. A live transport
+       // failure remains a test failure and must not print private URLs.
+       if(!p.isClosed()){errors.push('transport');await route.abort().catch(()=>{})}
+       return
+     }
      if(!body.ok||response.status()!==200)errors.push('unsuccessful reply')
      if(ask.op==='hello'){
        if(!body.user||x.guest&&x.guest!==body.user)errors.push('identity changed')

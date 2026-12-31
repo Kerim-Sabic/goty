@@ -87,6 +87,9 @@ export function Duels({net,game,duel:d,select,start,save,go,code,resume}:Props){
  const done=d?.state==='done'
  const {w,h,large,reduced}=useScreen(),compact=h<715
  const primary=compact?{size:20,style:{minHeight:56}}:{}
+ // Recent matches arrive after the room code. Adding a row must leave
+ // the Join control under the same finger, even on a short screen.
+ const lobbyGap=compact?7:Math.max(14,Math.min(32,Math.round((h-600)/10)))
  const join=()=>{if(!busy&&entry.trim())void send({op:'duel.join',code:entry.trim()})}
  const inline=compact&&done
  const size=Math.min(w*.325,h*(inline?.112:.177))
@@ -103,7 +106,7 @@ export function Duels({net,game,duel:d,select,start,save,go,code,resume}:Props){
  return <View testID="duels" style={{flex:1,backgroundColor:navy}}>
    <SkyWorld world={save.world} flight={false}/><LinearGradient colors={['#071B3560',inline?'#0D203BC2':'#0D203B66',navy,navy]} locations={[0,.14,.45,1]} style={fill}/>
    <Titlebar label={heading} back={back}/>
-   <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',gap:compact?6:13,paddingHorizontal:compact?15:21,paddingBottom:compact?8:18}}>
+   <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow:1,justifyContent:d?'space-evenly':'flex-start',gap:d?(compact?6:13):lobbyGap,paddingTop:d?0:compact?5:18,paddingHorizontal:compact?15:21,paddingBottom:compact?8:18}}>
     <View style={inline?{...row,gap:26,paddingHorizontal:9,paddingBottom:size*.22}:center}>
       {done?<View style={center}>
         <Pic name="icons/dais" size={size*1.8} style={{height:size*.88,position:'absolute',bottom:-size*.2}}/>

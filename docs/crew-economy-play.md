@@ -23,6 +23,8 @@ The script permits a numeric HTTP loopback root. Only static GETs reach the expo
 
 The client supplies the UTC hour of its last server snapshot with the revision and day. On the next hour, the same stored realm version returns a recalculated balance. No timer writes or additional polling are needed. A legacy version-only poll still receives its original response.
 
+The test records the first conditional request at the host after the clock change. It verifies the previous hour sent by the client, the new server timestamp, the correct gold balance and the resulting enabled offer. A browser-only listener could attach after that first response or receive an older in-flight response.
+
 The server includes the caller's masked view when a valid building selection fails the rules. The client uses this view to mark a completed building, a full capital or insufficient gold. Older hosts trigger one explicit read. No automatic write retry occurs. The corrected run had 88 gold in the first conditional response for both clients and enabled the button after about 1.24 seconds. We deliberately held later WebKit polls. The rejected market still showed the updated four gold immediately. The localized explanation leaves Back, Built and the navigation buttons clear.
 
 With zero scouts a previewed legal Road attack now has the main button. The smaller button still opens Play to earn a scout. The test opened the attack through the real host contract and checked that Nobody Said That had the displayed target of 40. It left the unsubmitted round before a reload. The player retained five banners and earned nothing from that attempt. The Beacon description also gives the daily loss on the border, from six down to four.

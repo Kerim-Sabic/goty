@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 21:31:28 UTC · Wall time elapsed 8h 59m 15s · Remaining 39h 0m 45s
+Checkpoint 2026-12-31 21:53:33 UTC · Wall time elapsed 9h 21m 20s · Remaining 38h 38m 40s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -20,7 +20,8 @@ GitHub main, the verified source bundle and the 892-file playtest match `46e7000
 
 ## Current development checks
 
-- [Two teammates at the capital](design-log/crew-offers/README.md) now see the changed balance and building after competing for the same offer. Chromium and WebKit verified one market debit, a usable Road attack and separate personal saves. Repeat in a clean archive before promotion.
+- [Lantern Fair](design-log/lantern-fair/README.md) is playable in personal and shared capitals. Seven lights in two browsers cost exactly 350 shared gold. The four-language personal journey passed all eight profiles. A complete run with PostgreSQL passed 747 tests. Check a clean archive before promotion.
+- The dff9743 archive confirmed [one debit when two teammates build](design-log/crew-offers/README.md) and 734 tests. It also exposed an [intermittent WebKit miss on Join](design-log/duel-arrival/README.md). The new lobby kept Join still while recent results arrived, and six further live rejoin attempts recovered the pending result.
 - [Android dependency checks](docs/android-inputs.md) covered 18 packaged native library inputs. Final bundle and physical device checks remain open. A [crew economy study](docs/crew-investment.md) measured the three-slot cap on 120 synthetic seasons. It changes no game prices or rewards.
 - The 4692068 archive passed 727 tests with PostgreSQL, [credit across two calendars](docs/season-boundary-play.md), [local reminder choices](docs/ios-project.md) and [MP4 clock handling](docs/moment-export-play.md#indexed-downloads). Its contested construction offer exposed a stale action.
 - [Shared Mastery](design-log/shared-mastery/README.md) passed eight browser profiles and all 375 season checks. A fresh engine read the saved flag for all 15 players in memory and PostgreSQL. The c4c7887 playtest passed the shared crew journeys but exposed the next map boundary and an indexed MP4 timestamp issue.

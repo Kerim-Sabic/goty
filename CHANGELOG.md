@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Lantern Fair and live duel invitations
+
+- Players who have filled the three building slots can now light the [Lantern Fair](design-log/lantern-fair/README.md) together. Each light uses exactly 50 crew gold after confirmation. The five decorations last until the map resets and confer no combat or progression bonus.
+- The Crew tab returns to the crew from inside the capital. A personal fair takes five voluntary contributions. On a [shared map](docs/fair-study.md), the goal depends on the public roster and the host protects individual turns.
+- A [late match list](design-log/duel-arrival/README.md) moved Join as much as 71 px during a press in mobile WebKit. Join now keeps its position as the rows load.
+
 ## 2026-12-31 · Building together
 
 - A teammate who misses a construction offer sees the new balance and a localized explanation. Hourly income appears on the next poll, even when nobody makes a move.

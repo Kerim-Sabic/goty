@@ -4,6 +4,8 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {ids,type GameId} from '../packages/game-core/common'
 import {build,buildings,costs,phrases,quickChat,siegePairs,income,type World,type Building} from '../packages/game-core/world'
 import {local,crewNames,current} from './campaign'
+import {fairView,lightLantern,type FairView} from '../packages/game-core/lanterns'
+import {LanternFair,type FairOperation} from './LanternFair'
 import {Emblem} from './Plus'
 import {translate} from './words'
 import {Pin} from './Pin'
@@ -34,7 +36,7 @@ export function Reaction({id,large=false}:{id:number,large?:boolean}){
  const {calm}=useScreen(),t=useTimeline(1000,!calm,large,14)
  return <Frame name={'divine/'+reactions[id]} index={Math.min(11,Math.floor(12*t))} size={large?100:58}/>
 }
-type CrewProps=Hub&{online?:{localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId,denied:(message:string)=>void)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null,small?:boolean)=>void,capital?:boolean,
+type CrewProps=Hub&{online?:{fair?:{scope:string,view:FairView,apply:FairOperation},localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId,denied:(message:string)=>void)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null,small?:boolean)=>void,capital?:boolean,
  /** From the shared realm: what each name on the map wears, and the last captures with what their captors wore. */
  looks?:Record<string,PublicLook>,captures?:readonly Capture[]}
 const two=(n:number)=>String(n).padStart(2,'0')
@@ -59,6 +61,19 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
  const number=buildings.indexOf(preview)
  const owned=team.buildings.includes(preview)
  const full=team.buildings.length>=3
+ const fair=live?online?.fair:{
+   scope:'personal-'+w.start+'-'+team.id,view:fairView(w,local),apply:(async offer=>{
+     const v=current(w)
+     if(!offer){update(v);return 'ok'}
+     try{
+       const next=lightLantern(v,local,offer,'personal')
+       update(next)
+       if(next!==v)fx('hex-flips')
+       return 'ok'
+     }catch{update(v);return 'blocked'}
+   }) as FairOperation
+ }
+ const fairButton=capital&&fair&&<LanternFair key={fair.scope} world={w} crew={team.id} locale={save.locale} shared={live} view={fair.view} apply={fair.apply}/>
  const invite=online?.joined?'Return to shared realm':'Join a shared realm'
  const joinLabel='Join '+crewNames[picked]
  const war=siegePairs(w).find(pair=>pair.includes(me.crew))
@@ -114,12 +129,14 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
       </View>
      </Tap>)}
     <T size={16} color={gold}>{team.buildings.length} / 3 built   {team.buildings.map(cap).join(' · ')}</T>
+    {full&&fairButton}
     <CTA size={narrow?18:23} style={{minHeight:compact?54:64}} label={owned?'Built':full?'All slots full':(costs[preview]>team.gold?'Costs ':'Build · ')+costs[preview]+' gold'} disabled={owned||full||costs[preview]>team.gold} onPress={construct}/>
     {live&&buildNotice!==''&&<Tap testID="build-notice" verbatim
       label={translate(save.locale,buildNotice)+' · '+translate(save.locale,'Dismiss')}
       style={{...center,minHeight:44,paddingVertical:6,paddingHorizontal:9,borderWidth:1,borderRadius:12,borderColor:gold,backgroundColor:navy}} onPress={()=>explain('')}>
       <View accessibilityLiveRegion="polite"><T verbatim color={gold} size={16}>{translate(save.locale,buildNotice)}  ×</T></View>
     </Tap>}
+    {!full&&fairButton}
    </>:<>
     {online&&!live&&small&&(compact?<Tap testID="crew-live" face="blue" label={invite} style={{paddingHorizontal:12,paddingVertical:9,minHeight:60}} onPress={()=>online.enter(picked)}>
      <T title color={white} size={17}>{invite}</T>
@@ -174,6 +191,6 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
    </>}
   </ScrollView>
   {sheet}
-  <Tabs current="Crew" go={go}/>
+  <Tabs reselect={capital} current="Crew" go={go}/>
  </View>
 }
