@@ -49,7 +49,14 @@ try{
  const both=fn=>Promise.all([fn(a),fn(b)])
  // Simulate a lost response after settlement, then resubmit from the recovery screen.
  let lost=false
+ const issued=[]
  await a.p.route('**/_play',async r=>{
+   if(r.request().postDataJSON()?.op==='duel.create'){
+     const response=await r.fetch()
+     issued.push((await response.json()).duel?.code)
+     if(issued.length%2===1)return r.abort('failed')
+     return r.fulfill({response})
+   }
    if(!lost&&r.request().postDataJSON()?.op==='round.finish'){
      await r.fetch()
      lost=true
@@ -71,8 +78,12 @@ try{
  await a.home()
  for(const sync of [false,true]){
   await a.enter();await a.tap(sync?'duel-live':'duel-later')
+  await a.see('duel-message')
+  await a.tap(sync?'duel-live':'duel-later')
   await a.see('duel-code')
   const code=(await a.id('duel-code').textContent()).trim()
+  assert.deepEqual(issued.slice(-2),[code,code])
+  proof.duelCreationRetries=issued.length/2
   await b.p.goto(host+'?duel='+encodeURIComponent(code))
   await b.see('duel-entry')
   assert.equal(await b.id('duel-entry').inputValue(),code)

@@ -8,8 +8,8 @@ function invite(){
  return [...crypto.getRandomValues(new Uint8Array(8))].map(n=>alphabet[n%32]).join('')
 }
 type Seat={user:string,seat:number,start:number|null,score:number|null,ms:number|null}
-type Document={code:string,game:GameId,locale:Locale,capacity:5|20,expires:number,seed:number,running:boolean,version:number,seats:Seat[]}
-type Commit='ok'|'plus'|'conflict'
+type Document={code:string,game:GameId,locale:Locale,capacity:5|20,expires:number,seed:number,running:boolean,version:number,seats:Seat[],attempt?:string}
+type Commit='ok'|'plus'|'conflict'|{existing:Document}
 interface Store {
  read(code:string):Promise<Document|null>
  recent(user:string,now:number):Promise<string[]>
@@ -22,14 +22,14 @@ export type RoomView={
 export type RoomTicket={id:GameId,seed:number,locale:Locale,difficulty:'medium',mode:'duel'}
 export type RoomError='auth'|'invalid'|'expired'|'full'|'closed'|'host'|'invite'|'wait'|'moves'|'early'|'plus'|'busy'|'network'
 export type RoomReply={ok:false,error:RoomError}|{ok:true,room:RoomView,ticket?:RoomTicket}|{ok:true,recent:string[]}
-export type RoomAsk={op:'recent'}|{op:'create',game:GameId,locale:Locale,capacity:5|20}|
+export type RoomAsk={op:'recent'}|{op:'create',game:GameId,locale:Locale,capacity:5|20,attempt?:string}|
  {op:'join'|'state'|'start'|'play',code:string}|{op:'finish',code:string,moves:unknown}
 
 export function roomStore(rpc:Rpc):Store{
  return {
   read:code=>rpc('room_read',{p_code:code}) as Promise<Document|null>,
   recent:user=>rpc('room_recent',{p_user:user}) as Promise<string[]>,
-  commit:({version,seats:_,...room},{user,...seat})=>rpc('room_commit',{
+  commit:({version,seats:_,...room},{user,...seat})=>rpc(!version&&room.attempt?'room_create_once':'room_commit',{
     p_user:user,p_version:version,p_room:room,p_seat:seat
   }) as Promise<Commit>
  }
@@ -49,6 +49,11 @@ function memory(plusFixture?:ReadonlySet<string>):Store{
    return found.slice(-8).reverse()
   },
   async commit(doc,actor){
+   if(!doc.version&&doc.attempt){
+    for(const old of docs.values())if(old.attempt===doc.attempt&&old.seats[0]?.user===actor.user){
+     return {existing:structuredClone(old)}
+    }
+   }
    if(!doc.version&&doc.capacity===20&&!plusFixture?.has(actor.user))return 'plus'
    if((docs.get(doc.code)?.version??0)!==doc.version)return 'conflict'
    docs.set(doc.code,structuredClone({...doc,version:doc.version+1}))
@@ -84,13 +89,14 @@ export function createRooms(options:{store?:Store,now?:()=>number,plusFixture?:R
   if(typeof user!=='string'||!user.trim())return fail('auth')
   if(!ask||typeof ask!=='object'||Array.isArray(ask))return fail('invalid')
   const a=ask as RoomAsk
-  const fields=a.op==='create'?['op','game','locale','capacity']:a.op==='recent'?['op']:
+  const fields=a.op==='create'?['op','game','locale','capacity','attempt']:a.op==='recent'?['op']:
    a.op==='finish'?['op','code','moves']:['op','code']
   if(Object.keys(a).some(k=>!fields.includes(k)))return fail('invalid')
   if(!['recent','create','join','state','start','play','finish'].includes(a.op))return fail('invalid')
   const now=clock()
   if(a.op==='recent')return {ok:true,recent:await store.recent(user,now)}
   if(a.op==='create'){
+   if(a.attempt!==undefined&&(typeof a.attempt!=='string'||!/^[a-zA-Z0-9_-]{12,64}$/.test(a.attempt)))return fail('invalid')
    if(!ids.includes(a.game)||!registry[a.game]||!['en','bs','hr','sr'].includes(a.locale)||
       (a.capacity!==5&&a.capacity!==20))return fail('invalid')
   }else if(typeof a.code!=='string'||!/^[A-Z2-9]{8}$/.test(a.code))return fail('invalid')
@@ -98,6 +104,7 @@ export function createRooms(options:{store?:Store,now?:()=>number,plusFixture?:R
   for(let i=0;i<32;i++){
    const doc:Document|null=a.op==='create'?{
     code:invite(),game:a.game,locale:a.locale,capacity:a.capacity,expires:now+DAY,
+    ...(a.attempt?{attempt:a.attempt}:{}),
     seed:crypto.getRandomValues(new Uint32Array(1))[0],version:0,running:false,seats:[]
    }:await store.read(a.code)
    if(!doc||now>=doc.expires)return fail('expired')
@@ -133,6 +140,12 @@ export function createRooms(options:{store?:Store,now?:()=>number,plusFixture?:R
    }
    if(dirty){
     const result=await store.commit(doc,me)
+    if(result&&typeof result==='object'&&'existing' in result){
+     const old=result.existing,host=old.seats.find(s=>s.seat===1&&s.user===user)
+     if(!host||old.game!==doc.game||old.locale!==doc.locale||old.capacity!==doc.capacity)return fail('invalid')
+     if(now>=old.expires)return fail('expired')
+     return {ok:true,room:view(old,host)}
+    }
     if(result==='plus')return fail('plus')
     if(result==='conflict')continue
     if(result!=='ok')return fail('network')

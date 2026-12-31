@@ -25,3 +25,10 @@
 - Use explicit account-bound backup confirmation, including first upload. Refresh paid ownership from the server. Keep provider receipts and purchase state out of personal backups. A monthly outfit rotates with UTC while Plus is active.
 - Preserve free retries. Price and offer previews are provisional. Keep the live shop off until an eligible product, exact billing period, localized price, account and verification service are configured.
 - The film is a 15-second edit of real interactions from the web build. Its effects were mixed separately from the shipped bank. The browser and mobile sharing features generate their own spoiler-free five-second moments.
+
+## Playtest follow-up · 31 December 2026
+
+- On short phones, reserve the map footer first and fit the camera to the remaining area. Let the visible score badges own their taps. Keep all eight games reachable on the Play strip and show the result, rank and replay action together.
+- Retain a pending purchase by account after the store confirms the sheet. Allow checking and restoring while verification catches up. Either Plus term blocks a second purchase of the other term. Empty snapshots grant nothing and cannot cancel a pending purchase. Clear pending state after proof or confirmed account deletion. If device storage fails, this guard lasts for the current process only.
+- Reuse an invitation attempt after a lost response on the same screen. Preserve the server clock when resuming a match. An ordinary attack stops being resumable at UTC midnight. A crew change cannot refill spent banners. Late duel results wait for both active tickets and a Saturday flag cannot be awarded on a later day.
+- Prime one local variation of the opening effects when web audio must fall back to media elements. Measure scheduling in the browser separately from acoustic latency. Keep the physical-device test open.

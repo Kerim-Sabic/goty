@@ -13,6 +13,7 @@ import {SkyWorld} from './Realms'
 import {navy} from './Chrome'
 import {translate} from './words'
 import {titles} from './Arcade'
+import {useInviteAttempt} from './inviteAttempt'
 
 type Props=Hub&{net:Connection,game:GameId,duel?:Duel,select:(d?:Duel)=>void,start:(t:Ticket)=>void,code?:string}
 export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
@@ -20,6 +21,7 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
  const [recent,list]=useState<Duel[]>([])
  const mounted=useRef(true),pending=useRef(false)
  const requests=useRef(0)
+ const attempts=useInviteAttempt()
  const active=d?.game??game
  const send=async (ask:Extract<Ask,{op:'duel.create'|'duel.join'|'duel.ready'|'duel.start'}>)=>{
    if(pending.current)return
@@ -27,7 +29,8 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
    const version=++requests.current
    pause(true);say('')
    try{
-     const result=await net.request(ask)
+     const result=await net.request(ask.op==='duel.create'?{...ask,attempt:attempts.id(ask)}:ask)
+     if(ask.op==='duel.create')attempts.clear(ask)
      if(!mounted.current||requests.current!==version)return
      select(result.duel)
      if('ticket' in result)start(result.ticket)
@@ -136,7 +139,7 @@ export function Duels({net,game,duel:d,select,start,save,go,code}:Props){
      </>}
      {done&&<><CTA label="Play again" testID="duel-again" onPress={back}/><Tap label="Back to map" style={center} onPress={()=>go('Map')}><T color={white} title>Back to map</T></Tap></>}
     </>}
-    {!!message&&<T color={gold}>{message}</T>}
+    {!!message&&<T testID="duel-message" color={gold}>{message}</T>}
    </ScrollView>
  </View>
 }

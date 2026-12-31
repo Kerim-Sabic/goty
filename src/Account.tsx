@@ -7,6 +7,7 @@ import {backend,cloudBackup,configured,requireSession,confirmSave,removeAccount,
 import type {Journey} from './campaign'
 import {publicBackup} from '../packages/game-core/backup'
 import {reminder} from './reminder'
+import {clearPendingPurchases} from './checkout'
 
 type Intent='delete'|'upload'|'restore'|undefined
 type Props=Pick<Hub,'save'>&{owner?:string,manage?:boolean,deleted:()=>void,restore:(j:Journey)=>void}
@@ -80,7 +81,7 @@ export function Account({save,restore,manage,owner,deleted}:Props){
       stage(false);review(undefined)
     })}/>}
     {owner&&<Option label={intent==='delete'?'Permanently delete cloud account':'Delete account'} note={intent==='delete'?'This removes your cloud save and account. Your subscription is managed in the store.':'Review before deleting'} action={()=>action('delete',async()=>{
-      await removeAccount(owner);deleted()
+      await removeAccount(owner);clearPendingPurchases(owner);deleted()
     })}/>}
    </>}
   {!!msg&&<T color={gold}>{msg}</T>}

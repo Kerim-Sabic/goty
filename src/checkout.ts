@@ -1,4 +1,4 @@
-import {deliverable,matchesProduct,planStatus} from '../packages/game-core/catalog'
+import {deliverable,matchesProduct,planStatus,products} from '../packages/game-core/catalog'
 import {Platform} from 'react-native'
 import {backend,configured,userId} from './cloud'
 
@@ -10,6 +10,34 @@ const changed='Store price changed. Reopen the shop to review it.'
 const account='Account changed'
 const manage='Manage billing in your original store.'
 class StoreError extends Error{}
+// This is a local stop on repeat payments, never proof of access. Keep one
+// marker per account and SKU. Both Plus periods share one purchase decision.
+const pendingKey=(owner:string,id:string)=>'witlands.purchase.1.'+encodeURIComponent(owner)+'.'+(id.startsWith('plus-')?'plus':id)
+const fallback=new Map<string,string>()
+let sheet:{owner:string,deleted:boolean}|undefined
+function awaiting(owner:string,id:string){
+ const key=pendingKey(owner,id)
+ if(fallback.has(key))return fallback.get(key)
+ try{return localStorage.getItem(key)}catch{return undefined}
+}
+export function purchasePending(owner:string|undefined,id:string){
+ return !!owner&&!!awaiting(owner,id)
+}
+function mark(owner:string,id:string){
+ const key=pendingKey(owner,id)
+ try{localStorage.setItem(key,id)}catch{fallback.set(key,id)}
+}
+function forget(owner:string,id:string){
+ const key=pendingKey(owner,id)
+ fallback.delete(key)
+ try{localStorage.removeItem(key)}catch{/* Keep a failed removal conservative on reload. */}
+}
+// Only confirmed account deletion may discard unresolved purchases. Sign-out
+// and empty server snapshots must leave them intact, including after restart.
+export function clearPendingPurchases(owner:string){
+ if(sheet?.owner===owner)sheet.deleted=true
+ for(const {id} of products)if(deliverable(id))forget(owner,id)
+}
 // Provider errors can contain personal information. Only show known copy.
 export function storeMessage(error:unknown){
  return error instanceof StoreError?error.message:unavailable
@@ -24,7 +52,9 @@ async function reconcile(owner:string,restore:boolean):Promise<string[]>{
   const {data,error}=await backend().functions.invoke('purchases',{body:{restore}})
   await sameUser(owner)
   if(error||!Array.isArray(data?.owned)||!data.owned.every((id:unknown)=>typeof id==='string'))throw new StoreError(pending)
-  return [...new Set<string>(data.owned.filter(deliverable))]
+  const owned=[...new Set<string>(data.owned.filter(deliverable))]
+  for(const id of owned)if(awaiting(owner,id)===id)forget(owner,id)
+  return owned
  }catch(error){
   if(error instanceof StoreError)throw error
   throw new StoreError(pending)
@@ -87,6 +117,7 @@ export async function checkout(owner:string,id?:string,price?:string,reviewing=(
  if(id!==undefined&&!deliverable(id))throw new StoreError('Preview only · purchases unavailable')
  transacting=true
  try{
+  if(id&&purchasePending(owner,id))return await reconcile(owner,false)
   return await withStore(owner,async(rc,check)=>{
    const restore=id===undefined
    if(!reviewing())throw new StoreError('Cancelled')
@@ -100,7 +131,13 @@ export async function checkout(owner:string,id?:string,price?:string,reviewing=(
     if(!offer)throw new StoreError(changed)
     await check()
     if(!reviewing())throw new StoreError('Cancelled')
-    await rc.purchasePackage(offer)
+    if(purchasePending(owner,id))return reconcile(owner,false)
+    sheet={owner,deleted:false}
+    try{
+     await rc.purchasePackage(offer)
+     // Record success before any session check or fallible network request.
+     if(!sheet.deleted)mark(owner,id)
+    }finally{sheet=undefined}
    }
    await check()
    return reconcile(owner,restore)

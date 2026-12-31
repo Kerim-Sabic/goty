@@ -12,6 +12,7 @@ The private playtest runs locally without credentials. The following checks stil
 
 - Connect an isolated Supabase development project. Test OTP delivery, changing accounts, explicit backup and restore, deletion, private Realtime, role isolation, room expiry, conflicting captures and retry after lost responses. Check cloud imports, latency and load, especially ten-player Siege. Decide retention and schedule cleanup.
 - Configure a RevenueCat sandbox, store products and testers. Verify displayed prices, product classes and periods, cancellation, interruption, expiry, grace period, refunds, account switching, restore after reinstall, duplicate webhook delivery and entitlement removal. Confirm season access duration and restore terms before offering the pass. Keep incomplete product previews disabled.
+- Nine of the 16 offers can use the purchase flow once configured. These are the four celestial heroes, Sun and Moon capitals, standard pass and two Plus terms. First Flight, Deluxe, Crew Festival, Comet Trail, Your Monument, Hilltop Keep and Sky Ranger still need complete reward delivery and verification. Test capital visibility across players. Recheck a successful purchase followed by a delayed empty server reply, switching Plus terms, loss of local storage and a cold restart.
 - Confirm public challenge and deletion URLs, privacy contact, support URL and privacy disclosures. Review handling of answer reports, room data, logs and the intended age audience before inviting external players.
 
 ## Content and commercial use

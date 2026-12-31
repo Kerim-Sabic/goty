@@ -18,6 +18,20 @@ function solve(flash) {
 }
 
 await onEachStore(test, it => {
+  it('retries a lost invitation on the same host and rejects changed rules', async s => {
+    const ann = s.as(u.ann)
+    const args = {op:'duel.create',game:'scale',locale:'en',sync:true,attempt:'invite-1029384756'}
+    const both = await Promise.all([ann(args),ann(args)])
+    assert.ok(both.every(r => r.ok))
+    assert.deepEqual(both[0].duel, both[1].duel)
+    const again = await ann(args)
+    assert.equal(again.duel.code,both[0].duel.code)
+    assert.equal((await ann({op:'hello'})).duels.length,1)
+    assert.equal((await s.call(u.ann,{...args,sync:false})).status,400)
+    assert.notEqual((await s.as(u.bob)(args)).duel.code,again.duel.code)
+    assert.notEqual((await ann({...args,attempt:'invite-1029384757'})).duel.code,again.duel.code)
+  })
+
   it('plays an open duel on one server seed: the first score becomes the target', async s => {
     const ann = s.as(u.ann), bob = s.as(u.bob), cy = s.as(u.cy)
     const made = (await ann({op: 'duel.create', game: 'top', locale: 'en', variant: 'calm'})).duel

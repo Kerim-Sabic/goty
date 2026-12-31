@@ -14,6 +14,7 @@ let ctx:AudioContext|undefined
 let audible=true,buzz=true,foreground=true
 let ambienceGain=1, effectGain=.74
 const picked:Record<string,number>={}
+const firstTake=new Map<string,number>()
 const last:Record<string,number>={}
 const levels:Record<string,number>={button:.57,back:.61,stretching:.28,'score-tick':.28,'score-lands':.69,'hand-raised':.30,'many-hands':.31,nobody:.58,'camera-out':.47,'camera-dive':.53,'territory-ripple':.42,'hex-flips':.78,'dial-turn':.42,'dial-locks':.53,'object-lands':.86,'siege-drums':.31,'good-hit':.69,'great-hit':.76}
 const cooldowns:Record<string,number>={button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
@@ -64,8 +65,16 @@ export function warm(){
  if(web&&!ctx&&typeof AudioContext!=='undefined')try{ctx=new AudioContext({latencyHint:'interactive'})}catch{}
  // Browsers without Web Audio open a whole media pipeline per element.
  // Preparing every alternate during boot queued the very first tap behind
- // 36 competing decoders. Request just the selected take on those browsers.
- if(web&&!ctx)return
+ // 36 competing decoders. Prime one first take for common actions only.
+ if(web&&!ctx){
+   if(audible&&typeof Audio!=='undefined')for(const name of ['button','miss','stretching']){
+     if(firstTake.has(name)||picked[name]!==undefined)continue
+     const index=Math.floor(Math.random()*bank[name].length)
+     firstTake.set(name,index)
+     element(bank[name][index])
+   }
+   return
+ }
  if(!web)void setAudioModeAsync({playsInSilentMode:false,interruptionMode:'mixWithOthers',shouldPlayInBackground:false,allowsRecording:false}).catch(()=>{})
  // Keep the first press and stretch in the native player pool. Preloading
  // every alternate first evicted those takes before the opening gesture.
@@ -98,7 +107,8 @@ function play(name:string,rate:number,loop=false){
  last[name]=now
  const volume=(levels[name]??.9)*(loop?ambienceGain:effectGain)
  if(!volume)return ()=>{}
- const index=picked[name]===undefined?Math.floor(Math.random()*takes.length):(picked[name]+1+Math.floor(Math.random()*(takes.length-1)))%takes.length
+ const index=picked[name]===undefined?(firstTake.get(name)??Math.floor(Math.random()*takes.length)):(picked[name]+1+Math.floor(Math.random()*(takes.length-1)))%takes.length
+ firstTake.delete(name)
  const id=takes[index]
  picked[name]=index
  if(web){

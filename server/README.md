@@ -19,6 +19,8 @@ Nothing here is deployed. No remote project was touched.
 | `testkit.mjs` | Test doubles: clock, dice, a fake game, both stores. |
 | `../supabase/functions/play/index.ts` | The Edge Function: verifies the token, then `engine.handle`. |
 | `../supabase/migrations/20261231100000_play_authority.sql` | Tables, row level security, the transactional functions, Realtime. |
+| `rooms.ts`, `../supabase/functions/rooms/index.ts` | Private rooms, timed play, standings and reconnect. |
+| `../supabase/migrations/20261231220000_rooms.sql`, `20261231230000_room_attempt.sql` | Room and seat storage plus host-scoped recovery for creation retries. |
 
 ## Calling it
 
@@ -55,6 +57,14 @@ so `functions.invoke` reports those in `error`. Every reply carries the server c
 - **Siege**: seat from the session, time from the server clock, `siege.ts` decides. Bots
   fill seats only when every seated player asked for them, and are listed in `bots`.
   Bots and timeouts advance when someone asks, so the app polls `siege.state` during play.
+
+## Recovering a connection
+
+An interrupted `duel.create` or room `create` can include an optional `attempt` of 12–64 ASCII letters, digits, hyphens or underscores. Keep it for retries of that invitation. The current screen retains it until a successful response. A new invitation gets a fresh value. Changing rules while reusing an attempt is rejected. Only the authenticated host can recover the invitation. The value grants no access. For rooms, `room_create_once` runs in one transaction and enforces uniqueness per host. If the screen has been closed, use recent rooms or the duel list.
+
+An open duel's invitation deadline governs joining. Already dealt rounds can finish on their own clocks. The first finisher waits for a final result. In Siege, choosing a different lobby format releases an abandoned lobby seat. A live match resumes. A Saturday flag can only be collected on the day the match ends.
+
+`hello.war` is optional. If present, request the same hex using `war.attack` or `war.raid` to resume with the original server clock. A previous UTC day's attack cannot be resumed. Leaving a realm forfeits a running attempt and does not top up today's banners.
 
 ## Realtime
 
@@ -94,10 +104,10 @@ client config in `.cache/postgres/local.json` (or the file named by `PLAY_PG`) w
   deploy bundles the imports from `server/` and `packages/` outside `supabase/functions`.
 - Realtime delivery. The tests prove which rows are broadcast and who passes the policies,
   against stand-ins for `auth` and `realtime`, not against Supabase's own schemas.
-- No independent review.
+- Production readiness and full infrastructure review remain open. Local reviews covered settlement, retries, attack limits and late Siege results.
 
 ## Before going live
 
-- Deploy the migration, then the function. Keep `verify_jwt` on.
+- Apply the migrations in timestamp order before deploying the play and rooms functions. Keep `verify_jwt` on.
 - Schedule `select public.play_sweep()` as `service_role`. Nothing calls it yet.
 - Polling Siege at 500 ms is two function calls a second per player.

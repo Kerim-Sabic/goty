@@ -9,7 +9,7 @@ import {navy} from './Chrome'
 import {SkyWorld} from './Realms'
 import {Frame,useTimeline} from './Motion'
 import {Titlebar,Option,type Hub} from './Lodge'
-import {billingPortal,prices,checkout,canBuy,storeMessage} from './checkout'
+import {billingPortal,prices,checkout,canBuy,storeMessage,purchasePending,refreshRights} from './checkout'
 import {Account} from './Account'
 import type {Journey} from './campaign'
 import {reminder} from './reminder'
@@ -58,6 +58,7 @@ const shopCopy={
  sr:{remove:'Уклони изглед',using:'На твојој мапи',season:'Освој 10 трајних значки. За још 30 требају пропусница и XP ове сезоне.',cancelled:'Куповина отказана',retry:'Освежи цене'}
 }
 const interval=(id:string)=>id==='plus-month'?'Monthly plan':id==='plus-year'?'Annual plan':undefined
+const checkPurchase={en:'Check purchase',bs:'Provjeri kupovinu',hr:'Provjeri kupnju',sr:'Провери куповину'}
 function productArt(product:Product){
  return product.id==='season'?'regalia/35':product.art
 }
@@ -77,12 +78,13 @@ export function Store({save,set,go,focus,verified,accountId}:Hub&{focus?:string,
  const [failed,fail]=useState(false)
  const rail=useRef<React.ComponentRef<typeof ScrollView>>(null),alive=useRef(false),working=useRef(false)
  const product=products[id],term=interval(product.id)
- const price=quotes?.owner===accountId?quotes?.rates[product.id]:undefined
+ const waiting=purchasePending(accountId,product.id)
+ const price=!waiting&&quotes?.owner===accountId?quotes?.rates[product.id]:undefined
  const owned=save.owned.includes(product.id)&&deliverable(product.id)
  const plan=term?planStatus(save.owned,product.id):undefined
  const capital=product.id.startsWith('capital-')?product.id.slice(8):undefined
  const wearing=owned&&(capital?capital===save.landmark:product.hero===save.role&&save.skin===4)
- const available=!!plan||owned||!!price
+ const available=!!plan||owned||!!price||waiting
  const size=Math.floor(Math.min(w-98,h*(small?term?.21:.27:.32))),tile=small?55:70
  const caption=plan||(wearing?capital?copy.using:'Equipped':owned?'In your collection':price?'No gameplay advantage':'Preview only · purchases unavailable')
  const review=(index:number,animated:boolean)=>{
@@ -104,9 +106,9 @@ export function Store({save,set,go,focus,verified,accountId}:Hub&{focus?:string,
   }).catch(error=>{if(current){fail(true);say(storeMessage(error))}})
   return ()=>{current=false}
  },[accountId,retry])
- async function act(intent:'buy'|'restore'|'manage'){
+ async function act(intent:'buy'|'restore'|'manage'|'check'){
   if(working.current)return
-  if(!canBuy||!accountId){
+  if((!canBuy&&intent!=='check')||!accountId){
    if(intent==='manage')say('Manage billing in your original store.')
    else if(canBuy)go('Connect')
    else say('Preview only · store connection unavailable')
@@ -121,16 +123,17 @@ export function Store({save,set,go,focus,verified,accountId}:Hub&{focus?:string,
     return
    }
    const restoring=intent==='restore'
-   const rights=await checkout(accountId,restoring?undefined:product.id,price,()=>alive.current)
+   const rights=intent==='check'?await refreshRights(accountId):
+    await checkout(accountId,restoring?undefined:product.id,price,()=>alive.current)
    if(!alive.current)return
    verified(rights)
-   say(restoring?restoreNotice(rights):rights.includes(product.id)?'Added to your collection':
+   say(purchasePending(accountId,product.id)?'':restoring?restoreNotice(rights):rights.includes(product.id)?'Added to your collection':
     (term&&planStatus(rights,product.id))||'Store verification pending. Restore to check again.')
   }catch(error){
    if(!alive.current)return
    const message=storeMessage(error)
    say(intent==='manage'?'Manage billing in your original store.':message==='Cancelled'?copy.cancelled:message)
-   if(intent==='buy'&&message!=='Cancelled'){quote(undefined);fail(true)}
+   if(intent==='buy'&&message!=='Cancelled'&&!purchasePending(accountId,product.id)){quote(undefined);fail(true)}
   }finally{
    working.current=false
    if(alive.current)pause(false)
@@ -145,7 +148,8 @@ export function Store({save,set,go,focus,verified,accountId}:Hub&{focus?:string,
   else if(capital)set({landmark:wearing?undefined:capital})
   go(product.hero?'Hero':'War')
  }
- const action=plan?'View Plus':owned?(wearing&&capital?copy.remove:product.animation&&!wearing?'Equip':'View'):'Buy · '+price
+ const action=plan?'View Plus':owned?(wearing&&capital?copy.remove:product.animation&&!wearing?'Equip':'View'):
+  waiting?checkPurchase[save.locale]:'Buy · '+price
  const arrow=(v:number)=><Tap label={v<0?'Previous item':'Next item'} disabled={busy} style={{...center,width:45,height:54}} onPress={()=>select((products.length+id+v)%products.length)}>
   <Pic name="icons/back" size={33} style={{alignSelf:'center',transform:[{rotate:v>0?'180deg':'0deg'}]}}/>
  </Tap>
@@ -175,11 +179,11 @@ export function Store({save,set,go,focus,verified,accountId}:Hub&{focus?:string,
    </ScrollView>
    <View style={{paddingHorizontal:small?11:18,gap:small?4:8}}>
     <View accessibilityLiveRegion="polite" style={{...center,borderRadius:13,backgroundColor:'#142F50',paddingHorizontal:9,paddingVertical:small?7:10}}>
-     <T title color={gold} size={small?15:17}>{status||caption}</T>
+     <T title color={gold} size={small?15:17}>{status||(waiting&&!plan&&!owned?'Store verification pending':caption)}</T>
     </View>
     {term&&!plan&&price&&<T color="#DBE8FD" size={15}>{product.id==='plus-month'?'Optional. Renews monthly until you cancel in the store.':'Optional. Renews yearly until you cancel in the store.'}</T>}
-    {available&&<CTA testID="shop-action" label={action} disabled={busy} onPress={()=>plan||owned?equip():void act('buy')}/>}
-    {failed&&link(copy.retry,()=>{say('');reload(retry+1)})}
+    {available&&<CTA testID="shop-action" label={action} disabled={busy} onPress={()=>plan||owned?equip():void act(waiting?'check':'buy')}/>}
+    {failed&&!waiting&&link(copy.retry,()=>{say('');reload(retry+1)})}
     {plan&&link('Manage subscription',()=>void act('manage'))}
     <View style={{...row,gap:12}}>
      <View style={{flex:1}}>{term?link('Monthly outfit',()=>go('Monthly'),'shop-outfit'):link('All 40 tiers',()=>go('Pass'),'shop-tiers')}</View>

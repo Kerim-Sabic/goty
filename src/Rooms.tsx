@@ -3,6 +3,7 @@ import {AppState,Platform,ScrollView,Share,TextInput,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {ids,type GameId,type Locale} from '../packages/game-core/common'
 import {roles} from '../packages/game-core/progress'
+import {useInviteAttempt} from './inviteAttempt'
 import type {RoomAsk,RoomReply,RoomError,RoomView,RoomTicket} from '../server/rooms'
 import {games,PlaySession,titles} from './Arcade'
 import {Character,type Hub} from './Lodge'
@@ -95,6 +96,7 @@ const clean=(code:string)=>code.toUpperCase().replace(/[\s-]/g,'')
 const locales:Locale[]=['en','bs','hr','sr']
 const names=['English','Bosanski','Hrvatski','Српски']
 export function Rooms({save,go,code,initial}:Props){
+ const attempts=useInviteAttempt()
  const screen=useScreen(),{w,h}=screen,short=h<700
  const locale=save.locale,i=locales.indexOf(locale)
  const t=(k:keyof typeof copy)=>copy[k][i]
@@ -116,7 +118,8 @@ export function Rooms({save,go,code,initial}:Props){
   if(lock.current)return
   const n=++generation.current
   lock.current=true;block(true);problem(undefined);say('')
-  const reply=await request(ask)
+  const reply=await request(ask.op==='create'?{...ask,attempt:attempts.id(ask)}:ask)
+  if(ask.op==='create'&&(reply.ok||reply.error!=='network'))attempts.clear(ask)
   if(n!==generation.current)return
   lock.current=false;block(false)
   if(!reply.ok){

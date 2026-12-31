@@ -87,7 +87,7 @@ export type Ask =
   | {op: 'war.attack', hex: number, locale?: Locale}
   | {op: 'war.raid', hex: number, locale?: Locale}
   | {op: 'war.leave'}
-  | {op: 'duel.create', game: GameId, locale: Locale, difficulty?: Difficulty, variant?: string, sync?: boolean}
+  | {op: 'duel.create', game: GameId, locale: Locale, difficulty?: Difficulty, variant?: string, sync?: boolean, attempt?: string}
   | {op: 'duel.join', code: string}
   | {op: 'duel.ready', duel: string}
   | {op: 'duel.start', duel: string, locale?: Locale}

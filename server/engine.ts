@@ -14,6 +14,11 @@ import {deal, registry as standard, type Registry} from './registry.ts'
 import {withoutPlayer, type Batch, type Commit, type Doc, type ReportRow, type Store, type TicketRow} from './store.ts'
 
 export const LIMIT_MS = {daily: 15 * 60_000, endless: 15 * 60_000, duel: 10 * 60_000, war: 10 * 60_000, raid: 10 * 60_000}
+// A round already on screen can submit a stale result for its scout. Never
+// send a returning player into a fight that can no longer win the hex.
+function canReopen(t: TicketRow, at: number) {
+  return at <= t.expiresAt && (t.kind !== 'war' || utcDate(t.issuedAt) === utcDate(at))
+}
 export const COUNTDOWN_MS = 3000
 /** A lobby seat is freed when its player has not asked for the match this long. */
 export const LOBBY_SEAT_MS = 30_000
@@ -36,6 +41,7 @@ type Player = {
 }
 type DuelSeat = {user: string, locale: Locale, ready: boolean, key: string | null, due: number | null, done: boolean, score: number | null, ms: number | null, progress: number}
 type DuelData = {
+  attempt?: string
   code: string, game: GameId, seed: number, difficulty: Difficulty, variant: string | null, sync: boolean, cutoff: number | null
   createdAt: number, expiresAt: number, startAt: number | null, seats: DuelSeat[], over: boolean
 }
@@ -469,7 +475,7 @@ export function createEngine(o: EngineOptions) {
           if (!rdoc) return refuse('no_realm')
           const open = player.war ? await store.ticket(player.war) : null
           if (open && open.settledAt === null) {
-            if (at > open.expiresAt) throw new Late(open)
+            if (!canReopen(open, at)) throw new Late(open)
             return open.kind === kind && open.meta.hex === hex ? {ticket: await ticketFor(open)} : refuse('busy')
           }
           const w = step(rdoc.data.world as World, at)
@@ -533,18 +539,27 @@ export function createEngine(o: EngineOptions) {
   }
   async function duelCreate(user: string, ask: any) {
     const game = oneOf(ask.game, ids), locale = oneOf(ask.locale, locales), sync = ask.sync === true
+    const attempt = ask.attempt === undefined ? undefined : str(ask.attempt, 64)
+    if (attempt && !/^[a-zA-Z0-9_-]{12,64}$/.test(attempt)) return bad()
     if (!registry[game]) refuse('game')
     const level = ask.difficulty === undefined ? 'medium' : oneOf(ask.difficulty, levels), variant = variantOf(game, 'duel', ask.variant)
     return atomically(async tx => {
       const at = now(), {doc: pdoc, data: player} = await playerOf(user), live: string[] = []
       for (const did of player.duels) {
         const doc = await store.doc('duel', did)
+        if (doc && attempt && doc.data.attempt === attempt && doc.data.seats[0]?.user === user) {
+          const old = closeDuel(doc.data, at)
+          if (old.game !== game || old.sync !== sync || old.difficulty !== level || old.variant !== variant ||
+              old.seats[0].locale !== locale) return bad()
+          return {duel: duelView(did, old, user)}
+        }
         if (doc && !decided(closeDuel(doc.data, at))) live.push(did)
       }
       if (live.length >= 8) return refuse('limit')
       let code = id(6).toUpperCase()
       while ((await store.tagged('duel', 'code:' + code, 1)).length) code = id(6).toUpperCase()
       const d: DuelData = {code, game, seed: seed32(), difficulty: level, variant, sync,
+        ...(attempt ? {attempt} : {}),
         cutoff: registry[game]?.snapshot ? Date.parse(utcDate(at)) : null, createdAt: at,
         expiresAt: at + (sync ? DUEL_SYNC_MS : DUEL_OPEN_MS), startAt: null, seats: [seatFor(user, locale)], over: false}
       const did = id(12)
@@ -792,7 +807,7 @@ export function createEngine(o: EngineOptions) {
     }
     // Where an unfinished war round is waiting, so the app can lead the player back to it. Never the round itself.
     const open = player.war && player.realm ? await store.ticket(player.war) : null
-    const war = open && open.user === user && open.settledAt === null && at <= open.expiresAt && open.ref === player.realm &&
+    const war = open && open.user === user && open.settledAt === null && canReopen(open, at) && open.ref === player.realm &&
       (open.kind === 'war' || open.kind === 'raid') && typeof open.meta?.hex === 'number'
       ? {hex: open.meta.hex as number, kind: open.kind, expiresAt: open.expiresAt} : null
     return {user, day: utcDate(at), realm: player.realm, siege: seated ? match!.id : null, duels, feed: await store.feedHead(user), wire: WIRE,

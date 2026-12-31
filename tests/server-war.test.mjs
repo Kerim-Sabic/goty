@@ -137,6 +137,24 @@ await onEachStore(test, it => {
     assert.deepEqual(await second({op: 'war.attack', hex}), {ok: false, now: T0 + 5000, error: 'rule', reason: 'Attack unavailable'})
   })
 
+  it('reopens the current attack until midnight but deals a fresh one after the banner reset', async s => {
+    const midnight = Date.UTC(2027, 0, 1)
+    s.clock.set(midnight - MIN)
+    const ann = s.as(u.ann), {realm} = await ann({op: 'war.join'}), hex = starter(await truth(s, realm), 0)
+    const first = (await ann({op: 'war.attack', hex})).ticket
+    assert.ok(first.expiresAt > midnight, 'the normal ten-minute clock spans midnight')
+    s.clock.set(midnight - 1)
+    assert.equal((await ann({op: 'hello'})).war?.hex, hex)
+    assert.equal((await ann({op: 'war.attack', hex})).ticket.key, first.key)
+    s.clock.set(midnight)
+    assert.equal((await ann({op: 'hello'})).war, undefined)
+    const next = (await ann({op: 'war.attack', hex})).ticket
+    assert.notEqual(next.key, first.key)
+    assert.notEqual(next.seed, first.seed)
+    assert.equal((await ann({op: 'war.state'})).me.banners, 5)
+    assert.equal((await ann({op: 'hello'})).war?.hex, hex)
+  })
+
   it('lets an attack lapse at UTC midnight, and spends the banner of one that ran out', async s => {
     const ann = s.as(u.ann), {realm} = await ann({op: 'war.join'}), hex = starter(await truth(s, realm), 0)
     const t = (await ann({op: 'war.attack', hex})).ticket

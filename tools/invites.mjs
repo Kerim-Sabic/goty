@@ -29,10 +29,21 @@ async function player(width,height,query=''){
 }
 try{
  const a=await player(390,844)
+ const codes=[]
+ await a.p.route('**/_rooms',async route=>{
+  if(route.request().postDataJSON()?.op!=='create')return route.continue()
+  const response=await route.fetch()
+  codes.push((await response.json()).room?.code)
+  if(codes.length===1)return route.abort('failed')
+  return route.fulfill({response})
+ })
  await a.tap('drop');await a.id('map').waitFor()
  await a.p.getByRole('button',{name:'Play',exact:true}).first().tap()
  await a.tap('pick-scale');await a.tap('play-room');await a.tap('room-cap-5');await a.tap('room-create')
+ await a.id('room-error').waitFor()
+ await a.tap('room-create')
  const code=await a.id('room-code').innerText()
+ assert.deepEqual(codes,[code,code])
  await a.tap('room-share')
  await a.p.waitForFunction(()=>!!window.testShared)
  const invite=await a.p.evaluate(()=>window.testShared)
@@ -52,7 +63,7 @@ try{
  await b.p.reload({waitUntil:'domcontentloaded'});await b.tap('room-join')
  assert.deepEqual(await b.states(),scores)
  assert.deepEqual(errors,[])
- const result={engine:driver.name(),invitePrefilled:true,rejoined:true,scores,fields:sent,errors}
+ const result={engine:driver.name(),retryKeptCode:true,invitePrefilled:true,rejoined:true,scores,fields:sent,errors}
  await writeFile(folder+'/check.json',JSON.stringify(result,null,2)+'\n')
  console.log(JSON.stringify(result))
 }finally{await browser.close()}

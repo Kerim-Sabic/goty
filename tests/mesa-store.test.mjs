@@ -55,7 +55,7 @@ const replacements=new Map([
  ['./cloud','export const configured=true,backend=()=>globalThis.__witlandsStore.cloud,userId=globalThis.__witlandsStore.user']
 ])
 const hooks=registerHooks({resolve(name,context,next){
- if(context.parentURL?.endsWith('/src/checkout.ts')){
+ if(context.parentURL?.split('?')[0].endsWith('/src/checkout.ts')){
   if(replacements.has(name))return {shortCircuit:true,url:'data:text/javascript,'+encodeURIComponent(replacements.get(name))}
   if(name.endsWith('/catalog'))return next(name+'.ts',context)
  }
@@ -64,7 +64,7 @@ const hooks=registerHooks({resolve(name,context,next){
 const env='EXPO_PUBLIC_REVENUECAT_WEB'
 const original=process.env[env]
 process.env[env]='local-fixture'
-const {prices,checkout,refreshRights,billingPortal,storeMessage}=await import('../src/checkout.ts')
+const {prices,checkout,refreshRights,billingPortal,storeMessage,purchasePending,clearPendingPurchases}=await import('../src/checkout.ts')
 if(original===undefined)delete process.env[env]
 else process.env[env]=original
 after(()=>{hooks.deregister();delete globalThis.__witlandsStore})
@@ -117,6 +117,83 @@ test('an interrupted sale reconciles on retry and cancellation does not reveal S
  assert.equal(storeMessage(Error('provider details')),'Preview only · store connection unavailable')
  state.owned=[sku,{}]
  await assert.rejects(refreshRights(owner),/pending/)
+})
+
+test('delayed positive proof never opens another payment sheet for either Plus period',async()=>{
+ const annual={...monthly,identifier:'plus-year',priceString:'29,99 €',subscriptionPeriod:'P1Y'}
+ state.offers.push(annual)
+ state.purchase=async()=>({customerInfo:{activeSubscriptions:[monthly.identifier]}})
+ assert.deepEqual(await checkout(owner,monthly.identifier,monthly.priceString),[])
+ assert.deepEqual(await checkout(owner,annual.identifier,annual.priceString),[])
+ assert.deepEqual(await checkout(owner,monthly.identifier,monthly.priceString),[])
+ assert.deepEqual(await checkout(owner),[])
+ assert.deepEqual(state.calls,[['buy',owner,'plus-month'],['restore',owner]])
+ state.user=other
+ state.purchase=undefined
+ assert.deepEqual(await checkout(other,annual.identifier,annual.priceString),['plus-year'])
+ state.user=owner
+ state.owned=[]
+ assert.deepEqual(await checkout(owner,annual.identifier,annual.priceString),[])
+ state.owned=['plus-month']
+ assert.deepEqual(await checkout(owner,annual.identifier,annual.priceString),['plus-month'])
+ assert.deepEqual(state.calls.filter(x=>x[0]==='buy'),[['buy',owner,'plus-month'],['buy',other,'plus-year']])
+})
+
+test('a purchase confirmed during sign out stays with the buyer until verified',async()=>{
+ state.purchase=async()=>{state.user=other;return {customerInfo:{}}}
+ await assert.rejects(checkout(owner,sku,quote),/Account changed/)
+ state.user=owner
+ state.purchase=undefined
+ assert.deepEqual(await checkout(owner,sku,quote),[])
+ state.owned=[sku]
+ assert.deepEqual(await refreshRights(owner),[sku])
+ assert.equal(state.calls.length,1)
+})
+
+test('a cold restart retains only the unverified SKU and blocks both Plus terms until proof',async t=>{
+ const disk=new Map()
+ const prior=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+  setItem:(key,value)=>disk.set(key,value),getItem:key=>disk.get(key)??null,removeItem:key=>disk.delete(key)
+ }})
+ t.after(()=>{if(prior)Object.defineProperty(globalThis,'localStorage',prior);else delete globalThis.localStorage})
+ state.purchase=async()=>({customerInfo:{}})
+ assert.deepEqual(await checkout(owner,monthly.identifier,monthly.priceString),[])
+ assert.deepEqual(await checkout(owner,sku,quote),[])
+ assert.equal(purchasePending(owner,'plus-year'),true)
+ assert.equal(purchasePending(other,'plus-month'),false)
+ process.env[env]='local-fixture'
+ const fresh=await import('../src/checkout.ts?restart').finally(()=>{
+  if(original===undefined)delete process.env[env]
+  else process.env[env]=original
+ })
+ assert.deepEqual(await fresh.checkout(owner,'plus-year','29,99 €'),[])
+ assert.deepEqual(await fresh.checkout(owner,sku,quote),[])
+ assert.deepEqual(await fresh.checkout(owner),[])
+ assert.equal(fresh.purchasePending(owner,sku),true)
+ assert.equal(fresh.purchasePending(owner,'plus-month'),true)
+ assert.equal(fresh.purchasePending(owner,'season'),false)
+ assert.equal(state.calls.filter(c=>c[0]==='buy').length,2)
+ state.owned=[sku]
+ await fresh.refreshRights(owner)
+ assert.equal(fresh.purchasePending(owner,sku),false)
+ assert.equal(fresh.purchasePending(owner,'plus-year'),true)
+ state.user=other
+ state.owned=[]
+ await fresh.checkout(other,monthly.identifier,monthly.priceString)
+ fresh.clearPendingPurchases(other)
+ assert.equal(fresh.purchasePending(other,'plus-month'),false)
+ assert.equal(fresh.purchasePending(owner,'plus-month'),true)
+ state.user=owner
+ state.owned=['plus-month']
+ await fresh.refreshRights(owner)
+ assert.equal(disk.size,0)
+})
+
+test('confirmed deletion cannot be undone by a late native success',async()=>{
+ state.purchase=async()=>{clearPendingPurchases(owner);state.user=other;return {customerInfo:{}}}
+ await assert.rejects(checkout(owner,sku,quote),/Account changed/)
+ assert.equal(purchasePending(owner,sku),false)
 })
 
 test('a stale or absent owner cannot restore, see billing, buy or accept late proof',async()=>{

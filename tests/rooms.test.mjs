@@ -14,6 +14,21 @@ import {nobodyPanel} from '../packages/game-core/nobody.ts'
 
 const create={op:'create',capacity:5,game:'scale',locale:'en'}
 const host='private-host',guest='private-guest'
+test('a lost create response recovers the same room and never reuses another host’s invite',async()=>{
+ const {call}=createRooms()
+ const args={...create,attempt:'invite-1234567890'}
+ const replies=await Promise.all([call(host,args),call(host,args),call(guest,args)])
+ assert.ok(replies.every(x=>x.ok))
+ const code=replies[0].room.code
+ assert.equal(replies[1].room.code,code)
+ assert.notEqual(replies[2].room.code,code)
+ await call(guest,{op:'join',code})
+ assert.equal((await call(host,args)).room.standings.length,2)
+ assert.deepEqual((await call(host,{op:'recent'})).recent,[code])
+ assert.equal((await call(host,{...args,game:'nobody'})).error,'invalid')
+ assert.equal((await call(host,{...args,attempt:[]})).error,'invalid')
+ assert.notEqual((await call(host,{...args,attempt:'invite-1234567891'})).room.code,code)
+})
 const base=Date.UTC(2026,11,31,23,59,59)
 async function setup(extra={},options={}){
  let now=base
