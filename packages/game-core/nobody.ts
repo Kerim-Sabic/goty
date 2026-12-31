@@ -13,7 +13,7 @@ const hard=prompts.map(p=>p.id).filter(id=>!easy.includes(id)&&!medium.includes(
 export const PROMPT_MS=20_000
 export const MAX_ANSWER=64
 export const PRIOR_WEIGHT=200
-export const NOBODY_VERSION='2026-12-28.1'
+export const NOBODY_VERSION='2026-12-31.2'
 const lengths={daily:5,war:3,duel:3,endless:1}
 type Counts=Readonly<Record<string,number>>
 export type NobodySnapshot=Readonly<{
@@ -98,7 +98,8 @@ function lookup(id:string,locale:Locale='en',day=''){
 // Questions of one kind share their wrong answers: Iceland is a country but not in the
 // EU, Mandela has a Nobel but not the one for economics. A real name from a sister list
 // is another answer, never a misspelling of a neighbour here, unless it is that
-// neighbour's own name without the initials (Robert Wilson for Robert B. Wilson).
+// neighbour's own name without the initials (Robert Wilson for Robert B. Wilson) or its
+// own surname as another language writes it (Смит for George E. Smith).
 const kinds=[['countries','eu','africa','south_america'],['capitals','eu_capitals'],
  ['actor','actress','support_actor','support_actress','direction'],
  ['literature','peace','physics','chemistry','medicine','economics']]
@@ -118,6 +119,7 @@ function elsewhere(id:string){
  return names
 }
 const plain=(name:string)=>foldNobody(name.split(/\s+/u).filter(word=>!/^\p{L}\.?$/u.test(word)).join(' '))
+const surname=(name:string)=>foldNobody(name.trim().split(/\s+/u).pop()??'')
 
 // A single missing/extra character, substitution or adjacent transposition.
 function oneEdit(a:string,b:string){
@@ -151,7 +153,7 @@ export function matchNobody(id:string,text:string,locale:Locale='en',day=''){
  const real=elsewhere(id).get(query)
  if(real!==undefined&&real!==found){
    const own=reviewedRoster(id,locale,day).find(a=>a.qid===found)
-   if(!own||![...locales.map(l=>own[l]),...own.aliases??[]].some(name=>plain(name)===query))return null
+   if(!own||![...locales.map(l=>own[l]),...own.aliases??[]].some(name=>plain(name)===query||surname(name)===query))return null
  }
  return {qid:found,corrected:true}
 }

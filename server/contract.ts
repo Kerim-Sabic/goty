@@ -8,7 +8,8 @@ import type {NobodySnapshot} from '../packages/game-core/nobody.ts'
 import type {SiegeMove, SiegeOutcome, SiegeState} from '../packages/game-core/siege.ts'
 import type {Building, Phrase, World} from '../packages/game-core/world.ts'
 
-export const WIRE = 1
+// Version 2 requires the same cross-list answer matcher on client and server.
+export const WIRE = 2
 
 /** Assignable to the Ticket in src/Arcade.tsx: id is the game, key is the server's one-use round key. */
 export type Ticket = {

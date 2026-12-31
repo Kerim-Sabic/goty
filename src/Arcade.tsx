@@ -22,6 +22,7 @@ import {Tap,T,CTA,useScreen,center,ink,white,gold} from './ui'
 import {Tally} from './Motion'
 import {fx} from './sound'
 import {art} from './art'
+import {translate} from './words'
 
 export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
 export type Ticket={key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean}
@@ -81,6 +82,6 @@ export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(c
   if(!game.validate(input)){fail(true);return}
   complete({...input,ticket,score:game.score(input)})
  }
- if(error)return <View style={{...center,flex:1,padding:20,gap:19}}><T title color={white} size={24}>This round couldn’t be verified.</T><CTA label="Return" onPress={exit}/></View>
- return <Screen {...ticket} round={round} finish={finish} progress={progress} report={report} exit={exit}/>
+ if(error)return <View style={{...center,flex:1,padding:20,gap:19}}><T verbatim title color={white} size={24}>{translate(ticket.locale,'Round rejected')}</T><CTA label={translate(ticket.locale,'Return')} onPress={exit}/></View>
+ return <Screen {...ticket} round={round} startedAt={started} finish={finish} progress={progress} report={report} exit={exit}/>
 }

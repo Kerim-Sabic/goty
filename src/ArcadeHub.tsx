@@ -32,7 +32,10 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
  const list=ids.filter(id=>!!games[id])
  const index=ids.indexOf(chosen)
  const itemWidth=Math.min(62,Math.floor(w/list.length))
- const stage=Math.round(Math.min(w-110,(h-(compact?411:live?500:455)-(large?20:0))/.915,w*.69))
+ // Reserve two lines for both the Daily rule and its button in the large type layout.
+ // Keep the stage still as the player switches modes.
+ const typeAllowance=large?(compact?40:20):0
+ const stage=Math.round(Math.min(w-110,(h-(compact?411:live?500:455)-typeAllowance)/.915,w*.69))
  const artSize=Math.max(compact?99:149,stage)
  const smallLobby=compact||large&&h<810
  const navigate=(delta:number)=>{pick(list[(list.indexOf(chosen)+delta+list.length)%list.length]);choose(false)}
@@ -83,7 +86,7 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
      {mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap label="Switch variant" onPress={()=>choose(!alt)} style={center}>
        <T color={gold} title size={compact?15:17}>{chosen==='nobody'?(alt?'Day stadium':'Night stadium'):(alt?'Four locks':'Single lock')}  ·  Switch</T>
      </Tap>:<View style={{...center,minHeight:compact?26:42}}>
-      <T color={done?gold:'#C4DEF1'} size={15}>{done?(used<0?today?.state==='done'?'Daily ended':'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>
+      <T testID="mode-description" color={done?gold:'#C4DEF1'} size={15}>{done?(used<0?today?.state==='done'?'Daily ended':'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>
      </View>}
    </ScrollView>
    <View style={{paddingHorizontal:smallLobby?10:18,paddingBottom:smallLobby?6:10,gap:smallLobby?5:7}}>

@@ -172,6 +172,9 @@ type TileProps={
 }
 /** One word on the sand. It carries its own rope once it is caught, and flies to wherever the board puts it. */
 const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,hot,pull,shake,z,wait,motion,locked,label,onPress}:TileProps){
+  // Keep the cap height on narrow phones. Only the longest words need a
+  // slightly narrower setting, and the tile's hit target stays unchanged.
+  const size=Math.max(15,font),condense=font/size
   const v=useRef({at:new Animated.ValueXY({x,y}),pull:new Animated.ValueXY({x:0,y:0}),tight:new Animated.Value(0),
     ring:new Animated.Value(state==='roped'?1:0),close:new Animated.Value(1),body:new Animated.Value(state==='bundled'?0:1),shake:new Animated.Value(0),
     sink:new Animated.Value(0),enter:new Animated.Value(motion?0:1)}).current
@@ -230,8 +233,8 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
             opacity:v.ring,transform:[{scale:Animated.multiply(v.close,v.tight.interpolate({inputRange:[0,1],outputRange:[1,.93]}))}]}}/>
         </View>
         <View style={{...fill,...center,paddingTop:bundled?h*.3:0,paddingBottom:bundled?h*.04:4}}>
-          {/* The size is worked out to fit. Should a phone still set the word wider, it shrinks instead of being cut. */}
-          <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.8} style={{fontFamily:cyrillic?'Black':'Bricolage',fontSize:font,lineHeight:font*1.22,letterSpacing:-font*.032,
+          <Text allowFontScaling={false} numberOfLines={1} style={{fontFamily:cyrillic?'Black':'Bricolage',fontSize:size,lineHeight:size*1.22,letterSpacing:-size*.032,
+            width:w/condense,maxWidth:w/condense,transform:[{scaleX:condense}],
             color:ink,textAlign:'center',includeFontPadding:false}}>{word}</Text>
         </View>
       </Animated.View>
@@ -327,7 +330,7 @@ function Speed({born,frozen,lost,label}:{born:number,frozen:number|null,lost:boo
 }
 
 type Note={kind:'none'|'four'|'repeat'|'wrong'|'near'|'right'|'won'|'lost',name?:string}
-function Play({round,locale,exit,finish,target,progress}:PlayProps<LassoRound,LassoMoves>){
+function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<LassoRound,LassoMoves>){
   const {w,h,reduced,large,calm}=useScreen()
   const c=copy[locale]??copy.en,short=h<750,motion=!reduced,cyrillic=locale==='sr'
   const clock=round.timed&&!calm
@@ -346,7 +349,7 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LassoRound,La
   const [frozen,setFrozen]=useState<number|null>(null)
   const top=short?48:56
   const [stage,setStage]=useState({w,h:h-top-(clock?28:0)-(short?132:148)-(large?8:0)})
-  const born=useRef(Date.now()).current
+  const born=useRef(startedAt??Date.now()).current
   const timers=useRef<ReturnType<typeof setTimeout>[]>([]),ended=useRef(0)
   const rope=useRef<RopeHandle>(null),sand=useRef<React.ComponentRef<typeof View>>(null),origin=useRef({x:0,y:0})
   const view=useMemo(()=>lassoView(round,pulls)!,[round,pulls])

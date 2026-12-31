@@ -30,7 +30,7 @@ await onEachStore(test, it => {
       assert.equal((await s.call(u.ann, ask)).status, 400, JSON.stringify(ask))
     }
     assert.deepEqual(await s.as(u.ann)({op: 'hello'}),
-      {ok: true, now: T0, user: u.ann, day: '2026-12-31', realm: null, siege: null, duels: [], feed: 0, wire: 1})
+      {ok: true, now: T0, user: u.ann, day: '2026-12-31', realm: null, siege: null, duels: [], feed: 0, wire: 2})
   })
 
   it('deals one daily per game and UTC day from the server seed, and settles it once', async s => {

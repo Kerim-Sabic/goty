@@ -207,7 +207,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
     </View>:<View style={{flex:1}}><Marquee text={banner} color={reveal?gold:white} width={w-112} compact/></View>}
     {clockView}
  </View>:null
- const infoButton=<Tap label={copy.info} quiet testID="nobody-info" onPress={info} style={{...center,paddingHorizontal:6}}>
+ const infoButton=info&&<Tap label={copy.info} quiet testID="nobody-info" onPress={info} style={{...center,paddingHorizontal:6}}>
    <View style={{...row,gap:6}}>
     {!reveal&&<Pic name="icons/hand" size={23}/>}
     <T color={reveal?'#CDE8FF':white} size={reveal?15:16} lines={1}>{reveal?copy.estimate:copy.hint}</T>
@@ -254,17 +254,22 @@ export function Arena({children,points,round,exit,active=true,...props}:ArenaPro
  const compact=height<500
  const header=compact?46:height<735?56:height<800?62:74
  const [footer,setFooter]=useState(0)
+ const stageHeight=Math.max(52,height-header-(footer||146))
+ const headerInfo=!!props.info&&(stageHeight<165||!!props.feedback)
  return <View testID="arena" style={{height,backgroundColor:dark}}>
    <View style={{...spread,paddingTop:compact?0:4,paddingHorizontal:10,height:header}}>
      <Tap label={copy.back} testID="nobody-exit" onPress={exit} style={{...center,width:44}}><Pic name="icons/back" size={36} style={{alignSelf:'center'}}/></Tap>
      <View style={{...center,flex:1,paddingHorizontal:4}}>
-      {!compact&&<T title color={white} lines={1} size={w<355&&large?16:w<360||large?18:22}>{copy.title}</T>}
+      {!compact&&(!headerInfo||w>=360)&&<T title color={white} lines={1} size={w<355&&large?16:w<360||large?18:22}>{copy.title}</T>}
       <T color={gold} lines={1} size={15}>{round}</T>
      </View>
+     {headerInfo&&<Tap quiet testID="nobody-info" label={copy.info} onPress={props.info} style={{...center,width:44,height:44}}>
+       <View style={{...center,width:25,height:25,borderRadius:13,borderWidth:1,borderColor:white}}><T title size={16} color={white}>i</T></View>
+     </Tap>}
      <View style={{...row,minWidth:48}}><Pic name="icons/medal" size={27}/><T testID="arena-score" title size={w<355?16:18} color={white}>{points}</T></View>
    </View>
    <View style={{flex:1,overflow:'hidden'}}>
-     <Stage {...props} height={Math.max(52,height-header-(footer||146))}/>
+     <Stage {...props} info={headerInfo?undefined:props.info} height={stageHeight}/>
    </View>
    <View onLayout={event=>setFooter(event.nativeEvent.layout.height)}
     style={{paddingHorizontal:w<355?12:18,paddingTop:compact?4:7,paddingBottom:compact?6:height<740?10:16,gap:compact?6:10}} pointerEvents={active?'auto':'none'}>
@@ -285,6 +290,7 @@ export function AnswerEntry({text,onText,onSubmit,label='Show hands',placeholder
    <View style={{flex:1,...row,borderWidth:2,borderRadius:14,backgroundColor:'#FEF7E7',
      borderColor:focus?gold:'#E2B362',boxShadow:focus?'0 0 0 3px #379BEE':undefined,paddingHorizontal:14}}>
     <TextInput value={text} testID="answer" accessibilityLabel={placeholder} placeholder={placeholder} onChangeText={onText}
+     autoFocus={Platform.OS==='web'&&typeof window!=='undefined'&&!!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches}
      onSubmitEditing={onSubmit} submitBehavior="submit" selectTextOnFocus onFocus={()=>focused(true)} onBlur={()=>focused(false)}
      maxLength={64} returnKeyType="done" spellCheck={false} autoCorrect={false} autoComplete="off"
      placeholderTextColor="#516172" style={{minWidth:0,flex:1,fontFamily:'Onest',fontSize:large?23:20,color:ink,height:compact?44:49,paddingVertical:0,outlineWidth:0,outlineColor:'transparent'}}/>

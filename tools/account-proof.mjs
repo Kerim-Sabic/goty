@@ -39,7 +39,7 @@ await p.route('**/*',async route=>{
  }
  if(path==='/functions/v1/play'){
    const now=Date.now(),day=new Date(now).toISOString().slice(0,10)
-   return send({ok:true,now,wire:1,user:user.id,realm:null,siege:null,duels:[],feed:0,day,streak:0,games:{},resetAt:now+86400000})
+   return send({ok:true,now,wire:2,user:user.id,realm:null,siege:null,duels:[],feed:0,day,streak:0,games:{},resetAt:now+86400000})
  }
  if(path==='/functions/v1/purchases')return send({owned:identity===1?['plus-year','divine-mage']:[]})
  errors.push('Unexpected API '+path)

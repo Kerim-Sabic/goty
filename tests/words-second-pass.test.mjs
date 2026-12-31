@@ -14,6 +14,7 @@ const list=id=>prompts.find(p=>p.id===id)
 const names=a=>[...locales.map(l=>a[l]),...a.aliases??[]]
 const qid=(id,en)=>list(id).answers.find(a=>a.en===en).qid
 const withoutInitials=name=>foldNobody(name.split(/\s+/u).filter(word=>!/^\p{L}\.?$/u.test(word)).join(' '))
+const surname=name=>foldNobody(name.trim().split(/\s+/u).pop())
 
 test('a real answer from a sister list is another answer, never a misspelling',()=>{
  // Iceland is not in the EU, Mandela and Churchill hold other prizes, Halle Berry is not a Best Actor.
@@ -30,21 +31,25 @@ test('a real answer from a sister list is another answer, never a misspelling',(
      checked++
      const m=matchNobody(id,text)
      if(!m||!m.corrected||m.qid===a.qid)continue
-     // Only the listed answer's own name without its initials survives a namesake next door.
-     assert.ok(names(own.get(m.qid)).some(name=>withoutInitials(name)===foldNobody(text)),
+     // Only the listed answer's own name, without its initials or as a surname alone, survives a namesake next door.
+     assert.ok(names(own.get(m.qid)).some(name=>withoutInitials(name)===foldNobody(text)||surname(name)===foldNobody(text)),
        `${id}: "${text}" from ${sister} was read as ${own.get(m.qid).en}`)
      short++
    }
  }
  assert.ok(checked>20000,'every sister name in all four languages')
- assert.ok(short<=6,'short forms are the rare exception')
+ // Nine today: Robert Wilson, and the surnames Smit, Frank, Lorenc and Samuelson in their own lists.
+ assert.ok(short<=20,'own short forms are the rare exception: '+short)
 })
 
 test('slips of the hand still reach the answer, 10,000 times',()=>{
  for(const [id,text,en] of [['south_america','Columbia','Colombia'],['eu','Irelnad','Ireland'],['countries','Frnace','France'],
    // A name from another kind of question stays a slip, and a name without its initial stays that person.
    ['economics','Hackman','James Heckman'],['direction','Hoover','Tom Hooper'],
-   ['economics','Robert Wilson','Robert B. Wilson'],['economics','Роберт Вилсон','Robert B. Wilson']])
+   ['economics','Robert Wilson','Robert B. Wilson'],['economics','Роберт Вилсон','Robert B. Wilson'],
+   // A surname alone, as Serbian and Bosnian write it, is still this list's own laureate.
+   ['physics','Смит','George E. Smith'],['medicine','Смит','Hamilton Smith'],['economics','Smit','Vernon L. Smith'],
+   ['physics','Frank','James Franck'],['medicine','Samuelson','Bengt I. Samuelsson']])
    assert.deepEqual(matchNobody(id,text),{qid:qid(id,en),corrected:true},id+': '+text)
 
  let seed=20261231

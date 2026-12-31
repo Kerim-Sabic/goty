@@ -2,6 +2,8 @@ import type {Difficulty,Locale,Mode} from '../packages/game-core/common'
 export type PlayProps<R,M>={
   round:R
   seed:number
+  /** Local UI clock shared with PlaySession. Never sent as a move. */
+  startedAt?:number
   difficulty:Difficulty
   mode:Mode
   locale:Locale

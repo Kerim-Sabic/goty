@@ -279,7 +279,7 @@ await onEachStore(test, it => {
     assert.ok((await cy({op: 'hello'})).feed > 0)
 
     await s.store.forget(u.cy)
-    assert.deepEqual(await cy({op: 'hello'}), {ok: true, now: s.clock.now(), user: u.cy, day: '2026-12-31', realm: null, siege: null, duels: [], feed: 0, wire: 1})
+    assert.deepEqual(await cy({op: 'hello'}), {ok: true, now: s.clock.now(), user: u.cy, day: '2026-12-31', realm: null, siege: null, duels: [], feed: 0, wire: 2})
     assert.deepEqual([(await cy({op: 'reports.mine'})).reports, (await cy({op: 'sync', after: 0})).items], [[], []])
     assert.equal((await cy({op: 'round.finish', key: open.key, moves: {seed: open.seed, score: 100}})).error, 'ticket')
     const status = await cy({op: 'daily.status'})

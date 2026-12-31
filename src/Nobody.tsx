@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {Keyboard,Modal,Pressable,ScrollView,View} from 'react-native'
+import {Keyboard,Modal,Platform,Pressable,ScrollView,View} from 'react-native'
 
 import {nobodyPanel,nobodyResult,PRIOR_WEIGHT,PROMPT_MS,type NobodyMove,type NobodyMoves,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
 import type {PlayProps} from './play'
@@ -144,6 +144,18 @@ function Play({round,report,progress,variant,exit,finish}:Props){
    step(index+1);showClock(PROMPT_MS/1000);reveal(null)
    change('');reject('');mark(false);about(false)
  }
+ useEffect(()=>{
+   if(Platform.OS!=='web'||!result||info)return
+   function continueOnEnter(e:KeyboardEvent){
+     if(e.key!=='Enter'||e.repeat||e.isComposing||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return
+     // Focused buttons and the answer input handle their own key events.
+     if(document.activeElement!==document.body&&document.activeElement!==null)return
+     e.preventDefault()
+     next()
+   }
+   document.addEventListener('keydown',continueOnEnter)
+   return ()=>document.removeEventListener('keydown',continueOnEnter)
+ },[result,info,index])
  useEffect(()=>{
    advanced.current=false
    if(calm||result)return

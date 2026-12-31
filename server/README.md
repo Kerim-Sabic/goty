@@ -5,6 +5,11 @@ Siege. The app sends moves. The server owns seeds, time, scores, banners and cap
 
 Nothing here is deployed. No remote project was touched.
 
+The current client expects protocol 2 in the `hello` response. Deploy the app and
+play function together. Nobody Said That uses rules `2026-12-31.2` for short
+names and misspellings across related lists. A mismatched client clears its
+online view and displays an update prompt before asking for a round.
+
 ## Files
 
 | File | What it is |

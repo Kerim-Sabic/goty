@@ -71,7 +71,11 @@ export function useService(){
    try{
     const info=await request({op:'hello'})
     if(version!==revision.current)return
-    if(info.wire!==WIRE)throw Error('Update Witlands to reconnect')
+    if(info.wire!==WIRE){
+      welcome(undefined);keep(undefined);remember(undefined)
+      reach(false);warn('Update Witlands to reconnect')
+      return
+    }
     welcome(info)
     if(!info.realm)keep(undefined)
     await Promise.all([daily(),info.realm?refresh():null])

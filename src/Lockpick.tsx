@@ -194,7 +194,7 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
   const sink=useRef(new Animated.Value(0)).current
   // typed: this press has put its letter down. down and lifted tell a press that is on the
   // glass, or has just left it, from an older touch that never ended in a press.
-  const hand=useRef({typed:false,down:false,lifted:0,touched:0}).current
+  const hand=useRef({typed:false,down:false,held:false,lifted:0,touched:0}).current
   const c=tones[tone],glyph=lockpickGlyph(letter)
   const land=()=>{
     hand.typed=true;hand.down=true
@@ -208,9 +208,15 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
   // The letter lands on touch-down. Two thumbs overlap: the next key goes down before the last
   // one is up, and only one view can hold the responder, so a key also takes its own touch.
   // A mouse has no touch and types on press-in. A screen reader sends only the press.
+  // Android hands every later finger's touch-down to the view under the first finger, so there a
+  // key trusts the press alone: it types once per touch, on press-in, and a second thumb waits
+  // for the first to lift. Should the touch never be seen to end, the press itself still types.
+  const own=Platform.OS!=='android'
+  const free=()=>{hand.held=false}
   return <Pressable testID={'key-'+letter} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} focusable={false}
-    onTouchStart={()=>{if(disabled)return;hand.touched=Date.now();land()}} onTouchEnd={lift} onTouchCancel={lift}
-    onPressIn={()=>{if(Date.now()-hand.touched>900)land()}}
+    onTouchStart={own?()=>{if(disabled)return;hand.touched=Date.now();land()}:undefined}
+    onTouchEnd={own?lift:free} onTouchCancel={own?lift:free}
+    onPressIn={()=>{if(own?Date.now()-hand.touched>900:!hand.held){hand.held=true;land()}}}
     onPress={()=>{
       const done=hand.typed&&(hand.down||Date.now()-hand.lifted<900)
       hand.typed=false
