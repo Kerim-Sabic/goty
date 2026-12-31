@@ -31,6 +31,7 @@ from ffmpeg_ops import (  # noqa: E402
     process_one_shot,
     write_wav_f32,
 )
+from materials import RECIPES, layer
 from synth import synthesize_take  # noqa: E402
 
 # Category loudness profiles (RMS & peak targets before gainDb offset).
@@ -117,9 +118,10 @@ def _build_one_id(
                 offline_loop_seconds=args.offline_loop_seconds,
                 full_loop_duration=args.full_loop_duration,
             )
+            samples = layer(sound_id, take_idx, samples)
             write_wav_f32(raw_wav, samples, sr=SR)
             source_fmt = "offline-synth-wav"
-            model_used = "physical-synth-v1"
+            model_used = "material-v2" if sound_id in RECIPES else "physical-synth-v1"
         else:
             model_id = args.model or (args.loop_model if is_loop else args.oneshot_model)
             dur = max(elevenlabs_client.MIN_DURATION_SECONDS, min(elevenlabs_client.MAX_DURATION_SECONDS, float(spec["seconds"])))

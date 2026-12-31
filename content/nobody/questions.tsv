@@ -1,0 +1,38 @@
+id	en	bs	hr	sr
+flightless	Name a living bird that can’t fly.	Koja živuća ptica ne može letjeti?	Koja živuća ptica ne može letjeti?	Која жива птица не може да лети?
+countries	Name a UN member state.	Navedi državu članicu UN-a.	Navedi državu članicu UN-a.	Наведи државу чланицу УН.
+instruments	Name a musical instrument.	Navedi muzički instrument.	Navedi glazbalo.	Наведи музички инструмент.
+capitals	Name a capital of a UN member.	Navedi glavni grad članice UN-a.	Navedi glavni grad članice UN-a.	Наведи главни град чланице УН.
+kitchen	Name something you use in a kitchen.	Navedi nešto što se koristi u kuhinji.	Navedi nešto što se koristi u kuhinji.	Наведи нешто што се користи у кухињи.
+zodiac_animals	Name a Chinese zodiac animal.	Navedi životinju iz kineskog horoskopa.	Navedi životinju iz kineskog horoskopa.	Наведи животињу из кинеског хороскопа.
+eu	Name an EU country.	Navedi članicu Evropske unije.	Navedi članicu Europske unije.	Наведи чланицу Европске уније.
+elements	Name a chemical element.	Navedi hemijski element.	Navedi kemijski element.	Наведи хемијски елемент.
+states	Name a US state.	Navedi saveznu državu SAD-a.	Navedi saveznu državu SAD-a.	Наведи америчку савезну државу.
+months	Name a month of the year.	Navedi mjesec u godini.	Navedi mjesec u godini.	Наведи месец у години.
+constellations	Name one of the 88 constellations.	Navedi jedno od 88 sazviježđa.	Navedi jedno od 88 zviježđa.	Наведи једно од 88 сазвежђа.
+presidents	Name a US president.	Ko je bio predsjednik SAD-a?	Tko je bio predsjednik SAD-a?	Ко је био председник САД?
+africa	Name an African UN member.	Navedi afričku članicu UN-a.	Navedi afričku članicu UN-a.	Наведи афричку чланицу УН.
+eu_capitals	Name an EU country’s capital.	Navedi glavni grad članice EU.	Navedi glavni grad članice EU-a.	Наведи главни град чланице ЕУ.
+south_america	Name a South American country.	Navedi državu Južne Amerike.	Navedi državu Južne Amerike.	Наведи државу Јужне Америке.
+actor	Who won an Oscar for Best Actor?	Ko je osvojio Oscara za glavnog glumca?	Tko je osvojio Oscara za glavnog glumca?	Ко је освојио Оскара за главног глумца?
+actress	Who won an Oscar for Best Actress?	Ko je osvojio Oscara za glavnu glumicu?	Tko je osvojio Oscara za glavnu glumicu?	Ко је освојио Оскара за главну глумицу?
+direction	Who won an Oscar for directing?	Ko je osvojio Oscara za režiju?	Tko je osvojio Oscara za režiju?	Ко је освојио Оскара за режију?
+support_actor	Who won an Oscar for Best Supporting Actor?	Navedi dobitnika Oscara za sporednu ulogu.	Navedi dobitnika Oscara za sporednu ulogu.	Наведи добитника Оскара за споредну улогу.
+support_actress	Who won an Oscar for Best Supporting Actress?	Navedi dobitnicu Oscara za sporednu ulogu.	Navedi dobitnicu Oscara za sporednu ulogu.	Наведи добитницу Оскара за споредну улогу.
+croatia	Name one of Croatia’s 20 counties.	Navedi jednu od 20 hrvatskih županija.	Navedi jednu od 20 hrvatskih županija.	Наведи једну од 20 хрватских жупанија.
+germany	Name a German state.	Navedi njemačku saveznu pokrajinu.	Navedi njemačku saveznu zemlju.	Наведи немачку савезну покрајину.
+italy	Name a region of Italy.	Navedi regiju Italije.	Navedi talijansku regiju.	Наведи италијанску регију.
+spain	Name an autonomous community in Spain.	Navedi autonomnu zajednicu Španije.	Navedi autonomnu zajednicu Španjolske.	Наведи аутономну заједницу Шпаније.
+switzerland	Name a Swiss canton.	Navedi švicarski kanton.	Navedi švicarski kanton.	Наведи швајцарски кантон.
+japan	Name a Japanese prefecture.	Navedi japansku prefekturu.	Navedi japansku prefekturu.	Наведи јапанску префектуру.
+state_capitals	Name a US state capital.	Navedi glavni grad savezne države SAD-a.	Navedi glavni grad savezne države SAD-a.	Наведи главни град савезне државе САД.
+brazil	Name a Brazilian state.	Navedi brazilsku saveznu državu.	Navedi brazilsku saveznu državu.	Наведи бразилску савезну државу.
+netherlands	Name a province of the Netherlands.	Navedi pokrajinu Nizozemske.	Navedi nizozemsku pokrajinu.	Наведи покрајину Холандије.
+poland	Name a Polish voivodeship.	Navedi vojvodstvo u Poljskoj.	Navedi vojvodstvo u Poljskoj.	Наведи војводство у Пољској.
+turkey	Name a province of Türkiye.	Navedi tursku pokrajinu.	Navedi tursku pokrajinu.	Наведи турску покрајину.
+literature	Who won a Nobel Prize in Literature?	Ko je dobio Nobela za književnost?	Tko je dobio Nobela za književnost?	Ко је добио Нобела за књижевност?
+peace	Name a person awarded the Nobel Peace Prize.	Kojoj je osobi dodijeljen Nobel za mir?	Kojoj je osobi dodijeljen Nobel za mir?	Којој је особи додељен Нобел за мир?
+physics	Who won a Nobel Prize in Physics?	Ko je dobio Nobela za fiziku?	Tko je dobio Nobela za fiziku?	Ко је добио Нобела за физику?
+chemistry	Who won a Nobel Prize in Chemistry?	Ko je dobio Nobela za hemiju?	Tko je dobio Nobela za kemiju?	Ко је добио Нобела за хемију?
+medicine	Who won a Nobel for physiology or medicine?	Ko je dobio Nobela za fiziologiju ili medicinu?	Tko je dobio Nobela za fiziologiju ili medicinu?	Ко је добио Нобела за физиологију или медицину?
+economics	Who won the economics prize in Nobel’s memory?	Ko je dobio nagradu za ekonomiju u čast Nobela?	Tko je dobio nagradu za ekonomiju u čast Nobela?	Ко је добио награду за економију у част Нобела?

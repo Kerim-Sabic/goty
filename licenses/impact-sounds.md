@@ -1,0 +1,3 @@
+# Material effects
+
+[Impact Sounds](https://kenney.nl/assets/impact-sounds) by Kenney, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Checked 2026-12-31. The original distribution page specifies CC0. The 60 Ogg source variations under `audio/impacts/` come from the [public CC0 mirror](https://github.com/rowink/CC0-Sounds-Web/tree/main/public/sounds/kenney_impactsounds/Audio). The four source variations per material are cut, retimed, filtered, reweighted and layered by `audio/materials.py`. The rest of the offline sound design comes from the local synthesis script. No dialogue or licensed music is included.

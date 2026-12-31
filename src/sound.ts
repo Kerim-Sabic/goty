@@ -10,6 +10,15 @@ const decoded=new Map<number,Promise<AudioBuffer>>()
 const playing=new Set<AudioBufferSourceNode>()
 let ctx:AudioContext|undefined
 let audible=true,buzz=true
+let ambienceGain=1, effectGain=.74
+const picked:Record<string,number>={}
+const last:Record<string,number>={}
+const levels:Record<string,number>={button:.57,back:.61,stretching:.28,'score-tick':.28,'score-lands':.69,'hand-raised':.4,'many-hands':.75,'camera-out':.47,'camera-dive':.53,'territory-ripple':.42,'hex-flips':.78,'dial-turn':.42,'dial-locks':.67,'object-lands':.86,'siege-drums':.48,'good-hit':.69,'great-hit':.76}
+const cooldowns:Record<string,number>={button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
+export function mix(effects:number,ambience:number){
+  effectGain=Math.min(1,Math.max(0,effects))
+  if(ambienceGain!==ambience){ambient('');ambienceGain=Math.min(1,Math.max(0,ambience))}
+}
 let bed='',stopBed=()=>{},epoch=0
 function buffer(id:number){
   const ac=ctx!
@@ -31,7 +40,7 @@ function player(id:number){
 export function warm(){
  if(web&&!ctx&&typeof AudioContext!=='undefined')ctx=new AudioContext({latencyHint:'interactive'})
  if(!web)void setAudioModeAsync({playsInSilentMode:false,interruptionMode:'mixWithOthers',shouldPlayInBackground:false,allowsRecording:false}).catch(()=>{})
- for (const name of ['button','stretching','object-lands','camera-out','hex-flips','score-tick','score-lands','territory-ripple']){
+ for (const name of ['button','stretching','object-lands','camera-out','hex-flips','score-tick','score-lands','territory-ripple','great-hit','good-hit','miss','camera-dive']){
     for(const id of bank[name]||[])if(web){if(ctx)void buffer(id).catch(()=>{})}else player(id)
  }
 }
@@ -42,7 +51,14 @@ export function configureAudio(sound:boolean,hapticsOn:boolean){
 function play(name:string,rate:number,loop=false){
  const takes=bank[name]
  if(!takes||!audible)return ()=>{}
- const id=takes[Math.floor(Math.random()*takes.length)]
+ const now=performance.now()
+ if(!loop && now-(last[name]??-Infinity)<(cooldowns[name]??25))return ()=>{}
+ last[name]=now
+ const volume=(levels[name]??.9)*(loop&&name!=='siege-drums'?ambienceGain:effectGain)
+ if(!volume)return ()=>{}
+ const index=picked[name]===undefined?Math.floor(Math.random()*takes.length):(picked[name]+1+Math.floor(Math.random()*(takes.length-1)))%takes.length
+ const id=takes[index]
+ picked[name]=index
  if(web){
    if(!ctx)warm()
    const ac=ctx
@@ -52,13 +68,19 @@ function play(name:string,rate:number,loop=false){
    const source=ac.createBufferSource(),ver=epoch
    source.loop=loop
    source.playbackRate.value=rate
-   source.connect(ac.destination)
-   source.onended=()=>{playing.delete(source);source.disconnect()}
-   void buffer(id).then(b=>{if(cancelled||ver!==epoch)return;source.buffer=b;playing.add(source);source.start()}).catch(()=>{})
-   return ()=>{cancelled=true;if(playing.has(source))source.stop()}
+   const gain=ac.createGain()
+   gain.gain.value=volume
+   source.connect(gain).connect(ac.destination)
+   source.onended=()=>{playing.delete(source);source.disconnect();gain.disconnect()}
+   void buffer(id).then(b=>{if(cancelled||ver!==epoch||(!loop&&performance.now()-now>240))return;source.buffer=b;playing.add(source);source.start()}).catch(()=>{})
+   return ()=>{cancelled=true;if(playing.has(source)){
+    const time=ac.currentTime
+    gain.gain.setTargetAtTime(.001,time,.035)
+    source.stop(time+.18)
+   }}
  }
  const p=player(id)
- p.loop=loop;p.shouldCorrectPitch=false;p.playbackRate=rate
+ p.volume=volume;p.loop=loop;p.shouldCorrectPitch=false;p.playbackRate=rate
  if(p.currentTime>0)void p.seekTo(0,0,0).catch(()=>{})
  p.play()
  return ()=>{p.pause();p.loop=false}

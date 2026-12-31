@@ -2,11 +2,17 @@
 
 Runs inside Blender's bundled Python (numpy + OpenImageIO), no scene needed:
 
-  blender -b --factory-startup --python art/crowd/pack_crowd.py -- [--src .cache/crowd] [--tag ""]
+  blender -b --factory-startup --python art/crowd/pack_crowd.py -- [--src .cache/crowd] [--tag ""] [--mix-count N]
 
 Inputs  (from build_stadium.py --poses down,up --passes):  down.png/.exr, up.png/.exr, layout.json
-Outputs (scratch):  base.png, up8.png, atlas_rgb.png, atlas_a.png, check_*.png
-Output  (shipped):  assets/crowd/crowd.json   (WebPs are encoded afterwards by encode_webp.py)
+Outputs (scratch):  base.png, up8.png, atlas_rgb.png, atlas_a.png, crowd.json, check_*.png
+
+Nothing is written to assets/ here. "encode_webp.py publish" encodes the two WebPs, checks them
+against the renders and only then moves the WebPs and crowd.json into assets/crowd together, so
+the three shipped files can never be out of step with each other.
+
+With --mix-count N it also reads mix.png, a true render in which only the first N people of the
+shipped order raise a hand, and checks that base + those N patches reproduces it.
 
 How a patch is defined: every part of person N renders with object index N. The patch for N is the
 "up" frame inside the union of N's pixels in both poses, grown by a few pixels so every
@@ -29,8 +35,10 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ap = argparse.ArgumentParser()
 ap.add_argument("--src", default=os.path.join(REPO, ".cache", "crowd"))
 ap.add_argument("--tag", default="")
-ap.add_argument("--dst", default=os.path.join(REPO, "assets", "crowd"))
+ap.add_argument("--dst", default="", help="folder for crowd.json (default: the scratch folder)")
 ap.add_argument("--atlas-width", type=int, default=1024)
+ap.add_argument("--mix-count", type=int, default=0,
+                help="also prove a partial count against mix.png (build_stadium.py --poses mix --raise-first N)")
 ARGS = ap.parse_args(argv)
 
 OPAQUE_R = 3      # px grown around the index mask that must be fully opaque (covers AA + index jitter)
@@ -218,7 +226,11 @@ def main():
         display=dict(width=390, height=351, scale=round(390.0 / W, 6)),
         count=N_PEOPLE,
         rows=[sum(1 for d in layout["people"] if d["row"] == r) for r in range(6)],
-        anchors=dict(stage=[int(round(layout["stage"][0])), int(round(layout["stage"][1]))]),
+        anchors=dict(stage=[int(round(layout["stage"][0])), int(round(layout["stage"][1]))],
+                     rimTop=[int(round(layout["rim_top"][0])), int(round(layout["rim_top"][1]))],
+                     pitchBack=[int(round(layout["pitch_back"][0])), int(round(layout["pitch_back"][1]))]),
+        crowdBox=[min(p["x"] for p in people), min(p["y"] for p in people),
+                  max(p["x"] + p["w"] for p in people), max(p["y"] + p["h"] for p in people)],
         order=order,
         people=[],
     )
@@ -232,12 +244,11 @@ def main():
             head=[int(round(d["head"][0])), int(round(d["head"][1]))],
             seat=[int(round(d["seat"][0])), int(round(d["seat"][1]))],
             body=p["body"], arm="L" if d["raise_side"] < 0 else "R", rank=rank[p["id"]]))
-    os.makedirs(ARGS.dst, exist_ok=True)
-    with open(os.path.join(ARGS.dst, "crowd.json"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps(meta, separators=(",", ":")).replace('{"id"', '\n{"id"').replace('],"order"', '],\n"order"')
-                 .replace(',"people"', ',\n"people"'))
-        fh.write("\n")
-    print("wrote", os.path.join(ARGS.dst, "crowd.json"))
+    dst = ARGS.dst or ARGS.src
+    os.makedirs(dst, exist_ok=True)
+    with open(os.path.join(dst, "crowd.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta, fh, separators=(",", ":"))
+    print("wrote", os.path.join(dst, "crowd.json"))
 
     write_png(P("base.png"), A)
     write_png(P("up8.png"), B)
@@ -255,6 +266,26 @@ def main():
     print("lossless composite vs true up frame: mean %.4f, >4: %d px, >8: %d px, >16: %d px, max %.0f" % (
         err.mean(), int((err > 4).sum()), int((err > 8).sum()), int((err > 16).sum()), err.max()))
     write_png(P("check_residual_x8.png"), np.clip(err * 8, 0, 255).astype(np.uint8))
+    assert err.max() <= 8, "base + all patches does not reproduce the all-hands-up render"
+    if ARGS.mix_count:
+        Mx = read_rgb8(P("mix%s.png" % t))
+        im = read_index(P("mix%s.exr" % t))
+        first = set(order[:ARGS.mix_count])
+        comp = A.astype(np.float32).copy()
+        for p in people:
+            if p["id"] in first:
+                a = (p["a"].astype(np.float32) / 255.0)[:, :, None]
+                reg = comp[p["y"]:p["y"] + p["h"], p["x"]:p["x"] + p["w"]]
+                reg[:] = reg * (1 - a) + p["rgb"].astype(np.float32) * a
+        errm = np.abs(comp - Mx.astype(np.float32)).max(axis=2)
+        # the mix frame must really be "first N up, the rest down": compare its index pass with both poses
+        want = np.where(np.isin(owner, list(first)), ib, ia)
+        print("mix frame index pass differs from 'first %d up, rest down' in %d px" % (ARGS.mix_count, int((im != want).sum())))
+        print("lossless composite of first %d vs true mix frame: mean %.4f, >4: %d px, >8: %d px, max %.0f" % (
+            ARGS.mix_count, errm.mean(), int((errm > 4).sum()), int((errm > 8).sum()), errm.max()))
+        write_png(P("mix8.png"), Mx)
+        write_png(P("check_residual_mix_x8.png"), np.clip(errm * 8, 0, 255).astype(np.uint8))
+        assert errm.max() <= 8, "base + first N patches does not reproduce the mixed render"
     # atlas on a checkerboard + patch rectangles drawn on the base, for eyeballing
     yy, xx = np.mgrid[0:ah, 0:aw]
     chk = (((yy // 16) + (xx // 16)) % 2 * 40 + 150).astype(np.float32)[:, :, None]

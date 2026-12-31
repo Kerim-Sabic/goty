@@ -1,19 +1,29 @@
 """Witlands · Nobody Said That · the hundred-person stadium.
 
 Procedural Blender 5.2 scene (Cycles/OptiX). Builds a round, steep, six-tier coral
-horseshoe with EXACTLY 100 seated spectators and renders two matching frames:
+horseshoe with EXACTLY 100 seated spectators and renders matching frames:
 
   down : everybody seated, hands down          -> stadium base image
   up   : everybody with one arm raised          -> source for the per-person patches
+  mix  : only the first N of the raise order up -> proof frame for a partial count
 
 Every part of person N carries object pass index N (1..100), so pack_crowd.py can cut
-one exact patch per person out of the "up" frame.
+one exact patch per person out of the "up" frame. Parts that move (arms, mouths) are seen
+by the camera only: they cast no shadow and bounce no light, so one raised hand changes
+that person's own pixels and nothing else.
 
-Run (from the repo root):
-  blender -b --factory-startup --python art/crowd/build_stadium.py -- \
-      --poses down,up --samples 384 --pct 100 --passes
+Whole pipeline, from the repo root (BL = the Blender 5.2 executable):
 
-Scratch output (renders, EXR passes, layout.json) goes to .cache/crowd (git-ignored).
+  BL -b --factory-startup --python art/crowd/build_stadium.py -- --poses down,up --samples 512 --passes
+  BL -b --factory-startup --python art/crowd/pack_crowd.py
+  BL -b --factory-startup --python art/crowd/build_stadium.py -- --poses mix --raise-first 37 --samples 512 --passes
+  BL -b --factory-startup --python art/crowd/pack_crowd.py -- --mix-count 37
+  python art/crowd/encode_webp.py publish .cache/crowd assets/crowd --count 37
+
+The last step encodes stadium.webp and hands.webp, checks base + patches against the real
+renders and only then replaces the three files in assets/crowd together.
+
+Scratch output (renders, EXR passes, layout.json, crowd.json) goes to .cache/crowd (git-ignored).
 """
 import argparse
 import json
@@ -44,6 +54,8 @@ ap.add_argument("--blend", action="store_true", help="save the generated .blend 
 ap.add_argument("--threads", type=int, default=6)
 ap.add_argument("--seed", type=int, default=7)
 ap.add_argument("--norender", action="store_true")
+ap.add_argument("--raise-first", type=int, default=0,
+                help="pose 'mix': raise only the first N people of 'order' in <out>/crowd.json (proof render)")
 ARGS = ap.parse_args(argv)
 os.makedirs(ARGS.out, exist_ok=True)
 
@@ -389,14 +401,14 @@ def build_world():
     mix.inputs[7].default_value = (0.50, 0.72, 1.0, 1.0)    # cool zenith
     bg_l = N("ShaderNodeBackground")
     L(mix.outputs[2], bg_l.inputs["Color"])
-    bg_l.inputs["Strength"].default_value = 0.86
+    bg_l.inputs["Strength"].default_value = 0.96
     ms = N("ShaderNodeMixShader")
     L(lp.outputs["Is Camera Ray"], ms.inputs["Factor"])
     L(bg_l.outputs[0], ms.inputs[1])
     L(bg_cam.outputs[0], ms.inputs[2])
     L(ms.outputs[0], out.inputs["Surface"])
     ld = bpy.data.lights.new("Sun", "SUN")
-    ld.energy = 2.2
+    ld.energy = 2.35
     ld.color = (1.0, 0.92, 0.79)
     ld.angle = math.radians(5.5)
     sun = bpy.data.objects.new("Sun", ld)
@@ -688,10 +700,13 @@ def ray_point(u, v, y_world):
 
 
 # ----------------------------------------------------------------------------- stadium
-C_CORAL = PAL["coral"]
-C_CORAL_DEEP = mixc(PAL["coral"], PAL["crimson"], 0.28)
-C_TREAD = mixc(PAL["coral"], PAL["white"], 0.42)
+# Paint for the bowl. Inside a concave coral bowl the bounced light is red, so brand coral paint renders
+# deeper and redder than the swatch. This lighter mix is what makes the sunlit risers land on #FF5B4A.
+C_CORAL = mixc(PAL["coral"], PAL["white"], 0.035)
+C_CORAL_DEEP = mixc(C_CORAL, PAL["crimson"], 0.28)
+C_TREAD = mixc(C_CORAL, PAL["white"], 0.4)
 C_WHITE = PAL["well"]
+C_STAIR = mixc(PAL["well"], C_CORAL, 0.14)       # the centre stair is the largest white shape: a blush keeps eyes on the people
 C_GOLD = PAL["gold"]
 PANEL_COLS = ["violet", "gold", "mint", "pink", "ocean", "lime", "cyan", "desert"]
 
@@ -752,17 +767,17 @@ def build_center_stair():
             y0 = rf + k * D / steps
             y1 = rf + D + 0.03
             h = k * RISE / steps
-            add("stair", m_box(w, y1 - y0, h, 0.03), T((0, (y0 + y1) / 2, zr + h / 2)), C_WHITE, "paint", wn=True)
+            add("stair", m_box(w, y1 - y0, h, 0.03), T((0, (y0 + y1) / 2, zr + h / 2)), C_STAIR, "paint", wn=True)
             add("stairlip", m_box(w + 0.05, 0.07, 0.07, 0.02), T((0, y0 + 0.01, zr + h - 0.01)), C_GOLD, "gold", wn=True)
         add("stairlip", m_box(w + 0.05, 0.07, 0.07, 0.02), T((0, rf - 0.03, zr + 0.02)), C_GOLD, "gold", wn=True)
         # white runner on the ledge inside the aisle
-        add("runner", m_box(w, D * 0.3, 0.05, 0.015), T((0, rf + D * 0.11, zr + 0.012)), C_WHITE, "paint", wn=True)
+        add("runner", m_box(w, D * 0.3, 0.05, 0.015), T((0, rf + D * 0.11, zr + 0.012)), C_STAIR, "paint", wn=True)
     for k in range(1, steps):
         run = 0.26
         y0 = R0 - (steps - k) * run
         y1 = R0 + 0.02
         h = k * Z1 / steps
-        add("stair0", m_box(w, y1 - y0, h, 0.03), T((0, (y0 + y1) / 2, h / 2)), C_WHITE, "paint", wn=True)
+        add("stair0", m_box(w, y1 - y0, h, 0.03), T((0, (y0 + y1) / 2, h / 2)), C_STAIR, "paint", wn=True)
         add("stairlip", m_box(w + 0.05, 0.07, 0.07, 0.02), T((0, y0 + 0.01, h - 0.01)), C_GOLD, "gold", wn=True)
     # arched portal at the top of the stair
     yb = R_BACK - 0.02
@@ -1003,6 +1018,9 @@ CROWN = [(0.15, 0.0), (0.185, 0.0), (0.21, 0.13), (0.175, 0.13)]
 PEOPLE = []     # dicts with objects + anchors
 
 
+REST_POSES = [("knee", 58), ("ledge", 22), ("lap", 20)]     # where a hand that is not raised rests
+
+
 def plan_people(seats):
     """Decide everybody's look up front so variety is controlled and reproducible."""
     r = random.Random(ARGS.seed * 131 + 5)
@@ -1053,6 +1071,27 @@ def plan_people(seats):
         s["tilt"] = r.uniform(-0.02, 0.02)
         s["fwd"] = r.uniform(0.0, 0.06)
         s["seed"] = r.randrange(1 << 30)
+        # Pose and face variety has its own generator, so the cast decided above never reshuffles.
+        v = random.Random(s["seed"] * 7 + 11)
+        look = wchoice(v, [("front", 40), ("side", 30), ("up", 12), ("down", 10), ("away", 8)])
+        if look == "side":            # chatting with a neighbour
+            s["head_yaw"] = v.choice((-1, 1)) * v.uniform(0.42, 0.7)
+        elif look == "away":
+            s["head_yaw"] = v.choice((-1, 1)) * v.uniform(0.72, 0.92)
+        elif look == "up":            # watching the confetti
+            s["head_pitch"] = -v.uniform(0.2, 0.34)
+        elif look == "down":          # watching the stage
+            s["head_pitch"] = v.uniform(0.16, 0.28)
+        s["head_roll_away"] = v.uniform(-0.05, 0.2)     # head tilt, mostly away from the arm that goes up
+        s["lean_roll"] = v.uniform(-0.075, 0.075)
+        s["lean_pitch"] = v.uniform(-0.05, 0.11)
+        s["rest"] = (wchoice(v, REST_POSES), wchoice(v, REST_POSES))
+        s["eyes"] = wchoice(v, [("dot", 58), ("big", 22), ("happy", 20)])
+        s["mouth"] = wchoice(v, [("smile", 46), ("grin", 30), ("o", 9), ("smirk", 15)])
+        s["cheeks"] = v.random() < 0.4
+        s["raise_out"] = v.uniform(0.05, 0.11)          # how far the raised arm angles away from the head
+        s["raise_h"] = v.uniform(-0.05, 0.03)
+        s["raise_bend"] = v.uniform(-0.015, 0.04)
         specs.append(s)
     return specs
 
@@ -1089,8 +1128,12 @@ def build_person(pid, seat, s, raise_side):
 
     ball = m_sphere()
     by = SEAT_BACK
+    st = s["style"]
+    # everything above the hips leans a little, each person differently
+    pivot = Vector((0, by, 0.12))
+    L = T(pivot) @ Ry(s["lean_roll"]) @ Rx(s["lean_pitch"]) @ T(-pivot)
     # torso
-    part(m_lathe("torso", TORSO_PROF, 22), T((0, by, 0.015)) @ Sc((wd, 0.84, 1.0)), shirt, "toy")
+    part(m_lathe("torso", TORSO_PROF, 22), L @ T((0, by, 0.015)) @ Sc((wd, 0.84, 1.0)), shirt, "toy")
     # legs
     sw = s["swing"]
     for sg, swv in ((-1, sw[0]), (1, sw[1])):
@@ -1107,34 +1150,51 @@ def build_person(pid, seat, s, raise_side):
     sleeve_u = shirt if s["sleeve"] != "none" else skin
     sleeve_f = shirt if s["sleeve"] == "long" else skin
     for sg in (-1, 1):
-        sh = Vector((sg * 0.232 * wd, by, 0.43))
+        sh = L @ Vector((sg * 0.232 * wd, by, 0.43))
         part(ball, T(sh) @ Sc(0.088), sleeve_u)
         dynamic = (sg == raise_side)
         grp = "down" if dynamic else "static"
-        el = Vector((sg * (0.285 * wd + 0.015), by - 0.085, 0.215))
-        ha = Vector((sg * 0.165 * wd, 0.03, 0.2))
+        rest = s["rest"][0 if sg < 0 else 1]
+        if rest == "ledge":       # hand planted on the ledge beside the hip
+            el = L @ Vector((sg * (0.315 * wd + 0.01), by + 0.03, 0.25))
+            ha = Vector((sg * 0.325 * wd, by - 0.03, 0.04))
+        elif rest == "lap":       # hand resting in the lap
+            el = L @ Vector((sg * (0.275 * wd + 0.015), by - 0.1, 0.21))
+            ha = Vector((sg * 0.055, 0.0, 0.215))
+        else:                     # hand on the knee
+            el = L @ Vector((sg * (0.285 * wd + 0.015), by - 0.085, 0.215))
+            ha = Vector((sg * 0.165 * wd, 0.03, 0.2))
         limb(sh, el, 0.07, sleeve_u, "toy" if s["sleeve"] != "none" else "skin", grp)
         limb(el, ha, 0.064, sleeve_f, "toy" if s["sleeve"] == "long" else "skin", grp)
         part(ball, T(ha + Vector((0, -0.03, 0.012))) @ Sc(0.083), skin, "skin", grp)
         if dynamic:
             ox = sg * s["tilt"]
-            brim = 0.03 if s["style"] in ("sunhat", "cowboy", "bucket") else 0.0
-            el_u = Vector((sg * (0.305 * wd + brim) + ox * 0.5, by - 0.03 - s["fwd"] * 0.5, 0.8))
-            wr_u = Vector((sg * (0.325 * wd + brim) + ox, by - 0.05 - s["fwd"], 1.13))
-            hand_u = wr_u + Vector((sg * 0.008, -0.012, 0.1))
-            part(ball, T(hand_u + Vector((-sg * 0.092, -0.03, -0.045))) @ Sc(0.052), skin, "skin", "up")      # thumb
+            brim = 0.03 if st in ("sunhat", "cowboy", "bucket") else 0.0
+            # The raised arm angles away from the head so the hand never merges with hair or a hat,
+            # and each person reaches a slightly different height.
+            out, rh, bend = s["raise_out"], s["raise_h"], s["raise_bend"]
+            el_u = Vector((sg * (0.305 * wd + brim + 0.45 * out + bend) + ox * 0.5, by - 0.03 - s["fwd"] * 0.5, 0.8 + 0.4 * rh))
+            wr_u = Vector((sg * (0.325 * wd + brim + out) + ox, by - 0.05 - s["fwd"], 1.13 + rh))
+            hand_u = wr_u + Vector((sg * (0.008 + 0.25 * out), -0.012, 0.1))
+            tip_u = L @ (hand_u + Vector((0, 0, 0.142)))
+            thumb_u = L @ (hand_u + Vector((-sg * 0.092, -0.03, -0.045)))
+            el_u, wr_u, hand_u = L @ el_u, L @ wr_u, L @ hand_u
+            part(ball, T(thumb_u) @ Sc(0.052), skin, "skin", "up")      # thumb
             limb(sh, el_u, 0.082, sleeve_u, "toy" if s["sleeve"] != "none" else "skin", "up")
             limb(el_u, wr_u, 0.076, sleeve_f, "toy" if s["sleeve"] == "long" else "skin", "up")
             part(ball, T(hand_u) @ Sc((0.118, 0.085, 0.142)), skin, "skin", "up")      # open mitten palm
             info["hand_local"] = hand_u.copy()
-            info["hand_tip_local"] = hand_u + Vector((0, 0, 0.142))
+            info["hand_tip_local"] = tip_u
     if s["scarf"]:
-        part(m_torus(0.15, 0.052, 20, 8), T((0, by - 0.005, 0.535)) @ Sc((1.0, 0.92, 1.0)), accent, "cloth")
+        part(m_torus(0.15, 0.052, 20, 8), L @ T((0, by - 0.005, 0.535)) @ Sc((1.0, 0.92, 1.0)), accent, "cloth")
     # head
     hk = 1.1 if s["kid"] else 1.0
     hc = Vector((0, by - 0.012, 0.775 + (0.012 if s["kid"] else 0.0)))
-    Mh = T(hc) @ Rz(s["head_yaw"]) @ Rx(s["head_pitch"]) @ Ry(s["head_roll"]) @ Sc(hk)
-    info["head_local"] = hc.copy()
+    roll = s["head_roll_away"]
+    if st in ("sunhat", "cowboy", "bucket", "tophat", "party"):
+        roll = max(roll, 0.03)                       # tall and brimmed hats always tip away from the raised arm
+    Mh = L @ T(hc) @ Rz(s["head_yaw"]) @ Rx(s["head_pitch"]) @ Ry(-raise_side * roll) @ Sc(hk)
+    info["head_local"] = L @ hc
 
     def hp(me, loc, scl, col, mat="hair", rot=None):
         Ml = Mh @ T(loc)
@@ -1144,19 +1204,34 @@ def build_person(pid, seat, s, raise_side):
 
     hp(ball, (0, 0, 0), (0.25, 0.245, 0.245), skin, "skin")
     for sg in (-1, 1):
-        hp(m_sphere(12, 6), (sg * 0.088, -0.232, 0.012), (0.03, 0.022, 0.037), PAL["ink"], "toy")
-    # mouth: a small smile while seated, an open cheer when the hand goes up (hidden under a beard)
+        if s["eyes"] == "happy":      # closed, smiling eyes: two little arches
+            hp(m_torus(0.036, 0.0125, 10, 6, -math.pi / 2, math.pi / 2), (sg * 0.088, -0.236, -0.004), 1.0, PAL["ink"], "toy",
+               Rx(math.pi / 2))
+        else:
+            k = 1.24 if s["eyes"] == "big" else 1.0
+            hp(m_sphere(12, 6), (sg * 0.088, -0.232, 0.012), (0.03 * k, 0.022, 0.037 * k), PAL["ink"], "toy")
+        if s["cheeks"]:
+            hp(ball, (sg * 0.152, -0.187, -0.058), (0.05, 0.018, 0.038), mixc(skin, PAL["pink"], 0.42), "skin")
+    # mouth: each has their own while seated, and an open cheer when the hand goes up (hidden under a beard)
     if not s["beard"]:
         mouth_col = hexc("#7A1F2B")
-        part(m_sphere(12, 6), Mh @ T((0, -0.236, -0.082)) @ Sc((0.036, 0.016, 0.013)), mouth_col, "toy", "down")
-        part(m_sphere(12, 6), Mh @ T((0, -0.232, -0.09)) @ Sc((0.04, 0.02, 0.034)), mouth_col, "toy", "up")
+        mk = s["mouth"]
+        if mk == "grin":
+            part(m_sphere(12, 6), Mh @ T((0, -0.234, -0.086)) @ Sc((0.056, 0.016, 0.023)), mouth_col, "toy", "down")
+        elif mk == "o":
+            part(m_sphere(12, 6), Mh @ T((0, -0.236, -0.088)) @ Sc((0.022, 0.016, 0.025)), mouth_col, "toy", "down")
+        elif mk == "smirk":
+            part(m_sphere(12, 6), Mh @ T((0.03, -0.233, -0.082)) @ Ry(0.32) @ Sc((0.036, 0.016, 0.013)), mouth_col, "toy", "down")
+        else:
+            part(m_sphere(12, 6), Mh @ T((0, -0.236, -0.082)) @ Sc((0.036, 0.016, 0.013)), mouth_col, "toy", "down")
+        big = 1.22 if mk == "grin" else 1.0
+        part(m_sphere(12, 6), Mh @ T((0, -0.232, -0.09)) @ Sc((0.04 * big, 0.02, 0.034 * big)), mouth_col, "toy", "up")
     if s["glasses"]:
         for sg in (-1, 1):
             hp(m_torus(0.062, 0.014, 16, 6), (sg * 0.088, -0.247, 0.012), 1.0, PAL["ink"], "toy", Rx(math.pi / 2))
         hp(m_box(0.06, 0.02, 0.02, 0.0), (0, -0.252, 0.02), 1.0, PAL["ink"], "toy")
     if s["beard"]:
         hp(ball, (0, -0.115, -0.125), (0.19, 0.125, 0.15), hair)
-    st = s["style"]
     short = lambda col=hair: hp(ball, (0, 0.047, 0.052), (0.262, 0.262, 0.252), col)
     if st == "short":
         short()
@@ -1323,13 +1398,20 @@ def build_people():
 
 
 def set_pose(pose):
+    """down: everyone seated with hands down. up: every hand raised. mix: only --raise-first N of the shipped order."""
+    raised = set()
+    if pose == "mix":
+        with open(os.path.join(ARGS.out, "crowd.json"), encoding="utf-8") as fh:      # written by pack_crowd.py
+            raised = set(json.load(fh)["order"][:ARGS.raise_first])
+        log("mix pose raises", len(raised), "people")
     for p in PEOPLE:
+        up = pose == "up" or p["pid"] in raised
         for ob in p["down"]:
-            ob.hide_render = (pose == "up")
-            ob.hide_viewport = (pose == "up")
+            ob.hide_render = up
+            ob.hide_viewport = up
         for ob in p["up"]:
-            ob.hide_render = (pose != "up")
-            ob.hide_viewport = (pose != "up")
+            ob.hide_render = not up
+            ob.hide_viewport = not up
 
 
 def write_layout():
@@ -1345,8 +1427,9 @@ def write_layout():
                                    hand=[round(hand[0], 2), round(hand[1], 2)], tip=[round(tip[0], 2), round(tip[1], 2)],
                                    head=[round(head[0], 2), round(head[1], 2)], seat=[round(seat[0], 2), round(seat[1], 2)],
                                    depth=round(head[2], 3)))
-    stage = px((0, STAGE_Y, 0.25))
-    data["stage"] = [round(stage[0], 2), round(stage[1], 2)]
+    for key, pt in (("stage", (0, STAGE_Y, 0.25)), ("rim_top", (0, R_BACK + WALL_T * 0.5, Z_TOP + 0.2)), ("pitch_back", (0, R0, 0))):
+        q = px(pt)
+        data[key] = [round(q[0], 2), round(q[1], 2)]
     with open(os.path.join(ARGS.out, "layout%s.json" % ARGS.tag), "w") as fh:
         json.dump(data, fh, indent=1)
     xs = [d["head"][0] for d in data["people"]]

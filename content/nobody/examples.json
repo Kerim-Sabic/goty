@@ -1,0 +1,238 @@
+{
+  "end": "2026-12-28",
+  "days": 28,
+  "picks": [
+    {
+      "id": "countries",
+      "qid": "Q1000",
+      "names": {
+        "en": "Gabon",
+        "bs": "Gabon",
+        "hr": "Gabon",
+        "sr": "Габон"
+      },
+      "prior": {
+        "en": 0.059585,
+        "bs": 0.007772,
+        "hr": 0.028497,
+        "sr": 0.059585
+      },
+      "views": {
+        "en": 47460,
+        "bs": 18,
+        "hr": 168,
+        "sr": 191
+      }
+    },
+    {
+      "id": "capitals",
+      "qid": "Q3792",
+      "names": {
+        "en": "Lomé",
+        "bs": "Lomé",
+        "hr": "Lomé",
+        "sr": "Ломе"
+      },
+      "prior": {
+        "en": 0.08794,
+        "bs": 0.060606,
+        "hr": 0.195431,
+        "sr": 0.092965
+      },
+      "views": {
+        "en": 6425,
+        "bs": 3,
+        "hr": 32,
+        "sr": 31
+      }
+    },
+    {
+      "id": "states",
+      "qid": "Q1207",
+      "names": {
+        "en": "North Dakota",
+        "bs": "Sjeverna Dakota",
+        "hr": "Sjeverna Dakota",
+        "sr": "Северна Дакота"
+      },
+      "prior": {
+        "en": 0.01,
+        "bs": 0.01,
+        "hr": 0.01,
+        "sr": 0.05
+      },
+      "views": {
+        "en": 32310,
+        "bs": 8,
+        "hr": 42,
+        "sr": 85
+      }
+    },
+    {
+      "id": "elements",
+      "qid": "Q1853",
+      "names": {
+        "en": "thulium",
+        "bs": "tulij",
+        "hr": "tulij",
+        "sr": "тулијум"
+      },
+      "prior": {
+        "en": 0.038136,
+        "bs": 0.050847,
+        "hr": 0.033898,
+        "sr": 0.139831
+      },
+      "views": {
+        "en": 3309,
+        "bs": 5,
+        "hr": 8,
+        "sr": 18
+      }
+    },
+    {
+      "id": "eu",
+      "qid": "Q214",
+      "names": {
+        "en": "Slovakia",
+        "bs": "Slovačka",
+        "hr": "Slovačka",
+        "sr": "Словачка"
+      },
+      "prior": {
+        "en": 0.018519,
+        "bs": 0.055556,
+        "hr": 0.240741,
+        "sr": 0.055556
+      },
+      "views": {
+        "en": 81632,
+        "bs": 69,
+        "hr": 831,
+        "sr": 825
+      }
+    }
+  ],
+  "spelling": [
+    {
+      "id": "countries",
+      "text": "Frnace",
+      "kind": "transpose",
+      "qid": "Q142"
+    },
+    {
+      "id": "countries",
+      "text": "Hrvtska",
+      "kind": "delete",
+      "qid": "Q224"
+    },
+    {
+      "id": "capitals",
+      "text": "Сарајевоо",
+      "kind": "insert",
+      "qid": "Q11194"
+    },
+    {
+      "id": "kitchen",
+      "text": "Žlisa",
+      "kind": "substitute",
+      "qid": "Q81895"
+    },
+    {
+      "id": "countries",
+      "text": "Španjolska",
+      "kind": "exact",
+      "qid": "Q29"
+    },
+    {
+      "id": "countries",
+      "text": "Spanjolska",
+      "kind": "fold",
+      "qid": "Q29"
+    },
+    {
+      "id": "countries",
+      "text": "Nemačka",
+      "kind": "fold",
+      "qid": "Q183"
+    },
+    {
+      "id": "countries",
+      "text": "Iran",
+      "kind": "exact",
+      "qid": "Q794"
+    },
+    {
+      "id": "countries",
+      "text": "Iraq",
+      "kind": "exact",
+      "qid": "Q796"
+    },
+    {
+      "id": "countries",
+      "text": "Ira",
+      "kind": "ambiguous",
+      "qid": null
+    },
+    {
+      "id": "presidents",
+      "text": "Bush",
+      "kind": "ambiguous",
+      "qid": null
+    },
+    {
+      "id": "countries",
+      "text": "Congo",
+      "kind": "ambiguous",
+      "qid": null
+    },
+    {
+      "id": "flightless",
+      "text": "Kakapo",
+      "kind": "fold",
+      "qid": "Q179959"
+    },
+    {
+      "id": "flightless",
+      "text": "Noj",
+      "kind": "exact",
+      "qid": "Q17592"
+    },
+    {
+      "id": "flightless",
+      "text": "Ostrich",
+      "kind": "exact",
+      "qid": "Q17592"
+    },
+    {
+      "id": "flightless",
+      "text": "Somalijski noj",
+      "kind": "exact",
+      "qid": "Q1988064"
+    },
+    {
+      "id": "flightless",
+      "text": "царски пингвин",
+      "kind": "fold",
+      "qid": "Q9147"
+    },
+    {
+      "id": "instruments",
+      "text": "Guitar",
+      "kind": "exact",
+      "qid": "Q6607"
+    },
+    {
+      "id": "elements",
+      "text": "O",
+      "kind": "exact",
+      "qid": "Q629"
+    },
+    {
+      "id": "kitchen",
+      "text": "Kasika",
+      "kind": "fold",
+      "qid": "Q81895"
+    }
+  ]
+}
