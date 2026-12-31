@@ -176,6 +176,55 @@ await onEachStore(test, it => {
     assert.equal((await ann({op: 'siege.join', size: 1, bots: true})).match.id !== m.id, true)
   })
 
+  it('offers a finished Siege only to its own seats until Continue or the next join', async s => {
+    const ann = s.as(u.ann), bob = s.as(u.bob), cy = s.as(u.cy)
+    const {match: lobby} = await ann({op:'siege.join', size:1})
+    const {match: live} = await bob({op:'siege.join', size:1})
+    assert.equal(live.id, lobby.id)
+    const hello = user => user({op:'hello'})
+    const check = async (user, active, finished) => {
+      const info = await hello(user)
+      assert.deepEqual([info.siege, info.siegeResult],[active, finished])
+    }
+    await check(ann, live.id, undefined)
+    s.clock.set(live.startAt + SIEGE_MS + 1)
+    await check(ann, null, live.id) // nobody polled the last turn
+    await check(bob, null, live.id)
+    await check(cy, null, undefined)
+    const read = {op:'siege.state',match:live.id}
+    assert.equal((await cy(read)).error,'match')
+    const verdict = (await ann(read)).match
+    assert.equal(verdict.status,'done')
+    assert.ok(verdict.state.ended)
+    await check(ann, null, live.id) // a state reply can still get lost
+    const ack = {op:'siege.leave',match:live.id}
+    assert.equal((await ann(ack)).ok,true)
+    await check(ann, null, undefined)
+    await check(bob, null, live.id)
+    assert.deepEqual((await ann(read)).match,verdict)
+    const {match: next} = await bob({op:'siege.join',size:5})
+    assert.notEqual(next.id,live.id)
+    assert.equal((await bob(ack)).ok,true)
+    await check(bob, next.id, undefined) // acknowledgement raced a newer join
+    assert.equal((await ann(ack)).ok,true)
+    await check(ann, null, undefined)
+  })
+
+  it('times out the result offer one day after the actual finish and omits abandoned lobbies', async s => {
+    const ann = s.as(u.ann), bob = s.as(u.bob)
+    await bob({op:'siege.join',size:5})
+    const {match} = await ann({op:'siege.join',size:1,bots:true})
+    s.clock.set(match.startAt + SIEGE_MS + 1)
+    const final = (await ann({op:'siege.state',match:match.id})).match
+    const info = await bob({op:'hello'})
+    assert.equal(info.siege,null)
+    assert.equal(info.siegeResult,undefined)
+    s.clock.set(match.startAt + final.state.at + DAY - 1)
+    assert.equal((await ann({op:'hello'})).siegeResult,match.id)
+    s.clock.tick(1)
+    assert.equal((await ann({op:'hello'})).siegeResult,undefined)
+  })
+
   it('seats humans only, and fills with bots only when every seated player agreed', async s => {
     const ann = s.as(u.ann), bob = s.as(u.bob), cy = s.as(u.cy), dee = s.as(u.dee)
     const a = (await ann({op: 'siege.join', size: 1})).match

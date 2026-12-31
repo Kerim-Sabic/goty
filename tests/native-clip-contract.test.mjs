@@ -34,6 +34,19 @@ test('size, rate and frame count match between JS, Android and iOS', () => {
   assert.equal(W % 16 + H % 16, 0, 'H.264 macroblock-aligned')
 })
 
+test('both native fallbacks understand the optional full portrait and accept older timelines', () => {
+  const apple = read(M + 'ios/Scene.swift')
+  assert.match(scene, /plan\.optJSONObject\("card"\) \?: return frame\(FRAMES - 1\)/)
+  assert.match(apple, /let card: Card\?/)
+  for (const k of ['key', 'uri', 'layers']) {
+    assert.ok(scene.includes('("' + k + '")'))
+    assert.ok(apple.includes('card.' + k))
+  }
+  assert.ok(apple.includes('draw(script.frames.count - 1, in: context)'))
+  assert.ok(apple.includes('try drawCard(in: renderer.cgContext)'))
+  assert.ok(scene.includes('val image = still()'))
+})
+
 test('the shared folder and FileProvider authority line up with the JS URL check', () => {
   const manifest = read(M + 'android/src/main/AndroidManifest.xml'), paths = read(M + 'android/src/main/res/xml/witlands_clip_paths.xml')
   assert.match(manifest, /android:authorities="\$\{applicationId\}\.witlandsclip"/)

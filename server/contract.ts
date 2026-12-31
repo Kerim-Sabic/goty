@@ -144,6 +144,8 @@ export type Answers = {
   'hello': {
     scaleSchedule?: import('../packages/game-core/scaleRevision.ts').ScaleSchedule
     user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number
+    /** A completed seat for up to a day, until siege.leave or the next match. */
+    siegeResult?: string
     /** This player's own unfinished attack or ruin round in the current realm, while it can still be finished.
      * Ask war.attack or war.raid for the same hex to get its ticket back. Absent otherwise. */
     war?: {hex: number, kind: 'war' | 'raid', expiresAt: number}

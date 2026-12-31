@@ -20,6 +20,7 @@ for (const [key, name] of Object.entries({
 }
 for (const [key, file] of Object.entries({
   './Moment': 'src/Moment.tsx', './clip': 'src/clip.native.ts', './clip.ts': 'src/clip.ts',
+  './clipGround.ts': 'src/clipGround.ts',
   './nativeMoment': 'src/nativeMoment.ts', './challengeCopy.ts': 'src/challengeCopy.ts',
   '../packages/game-core/realmWardrobe.ts': 'packages/game-core/realmWardrobe.ts',
   ...Object.fromEntries(['cloud','petal','meridian','ember','frost','sunken'].map(family =>
@@ -51,6 +52,7 @@ function mount({platform, locale, hasEncoder}) {
     links:[], media:[], cancelled:[], spoken:[], renders:0,
     codec:'mp4', reply:platform==='android'?'opened':'shared',
   }
+  const still = locale==='sr'||locale==='en'
   const live = new Set()
   const encoder = {
     reserve:id=>{ live.add(id);return true },
@@ -61,6 +63,10 @@ function mount({platform, locale, hasEncoder}) {
       trace.renders++
       const scene=JSON.parse(data)
       if(scene.frames.length!==150 || !scene.files['icons/dais'])throw Error('missing scene')
+      const hero='wardrobe/knight-0'
+      const figure=scene.frames[0].find(a=>a.key===(still?hero:hero+'-cheer'))
+      if(!figure?.contacts?.length)throw Error('missing ground')
+      if(still?scene.card!==undefined:scene.card?.uri!=='file:///cache/'+hero+'.webp')throw Error('wrong portrait')
       if(trace.codec==='pause')await new Promise(resolve=>{window.late=resolve})
       live.delete(id)
       if(trace.codec==='error')throw Error('simulated encoder error')
@@ -90,7 +96,7 @@ function mount({platform, locale, hasEncoder}) {
   cache.set('./Motion',{Frame:()=>null,useTimeline:()=>0})
   cache.set('./Realms',{SkyWorld:()=>null})
   cache.set('./ui',{CTA:button,Pic:()=>null,T:view,Tap:button,
-    useScreen:()=>({w:320,h:568,calm:true,large:true,reduced:true})})
+    useScreen:()=>({w:320,h:568,calm:still,large:true,reduced:still})})
   const {Moment}=use('./Moment')
   window.draw=score=>root.render(h(Moment,{locale,title:'To Scale',game:'scale',score,mode:'daily',
     href:'witlands://play?game=scale',world:1,hero:'wardrobe/knight-0',exit:()=>{}}))

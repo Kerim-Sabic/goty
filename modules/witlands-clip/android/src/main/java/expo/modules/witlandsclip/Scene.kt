@@ -3,6 +3,7 @@ package expo.modules.witlandsclip
 import android.content.Context
 import android.graphics.*
 import android.net.Uri
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import kotlin.math.min
@@ -28,12 +29,15 @@ private fun asset(context: Context, path: String): Bitmap {
   return requireNotNull(bitmap)
 }
 
-internal class Scene(context: Context, json: String) {
+internal class Scene(private val context: Context, json: String) {
   private val plan = JSONObject(json)
   private val frames = plan.getJSONArray("frames")
   private val images = mutableMapOf<String, Bitmap>()
   private val output = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
   private val canvas = Canvas(output)
+  private val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    shader = RadialGradient(0f, 0f, 1f, 0xFF0C1C34.toInt(), 0x000C1C34, Shader.TileMode.CLAMP)
+  }
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
     typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
     textAlign = Paint.Align.CENTER
@@ -48,8 +52,21 @@ internal class Scene(context: Context, json: String) {
 
   private fun JSONObject.number(key: String) = getDouble(key).toFloat()
 
-  fun frame(index: Int): Bitmap {
-    val layers = frames.getJSONArray(index)
+  private fun contacts(spots: JSONArray) {
+    for (i in 0 until spots.length()) {
+      val spot = spots.getJSONObject(i)
+      shade.alpha = (255 * spot.number("alpha")).toInt()
+      canvas.save()
+      canvas.translate(spot.number("x"), spot.number("y"))
+      canvas.scale(spot.number("rx"), spot.number("ry"))
+      canvas.drawCircle(0f, 0f, 1f, shade)
+      canvas.restore()
+    }
+  }
+
+  fun frame(index: Int): Bitmap = draw(frames.getJSONArray(index))
+
+  private fun draw(layers: JSONArray): Bitmap {
     for (i in 0 until layers.length()) {
       val a = layers.getJSONObject(i)
       val y = a.number("y")
@@ -63,6 +80,7 @@ internal class Scene(context: Context, json: String) {
           paint.shader = null
         }
         "art" -> {
+          a.optJSONArray("contacts")?.let(::contacts)
           val image = images.getValue(a.getString("key"))
           val cols = a.getInt("cols")
           val cell = a.getInt("cell")
@@ -93,8 +111,24 @@ internal class Scene(context: Context, json: String) {
     return output
   }
 
+  // Decode the optional portrait only when video encoding falls back to a PNG.
+  private fun still(): Bitmap {
+    val card = plan.optJSONObject("card") ?: return frame(FRAMES - 1)
+    val key = card.optString("key")
+    val layers = card.optJSONArray("layers") ?: return frame(FRAMES - 1)
+    if (key.isEmpty() || key in images || layers.length() == 0) return frame(FRAMES - 1)
+    val portrait = try { asset(context, card.getString("uri")) }
+      catch (_: Exception) { return frame(FRAMES - 1) }
+    images[key] = portrait
+    return try { draw(layers) } finally {
+      images.remove(key)
+      portrait.recycle()
+    }
+  }
+
   fun card(file: File) {
-    file.outputStream().use { check(frame(FRAMES - 1).compress(Bitmap.CompressFormat.PNG, 100, it)) }
+    val image = still()
+    file.outputStream().use { check(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
   }
 
   fun release() {

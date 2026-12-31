@@ -334,6 +334,7 @@ export const labels:Phrase[]=[
  ['Join a shared realm','Uđi u zajednički svijet','Uđi u zajednički svijet','Уђи у заједнички свет'],
  ['Quick messages','Brze poruke','Brze poruke','Брзе поруке'],
  ['Crew battle','Bitka ekipa','Bitka ekipa','Битка екипа'],
+ ['View battle result','Rezultat bitke','Rezultat bitke','Резултат битке'],
  ['Return to battle','Nazad u bitku','Natrag u bitku','Назад у битку'],
  ['Duel room','Soba za dvoboj','Soba za dvoboj','Соба за двобој'],
  ['Race live or send a round.','Utrkuj se uživo ili pošalji rundu.','Utrkuj se uživo ili pošalji rundu.','Тркај се уживо или пошаљи рунду.'],

@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { makeScene } from '../src/nativeMoment.ts'
 
-const out = 'tools/nativeMomentProof/'
+const out = process.env.MOMENT_PROOF ? process.env.MOMENT_PROOF + '/' : 'tools/nativeMomentProof/'
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch()
 try {
@@ -42,6 +42,18 @@ try {
           c.fillStyle = g
           c.fillRect(0, a.y, 720, a.h)
         } else if (a.kind === 'art') {
+          for (const spot of a.contacts ?? []) {
+            c.save()
+            c.translate(spot.x, spot.y)
+            c.scale(spot.rx, spot.ry)
+            const shade = c.createRadialGradient(0, 0, 0, 0, 0, 1)
+            shade.addColorStop(0, '#0C1C34')
+            shade.addColorStop(1, '#0C1C3400')
+            c.globalAlpha = spot.alpha
+            c.fillStyle = shade
+            c.fillRect(-1, -1, 2, 2)
+            c.restore()
+          }
           const img = images[a.key]
           const w = img.width / a.cols, h = img.height / a.rows
           const f = Math.min(a.w / w, a.h / h)

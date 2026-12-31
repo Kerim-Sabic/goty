@@ -30,6 +30,10 @@ test('all realms, games and locales use real packaged artwork and allowlisted la
   for (const locale of ['en','bs','hr','sr']) for (const game of GAME_ORDER) for (let world = 0; world < 6; world++) {
     const scene = makeScene({ ...input, locale, game, world })
     scene.keys.forEach(asset)
+    assert.equal(scene.card.key, input.hero)
+    assert.ok(scene.card.layers.some(a => a.text === getMomentCopy(locale).games[game]))
+    assert.ok(scene.card.layers.some(a => a.text === '94'))
+    assert.ok(!JSON.stringify(scene.card).includes('SECRET'))
     assert.deepEqual([scene.width, scene.height, scene.fps, scene.frames.length], [720,1280,30,150])
     const frame = scene.frames.at(-1)
     assert.ok(frame.some(a => a.text === getMomentCopy(locale).games[game]))
@@ -63,6 +67,14 @@ test('every earned outfit supplies a portrait and its own twelve poses to native
       const key = reduced ? look.art : look.cheer
       asset(key)
       assert.ok(scene.keys.includes(key))
+      if (reduced) assert.equal(scene.card, undefined)
+      else {
+        assert.ok(!scene.keys.includes(look.art))
+        assert.equal(scene.card.key, look.art)
+        assert.deepEqual(scene.card.layers, makeScene({ ...input, hero: look.art, reduced: true }).frames[0])
+        assert.ok(scene.card.layers.some(a => a.key === look.art && a.cols === 1 && a.rows === 1))
+        assert.ok(!scene.card.layers.some(a => a.key === look.cheer))
+      }
       const poses = scene.frames.map(frame => frame.find(layer => layer.key === key)?.cell)
       assert.ok(!poses.includes(undefined))
       assert.equal(new Set(poses).size, reduced ? 1 : 12)
@@ -88,7 +100,8 @@ function mock(ext = 'mp4', count = ext === 'mp4' ? 150 : 1) {
     state.listener = listener
     return { remove() { state.removed = true } }
   }, async render(id, json) {
-    const { files, frames } = JSON.parse(json)
+    state.plan = JSON.parse(json)
+    const { files, frames } = state.plan
     assert.equal(frames.length, 150)
     assert.equal(files['icons/dais'], asset('icons/dais'))
     state.listener({ id: 'another-job', frames: 128 })
@@ -106,12 +119,74 @@ test('file metadata, per-job progress and card fallback', async () => {
     const result = await encodeMoment(bridge, asset, input, { onProgress: p => log.push(p.ratio) })
     assert.equal(result.ok, true)
     assert.equal(result.fallbackUsed, ext === 'png')
+    assert.equal(bridge.plan.card.uri, asset(input.hero))
+    assert.equal(bridge.plan.files[input.hero], undefined)
+    assert.ok(bridge.plan.files[input.hero + '-cheer'])
     assert.equal(result.asset.ext, ext)
     assert.equal(result.asset.durationMs, ext === 'png' ? 0 : 5000)
     assert.equal(result.asset.framesRendered, ext === 'png' ? 1 : 150)
     assert.equal(bridge.removed, true)
     assert.deepEqual(log, [0, .5, 1])
   }
+})
+
+test('the optional portrait can fail without losing the movie or its final-frame fallback', async () => {
+  for (const ext of ['png', 'mp4']) for (const unavailable of [
+    () => { throw Error('no portrait') }, () => Promise.reject(Error('missing photo')),
+  ]) {
+    const bridge = mock(ext)
+    const load = key => key === input.hero ? unavailable() : asset(key)
+    assert.equal((await encodeMoment(bridge, load, input)).ok, true)
+    assert.equal(bridge.plan.card, undefined)
+    assert.equal(bridge.plan.frames.length, 150)
+    assert.equal(bridge.plan.files[input.hero + '-cheer'], asset(input.hero + '-cheer'))
+    assert.ok(bridge.plan.frames[149].some(layer => layer.text === '94'))
+    // In reduced motion the portrait is the movie, so it remains mandatory.
+    assert.equal((await encodeMoment(mock(ext), load, { ...input, reduced: true })).reason, 'failed')
+  }
+})
+
+test('waiting for optional PNG art is bounded and immediately cancellable', async () => {
+  const load = key => key === input.hero ? new Promise(() => {}) : asset(key)
+  const ac = new AbortController()
+  const abandoned = mock()
+  const started = encodeMoment(abandoned, load, input, { signal: ac.signal })
+  ac.abort()
+  assert.equal((await started).reason, 'cancelled')
+  assert.equal(abandoned.plan, undefined)
+  const running = mock()
+  const result = await encodeMoment(running, load, input)
+  assert.equal(result.ok, true)
+  assert.equal(running.plan.card, undefined)
+  assert.equal(running.plan.frames.length, 150)
+})
+
+test('the platform contact stays put while the pose changes', () => {
+  for (const {looks} of collections) for (const look of looks.slice(0,4)) {
+    const {frames, card} = makeScene({...input, hero: look.art})
+    const contacts = card.layers.find(layer => layer.key === look.art).contacts
+    assert.equal(contacts.length, 2)
+    assert.ok(contacts[0].x < contacts[1].x)
+    for (const frame of frames) {
+      const spots = frame.find(layer => layer.key === look.cheer).contacts
+      assert.equal(spots.length, 2)
+      for (const spot of spots) {
+        assert.ok(spot.x - spot.rx >= 120 && spot.x + spot.rx <= 600)
+        assert.ok(spot.y - spot.ry > 625 && spot.y + spot.ry < 820)
+        assert.ok(spot.alpha > 0 && spot.alpha < .6)
+      }
+    }
+  }
+})
+
+test('reduced motion exports the portrait once with no separate fallback payload', async () => {
+  const bridge = mock('png')
+  const loaded = []
+  const result = await encodeMoment(bridge, key => { loaded.push(key); return asset(key) }, { ...input, reduced: true })
+  assert.equal(result.ok, true)
+  assert.equal(bridge.plan.card, undefined)
+  assert.deepEqual(loaded.filter(key => key.startsWith(input.hero)), [input.hero])
+  assert.equal(bridge.plan.files[input.hero], asset(input.hero))
 })
 
 test('absent module, broken asset, partial MP4 and cancellation never return success', async () => {

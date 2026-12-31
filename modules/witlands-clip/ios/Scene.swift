@@ -2,7 +2,12 @@ import UIKit
 
 enum ClipError: Error { case scene, codec, cancelled, file }
 
+private struct Contact: Decodable {
+  let x, y, rx, ry, alpha: CGFloat
+}
+
 private struct Layer: Decodable {
+  let contacts: [Contact]?
   let kind: String
   let y: CGFloat
   let x, h, w, size, width, alpha: CGFloat?
@@ -10,10 +15,16 @@ private struct Layer: Decodable {
   let rows, cols, cell: Int?
 }
 
+private struct Card: Decodable {
+  let key, uri: String
+  let layers: [Layer]
+}
+
 private struct Script: Decodable {
   let width, height, fps: Int
   let files: [String: String]
   let frames: [[Layer]]
+  let card: Card?
 }
 
 private func tint(_ hex: String) -> UIColor {
@@ -27,6 +38,9 @@ private func tint(_ hex: String) -> UIColor {
 // Decode and slice once per export. The graphics context always uses UIKit coordinates.
 final class Scene {
   private let script: Script
+  private let shade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                 colors: [tint("#FF0C1C34").cgColor, tint("#000C1C34").cgColor] as CFArray,
+                                 locations: nil)
   private var images: [String: UIImage] = [:]
   private var crops: [String: UIImage] = [:]
   let bounds = CGRect(x: 0, y: 0, width: 720, height: 1280)
@@ -60,11 +74,26 @@ final class Scene {
   }
 
   func draw(_ index: Int, in context: CGContext) throws {
+    try drawLayers(script.frames[index], in: context)
+  }
+
+  private func drawLayers(_ layers: [Layer], in context: CGContext) throws {
     context.interpolationQuality = .high
-    for layer in script.frames[index] {
+    for layer in layers {
       let x = layer.x ?? 0, y = layer.y
       switch layer.kind {
       case "art":
+        if let spots = layer.contacts, let shade {
+          for spot in spots {
+            context.saveGState()
+            context.translateBy(x: spot.x, y: spot.y)
+            context.scaleBy(x: spot.rx, y: spot.ry)
+            context.setAlpha(spot.alpha)
+            context.drawRadialGradient(shade, startCenter: .zero, startRadius: 0,
+                                       endCenter: .zero, endRadius: 1, options: [])
+            context.restoreGState()
+          }
+        }
         let img = try image(layer)
         let factor = min((layer.w ?? 0) / img.size.width, (layer.h ?? 0) / img.size.height)
         let w = factor * img.size.width, h = factor * img.size.height
@@ -98,13 +127,25 @@ final class Scene {
     }
   }
 
+  private func drawCard(in context: CGContext) throws {
+    // Older plans and reduced motion already have a complete final frame.
+    guard let card = script.card, !card.layers.isEmpty, !card.key.isEmpty,
+          images[card.key] == nil, let url = URL(string: card.uri), url.isFileURL,
+          let portrait = UIImage(contentsOfFile: url.path) else {
+      return try draw(script.frames.count - 1, in: context)
+    }
+    images[card.key] = portrait
+    defer { images[card.key] = nil }
+    try drawLayers(card.layers, in: context)
+  }
+
   func card(_ url: URL) throws {
     let format = UIGraphicsImageRendererFormat()
     format.scale = 1
     format.opaque = true
     var failure: Error?
     let data = UIGraphicsImageRenderer(bounds: bounds, format: format).pngData { renderer in
-      do { try draw(149, in: renderer.cgContext) } catch { failure = error }
+      do { try drawCard(in: renderer.cgContext) } catch { failure = error }
     }
     if let failure { throw failure }
     try data.write(to: url, options: .atomic)

@@ -8,6 +8,11 @@ Open the address printed in the window. It starts at [port 8150](http://127.0.0.
 2. Open **Play** to try the eight games. Use the arrows or tap a miniature. A chest unlocks after three completed rounds. Find it under **Hero**.
 3. Open **Crew** to join a campaign or try Siege. In **Settings**, try Calm, bigger text or a different language.
 
+## Practise without changing your campaign
+
+- In **Play → To Scale → Endless**, choose **Metre challenge**. Estimate five objects against a metre stick. The middle score counts.
+- In **Play → Perfect → Endless**, choose **Precision practice**. Try three tasks, then retry the weakest one and compare the two attempts. The first score stays put. Calm leaves out the stopwatch.
+
 ## Help Pip cross the canal
 
 Add `?expedition=survey` to the address in the browser. If the server opened at 8150, use [Petalreach](http://127.0.0.1:8150/?expedition=survey). Compare the brass rail with the gap, lock your estimate and watch Pip cross. Fill the garden path through the numbered gates, then decorate the market with a word or picture. Choose a free Canal Keeper. You can also unlock the collection with three measurements at `?expedition=1`. The four Festival outfits and lantern finish are private previews.
@@ -19,6 +24,8 @@ To compare estimates, choose **Invite a friend** on a locked crossing. Copy the 
 Use two independent browser profiles or different browsers. Two tabs in a single profile share a seat. In Play, select a game, tap **Play with friends** and create a five-seat room. Open its invite on the other profile and join. The host starts the round. Both profiles must connect to the same local host. Keep the server running through the match.
 
 If you see **Loading island…** for ten seconds, use **Reload island** when your connection returns. The browser can keep one local copy of the graphics engine (about 8 MB) to speed up return visits. You still need the local server to play.
+
+If you lose the last reply in a live Siege, reopen **Crew → Siege** in the same browser profile. Choose **View battle result** to see both sides. The result link stays available for up to one day while the server is running. Continue or a new live match clears the link.
 
 Local multiplayer uses a temporary cookie and in-memory match data. Stopping the server ends shared sessions. The personal map, wardrobe and history stay in each browser profile. Stop the server with Ctrl+C. Use a fresh browser profile to start over safely. No sign-up, public hosting or live checkout is required.
 

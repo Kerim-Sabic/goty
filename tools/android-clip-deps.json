@@ -1,0 +1,875 @@
+{
+ "about": "Every archive has a SHA-256 checksum. AAR entries also pin the extracted classes.jar. Use tools/android-clip-check.py with its documented cache layout.",
+ "versions": {
+  "expo-modules-core": "58.2.4",
+  "react-native": "0.88.2",
+  "jvmTarget": 17,
+  "jdk": 21,
+  "node": "22.6"
+ },
+ "artifacts": [
+  {
+   "group": "com.facebook.react",
+   "name": "react-android",
+   "version": "0.88.2",
+   "file": "react-android-0.88.2-release.aar",
+   "dir": "maven",
+   "sha256": "4713ca60c27a9c80dc0c6205074983c33fc167a28636733b88aca1fa6b47a08e",
+   "use": [
+    "compile"
+   ],
+   "classes": "332cbb763c0d6227d93338111f1a4e17e00d0a085563af3b44de330ddb314249"
+  },
+  {
+   "group": "io.github.expo",
+   "name": "expo-modules-v2-react",
+   "version": "0.3.0",
+   "file": "expo-modules-v2-react-0.3.0.aar",
+   "dir": "maven",
+   "sha256": "911193e378f4dbabe7ec4bd1878495d2f2de2b87f2a7f113858ea8d52ebf20b1",
+   "use": [
+    "compile"
+   ],
+   "classes": "962ee00cf64e167bc02ad1eb3d02abc20b51dccff78e867e620a108351141408"
+  },
+  {
+   "group": "io.github.expo.kolibri",
+   "name": "runtime",
+   "version": "0.3.0",
+   "file": "runtime-0.3.0.jar",
+   "dir": "maven",
+   "sha256": "adf456eb170b4986e46ec243aaa823de5510c72549f4b119847f37c6e4cab792",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "io.github.expo.kolibri",
+   "name": "kolibri-android",
+   "version": "0.3.0",
+   "file": "kolibri-android-0.3.0.aar",
+   "dir": "maven",
+   "sha256": "ba451260c71b12b3d27115be215bb0f91d0793242213262a042b85f407d11555",
+   "use": [
+    "compile"
+   ],
+   "classes": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
+  },
+  {
+   "group": "io.github.expo.pika",
+   "name": "pika-api",
+   "version": "1.1.0",
+   "file": "pika-api-1.1.0.jar",
+   "dir": "maven",
+   "sha256": "61e8446172bee3fdfd1e445d8947d7dd269cc048434cfc1a5f2a26f651865640",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "com.facebook.fbjni",
+   "name": "fbjni",
+   "version": "0.7.0",
+   "file": "fbjni-0.7.0.aar",
+   "dir": "maven",
+   "sha256": "7e319ae110ac5e5ef18904170aea5c3e753e915d196699d7fd39d36c8e1dfe36",
+   "use": [
+    "compile"
+   ],
+   "classes": "b567331004add86eb35b2bca4208499decdff97e91c40f59e224ac0e09dec09a"
+  },
+  {
+   "group": "com.facebook.soloader",
+   "name": "soloader",
+   "version": "0.12.1",
+   "file": "soloader-0.12.1.aar",
+   "dir": "maven",
+   "sha256": "5bc6e15d712f90a0a3890d22db0eef5fe89ef3fcb3ae8aa1f8f6a6d99547c892",
+   "use": [
+    "compile"
+   ],
+   "classes": "992cef8d4f77e447c645bf84c17a080c78bc5440fd38cfab1f880dccb18748c8"
+  },
+  {
+   "group": "com.facebook.soloader",
+   "name": "nativeloader",
+   "version": "0.12.1",
+   "file": "nativeloader-0.12.1.jar",
+   "dir": "maven",
+   "sha256": "971ded86009c0ac56fb2275e128f852e7dcbc41a40cd799688f8a1aebde5195d",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "com.google.code.findbugs",
+   "name": "jsr305",
+   "version": "3.0.2",
+   "file": "jsr305-3.0.2.jar",
+   "dir": "maven",
+   "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "com.squareup.okio",
+   "name": "okio",
+   "version": "2.9.0",
+   "file": "okio-2.9.0.jar",
+   "dir": "maven",
+   "sha256": "b9255c163b7edc0b8406559d66579c6c32dea01f691943bac5d3fdbd10f69b44",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "com.squareup.okhttp3",
+   "name": "okhttp",
+   "version": "4.9.2",
+   "file": "okhttp-4.9.2.jar",
+   "dir": "maven",
+   "sha256": "3b2ee1b768c1df28c30d2fe6b38dda4d2c519210e30ca3d27950618c563c92de",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "javax.inject",
+   "name": "javax.inject",
+   "version": "1",
+   "file": "javax.inject-1.jar",
+   "dir": "maven",
+   "sha256": "91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff",
+   "use": [
+    "compile",
+    "test"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlin",
+   "name": "kotlin-stdlib",
+   "version": "2.2.10",
+   "file": "kotlin-stdlib-2.2.10.jar",
+   "dir": "maven",
+   "sha256": "9c67cc79efd6b9215b49d2a4308f5f3433537376c7c88e89bdd6729bd096e61a",
+   "use": [
+    "compile",
+    "test"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlin",
+   "name": "kotlin-reflect",
+   "version": "2.2.10",
+   "file": "kotlin-reflect-2.2.10.jar",
+   "dir": "maven",
+   "sha256": "c48db4f8cd1bfd67f72d59255065fb41bfda43ca2942dac4d9deb897aa126ba4",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlinx",
+   "name": "kotlinx-coroutines-android",
+   "version": "1.10.2",
+   "file": "kotlinx-coroutines-android-1.10.2.jar",
+   "dir": "maven",
+   "sha256": "e713f1f874244115a07571065cffa0f24f5e78300e9720fea16de3af1d75fd41",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlinx",
+   "name": "kotlinx-coroutines-core-jvm",
+   "version": "1.10.2",
+   "file": "kotlinx-coroutines-core-jvm-1.10.2.jar",
+   "dir": "maven",
+   "sha256": "5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "androidx.annotation",
+   "name": "annotation-jvm",
+   "version": "1.9.1",
+   "file": "annotation-jvm-1.9.1.jar",
+   "dir": "maven",
+   "sha256": "1e343917ebf27ba96fe4dc52b1cad7fd32b738fbc6355bb6cd5b3b305d7212d0",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "androidx.annotation",
+   "name": "annotation-experimental",
+   "version": "1.5.1",
+   "file": "annotation-experimental-1.5.1.aar",
+   "dir": "maven",
+   "sha256": "323a119b32e91d44e932fb97ed28eb568ca2a9d3ba57ec09392074b5c5e24ad4",
+   "use": [
+    "compile"
+   ],
+   "classes": "038d50fe3bff2396425d537aefec35e648e3cab244db9377c72f45a2ca0f9af1"
+  },
+  {
+   "group": "androidx.core",
+   "name": "core-ktx",
+   "version": "1.17.0",
+   "file": "core-ktx-1.17.0.aar",
+   "dir": "maven",
+   "sha256": "4d23190b8623b8abb3c5247a0a7727eca347062d026335c427a09e82711b15f8",
+   "use": [
+    "compile"
+   ],
+   "classes": "927a5f1a4f8159b93325e6e0f5250d8a13508353875881b5ff3ce09d69af606e"
+  },
+  {
+   "group": "androidx.appcompat",
+   "name": "appcompat",
+   "version": "1.7.0",
+   "file": "appcompat-1.7.0.aar",
+   "dir": "maven",
+   "sha256": "67189713b30a3fab6971713cc5fab1cb7f022bcf648a257563715c91d719d584",
+   "use": [
+    "compile"
+   ],
+   "classes": "036566c1bf780cd8a8759713820203bb219a4bebfb1c6de551625cf3b879656e"
+  },
+  {
+   "group": "androidx.activity",
+   "name": "activity",
+   "version": "1.10.1",
+   "file": "activity-1.10.1.aar",
+   "dir": "maven",
+   "sha256": "b62b528c917de9be497eb6f88830197c20e9d21267c3916c613492e5ee837d4d",
+   "use": [
+    "compile"
+   ],
+   "classes": "d19ee4f4c616611d74d4908531caa6f81bd97cb0a2d8a96fc08cfad3b1f50076"
+  },
+  {
+   "group": "androidx.core",
+   "name": "core",
+   "version": "1.17.0",
+   "file": "core-1.17.0.aar",
+   "dir": "maven",
+   "sha256": "e1bd22bbcf5cee3a992dedb7d2d3c3b31c9f761c01e56d00ea443c8aaa981182",
+   "use": [
+    "compile"
+   ],
+   "classes": "168ce07232dad99dc06183c19373ab7023768b3db8cf5d4a211348264a23de40"
+  },
+  {
+   "group": "androidx.collection",
+   "name": "collection-jvm",
+   "version": "1.4.4",
+   "file": "collection-jvm-1.4.4.jar",
+   "dir": "maven",
+   "sha256": "539a43428df8a337622fb781401f5f0cdcd52d8b3615f0085af51c90002ff333",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "androidx.fragment",
+   "name": "fragment",
+   "version": "1.8.9",
+   "file": "fragment-1.8.9.aar",
+   "dir": "maven",
+   "sha256": "12de5b89ab6641c1d8da82b63dc816652622b06d2781b949b6fbd2dff9fac492",
+   "use": [
+    "compile"
+   ],
+   "classes": "ec81057c3ff8b1733ec889c03ea2f4284a448deca9fc890b10ce85844dd134d6"
+  },
+  {
+   "group": "androidx.lifecycle",
+   "name": "lifecycle-common-jvm",
+   "version": "2.9.2",
+   "file": "lifecycle-common-jvm-2.9.2.jar",
+   "dir": "maven",
+   "sha256": "37d89b2101f074ac6c260917dabb185607645ee200aa3018c7c5bde70edcf184",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "androidx.lifecycle",
+   "name": "lifecycle-runtime-android",
+   "version": "2.9.2",
+   "file": "lifecycle-runtime-android-2.9.2.aar",
+   "dir": "maven",
+   "sha256": "e18f67429cf8c99957db3682d66c59e6c857c172c62f20775b51068592fe369a",
+   "use": [
+    "compile"
+   ],
+   "classes": "9739eadee8ae2a7faff5afde541424a3ba95980d0535101fe17b102c89ebf7f7"
+  },
+  {
+   "group": "androidx.lifecycle",
+   "name": "lifecycle-viewmodel-android",
+   "version": "2.9.2",
+   "file": "lifecycle-viewmodel-android-2.9.2.aar",
+   "dir": "maven",
+   "sha256": "b362fec3dce121493acb8eb34532d8ff56b34bfaa949ea5a83acf5f4c3576f3e",
+   "use": [
+    "compile"
+   ],
+   "classes": "9062b0272418e26de6aaa741aaad9ea24b9ccc98846298899619589898268d9e"
+  },
+  {
+   "group": "androidx.lifecycle",
+   "name": "lifecycle-viewmodel-savedstate-android",
+   "version": "2.9.2",
+   "file": "lifecycle-viewmodel-savedstate-android-2.9.2.aar",
+   "dir": "maven",
+   "sha256": "18f033d6268084096e9cdeaf93b1f97256bde48899518f34648d712e8782dbdd",
+   "use": [
+    "compile"
+   ],
+   "classes": "7489b07eaff15638ef741ebf1523fbec76bb70606f4f8c99290b9c6aae1a3436"
+  },
+  {
+   "group": "androidx.tracing",
+   "name": "tracing-ktx",
+   "version": "1.2.0",
+   "file": "tracing-ktx-1.2.0.aar",
+   "dir": "maven",
+   "sha256": "c33f9cbd931e6190ca38aa09bf8a7a8a19391d4b0fb7a7605a6b59f2d42580d1",
+   "use": [
+    "compile"
+   ],
+   "classes": "a2789c20067cbba1f310a5065bfb2b6afc7674c01951d6b73d92b12ee27e9f73"
+  },
+  {
+   "group": "androidx.tracing",
+   "name": "tracing",
+   "version": "1.2.0",
+   "file": "tracing-1.2.0.aar",
+   "dir": "maven",
+   "sha256": "6faa90390d1fdbf0adb9a99bf99de67b94c6c6f35aea9510593a9d17973736a2",
+   "use": [
+    "compile"
+   ],
+   "classes": "ba2884d7e9f4e315fe99de295592280a8846a4c8bb4b7eefa5ed1aa52d6b468b"
+  },
+  {
+   "group": "androidx.savedstate",
+   "name": "savedstate-android",
+   "version": "1.3.1",
+   "file": "savedstate-android-1.3.1.aar",
+   "dir": "maven",
+   "sha256": "45dbbd54dc986f17b260ffae74e3d224e2ca64498fd0c02e5b584a569f79dce8",
+   "use": [
+    "compile"
+   ],
+   "classes": "79a485f1b47263f5a2c774c5b2a1be562a6617957c166296df4e5612c5d855c6"
+  },
+  {
+   "group": "androidx.drawerlayout",
+   "name": "drawerlayout",
+   "version": "1.2.0",
+   "file": "drawerlayout-1.2.0.aar",
+   "dir": "maven",
+   "sha256": "f4ba16c51d5182497fe128e298af930f0ec6bd5497c7440a4c67042d15dd7702",
+   "use": [
+    "compile"
+   ],
+   "classes": "eb333a0f663154eabbc6cbe3c3153f41de8726730f32f581681267f7b0dcdfa2"
+  },
+  {
+   "group": "androidx.customview",
+   "name": "customview",
+   "version": "1.2.0",
+   "file": "customview-1.2.0.aar",
+   "dir": "maven",
+   "sha256": "40e98bb388cdf5c53a52699b1f78a5abdcf22de1e7c1be43b2c12fd6eadc6f9d",
+   "use": [
+    "compile"
+   ],
+   "classes": "66a9ba24fac8a8c0fb50cd4da3eaf79da0beed5c920a77222059933e9ef74dce"
+  },
+  {
+   "group": "com.facebook.infer.annotation",
+   "name": "infer-annotation",
+   "version": "0.18.0",
+   "file": "infer-annotation-0.18.0.jar",
+   "dir": "maven/lib",
+   "sha256": "caefba935643dc962758a760f1627a402215af034d96c0f484d63b7fddca992f",
+   "use": [
+    "compile"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlin",
+   "name": "kotlin-annotations-jvm",
+   "version": "2.2.10",
+   "file": "kotlin-annotations-jvm-2.2.10.jar",
+   "dir": "robolectric",
+   "sha256": "6054230599c840c69af3657c292b768f2b585c25fba91d26cd5ad8c992757b03",
+   "use": [
+    "compile",
+    "test"
+   ]
+  },
+  {
+   "group": "javax.annotation",
+   "name": "javax.annotation-api",
+   "version": "1.3.2",
+   "file": "javax.annotation-api-1.3.2.jar",
+   "dir": "robolectric",
+   "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.bouncycastle",
+   "name": "bcprov-jdk18on",
+   "version": "1.86",
+   "file": "bcprov-jdk18on-1.86.jar",
+   "dir": "robolectric",
+   "sha256": "2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.conscrypt",
+   "name": "conscrypt-openjdk-uber",
+   "version": "2.8.0",
+   "file": "conscrypt-openjdk-uber-2.8.0.jar",
+   "dir": "robolectric",
+   "sha256": "4022024808c54211275c7d58ed81e4e13ed8ba170351588cba19f6b947478668",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.yaml",
+   "name": "snakeyaml",
+   "version": "2.7",
+   "file": "snakeyaml-2.7.jar",
+   "dir": "robolectric",
+   "sha256": "2e194eba45a67dee19a4e272f4a04b18de8054e9f598b094382f6dae0b0e4b5e",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.hamcrest",
+   "name": "hamcrest-core",
+   "version": "1.3",
+   "file": "hamcrest-core-1.3.jar",
+   "dir": "robolectric",
+   "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "junit",
+   "name": "junit",
+   "version": "4.13.2",
+   "file": "junit-4.13.2.jar",
+   "dir": "robolectric",
+   "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "com.google.testparameterinjector",
+   "name": "test-parameter-injector",
+   "version": "1.25",
+   "file": "test-parameter-injector-1.25.jar",
+   "dir": "robolectric",
+   "sha256": "e1b347a1d40f16470e8b23107971f23ad797fe16b1b8eb4e2cf53792e96e2a51",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "com.almworks.sqlite4java",
+   "name": "sqlite4java",
+   "version": "1.0.392",
+   "file": "sqlite4java-1.0.392.jar",
+   "dir": "robolectric",
+   "sha256": "243a64470fda0e86a6fddeb0af4c7aa9426ce84e68cbfe18d75ee5da4b7e0b92",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "com.ibm.icu",
+   "name": "icu4j",
+   "version": "79.1",
+   "file": "icu4j-79.1.jar",
+   "dir": "robolectric",
+   "sha256": "28b292e60d0d00c496bae88a15b2615f89f781be13670aeac9dc90f189570e07",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "com.google.auto.value",
+   "name": "auto-value-annotations",
+   "version": "1.11.1",
+   "file": "auto-value-annotations-1.11.1.jar",
+   "dir": "robolectric",
+   "sha256": "6c61a11420a5cddf3313888e9d335d5eedfbeb9a8da26591470fbfe61f5bf859",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "com.google.guava",
+   "name": "guava",
+   "version": "33.7.2-jre",
+   "file": "guava-33.7.2-jre.jar",
+   "dir": "robolectric",
+   "sha256": "b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "com.google.guava",
+   "name": "failureaccess",
+   "version": "1.0.3",
+   "file": "failureaccess-1.0.3.jar",
+   "dir": "robolectric",
+   "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "com.google.errorprone",
+   "name": "error_prone_annotations",
+   "version": "2.42.0",
+   "file": "error_prone_annotations-2.42.0.jar",
+   "dir": "robolectric",
+   "sha256": "f282a6488838986b8033bd51888928cff6a59c1050426476553ed2622b89e510",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "androidx.test",
+   "name": "monitor",
+   "version": "1.8.0",
+   "file": "monitor-1.8.0.aar",
+   "dir": "robolectric",
+   "sha256": "56cb7496a06d9f2dca7d3ff76c50a8a30bd18e00a24a3b267d5a31437b278e67",
+   "use": [
+    "test"
+   ],
+   "classes": "343391452abb133d044d8e5665ef2e2e670412a5c8a0f0ee992db9ecea7c7896"
+  },
+  {
+   "group": "androidx.test.espresso",
+   "name": "espresso-idling-resource",
+   "version": "3.7.0",
+   "file": "espresso-idling-resource-3.7.0.aar",
+   "dir": "robolectric",
+   "sha256": "5ff62326b49c308c1d060466ae3cf4aa0e3deaf9295f077a6886048dda3e9b14",
+   "use": [
+    "test"
+   ],
+   "classes": "93c407fc96a558103d8033c28cbfe8a5ee14439929318b4e9cc426a2b4ffac8c"
+  },
+  {
+   "group": "org.robolectric",
+   "name": "nativeruntime-dist-compat",
+   "version": "1.0.20",
+   "file": "nativeruntime-dist-compat-1.0.20.jar",
+   "dir": "robolectric",
+   "sha256": "f25c88ce3a02c5f88cf2fb474c2e9c220ec5fa7ba3ac3deeef3d6d26d7861385",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.ow2.asm",
+   "name": "asm",
+   "version": "9.11.1",
+   "file": "asm-9.11.1.jar",
+   "dir": "robolectric",
+   "sha256": "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.ow2.asm",
+   "name": "asm-commons",
+   "version": "9.11.1",
+   "file": "asm-commons-9.11.1.jar",
+   "dir": "robolectric",
+   "sha256": "6a5095ec53726156a78b2cd2efd45bc4e877754eca7c234f61224a53d6bfa661",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.ow2.asm",
+   "name": "asm-tree",
+   "version": "9.11.1",
+   "file": "asm-tree-9.11.1.jar",
+   "dir": "robolectric",
+   "sha256": "2b15c3c1b288a9fad3bb2cd6d988ba9521554914ed1f2a2029141fa3f483154a",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.ow2.asm",
+   "name": "asm-analysis",
+   "version": "9.11.1",
+   "file": "asm-analysis-9.11.1.jar",
+   "dir": "robolectric",
+   "sha256": "3a91769287d0a186333d6e384e5d4eec37e4b8f705dcf920ff4aea4cc452fac2",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.ow2.asm",
+   "name": "asm-util",
+   "version": "9.11.1",
+   "file": "asm-util-9.11.1.jar",
+   "dir": "robolectric",
+   "sha256": "23fdffacdfc38f447cbd8b80e058f462451fa5d4709e437067d530fa6513579d",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "annotations",
+   "version": "4.18.1",
+   "file": "annotations-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "1ed14d1d099dd083042a70e70babc0f03874fd56167094e3f430527dc6035773",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "junit",
+   "version": "4.18.1",
+   "file": "junit-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "6a0914eee6f23c7eed95890c325a74ca79743f7abfa72f5b2051255158bbee0d",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "pluginapi",
+   "version": "4.18.1",
+   "file": "pluginapi-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "10b0c220c058458b52387d30f2790a66c597ad3e47e7bfbcff32993d5f3fa81c",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "resources",
+   "version": "4.18.1",
+   "file": "resources-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "7e89f0eb99c24ca0ecdd22e8930f71e7f133205f7fab8a33908fcaadd02997aa",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "sandbox",
+   "version": "4.18.1",
+   "file": "sandbox-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "5e883c877e04c48b155b2147ce1602e695c87be30b8e25d8687b9a3806f48bb5",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "utils",
+   "version": "4.18.1",
+   "file": "utils-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "88b0c34a5d1cd53fab538fd9c94208cf2361c960625a142726dfede05fea636b",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "utils-reflector",
+   "version": "4.18.1",
+   "file": "utils-reflector-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "f80de68e0f8538b6204576af42eeea9e6806426dcf313558d7df16d4cabc4f41",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "plugins-maven-dependency-resolver",
+   "version": "4.18.1",
+   "file": "plugins-maven-dependency-resolver-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "eab00f15e1a9215136590199ca103f867ff13c818b636da175c898b3772633af",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "shadows-framework",
+   "version": "4.18.1",
+   "file": "shadows-framework-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "61ff68ef6a7d067538839cb0fb47fda18f3d7755312462ab33107bbc5c82ec33",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "nativeruntime",
+   "version": "4.18.1",
+   "file": "nativeruntime-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "fc65221504669f0f3de0c646da026d0108b49689045763bfb71a26d9daa5ba6c",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "shadowapi",
+   "version": "4.18.1",
+   "file": "shadowapi-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "80bb9d40a46676943718c59a2d66e6244b334259a051941c4e94c7ad98f6cab6",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "robolectric",
+   "version": "4.18.1",
+   "file": "robolectric-4.18.1.jar",
+   "dir": "robolectric",
+   "sha256": "218fcb25bc9629262c157ea44af196d33b963ef15966d28fc87513bcdd7fb8b4",
+   "use": [
+    "test"
+   ]
+  },
+  {
+   "group": "org.jetbrains",
+   "name": "annotations",
+   "version": "13.0",
+   "file": "annotations-13.0.jar",
+   "dir": "jars",
+   "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+   "use": [
+    "kotlinc",
+    "compile"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlin",
+   "name": "kotlin-compiler-embeddable",
+   "version": "2.2.0",
+   "file": "kotlin-compiler-embeddable-2.2.0.jar",
+   "dir": "jars",
+   "sha256": "b2f743ea5ba12f69e0f35e5d8d46069d74c8e2861087548a7e0e14a784bc4cf1",
+   "use": [
+    "kotlinc"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlin",
+   "name": "kotlin-daemon-embeddable",
+   "version": "2.2.0",
+   "file": "kotlin-daemon-embeddable-2.2.0.jar",
+   "dir": "jars",
+   "sha256": "a26cc8e2d8619197cc4d115bea7766e9aa8e0f1e7876ea044ee1b9f305654601",
+   "use": [
+    "kotlinc"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlin",
+   "name": "kotlin-reflect",
+   "version": "1.6.10",
+   "file": "kotlin-reflect-1.6.10.jar",
+   "dir": "jars",
+   "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+   "use": [
+    "kotlinc"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlin",
+   "name": "kotlin-script-runtime",
+   "version": "2.2.0",
+   "file": "kotlin-script-runtime-2.2.0.jar",
+   "dir": "jars",
+   "sha256": "4ed97fd1e0c9bb1d0948ed5e63cc91456313a59518295b92b2c1514aef556150",
+   "use": [
+    "kotlinc"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlin",
+   "name": "kotlin-stdlib",
+   "version": "2.2.0",
+   "file": "kotlin-stdlib-2.2.0.jar",
+   "dir": "jars",
+   "sha256": "65d12d85a3b865c160db9147851712a64b10dadd68b22eea22a95bf8a8670dca",
+   "use": [
+    "kotlinc"
+   ]
+  },
+  {
+   "group": "org.jetbrains.kotlinx",
+   "name": "kotlinx-coroutines-core-jvm",
+   "version": "1.8.0",
+   "file": "kotlinx-coroutines-core-jvm-1.8.0.jar",
+   "dir": "jars",
+   "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+   "use": [
+    "kotlinc"
+   ]
+  },
+  {
+   "group": "org.robolectric",
+   "name": "android-all",
+   "version": "17-robolectric-16653203",
+   "file": "android-all-17-robolectric-16653203.jar",
+   "dir": "robolectric/sdk",
+   "sha256": "60f983b8bf180fa0790596c22a130c79ecf18b6d991b719de23100d4d6ff61a1",
+   "use": [
+    "compile",
+    "test",
+    "sdk"
+   ]
+  }
+ ]
+}

@@ -100,7 +100,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  useLookSync(net,save)
  const [shared,selectMap]=useState(false),liveRealm=shared?net.realm:undefined
  const [room,selectRoom]=useState<Duel>(),[invite,inviteTo]=useState<string|undefined>(()=>Platform.OS==='web'?new URLSearchParams(window.location.search).get('duel')?.slice(0,32):undefined)
- const [resume,resumeMatch]=useState<string>()
+ const [resume,resumeMatch]=useState<{owner:string,match?:string}>()
+ const [seenBattle,readBattle]=useState<{owner:string,match:string}>()
  const [crewSiege,setCrewSiege]=useState(false),[practice,markPractice]=useState(true)
  const [waiting,busy]=useState(false),lock=useRef(false),[retry,hold]=useState<Finished>()
  const owner=net.hostedTest||net.hello?.user===net.user?net.hello?.user:undefined
@@ -157,6 +158,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [practiceLocale,clearPracticeLocale]=useState(()=>url.get('game')==='siege'?
    (['en','bs','hr','sr'] as const).find(l=>l===url.get('locale')):undefined)
  const [outcome,mark]=useState('')
+ const liveSeat=net.hello?.siege||net.hello?.siegeResult
+ const review=owner&&liveSeat&&!(seenBattle?.owner===owner&&seenBattle.match===liveSeat)?liveSeat:undefined
+ const activeBattle=!!(review&&net.hello?.siege)
  const [giftCode,gift]=useState<string|undefined>(()=>url.get('gift')?.slice(0,36))
  const [groupCode,group]=useState<string|undefined>(()=>url.get('room')?.slice(0,16))
  const [page,setPage]=useState(url.get('account')==='delete'?'Manage':arrivalToken?'CanalArrival':island?'Visit':giftCode?'Gifts':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':direct==='survey'?'Survey':welcome?save.bridge?'Expedition':'RouteRound':save.started||save.bridge?'Map':'Round')
@@ -842,23 +846,29 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='Results'&&result)return <Results {...hub} result={result} unlocked={awardedCollections(result.priorCollections,save)} again={()=>result.ticket.visit?session(result.ticket):result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
   if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={shareChallengeLink(result.ticket)} world={save.world} hero={wornKeeper(save)?.art??heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
   if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView onAdjust={()=>{finishOpening();if(save.rounds===1&&firstReplay.current)track('second_round_adjusted',{game:'scale',mode:'endless'})}} world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
-  if(page==='LiveSiege')return <LiveSiege go={go} call={net.call} active={resume} size={size} crew={crewSiege} locale={save.locale} exit={()=>{go('Siege');void net.bootstrap()}} finish={res=>{
-    markPractice(false);mark(res??'');go('Siege');void net.bootstrap()
+  const openBattle=(n:1|5,crew=false,match?:string)=>{
+    if(!owner)return
+    players(n);setCrewSiege(crew);resumeMatch({owner,match});setPage('LiveSiege')
+  }
+  if(page==='LiveSiege'&&owner&&resume?.owner===owner)return <LiveSiege key={owner} go={go} call={net.call} active={resume.match} size={size} crew={crewSiege} locale={save.locale} exit={()=>{go('Siege');void net.bootstrap()}} finish={(res,match)=>{
+    markPractice(false);mark(res??'');readBattle({owner,match});go('Siege')
+    // Acknowledge only this completed seat. A newer join has its own pointer.
+    void net.request({op:'siege.leave',match}).catch(()=>{}).finally(()=>net.bootstrap())
   }}/>
   if(page==='SiegeMatch')return <Siege size={size} seed={siegeSeed} locale={practiceLocale??save.locale} exit={()=>{clearPracticeLocale(undefined);go('Siege')}} finish={res=>{
     clearPracticeLocale(undefined);markPractice(true);mark(res);const w=current(world);update(finishRound(w,local,w.now));go('Siege')
   }}/>
-  if(page==='Siege')return <View testID="siege-lobby" style={{flex:1,justifyContent:'space-between',backgroundColor:navy,paddingVertical:15}}>
+  if(page==='Siege'||page==='LiveSiege')return <View testID="siege-lobby" style={{flex:1,justifyContent:'space-between',backgroundColor:navy,paddingVertical:15}}>
    <View style={{...spread,paddingHorizontal:14}}><Back onPress={()=>go('Crew')}/><T title size={34} color={white}>Siege</T><View style={{width:44}}/></View>
    <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',gap:12,paddingBottom:6}}>
    <Pic name="siege/battle" size={screen.w} style={{height:Math.min(screen.w*.9,screen.h*(net.hello?.34:.43))}}/>
    <View style={{gap:9,paddingHorizontal:18}}>
-    <T title color={gold} size={23}>{outcome?({win:'Victory',loss:'Wall fell',draw:'Draw'} as Record<string,string>)[outcome]+(practice?' · +1 scout':''):'Hold the line'}</T>
-    {net.hello&&<>
+    <T title color={gold} size={23}>{outcome&&(practice||seenBattle?.owner===owner)?({win:'Victory',loss:'Wall fell',draw:'Draw'} as Record<string,string>)[outcome]+(practice?' · +1 scout':''):'Hold the line'}</T>
+    {net.hello&&owner&&<>
      <T color={white}>{net.hostedTest?'Local multiplayer':'Online'}</T>
-     {net.hello.siege?<CTA label="Return to battle" testID="live-resume" onPress={()=>{resumeMatch(net.hello!.siege!);setPage('LiveSiege')}}/>:
-       <View style={{...row,gap:9}}>{([1,5] as const).map(n=><View style={{flex:1}} key={n}><CTA testID={'live-'+n} label={n+'v'+n} onPress={()=>{players(n);setCrewSiege(false);resumeMatch(undefined);setPage('LiveSiege')}}/></View>)}</View>}
-     {liveRealm&&!net.hello.siege&&<Tap face="blue" label="Crew battle" onPress={()=>{players(5);setCrewSiege(true);resumeMatch(undefined);setPage('LiveSiege')}}><T title color={gold}>Crew battle</T></Tap>}
+     {review&&<CTA label={activeBattle?'Return to battle':'View battle result'} testID="live-resume" onPress={()=>openBattle(size,crewSiege,review)}/>}
+     {!activeBattle&&<View style={{...row,gap:9}}>{([1,5] as const).map(n=><View style={{flex:1}} key={n}><CTA testID={'live-'+n} label={n+'v'+n} onPress={()=>openBattle(n)}/></View>)}</View>}
+     {liveRealm&&!activeBattle&&<Tap face="blue" label="Crew battle" onPress={()=>openBattle(5,true)}><T title color={gold}>Crew battle</T></Tap>}
     </>}
     <T color={white}>{settings.calm?'Untimed practice':'60 seconds'} · Bot opponents</T>
     {([1,5] as const).map(n=><CTA key={n} label={n+'v'+n+' practice'} testID={'siege-'+n} onPress={()=>{players(n);startSiege(seedFor('siege',Date.now()));setPage('SiegeMatch')}}/>)}

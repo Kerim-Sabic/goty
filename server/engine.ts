@@ -783,11 +783,13 @@ export function createEngine(o: EngineOptions) {
   const vacated = (d: SiegeData, seat: number): SiegeData =>
     ({...d, seats: d.seats.map((u, i) => i === seat ? null : u), wants: d.wants.map((w, i) => i !== seat && w)})
   /** A match that ran out while none of its players was asking still gets its result, and its crews their flag. */
-  async function settled(user: string, doc: Doc | null, at: number): Promise<boolean> {
+  async function settled(user: string, doc: Doc | null, at: number): Promise<SiegeData | undefined> {
     const d = doc?.data as SiegeData | undefined
-    if (!doc || !d || !d.seats.includes(user) || tick(d, at).status !== 'done') return false
+    if (!doc || !d || !d.seats.includes(user)) return
+    const terminal = tick(d, at)
+    if (terminal.status !== 'done') return
     if (d.status === 'live') try { await siegeState(user, {match: doc.id}) } catch (e) { if (!(e instanceof Refusal)) throw e }
-    return true
+    return terminal
   }
   async function siegeJoin(user: string, ask: any) {
     const size = oneOf(ask.size, [1, 5] as const), bots = ask.bots === true, crew = ask.crew === true
@@ -896,7 +898,12 @@ export function createEngine(o: EngineOptions) {
     const at = now(), {data: player} = await playerOf(user), duels: string[] = []
     const match = player.siege ? await store.doc('siege', player.siege) : null
     // Opening the app after a match ran out records its result, also when nobody watched it end.
-    const seated = !!match && (match.data as SiegeData).seats.includes(user) && !await settled(user, match, at)
+    const terminal = await settled(user, match, at)
+    const seated = !!match && !terminal && (match.data as SiegeData).seats.includes(user)
+    // A dropped final poll leaves a completed seat. Keep it separate from
+    // active play. Reading hello or revisiting the result is not an acknowledgement.
+    const verdict = terminal?.state.ended && terminal.startAt !== null &&
+      at < terminal.startAt + terminal.state.at + DAY ? match?.id : undefined
     for (const did of player.duels) {
       const doc = await store.doc('duel', did)
       if (doc && !decided(closeDuel(doc.data, at))) duels.push(did)
@@ -908,6 +915,7 @@ export function createEngine(o: EngineOptions) {
       ? {hex: open.meta.hex as number, kind: open.kind, expiresAt: open.expiresAt} : null
     return {user, day: utcDate(at), realm: player.realm, siege: seated ? match!.id : null, duels, feed: await store.feedHead(user), wire: WIRE,
       ...(schedule.length ? {scaleSchedule:schedule} : {}),
+      ...(verdict ? {siegeResult: verdict} : {}),
       ...(war ? {war} : {})}
   }
 

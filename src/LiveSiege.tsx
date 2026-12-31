@@ -22,13 +22,14 @@ export type LiveSiegeProps = {
   /** Opens a page of the app. With it, an outfit seen after a battle leads to its shop page. */
   go?: (page: string) => void
   exit: () => void
-  finish: (result: SiegeOutcome) => void
+  finish: (result: SiegeOutcome, match: string) => void
 }
 
 type Phase = 'idle' | 'joining' | 'lobby' | 'battle' | 'reconnect' | 'network' | 'error' | 'leaving'
 type Lobby = {
   phase: Phase
   match?: Match
+  recap?: SiegeOutcome
   notice?: LiveLabel
   seconds?: number
   busy?: boolean
@@ -110,7 +111,10 @@ function session(host: () => LiveSiegeProps, publish: (state: Lobby) => void) {
     const waiting = match.status === 'lobby' || (match.status === 'live' && until > 0)
     const seconds = until > 0 ? Math.max(1, Math.ceil((until - travel) / 1000)) : undefined
     const snapshot = { ...match, state: { ...state, events: state.events.filter(e => e.id > mutedThrough) } }
-    update({ phase: waiting ? 'lobby' : 'battle', match: snapshot, seconds, notice })
+    // A result opened from the lobby can go straight to its two line-ups.
+    // Live players still see the final volley and the falling wall.
+    const recap = !previous && match.status === 'done' && match.looks ? match.outcome ?? undefined : undefined
+    update({ phase: waiting ? 'lobby' : 'battle', match: snapshot, seconds, notice, recap })
     if (match.status !== 'done') {
       const interval = Math.max(100, 500 - responseMs)
       schedule(until > 0 ? Math.min(interval, Math.max(40, until - travel)) : interval)
@@ -198,7 +202,7 @@ function session(host: () => LiveSiegeProps, publish: (state: Lobby) => void) {
       if (disposed || lobby.match?.status !== 'done') return
       const final = lobby.match.outcome ?? result
       stop()
-      host().finish(final)
+      host().finish(final, lobby.match.id)
     },
     retry() {
       if (lobby.phase !== 'network') return
@@ -404,7 +408,8 @@ function Front(props: LiveSiegeProps) {
   const actions = useRef<Actions | null>(null)
   const [lobby, set] = useState<Lobby>({ phase: props.active ? 'reconnect' : 'idle' })
   const [confirm, ask] = useState(false)
-  const [result, reveal] = useState<SiegeOutcome>()
+  const [finished, reveal] = useState<SiegeOutcome>()
+  const result = finished ?? lobby.recap
   // An outfit's shop page is offered only once the battle is over: the result is handed on first, then the page opens.
   const { sheet, inspect } = useLookSheet(locale, props.go && (page => {
     if (result) actions.current?.finish(result)

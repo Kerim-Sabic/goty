@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Siege results and native share cards
+
+- Reopen the [last completed battle](design-log/siege-return/README.md) after a lost final reply. The server checks the seat and offers a one-day window. Starting a new match and inspecting an old verdict cannot change the wall scores or plant another flag.
+- [Native Moments](design-log/native-moments/README.md) use the equipped portrait for a fallback PNG, with a separate shadow for a hovering companion. The final pose remains available if a portrait cannot load. [Reproduce the Android graphics check](docs/android-clip-check.md) with the real Expo core, original artwork and production YUV converter.
+- TypeScript and all 674 tests passed, including the local PostgreSQL cases. Two rendered players and eight scripted seats completed three public Siege matches on the local host. Hardware encoders, operating system sharing and hosted ten-player matches remain open.
+
 ## 2026-12-31 · Portable Precision playtest
 
 - Promoted `46e7000` after the clean PostgreSQL run and two-browser replay. Three builds produced the same 65,910,360-byte archive. Eleven cold-start and nine return cases passed. Every one of the eight games recovered both a dropped request and a lost reply.

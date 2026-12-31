@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 19:41:48 UTC · Wall time elapsed 7h 9m 35s · Remaining 40h 50m 25s
+Checkpoint 2026-12-31 20:03:33 UTC · Wall time elapsed 7h 31m 20s · Remaining 40h 28m 40s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -20,7 +20,7 @@ GitHub main, the verified source bundle and the 892-file playtest match `46e7000
 
 ## Current development checks
 
-- The Android renderer now runs against packaged game artwork in a local Robolectric graphics harness. The 720 × 1280 PNG from the last moving pose enlarges a 256 px crop. Compare a full portrait fallback across the playable outfits. Keep signed binaries and physical playback as separate checks.
+- The [Android renderer](design-log/native-moments/README.md) produced 28 checked PNGs and 150 distinct frames with matching raw data on two builds. The [Siege result](design-log/siege-return/README.md) survived two losses, including a second failure when reopening the verdict. TypeScript and 674 tests passed with PostgreSQL. Verify this revision from a clean checkout and playtest archive.
 
 - The [share comparison](design-log/moment-reveal/README.md) on `a5a2259` shows the revised invitation in four languages and the tally timing. Saved files passed both browser players. The mobile file helpers ran locally. Full device sharing is outstanding.
 - The [frontier change](design-log/frontier/README.md) passed 655 automated checks with PostgreSQL and a two-browser replay. [Season measurements](docs/season-balance.md) report six short-lived majorities in 1,024 simulated campaigns. The extracted game passed the frontier cases at compact and standard widths.
