@@ -76,9 +76,11 @@ test('counts distinguish one, few and many through the teens and hundreds',()=>{
    [21,'runda','рунда'],[24,'runde','рунде'],[101,'runda','рунда'],[114,'rundi','рунди']]){
    for(const l of languages)assert.equal(translate(l,n+' rounds'),n+' '+(l==='sr'?sr:bs))
  }
+ assert.equal(translate('bs','1 round played'),'1 odigrana runda')
  assert.equal(translate('bs','1 rounds played'),'1 odigrana runda')
  assert.equal(translate('hr','22 rounds played'),'22 odigrane runde')
  assert.equal(translate('sr','111 rounds played'),'111 одиграних рунди')
+ assert.equal(translate('hr','1 permanent discovery'),'1 trajno otkriće')
  assert.equal(translate('hr','1 permanent discoveries'),'1 trajno otkriće')
  assert.equal(translate('bs','21 discoveries'),'21 otkriće')
  assert.equal(translate('bs','Next outfit in 1 rounds'),'Nova odjeća za 1 rundu')

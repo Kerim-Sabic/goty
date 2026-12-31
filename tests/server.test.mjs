@@ -252,3 +252,29 @@ await onEachStore(test, it => {
     assert.equal((await ann(report('One too many'))).report.day, '2027-01-01')
   })
 })
+
+test('http: one POST endpoint, the player comes from the verified token only', async () => {
+  const {createHandler, MAX_BODY} = await import('../server/http.ts')
+  const {createLocal} = await import('../server/local.ts')
+  const local = createLocal({now: () => T0, registry: fakes})
+  const verify = async token => token === 'good' ? u.ann : token === 'boom' ? Promise.reject(new Error('auth down')) : null
+  const handle = createHandler({engine: local.engine, verify, cors: {'Access-Control-Allow-Origin': '*'}, now: () => T0})
+  const send = (body, headers = {authorization: 'Bearer good'}, method = 'POST') =>
+    handle(new Request('http://local/functions/v1/play', {method, headers, body: method === 'POST' ? body : undefined}))
+  const answer = async res => [res.status, await res.json()]
+
+  const ok = await send(JSON.stringify({op: 'hello', user: u.bob}))
+  assert.deepEqual([ok.status, ok.headers.get('cache-control'), ok.headers.get('access-control-allow-origin')], [200, 'no-store', '*'])
+  assert.equal((await ok.json()).user, u.ann, 'a user named in the body is ignored')
+  assert.deepEqual(await answer(await send(JSON.stringify({op: 'war.state'}))), [200, {ok: false, now: T0, error: 'no_realm'}], 'a refusal is still 200')
+  for (const headers of [{}, {authorization: 'good'}, {authorization: 'Bearer bad'}, {authorization: 'Bearer boom'}, {authorization: 'Basic good'}]) {
+    assert.deepEqual(await answer(await send(JSON.stringify({op: 'hello'}), headers)), [401, {ok: false, now: T0, error: 'auth'}], JSON.stringify(headers))
+  }
+  for (const body of ['', '{', 'null', '[]', JSON.stringify({op: 'hello', pad: 'x'.repeat(MAX_BODY)})]) {
+    assert.deepEqual(await answer(await send(body)), [400, {ok: false, now: T0, error: 'bad_request'}], body.slice(0, 20))
+  }
+  assert.deepEqual(await answer(await send(JSON.stringify({op: 'nope'}))), [400, {ok: false, now: T0, error: 'unknown_op'}])
+  assert.equal((await send(undefined, {authorization: 'Bearer good'}, 'GET')).status, 405)
+  const preflight = await send(undefined, {}, 'OPTIONS')
+  assert.deepEqual([preflight.status, preflight.headers.get('access-control-allow-origin')], [200, '*'])
+})

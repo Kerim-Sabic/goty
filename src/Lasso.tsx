@@ -149,16 +149,20 @@ const Rope=forwardRef<RopeHandle,{d:number,motion:boolean}>(function Rope({d,mot
 })
 
 const shards=Array.from({length:6},(_,i)=>({angle:i/6*Math.PI*2+.5,reach:.5+(i%3)*.22,spin:(i%2?1:-1)*(130+i*40)}))
-/** A snapped rope: its pieces fly off each tile it held. */
+/** A snapped rope: short ends of it fly off each tile it held. */
 function Burst({at,d,size}:{at:readonly Point[],d:number,size:number}){
   const v=useRef(new Animated.Value(0)).current
-  useEffect(()=>{Animated.timing(v,{toValue:1,duration:560,easing:Easing.out(Easing.quad),useNativeDriver:native}).start()},[])
-  return <>{at.flatMap((p,n)=>shards.map((shard,i)=><Animated.Image key={n+'-'+i} accessible={false} source={pictures.strand} fadeDuration={0}
-    style={{position:'absolute',left:p.x+Math.cos(shard.angle)*size*.44-d/2,top:p.y+Math.sin(shard.angle)*size*.35-d/2,width:d,height:d,
-      opacity:v.interpolate({inputRange:[0,.55,1],outputRange:[1,.95,0]}),transform:[
+  useEffect(()=>{Animated.timing(v,{toValue:1,duration:600,easing:Easing.out(Easing.quad),useNativeDriver:native}).start()},[])
+  return <>{at.flatMap((p,n)=>shards.map((shard,i)=>{
+    const lie=Math.round(shard.angle*180/Math.PI)+90
+    return <Animated.View key={n+'-'+i} style={{position:'absolute',left:p.x+Math.cos(shard.angle)*size*.44-d*.9,top:p.y+Math.sin(shard.angle)*size*.35-d/2,width:d*1.8,height:d,
+      opacity:v.interpolate({inputRange:[0,.6,1],outputRange:[1,.95,0]}),transform:[
         {translateX:v.interpolate({inputRange:[0,1],outputRange:[0,Math.cos(shard.angle)*size*shard.reach]})},
         {translateY:v.interpolate({inputRange:[0,1],outputRange:[0,Math.sin(shard.angle)*size*shard.reach+size*.3]})},
-        {rotate:v.interpolate({inputRange:[0,1],outputRange:['0deg',shard.spin+'deg']})}]}}/>))}</>
+        {rotate:v.interpolate({inputRange:[0,1],outputRange:[lie+'deg',lie+shard.spin+'deg']})}]}}>
+      {[0,1,2].map(k=><Image key={k} accessible={false} source={pictures.strand} fadeDuration={0} style={{position:'absolute',left:k*d*.4,top:0,width:d,height:d}}/>)}
+    </Animated.View>
+  }))}</>
 }
 
 type TileProps={
@@ -169,7 +173,7 @@ type TileProps={
 /** One word on the sand. It carries its own rope once it is caught, and flies to wherever the board puts it. */
 const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,hot,pull,shake,z,wait,motion,locked,label,onPress}:TileProps){
   const v=useRef({at:new Animated.ValueXY({x,y}),pull:new Animated.ValueXY({x:0,y:0}),tight:new Animated.Value(0),
-    ring:new Animated.Value(state==='roped'?1:0),body:new Animated.Value(state==='bundled'?0:1),shake:new Animated.Value(0),
+    ring:new Animated.Value(state==='roped'?1:0),close:new Animated.Value(1),body:new Animated.Value(state==='bundled'?0:1),shake:new Animated.Value(0),
     sink:new Animated.Value(0),enter:new Animated.Value(motion?0:1)}).current
   const was=useRef({x,y,layout,state,pull,shake})
   const go=(value:Animated.Value,toValue:number,duration:number,easing?:(n:number)=>number)=>
@@ -195,8 +199,11 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
     if(state!==before.state){
       if(!motion){v.ring.setValue(state==='roped'?1:0);v.body.setValue(state==='bundled'?0:1)}
       else{
-        if(state==='roped')Animated.spring(v.ring,{toValue:1,speed:26,bounciness:12,useNativeDriver:native}).start()
-        else go(v.ring,0,90).start()
+        // The loop comes in wide and closes on the tile. At rest it is always its own size.
+        if(state==='roped'){
+          v.close.setValue(1.3)
+          Animated.parallel([go(v.ring,1,110),Animated.spring(v.close,{toValue:1,speed:26,bounciness:12,useNativeDriver:native})]).start()
+        }else go(v.ring,0,90).start()
         go(v.body,state==='bundled'?0:1,170).start()
       }
     }
@@ -217,11 +224,14 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
             <LinearGradient colors={roped?['#FFFFFF','#FFE7A0']:['#FFF7DF','#F1D9A6']} style={{flex:1,borderRadius:radius-1,borderWidth:hot?2:1.5,borderColor:hot?gold:'#FFFBEA'}}/>
           </View>
         </Animated.View>
-        <Animated.Image accessible={false} source={pictures.ring} resizeMode="stretch" fadeDuration={0} style={{position:'absolute',left:-reach,top:-reach,width:w+2*reach,height:h+2*reach,
-          opacity:v.ring.interpolate({inputRange:[0,.6,1],outputRange:[0,1,1],extrapolate:'clamp'}),transform:[
-            {scale:Animated.multiply(v.ring.interpolate({inputRange:[0,1],outputRange:[1.3,1]}),v.tight.interpolate({inputRange:[0,1],outputRange:[1,.93]}))}]}}/>
-        <View style={{...fill,...center,paddingTop:bundled?h*.36:0,paddingBottom:bundled?h*.08:4}}>
-          <Text allowFontScaling={false} numberOfLines={1} style={{fontFamily:cyrillic?'Black':'Bricolage',fontSize:font,lineHeight:font*1.22,letterSpacing:-font*.032,
+        {/* While it closes in, the loop is cut at its resting size so it never reaches past the screen. */}
+        <View pointerEvents="none" style={{position:'absolute',left:-reach,top:-reach,width:w+2*reach,height:h+2*reach,overflow:'hidden'}}>
+          <Animated.Image accessible={false} source={pictures.ring} resizeMode="stretch" fadeDuration={0} style={{width:w+2*reach,height:h+2*reach,
+            opacity:v.ring,transform:[{scale:Animated.multiply(v.close,v.tight.interpolate({inputRange:[0,1],outputRange:[1,.93]}))}]}}/>
+        </View>
+        <View style={{...fill,...center,paddingTop:bundled?h*.3:0,paddingBottom:bundled?h*.04:4}}>
+          {/* The size is worked out to fit. Should a phone still set the word wider, it shrinks instead of being cut. */}
+          <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.8} style={{fontFamily:cyrillic?'Black':'Bricolage',fontSize:font,lineHeight:font*1.22,letterSpacing:-font*.032,
             color:ink,textAlign:'center',includeFontPadding:false}}>{word}</Text>
         </View>
       </Animated.View>
@@ -235,17 +245,18 @@ const hues=[{top:'#FFE98A',base:gold,lip:'#8A4B00',edge:'#FFF4BE'},{top:'#A6F0D8
 function Bundle({layer,x,y,w,h,u,name,hue,wait,motion,cheer,label}:{
   layer:'plate'|'rope',x:number,y:number,w:number,h:number,u:number,name:string,hue:typeof hues[number],wait:number,motion:boolean,cheer:number,label?:string
 }){
+  const {large}=useScreen()
   const v=useRef(new Animated.Value(motion?0:1)).current,glow=useRef(new Animated.Value(0)).current
   useEffect(()=>{
     if(motion)Animated.sequence([Animated.delay(wait),Animated.spring(v,{toValue:1,speed:22,bounciness:10,useNativeDriver:native})]).start()
   },[])
   useEffect(()=>{
-    if(cheer&&motion&&layer==='rope')Animated.sequence([Animated.delay(cheer),Animated.timing(glow,{toValue:.75,duration:90,useNativeDriver:native}),
+    if(cheer&&motion&&layer==='rope')Animated.sequence([Animated.delay(cheer),Animated.timing(glow,{toValue:.5,duration:90,useNativeDriver:native}),
       Animated.timing(glow,{toValue:0,duration:420,useNativeDriver:native})]).start()
   },[cheer])
   const radius=14*u,reach=UNIT.reach*u
   const style={position:'absolute' as const,left:x,top:y,width:w,height:h,zIndex:layer==='plate'?0:4,
-    opacity:v.interpolate({inputRange:[0,.45,1],outputRange:[0,1,1],extrapolate:'clamp'}),transform:[{scale:v.interpolate({inputRange:[0,1],outputRange:[1.08,1]})}]}
+    opacity:v.interpolate({inputRange:[0,.45,1],outputRange:[0,1,1],extrapolate:'clamp'}),transform:[{scale:v.interpolate({inputRange:[0,1],outputRange:[.92,1]})}]}
   if(layer==='plate')return <Animated.View pointerEvents="none" style={style}>
     <View style={{flex:1,borderRadius:radius,backgroundColor:hue.lip,paddingBottom:4,boxShadow:'0 4px 7px rgba(64,34,6,0.45)'}}>
       <LinearGradient colors={[hue.top,hue.base]} style={{flex:1,borderRadius:radius-1,borderWidth:1.5,borderColor:hue.edge}}/>
@@ -253,8 +264,13 @@ function Bundle({layer,x,y,w,h,u,name,hue,wait,motion,cheer,label}:{
   </Animated.View>
   return <Animated.View pointerEvents="none" accessible accessibilityLabel={label} style={style}>
     <Image accessible={false} source={pictures.band} resizeMode="stretch" fadeDuration={0} style={{position:'absolute',left:-reach,top:-reach,width:w+2*reach,height:h+2*reach}}/>
-    <View style={{position:'absolute',left:10*u,right:10*u,top:h*.12}}><T title size={15} lines={1} style={{lineHeight:19}}>{name}</T></View>
     <Animated.View style={{...fill,borderRadius:radius,backgroundColor:white,opacity:glow}}/>
+    {/* The group's name hangs on the rope like a tag. */}
+    <View style={{position:'absolute',left:0,right:0,top:-5*u,alignItems:'center'}}>
+      <View style={{justifyContent:'center',minHeight:22,paddingHorizontal:11,borderRadius:12,backgroundColor:navy,borderWidth:1.5,borderColor:'#FCF4D1'}}>
+        <T title size={15} color={gold} lines={1} style={{lineHeight:large?22:19}}>{name}</T>
+      </View>
+    </View>
   </Animated.View>
 }
 
@@ -291,11 +307,18 @@ function Worth({round,view,born,frozen,tick,label}:{round:LassoRound,view:LassoV
   </View>
 }
 /** Speed points still on offer: all of them while the bar is green, then they run out with it. */
-function Speed({born,frozen,label}:{born:number,frozen:number|null,label:(n:number)=>string}){
+function Speed({born,frozen,lost,label}:{born:number,frozen:number|null,lost:boolean,label:(n:number)=>string}){
   const at=useClock(born,frozen,true)
-  const bonus=lassoSpeed(at),left=Math.max(0,Math.min(1,(LASSO_SLOW_MS-at)/LASSO_SLOW_MS))
+  // A round that ran out of rope earns no speed points.
+  const bonus=lost?0:lassoSpeed(at),left=lost?0:Math.max(0,Math.min(1,(LASSO_SLOW_MS-at)/LASSO_SLOW_MS))
   return <View accessible accessibilityLabel={label(bonus)} testID="lasso-speed" style={{...row,alignSelf:'center',gap:7,height:24,paddingHorizontal:9,borderRadius:12,backgroundColor:navy}}>
-    <Pic name="icons/clock" size={17}/>
+    <View style={{width:20,height:20}}>
+      <Pic name="icons/clock" size={20}/>
+      {/* One turn of the hand is the whole two minutes. */}
+      <View style={{position:'absolute',width:20,height:20,transform:[{rotate:Math.round(Math.min(1,at/LASSO_SLOW_MS)*360)+'deg'}]}}>
+        <View style={{position:'absolute',left:9.1,top:3.4,width:1.8,height:6.8,borderRadius:1,backgroundColor:'#FFF6D8'}}/>
+      </View>
+    </View>
     <View style={{width:150,height:8,borderRadius:4,backgroundColor:'#1B3355',overflow:'hidden'}}>
       <View style={{width:left*150,height:8,borderRadius:4,backgroundColor:at<=LASSO_FAST_MS?mint:gold}}/>
     </View>
@@ -332,7 +355,8 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LassoRound,La
 
   // The board: bundles fill the top rows, the loose words keep their order below them.
   const rows=[...view.bundled,...shown]
-  const bw=Math.min(stage.w-14,620),tw=bw/(4+3*UNIT.gap/UNIT.w),u=tw/UNIT.w,gapX=UNIT.gap*u
+  // The rope round an outer tile reaches 8 units past it and must still end inside the screen.
+  const bw=Math.min((stage.w-1)/(1+2*UNIT.reach/(4*UNIT.w+3*UNIT.gap)),620),tw=bw/(4+3*UNIT.gap/UNIT.w),u=tw/UNIT.w,gapX=UNIT.gap*u
   const th=Math.max(40,Math.min(tw*UNIT.h/UNIT.w,(stage.h-52)/4))
   const gapY=Math.max(8,Math.min(22*u,(stage.h-4*th-36)/3))
   const ox=(stage.w-bw)/2,oy=Math.max(10,(stage.h-4*th-3*gapY)/2)
@@ -424,13 +448,14 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LassoRound,La
         }
         if(after.over){lose(round.groups.map((_,g)=>g).filter(g=>!after.bundled.includes(g)));return}
         setNote({kind:lassoNear(round,tried)===3?'near':'wrong'})
-        later(()=>setPhase('play'),motion?240:0)
+        later(()=>setPhase('play'),motion?120:0)
         return
       }
       progress?.(after.bundled.length)
       setNote({kind:after.solved?'won':'right',name:round.groups[hit].name})
       later(()=>fx(after.solved?'great-hit':'good-hit'),motion?230:0)
-      if(!after.solved){later(()=>setPhase('play'),motion?300:0);return}
+      // The next rope may be thrown while the bundle is still landing.
+      if(!after.solved){later(()=>setPhase('play'),motion?120:0);return}
       if(!round.timed)setFrozen(Date.now()-born)
       later(()=>{ended.current=Date.now();setCheer(true);setPhase('done')},motion?420:0)
     },motion?TUG:0)
@@ -461,6 +486,16 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LassoRound,La
       onPanResponderTerminate:()=>live.current.strokeEnd(false),
       onPanResponderTerminationRequest:()=>false
     })
+  },[])
+  // On the web a stroke must stay ours. Left alone, the browser ends a quick one in a fling of
+  // its own and then swallows the tap that follows it.
+  useEffect(()=>{
+    if(native)return
+    const node=sand.current as unknown as HTMLElement|null
+    if(!node?.addEventListener)return
+    const hold=(event:TouchEvent)=>{if(event.cancelable)event.preventDefault()}
+    node.addEventListener('touchmove',hold,{passive:false})
+    return ()=>node.removeEventListener('touchmove',hold)
   },[])
   // On a keyboard: Tab reaches every word, Enter pulls four roped words, Escape drops them.
   useEffect(()=>{
@@ -510,9 +545,9 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LassoRound,La
     {target!==undefined&&<View style={{...row,alignSelf:'center',gap:4,marginTop:-2,marginBottom:2,paddingHorizontal:9,borderRadius:10,backgroundColor:navy}}>
       <Pic name="icons/banner" size={18}/><T title color={white} size={15}>{c.goal(target)}</T>
     </View>}
-    {clock&&<Speed born={born} frozen={frozen} label={c.speed}/>}
+    {clock&&<Speed born={born} frozen={frozen} lost={view.over&&!view.solved} label={c.speed}/>}
 
-    <View ref={sand} testID="lasso-sand" {...pan.panHandlers} style={{flex:1,...({touchAction:'none',userSelect:'none'} as object)}} onLayout={event=>{
+    <View ref={sand} testID="lasso-sand" {...pan.panHandlers} style={{flex:1,...(native?null:{touchAction:'none',userSelect:'none'} as object)}} onLayout={event=>{
       const {width,height}=event.nativeEvent.layout
       if(width>80&&height>80&&(Math.abs(width-stage.w)>1||Math.abs(height-stage.h)>1))setStage({w:width,h:height})
       measure()

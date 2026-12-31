@@ -1,5 +1,5 @@
 import React,{memo,useEffect,useRef,useState} from 'react'
-import {Animated,Dimensions,Keyboard,Platform,TextInput,View} from 'react-native'
+import {Animated,Easing,Dimensions,Keyboard,Platform,TextInput,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import type {Locale} from '../packages/game-core/common'
 import {T,Pic,Tap,CTA,fill,center,row,spread,useScreen,gold,ink,white} from './ui'
@@ -120,6 +120,23 @@ function Marquee({text,color,width,compact=false}:{text:string,color:string,widt
     textShadowColor:ink,textShadowRadius:2,textShadowOffset:{width:0,height:2}}}>{lines.join('\n')}</T>
 }
 
+// A single reflection crosses the glass after the last hands go up.
+// Its own transform leaves the 100 crowd patches and marquee text untouched.
+function SignLight({size,mini=false}:{size:number,mini?:boolean}){
+ const shine=useRef(new Animated.Value(0)).current
+ useEffect(()=>{
+   const run=Animated.timing(shine,{toValue:1,duration:1190,delay:650,easing:Easing.inOut(Easing.quad),useNativeDriver:Platform.OS!=='web'})
+   run.start()
+   return ()=>run.stop()
+ },[shine])
+ return <View pointerEvents="none" style={{position:'absolute',top:(mini?.056:.152)*size,left:size*.19,width:size*.62,height:size*.174,overflow:'hidden',borderRadius:size*.012}}>
+  <Animated.View style={{position:'absolute',width:size*.34,height:size*.34,top:-size*.085,transform:[
+    {translateX:shine.interpolate({inputRange:[0,1],outputRange:[-size*.43,size*.72]})},{rotate:'22deg'}
+  ]}}>
+   <LinearGradient start={{x:0,y:0}} end={{x:1,y:0}} colors={['#FFEFB500','#FFF6D440','#FFF6D40B','#FFFFFA30','#FFF6D400']} locations={[0,.49,.50,.64,1]} style={fill}/>
+  </Animated.View>
+ </View>
+}
 function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,answer,feedback,dispute,announce}:Omit<ArenaProps,'children'|'round'|'points'> & {height:number}){
  const {w,reduced,calm,large}=useScreen(),copy=words[locale]
  const reveal=hands!==undefined||!!noAnswer
@@ -163,6 +180,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
     {mini?<View style={{...center,width:mini,height:signHeight,overflow:'hidden',borderRadius:6}}>
       <Pic name="grandstand/arena" size={mini} style={{position:'absolute',height:mini*1.5,top:-mini*.096}}/>
       {hands===0&&<View style={{...fill,top:-mini*.096}}><Ovation clock={t} size={mini} still={reduced}/></View>}
+      {reveal&&!noAnswer&&!reduced&&!calm&&<SignLight size={mini} mini/>}
       <Marquee text={banner} color={gold} width={mini*.62}/>
     </View>:<View style={{flex:1}}><Marquee text={banner} color={reveal?gold:white} width={w-112} compact/></View>}
     {clockView}
@@ -186,6 +204,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
     <LinearGradient colors={[dark,'#07183000']} style={{position:'absolute',width:'100%',top:compact?s*.41:0,height:s*(compact?.062:.118)}}/>
     {!compact&&<>
      {hands===0&&<Ovation clock={t} size={s} still={reduced}/>}
+     {reveal&&!noAnswer&&!reduced&&!calm&&<SignLight size={s}/>}
      <Animated.View style={{position:'absolute',top:s*.148,left:s*.182,width:s*.636,height:s*.186,...center,transform:[{scale:hands===0?pulse:1}]}}>
        <Marquee text={banner} color={reveal?gold:white} width={s*.62}/>
      </Animated.View>

@@ -1,3 +1,4 @@
+import {roles} from './progress.ts'
 import {products,deliverable} from './catalog.ts'
 const known=new Set(products.map(p=>p.id).filter(deliverable))
 type StoreTransaction={is_sandbox?:boolean,refunded_at?:string|null,purchase_date?:string,expires_date?:string|null}
@@ -28,6 +29,12 @@ export function rights(s:Subscriber,now:number,allowTest=false):string[]{
  return [...found].sort()
 }
 export function mirrorRights<T extends {skin:number,role:string,landmark?:string,owned:string[]}>(profile:T,owned:string[]){
- return {...profile,owned,skin:profile.skin>=5?owned.some(k=>k==='plus-month'||k==='plus-year')&&profile.skin===5+new Date().getUTCMonth()?profile.skin:0:profile.skin===4&&!owned.includes('divine-'+profile.role)?0:profile.skin,
-   landmark:profile.landmark&&owned.includes('capital-'+profile.landmark)?profile.landmark:undefined}
+ const allowed=owned.filter(id=>known.has(id))
+ const month=new Date().getUTCMonth()
+ const subscription=allowed.some(k=>k==='plus-month'||k==='plus-year')
+ const monthly=subscription&&profile.skin===5+month&&profile.role===roles[month%4]
+ const divine=profile.skin===4&&allowed.includes('divine-'+profile.role)
+ const regular=Number.isInteger(profile.skin)&&profile.skin>=0&&profile.skin<4
+ return {...profile,owned:allowed,skin:regular||monthly||divine?profile.skin:0,
+   landmark:profile.landmark&&allowed.includes('capital-'+profile.landmark)?profile.landmark:undefined}
 }

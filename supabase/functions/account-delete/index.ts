@@ -11,6 +11,7 @@ Deno.serve(async req=>{
  if(body?.confirm!=='delete')return reply(400)
  const {data,error}=await client.auth.getUser(token)
  if(error||!data.user)return reply(401)
+ if(body.user!==data.user.id)return reply(409)
  const deletion=await client.auth.admin.deleteUser(data.user.id)
  return reply(deletion.error?503:200)
 })

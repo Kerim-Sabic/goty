@@ -1,0 +1,28 @@
+{
+  "errors": [],
+  "daily": {
+    "lostResponse": true,
+    "retryCount": 1,
+    "awardedOnce": true,
+    "score": 54
+  },
+  "async": [
+    "53",
+    "53"
+  ],
+  "live": [
+    "54",
+    "53"
+  ],
+  "war": {
+    "members": 2,
+    "banners": 4,
+    "emoteReceived": true
+  },
+  "siege": {
+    "size": 5,
+    "humans": 2,
+    "bots": 8,
+    "restored": true
+  }
+}

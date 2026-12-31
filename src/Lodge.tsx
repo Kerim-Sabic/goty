@@ -85,9 +85,9 @@ export function Hero({save,set,go,picking=false}:Hub&{picking?:boolean}){
     </View>}
     {(picking||!equipped)&&<CTA label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>}
     {!picking&&<>
-      <Option icon="treasure/closed" label="Outfit chest" tid="chest" note={nextPrize(save)?'Ready to open':save.opened===12?'Collection complete':'Next outfit in '+(3-save.rounds%3)+' rounds'} action={()=>go('Treasure')}/>
-      <Option icon="icons/map" label="The Atlas" note={save.atlas.length+' discoveries'} action={()=>go('Atlas')}/>
-      <Option icon="icons/medal" label="My ranks" note={save.rounds+' rounds played'} action={()=>go('Ranks')}/>
+      <Option icon="treasure/closed" label="Outfit chest" tid="chest" note={nextPrize(save)?'Ready to open':save.opened===12?'Collection complete':'Next outfit in '+(3-save.rounds%3)+(save.rounds%3===2?' round':' rounds')} action={()=>go('Treasure')}/>
+      <Option icon="icons/map" label="The Atlas" note={save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')} action={()=>go('Atlas')}/>
+      <Option icon="icons/medal" label="My ranks" note={save.rounds+(save.rounds===1?' round played':' rounds played')} action={()=>go('Ranks')}/>
       <Option icon="icons/crown" label="Season rewards" action={()=>go('Pass')}/>
       <Option icon="icons/medal" label="Witlands Plus" tid="plus" action={()=>go('Plus')}/>
       <Option icon="icons/hero" label="Shop" note="Outfits, islands and gifts" action={()=>go('Shop')}/>
@@ -140,7 +140,7 @@ export function Collections({save,go,ranks=false}:Hub&{ranks?:boolean}){
  return <View style={{flex:1,backgroundColor:navy}}>
   <Titlebar label={ranks?'My ranks':'The Atlas'} back={()=>go('Hero')}/>
   {!ranks&&<View style={{paddingHorizontal:19,gap:8}}>
-    <T size={17} color={gold}>{save.atlas.length} permanent discoveries</T>
+    <T size={17} color={gold}>{save.atlas.length}{save.atlas.length===1?' permanent discovery':' permanent discoveries'}</T>
     <TextInput placeholder={translate(save.locale,'Find a discovery')} value={filter} onChangeText={search} placeholderTextColor="#456076" style={{color:navy,backgroundColor:white,padding:12,fontSize:18,borderRadius:10,fontFamily:'Onest'}}/>
   </View>}
   <ScrollView contentContainerStyle={{padding:19}}>

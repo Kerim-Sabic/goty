@@ -1,0 +1,9 @@
+# Witlands credits
+
+The studio built the game boards, castles, costumes, props, character additions and animated effects in the source art folders. Four hero rigs and a few props use Kay Lousberg’s CC0 [KayKit packs](../licenses/pack-sources.md). The public Adventurers archive used here is v1.0. [Bricolage Grotesque](../licenses/bricolagegrotesque-OFL.txt) and [Onest](../licenses/onest-OFL.txt) use the SIL Open Font License.
+
+Game content includes [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) identifiers, labels and measurements of the studio’s modeled examples. Nobody Said That estimates popularity using dated Wikipedia readership and first valid player responses where available. Top That uses dated readership for one of its categories. [Touchdown sources](../content/touchdown/LICENSE.md) include Natural Earth.
+
+The client ships the edited sound effects selected from 184 ElevenLabs Sound Effects takes. The offline test mix also has [CC0 material recordings](../licenses/impact-sounds.md). No licensed songs or voice clones were included. Check applicable ElevenLabs commercial rights for the generation date before marketing or public distribution.
+
+The playtest uses Expo, React Native, Skia and other open-source packages. Exact versions and dependency licenses are recorded in the source checkout's npm lockfile. Prepare a complete third-party notice report for the signed release.

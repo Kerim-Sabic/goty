@@ -29,3 +29,14 @@ export const tiers=Array.from({length:40},(_,i)=>({
  title:['Banner','Tower','Trail','Companion','Crest'][i%5]+' of '+['Dawn','Ash','Frost','Tides','Blossom','Clockwork','Moonlight','Daybreak'][Math.floor(i/5)],
  art:'regalia/'+(i+1)
 }))
+
+export function restoreNotice(ids:string[]){
+ return ids.some(deliverable)?'Purchases restored':'No active purchases found'
+}
+export function planStatus(ids:string[],selected:string){
+ const m=ids.includes('plus-month'),y=ids.includes('plus-year')
+ if(m&&y)return 'Monthly and annual plans active'
+ if(m)return selected==='plus-month'?'Monthly plan active':'You have the monthly plan'
+ if(y)return selected==='plus-year'?'Annual plan active':'You have the annual plan'
+ return undefined
+}

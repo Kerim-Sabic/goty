@@ -26,3 +26,27 @@ test('invalid backups are rejected before replacing a local save',()=>{
    assert.throws(()=>publicBackup(bad))
  }
 })
+
+test('restoring progress keeps only verified inventory of the current account',async()=>{
+ const {restoreBackup}=await import('../packages/game-core/backup.ts')
+ const old=local()
+ old.save.owned=['plus-year','capital-sun','divine-knight']
+ old.save.skin=4
+ old.save.landmark='sun'
+ old.save.rounds=37
+ const resumed=restoreBackup(old,['divine-rogue','capital-moon','retired'])
+ assert.equal(resumed.save.rounds,37)
+ assert.deepEqual(resumed.save.owned,['divine-rogue','capital-moon'])
+ assert.equal(resumed.save.landmark,undefined)
+ assert.equal(resumed.save.skin,0)
+ assert.deepEqual(restoreBackup(old,[]).save.owned,[])
+ assert.equal(old.save.skin,4)
+})
+
+test('reviewed save is bound to one user even when both backups have revision 1',async()=>{
+ const {requireAccount}=await import('../packages/game-core/backup.ts')
+ assert.equal(requireAccount('first','first'),'first')
+ assert.throws(()=>requireAccount('first','other'),/Account changed/)
+ assert.throws(()=>requireAccount('first'),/Account changed/)
+ assert.throws(()=>requireAccount('',''),/Account changed/)
+})

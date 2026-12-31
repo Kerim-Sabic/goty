@@ -17,8 +17,9 @@ import numpy as np
 args = sys.argv[sys.argv.index("--") + 1:]
 OUT = os.path.abspath(args[0])
 SAMPLES = int(args[1]) if len(args) > 1 else 96
-W, H = 1080, 1350
-SX, SY = 4.0, 5.0
+# A tall bed: a phone screen shows nearly all of it, a wide window the middle.
+W, H = 1080, 2160
+SX, SY = 4.0, 8.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -48,18 +49,20 @@ def smooth_noise(nx, ny, cells, seed):
 
 
 def sand():
-    nx, ny = 541, 676
+    nx, ny = 541, 1081
     xs = np.linspace(-SX / 2, SX / 2, nx)
     ys = np.linspace(-SY / 2, SY / 2, ny)
     x, y = np.meshgrid(xs, ys)
     warp = 0.20 * smooth_noise(nx, ny, 5, 1) + 0.07 * smooth_noise(nx, ny, 14, 2)
     # Wind ripples run across the bed, a little wavy, with crests sharper than troughs.
-    phase = (y + 0.16 * np.sin(1.7 * x + 0.6) + warp) * (2 * math.pi / 0.21)
+    phase = (y + 0.16 * np.sin(1.7 * x + 0.6) + warp) * (2 * math.pi / 0.26)
     ripple = 0.5 + 0.5 * np.sin(phase)
-    ripple = ripple ** 1.6
+    ripple = ripple ** 1.8
+    # A finer set of ripples rides on the main ones.
+    fine = (0.5 + 0.5 * np.sin(phase * 3.1 + 2.4 * smooth_noise(nx, ny, 9, 5))) ** 2
     strength = 0.55 + 0.45 * smooth_noise(nx, ny, 4, 3)
     dunes = smooth_noise(nx, ny, 3, 4) - 0.5
-    z = 0.020 * ripple * strength + 0.06 * dunes + 0.0025 * rng.random((ny, nx))
+    z = 0.019 * ripple * strength + 0.0035 * fine * strength + 0.06 * dunes + 0.0025 * rng.random((ny, nx))
     verts = np.stack([x, y, z], axis=-1).reshape(-1, 3)
     i = np.arange((ny - 1) * nx).reshape(ny - 1, nx)[:, :-1].reshape(-1)
     faces = np.stack([i, i + 1, i + nx + 1, i + nx], axis=-1)
@@ -81,37 +84,46 @@ def sand():
     blotch.inputs["Detail"].default_value = 5.0
     ramp = nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.34
-    ramp.color_ramp.elements[0].color = (0.70, 0.44, 0.19, 1)
+    ramp.color_ramp.elements[0].color = (0.78, 0.50, 0.23, 1)
     ramp.color_ramp.elements[1].position = 0.70
-    ramp.color_ramp.elements[1].color = (0.86, 0.62, 0.31, 1)
+    ramp.color_ramp.elements[1].color = (0.93, 0.69, 0.38, 1)
     grain = nodes.new("ShaderNodeTexNoise")
-    grain.inputs["Scale"].default_value = 520.0
-    grain.inputs["Detail"].default_value = 2.0
+    # Grains the camera can resolve, about two pixels across, in the surface and in the colour.
+    grain.inputs["Scale"].default_value = 140.0
+    grain.inputs["Detail"].default_value = 6.0
+    grain.inputs["Roughness"].default_value = 0.75
     bump = nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.22
-    bump.inputs["Distance"].default_value = 0.004
+    bump.inputs["Strength"].default_value = 0.5
+    bump.inputs["Distance"].default_value = 0.006
+    speck = nodes.new("ShaderNodeMixRGB")
+    speck.blend_type = "MULTIPLY"
+    speck.inputs["Fac"].default_value = 0.22
     links.new(coords.outputs["Object"], blotch.inputs["Vector"])
     links.new(coords.outputs["Object"], grain.inputs["Vector"])
     links.new(blotch.outputs["Fac"], ramp.inputs["Fac"])
-    links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    links.new(ramp.outputs["Color"], speck.inputs["Color1"])
+    links.new(grain.outputs["Fac"], speck.inputs["Color2"])
+    links.new(speck.outputs["Color"], bsdf.inputs["Base Color"])
     links.new(grain.outputs["Fac"], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     mesh.materials.append(mat)
 
 
 def pebbles():
-    tones = [(0.42, 0.40, 0.38), (0.62, 0.56, 0.48), (0.50, 0.27, 0.17), (0.80, 0.74, 0.64), (0.30, 0.31, 0.35)]
+    tones = [(0.36, 0.33, 0.30), (0.50, 0.42, 0.33), (0.46, 0.25, 0.16), (0.58, 0.47, 0.35), (0.27, 0.28, 0.32)]
     made = 0
-    while made < 22:
-        x = random.uniform(-SX / 2 + 0.1, SX / 2 - 0.1)
-        y = random.uniform(-SY / 2 + 0.1, SY / 2 - 0.1)
-        # Only in a band near the edge.
-        if min(SX / 2 - abs(x), SY / 2 - abs(y)) > 0.42:
+    while made < 16:
+        x = random.uniform(-SX / 2 + 0.25, SX / 2 - 0.25)
+        y = random.uniform(-SY / 2, SY / 2)
+        # Only on the open sand above and below the words, where the screen shows neither
+        # the board nor its bars: 11 to 23 and 68 to 81 hundredths of the way down.
+        down = 0.5 - y / SY
+        if not (0.11 < down < 0.23 or 0.68 < down < 0.81):
             continue
-        r = random.uniform(0.035, 0.085)
+        r = random.uniform(0.03, 0.07)
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=r, location=(x, y, r * 0.22))
         stone = bpy.context.object
-        stone.scale = (random.uniform(0.8, 1.35), random.uniform(0.7, 1.1), random.uniform(0.42, 0.6))
+        stone.scale = (random.uniform(0.8, 1.35), random.uniform(0.7, 1.1), random.uniform(0.32, 0.46))
         stone.rotation_euler = (0, 0, random.uniform(0, math.pi))
         bpy.ops.object.shade_smooth()
         mat = bpy.data.materials.new("Pebble")

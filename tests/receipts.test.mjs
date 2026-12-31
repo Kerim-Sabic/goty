@@ -46,3 +46,14 @@ test('a stale preview, a changed renewal term or an unknown price can never reac
  assert.deepEqual(rights({entitlements:{fake:{product_identifier:'plus-year',expires_date:null}},non_subscriptions:{'plus-year':[tx]}},now,true),[])
  assert.deepEqual(rights({entitlements:{fake:{product_identifier:'deluxe',expires_date:null}},non_subscriptions:{deluxe:[tx]}},now,true),[])
 })
+
+test('restore and plan labels describe verified ownership, independent of the item being browsed',async()=>{
+ const {restoreNotice,planStatus}=await import('../packages/game-core/catalog.ts')
+ assert.equal(restoreNotice([]),'No active purchases found')
+ assert.equal(restoreNotice(['retired']),'No active purchases found')
+ assert.equal(restoreNotice(['divine-rogue']),'Purchases restored')
+ assert.equal(planStatus(['plus-month'],'plus-year'),'You have the monthly plan')
+ assert.equal(planStatus(['plus-year'],'plus-month'),'You have the annual plan')
+ assert.equal(planStatus(['plus-year'],'plus-year'),'Annual plan active')
+ assert.equal(planStatus([],'plus-month'),undefined)
+})

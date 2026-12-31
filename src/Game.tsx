@@ -30,13 +30,14 @@ import {useService} from './service'
 import type {Duel} from '../server/contract'
 import {LiveSiege} from './LiveSiege'
 import {refreshRights} from './checkout'
+import {restoreBackup} from '../packages/game-core/backup'
 import {mirrorRights} from '../packages/game-core/receipts'
 import {Monthly} from './Monthly'
 import {Plus} from './Plus'
 import {archiveRound} from '../packages/game-core/plus'
 import {Season} from './Season'
 import {Settings,Store} from './Shop'
-import {discoveries,loadJourney,current,newWorld,worldOf,putWorld,local,conclude,storageKey,dispute,type Pending} from './campaign'
+import {type Journey,discoveries,loadJourney,current,newWorld,worldOf,putWorld,local,conclude,storageKey,dispute,type Pending} from './campaign'
 import {art} from './art'
 import {SkyWorld,WorldTitle,realms} from './Realms'
 
@@ -48,7 +49,10 @@ function challenge(ticket:Ticket){
 }
 export function Game(){
  const screen=useScreen()
- const [j,saveJourney]=useState(loadJourney),{save}=j,world=worldOf(j)
+ const [boot]=useState(loadJourney)
+ const [j,saveJourney]=useState<Journey>(()=>({...boot,save:mirrorRights(boot.save,[])})),{save}=j,world=worldOf(j)
+ const priorChoice=useRef<Save|undefined>(boot.save)
+ const inventoryRequest=useRef(0)
  const net=useService()
  const [shared,selectMap]=useState(false),liveRealm=shared?net.realm:undefined
  const [room,selectRoom]=useState<Duel>(),[invite,inviteTo]=useState<string|undefined>(()=>Platform.OS==='web'?new URLSearchParams(window.location.search).get('duel')?.slice(0,32):undefined)
@@ -101,13 +105,28 @@ export function Game(){
  const inbound=useRef(url.has('room')||url.has('account')?null:url.get('duel'))
  useEffect(()=>{
    if(!net.user){selectMap(false);selectRoom(undefined)}
-   let valid=true
-   if(!net.hostedTest){
-     void refreshRights(net.user).then(ids=>{
-       if(valid)saveJourney(v=>({...v,save:mirrorRights(v.save,ids)}))
-     }).catch(()=>{})
+   // Never let an old response grant inventory to the next signed-in player.
+   saveJourney(v=>v.save.owned.length?{...v,save:mirrorRights(v.save,[])}:v)
+   if(net.hostedTest||!net.user)return
+   const user=net.user
+   const check=()=>{
+    const seq=++inventoryRequest.current
+    void refreshRights(user).then(ids=>{
+     if(seq!==inventoryRequest.current)return
+     const old=priorChoice.current
+     priorChoice.current=undefined
+     saveJourney(v=>{
+       const profile=old&&old.role===v.save.role?{...v.save,
+        skin:old.skin>=4&&!v.save.skin?old.skin:v.save.skin,
+        landmark:v.save.landmark??old.landmark}:v.save
+       return {...v,save:mirrorRights(profile,ids)}
+     })
+    }).catch(()=>{})
    }
-   return ()=>{valid=false}
+   check()
+   const foreground=AppState.addEventListener('change',s=>{if(s==='active')check()})
+   const refresh=setInterval(()=>{if(AppState.currentState==='active')check()},30*60*1000)
+   return ()=>{inventoryRequest.current++;priorChoice.current=undefined;foreground.remove();clearInterval(refresh)}
  },[net.user])
  useEffect(()=>{
    if(net.hello&&inbound.current){
@@ -336,14 +355,21 @@ export function Game(){
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'}/>
   if(page==='Treasure')return <Treasure {...hub}/>
   if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'}/>
-  if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} initialAccount={page==='Connect'} manage={page==='Manage'} restore={copy=>{saveJourney(putWorld(copy,current(worldOf(copy))));go('Map')}} back={()=>go(back)}/>
+  if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} accountId={net.hostedTest?undefined:net.user} initialAccount={page==='Connect'} manage={page==='Manage'} restore={copy=>{
+    priorChoice.current=undefined
+    saveJourney(currentState=>restoreBackup(putWorld(copy,current(worldOf(copy))),currentState.save.owned))
+    go('Map')
+  }} back={()=>go(back)}/>
   if(page==='Monthly')return <Monthly {...hub}/>
   if(page==='Plus')return <Plus {...hub} archive={(id,day)=>{
     const t=archiveRound(save,id,day)
     if(t&&games[id])session(t)
   }}/>
   if(page==='Pass')return <Season {...hub}/>
-  if(page==='Shop'||page.startsWith('Shop/'))return <Store {...hub} focus={page.split('/')[1]}/>
+  if(page==='Shop'||page.startsWith('Shop/'))return <Store key={net.user} {...hub} verified={ids=>{
+    inventoryRequest.current++;priorChoice.current=undefined
+    saveJourney(v=>({...v,save:mirrorRights(v.save,ids)}))
+  }} focus={page.split('/')[1]}/>
   if(page==='Crew'||page==='Capital')return <Crew key={page} {...hub} state={liveRealm?.world??world} online={net.hello?{
     active:!!liveRealm,joined:!!net.realm,localTest:net.hostedTest,enter:startShared,exit:()=>{selectMap(false);join(null)},
     construct:(building,region)=>void transact(async()=>{net.update(await net.request({op:'war.build',as:local,building,region}));fx('hex-flips')}),

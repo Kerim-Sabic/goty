@@ -39,9 +39,10 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
  const itemWidth=short?61:71
  useEffect(()=>{strip.current?.scrollTo({x:Math.max(0,(list.indexOf(chosen)+.5)*itemWidth-(w-32)/2),animated:false})},[chosen,w,itemWidth])
  const navigate=(delta:number)=>{pick(list[(list.indexOf(chosen)+delta+list.length)%list.length]);choose(false)}
- const used=status?status.games[chosen]?.state==='done'?status.games[chosen]?.score:undefined:save.daily[utcDate()+'/'+chosen]
+ const today=status?.games[chosen]
+ const used=status?(today?.state==='done'?today.score??-1:undefined):save.daily[utcDate()+'/'+chosen]
  const done=mode==='daily'&&used!==undefined
- const label=done?'Play endless':mode==='war'?'Find a hex':mode==='duel'?live?'Duel room':'Set a challenge':mode==='daily'?'Play today’s round':'Play endless'
+ const label=done?'Play endless':mode==='war'?'Find a hex':mode==='duel'?live?'Duel room':'Set a challenge':mode==='daily'?today?.state==='started'?'Resume daily':'Play today’s round':'Play endless'
  const edge=(d:number)=><Tap label={d<0?'Previous game':'Next game'} onPress={()=>navigate(d)} style={center}><Pic name="icons/back" size={37} style={{transform:[{rotate:d===1?'180deg':'0deg'}]}}/></Tap>
  return <View style={{flex:1,backgroundColor:navy}}>
    <SkyWorld world={save.world} flight={false}/>
@@ -66,7 +67,7 @@ export function Play({save,go,launch,initial,live,status,friends}:Hub&{friends?:
      </View>
      {mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap label="Switch variant" onPress={()=>choose(!alt)} style={center}>
        <T color={gold} title size={17}>{chosen==='nobody'?(alt?'Day stadium':'Night stadium'):(alt?'Four locks':'Single lock')}  ·  Switch</T>
-     </Tap>:<T color="#B6D6EA" size={15}>{done?(used<0?'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>}
+     </Tap>:<T color="#B6D6EA" size={15}>{done?(used<0?today?.state==='done'?'Daily ended':'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>}
      <CTA label={label} testID="launch" onPress={()=>launch(chosen,done?'endless':mode,mode==='endless'&&alt?(chosen==='nobody'?'day':'four'):undefined)}/>
      {live&&friends&&<Tap label="Play with friends" testID="play-room" onPress={()=>friends(chosen)} style={{...row,gap:8,justifyContent:'center',minHeight:46}}>
        <Pic name="icons/crew" size={30}/><T title color={gold} size={17}>Play with friends</T>

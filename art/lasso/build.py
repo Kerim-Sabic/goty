@@ -1,6 +1,6 @@
 """Lasso art: python art/lasso/build.py [--render]
 
-  assets/lasso/sand.webp    1080 x 1350 opaque sand bed, rendered by sand.py in Blender
+  assets/lasso/sand.webp    1080 x 2160 opaque sand bed, rendered by sand.py in Blender
   assets/lasso/strand.webp  64 x 64 round piece of the rope in assets/games/rope.webp,
                             turned so the strand runs left to right, lit from above
   assets/lasso/shade.webp   64 x 64 soft shadow that sits under each piece of rope
@@ -41,8 +41,8 @@ def sand(render):
         subprocess.run([BLENDER, "-b", "--factory-startup", "-t", "4", "--python-exit-code", "1",
                         "--python", str(HERE / "sand.py"), "--", str(page), "96"], check=True)
     image = Image.open(page).convert("RGB")
-    assert image.size == (1080, 1350), image.size
-    image.save(ASSETS / "sand.webp", method=6, quality=86)
+    assert image.size == (1080, 2160), image.size
+    image.save(ASSETS / "sand.webp", method=6, quality=80)
 
 
 def strand():
@@ -150,7 +150,7 @@ def loop(name, width, height, size):
 
 
 def verify():
-    sizes = {"sand": (1080, 1350), "strand": (64, 64), "shade": (64, 64), "ring": RING, "band": BAND}
+    sizes = {"sand": (1080, 2160), "strand": (64, 64), "shade": (64, 64), "ring": RING, "band": BAND}
     total = 0
     for name, size in sizes.items():
         path = ASSETS / (name + ".webp")
@@ -158,7 +158,7 @@ def verify():
         assert image.size == size, (name, image.size)
         total += path.stat().st_size
         print(name, *image.size, image.mode, path.stat().st_size, "bytes")
-    assert total < 400_000, total
+    assert total < 650_000, total
 
 
 RING = (round((TILE[0] + 2 * (OUT + MARGIN)) * PX), round((TILE[1] + 2 * (OUT + MARGIN)) * PX))

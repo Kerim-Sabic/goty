@@ -7,7 +7,7 @@ let active:string|undefined
 export async function refreshRights(user?:string):Promise<string[]>{
  if(!user||!configured)return []
  const {data,error}=await backend().functions.invoke('purchases',{body:{restore:false}})
- if(error||!Array.isArray(data?.owned))throw Error('Store verification pending')
+ if(error||!Array.isArray(data?.owned)||user!==(await backend().auth.getSession()).data.session?.user.id)throw Error('Store verification pending')
  return data.owned
 }
 export async function billingPortal(){
@@ -33,16 +33,23 @@ export async function prices(){
  if(!canBuy)return {}
  return Object.fromEntries((await list()).filter(p=>matchesProduct(p.product)).map(p=>[p.product.identifier,p.product.priceString]))
 }
+async function userIdIfConfigured(){
+ if(!canBuy)throw Error('Preview only · store connection unavailable')
+ return userId()
+}
 export async function checkout(id?:string,price?:string):Promise<string[]>{
+ const player=await userIdIfConfigured()
  const rc=await store()
+ if(player!==active)throw Error('Account changed')
  if(!id)await rc.restorePurchases()
  else{
   if(!deliverable(id))throw Error('Preview only · purchases unavailable')
   const offer=(await list()).find(o=>o.product.identifier===id)
   if(!offer||!matchesProduct(offer.product)||offer.product.priceString!==price)throw Error('Store price changed. Reopen the shop to review it.')
+  if(player!==active||player!==await userId())throw Error('Account changed')
   await rc.purchasePackage(offer)
  }
  const {data,error}=await backend().functions.invoke('purchases',{body:{restore:!id}})
- if(error||!Array.isArray(data?.owned))throw Error('Store verification pending. Restore to check again.')
+ if(error||!Array.isArray(data?.owned)||player!==await userId())throw Error('Store verification pending. Restore to check again.')
  return data.owned
 }
