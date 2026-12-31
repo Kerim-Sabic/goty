@@ -14,7 +14,8 @@ import {lockpick} from '../packages/game-core/lockpick.ts'
 const base=process.env.GAME_URL??'http://127.0.0.1:8449/'
 assert.match(base,/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/$/)
 const before=process.argv.includes('--before')
-const root='.cache/quality/mesa/moment/'+new URL(base).port+(before?'-before/':'/'),key='witlands.journey.2'
+const indexed=process.argv.includes('--indexed')
+const root='.cache/quality/mesa/moment/'+new URL(base).port+(indexed?'-indexed':before?'-before':'')+'/',key='witlands.journey.2'
 const prompt={en:'Match 100',bs:'Osvoji 100',hr:'Osvoji 100',sr:'Освоји 100'}
 const oldPrompt={en:'Beat 100',bs:'Nadmaši 100',hr:'Nadmaši 100',sr:'Надмаши 100'}
 mkdirSync(root,{recursive:true})
@@ -40,6 +41,16 @@ async function run(browser,world,kind){
  const ctx=await browser.newContext({viewport:small?{width:320,height:568}:{width:390,height:844},
    isMobile:true,hasTouch:true,locale,serviceWorkers:'block',reducedMotion:reduced?'reduce':'no-preference'})
  const errors=[],downloads=[]
+ // Reproduce a recorder that emits its first data only at stop. The actual
+ // encoder, bytes, application finalizer and download remain in the path.
+ if(indexed)await ctx.addInitScript(()=>{
+   const start=MediaRecorder.prototype.start
+   MediaRecorder.prototype.start=function(){
+     window.rawParts=[]
+     this.addEventListener('dataavailable',e=>window.rawParts.push(e.data))
+     return start.call(this)
+   }
+ })
  await ctx.addInitScript(png=>{
    const fill=CanvasRenderingContext2D.prototype.fillText
    window.wordsDrawn=new Set()
@@ -127,6 +138,15 @@ async function run(browser,world,kind){
    assert.match(ext,still?/^png$/:/^(webm|mp4)$/)
    const file=path+'.'+ext
    await d.saveAs(file)
+   if(indexed){
+     assert.equal(ext,'mp4')
+     const encoded=await p.evaluate(()=>new Promise(resolve=>{
+       const reader=new FileReader()
+       reader.onload=()=>resolve(reader.result.split(',')[1])
+       reader.readAsDataURL(new Blob(window.rawParts))
+     }))
+     writeFileSync(path+'-source.mp4',Buffer.from(encoded,'base64'))
+   }
    const words=await p.evaluate(()=>Array.from(window.wordsDrawn))
    assert.ok(words.some(text=>text.startsWith(expected)),tag+' file invitation '+JSON.stringify(words))
    if(!before)assert.ok(!words.some(text=>text.includes(oldPrompt[locale])))
@@ -222,6 +242,18 @@ function inspect({file,path,tag,look,reduced,still}){
    assert.match(info.format.format_name,file.endsWith('.mp4')?/mp4/:/webm/)
    if(file.endsWith('.mp4')&&!before&&!process.argv.includes('--early')&&!process.argv.includes('--streaming')){
      const recording=readFileSync(file)
+     if(indexed){
+       const raw=readFileSync(path+'-source.mp4')
+       const length=raw.readUInt32BE(raw.length-4), start=raw.length-length
+       assert.ok(length>=76 && start>0 && (length-48)%28===0)
+       assert.equal(raw.toString('ascii',start+4,start+8),'mfra')
+       assert.equal(raw.readUInt32BE(start),length)
+       const expected=Buffer.from(raw.subarray(0,length===76?raw.length:start))
+       const clock=expected.indexOf('mdhd')+32
+       assert.equal(expected.readUInt32BE(clock),expected.readUInt32BE(expected.indexOf('mvhd')+32))
+       expected.writeUInt32BE(Math.round(duration*30000),clock)
+       assert.ok(recording.equals(expected),'keep all samples and offsets, normalize only the clock and multi-fragment trailer')
+     }
      for(const [field,offset,scale] of [['mvhd',36,1000],['tkhd',40,1000],['mdhd',36,30000]]){
        const start=recording.indexOf(field)-4
        assert.ok(start>0&&recording[start+8]===1,'expected Chromium MP4 header '+field)
@@ -299,6 +331,7 @@ function inspect({file,path,tag,look,reduced,still}){
 const browser=process.argv.includes('--inspect')||process.argv.includes('--timing')?null:await chromium.launch({args:['--mute-audio']})
 try{
  for(const kind of ['motion','png','reduced'])for(const world of collections.keys()){
+   if(indexed&&kind!=='reduced')continue
    if(kind==='reduced'&&world!==1)continue
    if(process.env.ONLY&&!process.env.ONLY.split(',').includes(world+'-'+kind))continue
    if(browser)inspect(await run(browser,world,kind))

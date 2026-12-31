@@ -63,7 +63,12 @@
       "expo-sqlite",
       "expo-asset",
       "expo-localization",
-      "expo-notifications"
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ]
     ]
   }
 }

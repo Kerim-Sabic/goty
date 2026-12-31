@@ -39,4 +39,19 @@ Chromium recorded a fragmented MP4 with a zero duration in its movie header. On 
 
 After generating all 13 files, unset `ONLY` and run `node tests/moment-playback.mjs`. It plays the downloaded MP4s over local HTTP at normal speed in WebKit and Chromium. All 14 playbacks reached the end, displayed 720×1280 video and reported a duration within 1 ms of FFprobe. For a targeted check set `ONLY=2-motion-bs`. The original zero-duration case can be reproduced with that selector and `--before` on the preserved 8448 downloads. The export inspector's `--streaming` flag skips the header assertion for these older files.
 
+### Indexed downloads
+
+In the c4c7887 playtest one 79-frame reduced-motion capture decoded to 4.907733 seconds. Its movie and track durations were 4,908 milliseconds. Its media duration was also 4,908 despite a 30,000 Hz clock. The samples actually spanned 147,232 ticks. The correction changed three bytes, and FFmpeg produced identical decoded SHA-256 results before and after. The first, middle and last images retained the same hero, medal and invitation.
+
+To exercise the layout deterministically, run both commands against the same loopback build.
+
+```sh
+node tests/moment-export-play.mjs --indexed
+node tests/moment-playback.mjs --indexed
+```
+
+This case requests delivery from Chromium at stop, keeps the original encoder output in the test directory and compares it to the real download. A two-fragment recording first exposed a second issue. With the optional random access index present, WebKit reported 3.4458 seconds, the final fragment's start, although the file played for 4.968333 seconds. Removing that trailer restored the correct duration. The finalizer checks every index entry, track number, start, offset and sample count. It requires identical recorder timestamps in all three clocks, within a millisecond of the samples. It keeps the one-fragment index. For multiple fragments it omits the validated trailing index. All encoded samples and offsets stay intact. Unknown layouts pass through.
+
+Three previously captured two-fragment inputs and a fresh 148-frame download went through the revised finalizer. Playback to the end and seeks to 4.3 and 0.4 seconds passed in both engines on all four files. These are silent browser exports. Device players and system sharing remain separate checks.
+
 Local evidence lives under `.cache/quality/mesa/moment/<port>/`. This captures normal HTTP playback of completed files. A separate Windows WebKit test rejected both original and remuxed in-memory blob URLs. This WebKit environment uses still export in the game. The browser checks cannot establish OS picker behavior, playback in a receiving app or performance on phones. See [native clip checks](native-clip-review.md).

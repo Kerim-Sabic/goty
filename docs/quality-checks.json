@@ -614,5 +614,61 @@
     "open_issues": "No matched phone measurements or hosted-service credentials.",
     "evidence": "tests/first-play.mjs",
     "docs": "docs/first-play.md"
+  },
+  {
+    "id": "crew-award-shared",
+    "name": "Shared crew and personal campaign on the checked playtest",
+    "git": "c4c7887",
+    "family": "",
+    "automated": "All eight profiles passed. Three eligible winners kept one mark, a rival and a tier-39 winner stayed at zero, and later Daily qualification worked.",
+    "visual": "Compact Serbian campaign and English shared crew showed the winning crew, personal selection and earlier credit.",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "The separate January boundary test exposed a win lost at the map reset.",
+    "evidence": "tests/shared-mastery-play.mjs",
+    "docs": "docs/shared-mastery-play.md"
+  },
+  {
+    "id": "map-expiry-before",
+    "name": "Crew reward season crossing the map boundary",
+    "git": "c4c7887",
+    "family": "",
+    "automated": "Reproduced missing credit on the earlier rules. The 43–25 January win became zero when the map cleared.",
+    "visual": "A previously credited card could read Done at 0/1. Late qualifying members saw 0/1 and earned no mark.",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Requires the dated record and strict replay described in the comparison.",
+    "evidence": "tests/season-boundary-play.mjs",
+    "docs": "docs/season-boundary-play.md"
+  },
+  {
+    "id": "reminder-gap",
+    "name": "Reminder feedback placement before correction",
+    "git": "c4c7887",
+    "family": "",
+    "automated": "Eight browser profiles measured the distance from the reminder control to its explanation.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "The explanation appeared 587–646 CSS pixels below the switch and outside the compact view.",
+    "open_issues": "Native permission and device firing time remain separate checks.",
+    "evidence": "tests/reminder-play.mjs",
+    "docs": "docs/ios-project.md"
+  },
+  {
+    "id": "indexed-clip",
+    "name": "Indexed reduced-motion export before correction",
+    "git": "c4c7887",
+    "family": "",
+    "automated": "All seven downloads played to the end. A 79-frame indexed MP4 carried 4,908 media ticks for 147,232 actual ticks. A second capture reproduced the error with two fragments.",
+    "visual": "First, middle and last decoded frames held the chosen portrait and invitation.",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Playback to the end alone did not reveal the clock discrepancy. Recheck headers and seeks.",
+    "evidence": "tests/moment-export-play.mjs",
+    "docs": "docs/moment-export-play.md"
   }
 ]

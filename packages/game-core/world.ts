@@ -1,4 +1,5 @@
 import {ids,rng,seedFor,shuffle,type GameId} from './common.ts'
+import {seasonDates} from './seasons.ts'
 
 // All timestamps are UTC milliseconds. Pass the authoritative clock and a
 // server-validated score. Commit the resulting snapshot in one transaction.
@@ -30,6 +31,9 @@ export type World={
  twist:typeof twists[number],landmark:typeof landmarks[number],tiles:Tile[],adj:number[][],
  crews:Crew[],players:Record<string,Player>,golden:number,hold:number[],awards:Award[],
  flags:Flag[],chat:Message[],events:Flip[]
+ // Campaign dates can straddle a rewards season. Keep only a team's dated
+ // win for Mastery, separate from the current map's playable rivalries.
+ previousFlagWins?:Pick<Flag,'at'|'winner'>[]
 }
 const moves=[[-1,1],[-1,0],[0,-1],[1,-1],[1,0],[0,1]]
 const day=(at:number)=>Math.floor(at/DAY)
@@ -208,7 +212,9 @@ export function advance(w:World,now:number):World{
  if(day(until)!==day(w.now)){
    players=Object.fromEntries(Object.entries(players).map(([name,p])=>[name,{...p,banners:BANNERS}]))
  }
- return {...w,now:until,tiles,crews,players,awards,golden,hold}
+ const next={...w,now:until,tiles,crews,players,awards,golden,hold}
+ if(next.previousFlagWins&&seasonDates(until).start>w.start)delete next.previousFlagWins
+ return next
 }
 function active(w:World,now:number){
  const next=advance(w,now)
@@ -226,6 +232,16 @@ export function nextSeason(w:World,now=w.end):World{
  // The previous day's recipients may still be offline at rollover. Retain
  // their dated outfit receipts until the reward service has claimed them.
  next.awards=advance(w,w.end).awards.slice()
+ // Both calendars run for 28 days. Only the immediately preceding map
+ // can overlap this pass. One victory per crew completes the flag goal.
+ const from=seasonDates(now).start
+ if(from<w.end){
+   const wins:NonNullable<World['previousFlagWins']>=[]
+   for(const {at,winner} of w.flags??[]){
+     if(at>=from&&at>=w.start&&at<w.end&&!wins.some(f=>f.winner===winner))wins.push({at,winner})
+   }
+   if(wins.length)next.previousFlagWins=wins
+ }
  return advance(next,now)
 }
 

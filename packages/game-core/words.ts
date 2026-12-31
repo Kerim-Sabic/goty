@@ -438,6 +438,7 @@ export const labels:Phrase[]=[
  ['Land saved.','Posjed je sačuvan.','Posjed je spremljen.','Посед је сачуван.'],
  ['Check your email for your code.','Kod je poslan na tvoju e-mail adresu.','Kod je poslan na tvoju e-adresu.','Код је послат на твоју имејл адресу.'],
  ['Daily reminders need a phone with notifications enabled.','Za dnevni podsjetnik uključi obavijesti na telefonu.','Za dnevni podsjetnik uključi obavijesti na mobitelu.','За дневни подсетник укључи обавештења на телефону.'],
+ ['Could not stop the reminder. Check notifications on your phone.','Podsjetnik nije isključen. Provjeri obavijesti na telefonu.','Podsjetnik nije isključen. Provjeri obavijesti na mobitelu.','Подсетник није искључен. Провери обавештења на телефону.'],
  ['Save your land','Sačuvaj posjed','Spremi posjed','Сачувај посед'],
  ['Connected','Povezano','Povezano','Повезано'],
  ['Keep your progress','Sačuvaj napredak','Spremi napredak','Сачувај напредак'],

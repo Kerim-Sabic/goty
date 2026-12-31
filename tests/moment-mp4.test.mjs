@@ -56,6 +56,69 @@ test('movie, track and media clocks use the last fragment decode time without to
  assert.deepEqual(Buffer.from(await blob.arrayBuffer()),expected)
  await untouched(blob)
 })
+// Chromium may stop before its first flush. The completed file then includes
+// one random-access entry and three durations expressed in milliseconds.
+function indexedClip(){
+ const file=stream()
+ const first=file.indexOf('moof')-4
+ const head=Buffer.from(file.subarray(0,first))
+ for(const [type,off] of [['mvhd',36],['tkhd',40],['mdhd',36]])head.writeUInt32BE(4908,head.indexOf(type)-4+off)
+ const part=fragment(0), run=part.indexOf('trun')-4
+ part.writeUInt32BE(73000,run+24)
+ part.writeUInt32BE(74232,run+32)
+ const index=box('mfra',box('tfra',words(0x01000000,1,63,1,0,0,0,first,1,1,1)),box('mfro',words(0,76)))
+ return Buffer.concat([head,part,index])
+}
+test('a single indexed capture keeps the movie and track clocks and corrects milliseconds in the media clock', async()=>{
+ const raw=indexedClip(),expected=Buffer.from(raw)
+ const {blob,ms}=await finalizeMoment(video(raw))
+ assert.equal(ms,4908)
+ expected.writeUInt32BE(147232,expected.indexOf('mdhd')+32)
+ assert.deepEqual(Buffer.from(await blob.arrayBuffer()),expected)
+ await untouched(blob)
+})
+test('every indexed offset and decode time must agree with its fragment', async()=>{
+ const raw=stream()
+ const first=raw.indexOf('moof')-4, second=raw.lastIndexOf('moof')-4
+ for(const [type,off] of [['mvhd',36],['tkhd',40],['mdhd',36]])raw.writeUInt32BE(4998,raw.indexOf(type)-4+off)
+ const tfra=box('tfra',words(0x01000000,1,63,2,0,0,0,first,1,1,1,0,74951,0,second,1,1,1))
+ const data=Buffer.concat([raw,box('mfra',tfra,box('mfro',words(0,104)))])
+ const {blob,ms}=await finalizeMoment(video(data))
+ assert.equal(ms,4998)
+ const expected=Buffer.from(raw)
+ expected.writeUInt32BE(149951,expected.indexOf('mdhd')+32)
+ assert.deepEqual(Buffer.from(await blob.arrayBuffer()),expected)
+ await untouched(blob)
+ for(const [offset,value] of [[56,74952],[64,second-1],[76,2]]){
+   const bad=Buffer.from(data)
+   bad.writeUInt32BE(value,bad.indexOf('tfra')-4+offset)
+   await untouched(video(bad))
+ }
+})
+test('common recorder timestamps may be less than one millisecond below or above the last sample',async()=>{
+ for(const stamp of [4906,4907,4908,4909]){
+   const input=indexedClip()
+   for (const [type,off] of [['mvhd',36],['tkhd',40],['mdhd',36]])input.writeUInt32BE(stamp,input.indexOf(type)-4+off)
+   if(stamp===4906||stamp===4909)await untouched(video(input))
+   else{
+     const {blob}=await finalizeMoment(video(input))
+     input.writeUInt32BE(147232,input.indexOf('mdhd')+32)
+     assert.deepEqual(Buffer.from(await blob.arrayBuffer()),input)
+   }
+ }
+})
+test('unrelated indexes, incomplete files or mismatched nonzero clocks are never rewritten', async()=>{
+ const raw=indexedClip()
+ for (let len=0;len<raw.length;len+=3)await untouched(video(raw.subarray(0,len)))
+ for(const [type,off,value] of [['mvhd',36,0],['mvhd',36,4907],['tkhd',40,4907],['mdhd',36,4907],
+   ['mdhd',36,147232],['tfra',8,0],['tfra',12,2],['tfra',16,0],['tfra',20,2],['tfra',28,2],
+   ['tfra',32,1],['tfra',36,64],['tfra',44,3],['mfro',12,12],['trun',24,72500]]){
+   const input=Buffer.from(raw)
+   input.writeUInt32BE(value,input.indexOf(type)-4+off)
+   await untouched(video(input))
+ }
+ await untouched(video(Buffer.concat([raw,box('free')])))
+})
 test('finalized, multi-track, differently clocked and unfamiliar recorder formats pass through', async()=>{
  for(const mime of ['','video/webm','image/png','video/mp4-extra'])await untouched(video(stream(),mime))
  await untouched(video(stream(true)))

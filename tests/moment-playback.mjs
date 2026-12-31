@@ -9,8 +9,9 @@ import {webkit,chromium} from 'playwright'
 const base=process.env.GAME_URL??'http://127.0.0.1:8449/'
 assert.match(base,/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/$/)
 const before=process.argv.includes('--before')
-const directory='.cache/quality/mesa/moment/'+new URL(base).port+'/'
-const names=['0-motion-en','1-motion-sr','2-motion-bs','3-motion-hr','4-motion-en','5-motion-sr','1-reduced-sr']
+const indexed=process.argv.includes('--indexed')
+const directory='.cache/quality/mesa/moment/'+new URL(base).port+(indexed?'-indexed/':'/')
+const names=indexed?['1-reduced-sr']:['0-motion-en','1-motion-sr','2-motion-bs','3-motion-hr','4-motion-en','5-motion-sr','1-reduced-sr']
 const clips=names.filter(name=>!process.env.ONLY||process.env.ONLY.split(',').includes(name)).map(name=>{
  const file=directory+name+'.mp4'
  const duration=Number(execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_entries',
@@ -79,6 +80,20 @@ async function playback(browser,i,driver){
   else{
    assert.ok(Math.abs(r.seconds-duration)<.002,'movie duration and decoded timeline must agree')
    assert.ok(Math.abs(r.time-duration)<.09,'clock should reach the end')
+   if(indexed){
+    const visited=await page.evaluate(async()=>{
+     const v=document.querySelector('video'),positions=[]
+     for(const t of [4.3,.4]){
+      await new Promise((resolve,reject)=>{
+       const timeout=setTimeout(()=>reject(Error('seek timed out')),4000)
+       v.onseeked=()=>{clearTimeout(timeout);positions.push(v.currentTime);resolve()}
+       v.currentTime=t
+      })
+     }
+     return positions
+    })
+    assert.ok(Math.abs(visited[0]-4.3)<.1&&Math.abs(visited[1]-.4)<.1)
+   }
   }
  }finally{await page.close()}
 }

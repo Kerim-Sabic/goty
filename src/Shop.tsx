@@ -8,7 +8,7 @@ import {navy} from './Chrome'
 import {Titlebar,Option,type Hub} from './Lodge'
 import {Account} from './Account'
 import type {Journey} from './campaign'
-import {reminder} from './reminder'
+import {reminder,reminderLanguage} from './reminder'
 import {getConsent,setConsent} from './analytics'
 
 const pages=Platform.OS==='web'&&typeof location!=='undefined'?location.origin:process.env.EXPO_PUBLIC_WEB_URL
@@ -81,37 +81,65 @@ function AnalyticsSwitch({locale}:{locale:Save['locale']}){
   {failed&&<View accessibilityLiveRegion="polite"><T verbatim color={gold}>{copy.error}</T></View>}
  </View>
 }
-export function Settings({save,set,go,back,restore,manage,initialAccount,accountId,forgetRounds}:Hub&{forgetRounds?:(id:string)=>void,accountId?:string,initialAccount?:boolean,manage?:boolean,back:()=>void,restore:(j:Journey)=>void}){
+export function Settings({save,set,patchSettings,go,back,restore,manage,initialAccount,accountId,forgetRounds}:Hub&{patchSettings:(patch:Partial<Save['settings']>)=>void,forgetRounds?:(id:string)=>void,accountId?:string,initialAccount?:boolean,manage?:boolean,back:()=>void,restore:(j:Journey)=>void}){
  const {h}=useScreen(),small=h<690
  const [account,open]=useState(!!manage||!!initialAccount),[msg,say]=useState('')
  useEffect(()=>{if(accountId)say('')},[accountId])
+ const [reminderNotice,notice]=useState('')
+ const [enabling,starting]=useState(false)
  async function change(k:keyof typeof labels,v:boolean){
-  const options={...save.settings,[k]:v}
-  if(k==='calm'&&v){options.alerts=false;await reminder(false).catch(()=>false)}
-  if(k==='alerts'){
-    options.alerts=await reminder(v,save.locale).catch(()=>false)
-    if(v&&!options.alerts)say('Daily reminders need a phone with notifications enabled.')
-  }
-  set({settings:options})
+   if(k==='alerts'&&v){
+     if(save.settings.calm)return
+     starting(true)
+     notice('')
+     const active=await reminder(true,save.locale).catch(()=>false)
+     if(active===undefined)return
+     starting(false)
+     patchSettings({alerts:active})
+     if(!active)notice('Daily reminders need a phone with notifications enabled.')
+     return
+   }
+   if(k==='alerts'||k==='calm'&&v){
+     starting(false)
+     patchSettings(k==='calm'?{calm:true,alerts:false}:{alerts:false})
+     notice('')
+     try{await reminder(false)}
+     catch{notice('Could not stop the reminder. Check notifications on your phone.')}
+     return
+   }
+   patchSettings({[k]:v})
+ }
+ async function chooseLanguage(k:Save['locale']){
+   set({locale:k})
+   const enabled=await reminderLanguage(save.settings.alerts,k).catch(()=>false)
+   if(enabled===false){
+     patchSettings({alerts:false})
+     notice('Daily reminders need a phone with notifications enabled.')
+   }
  }
  return <View style={{flex:1,backgroundColor:navy}}>
   <Titlebar label={account?manage?'Manage account':'Save your land':'Settings'} back={()=>account&&!initialAccount&&!manage?open(false):back()}/>
   <ScrollView contentContainerStyle={{paddingHorizontal:small?12:17,paddingVertical:small?5:12,gap:account?10:6}} keyboardShouldPersistTaps="handled">
    {account?<Account key={accountId??'guest'} owner={accountId} forgetRounds={forgetRounds} deleted={()=>say('Account deleted.')} manage={manage} save={save} restore={restore}/>:<>
     <View>
-     {(Object.keys(labels) as (keyof typeof labels)[]).map(k=><Setting key={k}
-      label={translate(save.locale,labels[k])} id={'toggle-'+k} value={save.settings[k]}
+     {(Object.keys(labels) as (keyof typeof labels)[]).map(k=><React.Fragment key={k}>
+     <Setting
+      label={translate(save.locale,labels[k])} id={'toggle-'+k} value={save.settings[k]||k==='alerts'&&enabling}
       disabled={k==='alerts'&&save.settings.calm} change={v=>change(k,v)}
       hint={k==='calm'?translate(save.locale,'No notifications, streaks or timers'):undefined}>
       {k==='calm'&&<T color="#BAD8F0" size={15} style={{textAlign:'left'}}>No notifications, streaks or timers</T>}
-     </Setting>)}
+     </Setting>
+     {k==='alerts'&&!!reminderNotice&&<View accessibilityRole="alert" accessibilityLiveRegion="polite" testID="reminder-notice">
+       <T color={gold} size={15} style={{textAlign:'left',paddingHorizontal:7}}>{reminderNotice}</T>
+     </View>}
+    </React.Fragment>)}
     </View>
     <T title color={gold} size={20}>Puzzle language</T>
     <View style={{...spread,flexWrap:'wrap',rowGap:5,marginBottom:4}}>
      {(Object.keys(languages) as (keyof typeof languages)[]).map(k=>
       <Tap key={k} label={languages[k]} selected={k===save.locale} face={k===save.locale?'gold':'blue'}
        style={{...center,width:'49%',minHeight:48,paddingHorizontal:8}}
-       onPress={()=>{set({locale:k});if(save.settings.alerts)void reminder(true,k).catch(()=>set({settings:{...save.settings,alerts:false}}))}}>
+       onPress={()=>void chooseLanguage(k)}>
        <T verbatim title color={k===save.locale?ink:white}>{languages[k]}</T>
       </Tap>)}
     </View>

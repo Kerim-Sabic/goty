@@ -32,7 +32,8 @@ async function neighbors(s, crews=3) {
     w.tiles[center].owner=0
     w.tiles[ring[0]].owner=1
     if(crews>2)w.tiles[ring.find(i=>i!==ring[0]&&!w.adj[i].includes(ring[0]))].owner=2
-    assert.deepEqual(siegePairs(w),crews>2?[[0,1],[0,2]]:[[0,1]])
+    const borders=crews>2?[[0,1],[0,2]]:[[0,1]]
+    assert.deepEqual(siegePairs(w),new Date(w.now).getUTCDay()===6?borders:[])
   })
   return realm
 }
@@ -136,6 +137,53 @@ await onEachStore(test,it=>{
     }
     assert.equal((await s.store.doc('realm',realm)).v,before,'credit did not write the world')
   },{at:saturday})
+
+  it('a stored flag survives one overlapping map reset for Mastery only',async s=>{
+    const realm=await neighbors(s)
+    const left=s.as(people[0]), right=s.as(people[10])
+    const january=s.clock.set(Date.UTC(2027,0,23,10))
+    assert.deepEqual(siegePairs((await left({op:'war.state'})).world),[[0,1],[0,2]])
+    const {start,end}=seasonDates(january), sku=seasonSku(january)
+    const key=challenges(start).find(c=>c.kind==='flags').id
+    await left(join(2))
+    await right(join(0))
+    await right({...join(0),bots:true})
+    const match=(await left({...join(2),bots:true})).match
+    assert.equal(match.status,'live')
+    s.clock.set(match.startAt+SIEGE_MS)
+    const verdict=await left({op:'siege.state',match:match.id})
+    const winner=verdict.match.flagWinner
+    assert.ok(winner===0||winner===2,'one real flag')
+    const stored=(await s.store.doc('realm',realm)).data.world
+    assert.equal(stored.flags.length,1)
+    assert.equal(stored.end,Date.UTC(2027,0,28))
+    const member=people[5*winner+4], rival=people[5*(2-winner)+4]
+    async function read(user){
+      const fresh=createEngine({store:s.store,now:s.clock.now})
+      const {body:hello}=await fresh.handle(user,{op:'hello'})
+      const {body:r}=await fresh.handle(user,{op:'war.state',as:'traveller'})
+      const world=sharedBoard(user,hello,r,'traveller')
+      assert.deepEqual(world.flags,[])
+      const current=seasonDates(s.clock.now()).start
+      const save={...init(),keepsakes:{xp:MASTERY_XP,start:current,goldDays:[],earned:[]}}
+      const got=creditSharedHonors(save,world,'traveller')
+      return got.keepsakes.marks??{}
+    }
+    s.clock.set(stored.end)
+    assert.deepEqual(await read(member),{[sku]:[key]},'before any new map write')
+    assert.deepEqual(await read(rival),{})
+    const updated=await left({op:'war.chat',code:'thanks'})
+    assert.equal(updated.ok,true)
+    const saved=(await s.store.doc('realm',realm)).data.world
+    assert.deepEqual(saved.previousFlagWins,[{at:stored.flags[0].at,winner}])
+    assert.deepEqual(saved.flags,[])
+    s.clock.set(end-1)
+    assert.deepEqual(await read(member),{[sku]:[key]},'restarted host one millisecond before the end')
+    s.clock.set(end)
+    assert.deepEqual(await read(member),{})
+    assert.equal((await left({op:'war.chat',code:'thanks'})).ok,true)
+    assert.equal((await s.store.doc('realm',realm)).data.world.previousFlagWins,undefined)
+  },{at:Date.UTC(2026,11,31)})
 
   it('ten concurrent crew seats respect each side and start exactly once',async s=>{
     await neighbors(s,2)

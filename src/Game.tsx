@@ -68,6 +68,7 @@ import {Season} from './Season'
 import {Settings,Store} from './Shop'
 import {Stage as StoreStage} from './StorefrontStage'
 import {type Journey,discoveries,loadJourney,current,newWorld,worldOf,putWorld,local,conclude,dispute,type Pending} from './campaign'
+import {reminder} from './reminder'
 import type {SaveNotice} from './saveSlot'
 import {art} from './art'
 import {SkyWorld,WorldTitle,realms,WideSky,horizonSource} from './Realms'
@@ -93,6 +94,11 @@ function shareChallengeLink(ticket:Ticket){
 export function Game({availableWidth}:{availableWidth?:number}={}){
  const screen=useScreen()
  const [slot]=useState(loadJourney),boot=slot.journey
+ // A previous process could have closed between saving Calm and
+ // cancelling its local reminder. Reconcile without requesting permission.
+ useEffect(()=>{
+   if(Platform.OS!=='web'&&boot.save.settings.calm)void reminder(false).catch(()=>false)
+ },[])
  const [j,saveJourney]=useState<Journey>(()=>({...boot,save:mirrorRights(boot.save,[])})),{save}=j,world=worldOf(j)
  const priorChoice=useRef<Save|undefined>(boot.save)
  const inventoryRequest=useRef(0)
@@ -913,7 +919,12 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     }}/>
   }
   if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'} returnTo={page==='Atlas'?atlasReturn:'Hero'}/>
-  if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} forgetRounds={clearPendingFinishes} accountId={net.hostedTest?undefined:net.user} initialAccount={page==='Connect'} manage={page==='Manage'} restore={copy=>{
+  if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} forgetRounds={clearPendingFinishes} accountId={net.hostedTest?undefined:net.user} initialAccount={page==='Connect'} manage={page==='Manage'}
+    patchSettings={patch=>saveJourney(v=>{
+      const settings={...v.save.settings,...patch}
+      if(settings.calm)settings.alerts=false
+      return {...v,save:{...v.save,settings}}
+    })} restore={copy=>{
     priorChoice.current=undefined
     // A restore changes campaign progress. It cannot import a finish key
     // or discard an unresolved confirmation on this device.

@@ -25,6 +25,10 @@ const config=JSON.parse(expo('config','--type','introspect','--json'))
 const ios=config.ios,android=config.android,build=JSON.parse(read('app.json')).expo
 assert.ok(ios.bundleIdentifier&&android.package&&Number(ios.buildNumber)>0&&android.versionCode>0)
 const plist=config._internal.modResults.ios.infoPlist
+const entitlements=config._internal.modResults.ios.entitlements
+assert.ok(entitlements&&typeof entitlements==='object','iOS entitlement inspection unavailable')
+assert.ok(!('aps-environment' in entitlements),'daily reminders must stay local')
+assert.ok(!plist.UIBackgroundModes?.includes('remote-notification'),'unexpected remote delivery mode')
 assert.equal(plist.NSMicrophoneUsageDescription,undefined)
 assert.equal(plist.NSCameraUsageDescription,undefined)
 assert.ok(plist.UILaunchStoryboardName,'iOS launch storyboard missing')
@@ -65,6 +69,7 @@ const report={
  links,bundles,
  app:build.name,version:build.version,
  ios:{id:ios.bundleIdentifier,build:ios.buildNumber,storyboard:plist.UILaunchStoryboardName,
+   entitlements:Object.keys(entitlements).sort(),
    permissionPrompts:Object.keys(plist).filter(x=>x.endsWith('UsageDescription'))},
  android:{id:android.package,versionCode:android.versionCode,template:sdk,splashDensities:icons.length,launcherLayers,
    removed:unused,requestedAtPrebuild:permissions.filter(tag=>!tag.includes('tools:node="remove"')).map(t=>t.split('"')[1]),

@@ -94,7 +94,7 @@ export function seasonXP(s:Pick<Save,'keepsakes'>,sku:string){
  if(!stash||!window)return 0
  return Math.max(window.start===stash.start?amount(stash.xp):0,pastOf(stash)[sku]??0)
 }
-type Realm=Pick<World,'awards'|'start'>&Partial<Pick<World,'now'|'tiles'|'flags'|'players'|'small'>>
+type Realm=Pick<World,'awards'|'start'>&Partial<Pick<World,'now'|'tiles'|'flags'|'previousFlagWins'|'players'|'small'>>
 // Crew objectives are shared work in a real realm. The solo practice map has none.
 const crewView=(s:Pick<Save,'crew'>,w?:Realm)=>s.crew!=null&&w?.tiles&&w.flags&&w.players?w as CrewView:undefined
 /**

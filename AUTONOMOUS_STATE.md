@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 20:42:40 UTC · Wall time elapsed 8h 10m 27s · Remaining 39h 49m 33s
+Checkpoint 2026-12-31 21:08:50 UTC · Wall time elapsed 8h 36m 37s · Remaining 39h 23m 23s
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -20,7 +20,8 @@ GitHub main, the verified source bundle and the 892-file playtest match `46e7000
 
 ## Current development checks
 
-- [Shared Mastery](design-log/shared-mastery/README.md) passed eight browser profiles and all 375 season checks. A fresh engine read the saved flag for all 15 players in memory and PostgreSQL. Continue with the clean checkout and full playtest verification.
+- The current build fixes [credit across two calendars](docs/season-boundary-play.md), [local reminder choices](docs/ios-project.md) and [MP4 clock handling](docs/moment-export-play.md#indexed-downloads). TypeScript and 727 tests passed with PostgreSQL. Verify the complete archive from the clean checkout before promotion.
+- [Shared Mastery](design-log/shared-mastery/README.md) passed eight browser profiles and all 375 season checks. A fresh engine read the saved flag for all 15 players in memory and PostgreSQL. The c4c7887 playtest passed the shared crew journeys but exposed the next map boundary and an indexed MP4 timestamp issue.
 
 - [Saturday opponents](design-log/crew-battles/README.md) now select one another even in a realm with three eligible crews. Both browsers saw the same flag award and updated on Sunday and the next Saturday. The memory and PostgreSQL versions passed a coordinated ten-seat join. TypeScript and 698 tests passed with PostgreSQL. A clean checkout of `fb2dfd8` and its extracted package passed, including 110 fresh guest arrivals. The package also reproduced missing Mastery credit and a lost personal crew selection. Include both corrections in the next stable package.
 - The [Android renderer](design-log/native-moments/README.md) produced 28 checked PNGs and 150 distinct frames with matching raw data on two builds. The [Siege result](design-log/siege-return/README.md) survived two losses. A clean checkout of `db30103` passed 674 tests. Its playtest reproduced the rival-selection and simultaneous-join issues covered above.

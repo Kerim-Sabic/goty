@@ -35,7 +35,7 @@ export type Standing={challenge:Challenge,count:number,done:boolean,
  /** It can still be worked on today. */ live:boolean,
  /** Progress on the solo twin of a crew challenge. */ solo?:{count:number,done:boolean}}
 /** What a crew objective reads. A real realm, never the solo practice map. */
-export type CrewView=Pick<World,'tiles'|'awards'|'flags'|'players'>&{small?:boolean}
+export type CrewView=Pick<World,'tiles'|'awards'|'flags'|'previousFlagWins'|'players'>&{small?:boolean}
 
 const weekly:Record<WeekFeat,{target:number,min?:number}>={
  variety:{target:6},          // six different games in the week
@@ -89,7 +89,9 @@ function crewCount(c:Challenge,w:CrewView|undefined,player:string){
  if(!w||!Number.isInteger(crew))return 0
  if(c.kind==='ground')return w.tiles.filter(t=>t.owner===crew&&taken(t,c)).length
  if(c.kind==='golden')return w.awards.filter(a=>a.crew===crew&&a.members.includes(player)&&a.day*DAY_MS>=c.from&&a.day*DAY_MS<c.until).length
- return w.flags.filter(f=>f.winner===crew&&f.at>=c.from&&f.at<c.until).length
+ const won=(f:{winner:number,at:number})=>f.winner===crew&&f.at>=c.from&&f.at<c.until
+ if(w.flags.some(won))return 1
+ return Array.isArray(w.previousFlagWins)&&w.previousFlagWins.some(won)?1:0
 }
 /** Where one challenge stands. A challenge already recorded stays done after its dates pass. */
 export function standing(c:Challenge,history:readonly Entry[],world:CrewView|undefined,player:string,now:number,recorded:readonly string[]=[]):Standing{

@@ -46,6 +46,7 @@ export function readSettings(raw?:Partial<Save['settings']>):Save['settings']{
    if(typeof v==='boolean')settings[key]=v
  }
  if(typeof raw.score!=='boolean')settings.score=settings.music=settings.sound&&settings.music
+ if(settings.calm)settings.alerts=false
  return settings
 }
 export function consumeDaily(s:Save,game:GameId,day=utcDate()):Save{

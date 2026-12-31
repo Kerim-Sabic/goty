@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Season boundaries, reminders and shared movies
+
+- A January 23 crew win counts on January 28 even after a realm reset. [Both calendars](docs/season-boundary-play.md) now roll over independently. February starts without the previous reward.
+- [Daily reminders](design-log/reminders/README.md) respect a later cancellation or Calm selection during a permission request. The [generated iOS project](docs/ios-project.md) no longer requests a remote push entitlement.
+- [Indexed browser movies](docs/moment-export-play.md#indexed-downloads) now report their full duration in WebKit. The correction leaves encoded frames intact. Fresh playback and both seek directions passed in Chromium and WebKit.
+
 ## 2026-12-31 · Shared Mastery
 
 - A [shared crew victory](design-log/shared-mastery/README.md) counts toward the current season once, including when a teammate reaches tier 40 later. Crew goals name the current crew and last all season. A solo solution still awards the same mark.
