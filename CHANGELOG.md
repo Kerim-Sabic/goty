@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2026-12-31 · Clean-install checks after 9f794d1
+
+The [map audio suite](docs/mix-endurance.md) passed 87 Chromium and 78 WebKit checks, including real failed requests and more than one complete ambient cycle. A fresh source checkout exposed a stale dependency on an ignored calendar review page. The [calendar test](tests/calendar.test.mjs) now renders the report and compares the embedded decisions with the tracked approvals.
+
 ## 2026-12-31 · Browser sound recovery after 0302c06
 
 Recover a failed score or ambient loop on reconnect or the next interaction. Drop expired effects, release recovery handlers on scene exit and silence visible windows that lose focus. A 65-second WebKit check observed two unexpected pauses at zero. The same player resumed after 11 and 14 ms. Browser events cannot measure physical speaker latency. [Cancellation tests](tests/audio-recovery.test.mjs) cover in-flight failures, denied autoplay, backgrounding and rewind.

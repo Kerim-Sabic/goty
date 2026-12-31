@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { dailySeed } from '../packages/game-core/common.ts'
@@ -19,6 +19,7 @@ import {
   foldText,
   nextUtcDay,
   parseDisputesJson,
+  renderReviewHtml,
   utcDateRange,
   validateAppendOnly,
   validateApprovalsDoc,
@@ -250,10 +251,11 @@ test('approval schema validation, append-only enforcement, tomorrow+ cutoff, and
   assert.equal(exported.entries.length, 0) // entry 0001 was revoked by 0002
 })
 
-test('review.html is self-contained offline with valid embedded bootstrap JSON', () => {
-  const htmlPath = path.join(calDir, 'review.html')
-  assert.ok(existsSync(htmlPath))
-  const html = readFileSync(htmlPath, 'utf8')
+test('review.html is self-contained offline with valid embedded bootstrap JSON', async () => {
+  // Render from tracked inputs so CI checks the current generator, even on a fresh checkout.
+  const { report } = await buildCalendar({ startDay: START_DAY, days: CALENDAR_DAYS, repoRoot })
+  const approvals = JSON.parse(readFileSync(path.join(calDir, 'approvals.json'), 'utf8'))
+  const html = renderReviewHtml(report, approvals)
   assert.doesNotMatch(html, /<script[^>]+src=["']https?:/i)
   assert.doesNotMatch(html, /<link[^>]+href=["']https?:/i)
   const m = /<script id="calendar-bootstrap" type="application\/json">([\s\S]*?)<\/script>/.exec(html)
@@ -261,4 +263,5 @@ test('review.html is self-contained offline with valid embedded bootstrap JSON',
   const boot = JSON.parse(m[1].replaceAll('<\\/', '</'))
   assert.equal(boot.report.days, 90)
   assert.equal(boot.initialApprovals.schema, APPROVALS_SCHEMA)
+  assert.deepEqual(boot.initialApprovals, approvals)
 })
