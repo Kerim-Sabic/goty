@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Portable Precision playtest
+
+- Promoted `46e7000` after the clean PostgreSQL run and two-browser replay. Three builds produced the same 65,910,360-byte archive. Eleven cold-start and nine return cases passed. Every one of the eight games recovered both a dropped request and a lost reply.
+- Replayed Precision practice in four languages with keyboard, touch and 192 controlled clock cases. In compact WebKit the hue control now gives 294° at the same position both immediately and after layout. The earlier version started at 200°.
+- Rechecked 12 room interruptions, ten duel cases and four territory recoveries. Both browser players reached the end of all seven exported movies. Mobile exports contain 804 media files per platform.
+
 ## 2026-12-31 · Precision practice
 
 - Try [three crafts at Meridian](design-log/precision/README.md), review the actual strokes and practise the weakest one again. The first mark and campaign stay unchanged.

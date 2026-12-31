@@ -446,5 +446,61 @@
     "open_issues": "These silent web downloads do not establish codec support in every OS share recipient.",
     "evidence": "tests/moment-playback.mjs",
     "docs": "docs/moment-export-play.md"
+  },
+  {
+    "id": "precision",
+    "name": "Three practice tasks and one retry",
+    "git": "46e7000",
+    "family": "",
+    "automated": "All eight combinations of browser and language reviewed all three scores, repeated the lowest task and preserved the save.",
+    "visual": "The ring, hand and cut are legible in the English recap. Gold marks the repeated task.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Keyboard paths covered five tasks in Chromium and WebKit, including a cancelled stroke and a retry from 0 to 100.",
+    "open_issues": "Physical touch and spoken feedback need a device.",
+    "evidence": "tests/precision-play.mjs",
+    "docs": "docs/precision-practice.md"
+  },
+  {
+    "id": "clock-practice",
+    "name": "Stopwatch targets and retries",
+    "git": "46e7000",
+    "family": "",
+    "automated": "192 controlled cases passed across Chromium, WebKit and four languages. Checked all 21 targets plus early, late and timeout.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "A controlled clock measures scoring logic. Human timing remains unmeasured.",
+    "evidence": "tests/precision-clock.mjs",
+    "docs": "docs/precision-practice.md"
+  },
+  {
+    "id": "perfect-input",
+    "name": "First hue adjustment and angle reveal",
+    "git": "46e7000",
+    "family": "",
+    "automated": "32 first tasks compared with 3eacf06. On compact WebKit an 82 percent touch changed from 200° on first contact and 294° later to 294° both times.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "Verified 44 px controls, taps and keyboard activation at 320 and 390 px.",
+    "open_issues": "Physical touch and native drawing remain open.",
+    "evidence": "tests/perfect-controls.mjs",
+    "docs": "docs/perfect-controls.md"
+  },
+  {
+    "id": "precision-cold",
+    "name": "Cold play from the Precision archive",
+    "git": "46e7000",
+    "family": "",
+    "automated": "Eleven cold-start journeys and nine return cases including an interrupted WebKit body passed.",
+    "visual": "",
+    "audio": "",
+    "performance": "Chromium, simulated 8 Mbps with 150 ms round-trip delay. Lock ready at 5.853 seconds and plots ready at 7.213 seconds.",
+    "a11y": "",
+    "open_issues": "Local server and emulated network. Real mobile networks and cold offline launch remain open.",
+    "evidence": "tests/first-play.mjs",
+    "docs": "docs/first-play.md"
   }
 ]

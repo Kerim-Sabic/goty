@@ -2,7 +2,7 @@
 
 ## 31 December 2026 · Petalreach integration
 
-[Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `3eacf06`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
+[Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `46e7000`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
 
 Use the [local playtest instructions](README.md#play-on-this-computer), then open [The Broken Bridge](http://127.0.0.1:8150/?expedition=1) or [the unranked survey](http://127.0.0.1:8150/?expedition=survey). A clean launch without a parameter keeps the original opening. The relative-drag study uses `?expedition=relative`.
 
@@ -29,7 +29,7 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | Versioned Scale | Isolated verification passed | [Ruler protocol](docs/scale-revision.md) and [mixed clients](docs/scale-wire-play.md). A server schedule is optional. Production remains off. The answer pool needs more distinct lengths. |
 | Local Endless | Verified on web | [To Scale](docs/scale-presentation.md) uses independent ranges, fine movement and versioned sharing. [Perfect](docs/perfect-presentation.md) offsets the slice. Measure transfer before any ranked change. |
 | Cold map and replay | Verified on web | [Arrival frames](design-log/atmosphere/README.md) and [offline retries](docs/retry-timing.md) cover fresh terrain, controls and all eight local games. Native performance is open. |
-| Studio tools | Automated verification passed | [Ruler replay, review register and calculator](docs/studio/README.md). The [editable live register](docs/quality-register.md) retains the 742 original items. Its 1,224 rows at `3eacf06` include 29 dated observations. Listing a file never counts as a pass. |
+| Studio tools | Automated verification passed | [Ruler replay, review register and calculator](docs/studio/README.md). The [editable live register](docs/quality-register.md) retains the 742 original items. Its 1,229 rows at `46e7000` include 32 dated observations. Listing a file never counts as a pass. |
 | Store drafts | Visually inspected and checked | [Pip at the crossing](store/art/feature.png) and [four drafts](store/listing/README.md). Publisher declarations and real services remain open. |
 | Startup art | Prebuild verified | [Launcher studies](docs/launcher-icons.md), five Android densities and [804 verified files in each mobile export](docs/mobile-assets.md). See [release checks](RELEASE_READINESS.md). |
 | Solo mastery | Verified in simulation and browser fixtures | [Three paths to credit and saved marks](docs/solo-prestige.md). A solo player can reach prestige 3. Membership dates are unavailable. |
@@ -37,6 +37,6 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | Shop, rooms, seasons | Verified in isolated fixtures | [Checkout](docs/checkout-safety.md) handles a competing tab, blocked storage, cancellation and delayed proof. Private rooms use a local host. Store sandbox, cloud and devices are open. |
 | Navigation and skies | Visually inspected on web | [Pier](design-log/navigation/README.md) chosen from five working designs. [Four phases across six realms](design-log/navigation/skies.png). [Controls](docs/interface-gate.md) and [web performance](docs/navigation-cost.md) checked. [Terrain timeout and return](design-log/returning/README.md) recovered with the saved score. Handset safe areas remain open. |
 | Music, effects and vibration | Browser playback verified | [Eight music files](AUDIO_DIRECTION.md), 138 original bank files, 33 contacts, 48 wardrobe sounds and 18 field sounds. The 581-frame crossing recording reached −10.2 dBTP. The [decoded audio cache](docs/mix-retention.md) retained 40% fewer bytes in a six-collection tour. Failed initial requests and WebKit loop recovery verified. Test physical output and native interruptions. |
-| Clean install | Verified on Windows | A clean checkout of `3eacf06` passed 655 tests including PostgreSQL. The 891-file archive passed two browsers including launch, island recovery, expiry and all eight interrupted finishes. Three runs reproduced SHA-256 `6126900422764569ed0815f30ee02eda76f8957c88ed1845d8db30744b532689`. |
+| Clean install | Verified on Windows | A clean checkout of `46e7000` passed 665 tests including PostgreSQL. The 892-file archive passed two browsers including launch, island recovery, expiry and all eight interrupted finishes. Three runs reproduced SHA-256 `f98a58bcd3316e72389ccf079714d0e2efe760f1dba864d0fb5bf1af1869cf37`. |
 
 There are no retention, player preference or revenue findings from these checks. Timing, device, audio and editorial reviews remain open.
