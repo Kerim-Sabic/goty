@@ -239,11 +239,48 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
   </Pressable>
 }
 
+// When a letter is still held, mobile browsers can omit the click for a second
+// thumb. Keep ordinary presses (including keyboard and assistive clicks) with
+// Pressable. Only take over an overlapping touch, on release inside its button.
+function useSecondThumb(action:(()=>void)|undefined){
+  const button=useRef<React.ComponentRef<typeof View>>(null),current=useRef(action)
+  useLayoutEffect(()=>{current.current=action})
+  useLayoutEffect(()=>{
+    if(native||!button.current)return
+    const el=button.current as unknown as HTMLElement
+    let id:number|undefined
+    const start=(e:TouchEvent)=>{
+      if(e.touches.length>1&&id===undefined&&current.current)id=e.changedTouches[0]?.identifier
+    }
+    const finish=(e:TouchEvent)=>{
+      if(id===undefined)return
+      const touch=Array.from(e.changedTouches).find(t=>t.identifier===id)
+      if(!touch)return
+      id=undefined
+      if(e.type==='touchcancel')return
+      // Suppress any compatibility click for this touch only.
+      if(e.cancelable)e.preventDefault()
+      const r=el.getBoundingClientRect()
+      if(touch.clientX>=r.left&&touch.clientX<r.right&&touch.clientY>=r.top&&touch.clientY<r.bottom)current.current?.()
+    }
+    el.addEventListener('touchstart',start,{passive:true})
+    el.addEventListener('touchend',finish,{passive:false})
+    el.addEventListener('touchcancel',finish)
+    return ()=>{
+      el.removeEventListener('touchstart',start)
+      el.removeEventListener('touchend',finish)
+      el.removeEventListener('touchcancel',finish)
+    }
+  },[])
+  return button
+}
+
 function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound,LockpickMoves>){
-  const {w:frame,h,reduced,calm,large}=useScreen()
+  const {w:frame,h,reduced,calm,large,tap}=useScreen()
   const still=reduced||calm
   const eraseShift=useRef(new Animated.Value(0)).current
   const landscape=frame>=550&&h<530
+  const low=landscape&&h<306
   const w=landscape?Math.max(294,Math.round(frame*.54)):frame
   const c=copy[locale]??copy.en,short=h<750,motion=!reduced
   const four=round.locks>1
@@ -354,6 +391,9 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
     timers.current.push(setTimeout(end,at+330))
   }
 
+  const canErase=phase==='typing'&&slots.some(i=>entry[i]!==null)
+  const eraseButton=useSecondThumb(canErase?erase:undefined)
+  const tryButton=useSecondThumb(full?()=>{tap('button');submit()}:undefined)
   const leave=()=>finish({guesses:guesses.map(g=>[...g])})
   const controls=useRef({press,erase,submit,leave,last:entry,slots,phase,locale})
   controls.current={press,erase,submit,leave,last:entry,slots,phase,locale}
@@ -394,8 +434,14 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
   const blank=phase==='typing'&&!guesses.length&&slots.every(i=>entry[i]===null)
   const boxes=four&&phase!=='done'&&!blank
   const first=(text:string)=>text.slice(0,text.indexOf('.')+1)||text
+  const hint=low?({
+    en:'Five letters. Gold stays, violet moves.',
+    bs:'Pet slova. Zlatno ostaje, ljubičasto seli.',
+    hr:'Pet slova. Zlatno ostaje, ljubičasto seli.',
+    sr:'Пет слова. Златно остаје, љубичасто се помера.'
+  }[locale]??c.hint):c.hint
   const status=phase==='done'?(view.solved?c.open:four?c.lost:c.was(word(lockpickLetters(round.secrets[0],locale)))):
-    phase==='typing'&&!guesses.length?(!four?c.hint:blank?c.hintFour:w<380?' ':first(c.hintFour)):
+    phase==='typing'&&!guesses.length?(!four?hint:blank?low?first(c.hintFour):c.hintFour:w<380?' ':first(c.hintFour)):
     phase==='turning'?' ':(()=>{
       const fresh=view.count-before.count,loose=view.locks.reduce((sum,lock)=>sum+(lock.opened||!lock.marks?0:lock.marks.filter(m=>m==='rattle').length),0)
       return fresh+loose?c.heard(view.count,loose):four?first(c.still):c.still
@@ -410,13 +456,13 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
     const marks=(shut.length?shut:seen.locks).map(lock=>lock.keys[letter])
     return marks.includes('rattle')?'rattle':marks.includes('lock')?'lock':marks.every(m=>m==='none')?'none':'idle'
   }
-  const columns=10,gap=w<355?2:w<410?3:5
+  const columns=10,gap=low||w<355?2:w<410?3:5
   // The shortest phones need every row of the screen for the vault: the keys stay finger height
   // and do not grow with large type.
   const cramped=h<600
   const board=Math.min(w-12,560),keyW=(board-(columns-1)*gap)/columns,keyH=(short?44:50)+(large&&!cramped?4:0)
   const top=short?48:56
-  const vaultW=Math.max(150,Math.min(stage.w-12,(stage.h-8)*VAULT.w/VAULT.h,540))
+  const vaultW=Math.max(low?120:150,Math.min(stage.w-12,(stage.h-8)*VAULT.w/VAULT.h,540))
   // The whole rack fits the stage: four windows and the gaps between them.
   const rackGap=cramped?4:6,stripH=(stage.h-(cramped?6:10)-3*rackGap)/4
   // A window too small to read loses its frame, which leaves more of its height to the dials.
@@ -480,30 +526,32 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
     </View>
 
     </View>
-    <LinearGradient colors={['#0D203B00',navy,ink]} locations={[0,.16,1]} style={{width:w,justifyContent:'center',paddingHorizontal:6,paddingTop:cramped?4:short?8:12,paddingBottom:cramped?6:short?8:14,gap:short?6:8}}>
-      <View style={{...row,gap:10,minHeight:Math.max(large?48:40,line.w===w?line.h:0),paddingHorizontal:6}} onLayout={event=>{
+    <LinearGradient colors={['#0D203B00',navy,ink]} locations={[0,.16,1]} style={{width:w,justifyContent:'center',paddingHorizontal:6,paddingTop:low?1:cramped?4:short?8:12,paddingBottom:low?1:cramped?6:short?8:14,gap:low?2:short?6:8}}>
+      {/* At 234 high, keep three 44-point key rows and a 48-point action row.
+          A taller hint cached before a viewport resize must not move them offscreen. */}
+      <View style={{...row,gap:low?6:10,minHeight:low?44:Math.max(large?48:40,line.w===w?line.h:0),paddingHorizontal:6}} onLayout={low?undefined:event=>{
         const tall=Math.ceil(event.nativeEvent.layout.height)
         if(line.w!==w||tall>line.h)setLine({w,h:tall})
       }}>
         {boxes&&<View style={{...row,gap:3}}>
-          {[0,1,2,3,4].map(i=><View key={i} style={{...center,width:30,height:36,borderRadius:7,backgroundColor:typed[i]?'#FFF4D8':'#16294A',
+          {[0,1,2,3,4].map(i=><View key={i} style={{...center,width:low?26:30,height:36,borderRadius:7,backgroundColor:typed[i]?'#FFF4D8':'#16294A',
             borderWidth:i===cursor?2:1,borderColor:i===cursor?gold:'#3A5682'}}>
             <T title size={typed[i]&&lockpickGlyph(typed[i]!).length>1?15:19} color={ink} style={{lineHeight:24}}>{typed[i]?lockpickGlyph(typed[i]!):''}</T>
           </View>)}
         </View>}
         <View aria-live="polite" style={{flexShrink:1}}>
-          <T size={15} color={phase==='done'&&view.solved?gold:white} lines={3} testID="lockpick-status" style={{textAlign:boxes?'left':'center'}}>{status}</T>
+          <T size={15} color={phase==='done'&&view.solved?gold:white} lines={low?2:3} testID="lockpick-status" style={{textAlign:boxes?'left':'center',...(low?{lineHeight:22}:{})}}>{status}</T>
         </View>
       </View>
-      {phase==='done'?<View style={{gap:short?8:12,minHeight:3*keyH+2*gap+(short?6:8)+64,justifyContent:'center',paddingHorizontal:10}}>
+      {phase==='done'?<View style={{gap:short?8:12,minHeight:low?0:3*keyH+2*gap+(short?6:8)+64,justifyContent:'center',paddingHorizontal:10}}>
         {four&&!view.solved&&<T title size={19} color={white} lines={2}>{round.secrets.filter((_,n)=>!view.locks[n].opened).map(secret=>word(lockpickLetters(secret,locale))).join(' · ')}</T>}
         <View style={{...row,gap:10}}>
           <Pic name="icons/medal" size={40}/>
           <T title size={46} color={gold} testID="lockpick-score" style={{lineHeight:large?62:52}}>{view.score}</T>
-          <T size={16} color="#B6D6EA" style={{textAlign:'left'}}>{c.tryOf(view.tried,round.tries)}</T>
+          <T size={16} color="#B6D6EA" style={{textAlign:'left',flexShrink:1}}>{c.tryOf(view.tried,round.tries).replace(/(\d+) (\S+) (\d+)/,'$1\u00A0$2\u00A0$3')}</T>
         </View>
-        <CTA label={c.next} testID="lockpick-continue" onPress={leave}/>
-      </View>:<View style={{gap:short?6:8,alignItems:'center'}}>
+        <CTA label={c.next} testID="lockpick-continue" onPress={leave} style={low?{minHeight:48}:undefined} size={low?20:24}/>
+      </View>:<View style={{gap:low?2:short?6:8,alignItems:'center'}}>
         <View style={{gap}}>
           {keys.map((line,r)=><View key={r} style={{...row,gap}}>
             {line.map(letter=>{
@@ -517,16 +565,18 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
           </View>)}
         </View>
         <View style={{...row,gap:8,width:board}}>
-          <CTA label={c.go} testID="lockpick-try" disabled={!full} onPress={submit} style={{flex:1}}/>
-          <Pressable testID="lockpick-erase" accessibilityRole="button" accessibilityLabel={c.erase} focusable={false} onPress={erase}
-            disabled={phase!=='typing'||!slots.some(i=>entry[i]!==null)}
+          <View ref={tryButton} style={{flex:1}}>
+            <CTA label={c.go} testID="lockpick-try" disabled={!full} onPress={submit} style={low?{minHeight:48}:undefined} size={low?19:24}/>
+          </View>
+          <Pressable ref={eraseButton} testID="lockpick-erase" accessibilityRole="button" accessibilityLabel={c.erase} focusable={false} onPress={erase}
+            disabled={!canErase}
             onPressIn={()=>{if(!still)Animated.timing(eraseShift,{toValue:4,duration:40,useNativeDriver:native}).start()}}
             onPressOut={()=>{if(!still)Animated.spring(eraseShift,{toValue:0,speed:42,bounciness:6,useNativeDriver:native}).start();else eraseShift.setValue(0)}}
-            style={({pressed})=>({...center,width:64,height:64,
-              opacity:phase!=='typing'||!slots.some(i=>entry[i]!==null)?.56:pressed&&still?.74:1})}>
+            style={({pressed})=>({...center,width:64,height:low?48:64,
+              opacity:!canErase?.56:pressed&&still?.74:1})}>
             <Animated.View style={{transform:still?undefined:[{translateY:eraseShift}]}}>
-              <IconFace size={58}>
-                <Pic name="icons/back" size={34}/>
+              <IconFace size={low?46:58}>
+                <Pic name="icons/back" size={low?28:34}/>
               </IconFace>
             </Animated.View>
           </Pressable>

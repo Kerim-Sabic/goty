@@ -22,3 +22,17 @@ The usual local export at `217ac89` left a machine-specific temporary filename i
 The helper uses the installed Expo CLI with external maps, a process-local cache and temporary directory, offline mode, disabled telemetry and no local dotenv injection. The temporary public directory starts empty. This keeps the browser renderer, splash and web policy pages out of mobile output. Web exports still use their own public folder.
 
 Run `node --test tests/mobile-export.test.mjs` with `MOBILE_EXPORT_DIR` set to a finished export for the additional scan. The optional `--platform ios` and `--platform android` flags restrict the export. No signing or installation takes place. Inspect the final signed applications separately, including their native libraries and notices.
+
+## Clean build on 31 December 2026
+
+The two commands above ran against the same clean Windows checkout of `bb79e25` with Node 24 and a locked offline install. Both comparisons matched. The scan found no matching path markers and detected no source edits during either run.
+
+| Payload | Files | Bytes |
+| --- | ---: | ---: |
+| Shared media | 810 | 61,620,509 |
+| Android Hermes | 1 | 8,077,400 |
+| iOS Hermes | 1 | 7,651,452 |
+| Metadata | 1 | 105,046 |
+| Total | 813 | 77,454,407 |
+
+The helper's aggregate SHA-256 was `067cc24c4dc35a9cf697bfa1eeeb0d5cf1f60b42e75b27a3c97fe8d91b71edf8`. The local ZIP of those 813 files measured 67,602,636 bytes with SHA-256 `5a52f038ebf80eb11e173d8ac8e471dfb19a7b8da7cf466cd78cf22f859c15ad`. Each archived member matched the corresponding file in the second export. Source maps, machine paths detected by the scanner and temporary build folders were absent from the ZIP. With `MOBILE_EXPORT_DIR` pointing to the first export, the full suite passed 761 tests with local PostgreSQL and zero skips. The ZIP contains inputs for native builds. No installable binary was signed.

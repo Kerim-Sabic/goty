@@ -573,7 +573,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  // Leave visual-viewport resizing to the text entry game. Other portrait
  // boards on a shallow window can scroll instead of hiding their controls.
  const compact=Platform.OS==='web'&&screen.h<530&&!(page==='Session'&&ticket?.id==='nobody')
- const h=compact?(split?Math.max(320,screen.h):568):screen.h
+ // Only the split Lockpick layout can fit all keys at 234. Keep the
+ // existing scroll floor for the island and for portrait games.
+ const splitMin=page==='Session'&&ticket?.id==='lockpick'?234:320
+ const h=compact?(split?Math.max(splitMin,screen.h):568):screen.h
  const mapLarge=settings.large||screen.large
  const firstPuzzle=!save.rounds&&intro&&(page==='Round'||page==='RouteRound'&&round.piece===0)
  // Warm the grove during Pip's first turn. Start the terrain before the

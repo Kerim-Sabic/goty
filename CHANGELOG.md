@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2026-12-31 · Lockpick with both thumbs
+
+- Holding a letter while tapping Erase or Try could lose the second action. The [new input path](docs/lockpick-ergonomics.md) tracks the overlapping contact through release without activating a cancelled action.
+- In a short landscape browser window, the keypad retains 44 px letter rows and two 48 px controls. [Before and after](design-log/lockpick-input/README.md) at 568 × 234. All four languages completed single and four-lock games with large text in Chromium and WebKit.
+- The [clean mobile export](docs/mobile-export.md) of `bb79e25` matched across two builds. The extracted playtest also passed storage recovery and offline credits checks.
+
 ## 2026-12-31 · Playing in two tabs
 
 - Changing sound in one tab while playing in another used to lose progress. [Two-tab playback](design-log/tab-progress/README.md) now keeps the setting and the result, even if the reply is lost. Retry in both tabs pays once.
