@@ -6,6 +6,8 @@ import {useScreen} from './ui'
 
 type Finish='cedar'|'jade'|'lantern'
 type Sections=0|1|2|3
+export type SightLayer=1|2|4
+type Readiness=(layer:SightLayer,ok:boolean)=>void
 export type CrossingSceneProps={
   width:number
   progress:Sections
@@ -15,6 +17,8 @@ export type CrossingSceneProps={
   span?:number
   ghost?:number
   compact?:boolean
+  dusk?:boolean
+  onSight?:Readiness
 }
 
 const art={
@@ -42,12 +46,15 @@ const LEFT=.2,GAP=.6,SIGHT=.28
 const HINGE=500,WALK_START=600,WALK=2500
 type LayerProps={
   width:number,source:ImageSourcePropType,x:number,y:number,w:number,h:number,
+  onSight?:Readiness,layer?:SightLayer,
   id?:string,index?:number,cols?:number,rows?:number,opacity?:number
 }
-const Layer=memo(function Layer({source,width,x,y,w,h,id,index=0,cols=1,rows=1,opacity=1}:LayerProps){
+const Layer=memo(function Layer({source,width,x,y,w,h,id,index=0,cols=1,rows=1,opacity=1,layer,onSight}:LayerProps){
   const a=width*w,b=width*h
   return <View testID={id} style={{position:'absolute',left:x*width,top:y*width,width:a,height:b,opacity,overflow:'hidden'}}>
     <Image source={source} accessible={false} fadeDuration={0} resizeMode="stretch"
+      onLoad={layer&&onSight?()=>onSight(layer,true):undefined}
+      onError={layer&&onSight?()=>onSight(layer,false):undefined}
       style={{position:'absolute',left:-(index%cols)*a,top:-Math.floor(index/cols)*b,width:a*cols,height:b*rows}}/>
   </View>
 })
@@ -110,7 +117,7 @@ function Koi({width,arrival,dusk}:{width:number,arrival:boolean,dusk:boolean}){
 }
 
 type Crossing=Pick<CrossingSceneProps,'width'|'progress'|'finish'|'animate'>
-function Build({width,progress,finish,animate,still}:Crossing&{still:boolean}){
+function Build({width,progress,finish,animate,still,dusk,onSight}:Crossing&{still:boolean,dusk:boolean,onSight?:Readiness}){
   const {tap}=useScreen()
   const [active,setActive]=useState(()=>AppState.currentState!=='background'&&AppState.currentState!=='inactive')
   useEffect(()=>{
@@ -171,7 +178,7 @@ function Build({width,progress,finish,animate,still}:Crossing&{still:boolean}){
   })
   const wash=useAnimatedStyle(()=>({opacity:Math.min(1,clock.value/HINGE)}))
   const oldWash=useAnimatedStyle(()=>({opacity:clock.value<HINGE?1:0}))
-  const shade=finish==='lantern'?art.duskShade:art.dayShade
+  const shade=dusk?art.duskShade:art.dayShade
   return <>
     {request>1&&!quiet&&<Animated.View style={[{position:'absolute',left:0,top:0,width,height:width*.68},oldWash]}>
       <Layer width={width} source={shade} rows={3} index={progress-2}
@@ -181,7 +188,7 @@ function Build({width,progress,finish,animate,still}:Crossing&{still:boolean}){
       <Layer width={width} source={shade} rows={3} index={progress-1}
         x={.15} y={.218} w={.7} h={.28}/>
     </Animated.View>}
-    {full&&!quiet&&<Koi width={width} arrival={!!animate} dusk={finish==='lantern'}/>}
+    {full&&!quiet&&<Koi width={width} arrival={!!animate} dusk={dusk}/>}
     {[0,1,2].map(i=>i<progress&&<Motion key={i} id={'crossing-section-'+(i+1)} width={width}
       source={art[finish]} track="hinge" clock={i===progress-1?clock:seated}
       cols={4} rows={3} x={.13+i*.2} y={.045} w={.3} h={.35}/>)}
@@ -189,7 +196,7 @@ function Build({width,progress,finish,animate,still}:Crossing&{still:boolean}){
       cols={4} rows={3} x={.005} y={.159} w={.23} h={.19}/>
     {full&&!quiet&&<Motion id="crossing-landing" width={width} source={art.land} track="land" clock={clock}
       cols={4} rows={4} x={.765} y={.159} w={.23} h={.19}/>}
-    <Layer id="crossing-posts" width={width} source={art.posts} x={.17} y={.2304} w={.66} h={.14}/>
+    <Layer layer={2} onSight={onSight} id="crossing-posts" width={width} source={art.posts} x={.17} y={.2304} w={.66} h={.14}/>
   </>
 }
 
@@ -207,7 +214,7 @@ function Attempt({width,length,sight}:{width:number,length:number,sight:number})
 
 // No input, displayed answers, score computation, rewards or persistence here.
 // The host supplies ghost only after locking. Extents are never rounded in metres.
-export function CrossingScene({width,progress,finish,animate=false,reference,span,ghost,compact=false}:CrossingSceneProps){
+export function CrossingScene({width,progress,finish,animate=false,reference,span,ghost,compact=false,onSight,dusk=finish==='lantern'}:CrossingSceneProps){
   const {reduced,calm}=useScreen()
   const valid=span!==undefined&&Number.isFinite(span)&&span>0
   const rail=valid&&reference!==undefined&&Number.isFinite(reference)&&reference>0?GAP*reference/span:0
@@ -218,11 +225,11 @@ export function CrossingScene({width,progress,finish,animate=false,reference,spa
     style={{width,height:width*.68,overflow:'hidden'}}>
     {compact?<Layer id="crossing-mini" source={art.mini} index={miniRow*4+progress}
       width={width} x={0} y={0} w={1} h={.68} cols={4} rows={3}/>:<>
-      <Layer width={width} id="crossing-canal" source={finish==='lantern'?art.dusk:art.day} x={0} y={0} w={1} h={.68}/>
-      <Build animate={animate} width={width} progress={progress} finish={finish}
+      <Layer layer={1} onSight={onSight} width={width} id="crossing-canal" source={dusk?art.dusk:art.day} x={0} y={0} w={1} h={.68}/>
+      <Build dusk={dusk} onSight={onSight} animate={animate} width={width} progress={progress} finish={finish}
         still={calm||reduced}/>
     </>}
-    {rail>0&&<Layer id="crossing-reference" width={width} source={art.rail} x={LEFT} y={.448+rise} w={rail} h={.056}/>}
+    {rail>0&&<Layer layer={4} onSight={onSight} id="crossing-reference" width={width} source={art.rail} x={LEFT} y={.448+rise} w={rail} h={.056}/>}
     {attempt!==undefined&&<Attempt width={width} length={attempt} sight={SIGHT+rise}/>}
   </View>
 }

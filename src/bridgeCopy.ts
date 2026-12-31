@@ -25,6 +25,8 @@ const labels = {
  skip:['Skip','Preskoči','Preskoči','Прескочи'],
  done:['Done','Gotovo','Gotovo','Готово'],
  retry:['Try again','Pokušaj opet','Pokušaj opet','Покушај опет'],
+ canalLoading:['Loading canal…','Učitavam kanal…','Učitavam kanal…','Учитавање канала…'],
+ canalFailed:['Couldn’t load the canal.','Kanal se nije učitao.','Kanal se nije učitao.','Канал се није учитао.'],
  lock:['Lock estimate','Potvrdi procjenu','Potvrdi procjenu','Потврди процену'],
  precise:['Exact','Tačno','Točno','Тачно'],
  under:['too short','prekratko','prekratko','прекратко'],
