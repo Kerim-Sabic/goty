@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2027-01-01 · Lasso input
+
+- [A new contact or rotation](design-log/lasso-input/README.md) cancels the unfinished rope without changing earlier choices. Short sweeps keep their starting word. New words settle before input returns, with no change to scoring or the timer.
+
 ## 2027-01-01 · Native build inputs
 
 - A [compact source kit](docs/mobile-kit.md) preserves the local native clip module on both platforms, with checks for uncommitted inputs, excluded media and duplicate paths. Its clean installation reproduced every file of the full mobile export.

@@ -14,6 +14,7 @@ import {LASSO_FAST_MS,LASSO_ROPES,LASSO_SLOW_MS,lassoNear,lassoRefusal,lassoScor
 // and ring.webp and band.webp reach 8 past the plate they are tied round.
 const UNIT={w:100,h:80,gap:7,reach:8}
 const native=Platform.OS!=='web'
+const webPointers=!native&&typeof window!=='undefined'&&'PointerEvent' in window
 // The art index lists these once it is generated again. Until then the files are used directly.
 const pictures={
   sand:art['lasso/sand']??require('../assets/lasso/sand.webp'),
@@ -98,7 +99,7 @@ function lit(angle:number){
   return Math.round(degrees)
 }
 
-type RopeHandle={begin:(x:number,y:number)=>void,extend:(x:number,y:number)=>void,path:()=>readonly Stamp[],end:()=>void}
+type RopeHandle={begin:(x:number,y:number)=>void,extend:(x:number,y:number)=>void,path:()=>readonly Stamp[],end:(kept:boolean)=>void}
 const RUN=20,LIMIT=420
 const Run=memo(function Run({list,from,to,d,shade=false}:{list:readonly Stamp[],from:number,to:number,d:number,shade?:boolean}){
   const size=d*64/56*(shade?1.25:1),half=size/2,pieces:React.ReactElement[]=[]
@@ -134,10 +135,10 @@ const Rope=forwardRef<RopeHandle,{d:number,motion:boolean}>(function Rope({d,mot
       draw(n=>n+1)
     },
     path:()=>list.current,
-    end(){
+    end(kept){
       const done=list.current
       const clear=()=>{if(list.current===done){list.current=[];draw(n=>n+1)}}
-      if(!motion||done.length<2){clear();return}
+      if(!kept||!motion||done.length<2){clear();return}
       Animated.timing(fade,{toValue:0,duration:170,useNativeDriver:native}).start(({finished})=>{if(finished)clear()})
     }
   }),[step,motion])
@@ -178,7 +179,7 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
   const v=useRef({at:new Animated.ValueXY({x,y}),pull:new Animated.ValueXY({x:0,y:0}),tight:new Animated.Value(0),
     ring:new Animated.Value(state==='roped'?1:0),close:new Animated.Value(1),body:new Animated.Value(state==='bundled'?0:1),shake:new Animated.Value(0),
     sink:new Animated.Value(0),enter:new Animated.Value(motion?0:1)}).current
-  const was=useRef({x,y,layout,state,pull,shake})
+  const was=useRef({x,y,layout,state,pull,shake,locked})
   const go=(value:Animated.Value,toValue:number,duration:number,easing?:(n:number)=>number)=>
     Animated.timing(value,{toValue,duration,easing,useNativeDriver:native})
   useEffect(()=>{
@@ -187,14 +188,19 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
     deal.start()
     return ()=>deal.stop()
   },[motion])
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const before=was.current
-    was.current={x,y,layout,state,pull,shake}
-    if(x!==before.x||y!==before.y){
+    was.current={x,y,layout,state,pull,shake,locked}
+    // Hit testing and the rope use the same settled positions on the first
+    // playable frame, including when a long frame interrupted the slide.
+    if(before.locked&&!locked&&state!=='bundled'){
+      v.at.setValue({x,y})
+      v.pull.setValue({x:0,y:0})
+    }else if(x!==before.x||y!==before.y){
       // A resized screen moves the board at once. Only the game makes a tile travel.
       if(!motion||layout!==before.layout)v.at.setValue({x,y})
-      else Animated.timing(v.at,{toValue:{x,y},duration:state==='bundled'?250:300,
-        easing:state==='bundled'?Easing.out(Easing.back(1.15)):Easing.inOut(Easing.quad),useNativeDriver:native}).start()
+      else Animated.timing(v.at,{toValue:{x,y},duration:state==='bundled'?220:110,
+        easing:state==='bundled'?Easing.out(Easing.back(1.15)):Easing.out(Easing.quad),useNativeDriver:native}).start()
     }
     if(pull!==before.pull){
       if(!motion){v.pull.setValue({x:0,y:0});v.tight.setValue(0)}
@@ -216,7 +222,7 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
     if(shake!==before.shake&&motion)Animated.sequence([-1,1,-.7,.7,-.35,0].map((to,i)=>go(v.shake,to,i?46:30))).start()
   })
   const radius=14*u,reach=UNIT.reach*u,roped=state==='roped',bundled=state==='bundled'
-  return <Animated.View style={{position:'absolute',left:0,top:0,width:w,height:h,zIndex:z,opacity:v.enter.interpolate({inputRange:[0,.5,1],outputRange:[0,1,1],extrapolate:'clamp'}),transform:[
+  return <Animated.View pointerEvents={bundled?'none':'auto'} style={{position:'absolute',left:0,top:0,width:w,height:h,zIndex:z,opacity:v.enter.interpolate({inputRange:[0,.5,1],outputRange:[0,1,1],extrapolate:'clamp'}),transform:[
     {translateX:v.at.x},{translateY:v.at.y},{translateX:v.pull.x},{translateY:v.pull.y},
     {translateX:v.shake.interpolate({inputRange:[-1,1],outputRange:[-w*.055,w*.055]})},
     {scale:v.enter.interpolate({inputRange:[0,1],outputRange:[.82,1]})}]}}>
@@ -396,7 +402,9 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
     setNote(null)
     fx('back')
   }
-  const drawing=useRef(false)
+  const drawing=useRef(false),start=useRef<Point|null>(null)
+  const pointer=useRef<number|null>(null)
+  const skipClick=useRef(false)
   function strokeMove(x:number,y:number){
     if(!drawing.current)return
     rope.current?.extend(x,y)
@@ -404,11 +412,15 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
     setHot(old=>old.length===next.length&&old.every((n,k)=>n===next[k])?old:next)
   }
   function strokeEnd(kept:boolean){
+    if(pointer.current!==null&&!kept)skipClick.current=true
+    pointer.current=null
+    start.current=null
     if(!drawing.current)return
     drawing.current=false
     const path=rope.current?.path()??[]
+    if(webPointers)skipClick.current=!kept||path.length>=3
     const all=kept?caught(path,boxes,step):[],fresh=all.filter(i=>!picked.includes(i))
-    rope.current?.end()
+    rope.current?.end(kept)
     setHot([])
     if(!kept||path.length<3||phase!=='play')return
     if(!all.length){setNote({kind:'none'});return}
@@ -484,29 +496,106 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
   const pan=useMemo(()=>{
     const moved=(_:unknown,g:{dx:number,dy:number})=>live.current.phase==='play'&&Math.hypot(g.dx,g.dy)>7
     return PanResponder.create({
+      onStartShouldSetPanResponderCapture:e=>{
+        // A word gets first refusal for taps. Keep the original contact
+        // because the responder may be granted only on the last move.
+        const {pageX:x,pageY:y,touches}=e.nativeEvent
+        start.current=touches.length===1?{x,y}:null
+        return false
+      },
       onStartShouldSetPanResponder:()=>live.current.phase==='play',
       onMoveShouldSetPanResponder:moved,
       onMoveShouldSetPanResponderCapture:moved,
-      onPanResponderGrant:(_,g)=>{
+      // A rope belongs to one contact and one board layout. A second finger
+      // changes the responder centroid. Discard just the unfinished stroke
+      // and keep the responder until release so it cannot start up again.
+      onPanResponderGrant:(e,g)=>{
+        if(g.numberActiveTouches>1||e.nativeEvent.touches.length>1)return
         drawing.current=true
         measure()
-        rope.current?.begin(g.x0-origin.current.x,g.y0-origin.current.y)
+        const from=start.current??{x:g.x0,y:g.y0}
+        rope.current?.begin(from.x-origin.current.x,from.y-origin.current.y)
+        if(from.x!==g.x0||from.y!==g.y0)live.current.strokeMove(g.x0-origin.current.x,g.y0-origin.current.y)
       },
-      onPanResponderMove:(_,g)=>live.current.strokeMove(g.moveX-origin.current.x,g.moveY-origin.current.y),
+      onPanResponderStart:(_,g)=>{if(g.numberActiveTouches>1)live.current.strokeEnd(false)},
+      onPanResponderMove:(_,g)=>{
+        if(g.numberActiveTouches>1)live.current.strokeEnd(false)
+        else live.current.strokeMove(g.moveX-origin.current.x,g.moveY-origin.current.y)
+      },
       onPanResponderRelease:()=>live.current.strokeEnd(true),
       onPanResponderTerminate:()=>live.current.strokeEnd(false),
       onPanResponderTerminationRequest:()=>false
     })
   },[])
-  // On the web a stroke must stay ours. Left alone, the browser ends a quick one in a fling of
-  // its own and then swallows the tap that follows it.
-  useEffect(()=>{
-    if(native)return
+  // WebKit can send several moves with the same timestamp. Use the pointer's
+  // own samples so the last segment reaches the finger before a release.
+  useLayoutEffect(()=>{
+    if(!webPointers)return
     const node=sand.current as unknown as HTMLElement|null
     if(!node?.addEventListener)return
+    const cancel=()=>live.current.strokeEnd(false)
+    const down=(event:PointerEvent)=>{
+      if(pointer.current!==null){cancel();return}
+      if(!event.isPrimary||event.button!==0||!(event.target instanceof Element)||!node.contains(event.target))return
+      if(live.current.phase!=='play'){skipClick.current=true;return}
+      skipClick.current=false
+      pointer.current=event.pointerId
+      const rect=node.getBoundingClientRect()
+      origin.current={x:rect.left,y:rect.top}
+      start.current={x:event.clientX-rect.left,y:event.clientY-rect.top}
+      // Keep the original target for taps, even on the edge of a word.
+      const tile=event.target.closest('[role="button"]')
+      const target=tile&&node.contains(tile)?tile:node
+      try{target.setPointerCapture(event.pointerId)}catch{cancel();return}
+      if(!tile){
+        drawing.current=true
+        rope.current?.begin(start.current.x,start.current.y)
+      }
+    }
+    const move=(event:PointerEvent)=>{
+      const from=start.current
+      if(!from||event.pointerId!==pointer.current)return
+      const x=event.clientX-origin.current.x,y=event.clientY-origin.current.y
+      if(!drawing.current){
+        if(Math.hypot(x-from.x,y-from.y)<=7)return
+        drawing.current=true
+        rope.current?.begin(from.x,from.y)
+      }
+      live.current.strokeMove(x,y)
+    }
+    const up=(event:PointerEvent)=>{
+      if(event.pointerId!==pointer.current)return
+      move(event)
+      live.current.strokeEnd(true)
+    }
+    const lost=(event:PointerEvent)=>{
+      if(event.pointerId===pointer.current)cancel()
+    }
+    // WebKit can deliver a click immediately after the rope caught the word.
+    // A new pointer down or keyboard activation is a separate selection.
+    const click=(event:MouseEvent)=>{
+      if(skipClick.current&&event.detail>0){
+        event.preventDefault()
+        event.stopPropagation()
+      }
+    }
     const hold=(event:TouchEvent)=>{if(event.cancelable)event.preventDefault()}
+    window.addEventListener('pointerdown',down,true)
+    node.addEventListener('pointermove',move)
+    node.addEventListener('pointerup',up)
+    node.addEventListener('pointercancel',lost)
+    node.addEventListener('lostpointercapture',lost)
+    node.addEventListener('click',click,true)
     node.addEventListener('touchmove',hold,{passive:false})
-    return ()=>node.removeEventListener('touchmove',hold)
+    return ()=>{
+      window.removeEventListener('pointerdown',down,true)
+      node.removeEventListener('pointermove',move)
+      node.removeEventListener('pointerup',up)
+      node.removeEventListener('pointercancel',lost)
+      node.removeEventListener('lostpointercapture',lost)
+      node.removeEventListener('click',click,true)
+      node.removeEventListener('touchmove',hold)
+    }
   },[])
   // On a keyboard: Tab reaches every word, Enter pulls four roped words, Escape drops them.
   useLayoutEffect(()=>{
@@ -529,8 +618,13 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
     }
     const interrupt=()=>live.current.strokeEnd(false)
     window.addEventListener('blur',interrupt)
+    window.addEventListener('resize',interrupt)
     window.addEventListener('keydown',down,true)
-    return ()=>{window.removeEventListener('blur',interrupt);window.removeEventListener('keydown',down,true)}
+    return ()=>{
+      window.removeEventListener('blur',interrupt)
+      window.removeEventListener('resize',interrupt)
+      window.removeEventListener('keydown',down,true)
+    }
   },[])
   const picked4=useRef(false)
   picked4.current=picked.length===4
@@ -567,17 +661,20 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
       {({en:'Speed bonus up to 20 points',bs:'Za brzinu do 20 bodova',hr:'Za brzinu do 20 bodova',sr:'За брзину до 20 поена'})[locale]}
     </T>}
 
-    <View ref={sand} testID="lasso-sand" {...pan.panHandlers} style={{flex:1,...(native?null:{touchAction:'none',userSelect:'none'} as object)}} onLayout={event=>{
+    <View ref={sand} testID="lasso-sand" {...(webPointers?{}:pan.panHandlers)} style={{flex:1,...(native?null:{touchAction:'none',userSelect:'none'} as object)}} onLayout={event=>{
       const {width,height}=event.nativeEvent.layout
-      if(width>80&&height>80&&(Math.abs(width-stage.w)>1||Math.abs(height-stage.h)>1))setStage({w:width,h:height})
-      measure()
+      if(Math.abs(width-stage.w)>1||Math.abs(height-stage.h)>1){
+        strokeEnd(false)
+        if(width>80&&height>80)setStage({w:width,h:height})
+      }
+      if(!webPointers)measure()
     }}>
       {rows.map((g,r)=><Bundle key={'plate'+g} layer="plate" x={ox} y={oy+r*(th+gapY)} w={bw} h={th} u={u} name="" hue={hues[g%hues.length]}
         wait={170} motion={motion} cheer={0}/>)}
       {round.words.map((word,i)=>{
         const spot=spots[i],state=spot.row>=0?'bundled':picked.includes(i)?'roped':'free'
         return <Tile key={i} index={i} word={word} x={spot.x} y={spot.y} w={tw} h={th} u={u} font={font(word)} cyrillic={cyrillic} layout={layout}
-          state={state} hot={hot.includes(i)} pull={tug[i]} shake={shakes[i]} z={spot.row>=0?(spot.row===rows.length-1?3:1):state==='roped'?3:2}
+          state={state} hot={hot.includes(i)} pull={tug[i]} shake={shakes[i]} z={spot.row>=0?(phase==='pulling'&&spot.row===rows.length-1?3:1):state==='roped'?3:2}
           wait={i*(round.mode==='endless'?5:14)} motion={motion} locked={phase!=='play'} label={word+(state==='roped'?', '+c.roped:'')} onPress={press}/>
       })}
       {rows.map((g,r)=><Bundle key={'rope'+g} layer="rope" x={ox} y={oy+r*(th+gapY)} w={bw} h={th} u={u} name={round.groups[g].name} hue={hues[g%hues.length]}
