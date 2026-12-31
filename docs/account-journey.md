@@ -24,3 +24,28 @@ node tests/account-journey.mjs --before
 The test serves files via Playwright routing and intercepts Supabase in memory. No service or credentials are needed. Screenshots land under the export’s `shots/` directory. Use a static loopback server for the separate two-identity check, with `AUTH_URL` set to its root URL including the trailing slash, then run `node tools/account-proof.mjs`.
 
 Scope excludes live email, billing, deletion infrastructure, physical keyboards on mobile and native screen readers. Synthetic storage events exercise the app's account switch handler. They do not model every cross-tab interleaving.
+
+## Device-only round recovery
+
+Use Node 24 and the same five synthetic environment settings above. Export the current checkout to a fresh device directory. Playwright serves that directory in memory and intercepts all service calls. No listening server, real project, user or provider is required.
+
+```powershell
+.\node_modules\.bin\expo.cmd export --platform web --max-workers 2 --output-dir .cache/quality/mesa/account/device
+node tests/account-journey.mjs --device
+node --test tests/backup.test.mjs tests/finish-queue.test.mjs
+```
+
+The device mode runs the existing confirmation, stale revision, wrong identity, delayed reply and consent checks. It adds synthetic Scale records created by the app’s own `rememberFinish` after the first sign-in. A has one Daily and one Endless record. B has an intervening Endless record. The test reads both the primary journey and its safety copy. Synthetic changes to the browser session exercise the storage reconciliation listener.
+
+- Switching from A to B while reviewing Daily must close the previous prompt. B can open only its own Endless review. Neither switching nor reloading may submit a round.
+- The actual cloud write must omit the pending journal and settlement marker. The restore fixture deliberately adds a different valid-looking ticket and settlement marker to the cloud copy. The confirmed restore must apply its 42 XP difference and preserve the device journal and marker exactly.
+- A mismatched deletion reply and a failed deletion must leave both owners’ tickets intact. English receives immediate confirmation. Serbian holds the response past the UI timeout, switches to B and then delivers A’s success. Both paths must remove exactly A’s two records. B must remain able to retry its ticket after reload.
+- B’s one deliberate retry receives a synthetic 503. The error screen must show the localized connection message and preserve the unresolved record. A third identity without any record must have no retry or resume action. The test checks the submitted key, guess and synthetic bearer identity in memory.
+
+The test exercises UI and device storage. Server-side deletion and settlement are outside this fixture. Use `tests/earned-connected.mjs` separately for real local guest settlement.
+
+### Observed on the preservation build
+
+All four profiles passed with `--device`, using Chromium and WebKit at 390 × 844 English and 320 × 568 Serbian large with reduced motion. The account fixture observed 28 cloud-save and deletion requests per English run and 31 per Serbian run, including reads and deliberately rejected operations. Each run issued exactly one finish request, from B. Neither the ticket identifiers nor the injected provider error appeared in the checked screens. Review `.cache/quality/mesa/account/device/shots/webkit-sr-pending-a.png`, `webkit-sr-pending-b.png` and `webkit-sr-interrupted.png` in the same directory.
+
+One early WebKit run found the old journal when the purchase marker disappeared. The updated client writes the pruned device journey before clearing that marker. The delayed deletion test inspects both device slots at the instant of marker removal. All four profiles passed on the fresh device-b export, covering 118 intercepted requests. The writes span multiple storage keys. Device shutdown or unavailable storage can still interrupt cleanup. Set `ACCOUNT_BUILD` to the name of a fresh fixture directory when keeping an older export for comparison.

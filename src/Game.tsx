@@ -459,7 +459,19 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    else setPage('Results')
    void net.bootstrap()
  }
+ // A delayed account deletion can complete after Settings has unmounted.
+ // Use the current device journey, never the snapshot shown on the old form.
+ const latestJourney=useRef(j)
+ function clearPendingFinishes(user:string){
+   const clear=(v:Journey)=>({...v,unconfirmed:forgetFinishes(v.unconfirmed,user)})
+   const next=clear(latestJourney.current)
+   const issue=slot.write(next)
+   if(issue)showWarning(issue)
+   latestJourney.current=next
+   saveJourney(clear)
+ }
  useLayoutEffect(()=>{
+   latestJourney.current=j
    const issue=slot.write(j)
    if(issue&&lastWarning.current!==issue)showWarning(issue)
    lastWarning.current=issue
@@ -830,7 +842,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     }}/>
   }
   if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'} returnTo={page==='Atlas'?atlasReturn:'Hero'}/>
-  if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} forgetRounds={user=>saveJourney(v=>({...v,unconfirmed:forgetFinishes(v.unconfirmed,user)}))} accountId={net.hostedTest?undefined:net.user} initialAccount={page==='Connect'} manage={page==='Manage'} restore={copy=>{
+  if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} forgetRounds={clearPendingFinishes} accountId={net.hostedTest?undefined:net.user} initialAccount={page==='Connect'} manage={page==='Manage'} restore={copy=>{
     priorChoice.current=undefined
     // A restore changes campaign progress. It cannot import a finish key
     // or discard an unresolved confirmation on this device.

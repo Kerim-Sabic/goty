@@ -131,8 +131,8 @@ export function Account({save,restore,manage,owner,deleted,connecting,forgetRoun
    if(!active())return
    if(intent==='delete'){
     await detachForDeletion(owner,()=>removeAccount(owner))
-    clearPendingPurchases(owner)
     forgetRounds?.(owner)
+    clearPendingPurchases(owner)
     const current=(await backend().auth.getSession()).data.session
     if(!current||active()&&current.user.id===owner)deleted?.()
     return
