@@ -248,7 +248,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  </View>
 }
 
-export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&{plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished,again:()=>void,share:()=>void}){
+export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&{plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{plotBest?:boolean},again:()=>void,share:()=>void}){
  const {h,w,large}=useScreen(),{ticket,score}=result
  const record=save.stats[ticket.id],xp=record?.xp??0
  const rank=gameRank(xp),i=ranks.indexOf(rank)
@@ -271,10 +271,11 @@ export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&
  const size=inlineAwards?Math.min(116,w-198):pair?Math.min(w-panel-166,usable-94):wide?Math.round(Math.min(w-panel-20,(usable-(large?154:148))/.78)):
    Math.round(Math.min(w*.83,Math.max(rewardHeight?96:130,(h-(compact?400:435)-(large?22:0)-rewardHeight)/.96)))
  const heading=ticket.archive?ticket.day:ticket.target!=null?(score>ticket.target?'Beat '+ticket.target:'Target '+ticket.target):ticket.challenge?'Challenge':cap(ticket.mode)
- const summary=result.captured?'Hex captured':score===100?'Perfect':score>=80?'Great round':score>0?'Round complete':'The wind changed'
- const headingText=result.captured?summary:heading+' · '+summary
+ const plotWin=result.captured||result.plotBest
+ const summary=result.captured?'Hex captured':result.plotBest?'New plot best':score===100?'Perfect':score>=80?'Great round':score>0?'Round complete':'The wind changed'
+ const headingText=plotWin?summary:heading+' · '+summary
  const podium=<View style={center}>
-    <T color={result.captured?accent:ivory} title size={short?16:19} style={{textShadowColor:ink,textShadowRadius:4,textShadowOffset:{width:0,height:1}}}>{headingText}</T>
+    <T color={plotWin?accent:ivory} title size={short?16:19} style={{textShadowColor:ink,textShadowRadius:4,textShadowOffset:{width:0,height:1}}}>{headingText}</T>
     <View style={sideBySide?{...row,gap:6}:center}>
     <View style={{width:size,height:size*.87,alignItems:'center'}}>
       <TerraceBase world={save.world} size={size}/>

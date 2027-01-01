@@ -5,6 +5,7 @@ import {chromium} from 'playwright'
 import bank from '../content/lasso/groups.json' with {type:'json'}
 import {nobody,nobodyPanel} from '../packages/game-core/nobody.ts'
 import {goals} from '../packages/game-core/achievements.ts'
+import {heldTiles} from '../packages/game-core/postcard.ts'
 import {reward} from '../packages/game-core/progress.ts'
 import {translate} from '../src/words.ts'
 
@@ -94,12 +95,16 @@ async function journey(plot,locale){
    assert.equal(end.territory,false)
    const label=await id('retry').getAttribute('aria-label')
    const text=clean(await id('results').innerText())
-   const captured=kind==='capture'
-   assert.deepEqual(end.preview,captured?{[plot]:entry.score}:start.preview)
+   const improved=kind==='capture'
+   const owned=j=>heldTiles(j.save.stats.scale?.best??0,j.preview)
+   const captured=improved&&!(owned(start)&(1<<plot))
+   assert.equal(owned(end),captured?owned(start)|(1<<plot):owned(start))
+   assert.equal(text.includes(t('New plot best')),improved&&!captured,text)
+   assert.deepEqual(end.preview,improved?{[plot]:entry.score}:start.preview)
    assert.equal(text.includes(t('Hex captured')),captured,text)
    if(kind==='loss')assert.ok(text.includes(t('Target')+' '+target),text)
    if(kind==='free')assert.ok(text.includes(t('Endless')+' ·'),text)
-   const expected=before||kind==='free'?'Play again':captured||kind==='max'?'Play endless':'Retry plot'
+   const expected=before||kind==='free'?'Play again':improved||kind==='max'?'Play endless':'Retry plot'
    assert.equal(label,t(expected),text)
    assert.equal(clean(await id('retry').innerText()),label)
    if(narrow)assert.notEqual(label,expected)

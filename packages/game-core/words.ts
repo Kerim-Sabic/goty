@@ -147,6 +147,7 @@ export const labels:Phrase[]=[
  ['Share','Podijeli','Podijeli','Подели'],
  ['Challenge a friend','Izazovi prijatelja','Izazovi prijatelja','Изазови пријатеља'],
  ['Share this round','Podijeli rundu','Podijeli rundu','Подели рунду'],
+ ['New plot best','Novi rekord polja','Novi rekord polja','Нови рекорд поља'],
  ['Retry plot','Ponovi polje','Ponovi polje','Понови поље'],
  ['Play again','Igraj ponovo','Igraj ponovno','Играј поново'],
  ['Play a round','Odigraj rundu','Odigraj rundu','Одиграј рунду'],

@@ -17,6 +17,12 @@ The strict run requires a fresh seed and the same personal target after a miss. 
 
 ## Integrated verification
 
-The final baseline run on 8627 left all three records empty after 0 → 100, 1 → 96 and 2 → 98 respectively. Strict mode rejected the old Play again label. On 8631 the final strict run captured Lasso 0 → 100 and Nobody 1 → 96 in English. Croatian showed Ponovi polje. Quitting returned to the selected plot with the prior save intact, two more misses retained 73, then 96 captured. The stored values after reload were 100, 96 and 96. Subsequent ordinary English Nobody scored 100 without changing the 96 plot record. Reopening the 100 Lasso plot and scoring zero offered Play endless and retained 100.
+The final baseline run on 8627 left all three records empty after 0 → 100, 1 → 96 and 2 → 98 respectively. Strict mode rejected the old Play again label. On 8631 the final strict run recorded Lasso 0 → 100 and Nobody 1 → 96 in English. Croatian showed Ponovi polje. Quitting returned to the selected plot with the prior save intact, two more misses retained 73, then 96 became the record. The stored values after reload were 100, 96 and 96. Subsequent ordinary English Nobody scored 100 without changing the 96 plot record. Reopening the 100 Lasso plot and scoring zero offered Play endless and retained 100.
 
 The launch and quit checks compare the stored guest save and relevant map fields. Per-finish checks compare XP, per-game statistics, scouts, ownership, opened chests, hero skins and Daily data against one application of the core reward function. Atlas cards depend on answers and are outside that comparison. The compact test checks both visible and accessible button labels, bounds, clipping and hit targets. No native or connected play is covered.
+
+## First capture and plot records
+
+Plot 8 starts as the player's capital. The previous build announced a capture at 96 even though the ownership mask remained 384. The result now compares the previous holdings with the plot whose target changed. Only a new holding says Hex captured and plays the claim animation. Improving the score on a held plot says New plot best.
+
+The adjusted browser test checks both the heading and the change in the postcard's ownership mask. On 8634 the initial Lasso win added plot 5 at 100. Nobody raised the capital record to 97 in English and 99 in Croatian without adding territory. The three records persisted across reloads.

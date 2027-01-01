@@ -8,7 +8,7 @@ import {prepareCheer,playCheer} from './sound'
 import {CostumePose} from './CostumePose'
 import {horizonSource} from './Realms'
 import {Back} from './Chrome'
-import {Frame,useTimeline} from './Motion'
+import {useTimeline} from './Motion'
 import {art} from './art'
 import {T,Pic,Tap,CTA,row,center,spread,fill,useScreen} from './ui'
 
@@ -41,16 +41,60 @@ function Lock(){
  </View>
 }
 
-// Replay restarts the pose only. Keep the backdrop and comparison controls mounted.
-function Pose({look,size,play}:{look:Outfit,size:number,play:boolean}){
- const {calm,reduced}=useScreen(),still=calm||reduced
- const t=useTimeline(1670,play&&!still,false,30)
- const pose=!play?-1:still?6:t>=1?-1:Math.floor(t*12)
- return pose>=0&&art[look.cheer]?<Frame name={look.cheer} index={pose} size={size}/>:<Pic name={look.art} size={size}/>
+// Stable seat, including during a delayed costume change. Keep the decoded
+// still mounted underneath each performance so Rest never reloads the actor.
+function Pose({look,size,play,pet,started}:{
+ look:Outfit,size:number,play:number,pet:boolean,started?:(n:number)=>void
+}){
+ const {calm,reduced}=useScreen()
+ const name=pet?look.pet:look.art
+ const [loaded,display]=useState<string>()
+ const [failed,unavailable]=useState<string>()
+ const [show,perform]=useState(0)
+ const names=loaded&&loaded!==name?[loaded,name]:[name]
+ const visible=play>0&&show===play
+ return <View style={{width:size,height:size}}>
+  {names.map(key=>{
+    const buddy=key.endsWith('-pet')
+    const w=buddy?size*.86:size
+    return <View key={key} style={{...fill,...center,opacity:visible||key!==loaded?0:1}}>
+      <CostumePose art={key} size={size}>
+       <Image accessible={false} fadeDuration={0} source={art[key]} resizeMode="contain"
+         onLoad={()=>{display(key);unavailable(undefined)}} onError={()=>unavailable(key)}
+         style={{width:w,height:w,marginTop:size-w}}/>
+      </CostumePose>
+    </View>
+  })}
+  {failed===name&&!visible&&<View style={{...fill,...center,backgroundColor:navy}}>
+    <Pic name={pet?look.art:look.pet} size={size*.64}/>
+  </View>}
+  {play>0&&!pet&&art[look.cheer]&&<View key={play} style={{...fill,opacity:visible?1:0}}>
+    <CostumePose art={look.art} size={size}>
+      <Performance name={look.cheer} size={size} still={calm||reduced} visible={visible}
+        ready={()=>{perform(play);started?.(play)}} finish={()=>perform(0)}/>
+    </CostumePose>
+  </View>}
+ </View>
 }
 
-function Stage({look,mode,height,play,locale,pick,panel}:{
-  look:Outfit,mode:ViewMode,height:number,play:number,panel?:number,locale:Save['locale'],pick:(x:Outfit)=>void
+// Start the 12-cell clock on this sheet's load event, never on the request.
+function Performance({name,size,still,visible,ready,finish}:{
+ name:string,size:number,still:boolean,visible:boolean,ready:()=>void,finish:()=>void
+}){
+ const t=useTimeline(1670,visible&&!still,false,30)
+ const index=still?6:Math.min(11,Math.floor(t*12))
+ const ended=t>=1&&!still
+ const [done,retire]=useState(false)
+ React.useLayoutEffect(()=>{if(ended){retire(true);finish()}},[ended])
+ if(done)return null
+ return <View style={{width:size,height:size,overflow:'hidden'}}>
+   <Image accessible={false} source={art[name]} fadeDuration={0} resizeMode="stretch" onLoad={ready}
+     style={{position:'absolute',width:4*size,height:3*size,left:-(index%4)*size,top:-Math.floor(index/4)*size}}/>
+ </View>
+}
+
+function Stage({look,mode,height,play,locale,pick,panel,started}:{
+  look:Outfit,mode:ViewMode,height:number,play:number,started:(n:number)=>void,panel?:number,locale:Save['locale'],pick:(x:Outfit)=>void
 }){
  const {w,large}=useScreen()
  const paired=mode==='pair',pet=mode==='pet'
@@ -65,7 +109,7 @@ function Stage({look,mode,height,play,locale,pick,panel}:{
  const left=family[look.index%4]
  const roster=paired?[left,family[left.index+4]]:[look]
  return <View style={{...row,height,overflow:'hidden'}}>
-  {roster.map(x=>{
+  {roster.map((x,seat)=>{
    const day=x.index<4,selected=x.id===look.id
    const scene=<View pointerEvents="none" style={{...center,width:span,height,overflow:'hidden'}}>
     {world!==1?<Image source={horizonSource(world,day?'noon':'night')} resizeMode="cover"
@@ -77,8 +121,7 @@ function Stage({look,mode,height,play,locale,pick,panel}:{
     <View style={{...center,height:height-labelHeight,width:span}}>
      <View style={{...center,width:size,height:size,marginBottom:size*.101}}>
       <Pic name="petalreach/plinth" size={deck} style={{position:'absolute',height:deck*.375,top:size*.776}}/>
-      {pet?<Pic name={x.pet} size={size*.86} style={{marginTop:size*.14}}/>:
-       <CostumePose art={x.art} size={size}><Pose key={play} look={x} size={size} play={play>0}/></CostumePose>}
+      <Pose look={x} size={size} play={play} pet={pet} started={selected?started:undefined}/>
      </View>
     </View>
     {paired&&<View style={{...center,width:span,height:labelHeight,backgroundColor:panel&&selected?mint:navy,paddingHorizontal:3}}>
@@ -88,8 +131,8 @@ function Stage({look,mode,height,play,locale,pick,panel}:{
      </>}
     </View>}
    </View>
-   return paired?<Tap feedback="inventory" quiet={selected} key={x.id} verbatim label={x.name[locale]} selected={selected} testID={'petal-pair-'+x.index}
-              style={{width:span,height}} onPress={()=>pick(x)}>{scene}</Tap>:<View key={x.id}>{scene}</View>
+   return paired?<Tap feedback="inventory" quiet={selected} key={seat} verbatim label={x.name[locale]} selected={selected} testID={'petal-pair-'+x.index}
+              style={{width:span,height}} onPress={()=>pick(x)}>{scene}</Tap>:<View key={seat}>{scene}</View>
   })}
  </View>
 }
@@ -113,6 +156,8 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
  const look=family[slot]
  const [mode,view]=useState<ViewMode>('solo')
  const [cheer,play]=useState(0)
+ const serial=useRef(0)
+ const [active,started]=useState(0)
  const lastCheer=useRef(0)
  const still=calm||reduced
  const bank=look.set==='survey'?'winter':look.set==='keepers'?'keeper':
@@ -120,10 +165,10 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
  const voice=still||!bank?undefined:bank+'-'+look.index
  useEffect(()=>{if(voice!==undefined)prepareCheer(voice)},[voice])
  useEffect(()=>{
-   const fresh=cheer!==lastCheer.current
+   if(active!==cheer||!cheer||lastCheer.current===cheer)return
    lastCheer.current=cheer
-   if(voice!==undefined&&cheer&&fresh)return playCheer(voice)
- },[cheer,voice])
+   if(voice!==undefined)return playCheer(voice)
+ },[cheer,active,voice])
  const compare=mode==='pair',pet=mode==='pet'
  const on=look.id===worn,wearable=earned&&isRewardSet(look.set)
  const wide=w>=550&&h<530,tight=wide&&h<300
@@ -195,7 +240,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
      {divider}
      {tool('cheer',staticPose?c.rest:c.cheer,(calm||reduced)?staticPose:undefined,()=>{
        if(pet)view('solo')
-       play(n=>staticPose?0:n+1)
+       play(staticPose?0:++serial.current)
      })}
      {divider}
      {tool('companion',pet?c.hero:c.pet,pet,()=>setView(pet?'solo':'pet'))}
@@ -240,7 +285,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
  if(wide)return <View testID="petal-wardrobe" style={{flex:1,flexDirection:'row',backgroundColor:navy}}>
   <View style={{width:panel}}>
    {heading}
-   <Stage {...{look,mode,height,locale,pick,panel}} play={cheer}/>
+   <Stage {...{started,look,mode,height,locale,pick,panel}} play={cheer}/>
    {actions}
   </View>
   <View style={{flex:1,backgroundColor:navy}}>
@@ -258,7 +303,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
    {compact&&<View style={{...center,height:24,backgroundColor:navy}}>
      <T size={15} color={mint} testID="wardrobe-realm">{sets[collection].title}</T>
    </View>}
-   <Stage {...{look,mode,height,locale,pick}} play={cheer}/>
+   <Stage {...{started,look,mode,height,locale,pick}} play={cheer}/>
    <View style={{paddingHorizontal:inset}}>
     {actions}
     {outfits}

@@ -139,7 +139,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [osReduced,reduce]=useState(false)
  const [ticket,enter]=useState<Ticket|undefined>(()=>parseTicket(new URLSearchParams(Platform.OS==='web'?window.location.search:'')))
  const [returnTo,returnAfterSharing]=useState('Results')
- const [result,showResult]=useState<Finished&{priorCollections?:Family[],plot?:number}>()
+ const [result,showResult]=useState<Finished&{priorCollections?:Family[],plot?:number,plotBest?:boolean}>()
  const url=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
  const [arrivalToken,acceptLink]=useState(()=>crossingToken(url.get('crossing')))
  const [challenge,playCanal]=useState<CrossingChallenge>()
@@ -834,14 +834,17 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(p&&!sameMap)result.message='Territory changed · scout earned'
      const initial=result.journey.preview
      const preview=id==null||!sameMap?initial:takeIsland(id,initial,r.score)
-     return {...result,journey:{...result.journey,preview},claimed:preview!==initial}
+     return {...result,journey:{...result.journey,preview},raised:preview!==initial}
    })
-   if(id!=null&&end.claimed){
+   // The capital belongs to the player before they set its first record.
+   // Only a change of ownership should flip the tile when the map returns.
+   const plotBest=id!=null&&end.raised&&!!(heldTiles(before.save.stats.scale?.best??0,before.preview)&(1<<id))
+   if(id!=null&&end.raised&&!plotBest){
      claimed.current=id
      r={...r,captured:true}
    }
    marker.current=undefined
-   showResult({...r,plot:id,priorCollections:earnedCollections(before.save),newCards:end.journey.save.atlas.length-before.save.atlas.length})
+   showResult({...r,plot:id,plotBest,priorCollections:earnedCollections(before.save),newCards:end.journey.save.atlas.length-before.save.atlas.length})
    if(p){
     pending.current=undefined;announce(end.message+' · '+r.score);focus(p.id);runCapture(end.taken)
     fx(end.taken?'camera-out':'miss');setPage('Map')
@@ -1008,7 +1011,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     const {ticket:t,plot}=result
     // Other targeted rounds (links, crew attacks, visits) have no personal
     // plot. A score of 100 can never be beaten under the strict > rule.
-    const retry=plot!=null&&!result.captured&&frontierScore(plot,j.preview)<100
+    const retry=plot!=null&&!result.captured&&!result.plotBest&&frontierScore(plot,j.preview)<100
     return <Results {...hub} result={result} unlocked={awardedCollections(result.priorCollections,save)}
       plotAction={plot==null?undefined:retry?'retry':'endless'}
       again={()=>{
