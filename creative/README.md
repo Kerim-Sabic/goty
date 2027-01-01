@@ -6,6 +6,14 @@ B01 is a private English campaign film. Follow Pip from a broken cedar bridge to
 
 [Five individual films](shorts.md) · [Six offline playable previews](playable/README.md) · [Icon studies](identity/README.md)
 
+## Screening room
+
+In the project outputs open `brand/review-02/index.html`. Choose a story, edit, picture and sound caption language. On a paused film, changing the picture preserves the playback position. The sources panel follows the selected cut. It also links to the original edits, individual stems and lossless masters. The [store set](store-screenshots/README.md), game demos, artwork and icon studies open locally.
+
+To build another review alongside existing deliveries, run `node creative/screening.mjs ../../outputs/brand review-03`, then `node tests/screening.mjs ../../outputs/brand/review-03 .cache/quality/screening`. The builder hashes 40 MP4 files, checks for the mix and six stems, embeds 40 caption files and extracts a poster from each film. It expects the existing delivery folders, including `store-03`. Keep the review folder next to those files.
+
+Chromium and WebKit checked source and poster selection for all 40 files, four caption languages, linked files and compact controls. Chromium confirmed the decoded 1080 × 1350 picture at the seven-second switch. The WebKit automation player reported the dimensions of its viewport and tested controls only. See [reframing and checks](editing-projects/social.md) for the 10 additional feed editions.
+
 ## Local delivery
 
 In the Witlands project folder open `outputs/brand/your-mind-builds-worlds-01`. Large media and source takes stay there or in the local production cache. Git contains the editing software, production notes and small reference art.

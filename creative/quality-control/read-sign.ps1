@@ -41,7 +41,7 @@ $rows=foreach($file in $files){
   $at=[int]$Matches[1]*24-20
   $gate=$Matches[2]
   $label=Join-Path $dest ($file.BaseName+'.png')
-  $area=if($gate -eq 'W'){'crop=1300:454:310:192,scale=780:-2:flags=area'}elseif($gate -eq 'S'){'crop=810:406:135:340'}elseif($gate -eq 'F'){'crop=810:406:135:474'}else{'crop=810:406:135:760'}
+  $area=if($gate -eq 'W'){'crop=1300:454:310:192,scale=780:-2:flags=area'}elseif($gate -eq 'S'){'crop=810:406:135:340'}elseif($gate -eq 'F' -and $file.BaseName -notlike 'B01-*'){'crop=810:406:135:642'}elseif($gate -eq 'F'){'crop=810:406:135:474'}else{'crop=810:406:135:760'}
   & ffmpeg -nostdin -v error -n -filter_threads 1 -threads 1 -i $file.FullName -vf "select=eq(n\,$at),$area" -an -frames:v 1 -threads 1 $label
   if ($LASTEXITCODE) {throw "Decode error for $label"}
   $seen=Read-WitlandsSign $label
