@@ -82,3 +82,24 @@ All eight common journeys on 8418 and all eleven on each of 8423 and 8424 reache
 - `slowWasm` held CanvasKit for 2.1 seconds. Gameplay waited for it. On 8424 `stallWasm` showed retry at 18,025 ms and reached lock readiness at 18,775 ms after releasing the request without tapping retry.
 - `noJS` and `noWasm` returned a local 503 until the visible retry reloaded the page. `noCat` recovered through the in-game retry. No result preceded recovery.
 - `noFace` kept the gold button texture unavailable for the entire journey. The 8424 button remained legible and accepted the lock. Inspect `face-missing.png` for the fallback.
+
+## First gestures during a cold download · 1 January 2027
+
+On 8560 (39a1d48) a mobile run requested 36 effects before either specimen. At 6.51 s the question, labels and ruler were visible above a disabled Lock, with neither the football nor Pip on screen. On 8561 the two figures and the plinth started downloading while CanvasKit loaded. The images appeared with the ruler. In a separate recording, both taps and the landing were silent because the game correctly drops stale one-shot effects. The first audible puzzle feedback came during the transition.
+
+On 8562 an empty-storage visit to the root also hints all three variants each of button, stretching and landing (38,133 encoded bytes). These are existing effects. AudioContext still handles playback and only the two mounted images enable Lock. A URL with parameters, existing local data or denied storage skips these hints.
+
+| Fresh 390 × 844 Chromium, three runs | 8560 | 8561, images | 8562, images and effects |
+|---|---:|---:|---:|
+| Median first lock ready, ms from navigation | 7,283 | 5,741 | 5,708 |
+| Range from controls to ready, ms | 1,798–1,827 | 13–20 | 13–15 |
+| Median all fourteen plots, ms from navigation | 8,687 | 7,195 | 7,124 |
+
+The first two versions alternated in order A B B A A B. The last three ran afterward. Use the same 8 Mbps, 150 ms profile above. These are small samples on one host. In the three 8562 traces each button voice started within 2 ms of its press and the landing started 245–252 ms after Lock pointer-down. The animation schedules the impact 241 ms after acceptance. This measures requests to the browser audio graph. Speaker latency is unmeasured.
+
+```powershell
+$env:STRICT_OPENING='1'
+node tests/first-play.mjs 8562 mobile webkit320 chromium320 chromium390 slowCat noCat slowWasm noWasm noJS noFace
+```
+
+For a separate listening pass, set `RECORD_OPENING=1` and run just `mobile`. The Web Audio capture writes `mobile/opening.webm` under the printed ignored directory. I listened to the baseline, the silent first gestures on 8561 and both taps and landing on 8562. Capture times begin when the first node connects. File offsets differ from navigation times. Strict mobile checks verify the transfer order, twelve distinct requests and feedback on both taps and the landing. The delayed and missing Pip cases still require the visible target to load before the first score.

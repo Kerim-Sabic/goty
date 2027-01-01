@@ -1,4 +1,31 @@
 import { LoadSkiaWeb } from '@shopify/react-native-skia/lib/module/web'
+import { Asset } from 'expo-asset'
+import { bank } from './bank'
+
+// Start the first puzzle while CanvasKit downloads. A tap can now arrive
+// before warm() gets through the rest of the effects bank. Use the same
+// fetch mode as sound.ts so it can reuse these requests without decoding twice.
+function prepareFirstComparison(){
+  function hint(id:number,as:'image'|'fetch'){
+    const link=document.createElement('link')
+    link.rel='preload'
+    link.as=as
+    if(as==='fetch')link.crossOrigin='anonymous'
+    link.href=Asset.fromModule(id).uri
+    document.head.append(link)
+  }
+  try{
+    if(location.search || localStorage.length) return
+    // The visible images still own readiness and retry in ScaleArt.
+    hint(require('../assets/scale/ball.webp'),'image')
+    hint(require('../assets/scale/cat.webp'),'image')
+    hint(require('../assets/icons/dais.webp'),'image')
+    if(typeof AudioContext!=='undefined')
+      for(const key of ['button','stretching','object-lands'])for(const id of bank[key])hint(id,'fetch')
+  }catch{
+    // Storage may be disabled. Normal loading needs no preload hint.
+  }
+}
 
 // Skia caches its first initialization promise. A failed Wasm download needs a
 // fresh boot. This path cannot import the Skia-backed React tree or its fonts.
@@ -86,6 +113,7 @@ export function prepareRenderer(ready: () => void) {
   // Story and development entries can also mount outside the exported HTML.
   const shell=boot()
   if(shell){
+    prepareFirstComparison()
     void bootGraphics().then(ready,shell.fail)
     return
   }

@@ -2,6 +2,7 @@
 import {chromium,webkit} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import {probe} from './playback-probe.mjs'
 
 const [port='8418',...requested]=process.argv.slice(2)
 assert.match(port,/^[1-9]\d{0,4}$/)
@@ -126,6 +127,12 @@ async function run(name){
     await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2)
   }
   page.on('pageerror',e=>report.errors.push(e.message))
+  const openingAssets=report.openingAssets=[]
+  page.on('request',r=>{
+    const url=new URL(r.url())
+    const file=url.pathname.split('/').pop().split('.')[0]
+    if(url.origin===origin&&/^(ball|cat|dais|(button|object-lands|stretching)-\d+)$/.test(file))openingAssets.push(file)
+  })
   await context.routeWebSocket('**/*',socket=>socket.close())
   const policy=async url=>{
     if(url.origin!==origin){report.blocked.push(url.protocol);return 'block'}
@@ -142,6 +149,7 @@ async function run(name){
     return 'pass'
   }
   await page.addInitScript(observe)
+  if(mobile)await page.addInitScript(probe,{record:process.env.RECORD_OPENING==='1'})
   if(engine===chromium){
     // Playwright routes suppress /favicon.ico even when used as a visible splash image.
     // Filter at the network layer in Chromium to keep that request intact.
@@ -230,7 +238,33 @@ async function run(name){
     await page.waitForFunction(()=>document.querySelector('[data-testid=plot-6]')?.getAttribute('aria-pressed')==='true')
     assert.equal(await rounds(),1)
     report.selected=6
-    const {times:t,groups}=await trace()
+    const {times:t,groups,resources}=await trace()
+    if(mobile){
+      const events=await page.evaluate(()=>window.played)
+      const hits=events.filter(e=>/^(button|stretching|object-lands)-/.test(e.name))
+      report.opening={empty:Math.min(t.ball,t.cat)-t.controls,artGap:t.ready-t.controls,
+        images:resources.filter(r=>/\/(ball|cat|dais)\.[^.]+\.webp$/.test(r.path)),
+        hits:hits.map(e=>[e.name,Math.round(e.at-t['size-pluspointerdown']),Math.round(e.at-t.droppointerdown)])}
+      console.log('opening',JSON.stringify(report.opening))
+      if(process.env.RECORD_OPENING==='1'){
+        const {b64,begin,end}=await page.evaluate(()=>window.stopMix())
+        report.mix={begin,end}
+        await writeFile(folder+'/opening.webm',Buffer.from(b64,'base64'))
+      }
+      if(process.env.STRICT_OPENING==='1'){
+        // Judge delivery order and the running game's voices. A cold wall
+        // clock threshold would be misleading on a shared build machine.
+        const {images}=report.opening
+        assert.equal(images.length,3)
+        assert.ok(images.every(r=>r.encoded>0&&r.end<=t.controls),'scene arrived after controls')
+        const onTime=(name,at)=>hits.some(e=>e.name.startsWith(name+'-')&&e.at>=at-1&&e.at<at+120)
+        assert.ok(onTime('button',t['size-pluspointerdown']),'missing + feedback')
+        assert.ok(onTime('button',t.droppointerdown),'missing Lock feedback')
+        assert.ok(onTime('object-lands',t.dropclick+240),'missing landing')
+        assert.equal(openingAssets.length,12)
+        assert.equal(new Set(openingAssets).size,12,'duplicate request for an opening asset')
+      }
+    }
     assert.ok(t.enabled>=Math.max(t.ball,t.cat))
     assert.ok(t['dropclick']&&t.reveal>=t['dropclick'])
     assert.deepEqual(report.errors,[])
