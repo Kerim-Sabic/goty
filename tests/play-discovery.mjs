@@ -29,7 +29,7 @@ function expected(locale){
      assert(pick,id)
      const score=100-pick.hands
      depth+=score
-     assert(depth<=500)
+     assert(score<=99&&depth<=(index+1)*99)
      rows.push({id,index,question:panel.question,name:pick.name,score,depth})
    }
  }
@@ -76,7 +76,8 @@ for(const engine of [chromium,webkit]){
     assert.equal(await id('status').locator('strong').textContent(),result.pick.name)
     assert((await id('status').innerText()).includes('100 − '+result.pick.hands+' = '+result.score))
     assert.equal(await id('scene').getAttribute('data-depth'),String(depth))
-    assert.equal(await id('metres').textContent(),String(depth))
+    assert.equal(await id('depth').textContent(),depth+(locale==='sr'?' м':' m'))
+    if(index===4)assert((await id('status').innerText()).endsWith(' · '+Math.round(depth/5)+'/100'))
     assert(await id('answer').isHidden())
     assert(await id('next').isVisible())
     // Even a second programmatic form event cannot score a different answer.
@@ -175,6 +176,8 @@ for(const engine of [chromium,webkit]){
         byId('word').value=row.name
         byId('answer').requestSubmit()
         if(!byId('status').innerText.includes('= '+row.score)||byId('metres').textContent!==String(row.depth))throw Error('score '+row.id)
+        const grade=byId('status').textContent.match(/ · (\d+)\/100$/u)
+        if(row.index===4?Number(grade?.[1])!==Math.round(row.depth/5):grade!==null)throw Error('grade '+row.id)
         for(const [id,start,span] of [['twilit',60,60],['temple',200,80]]){
           const opacity=Math.min(1,Math.max(0,(row.depth-start)/span))
           if(Math.abs(Number(byId(id).style.opacity)-opacity)>.001)throw Error('zone '+row.id)

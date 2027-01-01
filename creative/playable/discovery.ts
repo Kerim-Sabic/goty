@@ -90,7 +90,7 @@ language.id='language'
 for(const code of ['en','bs','hr','sr'])language.add(new Option(code==='sr'?'СР':code.toUpperCase(),code))
 document.querySelector('.brand')!.append(language)
 byId('game').innerHTML=`<div id="scene" aria-hidden="true"><img class="sea" id="reef" alt=""><img class="sea" id="twilit" alt=""><img class="sea" id="temple" alt=""><div id="water"></div></div>
-<div id="meta"><span id="progress"></span><span id="depth"><b id="metres"></b><small id="limit"></small></span></div>
+<div id="meta"><span id="progress"></span><span id="depth"><b id="metres"></b><small id="unit"></small></span></div>
 <div id="channel" aria-hidden="true"><div id="vessel"><img id="sub" alt=""></div></div>
 <section id="play"><h1 tabindex="-1" id="question"></h1>
 <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -126,7 +126,7 @@ function waterline(){
  byId('channel').style.setProperty('--east',26+48*fraction+'%')
  byId('channel').style.setProperty('--south',31+38*fraction+'%')
  byId('metres').textContent=String(depth)
- byId('limit').textContent=locale==='sr'?' / 500 м':' / 500 m'
+ byId('unit').textContent=locale==='sr'?' м':' m'
 }
 function render(){
  options=[]
@@ -151,7 +151,7 @@ function render(){
  const name=panel.picks.find(p=>p.qid===qid)!.name
  const unit=locale==='sr'?' м':' m'
  label.replaceChildren(text('strong',name),text('output',c.estimate+' · 100 − '+hands+' = '+score),
-   text('span',(end?c.done+' · ':'')+depth+unit))
+   text('span',end?c.done+' · '+depth+unit+' · '+Math.round(depth/round.ids.length)+'/100':depth+unit))
  next.dataset.end=String(end)
  next.textContent=end?c.again:c.next
 }

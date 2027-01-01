@@ -26,6 +26,16 @@ for(const engine of [chromium,webkit]){
   })
   const id=k=>page.getByTestId(k)
   const tap=key=>page.locator('[data-testid="'+key+'"]:not([aria-disabled=true])').tap()
+  async function rotate(width,height){
+    await id('answer').waitFor()
+    await page.setViewportSize({width,height})
+    // WebKit can dispatch the tap at the old position before React applies
+    // visualViewport.resize. Check the real scene before sending new input.
+    await page.waitForFunction(([w,h])=>{
+      const r=document.querySelector('[data-testid=oddsea]')?.getBoundingClientRect()
+      return !!r&&Math.abs(r.width-w)<1&&Math.abs(r.height-h)<1
+    },[width,height],{timeout:1500})
+  }
   async function at(m){
     await page.waitForFunction(v=>document.querySelector('[data-testid="odd-depth"]')?.textContent===v,m+' m')
   }
@@ -62,7 +72,7 @@ for(const engine of [chromium,webkit]){
   await locked(2,0,84)
   assert.equal(await id('arena-answer').innerText(),'Time’s up')
   await tap('nobody-next')
-  await page.setViewportSize({width:568,height:285})
+  await rotate(568,285)
   await tap('nobody-skip')
   await locked(3,0,84)
   assert.equal(await id('arena-answer').innerText(),'Passed')
@@ -71,7 +81,7 @@ for(const engine of [chromium,webkit]){
   await tap('answer-submit')
   await locked(4,96,180)
   await tap('nobody-next')
-  await page.setViewportSize({width:320,height:568})
+  await rotate(320,568)
   await id('answer').fill('anise')
   await tap('answer-submit')
   await locked(5,84,264)

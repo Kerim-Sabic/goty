@@ -4,7 +4,7 @@ Extract `Witlands-playables.zip` and open `index.html`. Choose Oddsea, Angle or 
 
 ## Oddsea
 
-Open `discovery.html` for an untimed dive. **Five questions, one accepted answer each.** Rarer answers take the submarine deeper. Each point adds one metre to your depth, on a scale from 0 to 500 m.
+Open `discovery.html` for an untimed dive. **Five questions, one accepted answer each.** Rarer answers take the submarine deeper. Each point adds one metre to your depth. The last stop shows both the distance travelled and your grade out of 100, the rounded average of the five answers.
 
 Start in the kitchen. In English, type **air fryer** and press **Check** or Enter. The estimate is 100 − 46 = 54, so you reach 54 m. The answer locks. Select **Descend** for the next question. On the instrument prompt, try **bisernica**. Confirm Tamburica or edit your entry. Unlisted words and declined suggestions leave the question open.
 
