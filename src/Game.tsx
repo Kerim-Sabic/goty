@@ -634,7 +634,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const sideControls=wide&&(page==='Round'||page==='RouteRound'||page==='Discovery'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='Session'&&!!ticket&&
    ['lockpick','line','touchdown','nobody','top','perfect','lasso','scale'].includes(ticket.id))
  const split=sideControls||wide&&(page==='Map'||page==='Play'||page==='Results'||page==='Verify'||
-   page==='Crew'||page==='Capital'||page==='Hero'||page==='Treasure'||page==='PetalWardrobe'||page==='Settings')
+   page==='Crew'||page==='Capital'||page==='Hero'||page==='Treasure'||page==='PetalWardrobe'||page==='Settings'||page==='Pass')
  const w=split?Math.min(width,990):screen.w
  // Leave visual-viewport resizing to the text entry game. Other portrait
  // boards on a shallow window can scroll instead of hiding their controls.
