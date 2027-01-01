@@ -165,6 +165,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  </View>
  const opening={en:'First move',bs:'Prvi potez',hr:'Prvi potez',sr:'Први потез'}[save.locale]
  const lockCount=alt?'Four locks':'Single lock'
+ const gap={en:'Find the gap · Practice',bs:'Nađi mjesto · Vježba',hr:'Nađi mjesto · Vježba',sr:'Нађи место · Вежба'}[save.locale]
  const flight={en:'Next flight · Practice',bs:'Sljedeći let · Vježba',hr:'Sljedeći let · Vježba',sr:'Следећи лет · Вежба'}[save.locale]
  const workshop={en:'Workshop · Practice',bs:'Radionica · Vježba',hr:'Radionica · Vježba',sr:'Радионица · Вежба'}[save.locale]
  const discover={en:'Discovery',bs:'Otkriće',hr:'Otkriće',sr:'Откриће'}[save.locale]
@@ -186,7 +187,10 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
           <T verbatim size={compact?15:16} color={accent}>{discover}</T>{roomy&&<More/>}
         </View>
      </Tap>
-    </View>:mode==='endless'&&chosen==='touchdown'?<Tap nativeID="practice-NextFlight" testID="flight-entry" label={flight} verbatim feedback="review"
+    </View>:mode==='endless'&&chosen==='top'?<Tap nativeID="practice-TopGap" testID="gap-entry" label={gap} verbatim feedback="review"
+       onPress={()=>practice('TopGap')} style={{...practiceStrip,gap:6,minHeight:44}}>
+       <T verbatim size={compact?15:17} color={accent}>{gap}</T><More/>
+     </Tap>:mode==='endless'&&chosen==='touchdown'?<Tap nativeID="practice-NextFlight" testID="flight-entry" label={flight} verbatim feedback="review"
        onPress={()=>practice('NextFlight')} style={{...practiceStrip,gap:6,minHeight:44}}>
        <T verbatim size={compact?15:17} color={accent}>{flight}</T><More/>
      </Tap>:mode==='endless'&&chosen==='lasso'?<Tap nativeID="practice-LassoWorkshop" testID="workshop-start" label={workshop} verbatim feedback="review"
