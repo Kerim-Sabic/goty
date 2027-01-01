@@ -110,10 +110,11 @@ def runtime(root=ROOT):
     field = root / "src/fieldScore.ts"
     if field.is_file():
         text = field.read_text(encoding="utf8")
-        for m in re.finditer(r"durationMs:\s*(\d+),\s*source:[^']*'\.\./(assets/fields/[\w.-]+)'", text):
+        for m in re.finditer(r"durationMs:\s*(\d+),\s*source:[^']*'\.\./(assets/(?:fields|places)/[\w.-]+)'", text):
             ctx["declaredMs"][m.group(2)] = float(m.group(1))
         for m in re.finditer(r"key:\s*'([\w-]+)',\s*level:\s*([\d.]+)", text):
-            ctx["gain"][("fields", m.group(1))] = float(m.group(2))
+            for family in ("fields", "places"):
+                ctx["gain"][(family, m.group(1))] = float(m.group(2))
     sound = (root / "src/sound.ts").read_text(encoding="utf8") if (root / "src/sound.ts").is_file() else ""
     contact = (root / "src/contact.ts").read_text(encoding="utf8") if (root / "src/contact.ts").is_file() else ""
     # The music target has lived in score.ts and in scoreEnvelope.ts: read both.
@@ -533,7 +534,7 @@ def review(rows, fingerprints, ctx):
                 f"power change < {MONO_LOSS_MAX_DB} dB")
         if not row["loop"]:
             # Material cheers are placed on animation pose times by audio/<realm>.py: their lead is intended.
-            if row["leadMs"] is not None and row["leadMs"] > ONESHOT_LEAD_MAX_MS and row["fam"] not in ("music", "fields", "materials"):
+            if row["leadMs"] is not None and row["leadMs"] > ONESHOT_LEAD_MAX_MS and row["fam"] not in ("music", "fields", "places", "materials"):
                 add("late start", f, f"{row['leadMs']} ms before -60 dBFS", f"> {ONESHOT_LEAD_MAX_MS} ms for a one-shot")
             if row["lastSampleRelPeakDb"] is not None and row["lastSampleRelPeakDb"] > EDGE_REL_DB:
                 add("hard end", f, f"last sample {row['lastSampleRelPeakDb']} dB below peak; last 5 ms {row['endRelDb']} dB vs active RMS",

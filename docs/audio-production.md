@@ -32,3 +32,9 @@ Four private instrumental studies were heard in full. The piano and cello in **I
 ## Release boundary
 
 The [music terms](https://elevenlabs.io/music-terms) distinguish individual use, qualifying indie games and studio games. Keep new music private until the publishing entity, use and revenue tests have been checked, including affiliates, all game versions and continuing eligibility. The Creator tier excludes studio games. Verify the company and project facts and distribution rights before promoting a master or publishing. The [original sound bank](../audio/README.md) and current scores still require their own release review.
+
+## Map listening
+
+Twelve edits add two recorded gestures per realm, 301,212 bytes for all twelve. To check the shipped set run `python -B audio/places.py`. Given the private sources, use `--render <new-listening-folder>` to rebuild without changing the release. [The catalogue](../audio/places.json) records hashes and measurements. Each master was trimmed, filtered, placed against low air, treated with early reflections and checked after encoding. Emberfall uses brief filtered noise grains to extend the charcoal after the air dies away.
+
+The first matched [map run](field-scene.md) made the boat and ridge sound too similar. A ninth environmental session reserved 220 credits and returned four soft-cloth takes for an actual debit of 68. The first gave a short flutter after removing the late impact. The third added a sweep over the axle. Combined spend reached **3,877** credits with no open holds. The earlier private music studies remain excluded.

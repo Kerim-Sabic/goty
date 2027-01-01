@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2027-01-01 · Sound across the islands
+
+- Added [twelve new recordings](audio/places.json) for fish, carriages, charcoal, powder snow, moored boats and moving cloth. Each realm remembers its last two starts. Rapid visits share a four-second floor. Ambient mute and Calm remain independent of music and controls.
+- Tied the accent to the visible home landmark. Web Audio follows a pan and softens distant sounds. Changing realms without moving keeps the new capital in the right place. The wind stays centered and its tone changes with shelter. [Recorded measurements](docs/field-scene.md).
+- Verified [70befa5](docs/mobile-export.md) on main with clean inputs. The kit now contains the Discovery calibration and checks imports. The history bundle, web archive, mobile exports and both source variants are saved separately.
+
 ## 2027-01-01 · Local Workshop and grove
 
 - [Workshop](docs/lasso-workshop.md) in Play → Lasso → Endless has 12 new families. Read the explanation for a catch, revisit your choices, or try the same board again. The next visit to a table brings back all eight words omitted on the preceding visit. The practice is untimed and has no rewards.

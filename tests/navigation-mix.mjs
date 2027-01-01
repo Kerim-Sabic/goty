@@ -154,7 +154,7 @@ function monitor(legacy){
   const fields=new WeakSet(),data=Response.prototype.arrayBuffer,decode=AudioContext.prototype.decodeAudioData
   Response.prototype.arrayBuffer=async function(...args){
     const b=await data.apply(this,args)
-    if(this.url.includes('/fields/'))fields.add(b)
+    if(this.url.includes('/fields/')||this.url.includes('/places/'))fields.add(b)
     return b
   }
   AudioContext.prototype.decodeAudioData=async function(b,...args){

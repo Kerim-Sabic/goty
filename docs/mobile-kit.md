@@ -6,6 +6,8 @@ The ZIP contains the game source, native module, media, notices, dependency lock
 
 ## Repeat from a clean commit
 
+Start with LF files, including on Windows. The kit reads Git blobs directly. For a byte comparison use `git -c core.autocrlf=false clone --branch development/petalreach --single-branch <repository> <new-directory>` and check out the desired commit with line ending conversion off. A checkout converted to CRLF produced the same media and module counts but different Hermes headers and trailers. The archive digest can also depend on the zlib build. Compare uncompressed members across platforms.
+
 Use Node 24, Python 3.12, Git and the locked dependencies. Run these from the checkout root. Use a fresh destination for each run. Offline installs need the npm cache populated.
 
 ```sh

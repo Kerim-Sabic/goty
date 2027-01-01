@@ -1116,5 +1116,50 @@
     "open_issues": "No physical device or synchronization measurement.",
     "evidence": "tests/lockmaster-echo.py; tests/petal-looks-art.py",
     "docs": "docs/lockmaster-echo.md"
+  },
+  {
+    "id": "kit-inputs",
+    "name": "Discovery calibration and mobile source parity",
+    "git": "70befa5",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "844/844 with PostgreSQL and real export on both clean checkouts. Standard 857-file LF export identical in extracted kit. Repeated 856-file iOS export matched.",
+    "visual": "Unpacked web ZIP verified with real touch and keyboard journeys.",
+    "audio": "",
+    "performance": "CRLF changes two compiled bundles.",
+    "a11y": "Mixed Lockpick Enter and touch preserved 85 in all four locales.",
+    "open_issues": "Prebuild and Hermes only. No signed binary, linked pods or physical devices.",
+    "evidence": "tests/mobile-kit.py; tests/ios-kit.py; tests/lockpick-clues-play.mjs",
+    "docs": "docs/mobile-export.md"
+  },
+  {
+    "id": "connections-repeat",
+    "name": "Workshop word rotation and review",
+    "git": "a29fd65",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "6,000 returns share the minimum eight words. Four languages, losses, replay and unchanged guest state.",
+    "visual": "Complete review and mid-session rotation at small sizes.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Serbian Calm 320 to 568 and English keyboard.",
+    "open_issues": "No human language testing. Live editions excluded.",
+    "evidence": "tests/lasso-workshop.test.mjs; tests/lasso-workshop-play.mjs",
+    "docs": "docs/lasso-workshop.md"
+  },
+  {
+    "id": "grove-bloom",
+    "name": "Petalreach capture and bridge",
+    "git": "a29fd65",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Two engines confirmed first win, miss, realm change, saved blossom and bridge replacement.",
+    "visual": "Actual 390, 320 and short 568.",
+    "audio": "No new sound.",
+    "performance": "Existing capture clock.",
+    "a11y": "Static reduced motion. Fourteen score labels, direct tap on bloom.",
+    "open_issues": "Browser emulation only.",
+    "evidence": "tests/grove-bloom.mjs",
+    "docs": "docs/grove-bloom.md"
   }
 ]

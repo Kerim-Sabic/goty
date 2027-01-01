@@ -2,31 +2,36 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFile, readdir} from 'node:fs/promises'
 import test from 'node:test'
-import {fieldSource, nextField} from '../src/fieldScore.ts'
+import {fieldSource, nextField, fieldFocus, fieldSpacingMs} from '../src/fieldScore.ts'
 
 const manifest = JSON.parse(await readFile(new URL('../audio/fields.json',import.meta.url),'utf8'))
 const dir = new URL('../assets/fields/',import.meta.url)
 const order = ['cloudbreak','petalreach','meridian','emberfall','frostveil','sunken-crown']
-const files = order.flatMap(key => manifest.realms[key].takes)
+const places = JSON.parse(await readFile(new URL('../audio/places.json',import.meta.url),'utf8'))
+const files = order.flatMap((key,i) => [...manifest.realms[key].takes,...places.events.slice(i*2,i*2+2)])
+const location = file => new URL((/-[34]\.mp3$/.test(file)?'../places/':'')+file, dir)
 
 test('literal Metro paths, decoded metadata and released bytes agree', async () => {
   const src = await readFile(new URL('../src/fieldScore.ts',import.meta.url),'utf8')
-  const paths = [...src.matchAll(/require\(['"]\.\.\/assets\/fields\/([^'"]+)['"]\)/g)].map(m=>m[1])
-  assert.deepEqual(paths,order.flatMap(key=>[0,1,2].map(i=>key+'-'+i+'.mp3')))
-  assert.deepEqual((await readdir(dir)).filter(f=>f.endsWith('.mp3')).sort(), [...paths].sort())
+  const paths = [...src.matchAll(/require\(['"]\.\.\/assets\/(?:fields|places)\/([^'"]+)['"]\)/g)].map(m=>m[1])
+  assert.deepEqual(paths,order.flatMap(key=>[0,1,2,3,4].map(i=>key+'-'+i+'.mp3')))
+  const all = (await readdir(dir)).concat(await readdir(new URL('../places/',dir)))
+  assert.deepEqual(all.filter(f=>f.endsWith('.mp3')).sort(), [...paths].sort())
+  assert.deepEqual([places.rate,places.channels,places.kbps],[48000,1,96])
   assert.deepEqual([manifest.rate,manifest.channels,manifest.kbps],[48000,1,96])
-  assert.equal(new Set(files.map(f=>f.sha256)).size,18)
+  assert.equal(new Set(files.map(f=>f.sha256)).size,30)
   for (const [i,clip] of files.entries()) {
     assert.equal(clip.file,paths[i])
-    const data = await readFile(new URL(clip.file,dir))
+    const data = await readFile(location(clip.file))
     assert.equal(createHash('sha256').update(data).digest('hex'),clip.sha256)
     assert.equal(data.length,clip.bytes)
     assert.ok(clip.durationMs > 0 && clip.durationMs < 2500)
     assert.ok(clip.truePeakDb <= -5 && Math.abs(clip.k200Db+22) <= .85 && clip.edgeDb <= -58)
   }
-  assert.equal(files.reduce((n,f)=>n+f.bytes,0),manifest.bytes)
+  assert.equal(files.reduce((n,f)=>n+f.bytes,0),manifest.bytes+places.bytes)
   assert.ok(manifest.bytes < 500000)
-  assert.throws(()=>fieldSource(0,3),RangeError)
+  assert.ok(places.bytes<360000)
+  assert.throws(()=>fieldSource(0,5),RangeError)
   assert.throws(()=>fieldSource(-1,0),RangeError)
 })
 
@@ -39,10 +44,11 @@ test('49,152 consecutive schedules cover each eligible take without repeats or o
       const event = nextField(world,night,false,seed,previous)
       assert.deepEqual(nextField(world,night,false,seed,previous),event)
       assert.equal(event.world,world)
-      assert.equal(event.durationMs,realm.takes[event.take].durationMs)
+      assert.equal(event.durationMs,files[world*5+event.take].durationMs)
       assert.equal(event.level,realm.level*(night ? manifest.nightMultiplier : 1))
       assert.notEqual(event.take,previous?.take)
-      const [low,high] = previous ? (night?[20000,36000]:[12000,23000]) : (night?[6000,10000]:[3000,6000])
+      assert.notEqual(event.take,previous?.previousTake)
+      const [low,high] = previous ? (night?[20000,36000]:[12000,23000]) : (night?[2400,4000]:[1200,2300])
       assert.ok(Number.isInteger(event.delayMs) && event.delayMs>=low && event.delayMs<=high)
       assert.ok(event.delayMs > (previous?.durationMs ?? 0))
       takes.add(event.take)
@@ -50,7 +56,7 @@ test('49,152 consecutive schedules cover each eligible take without repeats or o
       previous = Object.freeze(event)
     }
     assert.ok(delays.size>2500)
-    assert.deepEqual([...takes].sort(),night && world===0 ? [1,2] : [0,1,2])
+    assert.deepEqual([...takes].sort(),night && world===0 ? [1,2,3,4] : [0,1,2,3,4])
   }
 })
 
@@ -69,9 +75,10 @@ test('Calm, dusk, dawn, map switches and invalid values', () => {
     for (const dark of [false,true]) {
       assert.equal(nextField(world,dark,true,seed,night),undefined)
       const arrival = nextField((world+1)%6,dark,false,seed,night)
-      assert.ok(arrival.delayMs > night.durationMs)
-      assert.ok(dark ? arrival.delayMs>=6000 && arrival.delayMs<=10000 :
-                       arrival.delayMs>=3000 && arrival.delayMs<=6000)
+      assert.ok(fieldSpacingMs>night.durationMs)
+      assert.ok(dark ? arrival.delayMs>=2400 && arrival.delayMs<=4000 :
+                       arrival.delayMs>=1200 && arrival.delayMs<=2300)
+      assert.ok(arrival.take===3||arrival.take===4)
     }
   }
 })
@@ -122,7 +129,7 @@ async function webkitPlayback(browser, clips) {
 if (process.env.FIELD_BROWSERS==='1') {
   const {chromium, firefox, webkit} = await import('playwright')
   const clips = await Promise.all(files.map(async f=>({
-    data:(await readFile(new URL(f.file,dir))).toString('base64'), frames:f.durationMs*48
+    data:(await readFile(location(f.file))).toString('base64'), frames:f.durationMs*48
   })))
   for (const engine of [chromium,firefox,webkit]) test(engine.name()+' local MP3 check',async t=>{
     const browser = await engine.launch()
@@ -142,10 +149,32 @@ if (process.env.FIELD_BROWSERS==='1') {
       },clips)
       if (count===null && engine===webkit) {
         await webkitPlayback(browser,clips)
-        t.diagnostic('18 muted loopback HTMLAudio playbacks to ended, 80 ms padding tolerance')
+        t.diagnostic('30 muted loopback HTMLAudio playbacks to ended, 80 ms padding tolerance')
         return
       }
-      assert.equal(count,18)
+      assert.equal(count,30)
     } finally { await browser.close() }
   })
 }
+
+test('undeveloped visits, recent history, camera extremes and mono-safe bounds',()=>{
+  for(let world=0;world<6;world++)for(const night of [true,false]){
+    let previous
+    for(let i=0;i<2048;i++){
+      const established=i%4===3
+      const event=nextField(world,night,false,i,previous,true,established)
+      assert.ok(established||event.take!==4)
+      assert.notEqual(event.take,previous?.take)
+      assert.notEqual(event.take,previous?.previousTake)
+      if(world===0&&night)assert.notEqual(event.take,0)
+      previous=event
+    }
+  }
+  const near=fieldFocus(.2,0,1,true),far=fieldFocus(.2,0,.25,true)
+  assert.ok(near.amplitude>far.amplitude&&near.cutoff>far.cutoff)
+  assert.equal(fieldFocus(-.2,0,1,true).pan,-near.pan)
+  for(const x of [0,-1,1,5,Infinity,NaN]){
+    const f=fieldFocus(x,0,1,false)
+    assert.ok(Math.abs(f.pan)<=.68&&f.amplitude<=1&&f.amplitude>.5&&f.cutoff>2400)
+  }
+})

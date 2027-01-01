@@ -6,7 +6,7 @@ import {bank as effects} from './bank'
 import {pageContacts} from './actionFeedback'
 import {contact,contactGain} from './contact'
 import {pawMix} from './crossingMix'
-import {fieldSource} from './fieldScore'
+import {fieldSource,fieldFocus,windShade,type FieldFocus} from './fieldScore'
 import {createFieldLayer} from './fieldLayer'
 import {scoreForeground,lowerScore,setScoreContext} from './score'
 import {onAudioRetry,sustain} from './audioRecovery'
@@ -44,6 +44,7 @@ const media=new Map<number,HTMLAudioElement>()
 const native=new Map<number,AudioPlayer>()
 const playing=new Set<AudioBufferSourceNode>()
 const keyed=new Map<string,()=>void>()
+let shadeWind:(()=>void)|undefined
 let bedVolume:((v:number)=>void)|undefined
 let ctx:AudioContext|undefined
 let audible=true,buzz=true,foreground=true
@@ -74,56 +75,82 @@ const {buffer,instant}=createEffectCache(async id=>{
 },new Set(Object.values(contact).flat()),new Set(Object.values(cheers).flat()))
 // Keep the ambient accents outside the effects pool. The effects switch
 // must not stop a stream or a distant bird. Release each temporary player.
-const fields=createFieldLayer((event,level,started)=>{
+const fields=createFieldLayer((event,level,started,focus)=>{
  const id=fieldSource(event.world,event.take)
- const amplitude=(v:number)=>v*event.level
+ const amplitude=(v:number,position:FieldFocus)=>v*event.level*position.amplitude
  if(web&&ctx){
    const ac=ctx,source=ac.createBufferSource(),gain=ac.createGain()
-   let cancelled=false,live=false
-   gain.gain.value=amplitude(level)
-   const release=()=>{source.disconnect();gain.disconnect();live=false}
+   const pan=ac.createStereoPanner?.(),tone=ac.createBiquadFilter?.()
+   let cancelled=false,live=false,released=false
+   // A mono source otherwise feeds each speaker at unity. Compensate the
+   // equal-power panner at centre, leaving overall energy equal across pans.
+   const trim=pan?Math.SQRT2:1
+   gain.gain.value=trim*amplitude(level,focus)
+   if(pan)pan.pan.value=focus.pan
+   if(tone){
+     tone.type='lowpass';tone.frequency.value=focus.cutoff
+     tone.Q.value=-3
+   }
+   const release=()=>{
+     if(released)return
+     released=true;live=false
+     source.disconnect();tone?.disconnect();gain.disconnect();pan?.disconnect()
+   }
    source.onended=release
    void buffer(id,true).then(clip=>{
-     if(cancelled||ac.state!=='running')return
+     if(cancelled||ac.state!=='running'){release();return}
      source.buffer=clip
-     source.connect(gain).connect(ac.destination)
+     if(tone)source.connect(tone).connect(gain)
+     else source.connect(gain)
+     if(pan)gain.connect(pan).connect(ac.destination)
+     else gain.connect(ac.destination)
      source.start();live=true;started()
    }).catch(release)
    return {
-     level:v=>gain.gain.setTargetAtTime(amplitude(v),ac.currentTime,.035),
+     level:(v,position)=>{
+       if(released||cancelled)return
+       const t=ac.currentTime
+       gain.gain.setTargetAtTime(trim*amplitude(v,position),t,.044)
+       pan?.pan.setTargetAtTime(position.pan,t,.046)
+       tone?.frequency.setTargetAtTime(position.cutoff,t,.065)
+     },
      stop:()=>{
        cancelled=true
        if(live){
          gain.gain.setTargetAtTime(.0001,ac.currentTime,.012)
          source.stop(ac.currentTime+.055)
-       }
+       }else release()
      }
    }
  }
  if(web){
    const player=new Audio(Asset.fromModule(id).uri)
-   player.volume=amplitude(level)
+   player.volume=amplitude(level,focus)
    player.onplaying=started
    void player.play().catch(()=>{})
    return {
-     level:v=>{player.volume=amplitude(v)},
+     level:(v,position)=>{player.volume=amplitude(v,position)},
      stop:()=>{player.onplaying=null;player.pause();player.removeAttribute('src');player.load()}
    }
  }
  const clip=createAudioPlayer(id,{updateInterval:250})
  const status=clip.addListener('playbackStatusUpdate',s=>{if(s.playing)started()})
- clip.volume=amplitude(level)
+ clip.volume=amplitude(level,focus)
  clip.play()
  return {
-   level:v=>{clip.volume=amplitude(v)},
+   level:(v,position)=>{clip.volume=amplitude(v,position)},
    stop:()=>{status.remove();clip.pause();clip.remove()}
  }
 })
+export function landmarkView(world:number,x:number,y:number,zoom:number,inhabited:boolean){
+ fields.position(world,fieldFocus(x,y,zoom,inhabited))
+}
 let fieldWorld:number|undefined,fieldNight=false
 function syncField(){fields(foreground?fieldWorld:undefined,fieldNight,ambienceGain)}
 export function landscape(world:number|undefined,night:boolean,calm:boolean){
  fieldWorld=calm?undefined:world
  fieldNight=night
+ shadeWind?.()
  syncField()
 }
 function element(id:number){
@@ -285,7 +312,23 @@ function play(name:string,rate:number,loop=false,step?:number,strength=1){
    if(repeat)keyed.set(slot,fade)
    const pan=paw&&ac.createStereoPanner?ac.createStereoPanner():undefined
    source.connect(gain)
-   if(pan&&paw){
+   const wind=loop&&(name==='sky'||name==='night')?ac.createBiquadFilter?.():undefined
+   if(wind){
+     wind.type='peaking'
+     const shade=(initial=false)=>{
+       const {hz,gain:depth,q}=windShade(fieldWorld,fieldNight)
+       const at=ac.currentTime
+       function ramp(param:AudioParam,value:number){
+         if(initial)param.value=value
+         else param.setTargetAtTime(value,at,.23)
+       }
+       ramp(wind!.gain,depth);ramp(wind!.frequency,hz);ramp(wind!.Q,q)
+     }
+     shade(true)
+     shadeWind=shade
+     gain.connect(wind).connect(ac.destination)
+   }
+   else if(pan&&paw){
      // A centered mono source sends 1/sqrt(2) of the amplitude to each ear.
      gain.gain.value=volume*Math.SQRT2
      pan.pan.value=paw.pan
@@ -294,7 +337,7 @@ function play(name:string,rate:number,loop=false,step?:number,strength=1){
    else gain.connect(ac.destination)
    const release=()=>{
      if(repeat&&keyed.get(slot)===fade)keyed.delete(slot)
-     playing.delete(source);source.disconnect();gain.disconnect();pan?.disconnect()
+     playing.delete(source);source.disconnect();gain.disconnect();pan?.disconnect();wind?.disconnect()
    }
    source.onended=release
    const begin=(b:AudioBuffer)=>{
@@ -346,7 +389,7 @@ export function ambient(name:string,fast=false){
 function syncLoop(){
  const next=requested&&foreground&&ambienceGain?requested+(accelerated?'!':''):''
  if(bed===next)return
- stopBed();bedVolume=undefined;bed=next
+ stopBed();bedVolume=undefined;shadeWind=undefined;bed=next
  stopBed=next?play(requested,accelerated?1.15:1,true):()=>{}
 }
 let lastHaptic=-Infinity

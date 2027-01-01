@@ -35,6 +35,25 @@ python3 -B tools/mobile-archive.py .cache/phone-a .cache/phone-b .cache/unsigned
 
 The helper checks the two export directories against their reports, checks their contents against each other, then rereads every archived member. The check option also verifies the accompanying SHA-256 file. Compression can vary across zlib versions. The separate native check still needs to compare the exports against the source tree. Matching archives alone cannot establish that a program compiles in a native app.
 
+## Source parity · 70befa5 · 1 January 2027
+
+The Discovery shelf imported calibration outside the previous source list. The kit now carries that JSON, and a case-sensitive check resolves literal relative dependencies against the actual kit file set. A clean LF checkout and two extracted kits each installed the 568 locked packages offline and typechecked. With the standard kit, 1,225 members occupied 70,135,869 bytes before compression. The exclusion total was 235,670,412 bytes.
+
+| Output | Files | Bytes | Tree SHA-256 |
+| --- | ---: | ---: | --- |
+| Standard, Android and iOS | 857 | 78,274,241 | `de372a32528a7571eb1fda48c0e70d1c56653b7bf161f28d5c2799b7511778f0` |
+| CocoaPods input variant, iOS only | 856 | 69,897,598 | `49da45ceea9b616ee0bd962f64d12b91708b515a68f1deb27a402ecbe2b26fba` |
+
+The full LF checkout and standard kit matched byte for byte, including 854 media files totaling 62,124,191 bytes and 1,695 Android and 1,694 iOS modules. In a CRLF checkout, each Hermes payload differed in 40 bytes, at offsets 12–31 and the final 20. Two iOS-only exports from the separate kit matched. Both mobile ZIPs passed member verification. Prebuild inspection ran on Windows and WSL. CocoaPods linkage, Android signing and native execution remain open.
+
+| File | SHA-256 of ZIP |
+| --- | --- |
+| Witlands-source-70befa5 | `eadc4e7c471c625f40773a9eef5d103d20b20f6f15e735174606ccce7210f5cd` |
+| Witlands-mobile-70befa5 | `f3f25a6ddb618d7b461516414d41e546c0e87268177201aa024e43f5a8e6aee0` |
+| Witlands-iOS-source-70befa5 | `6e3c3052559d1710ebd5b2b7864ac947ab82a5ab9f952531fdcf8a0572af6024` |
+| Witlands-iOS-70befa5 | `dbe481a81efb7aa7b62f14ceacc4579a7f6e3c732b70bcf9efc5abfc4a5a87e2` |
+| Witlands-playtest | `48191a9639a99edffd876a466210b1eda3540ff0c3a2bf72a7ff43bb2542e8c1` |
+
 ## Flight and quiz recovery · 1 January 2027
 
 The clean checkout and the standard source kit at `051dfc4` gave identical exports. The 816 files occupied 77,539,838 bytes. That includes 813 shared media files (61,627,844 bytes), Android Hermes (8,145,296), iOS Hermes (7,661,268) and metadata (105,430). Both scans reported zero flagged paths. The ZIP measured 67,623,472 bytes with SHA-256 `1bf81ba71cb9bbb2407159728f0594dc3c55b38c3d061e6a0ee83aa94d91356c`. All 764 tests passed with local PostgreSQL and MOBILE_EXPORT_DIR. Use the dedicated Apple kit for the CocoaPods project.

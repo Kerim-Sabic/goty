@@ -3,7 +3,7 @@ import {strict as assert} from 'node:assert'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {spawnSync} from 'node:child_process'
 import {chromium} from 'playwright'
-import {nextField} from '../src/fieldScore.ts'
+import {nextField,fieldSpacingMs} from '../src/fieldScore.ts'
 import {probe} from './playback-probe.mjs'
 
 const [port='8599',...flags]=process.argv.slice(2)
@@ -22,11 +22,11 @@ function schedule(world,night){
     let previous,prior,older,priorDuration,seconds=0,occupied=0,adjacent=0,aba=0
     const count=4096
     for(let seed=0;seed<count;seed++){
-      if(alternate)previous=nextField((world+1)%6,night,false,seed+count,previous)
-      const e=nextField(world,night,false,seed,previous)
+      // A start in another realm has its own history and resets the global guard.
+      const e=nextField(world,night,false,seed,previous,alternate||!previous)
       if(prior===e.take)adjacent++
       if(older===e.take&&prior!==e.take)aba++
-      if(seed){seconds+=e.delayMs/1000;occupied+=priorDuration/1000}
+      if(seed){seconds+=Math.max(fieldSpacingMs,e.delayMs)/1000;occupied+=priorDuration/1000}
       priorDuration=e.durationMs
       older=prior;prior=e.take;previous=e
     }
@@ -116,7 +116,7 @@ function monitor(shortcut){
   const bytes=Response.prototype.arrayBuffer,decode=AudioContext.prototype.decodeAudioData,fields=new WeakSet()
   Response.prototype.arrayBuffer=async function(...args){
     const b=await bytes.apply(this,args)
-    if(this.url.includes('/fields/'))fields.add(b)
+    if(this.url.includes('/fields/')||this.url.includes('/places/'))fields.add(b)
     return b
   }
   AudioContext.prototype.decodeAudioData=async function(b,...args){

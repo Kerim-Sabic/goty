@@ -27,7 +27,7 @@ import {PetalStage} from './PetalStage'
 import {scoreScene,finishOpening,GARDEN_THEME,OPENING} from './score'
 import {useDayPhase} from './daylight'
 import {warmIsland,releaseIslandTextures} from './textureCache'
-import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,prepareContacts} from './sound'
+import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,landmarkView,prepareContacts} from './sound'
 import {Compass,Back,navy} from './Chrome'
 import {Mark} from './Mark'
 import {Island,MapScores,FlightOnMap,focusFor,type Plot} from './Island'
@@ -1289,6 +1289,14 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
  const words=wordsFor(traveller.locale)
  const project=world===1&&!!traveller.bridge
  if(project)tiles[7]={...tiles[7],name:words('bridge')}
+ // Attach the water, timber or metal accent to a known plot. The personal
+ // map has no free camera. Its short arrival zoom ends before the first sound.
+ const groveOwned=tiles[7].owner===me.crew
+ const anchor=tiles[groveOwned?7:8]
+ const established=groveOwned||project||tiles.some(p=>p.id!==8&&p.owner===me.crew)
+ useLayoutEffect(()=>{
+   landmarkView(world,2*anchor.x/mapWidth-1,2*anchor.y/terrainHeight-1,1,established)
+ },[world,anchor.x,anchor.y,mapWidth,terrainHeight,established])
  const offer=world===1&&!project&&score!=null
  const actionWidth=(split?w-mapWidth:w)-12
  const icons=actionWidth<(large?480:424)||offer

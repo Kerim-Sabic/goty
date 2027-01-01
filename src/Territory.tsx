@@ -1,7 +1,8 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react'
-import {View} from 'react-native'
+import {Platform,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
-import Animated,{useAnimatedStyle,useSharedValue,withTiming} from 'react-native-reanimated'
+import {scheduleOnRN} from 'react-native-worklets'
+import Animated,{useAnimatedReaction,useAnimatedStyle,useSharedValue,withTiming} from 'react-native-reanimated'
 import {GestureDetector,usePanGesture} from 'react-native-gesture-handler'
 import {ids,type GameId} from '../packages/game-core/common'
 import {nextHex,canScout,canAttack,scout,inspectHex,defense,HOUR,DAY,IMMUNITY,type World} from '../packages/game-core/world'
@@ -13,7 +14,7 @@ import {Screen,useScreen,Pic,T,Tap,fill,white,ink,row,gold,spread,center} from '
 import {Island,FlightOnMap,focusFor,crewColors,symbols,type Plot} from './Island'
 import {useTimeline} from './Motion'
 import {Compass,navy} from './Chrome'
-import {fx} from './sound'
+import {fx,landmarkView} from './sound'
 
 export type MapActions={
  status?:React.ReactNode,
@@ -103,6 +104,27 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
     const limitX=(radius-Math.abs(y.value/stepY)*.5)*stepX
     x.value=Math.min(limitX,Math.max(-limitX,originX.value+e.translationX))
   }})
+ // The acoustic origin is always our own known capital. Neither the selected
+ // target nor a hidden tile's type, strength or ownership enters the mixer.
+ const capital=w.tiles[c.capital],home=project(capital.q,capital.r)
+ const localX=home.x-bW/2,localY=home.y-bH/2
+ const developed=c.buildings.length>0||c.cleared.length>0
+ const web=Platform.OS==='web'
+ const locate=useCallback((u:number,v:number,s:number)=>{
+   landmarkView(world,u/24,v/24,s/32,developed)
+ },[world,developed])
+ useAnimatedReaction(()=>{
+   const s=scale.value
+   return [
+     Math.round(48*(x.value+localX*s)/width),
+     Math.round(48*(y.value+localY*s)/span),
+     Math.round(32*s),world,developed?1:0
+   ]
+ },(n,last)=>{
+   if(last&&n[0]===last[0]&&n[1]===last[1]&&n[2]===last[2]&&n[3]===last[3]&&n[4]===last[4])return
+   if(web)locate(n[0],n[1],n[2])
+   else scheduleOnRN(locate,n[0],n[1],n[2])
+ },[x,y,scale,localX,localY,width,span,locate,world,developed])
  const moved=useAnimatedStyle(()=>({transform:[{translateX:x.value},{translateY:y.value},{scale:scale.value}]}))
  function recenter(){
    const to=shift(),config={duration:265}

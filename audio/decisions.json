@@ -1,9 +1,9 @@
 {
   "window": "2027-01-01",
   "cap": 1000000,
-  "spent": 3809,
+  "spent": 3877,
   "held": 0,
-  "unspentAuthorization": 996191,
+  "unspentAuthorization": 996123,
   "batches": [
     {
       "asset": "maple-key",
@@ -344,6 +344,27 @@
         4
       ],
       "decision": "The third falls in stages then hangs in air, with a late tooth. One overloads. Two and four have brief button-like phrasing."
+    },
+    {
+      "asset": "pennant",
+      "booked": "2027-01-01T05:56:33+00:00",
+      "section": "environment",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Cloudbreak soft pennant",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        1,
+        3
+      ],
+      "rejected": [
+        2,
+        4
+      ],
+      "decision": "One has three readable ripples, with a final impact trimmed. Three lightens the axle without a second knock. Two is tiny and blunt. Four sounds like scissors."
     }
   ]
 }

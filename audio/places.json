@@ -1,0 +1,182 @@
+{
+  "rate": 48000,
+  "channels": 1,
+  "kbps": 96,
+  "events": [
+    {
+      "name": "Sail in a gust",
+      "sources": {
+        "pennant/1": "74965c99a8ffe5fcacb8d035ce1cc51b191a684a06d5df103e6528f9093c072f"
+      },
+      "file": "cloudbreak-3.mp3",
+      "durationMs": 2270,
+      "bytes": 27981,
+      "sha256": "b9de5ab0115e62a536c4148dd7742691022ab4e8eca78935e01fff33d319b8a5",
+      "k200Db": -22.441,
+      "truePeakDb": -8.835,
+      "dc": -3.639e-05,
+      "edgeDb": -164.174
+    },
+    {
+      "name": "Axle and canvas",
+      "sources": {
+        "windmill/2": "d2d653769af527d0466b783c55c5b9b75c8c0c2112170eeac5b18d61e34d77d4",
+        "windmill/1": "8988916f3cf8e83ed9dc9779ceb8b06aa55e4a14ff67e6072104434ae4318388",
+        "pennant/3": "39f63ae4baf5660437a24a0ea1af2e2861041092a42807c62de366363f50e550"
+      },
+      "file": "cloudbreak-4.mp3",
+      "durationMs": 2080,
+      "bytes": 25677,
+      "sha256": "48cd180261a24be214be6180f7ace4c4f39eb5a5dcfa3e6e58983ad8f81aa472",
+      "k200Db": -22.454,
+      "truePeakDb": -10.377,
+      "dc": -1.016e-05,
+      "edgeDb": -132.944
+    },
+    {
+      "name": "Carp at the surface",
+      "sources": {
+        "lotus-carp/3": "f10df6f767e306adf5aae8c58f6d74edc1fee0f89025c22d91986bacd01f0ef9",
+        "lotus-carp/2": "7b3b9880a8d48cd787d63f22ebc49c0c4d944a0a01ee972d13b4cee70bf48f5b"
+      },
+      "file": "petalreach-3.mp3",
+      "durationMs": 1920,
+      "bytes": 23661,
+      "sha256": "34ef5e64c01871796a5fa6e42ffe304b41283c20dec61147a527763125afc0bc",
+      "k200Db": -22.438,
+      "truePeakDb": -8.587,
+      "dc": -1.303e-05,
+      "edgeDb": -164.686
+    },
+    {
+      "name": "Drips on a leaf",
+      "sources": {
+        "lotus-carp/2": "7b3b9880a8d48cd787d63f22ebc49c0c4d944a0a01ee972d13b4cee70bf48f5b"
+      },
+      "file": "petalreach-4.mp3",
+      "durationMs": 2060,
+      "bytes": 25389,
+      "sha256": "a5d9321bb4da0d696d576838cb3cd720162c9a967fb1e0bd439d53ae323255fb",
+      "k200Db": -22.569,
+      "truePeakDb": -8.595,
+      "dc": -2.85e-06,
+      "edgeDb": -177.885
+    },
+    {
+      "name": "Carriage lift",
+      "sources": {
+        "observatory/4": "c26640c4a8540bb149bb5187c89c1aa62c8f428a01661e6802068a5c88370586"
+      },
+      "file": "meridian-3.mp3",
+      "durationMs": 1850,
+      "bytes": 23085,
+      "sha256": "0c306536e93210612cf85835322132dcad46837a1860dedcf9d645856d7bcdc9",
+      "k200Db": -22.414,
+      "truePeakDb": -9.699,
+      "dc": 2.51e-06,
+      "edgeDb": -168.159
+    },
+    {
+      "name": "Counterweight",
+      "sources": {
+        "counterweight/3": "3a9bab633edf6c49e2270c35ee7a285d89bd991d309f4b7ccf340563fc613771"
+      },
+      "file": "meridian-4.mp3",
+      "durationMs": 2290,
+      "bytes": 28269,
+      "sha256": "e5a7b41934b96169d1e847e76d55afcdc939d18f3d988c5bb59e0a94240a401e",
+      "k200Db": -22.328,
+      "truePeakDb": -8.371,
+      "dc": -8.06e-06,
+      "edgeDb": -126.237
+    },
+    {
+      "name": "Settling embers",
+      "sources": {
+        "hearth/3": "08f6526dfb0d87847f581d116e04e2e8e9964397992011487ff78688fba6a385",
+        "hearth/1": "043a9dbc128b657cda9f58edd58b9dcb1552345e7901ccbfb981554fce8d3a1e"
+      },
+      "file": "emberfall-3.mp3",
+      "durationMs": 1900,
+      "bytes": 23661,
+      "sha256": "d3cfd47a4876ae34baa97c757b9232e9ebc1db772e4f1efd2b861a3550ae556a",
+      "k200Db": -22.451,
+      "truePeakDb": -11.65,
+      "dc": -6.23e-06,
+      "edgeDb": -147.23
+    },
+    {
+      "name": "Charcoal",
+      "sources": {
+        "hearth/1": "043a9dbc128b657cda9f58edd58b9dcb1552345e7901ccbfb981554fce8d3a1e",
+        "hearth/3": "08f6526dfb0d87847f581d116e04e2e8e9964397992011487ff78688fba6a385"
+      },
+      "file": "emberfall-4.mp3",
+      "durationMs": 1670,
+      "bytes": 20781,
+      "sha256": "aba90d56bdf63a5b53a56a53bba4cbbe1b8b06dba81d2ea779cf3a52ab188f56",
+      "k200Db": -22.456,
+      "truePeakDb": -12.005,
+      "dc": 7.65e-06,
+      "edgeDb": -151.41
+    },
+    {
+      "name": "Powder shower",
+      "sources": {
+        "snow-eave/1": "a26ebf4efeee5a19993d4ecb9aa656425ebc68d20b4b22b4b182e2ab49ec4d1b"
+      },
+      "file": "frostveil-3.mp3",
+      "durationMs": 1610,
+      "bytes": 20205,
+      "sha256": "e5cd565488b4dadbd8180eda916a8fb2f85621f1f10429b4acbfc7ee1cb88d5c",
+      "k200Db": -22.445,
+      "truePeakDb": -10.235,
+      "dc": -5.95e-06,
+      "edgeDb": -164.295
+    },
+    {
+      "name": "Snow from a roof",
+      "sources": {
+        "snow-eave/4": "2ecdbd700f9234e8bf61d68a1922ae9ba7bc372b854f9cb9d87226a97a28eda2"
+      },
+      "file": "frostveil-4.mp3",
+      "durationMs": 2100,
+      "bytes": 25965,
+      "sha256": "28b3110a944b97e0e1cbd62e1771a46aac18815102b2fbc6ee060c31836e0508",
+      "k200Db": -22.444,
+      "truePeakDb": -7.969,
+      "dc": 3.966e-05,
+      "edgeDb": -173.955
+    },
+    {
+      "name": "Boat at anchor",
+      "sources": {
+        "mooring/3": "8021d561187be5d23476c5c480bd3b81af090c7d6279f5be1a13b8b523b226d4"
+      },
+      "file": "sunken-crown-3.mp3",
+      "durationMs": 2280,
+      "bytes": 27981,
+      "sha256": "6bcc5a90d378a3ff80683a9691bbf3ee2d27e9398e1d20a964c2cefeadd2cd32",
+      "k200Db": -22.448,
+      "truePeakDb": -8.836,
+      "dc": 3.284e-05,
+      "edgeDb": -108.405
+    },
+    {
+      "name": "Hull against timber",
+      "sources": {
+        "mooring/1": "27f489f3464256c1ced7e11c95e85f84f5a6b961ccc5bca72eb5ff7e29486215",
+        "mooring/3": "8021d561187be5d23476c5c480bd3b81af090c7d6279f5be1a13b8b523b226d4"
+      },
+      "file": "sunken-crown-4.mp3",
+      "durationMs": 2310,
+      "bytes": 28557,
+      "sha256": "9d1c89d2d2c57fae19eb5af61edf9ea7df9450046b1c5deb7720098d8631dbb5",
+      "k200Db": -22.446,
+      "truePeakDb": -8.96,
+      "dc": 1.177e-05,
+      "edgeDb": -153.613
+    }
+  ],
+  "bytes": 301212
+}
