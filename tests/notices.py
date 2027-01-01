@@ -16,6 +16,37 @@ APP = ROOT / "licenses/in-app"
 
 
 class Notices(unittest.TestCase):
+    def test_android_service_sources(self):
+        services = json.loads((APP / "android-services.json").read_bytes())
+        sources = json.loads((ROOT / "tools/android-components.json").read_bytes())["artifacts"]
+        self.assertCountEqual([item["id"] for item in services], list(sources))
+        self.assertEqual(len(services), len({item["title"] for item in services}))
+        digests = {
+            "badge": "602b8de1d19fab22e039e9db4c878ac54db82b60746f5fcb2cb4c301933da331",
+            "store": "77e57f8a31eb21899940135b8f3acba2b0fc1825cc07db66e7b63b2f936f35ff",
+            "storePay": "9faf71b90e66087e350718c8b2f9390589603eea7a32bb8dfe6ba19a6a9b8fb1",
+        }
+        import hashlib
+        apache = next(item["body"] for item in json.loads((APP / "android.json").read_bytes())
+                      if item["id"] == "fbjni-license")
+        self.assertEqual(hashlib.sha256(apache.encode()).hexdigest(),
+                         "f62d190c08e2b300b45780f0b3cabcacc78d0e373f7a0de79d31f82b084d35ea")
+        for item in services:
+            key = item["id"]
+            group, name, version = sources[key]["source"][1:]
+            self.assertEqual(item["coordinate"], ":".join([group, name, version]))
+            self.assertTrue(item["title"].endswith(" " + version))
+            self.assertEqual(item["apache"], key in {"fcm", "badge"})
+            if key in digests:
+                self.assertEqual(hashlib.sha256(item["body"].encode()).hexdigest(), digests[key])
+            elif key in {"referrer", "amazon"}:
+                license_name, address = item["body"].splitlines()
+                self.assertIn(license_name, sources[key]["expected"]["pom"]["licenses"])
+                self.assertEqual(address, {"referrer": "https://developer.android.com/studio/terms.html",
+                                           "amazon": "https://developer.amazon.com/support/legal/pml"}[key])
+            else:
+                self.assertEqual(item["body"], "Apache License 2.0")
+
     def test_expected_platform_entries(self):
         # JS projection and native linking have independent inventories.
         app = json.loads((APP / "notices.json").read_text("utf8"))
@@ -52,6 +83,11 @@ class Notices(unittest.TestCase):
             native = json.loads((APP / "android.json").read_text("utf8"))
             for entry in native:
                 self.assertEqual(entry["title"].encode() in raw, os == "android", entry["title"])
+                if os == "android":
+                    self.assertTrue(entry["body"].encode() in raw, entry["title"])
+            for entry in json.loads((APP / "android-services.json").read_bytes()):
+                for key in ("title", "coordinate"):
+                    self.assertEqual(entry[key].encode() in raw, os == "android", entry["title"])
                 if os == "android":
                     self.assertTrue(entry["body"].encode() in raw, entry["title"])
             self.assertEqual(any(s.endswith("src/billingCredits.android.ts") for s in sources), os == "android")

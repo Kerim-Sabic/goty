@@ -1,0 +1,526 @@
+{
+ "description": "Limited Android dependency preflight. Public AARs and POMs brought in by expo-notifications, expo-application and react-native-purchases, and what their library manifests declare. Not a merged manifest and not runtime behaviour. React Native, billing and the RevenueCat core stay in android-inputs.json.",
+ "retrieved": "Google Maven and Maven Central, 1 January 2027. Repository checksums matched all eleven objects.",
+ "artifacts": {
+  "fcm": {
+   "source": [
+    "https://dl.google.com/dl/android/maven2/",
+    "com.google.firebase",
+    "firebase-messaging",
+    "25.0.1"
+   ],
+   "files": {
+    "aar": "86bab0a8b27da7ff4542deba3f97017680f7964f62aca2d22b1f0b80d7e69f53",
+    "pom": "013c6c2da219b69991a34554244aeb0ac89e97c7132d32595cbcbd205ded3d78"
+   },
+   "expected": {
+    "pom": {
+     "coordinates": [
+      "com.google.firebase",
+      "firebase-messaging",
+      "25.0.1"
+     ],
+     "packaging": "aar",
+     "licenses": [
+      "The Apache Software License, Version 2.0"
+     ],
+     "dependencies": [
+      [
+       "androidx.annotation",
+       "annotation",
+       "1.5.0",
+       "runtime"
+      ],
+      [
+       "com.google.android.datatransport",
+       "transport-api",
+       "3.1.0",
+       "runtime"
+      ],
+      [
+       "com.google.android.datatransport",
+       "transport-backend-cct",
+       "3.1.8",
+       "runtime"
+      ],
+      [
+       "com.google.android.datatransport",
+       "transport-runtime",
+       "3.1.8",
+       "runtime"
+      ],
+      [
+       "com.google.android.gms",
+       "play-services-base",
+       "18.1.0",
+       "runtime"
+      ],
+      [
+       "com.google.android.gms",
+       "play-services-basement",
+       "18.3.0",
+       "runtime"
+      ],
+      [
+       "com.google.android.gms",
+       "play-services-cloud-messaging",
+       "17.2.0",
+       "runtime"
+      ],
+      [
+       "com.google.android.gms",
+       "play-services-stats",
+       "17.0.2",
+       "runtime"
+      ],
+      [
+       "com.google.android.gms",
+       "play-services-tasks",
+       "18.1.0",
+       "runtime"
+      ],
+      [
+       "com.google.errorprone",
+       "error_prone_annotations",
+       "2.26.0",
+       "runtime"
+      ],
+      [
+       "com.google.firebase",
+       "firebase-common",
+       "22.0.1",
+       "compile"
+      ],
+      [
+       "com.google.firebase",
+       "firebase-components",
+       "19.0.0",
+       "compile"
+      ],
+      [
+       "com.google.firebase",
+       "firebase-datatransport",
+       "18.2.0",
+       "compile"
+      ],
+      [
+       "com.google.firebase",
+       "firebase-encoders",
+       "17.0.0",
+       "compile"
+      ],
+      [
+       "com.google.firebase",
+       "firebase-encoders-json",
+       "18.0.0",
+       "compile"
+      ],
+      [
+       "com.google.firebase",
+       "firebase-encoders-proto",
+       "16.0.0",
+       "compile"
+      ],
+      [
+       "com.google.firebase",
+       "firebase-iid-interop",
+       "17.1.0",
+       "compile"
+      ],
+      [
+       "com.google.firebase",
+       "firebase-installations",
+       "18.0.0",
+       "compile"
+      ],
+      [
+       "com.google.firebase",
+       "firebase-installations-interop",
+       "17.1.0",
+       "compile"
+      ],
+      [
+       "com.google.firebase",
+       "firebase-measurement-connector",
+       "19.0.0",
+       "compile"
+      ],
+      [
+       "org.jetbrains.kotlin",
+       "kotlin-stdlib",
+       "2.0.21",
+       "runtime"
+      ]
+     ]
+    },
+    "manifest": {
+     "package": "com.google.firebase.messaging",
+     "minSdk": "23",
+     "permissions": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.WAKE_LOCK",
+      "com.google.android.c2dm.permission.RECEIVE"
+     ],
+     "components": [
+      {
+       "kind": "receiver",
+       "name": "com.google.firebase.iid.FirebaseInstanceIdReceiver",
+       "exported": "true",
+       "permission": "com.google.android.c2dm.permission.SEND",
+       "actions": [
+        "com.google.android.c2dm.intent.RECEIVE"
+       ]
+      },
+      {
+       "kind": "service",
+       "name": "com.google.firebase.components.ComponentDiscoveryService",
+       "exported": "false",
+       "permission": null,
+       "actions": []
+      },
+      {
+       "kind": "service",
+       "name": "com.google.firebase.messaging.FirebaseMessagingService",
+       "exported": "false",
+       "permission": null,
+       "actions": [
+        "com.google.firebase.MESSAGING_EVENT"
+       ]
+      }
+     ],
+     "classes": 75,
+     "native": [],
+     "keepsAmazon": false
+    }
+   }
+  },
+  "referrer": {
+   "source": [
+    "https://dl.google.com/dl/android/maven2/",
+    "com.android.installreferrer",
+    "installreferrer",
+    "2.2"
+   ],
+   "files": {
+    "aar": "7112e592c429949787c168c5ac62721144a73b649050684557fdbdba5dd3b66a",
+    "pom": "901ee79908dbf6ca5518120039e8394c64866b55c2aeffa965f0376a39a73813"
+   },
+   "expected": {
+    "pom": {
+     "coordinates": [
+      "com.android.installreferrer",
+      "installreferrer",
+      "2.2"
+     ],
+     "packaging": "aar",
+     "licenses": [
+      "Android Software Development Kit License"
+     ],
+     "dependencies": []
+    },
+    "manifest": {
+     "package": "com.android.installreferrer",
+     "minSdk": "8",
+     "permissions": [
+      "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"
+     ],
+     "components": [],
+     "classes": 18,
+     "native": [],
+     "keepsAmazon": false
+    }
+   }
+  },
+  "badge": {
+   "source": [
+    "https://repo.maven.apache.org/maven2/",
+    "me.leolin",
+    "ShortcutBadger",
+    "1.1.22"
+   ],
+   "files": {
+    "aar": "cd1610dc48c5699229502187fdc3b5c5433870d5aab159332121b1f8c1dad8c3",
+    "pom": "1cfb0a209ad4de5d95bbefdb48cc3da7af1c70fa9eda8b8a06ae0616946cd28a"
+   },
+   "expected": {
+    "pom": {
+     "coordinates": [
+      "me.leolin",
+      "ShortcutBadger",
+      "1.1.22"
+     ],
+     "packaging": "aar",
+     "licenses": [
+      "The Apache Software License, Version 2.0"
+     ],
+     "dependencies": []
+    },
+    "manifest": {
+     "package": "me.leolin.shortcutbadger",
+     "minSdk": "14",
+     "permissions": [
+      "android.permission.READ_APP_BADGE",
+      "com.anddoes.launcher.permission.UPDATE_COUNT",
+      "com.htc.launcher.permission.READ_SETTINGS",
+      "com.htc.launcher.permission.UPDATE_SHORTCUT",
+      "com.huawei.android.launcher.permission.CHANGE_BADGE",
+      "com.huawei.android.launcher.permission.READ_SETTINGS",
+      "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+      "com.majeur.launcher.permission.UPDATE_BADGE",
+      "com.oppo.launcher.permission.READ_SETTINGS",
+      "com.oppo.launcher.permission.WRITE_SETTINGS",
+      "com.sec.android.provider.badge.permission.READ",
+      "com.sec.android.provider.badge.permission.WRITE",
+      "com.sonyericsson.home.permission.BROADCAST_BADGE",
+      "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+      "me.everything.badger.permission.BADGE_COUNT_READ",
+      "me.everything.badger.permission.BADGE_COUNT_WRITE"
+     ],
+     "components": [],
+     "classes": 24,
+     "native": [],
+     "keepsAmazon": false
+    }
+   }
+  },
+  "store": {
+   "source": [
+    "https://repo.maven.apache.org/maven2/",
+    "com.revenuecat.purchases",
+    "purchases-hybrid-common-store-amazon",
+    "22.4.0"
+   ],
+   "files": {
+    "aar": "9df96f1ddd13b1426d964967c7dd4eafba103e3dc0b0dec434fa504b3fb079e2",
+    "pom": "aa654229f329548bacf725005308e77b7c38fb811e3b373fc8a45802145076b6"
+   },
+   "expected": {
+    "pom": {
+     "coordinates": [
+      "com.revenuecat.purchases",
+      "purchases-hybrid-common-store-amazon",
+      "22.4.0"
+     ],
+     "packaging": "aar",
+     "licenses": [
+      "The MIT License (MIT)"
+     ],
+     "dependencies": [
+      [
+       "com.revenuecat.purchases",
+       "purchases-store-amazon",
+       "11.11.1",
+       "compile"
+      ],
+      [
+       "org.jetbrains.kotlin",
+       "kotlin-stdlib",
+       "2.2.21",
+       "compile"
+      ]
+     ]
+    },
+    "manifest": {
+     "package": "com.revenuecat.purchases.hybridcommon.amazon",
+     "minSdk": "23",
+     "permissions": [],
+     "components": [],
+     "classes": 0,
+     "native": [],
+     "keepsAmazon": false
+    }
+   }
+  },
+  "storePay": {
+   "source": [
+    "https://repo.maven.apache.org/maven2/",
+    "com.revenuecat.purchases",
+    "purchases-store-amazon",
+    "11.11.1"
+   ],
+   "files": {
+    "aar": "1bcd926ee0bebf3054ccb317dbb44574d10d6179c1f879d3b9f56c9ef4ae7005",
+    "pom": "73802bfa420ee15435de091eaf6d127ad766869b1e3fa3676671c3a90918e9d3"
+   },
+   "expected": {
+    "pom": {
+     "coordinates": [
+      "com.revenuecat.purchases",
+      "purchases-store-amazon",
+      "11.11.1"
+     ],
+     "packaging": "aar",
+     "licenses": [
+      "The MIT License (MIT)"
+     ],
+     "dependencies": [
+      [
+       "com.amazon.device",
+       "amazon-appstore-sdk",
+       "3.0.5",
+       "runtime"
+      ],
+      [
+       "com.revenuecat.purchases",
+       "purchases",
+       "11.11.1",
+       "runtime"
+      ],
+      [
+       "org.jetbrains.kotlin",
+       "kotlin-stdlib",
+       "2.2.21",
+       "compile"
+      ]
+     ]
+    },
+    "manifest": {
+     "package": "com.revenuecat.purchases.amazon",
+     "minSdk": "23",
+     "permissions": [],
+     "components": [
+      {
+       "kind": "receiver",
+       "name": "com.amazon.device.iap.ResponseReceiver",
+       "exported": "true",
+       "permission": "com.amazon.inapp.purchasing.Permission.NOTIFY",
+       "actions": [
+        "com.amazon.inapp.purchasing.NOTIFY"
+       ]
+      }
+     ],
+     "classes": 2,
+     "native": [],
+     "keepsAmazon": true
+    }
+   }
+  },
+  "amazon": {
+   "source": [
+    "https://repo.maven.apache.org/maven2/",
+    "com.amazon.device",
+    "amazon-appstore-sdk",
+    "3.0.5"
+   ],
+   "files": {
+    "pom": "adeea1fb5a12103444bfb1d070986d4fe7721eb9f7e37c4b41b822ac0dc387d1"
+   },
+   "expected": {
+    "pom": {
+     "coordinates": [
+      "com.amazon.device",
+      "amazon-appstore-sdk",
+      "3.0.5"
+     ],
+     "packaging": "jar",
+     "licenses": [
+      "Program Materials License"
+     ],
+     "dependencies": []
+    }
+   }
+  }
+ },
+ "pomEdges": [
+  [
+   "store",
+   "storePay",
+   "compile"
+  ],
+  [
+   "storePay",
+   "amazon",
+   "runtime"
+  ]
+ ],
+ "npm": {
+  "expo-notifications": {
+   "version": "58.1.12"
+  },
+  "expo-application": {
+   "version": "58.1.2",
+   "via": "expo-notifications"
+  },
+  "react-native-purchases": {
+   "version": "12.5.2"
+  }
+ },
+ "gradle": [
+  {
+   "package": "expo-notifications",
+   "line": 43,
+   "declaration": "implementation 'com.google.firebase:firebase-messaging:25.0.1'",
+   "brings": "fcm"
+  },
+  {
+   "package": "expo-notifications",
+   "line": 45,
+   "declaration": "implementation 'me.leolin:ShortcutBadger:1.1.22@aar'",
+   "brings": "badge"
+  },
+  {
+   "package": "expo-application",
+   "line": 22,
+   "declaration": "implementation 'com.android.installreferrer:installreferrer:2.2'",
+   "brings": "referrer"
+  },
+  {
+   "package": "react-native-purchases",
+   "line": 131,
+   "declaration": "implementation 'com.revenuecat.purchases:purchases-hybrid-common-store-amazon:22.4.0'",
+   "brings": "store"
+  }
+ ],
+ "expoNotificationsManifest": {
+  "file": "expo-notifications/android/src/main/AndroidManifest.xml",
+  "sha256": "08d7b7174ad2a11749980f2b759244afd66c95a8832b910ecc0067d6cfd98730",
+  "expected": {
+   "package": null,
+   "minSdk": null,
+   "permissions": [
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.RECEIVE_BOOT_COMPLETED"
+   ],
+   "components": [
+    {
+     "kind": "activity",
+     "name": ".service.NotificationForwarderActivity",
+     "exported": "false",
+     "permission": null,
+     "actions": []
+    },
+    {
+     "kind": "receiver",
+     "name": ".service.NotificationsService",
+     "exported": "false",
+     "permission": null,
+     "actions": [
+      "android.intent.action.BOOT_COMPLETED",
+      "android.intent.action.MY_PACKAGE_REPLACED",
+      "android.intent.action.QUICKBOOT_POWERON",
+      "android.intent.action.REBOOT",
+      "com.htc.intent.action.QUICKBOOT_POWERON",
+      "expo.modules.notifications.NOTIFICATION_EVENT"
+     ]
+    },
+    {
+     "kind": "service",
+     "name": ".service.ExpoFirebaseMessagingService",
+     "exported": "false",
+     "permission": null,
+     "actions": [
+      "com.google.firebase.MESSAGING_EVENT"
+     ]
+    }
+   ]
+  }
+ },
+ "notCovered": [
+  "The Amazon Appstore SDK jar (com.amazon.device:amazon-appstore-sdk:3.0.5) is not fetched. Only its POM is pinned. The exported com.amazon.device.iap.ResponseReceiver class lives there.",
+  "The transitive dependencies of firebase-messaging 25.0.1 named in its POM are neither fetched nor inspected: androidx.annotation:annotation:1.5.0, com.google.android.datatransport:transport-api:3.1.0, com.google.android.datatransport:transport-backend-cct:3.1.8, com.google.android.datatransport:transport-runtime:3.1.8, com.google.android.gms:play-services-base:18.1.0, com.google.android.gms:play-services-basement:18.3.0, com.google.android.gms:play-services-cloud-messaging:17.2.0, com.google.android.gms:play-services-stats:17.0.2, com.google.android.gms:play-services-tasks:18.1.0, com.google.errorprone:error_prone_annotations:2.26.0, com.google.firebase:firebase-common:22.0.1, com.google.firebase:firebase-components:19.0.0, com.google.firebase:firebase-datatransport:18.2.0, com.google.firebase:firebase-encoders:17.0.0, com.google.firebase:firebase-encoders-json:18.0.0, com.google.firebase:firebase-encoders-proto:16.0.0, com.google.firebase:firebase-iid-interop:17.1.0, com.google.firebase:firebase-installations:18.0.0, com.google.firebase:firebase-installations-interop:17.1.0, com.google.firebase:firebase-measurement-connector:19.0.0, org.jetbrains.kotlin:kotlin-stdlib:2.0.21",
+  "com.revenuecat.purchases:purchases:11.11.1 and the billing chain are pinned by android-inputs.json, not here.",
+  "The merged release manifest, manifest merger rules, R8 output and Gradle conflict resolution.",
+  "Whether any of these classes, permissions or receivers are used at runtime."
+ ]
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "fcm",
+    "title": "Firebase Messaging 25.0.1",
+    "coordinate": "com.google.firebase:firebase-messaging:25.0.1",
+    "body": "Apache License 2.0",
+    "apache": true
+  },
+  {
+    "id": "badge",
+    "title": "ShortcutBadger 1.1.22",
+    "coordinate": "me.leolin:ShortcutBadger:1.1.22",
+    "body": "        Copyright 2014 Leo Lin\n\n        Licensed under the Apache License, Version 2.0 (the \"License\");\n        you may not use this file except in compliance with the License.\n        You may obtain a copy of the License at\n\n            http://www.apache.org/licenses/LICENSE-2.0\n\n        Unless required by applicable law or agreed to in writing, software\n        distributed under the License is distributed on an \"AS IS\" BASIS,\n        WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n        See the License for the specific language governing permissions and\n        limitations under the License.",
+    "apache": true
+  },
+  {
+    "id": "referrer",
+    "title": "Google Play Install Referrer 2.2",
+    "coordinate": "com.android.installreferrer:installreferrer:2.2",
+    "body": "Android Software Development Kit License\nhttps://developer.android.com/studio/terms.html",
+    "apache": false
+  },
+  {
+    "id": "store",
+    "title": "RevenueCat Hybrid Amazon Store 22.4.0",
+    "coordinate": "com.revenuecat.purchases:purchases-hybrid-common-store-amazon:22.4.0",
+    "body": "MIT License\n\nCopyright (c) 2019 RevenueCat, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "apache": false
+  },
+  {
+    "id": "storePay",
+    "title": "RevenueCat Amazon Store 11.11.1",
+    "coordinate": "com.revenuecat.purchases:purchases-store-amazon:11.11.1",
+    "body": "MIT License\n\nCopyright (c) 2018 RevenueCat, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "apache": false
+  },
+  {
+    "id": "amazon",
+    "title": "Amazon Appstore SDK 3.0.5",
+    "coordinate": "com.amazon.device:amazon-appstore-sdk:3.0.5",
+    "body": "Program Materials License\nhttps://developer.amazon.com/support/legal/pml",
+    "apache": false
+  }
+]

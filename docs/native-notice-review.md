@@ -1,5 +1,7 @@
 # Native dependency notices
 
+The Android list now includes [six more dependency entries](android-components.md) beyond the linked and native-library inventories. The store and referral references still need release review.
+
 On 1 January 2027 seven [verified Android library texts](native-upstream.md) joined the searchable package list. The 65-package inventory below is unchanged. Six catalogue tests passed on a new mapped export, including complete body checks in Android bytecode and the platform-specific title checks. The [binary inventory](native-notice-evidence.md) keeps missing and unresolved dependency evidence visible.
 
 Settings → Credits and licenses opens the bundled notices, even if the connection drops after launch. The player can browse by asset, search libraries or select and copy the original text. The headings follow the four game languages. The source notices keep their original wording.

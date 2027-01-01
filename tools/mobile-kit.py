@@ -12,6 +12,7 @@ REQUIRED = set("""
 .easignore app.json eas.json index.ts App.tsx package.json package-lock.json tsconfig.json
 art/benchmarks/sizes.json art/benchmarks/discovery/sizes.json art/scale/anchors.json
 licenses/in-app/notices.json licenses/in-app/android.json licenses/in-app/billing.json
+licenses/in-app/android-services.json
 content/lockpick/words.json content/lasso/groups.json content/events/schedule.json
 content/touchdown/places.json content/nobody/prompts.json content/nobody/rulings.json content/top/panels.json
 server/contract.ts server/rooms.ts server/looks.ts server/registry.ts server/store.ts server/supabase.ts
