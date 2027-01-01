@@ -28,6 +28,7 @@ import {PetalWardrobe} from './PetalWardrobe'
 import {PetalStage} from './PetalStage'
 import {scoreScene,finishOpening,GARDEN_THEME,OPENING,FESTIVAL} from './score'
 import {useDayPhase} from './daylight'
+import {personalLayout} from './personalLayout'
 import {warmIsland,releaseIslandTextures} from './textureCache'
 import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,landmarkView,prepareContacts} from './sound'
 import {Compass,Back,navy} from './Chrome'
@@ -1438,14 +1439,11 @@ function Fitting({state,product,close,pair}:{state:Journey,product:string,close:
  </View>
 }
 function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,state,world,setWorld,preview,play,skin,traveller,selection,choose}:{status?:React.ReactNode,allScores:boolean,toggleScores:(enabled:boolean)=>void,traveller:Save,state:World,world:number,setWorld:(n:number)=>void,skin?:string,preview:Record<number,number>,play:(n:number,id:GameId,from:Focus)=>void,best:number,replay:boolean,score:number|null,start:()=>void,go:(v:string)=>void,selection:number,choose:(n:number)=>void}){
- const {w,h,large,reduced}=useScreen(),t=useTimeline(1150,replay),phase=t*1150,short=h<740
+ const {w,h,large,reduced}=useScreen(),t=useTimeline(1150,replay),phase=t*1150
  const me=state.players[local],team=state.crews[me.crew]
  const captured=useRef(selection).current
- const split=w>=550&&h<530
- const mapWidth=split?w-Math.max(324,Math.round(w*.49)):w
+ const {split,mapWidth,terrainHeight,side}=personalLayout(w,h,large)
  const narrowActions=split&&w-mapWidth<388
- const terrainHeight=split?h-48:h
- const side=split?Math.min(mapWidth*.34,(terrainHeight-15)/3.38):Math.max(56,Math.min(w*.343,(h-(short?294:349)-(large?22:0))/3.61))
  const base=useMemo(()=>islandPlots(world,mapWidth,terrainHeight*.5-(split?-3:h<800?19:5),side,best,preview,selection,me.crew,skin),[world,mapWidth,h,side,best,preview,selection,me.crew,skin,split])
  const tiles=base.slice()
  const tip=useMemo(()=>plotSuggestion(traveller,base)??pairSuggestion(traveller,base),[base,traveller.started,traveller.stats,traveller.locale])
@@ -1495,8 +1493,12 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
   heading={<WorldTitle world={world} set={setWorld} status={status}/>} phase="noon" tiles={tiles} size={side} banners={me.banners} scouts={me.scouts} coins={team.gold}
   land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':tip?.id===selection?tip.details:details} primary={atHome&&project?guide.label:atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
   select={p=>{choose(p.id);fx('key-plot')}}
-  content={<View style={{...fill,bottom:split?48:0,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(terrainHeight/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[],opacity:1}}>
-   <Island tiles={tiles} allScores={allScores} grovePhase={world===1&&!project?(replay&&captured===7?phase:1150):undefined} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('key-plot')}}}>
+  content={<View style={{...fill,bottom:split?48:0}}>
+   <Island tiles={tiles} allScores={allScores}
+     viewport={(board,notice)=><>
+       <View pointerEvents="box-none" style={{...fill,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(terrainHeight/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[]}}>{board}</View>
+       {notice&&<View pointerEvents="box-none" style={{position:'absolute',left:0,top:0,width:mapWidth,height:terrainHeight,...center}}>{notice}</View>}
+     </>} grovePhase={world===1&&!project?(replay&&captured===7?phase:1150):undefined} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('key-plot')}}}>
     {traveller.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={replay&&(reduced||phase>395)?tiles[captured]:undefined}/>}
     {project&&<View testID="map-crossing" pointerEvents="none" style={{position:'absolute',left:tiles[7].x-side*.426,top:tiles[7].y-side*.486-(tiles[7].lift??0)}}>
      <PetalStage width={side*.852} progress={built(traveller.bridge)} compact finish={traveller.bridge!.finish}/>

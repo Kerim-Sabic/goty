@@ -4,7 +4,7 @@ import {chromium,webkit} from 'playwright'
 const url=process.env.GAME_URL??'http://127.0.0.1:8351/'
 assert.match(url,/^http:\/\/127\.0\.0\.1:\d+\/$/)
 const baseline=process.env.BASELINE==='1'
-const out='.cache/quality/mesa/map-touch/'+new URL(url).port
+const out='.cache/quality/mesa/map-touch/'+new URL(url).port+'-'+Date.now()+'-'+process.pid
 await mkdir(out,{recursive:true})
 const order=[0,1,2,3,4,5,6,8,9,10,11,12,13,7]
 const rows=[]
@@ -118,7 +118,7 @@ for(const engine of [chromium,webkit]){
      const title=label.split(' · ')[0]
      assert.ok(status.includes(title),label+' '+status)
      if(i!==7)assert.ok(launch.includes(title),launch+' '+title)
-     else assert.match(launch,/Continue|Настави/)
+     else assert.equal(launch,locale==='sr'?'Измери ТВ':'Size the TV')
      const checks=await p.evaluate(()=>{
       const by=k=>document.querySelector('[data-testid="'+k+'"]')
       const status=by('map-status').getBoundingClientRect(),cta=by('attack').getBoundingClientRect()

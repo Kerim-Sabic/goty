@@ -2,14 +2,19 @@ import {Image,Platform} from 'react-native'
 import {Asset} from 'expo-asset'
 import {Skia,type SkImage} from '@shopify/react-native-skia'
 import {art} from './art'
+import {personalLayout} from './personalLayout'
 
 const web=Platform.OS==='web'
+type Preview=boolean|'personal'
 type Entry={
   key:string
   pins:number
   bytes:number
   image?:SkImage
+  want:Preview
+  encoded?:Blob
   preview?:ImageBitmap
+  decoding?:Promise<void>
   pending?:Promise<SkImage>
   release?:boolean
 }
@@ -45,9 +50,35 @@ async function fetchSheet(uri:string){
   }finally{clearTimeout(alarm)}
 }
 
-// A half-size first-paint copy is only useful for prewarmed base sheets.
+// A personal map with one art page can use full browser sheets. Large
+// manifests only keep a half-size neutral preview for the WebGL handoff.
 // Reuse the response bytes, never fetch twice for the two renderers.
-async function load(entry:Entry,preview:boolean){
+function decodePreview(entry:Entry){
+  const {key,want,encoded}=entry
+  if(!encoded||!want||(want!=='personal'&&key.startsWith('mask-')))return
+  const full=want==='personal'
+  const task=Promise.resolve().then(()=>full?createImageBitmap(encoded):
+    createImageBitmap(encoded,{resizeWidth:512,resizeHeight:256})).then(bitmap=>{
+      // A rotation can request full resolution before the thumbnail arrives.
+      if(pool.get(key)!==entry||entry.decoding!==task||bitmap.width>(full?1024:512)){
+        bitmap.close()
+        return
+      }
+      if(entry.preview){
+        entry.bytes-=entry.preview.width*entry.preview.height*4
+        entry.preview.close()
+      }
+      if(full){
+        entry.encoded=undefined
+        entry.bytes-=encoded.size
+      }
+      entry.preview=bitmap
+      entry.bytes+=bitmap.width*bitmap.height*4
+      trim()
+    }).catch(()=>{ /* Skia still owns the original. */ })
+  entry.decoding=task
+}
+async function load(entry:Entry){
   const {key}=entry
   const source=art['realm/atlas/'+key]
   if(!source)throw Error('Missing island sheet')
@@ -58,28 +89,34 @@ async function load(entry:Entry,preview:boolean){
   try{
     const image=Skia.Image.MakeImageFromEncoded(data)
     if(!image)throw Error('Unreadable island sheet')
-    if(preview&&bytes&&typeof createImageBitmap==='function'&&!key.startsWith('mask-')){
-      void createImageBitmap(new Blob([bytes],{type:'image/webp'}),{resizeWidth:512,resizeHeight:256}).then(bitmap=>{
-        if(pool.get(key)!==entry||bitmap.width>512){bitmap.close();return}
-        entry.preview=bitmap
-        entry.bytes+=bitmap.width*bitmap.height*4
-        trim()
-      }).catch(()=>{ /* The Skia path works without a preview. */ })
+    if(bytes&&typeof createImageBitmap==='function'&&
+      (entry.want||key.startsWith('valley-')||key.startsWith('mask-'))){
+      // Keep only the compressed source for a possible compact → portrait
+      // promotion. Count it against the same cache budget and drop it at full size.
+      try{
+        entry.encoded=new Blob([bytes],{type:'image/webp'})
+        entry.bytes+=entry.encoded.size
+        decodePreview(entry)
+      }catch{ /* optional web preview */ }
     }
     return image
   }finally{data.dispose()}
 }
-function retain(key:string,preview:boolean){
+function retain(key:string,preview:Preview){
   const existing=pool.get(key)
   if(existing){
     existing.pins++
     pool.delete(key)
     pool.set(key,existing)
+    if(preview==='personal'&&existing.want!=='personal'){
+      existing.want='personal'
+      decodePreview(existing)
+    }
     return existing
   }
-  const e:Entry={key,pins:1,bytes:0}
+  const e:Entry={key,pins:1,bytes:0,want:preview}
   pool.set(key,e)
-  e.pending=load(e,preview).then(image=>{
+  e.pending=load(e).then(image=>{
     e.image=image
     e.bytes+=image.width()*image.height()*4
     e.pending=undefined
@@ -93,18 +130,27 @@ function retain(key:string,preview:boolean){
 }
 
 export type Sheets=ReadonlyMap<string,SkImage>
-export function acquireSheets(keys:string[],small:boolean,ready:(images:Sheets)=>void,fail:()=>void,preview=false){
+export function acquireSheets(keys:string[],small:boolean,ready:(images:Sheets)=>void,fail:()=>void,preview:Preview=false){
   budget=(small?8:14)*1024*1024
   const entries=keys.map(k=>retain(k,preview))
   let active=true
+  let delay:ReturnType<typeof setTimeout>|undefined
   const deliver=()=>{
-    if(active)ready(new Map(entries.map(e=>[e.key,e.image!])))
+    const publish=()=>{if(active)ready(new Map(entries.map(e=>[e.key,e.image!])))}
+    if(!active)return
+    if(preview!=='personal'||entries.every(e=>!e.decoding||(e.preview&&e.preview.width===e.image?.width())))return publish()
+    // A slow optional bitmap decode must not hold an otherwise ready island.
+    let sent=false
+    const once=()=>{if(!sent){sent=true;clearTimeout(delay);publish()}}
+    delay=setTimeout(once,100)
+    void Promise.all(entries.map(e=>e.decoding)).then(once)
   }
   if(entries.every(e=>e.image))deliver()
   else void Promise.all(entries.map(e=>e.pending)).then(deliver,()=>{if(active)fail()})
   return ()=>{
     if(!active)return
     active=false
+    clearTimeout(delay)
     for(const e of entries)e.pins--
     // Let the committed Skia picture release its own references first.
     queueMicrotask(trim)
@@ -115,14 +161,21 @@ export function acquireSheets(keys:string[],small:boolean,ready:(images:Sheets)=
 // Keep the role/realm catalog out of this module to avoid a UI import cycle.
 export function warmIsland(world:number,w:number,h:number,large:boolean,horizon:number){
   if(!web||world<0||world>5)return
-  const small=(w>=550&&h<530?Math.min((w-Math.max(294,Math.round(w*.49)))*.34,(h-22)/3.38)
-    :Math.min(w*.343,(h-(h<740?294:349)-(large?22:0))/3.61))<72
+  const small=personalLayout(w,h,large).side<72
   const size=small?128:256
   const page=[0,6,7,3,4,5][world]
   const keys=world?[size+'-'+page,'mask-256-'+page]:[size+'-0',size+'-1',size+'-2','mask-256-0','mask-256-1','mask-256-2']
   keys.push('valley-'+Math.floor(world/2))
   void Image.prefetch(Asset.fromModule(horizon).uri).catch(()=>{})
-  return acquireSheets(keys,small,()=>{},()=>{},true)
+  return acquireSheets(keys,small,()=>{},()=>{},world&&!small?'personal':true)
+}
+
+export function fullSheets(images:Sheets){
+  for(const [key,image] of images){
+    const bitmap=previewSheet(key)
+    if(!bitmap||bitmap.width!==image.width()||bitmap.height!==image.height())return false
+  }
+  return images.size>0
 }
 
 export function previewSheet(key:string){

@@ -2256,5 +2256,50 @@
     "open_issues": "Physical-device playback and commercial clearance remain open.",
     "evidence": "tests/screening.mjs",
     "docs": "docs/campaign-evidence.md"
+  },
+  {
+    "id": "integrated-7a88a84",
+    "name": "Word practice and recovery in the packaged game",
+    "git": "7a88a84",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "1,129 checks including isolated PostgreSQL and the two-year simulation. All 32 interrupted finishes, 24 territory recovery cases, 8 return profiles and 26 calendar, Cluefall and canal journeys passed in the extracted ZIP.",
+    "visual": "Confirmed the prior guest save and saved Grove in the new package.",
+    "audio": "",
+    "performance": "Three identical web archives. Separate rebuilds matched all 893 shared mobile and 892 iOS-only files.",
+    "a11y": "Four languages in the new routes. Guest browser input only.",
+    "open_issues": "Signing, physical devices, hosted services and purchase sandbox remain open.",
+    "evidence": "tests/portable.py; tests/return-play.mjs; tests/eight-finishes.mjs; tests/territory-recovery.mjs; tests/garden-banks.mjs; tests/cluefall-play.mjs; tests/event-board-play.mjs",
+    "docs": "docs/practice-returns.md; docs/campaign-evidence.md"
+  },
+  {
+    "id": "day-90-cohorts",
+    "name": "Exact day-90 reporting and separate privacy checks",
+    "git": "96b385c",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Thirteen analytics tests. Verified leap day, later buyers, missing prices, small groups and a refund after the cutoff. Offline dashboard loaded without outgoing requests in seven layouts.",
+    "visual": "Two engines, narrow and wide with enlarged type included.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Preserved labels in light, dark and 320-pixel layouts.",
+    "open_issues": "Only fixtures and opt-in local exports. No production or player-outcome evidence.",
+    "evidence": "tests/analytics-day90.test.mjs; tests/analytics-dashboard.mjs; tests/analytics.test.mjs",
+    "docs": "docs/analytics.md; docs/player-evidence.md"
+  },
+  {
+    "id": "first-minutes",
+    "name": "Grove entry and real warm returns",
+    "git": "96b385c",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Four one-minute guest sessions, 52 touches, 14,475 callback intervals across Chromium and WebKit. Both saved returns kept 62 points and one round.",
+    "visual": "",
+    "audio": "",
+    "performance": "Cold active p50/p95/p99 in ms for 7a88a84 were 16.7/17.9/23.8 in Chromium and 15/30/46 in WebKit.",
+    "a11y": "",
+    "open_issues": "The first Map showed a WebKit 239 ms callback gap. No native presentation timing.",
+    "evidence": "tests/first-minute-frames.mjs; tests/return-play.mjs",
+    "docs": "docs/first-minute-frames.md"
   }
 ]

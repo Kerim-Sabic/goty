@@ -7,7 +7,8 @@ import {Canvas,Image as Sprite,FilterMode,Group,ColorMatrix, type SkImage} from 
 import {Tap,T,Pic,gold,center,fill,ink,white,useScreen} from './ui'
 import {Frame,useTimeline} from './Motion'
 import {MapLoading} from './MapLoading'
-import {acquireSheets,type Sheets} from './textureCache'
+import {PersonalTerrain} from './PersonalTerrain'
+import {acquireSheets,fullSheets,type Sheets} from './textureCache'
 import type {Focus} from './Camera'
 
 import {FlightFlag,FlightBurst} from './FirstFlight'
@@ -269,6 +270,15 @@ function Recorded({notify}:{notify:()=>void}){
 }
 function Surface({tiles,side,select,badges=true,allScores=true,route,children,size,manifest,viewport,grovePhase}:Props&{size:string,manifest:string}){
  const report=React.useContext(MapReady)
+ const home=!!report&&tiles.length===14
+ // Keep unchanged badges out of the capture animation, but always dispatch
+ // input to the latest committed selection, even after a rapid plot change.
+ const onSelect=React.useRef(select)
+ React.useLayoutEffect(()=>{onSelect.current=select},[select])
+ const choose=React.useCallback((plot:Plot)=>onSelect.current?.(plot),[])
+ const [useSkia,preferSkia]=React.useReducer(()=>true,false)
+ const personal=Platform.OS==='web'&&home&&!useSkia&&size==='256'&&manifest.split(',').length<=3&&
+   typeof createImageBitmap==='function'&&typeof ResizeObserver==='function'&&!tiles.some(p=>p.skin||p.cloud)
  const [attempt,retry]=React.useReducer(n=>n+1,0)
  const [data,update]=React.useState<{key:string,images?:Sheets}>()
  const [drawn,mark]=React.useState<Sheets>()
@@ -280,10 +290,11 @@ function Surface({tiles,side,select,badges=true,allScores=true,route,children,si
    const delay=setTimeout(()=>showLoading(true),500)
    const release=acquireSheets(manifest?manifest.split(','):[],size==='128',
      images=>{clearTimeout(delay);update({key:manifest,images})},
-     ()=>{clearTimeout(delay);update({key:manifest})})
+     ()=>{clearTimeout(delay);update({key:manifest})},personal?'personal':false)
    return ()=>{clearTimeout(delay);release()}
- },[manifest,size,attempt,report])
+ },[manifest,size,attempt,report,personal])
  const images=data?.key===manifest?data.images:undefined
+ const useBitmap=React.useMemo(()=>personal&&(!images||fullSheets(images)),[personal,images])
  const visible=!!images&&drawn===images
  const notify=React.useCallback(()=>mark(images),[images])
  React.useLayoutEffect(()=>{if(visible)report?.(true)},[visible,report])
@@ -305,27 +316,27 @@ function Surface({tiles,side,select,badges=true,allScores=true,route,children,si
      </T>
    </View>
  }
- const home=!!report&&tiles.length===14
  const grove=home&&grovePhase!=null&&tiles[7].owner!=null&&!tiles[7].cloud?tiles[7]:undefined
  const open=calm||reduced?1:Math.min(1,((grovePhase??0)-650)/350)
  const contextual=home&&!allScores
  const other=contextual?companion(tiles):undefined
  const layers=[...tiles].sort((a,b)=>a.y-b.y)
  const board=failed?null:<View style={fill} pointerEvents="box-none">
-   {Platform.OS==='web'&&!!report&&!visible&&layers.length===14&&!layers.some(p=>p.cloud||p.skin)&&
-     <MapLoading layers={layers} side={side} source={p=>sheet(p,size)}/>}
-   <Canvas style={fill} pointerEvents="none">
+   {Platform.OS==='web'&&home&&!visible&&!(useBitmap&&images)&&!layers.some(p=>p.cloud||p.skin)&&
+     <MapLoading key={manifest} layers={layers} side={side} source={p=>sheet(p,size)}/>}
+   {useBitmap?images&&<PersonalTerrain layers={layers} side={side} images={images} source={p=>sheet(p,size)}
+      mask={mask} matrices={tintMatrices} ready={notify} fallback={preferSkia}/>:<Canvas style={fill} pointerEvents="none">
     {images&&layers.map(p=>!p.cloud&&p.skin?null:<TileArt key={p.id} p={p} side={side}
       page={images.get(sheet(p,size))!} mask={images.get(mask(p))} mist={badges?.64:.86}/>)}
     {images&&<Recorded notify={notify}/>}
-   </Canvas>
+   </Canvas>}
    {visible&&<>
    {grove&&open>0&&<GroveBloom plot={grove} side={side} open={open}/>}
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {children}
    {badges&&route?.slice(1).map((id,i)=><Approach key={id} from={tiles[route[i]]} to={tiles[id]} side={side}/>)}
    {(select||badges)&&layers.map(p=><PlotControl home={home} key={p.id} p={p} side={side}
-      showScore={!contextual||!!p.active||p.id===other} badges={badges} select={select}/>)}
+      showScore={!contextual||!!p.active||p.id===other} badges={badges} select={select?choose:undefined}/>)}
    </>}
  </View>
  if(viewport)return viewport(board,notice)
