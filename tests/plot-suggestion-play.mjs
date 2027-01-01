@@ -1,7 +1,7 @@
-﻿// GAME_URL=http://127.0.0.1:8636/ node --no-warnings tests/plot-suggestion-play.mjs
+// GAME_URL=http://127.0.0.1:8691/ node --no-warnings tests/plot-suggestion-play.mjs
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
-import {line,solveLine} from '../packages/game-core/line.ts'
+import {line,solveLine,stepDirection,isPathComplete,nextWaypointIndex} from '../packages/game-core/line.ts'
 import {seedFor} from '../packages/game-core/common.ts'
 import {reward} from '../packages/game-core/progress.ts'
 import {earnedCollections,ridgeProgress,surveyProgress} from '../packages/game-core/expedition.ts'
@@ -19,6 +19,23 @@ const capture=async (p,name)=>{
 }
 const key='witlands.journey.2'
 const clean=s=>s.replace(/\s+/g,' ').trim()
+// Two real deals eight milliseconds apart. All 24 arrows from the earlier
+// solution reach the later board but leave the exact reported progress.
+function collision(){
+ const deal=ms=>line.generate(seedFor(ms,6),'easy','bs','endless')
+ const first=deal(1798761604622),actual=deal(1798761604630)
+ assert.deepEqual(first.waypoints,actual.waypoints)
+ assert.notDeepEqual(first.walls,actual.walls)
+ const replay=path=>path.slice(1).reduce((cells,to,i)=>{
+   const delta=to-path[i]
+   return stepDirection(actual,cells,Math.trunc(delta/5),delta%5).path
+ },[actual.waypoints[0]])
+ const stuck=replay(solveLine(first))
+ assert.deepEqual(stuck,[16,17,18])
+ assert.equal(nextWaypointIndex(actual,stuck),1)
+ assert.ok(isPathComplete(actual,replay(solveLine(actual))))
+}
+collision()
 const browser=await chromium.launch()
 try{
  for(const locale of ['en','sr','bs','hr'])await exercise(locale)
@@ -108,12 +125,32 @@ async function exercise(locale){
    await press('map-scores')
  }
  async function solve(award){
-   // Match the six visible discs against actual deals from the observed
-   // launch interval. The browser clock and ticket are left untouched.
-   const start=await p.evaluate(()=>Date.now())
-   await press('attack')
-   await id('line-board').waitFor()
-   const end=await p.evaluate(()=>Date.now())
+   // playPlot calls seedFor(Date.now(),6). Observe its exact input at the
+   // common.ts join boundary, without changing the clock, event or ticket.
+   const probe=await p.evaluateHandle(()=>{
+     const start=Date.now(),join=Array.prototype.join,launches=[]
+     Array.prototype.join=function(...args){
+       const value=Reflect.apply(join,this,args)
+       if(args[0]==='|'&&/^\d{13}\|6$/.test(value))launches.push(Number(value.split('|')[0]))
+       return value
+     }
+     return ()=>{
+       Array.prototype.join=join
+       return {start,end:Date.now(),launches}
+     }
+   })
+   let observed
+   try{
+     await press('attack')
+     await id('line-board').waitFor()
+   }finally{
+     observed=await probe.evaluate(stop=>stop())
+     await probe.dispose()
+   }
+   const {start,end,launches}=observed
+   assert.equal(launches.length,1,JSON.stringify(observed))
+   assert.ok(start<=launches[0]&&launches[0]<=end)
+   const r=line.generate(seedFor(launches[0],6),'easy',locale,'endless')
    const cells=await id('line-board').evaluate(board=>[...board.querySelectorAll('*')]
      .filter(n=>!n.childElementCount&&/^[1-6]$/.test(n.textContent))
      .map(n=>{
@@ -121,14 +158,26 @@ async function exercise(locale){
        return Math.floor((b.x+b.width/2-r.x)*5/r.width)+5*Math.floor((b.y+b.height/2-r.y)*5/r.height)
      }))
    assert.equal(cells.length,6)
-   let r
-   for(let ms=start;ms<=end;ms++){
-     const candidate=line.generate(seedFor(ms,6),'easy',locale,'endless')
-     if(candidate.waypoints.join()===cells.join()){r=candidate;break}
-   }
-   assert.ok(r,JSON.stringify(cells))
+   assert.deepEqual(cells,r.waypoints)
    const path=solveLine(r)
-   for(let i=1;i<path.length;i++)await p.keyboard.press('Arrow'+({1:'Right','-1':'Left',5:'Down','-5':'Up'})[path[i]-path[i-1]])
+   assert.ok(isPathComplete(r,path))
+   console.log(locale,'plot 6',r.seed,'waypoints',cells.join(),'walls',JSON.stringify(r.walls))
+   const directions={1:'Right','-1':'Left',5:'Down','-5':'Up'}
+   const keys=path.slice(1).map((cell,i)=>'Arrow'+directions[cell-path[i]])
+   assert.equal(keys.length,24)
+   const recorder=await p.evaluateHandle(()=>{
+     const seen=[]
+     const record=e=>{if(e.isTrusted&&e.key.startsWith('Arrow'))seen.push(e.key)}
+     window.addEventListener('keydown',record,true)
+     return ()=>{
+       window.removeEventListener('keydown',record,true)
+       return seen
+     }
+   })
+   for(const key of keys)await p.keyboard.press(key)
+   const seen=await recorder.evaluate(stop=>stop())
+   await recorder.dispose()
+   assert.deepEqual(seen,keys,'trusted arrow keydown sequence')
    await id('results').waitFor()
    const {save,preview}=await state()
    const entry=save.history[0]
