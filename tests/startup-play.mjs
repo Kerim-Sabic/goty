@@ -124,8 +124,13 @@ for(const engine of [chromium,webkit]){
         return el&&el.getAttribute('aria-disabled')!=='true'&&!document.querySelector('#first-light')
       })
       assert.equal(await page.evaluate(()=>window.stageAtHandoff),true)
-      const face=await drop.locator('.witlands-button').evaluate(el=>getComputedStyle(el,'::before').backgroundColor)
-      assert.equal(face,'rgb(255, 202, 56)')
+      const face=await drop.getByTestId('button-face').evaluate(el=>{
+        const style=getComputedStyle(el.firstElementChild)
+        return [style.backgroundColor,style.backgroundImage]
+      })
+      assert.equal(face[0],'rgb(255, 196, 72)')
+      assert.match(face[1],/linear-gradient/)
+      // The grip, button faces and symbols require no fetched texture.
       const fallback=async name=>{
         const icon=page.locator('[data-witlands-pending="'+name+'"]').first()
         await icon.waitFor()
@@ -133,13 +138,21 @@ for(const engine of [chromium,webkit]){
         assert.match(style[0],/data:image\/svg\+xml/)
         assert.equal(style[1],'hidden')
       }
-      await fallback('controls/coin-gold')
+      await page.getByTestId('ruler').waitFor()
       await proof('fallback')
       await drop.tap()
       await page.getByTestId('map').waitFor()
       await page.getByTestId('plot-7').waitFor()
       assert.equal(await page.locator('#witlands-recovery').count(),0)
-      for(const name of ['icons/back','icons/gear','icons/map','games/locked'])await fallback(name)
+      await fallback('games/locked')
+      for(const key of ['resource-banner','resource-scout','resource-gold','tab-icon-Map','tab-icon-Play','tab-icon-Hero','tab-icon-Crew']){
+        const ok=await page.getByTestId(key).locator('img').evaluate(async el=>{
+          await el.decode()
+          return el.naturalWidth>0&&el.getBoundingClientRect().width>=20&&el.src.startsWith('data:image/svg+xml,')
+        })
+        assert.ok(ok,key)
+      }
+      assert.equal(await page.locator('[data-witlands-pending^="controls/"]').count(),0)
       await proof('arrival')
       assert.equal(wasm,2)
       assert.deepEqual(errors,[])

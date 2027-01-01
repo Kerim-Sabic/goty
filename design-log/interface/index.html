@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Witlands · Interface study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d192b;color:#fff8e9;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1030px,94vw);margin:0 auto;padding:22px 0 44px}
+header,.meta,.pair,nav,.photos{display:flex;align-items:center;gap:10px}
+header,.meta{justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:12px;border-bottom:1px solid #2d4362}
+strong{font-size:21px;letter-spacing:-.6px}small,.meta,figcaption{font-size:14px;color:#bbd1ed}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1.4px;margin:0}
+p{margin:6px 0 18px;color:#ccdbef;max-width:65ch}
+nav{flex-wrap:wrap;gap:6px;padding:14px 2px 12px;margin:4px 0 5px}
+button{flex-shrink:0;background:#1d3450;color:inherit;border:none;font:600 15px system-ui;min-height:44px;padding:8px 15px;border-radius:13px;cursor:pointer}
+button[aria-pressed=true]{background:#ffcf61;color:#101f3d}button:hover{filter:brightness(1.15)}
+:focus-visible{outline:3px solid #82ead9;outline-offset:1px}
+.pair{justify-content:center;align-items:flex-start;gap:clamp(10px,3vw,36px)}
+figure{margin:0;width:min(43vw,390px,32vh)}figcaption{font-weight:650;margin:0 0 8px}
+#now{color:#80e4d0}
+a{display:block;color:#80e4d0}
+img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 12px 30px #0004}
+details{margin:32px 0 16px;border-top:1px solid #31405a;padding-top:14px}
+summary{cursor:pointer;margin-bottom:20px}
+.photos{flex-wrap:wrap;justify-content:center;align-items:flex-start}.photos figure{width:min(200px,43vw)}
+.photos figure:last-child{width:min(470px,89vw)}
+@media(min-width:790px){main{display:grid;grid-template-columns:220px 1fr;column-gap:25px;align-items:start}header,details,.meta,main>small{grid-column:1/-1}.pair{grid-column:2;grid-row:2/4;margin-top:20px}.pair figure{width:min(31vw,390px,calc(45vh - 60px))}nav{grid-column:1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;align-self:start;margin:0;padding:0 0 15px}main>div[aria-live]{grid-column:1;grid-row:2;align-self:end}nav button{padding:6px 7px}.pair{gap:18px}h1{font-size:28px}p{font-size:16px}}
+@media(max-width:660px){nav{display:grid;grid-template-columns:repeat(3,1fr);padding-top:8px}button{padding:6px 0}figure{width:45vw}main{padding-top:13px}p{font-size:14px}.meta{font-size:12px}}
+</style>
+<main>
+<header><strong>Witlands</strong><small>Interface study · 1 January 2027</small></header>
+<nav aria-label="Scenes"></nav>
+<div aria-live="polite"><h1>Island map</h1><p></p></div>
+<section class="pair" aria-label="Browser captures">
+<figure><figcaption>Earlier</figcaption><a href="map-before.png"><img src="map-before.png" width="390" height="844" alt="Earlier island map"></a></figure>
+<figure><figcaption id="now">Revised</figcaption><a href="map.png"><img src="map.png" width="390" height="844" alt="Revised island map"></a></figure>
+</section>
+<details><summary>Resource help, compact screens and the wardrobe</summary>
+<section class="photos">
+<figure><figcaption>Scouts</figcaption><a href="guide.png"><img src="guide.png" alt="How to earn and spend scouts"></a></figure>
+<figure><figcaption>Hero · Serbian</figcaption><a href="hero-small.png"><img src="hero-small.png" alt="Chest and wardrobe controls"></a></figure>
+<figure><figcaption>Earned outfit</figcaption><a href="wardrobe.png"><img src="wardrobe.png" alt="Coal Sparrow and its companion"></a></figure>
+<figure><figcaption>Island map · Serbian</figcaption><a href="map-short.png"><img src="map-short.png" alt="Island controls in landscape"></a></figure>
+</section>
+</details>
+<div class="meta">Local web builds · Chromium and WebKit · Open a capture to see its original size.</div>
+<small>Each scene comes from the running game. The earned wardrobe example uses a local progress fixture. Native device review is pending.</small>
+</main>
+<script>
+const scenes=[
+ ['map','Map','Island map','Tap any balance for the rules. The gold action follows the selected plot, and the four tabs stay in place.'],
+ ['scale','To Scale','Size up Pip','The target is a score to beat. The ruler shows the current estimate and the controls keep a consistent touch area.'],
+ ['play','Play','Choose a game','Choose a mode in one row. Practice and friends sit beside the main way to start a round.'],
+ ['crew','Crew','Choose a crew','The map size and selected crew have separate controls. The confirmation names the crew you will join.'],
+ ['hero','Hero','Dress your hero','Experience now has a progress bar. Outfit choices, the next chest and the wardrobe sit together.'],
+ ['lockpick','Lockpick','Work the dials','Light keys keep unused letters distinct from violet and gold clues. The erase key has its own shape.'],
+ ['lasso','Lasso','Rope a group','The word tiles have a quieter surface so the rope and chosen words are easier to follow.'],
+ ['top','Top That','Pick a side','Each answer matches its side of the balance. Both are large touch targets.'],
+ ['settings','Settings','Tune the game','Separate groups for sound, accessibility and languages make each choice easier to find. Switches use position and a mark as well as colour.']
+]
+const nav=document.querySelector('nav')
+function choose(index){
+ const [key,name,title,detail]=scenes[index]
+ for(const [i,b] of [...nav.children].entries())b.setAttribute('aria-pressed',String(i===index))
+ document.querySelector('h1').textContent=title
+ document.querySelector('p').textContent=detail
+ document.querySelectorAll('.pair img').forEach((image,i)=>{
+   const url=key+(i?'':'-before')+'.png'
+   image.src=url
+   image.alt=(i?'Revised ':'Earlier ')+name+' screen'
+   image.parentElement.href=url
+ })
+}
+scenes.forEach(([,name],i)=>{
+ const b=document.createElement('button')
+ b.textContent=name
+ b.onclick=()=>choose(i)
+ nav.append(b)
+})
+choose(0)
+</script>
+</html>

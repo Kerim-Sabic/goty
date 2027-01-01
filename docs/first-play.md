@@ -1,5 +1,9 @@
 # Cold guest launch through the first capture
 
+## Integrated interface · 1 January 2027
+
+Port 8577 uses a drawn action face. The noFace case blocks the remaining lock artwork and gradient path. Lock worked, with reveal 14 ms later and plot controls 127 ms after Map. In one bounded high-latency Chromium run the control was ready at 5,774 ms with 4,809,857 encoded bytes, change took 12 ms, Lock occurred at 6,028 ms and reveal took 14 ms. Map appeared at 7,100 ms and plots at 7,206 ms. These are single browser observations. Smaller Chromium and WebKit, delayed or missing cat and renderer, and script failure with recovery also passed.
+
 ## Extracted playtest 0eccaa3
 
 In a fresh 390 × 844 Chromium session at 8 Mbps with 150 ms network latency, first content appeared at 212 ms. Both pieces and the lock were ready at 5,920 ms. A real automated tap landed at 6,139 ms. The reveal followed 13 ms later. The map appeared at 7,244 ms and all plots were interactive at 7,420 ms. The missing script, renderer, subject and button face cases, delayed subject and 320 × 568 WebKit launch all recovered. [Returning to the same island](return-play.md) measures the next session.

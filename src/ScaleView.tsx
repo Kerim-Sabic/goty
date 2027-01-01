@@ -8,7 +8,7 @@ import {translate} from './words'
 import {chain,scaleScore,type ScaleRound} from '../packages/game-core/scale'
 import {band,fraction,shiftSize,tick,exactSize} from '../packages/game-core/scalePresentation'
 import {scaleStage,projectPair,magnify,type Projection} from '../packages/game-core/scaleCamera'
-import {Pic,T,CTA,Tap,IconFace,useScreen,ink,white,center,spread,row,fill,gold} from './ui'
+import {Pic,T,CTA,Tap,IconFace,useScreen,white,center,spread,row,fill,gold} from './ui'
 import {Back,navy} from './Chrome'
 import {SkyWorld} from './Realms'
 import {art} from './art'
@@ -16,6 +16,9 @@ import {fx} from './sound'
 import {wordsFor,difference,decimal} from './bridgeCopy'
 import {useScaleArt,MissingScaleArt,ScaleImage} from './ScaleArt'
 import {Tally} from './Motion'
+
+const ivory='#FFF9EB',slate='#BDD1E9',aqua='#66E4CE',panel='#101E39'
+const skyText={textShadowColor:'#08132AC9',textShadowRadius:4,textShadowOffset:{width:0,height:1}}
 
 const web=Platform.OS==='web'
 const InputArea=web?({children}:{gesture:unknown,children:React.ReactElement})=>children:GestureDetector
@@ -55,7 +58,7 @@ function Measurement({value,step,committed,unit,short,truth,small}:{small?:boole
   },
   [step,truth,value]
  )
- return <T title color={gold} size={small?17:short?22:26} style={small?{lineHeight:24}:undefined} testID="guess">{truth??reading} {unit}</T>
+ return <T title color={aqua} size={small?17:short?22:26} style={small?{lineHeight:24}:undefined} testID="guess">{truth??reading} {unit}</T>
 }
 function Detail({view,initial,reference,target,pad}:{initial:Projection,view:{readonly value:Projection},reference:string,target:string,pad:number}){
  const [factor,setFactor]=useState(()=>magnify(initial))
@@ -70,11 +73,11 @@ function Detail({view,initial,reference,target,pad}:{initial:Projection,view:{re
  if(!factor)return null
  return <View testID="scale-magnifier" pointerEvents="none" style={{position:'absolute',top:9,
    ...(factor<0?{left:pad}:{right:pad}),...center,width:76,backgroundColor:navy,gap:2,
-   borderColor:gold,borderWidth:1.5,borderRadius:16,paddingBottom:6}}>
+   borderColor:'#BDD1E942',borderWidth:1,borderRadius:16,paddingBottom:6}}>
    <LinearGradient colors={['#FFF1CB','#FFC976']} style={{marginTop:3,borderRadius:12}}>
     <Animated.View style={image}><ScaleImage key={factor<0?reference:target} name={'scale/'+(factor<0?reference:target)} size={68}/></Animated.View>
    </LinearGradient>
-   <T title verbatim size={14} color={gold}>×{Math.abs(factor)}</T>
+   <T title verbatim size={14} color={aqua}>×{Math.abs(factor)}</T>
  </View>
 }
 function LandingDust({burst,side,size}:{burst:SharedValue<number>,side:number,size:number}){
@@ -412,7 +415,8 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
  const fineHint={en:'Drag more slowly',bs:'Sporija promjena',hr:'Sporija promjena',sr:'Спорија промена'}[lang]
  const adjust=(by:number)=><Tap testID={by<0?'size-minus':'size-plus'} label={by<0?'Smaller':'Larger'} hint={practice?precision:undefined} disabled={settling} onPress={()=>nudge(by)} style={{...center,minWidth:44,minHeight:44}}>
     <IconFace size={42}>
-     <T title size={27} color={white} style={{lineHeight:31,textShadowColor:ink,textShadowRadius:2,textShadowOffset:{width:0,height:1}}}>{by<0?'−':'+'}</T>
+     <View style={{width:17,height:3,borderRadius:2,backgroundColor:ivory}}/>
+     {by>0&&<View style={{position:'absolute',height:17,width:3,borderRadius:2,backgroundColor:ivory}}/>}
     </IconFace>
  </Tap>
  const smallReadout=side&&(tight||dock<340)
@@ -420,24 +424,27 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
  const question=<View onLayout={e=>{if(!settling)layout.current.header=e.nativeEvent.layout.height}}
        style={side?{flex:1,...center,gap:2}:
          {...center,minHeight:settling?layout.current.header:0,paddingHorizontal:12,marginTop:compact?0:short?6:18,gap:3}}>
-      {(!side||!practice)&&<T title color={white} verbatim={practice&&settling} size={practice&&settling?Math.min(font,(w-26)/(.74*detail.length)):font} style={{textShadowColor:'#492C54',textShadowRadius:3,textShadowOffset:{width:0,height:3}}}>
+      {(!side||!practice)&&<T title color={ivory} verbatim={practice&&settling} size={practice&&settling?Math.min(font,(w-26)/(.74*detail.length)):font} style={skyText}>
         {settling?(expedition||practice?detail:exactSize(guess,truth)?'Spot on!':points>=80?'Sharp eye!':guess<truth?'A little small':'A little big'):prompt}
       </T>}
-      <T title color={white} size={tight?15:practice&&settling&&short?14:short?17:19} style={{...(tight?{lineHeight:19}:{}),textShadowRadius:4,textShadowColor:ink,textShadowOffset:{width:0,height:1}}}>
+      <T color={ivory} size={tight?15:short?16:18} style={{...skyText,...(tight?{lineHeight:19}:{})}}>
        {tight&&practice&&settling?t('you')+' '+decimal(guess,lang)+' '+shownUnit:practice&&settling?t('you')+' '+decimal(guess,lang)+' '+shownUnit+'  ·  '+t('actual')+' '+decimal(truth,lang)+' '+shownUnit:expedition&&settling?t('you')+' '+decimal(guess,lang)+' '+item.unit+'  ·  '+t('actual')+' '+decimal(truth,lang)+' '+item.unit:expedition&&item.id==='cat'?t('football'):settling?'You chose '+guess+' '+item.unit:item.id==='cat'&&left.id==='ball'?'How tall is he next to the ball?':item.id==='fridge'&&left.id==='tv'?'How tall is it next to the TV?':'Match the real '+(item.axis==='diameter'?'size':item.axis)}
       </T>
     </View>
  return <View testID="scale" style={{flex:1,backgroundColor:navy}}>
     <SkyWorld world={world} flight={false}/>
-    <LinearGradient colors={['#111D3AC4','#101A2B00']} style={{...fill,height:h*.221}}/>
-    {side&&<LinearGradient colors={['#234468','#0C213E',navy]} style={{position:'absolute',right:0,top:0,bottom:0,width:dock}}/>}
+    <LinearGradient colors={['#101E39ED','#101E3970','#101E3900']} style={{...fill,height:h*.221}}/>
+    {side&&<LinearGradient colors={['#1B3051',panel,panel]} style={{position:'absolute',right:0,top:0,bottom:0,width:dock}}/>}
     <View style={{...spread,marginLeft:side?7:14,marginRight:dock+(side?7:14),paddingTop:compact?3:short?8:17,minHeight:side?48:undefined}}>
-     {intro&&!expedition?<View style={{width:44}}/>:<Back onPress={()=>settling?leave(guess):exit()}/>}
+     {intro&&!expedition?null:<Back onPress={()=>settling?leave(guess):exit()}/>}
      <View style={{...row,gap:4,flexShrink:1}}>
-      {side&&practice?<T title verbatim={settling} color={gold} size={font} style={{flexShrink:1,textShadowColor:ink,textShadowRadius:4}}>{settling?detail:prompt}</T>:
-      <T title verbatim={expedition} color="#FFDA64" size={expedition?15:17} style={{letterSpacing:expedition?.4:2,textShadowColor:ink,textShadowRadius:4}}>{expedition?t('title'):'TO SCALE'}</T>}
+      {side&&practice?<T title verbatim={settling} color={ivory} size={font} style={{flexShrink:1,...skyText}}>{settling?detail:prompt}</T>:
+      <T verbatim={expedition} color={slate} size={15} style={{letterSpacing:expedition?.4:2,...skyText}}>{expedition?t('title'):'TO SCALE'}</T>}
      </View>
-     <View style={{width:44,...row}}>{(target!==undefined||intro)&&<><Pic name="icons/banner" size={26}/><T size={17} title color={white}>{target??42}</T></>}</View>
+     <View style={{minWidth:44,alignItems:'flex-end'}}>{(target!==undefined||intro)&&
+       <View style={{backgroundColor:'#101F3BCC',borderRadius:12,paddingHorizontal:8,paddingVertical:3}}>
+        <T testID="scale-goal" size={15} color="#87E8D6">{(side||expedition)&&large&&compact?'> '+(target??42):'Beat '+(target??42)}</T>
+       </View>}</View>
     </View>
     {!side&&question}
     <InputArea gesture={gestures}>
@@ -464,13 +471,16 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
         </Animated.View>
           {intro&&images.phase==='ready'&&hesitated&&!settling&&<Animated.View testID="scale-hint" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
              style={[{position:'absolute',left:second-86,width:172,bottom:floor+unit*b.height*round.start/truth+12,...center},cue]}>
-            <View style={{...row,gap:4,paddingHorizontal:10,paddingVertical:5,backgroundColor:navy,borderRadius:19,borderWidth:1.5,borderColor:gold}}>
-              <Pic name="icons/back" size={21} style={{transform:[{rotate:'90deg'}]}}/>
-              <T verbatim title size={16} color={white}>{dragHint[locale??'en']}</T>
+            <View style={{...row,gap:6,paddingHorizontal:12,paddingVertical:6,backgroundColor:panel,borderRadius:19}}>
+              <View style={{width:14,height:16,...center}}>
+                <View style={{width:2,height:14,backgroundColor:aqua,borderRadius:1}}/>
+                <View style={{position:'absolute',width:10,height:10,top:2,borderLeftWidth:2,borderTopWidth:2,borderColor:aqua,transform:[{rotate:'45deg'}]}}/>
+              </View>
+              <T verbatim size={15} color={ivory}>{dragHint[lang]}</T>
             </View>
-            <View style={{position:'absolute',bottom:-4,width:10,height:10,backgroundColor:navy,borderRightWidth:1.5,borderBottomWidth:1.5,borderColor:gold,transform:[{rotate:'45deg'}]}}/>
+            <View style={{position:'absolute',bottom:-4,width:10,height:10,backgroundColor:panel,transform:[{rotate:'45deg'}]}}/>
           </Animated.View>}
-        {inset&&!practice&&images.phase==='ready'&&<View testID="scale-magnifier" style={{position:'absolute',left:size*.025,bottom:floor+size*.135,backgroundColor:ink,borderWidth:1.5,borderRadius:14,borderColor:gold,padding:4,...center}}>
+        {inset&&!practice&&images.phase==='ready'&&<View testID="scale-magnifier" style={{position:'absolute',left:size*.025,bottom:floor+size*.135,backgroundColor:panel,borderWidth:1,borderRadius:14,borderColor:'#BDD1E942',padding:4,...center}}>
             <ScaleImage name={'scale/'+left.id} size={refSize*zoom}/>
             <T color={white} title size={15}>×{zoom}</T>
         </View>}
@@ -478,19 +488,19 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
        {practice&&images.phase==='ready'&&<Detail view={view} initial={frame(round.start)} reference={left.id} target={item.id} pad={pad}/>}
      </View>
      </InputArea>
-    <LinearGradient colors={['#0B203900','#0C213EF8',navy]} locations={[0,.21,1]}
+    <LinearGradient colors={['#101E3900','#101E39F8',panel]} locations={[0,.21,1]}
       onLayout={e=>{if(!settling)layout.current.footer=e.nativeEvent.layout.height}}
       style={side?{position:'absolute',top:0,right:0,bottom:0,width:dock,paddingHorizontal:10,paddingBottom:tight?3:10,gap:tight?1:4}:
         {minHeight:settling?layout.current.footer:0,paddingHorizontal:17,paddingTop:compact?5:14,marginTop:compact?-3:-15,paddingBottom:compact?8:short?14:24,gap:compact?2:short?5:12}}>
       {side&&question}
       <View style={{...row,alignItems:'flex-end',marginHorizontal:3,gap:10}}>
        <View style={{flex:1,...center}}>
-        <T title size={smallReadout?15:short?17:19} style={caption} color={white}>{shortName}</T>
-        <T title color="#76F7CB" size={smallReadout?17:short?22:26} style={smallReadout?{lineHeight:24}:undefined}>{left.truth} {left.unit}</T>
+        <T size={smallReadout?15:short?16:17} style={caption} color={slate}>{shortName}</T>
+        <T title color={ivory} size={smallReadout?17:short?22:26} style={smallReadout?{lineHeight:24}:undefined}>{left.truth} {left.unit}</T>
        </View>
-       <View style={{alignSelf:'center',width:1,height:44,backgroundColor:'#597290'}}/>
+       <View style={{alignSelf:'center',width:1,height:34,backgroundColor:'#BDD1E93D'}}/>
        <View style={{flex:1,...center}}>
-        <T title verbatim={compact&&settling} color={white} size={tight?15:short?17:19}>{compact&&settling?trueSize[locale??'en']:name}</T>
+        <T verbatim={compact&&settling} color={slate} style={caption} size={smallReadout?15:short?16:17}>{compact&&settling?trueSize[locale??'en']:name}</T>
         <Measurement value={value} step={delta} committed={guess} short={short} small={smallReadout} unit={item.unit} truth={settling?truth:undefined}/>
        </View>
       </View>
@@ -506,25 +516,29 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
            testID="ruler" accessibilityActions={[{name:'increment'},{name:'decrement'}]}
            onAccessibilityAction={e=>nudge(e.nativeEvent.actionName==='increment'?1:-1)}
            style={{width:trackWidth,height:tight||practice&&compact?44:52,justifyContent:'center',...dragStyle}}>
-           <View style={{marginHorizontal:14,height:9,backgroundColor:'#485F7B',borderRadius:6,overflow:'hidden'}}>
-             <Animated.View style={[{height:9,backgroundColor:'#33D5A7',borderRadius:6},meter]}/>
-             {[1,2,3,4,5,6,7,8,9].map(i=><View key={i} style={{position:'absolute',left:(trackWidth-28)*i/10-1,top:2,height:5,width:2,borderRadius:1,backgroundColor:'#081A3480'}}/>)}
+           <View style={{marginHorizontal:14,height:6}}>
+             {Array.from({length:21},(_,i)=>{
+               const major=i%5===0
+               return <View key={i} style={{position:'absolute',left:(trackWidth-28)*i/20-1,bottom:10,height:major?8:4,width:2,borderRadius:1,backgroundColor:major?'#BDD1E9A3':'#BDD1E959'}}/>
+             })}
+             <View style={{backgroundColor:'#476082',borderRadius:3,overflow:'hidden'}}>
+               <Animated.View style={[{height:6,backgroundColor:aqua,borderRadius:3},meter]}/>
+             </View>
            </View>
            {settling&&<View style={{position:'absolute',left:8+position(guess)*(trackWidth-28),height:12,width:12,borderRadius:6,borderWidth:2,borderColor:navy,backgroundColor:white}}/>}
-           <Animated.View style={[{position:'absolute',left:-5,width:38,height:38,...center},thumb]}>
-             <Pic name="controls/coin-gold" size={38} style={{position:'absolute'}}/>
-             <View style={{...row,gap:3,paddingBottom:3}}>{[0,1,2].map(i=><View key={i} style={{width:2,height:12,borderRadius:1,backgroundColor:'#784200'}}/>)}</View>
+           <Animated.View style={[{position:'absolute',left:-2,width:32,height:32,borderRadius:16,backgroundColor:ivory,boxShadow:'0 2px 5px rgba(4,11,30,0.32)',...center},thumb]}>
+             <View style={{...row,gap:4}}>{[0,1].map(i=><View key={i} style={{width:2,height:12,borderRadius:1,backgroundColor:'#233859'}}/>)}</View>
            </Animated.View>
          </View>
          </InputArea>}
          {adjust(1)}
       </View>
       {practice&&<View style={{...row,gap:8}}>
-        <Tap testID="size-fine" face={fine?'gold':'blue'} verbatim label={fineText} hint={fineHint} selected={fine} disabled={settling} onPress={toggleFine} style={{flex:1,minHeight:tight?44:46,...center}}>
-          <T title verbatim color={fine&&!settling?ink:white} size={16}>{fine?'✓ ':''}{fineText}</T>
+        <Tap testID="size-fine" face={fine?'blue':'slate'} verbatim label={fineText} hint={fineHint} selected={fine} disabled={settling} onPress={toggleFine} style={{flex:1,minHeight:tight?44:46,...center}}>
+          <T verbatim color={fine&&!settling?aqua:ivory} size={16}>{fine?'✓ ':''}{fineText}</T>
         </Tap>
         <Tap testID="size-reset" face="slate" verbatim label={t('reset')} disabled={settling||guess===round.start} onPress={()=>nudge((round.start-value.value)/delta)} style={{flex:1,minHeight:tight?44:46,...center}}>
-          <T title verbatim color={white} size={16}>{t('reset')}</T>
+          <T verbatim color={ivory} size={16}>{t('reset')}</T>
         </Tap>
       </View>}
       {settling?<Tap testID="reveal-skip" verbatim label={t('skip')} quiet onPress={()=>leave(guess)}><View testID="scale-stamp" accessible accessibilityLabel={points+' / 100'} style={{...row,height:tight?46:64,gap:7}}>
@@ -533,8 +547,8 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
        <T color={white} title size={22}>/ 100</T>
        {(expedition||practice)&&<T verbatim color={gold} title size={15}>{t('skip')}</T>}
       </View></Tap>:<CTA label="Lock size" disabled={!images.ready()} onPress={answer} testID="drop" size={tight?18:24} style={tight?{minHeight:46}:undefined}/>}
-      {practice&&!compact&&<T verbatim size={15} color="#C2D9EF">{settling?t('actual')+' · '+translate(lang,truth+' '+item.unit):(fine?fineHint:dragText)+' · ±'+precision}</T>}
-      {!compact&&!practice&&<T size={15} color="#C2D9EF" style={images.phase==='ready'?undefined:{opacity:0}}>{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+subject)}</T>}
+      {practice&&!compact&&<T verbatim size={15} color={slate}>{settling?t('actual')+' · '+translate(lang,truth+' '+item.unit):(fine?fineHint:dragText)+' · ±'+precision}</T>}
+      {!compact&&!practice&&<T size={15} color={slate} style={images.phase==='ready'?undefined:{opacity:0}}>{settling?'True size · '+truth+' '+item.unit:'Drag up or pinch to resize '+(item.id==='cat'?name:'the '+subject)}</T>}
     </LinearGradient>
  </View>
 }

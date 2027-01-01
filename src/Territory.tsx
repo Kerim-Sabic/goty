@@ -249,19 +249,26 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
       shortcut(next===null?'Capital':'Frontier',()=>focus(next??c.capital),'frontier')}
      {shortcut('Home',()=>go('Islands'),'islands')}
     </View></>}
+   actionIcon={far?undefined:resume?'ui/play':roadHere?'icons/banner':showCloud?'icons/scout':
+     t.water||open&&(boss||atk)?undefined:atk&&canPlay?'icons/banner':canPlay&&t.owner===c.id&&!t.capital?'ui/play':undefined}
    land={name} score={known.score??0} details={detail||info} primary={label} start={act} go={go}
    content={<>
-    <GestureDetector gesture={pan} touchAction="none"><Animated.View style={split?{position:'absolute',width,height:h,overflow:'hidden'}:fill}>
-    <Animated.View testID="war-board" style={[{width:bW,height:bH,left:(width-bW)/2,top:centerY-bH/2},moved]}>
-     <View style={{...fill,transform:[{translateX:(bW/2-origin.x)*pulled},{translateY:(bH/2-origin.y)*pulled},{scale:1+pulled}]}}>
-      <Island tiles={tiles} side={size} select={choose} badges={!far} route={route}>
-        {founder&&!far&&<FlightOnMap side={size} base={tiles.find(p=>p.id===c.capital)} target={victory?tiles.find(p=>p.id===highlight):undefined}/>}
-      </Island>
-     </View>
-    </Animated.View>
-    {!far&&!split&&<LinearGradient pointerEvents="none" colors={['#081936C7','#08193661','#08193600']}
-      locations={[0,.46,1]} style={{position:'absolute',width:'100%',height:top}}/>}
-    </Animated.View></GestureDetector>
+    <Island tiles={tiles} side={size} select={choose} badges={!far} route={route} viewport={(board,notice)=><>
+      <GestureDetector gesture={pan} touchAction="none"><Animated.View style={split?{position:'absolute',width,height:h,overflow:'hidden'}:fill}>
+        <Animated.View testID="war-board" style={[{width:bW,height:bH,left:(width-bW)/2,top:centerY-bH/2},moved]}>
+          <View style={{...fill,transform:[{translateX:(bW/2-origin.x)*pulled},{translateY:(bH/2-origin.y)*pulled},{scale:1+pulled}]}}>
+            {board}
+          </View>
+        </Animated.View>
+        {!far&&!split&&<LinearGradient pointerEvents="none" colors={['#081936C7','#08193661','#08193600']}
+          locations={[0,.46,1]} style={{position:'absolute',width:'100%',height:top}}/>}
+      </Animated.View></GestureDetector>
+      {notice&&<View pointerEvents="box-none" style={{position:'absolute',left:0,width,top:centerY-span/2,height:span,paddingHorizontal:8,...center}}>
+        {notice}
+      </View>}
+    </>}>
+      {founder&&!far&&<FlightOnMap side={size} base={tiles.find(p=>p.id===c.capital)} target={victory?tiles.find(p=>p.id===highlight):undefined}/>}
+    </Island>
     {split&&<Screen.Provider value={{...screen,w:width}}>
      <View style={{position:'absolute',top:0,width,height:top,backgroundColor:'#071830E3'}}>{realm}</View>
      <View style={{position:'absolute',bottom:2,width}} pointerEvents="none">{owner}</View>

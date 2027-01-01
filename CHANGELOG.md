@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2027-01-01 · Island interface
+
+- [Before and after](design-log/interface/README.md) for the new action surfaces, controls, resource explanations, ruler, Play, Hero, Crew and Settings. Updated wardrobe previews distinguish the worn crown from selection.
+- [Territory recovery](docs/territory-recovery.md) keeps the retry control in the viewport as the board moves or zooms.
+
 ## 2027-01-01 · First visit and collections
 
 - [Chest reveals](docs/chest-short.md) keep the prize and Wear action together on short phones. Two rapid opening taps with reduced motion leave the current outfit unchanged.

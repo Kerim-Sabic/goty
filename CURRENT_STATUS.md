@@ -2,6 +2,8 @@
 
 ## 1 January 2027 · Petalreach integration
 
+[Nine interface comparisons](design-log/interface/index.html) cover the latest guest flow, resource explanations, controls and boards. The 91 and 169 tile maps recovered from all 24 interrupted sheet loads on first tap in the new [camera check](docs/territory-recovery.md). Development continues on gameplay depth, sound, tactile feedback and navigation. The next mobile candidates will need a new export.
+
 [Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `39a1d48`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
 
 Use the [local playtest instructions](README.md#play-on-this-computer), then open [The Broken Bridge](http://127.0.0.1:8150/?expedition=1) or [the unranked survey](http://127.0.0.1:8150/?expedition=survey). A clean launch without a parameter keeps the original opening. The relative-drag study uses `?expedition=relative`.

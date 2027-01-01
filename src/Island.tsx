@@ -150,19 +150,20 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges,home}:{
       aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" disabled={!select}
       {...guard} onPress={press} style={{
        minWidth:compact?26:29,paddingHorizontal:compact?3:4,height,borderWidth:stroke,
-       borderColor:active||golden?'#FFF9BC':owned?gold:'#EDF3FF',borderRadius:compact?7:9,
-       backgroundColor:active?gold:team,...center,flexDirection:'row',gap:compact?2:3,
+       borderColor:active||golden?'#FFF4BB':owned?'#91F5E5':'#C2DEFB96',borderRadius:12,
+       backgroundColor:active?'#FFD45F':owned?team:'#0F213DF0',...center,flexDirection:'row',gap:compact?2:3,
        opacity:.14+.86*flip,transform:[{scale:.8+.2*flip}],
-       boxShadow:active?'0 0 10px 3px #FFD72F, 0 2px 0 #6D3805':raised?'0 0 8px 3px #FFF69E':'0 2px 0 #192542'}}>
+       boxShadow:active?'0 1px 6px 2px #21203F99':raised?'0 0 8px 3px #FFF69E':'0 2px 4px #0C213878'}}>
        {!!tag&&<T title size={15} color={active?team:golden?gold:white}
           style={{fontSize:Math.round(font*.77),lineHeight:Math.ceil(font)+1}}>{tag}</T>}
-       <T title size={15} color={active?ink:white} style={{fontSize:font,lineHeight:Math.ceil(font)+1}}>{p.score}</T>
+       <T title={active} size={15} color={active?ink:white} style={{letterSpacing:-.3,fontSize:font,lineHeight:Math.ceil(font)+1}}>{p.score}</T>
     </Pressable>
    </View>}
  </>
 })
 
-type Props={tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean,route?:number[],children?:React.ReactNode}
+type Props={tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean,route?:number[],children?:React.ReactNode,
+ viewport?:(board:React.ReactNode,notice:React.ReactNode)=>React.ReactElement}
 export const MapReady=React.createContext<((value:boolean)=>void)|undefined>(undefined)
 
 function sheet(p:Plot,size:string){
@@ -194,7 +195,7 @@ function Recorded({notify}:{notify:()=>void}){
  },[notify])
  return null
 }
-function Surface({tiles,side,select,badges=true,route,children,size,manifest}:Props&{size:string,manifest:string}){
+function Surface({tiles,side,select,badges=true,route,children,size,manifest,viewport}:Props&{size:string,manifest:string}){
  const report=React.useContext(MapReady)
  const [attempt,retry]=React.useReducer(n=>n+1,0)
  const [data,update]=React.useState<{key:string,images?:Sheets}>()
@@ -215,16 +216,25 @@ function Surface({tiles,side,select,badges=true,route,children,size,manifest}:Pr
  const notify=React.useCallback(()=>mark(images),[images])
  React.useLayoutEffect(()=>{if(visible)report?.(true)},[visible,report])
  const {locale}=useScreen()
- if(data?.key===manifest&&!images){
+ // Keep recovery tied to this exact sheet request, even when the camera moves.
+ let notice:React.ReactNode=null
+ const failed=data?.key===manifest&&!images
+ if(failed){
    const label={en:'Reload island',bs:'Učitaj otok ponovo',hr:'Ponovno učitaj otok',sr:'Учитај острво поново'}[locale??'en']
-   return <View pointerEvents="box-none" style={{...fill,...center}}>
-     <Tap testID="island-retry" verbatim face="blue" label={label} onPress={retry} style={{...center,paddingHorizontal:20,minHeight:52}}>
-       <T title verbatim color={white}>{label}</T>
-     </Tap>
+   notice=<Tap testID="island-retry" verbatim face="blue" label={label} onPress={retry}
+     style={{...center,maxWidth:'100%',paddingHorizontal:14,paddingVertical:8,minHeight:52}}>
+     <T title verbatim color="#FFF9EB">{label}</T>
+   </Tap>
+ }else if(slow&&!images){
+   notice=<View pointerEvents="none" testID="island-loading" accessibilityLiveRegion="polite"
+     style={{backgroundColor:'#101E39F5',borderRadius:16,paddingVertical:12,paddingHorizontal:16,maxWidth:'100%'}}>
+     <T verbatim color="#FFF9EB">
+       {{en:'Loading island…',bs:'Učitavanje otoka…',hr:'Učitavanje otoka…',sr:'Учитавање острва…'}[locale??'en']}
+     </T>
    </View>
  }
  const layers=[...tiles].sort((a,b)=>a.y-b.y)
- return <View style={fill} pointerEvents="box-none">
+ const board=failed?null:<View style={fill} pointerEvents="box-none">
    {Platform.OS==='web'&&!!report&&!visible&&layers.length===14&&!layers.some(p=>p.cloud||p.skin)&&
      <MapLoading layers={layers} side={side} source={p=>sheet(p,size)}/>}
    <Canvas style={fill} pointerEvents="none">
@@ -232,13 +242,6 @@ function Surface({tiles,side,select,badges=true,route,children,size,manifest}:Pr
       page={images.get(sheet(p,size))!} mask={images.get(mask(p))} mist={badges?.64:.86}/>)}
     {images&&<Recorded notify={notify}/>}
    </Canvas>
-   {slow&&!images&&<View pointerEvents="none" style={{...fill,...center}}>
-     <View testID="island-loading" accessibilityLiveRegion="polite" style={{backgroundColor:'#0B203EF2',borderRadius:18,paddingVertical:10,paddingHorizontal:18}}>
-       <T verbatim title size={17} color={white}>
-         {{en:'Loading island…',bs:'Učitavanje otoka…',hr:'Učitavanje otoka…',sr:'Учитавање острва…'}[locale??'en']}
-       </T>
-     </View>
-   </View>}
    {visible&&<>
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {children}
@@ -246,4 +249,6 @@ function Surface({tiles,side,select,badges=true,route,children,size,manifest}:Pr
    {(select||badges)&&layers.map(p=><PlotControl home={!!report&&tiles.length===14} key={p.id} p={p} side={side} badges={badges} select={select}/>)}
    </>}
  </View>
+ if(viewport)return viewport(board,notice)
+ return <>{board}{notice&&<View pointerEvents="box-none" style={{...fill,...center}}>{notice}</View>}</>
 }

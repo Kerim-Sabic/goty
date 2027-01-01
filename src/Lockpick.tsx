@@ -5,6 +5,7 @@ import type {PlayProps} from './play'
 import {Back,navy} from './Chrome'
 import {art} from './art'
 import {fx} from './sound'
+import {Mark as InterfaceMark} from './Mark'
 import {CastingFace,CTA,IconFace,Pic,Sky,T,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
 import type {Locale} from '../packages/game-core/common'
 import {LOCKPICK_DIALS,lockpickGlyph,lockpickJoin,lockpickKey,lockpickKeys,lockpickLetters,lockpickRefusal,lockpickView,
@@ -226,7 +227,7 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
     hitSlop={{top:3,bottom:3,left:2,right:2}} style={{width,height}}>
     <Animated.View style={{flex:1,transform:[{translateY:sink.interpolate({inputRange:[0,5],outputRange:[0,2.5]})},{scaleY:sink.interpolate({inputRange:[0,5],outputRange:[1,1-5/height]})}]}}>
       <CastingFace name={c.casting}/>
-      <View style={{flex:1,...center,paddingBottom:pips?10:4}}>
+      <View style={{flex:1,...center,paddingBottom:pips?10:2}}>
         <T title size={glyph.length>1?Math.min(17,width*.45):Math.min(21,width*.59)} color={c.text} style={{lineHeight:26,...(width<32&&/[ЉЊЖШ]/i.test(glyph)?{fontSize:17}:{})}}>{glyph}</T>
         {/* One pin per lock, on a dark window so gold and violet read on any key colour. */}
         {pips&&<View style={{position:'absolute',bottom:2,...row,gap:2,height:10,paddingHorizontal:3,borderRadius:5,backgroundColor:'rgba(16,26,43,0.78)'}}>
@@ -576,7 +577,7 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
               opacity:!canErase?.56:pressed&&still?.74:1})}>
             <Animated.View style={{transform:still?undefined:[{translateY:eraseShift}]}}>
               <IconFace size={low?46:58}>
-                <Pic name="icons/back" size={low?28:34}/>
+                <InterfaceMark name="erase" size={low?27:31}/>
               </IconFace>
             </Animated.View>
           </Pressable>

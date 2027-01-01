@@ -7,10 +7,10 @@ import {ridgeEarned,ridgeProgress,stationProgress,kilnEarned,kilnGoal,surveyProg
 import {prepareCheer,playCheer} from './sound'
 import {CostumePose} from './CostumePose'
 import {horizonSource} from './Realms'
-import {Back,navy} from './Chrome'
+import {Back} from './Chrome'
 import {Frame,useTimeline} from './Motion'
 import {art} from './art'
-import {T,Pic,Tap,CTA,row,center,spread,fill,white,gold,ink,useScreen} from './ui'
+import {T,Pic,Tap,CTA,row,center,spread,fill,useScreen} from './ui'
 
 type Props = {save:Save,initial?:number,collection:Family,setCollection:(on:Family)=>void,earned:boolean,equipped?:string,equip:(id:string)=>void,back:()=>void}
 const copy={
@@ -27,8 +27,19 @@ const copy={
    cheer:'Слави',compare:'Упореди',pet:'Пратилац',solo:'Један',hero:'Јунак',rest:'Мируј',wear:'Обуци',worn:'На јунаку',
    close:'Затвори гардеробу',done:'Готово',knight:'Витез',mage:'Чаробњак',rogue:'Одметник',barbarian:'Варвар'},
 }
-const pale='#BBE7FF'
+const navy='#101E39',blue='#233859',edge='#BDD1E92B',selectedBlue='#214957'
+const ivory='#FFF9EB',slate='#BDD1E9',mint='#66E4CE'
 type ViewMode='solo'|'pair'|'pet'
+
+// The row still opens previews. The lock describes the goal for wearing it.
+function Lock(){
+ return <View pointerEvents="none" style={{width:14,height:16,...center}}>
+   <View style={{width:10,height:9,borderRadius:6,borderColor:slate,borderWidth:1.8}}/>
+   <View style={{marginTop:-4,width:14,height:11,borderRadius:3,backgroundColor:slate,...center}}>
+     <View style={{width:2,height:5,borderRadius:1,backgroundColor:navy}}/>
+   </View>
+ </View>
+}
 
 // Replay restarts the pose only. Keep the backdrop and comparison controls mounted.
 function Pose({look,size,play}:{look:Outfit,size:number,play:boolean}){
@@ -44,7 +55,7 @@ function Stage({look,mode,height,play,locale,pick,panel}:{
  const {w,large}=useScreen()
  const paired=mode==='pair',pet=mode==='pet'
  const span=(panel??w)/(paired?2:1)
- // Narrow pairs keep the active name in the common title. A gold underline
+ // Narrow pairs keep the active name in the common title. A mint underline
  // marks the selected half without covering either model or its companion.
  const labelHeight=paired?(panel?4:large?48:42):0
  const size=Math.floor(Math.min(span*.98,(height-labelHeight)*.89))
@@ -70,8 +81,11 @@ function Stage({look,mode,height,play,locale,pick,panel}:{
        <CostumePose art={x.art} size={size}><Pose key={play} look={x} size={size} play={play>0}/></CostumePose>}
      </View>
     </View>
-    {paired&&<View style={{...center,width:span,height:labelHeight,backgroundColor:panel&&selected?gold:navy,paddingHorizontal:3}}>
-     {!panel&&<T verbatim title size={15} color={selected?gold:white}>{x.name[locale]}</T>}
+    {paired&&<View style={{...center,width:span,height:labelHeight,backgroundColor:panel&&selected?mint:navy,paddingHorizontal:3}}>
+     {!panel&&<>
+       <T verbatim title={selected} size={15} color={selected?mint:slate}>{x.name[locale]}</T>
+       {selected&&<View style={{position:'absolute',bottom:0,width:32,height:3,borderRadius:2,backgroundColor:mint}}/>}
+     </>}
     </View>}
    </View>
    return paired?<Tap key={x.id} verbatim label={x.name[locale]} selected={selected} testID={'petal-pair-'+x.index}
@@ -141,15 +155,19 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
  function tool(id:string,title:string,active:boolean|undefined,run:()=>void){
   return <Tap key={id} testID={'petal-'+id} label={title} verbatim selected={active} feedback="confirm"
     quiet={id==='cheer'&&voice!==undefined} onPress={run}
-    face={active?'gold':'blue'} style={{flex:wide&&id==='cheer' ? .74 : 1,minHeight:tools,paddingHorizontal:wide?1:5}}>
-    <T verbatim title size={short||w<370?15:17} color={active?ink:white}>{title}</T>
+    style={{...center,flex:wide&&id==='cheer' ? .74 : 1,minHeight:tools,borderRadius:13}}>
+    <View style={{...center,minHeight:tools}}>
+      {active&&<View pointerEvents="none" style={{...fill,margin:3,borderRadius:11,backgroundColor:selectedBlue,
+        borderWidth:1,borderColor:'#66E4CE66'}}/>}
+      <T verbatim size={short||w<370?15:17} color={active?mint:ivory}>{title}</T>
+    </View>
    </Tap>
  }
  const heading=<View onLayout={e=>measure(0,e.nativeEvent.layout.height)} style={{...row,minHeight:head,paddingHorizontal:5}}>
    <Back testID="petal-back" onPress={back}/>
    <View style={{flex:1,...center}} accessibilityLiveRegion="polite">
-    <T title verbatim testID="petal-title" size={tight?16:short||w<370?18:23} style={tight?{lineHeight:21}:undefined} color={white}>{pet?look.companion[locale]:look.name[locale]}</T>
-    <T verbatim size={15} color={gold} style={tight?{lineHeight:20}:undefined} testID={wide?'wardrobe-realm':undefined}>{subtitle}</T>
+    <T title verbatim testID="petal-title" size={tight?16:short||w<370?18:23} style={tight?{lineHeight:21}:undefined} color={ivory}>{pet?look.companion[locale]:look.name[locale]}</T>
+    <T verbatim size={15} color={slate} style={tight?{lineHeight:20}:undefined} testID={wide?'wardrobe-realm':undefined}>{subtitle}</T>
    </View>
    {!tight&&<Pic name={pet?look.art:look.pet} size={44}/>}
   </View>
@@ -160,43 +178,51 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
      const mascot=looks[sets[world].mascot].pet
      return <Tap key={label} testID={id} label={label} selected={active}
        onPress={()=>{if(!active){setCollection(world);play(0)}}}
-       feedback="confirm" quiet={active} style={{flex:1,height:44,justifyContent:'center',overflow:'hidden',
-         borderTopLeftRadius:12,borderTopRightRadius:12,backgroundColor:active?'#15466A':'#0A203F'}}>
-       <LinearGradient colors={active?['#286A86','#124565']:['#163657','#102A49']} style={{...row,gap:5,height:44,
-         borderBottomWidth:3,borderBottomColor:active?gold:'#214564'}}>
-         {compact?<Pic name={mascot} size={active?41:36}/>:<T title size={15} color={active?gold:pale}>{label}</T>}
-       </LinearGradient>
+       feedback="confirm" quiet={active} style={{...center,flex:1,height:44,borderRadius:13}}>
+       <View style={{...center,height:44}}>
+         {active&&<View pointerEvents="none" style={{...fill,marginVertical:2,borderRadius:12,backgroundColor:selectedBlue,
+           borderWidth:1,borderColor:'#66E4CE66'}}/>}
+         {compact?<Pic name={mascot} size={active?38:33}/>:<T title={active} size={15} color={active?mint:slate}>{label}</T>}
+         {active&&<View style={{position:'absolute',bottom:1,width:'46%',height:3,borderRadius:2,backgroundColor:mint}}/>}
+       </View>
      </Tap>
    })}
   </View>
- const actions=<View onLayout={e=>measure(1,e.nativeEvent.layout.height)} style={{...row,gap,marginVertical:gap,marginHorizontal:wide?2:0}}>
+ const divider=<View pointerEvents="none" style={{height:18,width:1,backgroundColor:edge}}/>
+ const actions=<View onLayout={e=>measure(1,e.nativeEvent.layout.height)} style={{...row,marginVertical:gap,marginHorizontal:wide?2:0,
+      backgroundColor:blue,borderRadius:14}}>
      {tool('compare',compare?c.solo:c.compare,compare,()=>setView(compare?'solo':'pair'))}
+     {divider}
      {tool('cheer',staticPose?c.rest:c.cheer,(calm||reduced)?staticPose:undefined,()=>{
        if(pet)view('solo')
        play(n=>staticPose?0:n+1)
      })}
+     {divider}
      {tool('companion',pet?c.hero:c.pet,pet,()=>setView(pet?'solo':'pet'))}
     </View>
+ // A mint outline follows the preview, even when locked. Only the worn outfit gets a crown.
  const outfits=[family[0].set,family[4].set].map(set=>{
      const keep=isRewardSet(set)
      const note=keep?(on?c.worn:earned?c.earned:reward):c.preview
      return <View key={set}>
       <View onLayout={e=>measure(keep?2:3,e.nativeEvent.layout.height)} style={{...spread,minHeight:line,paddingHorizontal:3,gap:4}}>
-       <T verbatim title color={white} size={short||w<370?15:18} style={{flexShrink:1,textAlign:'left'}}>{c[set]}</T>
-       {keep&&showGoal?<Pic name="games/locked" size={21}/>:
-        <T verbatim color={keep&&earned?'#8CEFC9':pale} size={15} style={{flexShrink:1,textAlign:'right'}}>{note}</T>}
+       <T verbatim title color={ivory} size={short||w<370?15:18} style={{flexShrink:1,textAlign:'left'}}>{c[set]}</T>
+       <View style={{...row,flexShrink:1,gap:5}}>
+         {keep&&!earned&&<Lock/>}
+         {!(keep&&showGoal)&&<T verbatim color={keep&&earned?mint:slate} size={15} style={{flexShrink:1,textAlign:'right'}}>{note}</T>}
+       </View>
       </View>
       <View style={{...row,gap}}>
        {family.filter(x=>x.set===set).map(x=>{
         const active=x.id===look.id,wearing=x.id===worn
         return <Tap testID={'petal-'+x.index} key={x.id} verbatim selected={active}
           label={[x.name[locale],c[x.role],x.companion[locale],wearing?c.worn:keep&&earned?c.earned:note].join(', ')}
-          onPress={()=>pick(x)} style={{height:tile,flex:1,...center}}>
-         <View style={{...center,height:tile}}>
-          <View style={fill}><Pic name={active?'controls/tile-gold':'controls/tile-ivory'}
-            size={tile} fit="stretch" style={{width:'100%'}}/></View>
-          <Pic name={x.art} size={tile*.87} style={{marginBottom:tile*.051}}/>
-          {wearing&&<Pic name="icons/crown" size={tile*.36} style={{position:'absolute',right:0,top:0}}/>}
+          onPress={()=>pick(x)} style={{height:tile,flex:1,...center,borderRadius:13}}>
+         <View pointerEvents="none" style={{...center,height:tile}}>
+          <View style={{...fill,borderRadius:13,backgroundColor:active?selectedBlue:keep?blue:'#1C304E',
+            borderWidth:active?2:1,borderColor:active?mint:edge}}/>
+          <Pic name={x.art} size={tile*.93}/>
+          {wearing&&<Pic name="icons/crown" size={Math.max(20,tile*.32)} style={{position:'absolute',right:1,top:1}}/>}
          </View>
         </Tap>
        })}
@@ -204,12 +230,12 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
      </View>
     })
  const footer=<View onLayout={e=>measure(4,e.nativeEvent.layout.height)} style={{...center,minHeight:foot,paddingHorizontal:inset,flexDirection:showGoal?'row':'column'}}>
-   {showGoal&&<T verbatim testID="wardrobe-goal" color={pale} size={15} style={{flex:1,lineHeight:20,marginHorizontal:3}}>{reward}</T>}
+   {showGoal&&<T verbatim testID="wardrobe-goal" color={slate} size={15} style={{flex:1,lineHeight:20,marginHorizontal:3}}>{reward}</T>}
    {wearable?<CTA testID="petal-equip" size={short?19:22} style={{width:'100%',minHeight:tight?44:short?54:64}}
     label={on?c.done:c.wear} accessibilityLabel={on?c.worn+'. '+c.done:c.wear+', '+look.name[locale]}
     onPress={()=>{if(on)back();else if(wearable)equip(look.id)}}/>:
     <Tap testID="petal-return" verbatim label={c.close} onPress={back} face="slate"
-     style={{width:showGoal?92:'100%',minHeight:tight?44:short?49:56}}><T verbatim title size={showGoal?15:18} color={white}>{close}</T></Tap>}
+     style={{width:showGoal?92:'100%',minHeight:tight?44:short?49:56}}><T verbatim size={showGoal?15:17} color={ivory}>{close}</T></Tap>}
   </View>
  if(wide)return <View testID="petal-wardrobe" style={{flex:1,flexDirection:'row',backgroundColor:navy}}>
   <View style={{width:panel}}>
@@ -217,7 +243,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
    <Stage {...{look,mode,height,locale,pick,panel}} play={cheer}/>
    {actions}
   </View>
-  <View style={{flex:1,backgroundColor:'#0A1E39'}}>
+  <View style={{flex:1,backgroundColor:navy}}>
    {tabs}
    <ScrollView bounces={false} contentContainerStyle={{paddingHorizontal:inset,flexGrow:1,justifyContent:'space-around'}}>
     {outfits}
@@ -229,8 +255,8 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
   {heading}
   {tabs}
   <ScrollView contentContainerStyle={{paddingBottom:gap}} bounces={false}>
-   {compact&&<View style={{...row,height:24,gap:8,justifyContent:'center',backgroundColor:'#122F4D'}}>
-     <T title size={15} color={gold} testID="wardrobe-realm">{sets[collection].title}</T>
+   {compact&&<View style={{...center,height:24,backgroundColor:navy}}>
+     <T size={15} color={mint} testID="wardrobe-realm">{sets[collection].title}</T>
    </View>}
    <Stage {...{look,mode,height,locale,pick}} play={cheer}/>
    <View style={{paddingHorizontal:inset}}>

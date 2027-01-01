@@ -26,10 +26,18 @@ const benefits=['Preview nearby targets','Reach across two friendly hexes','Add 
 const marks=[1,13,0,9,3,6]
 function Choice({label,id,active,pick,board=false}:{label:string,id?:string,active:boolean,pick:()=>void,board?:boolean}){
  const {large,w,h}=useScreen(),wide=w>=550&&h<530
- return <Tap label={label} testID={id} selected={active} face={active?'blue':'slate'}
-   style={{width:'49%',minHeight:wide?44:49,paddingHorizontal:wide?4:8,paddingVertical:wide?1:7}} onPress={pick}>
-   <T title size={wide?15:w<370||large?16:18} color={white}>{label}</T>
-   {active&&<Pic name={board?'icons/map':'icons/banner'} size={23} style={{position:'absolute',left:wide?-5:-14,top:wide?-4:-13}}/>}
+ const color=active?'#75EDDA':'#C7D9EF'
+ return <Tap label={label} testID={id} selected={active} onPress={pick}
+  style={{...center,width:'49%',minHeight:wide?44:48,paddingHorizontal:wide?4:8,paddingVertical:wide?1:6,
+   backgroundColor:active?'#1C4A58':board?'transparent':'#1B304D',borderRadius:board?12:14,
+   borderWidth:1.5,borderColor:active?'#63DCC7':board?'transparent':'#304661'}}>
+  <View style={{...row,width:'100%',gap:4}}>
+   {!board&&<View style={{...center,width:14,height:14,borderRadius:7,borderWidth:1.5,
+     borderColor:active?'#74F1DB':'#849BB4'}}>
+    {active&&<View style={{height:7,width:7,borderRadius:4,backgroundColor:'#74F1DB'}}/>}
+   </View>}
+   <T size={wide||w<370||large?15:17} color={color} style={{flexShrink:1,letterSpacing:-.2}}>{label}</T>
+  </View>
  </Tap>
 }
 export function Reaction({id,large=false}:{id:number,large?:boolean}){
@@ -91,7 +99,7 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
   send(n=>n+1);show(index>=6?index-6:null)
  }
  const campaign=<Option label={solo?'Solo campaign':'Crew territory'} tone={solo?'slate':'blue'} icon="icons/map" tid="campaign" note={w.tiles.length+' hexes · '+team.visible.length+' explored'} action={()=>go('War')}/>
- const boardSize=<View style={{...spread,alignItems:'stretch'}}>
+ const boardSize=<View style={{...spread,alignItems:'stretch',backgroundColor:'#0A162C',padding:wide?1:3,borderRadius:16}}>
      {[true,false].map(s=><Choice key={String(s)} board id={'board-'+(s?91:169)} label={(s?'91':'169')+' hexes'} active={small===s} pick={()=>{pick(0);changeSize(s)}}/>)}
     </View>
  const enlist=tight?<Tap raised testID="join" label={joinLabel} style={{minHeight:46,paddingHorizontal:16}} onPress={()=>join(picked,small)}>
@@ -155,7 +163,7 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
     </View>
     <View style={compact?{flex:1}:undefined}>
      <T title color={white} size={compact?20:29}>{capital?cap(preview):solo?'Pick a banner':w.landmark}</T>
-     <T color={gold} size={compact?15:17}>{summary}</T>
+     <T color={capital?gold:'#BDCFE7'} size={compact?15:17}>{summary}</T>
     </View>
    </View>}
    {live&&!capital&&<View testID="crew-members" style={{...row,flexWrap:'wrap',gap:6}}>

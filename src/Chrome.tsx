@@ -18,10 +18,11 @@ export function Plate({text,width=202}:{text:string,width?:number}){
 export function Clock({text,size=84}:{text:string,size?:number}){return <View style={{...center,width:size,height:size}}>
   <Pic name="icons/clock" size={size} style={{position:'absolute'}}/><T title size={size*.275} color={white} style={{letterSpacing:-.5}}>{text}</T>
  </View>}
+import {Resources} from './Resources'
 import {Tabs} from './Navigation'
 export {Tabs}
-type CompassProps={panel?:number,tiles:Plot[],size:number,phase:keyof typeof skies,score:number,name:string,land:string,banners:number,scouts:number,coins:number,headline?:string,details?:string,primary?:string,select?:(tile:Plot)=>void,go?:(name:string)=>void,start?:()=>void,children?:React.ReactNode,content?:React.ReactNode,sky?:React.ReactNode,heading?:React.ReactNode}
-export function Compass({tiles,size,phase,name,headline,land,score,banners,scouts,coins,select,go,start,primary,details,children,content,sky,heading,panel}:CompassProps){
+type CompassProps={actionIcon?:'icons/scout'|'icons/banner'|'ui/play',panel?:number,tiles:Plot[],size:number,phase:keyof typeof skies,score:number,name:string,land:string,banners:number,scouts:number,coins:number,headline?:string,details?:string,primary?:string,select?:(tile:Plot)=>void,go?:(name:string)=>void,start?:()=>void,children?:React.ReactNode,content?:React.ReactNode,sky?:React.ReactNode,heading?:React.ReactNode}
+export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,banners,scouts,coins,select,go,start,primary,details,children,content,sky,heading,panel}:CompassProps){
  const [painted,setPainted]=React.useState(false)
  const screen=useScreen(),{h,large}=screen,w=panel??screen.w,short=h<740,night=phase==='night'
  const compact=w<410||short||large
@@ -50,9 +51,6 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
      <ArrowFace forward={forward} size={38}/>
    </Tap>
  }
- const badge=(n:number,id:string)=><View testID={'map-'+id} style={{...row,backgroundColor:'#0A1D35EB',borderRadius:17,paddingRight:10,paddingLeft:2,borderColor:'#456483',borderTopColor:'#070F21',borderBottomColor:'#89A5B9',borderWidth:1.5,height:33,gap:2}}>
-    <Pic name={'icons/'+id} size={36} style={{marginLeft:-8}}/><T size={17} title color={white}>{n}{id==='banner'?' / 5':''}</T>
- </View>
  return <View style={{flex:1,overflow:'hidden'}}>
   {sky&&<LinearGradient pointerEvents="none" colors={skies[phase]} style={fill}/>}
   {sky??<Sky phase={phase}/>}
@@ -61,10 +59,7 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
   </MapReady.Provider>
   <Screen.Provider value={panel?{...screen,w:panel}:screen}>
   <View style={panel?{height:h,width:panel,alignSelf:'flex-end',backgroundColor:'#071830DE'}:{flex:1}} pointerEvents="box-none">
-  <View style={{...spread,paddingHorizontal:w<340?9:18,paddingTop:shallow?0:short?4:14}}>
-   {badge(banners,'banner')}{badge(scouts,'scout')}{badge(coins,'gold')}
-   <Tap label="Settings" style={center} onPress={()=>go?.('Settings')}><IconFace><Pic name="icons/gear" size={30}/></IconFace></Tap>
-  </View>
+  <Resources banner={banners} scout={scouts} gold={coins} settings={()=>go?.('Settings')}/>
   {heading}
   {!heading&&headline&&<View pointerEvents="none" style={{alignItems:night?'flex-start':'center',marginHorizontal:16,marginTop:3}}>
    {!short&&<T title color={night?gold:ink} size={15} style={{letterSpacing:1.65}}>{headline}</T>}
@@ -80,7 +75,7 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
    </ScrollView>
    <Tap raised label={primary??land} testID="attack" disabled={!painted} onPress={start} style={{minHeight:shallow?48:56}}>
     <View style={{...row,gap:4,width:'100%',paddingHorizontal:8}}>
-     <Pic name="icons/banner" size={24}/>
+     {actionIcon&&<Pic name={actionIcon} size={24}/>}
      <T title size={shallow?17:20} style={{flexShrink:1}}>{primary}</T>
     </View>
    </Tap>
@@ -91,23 +86,23 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
      <Tap raised label={primary??'Play'} testID="attack" disabled={!painted} onPress={start} style={{flex:1,height:52}}>
        <View testID="map-status" accessibilityLiveRegion="polite" style={{...center,paddingHorizontal:10,width:'100%'}}>
          <View style={{...row,gap:3}}>
-           <Pic name="icons/banner" size={20}/>
+           <Pic name="ui/play" size={22}/>
            <T title lines={1} size={16} style={{flexShrink:1,lineHeight:21}}>{primary==='Play '+land?land:primary??land}</T>
          </View>
          <T title lines={1} color="#52330A" size={15} style={{lineHeight:19}}>{target??('Beat '+score)}</T>
        </View>
      </Tap>
      {painted&&cycle(true)}
-   </View>:<LinearGradient pointerEvents={cycling?'box-none':'auto'} colors={[night?'#0D203B00':'#0D203B00',navy]} style={{paddingTop:cycling&&short?1:9,paddingHorizontal:20,paddingBottom:short?5:15}}>
-    <View style={cycling?{...row,alignSelf:'center',width:Math.min(w-14,460),minHeight:46,marginBottom:4,gap:4}:undefined}>
+   </View>:<LinearGradient pointerEvents={cycling?'box-none':'auto'} colors={['#0D203B00','#0F1E37E6',navy]} style={{paddingTop:cycling&&short?1:9,paddingHorizontal:20,paddingBottom:short?5:15}}>
+    <View style={cycling?{...row,alignSelf:'center',width:Math.min(w-14,460),minHeight:46,marginBottom:6,gap:4}:undefined}>
     {cycling&&painted&&cycle(false)}
-    <View testID="map-status" accessibilityLiveRegion={cycling?'polite':undefined} style={{...row,flexDirection:stacked?'column':'row',alignSelf:'center',backgroundColor:ink,borderRadius:14,paddingHorizontal:compact?11:16,paddingVertical:6,marginBottom:cycling?0:7,gap:stacked?1:9,...(cycling?{flex:1,paddingVertical:2,minHeight:42,justifyContent:'center',flexDirection:'column',gap:0}:null)}}>
+    <View testID="map-status" accessibilityLiveRegion={cycling?'polite':undefined} style={{...row,flexDirection:stacked?'column':'row',alignSelf:'center',backgroundColor:cycling?'#0B1C36F2':ink,borderRadius:17,paddingHorizontal:compact?11:16,paddingVertical:6,marginBottom:cycling?0:7,gap:stacked?1:9,...(cycling?{flex:1,paddingVertical:2,minHeight:42,justifyContent:'center',flexDirection:'column',gap:0}:null)}}>
      {!captureOnly&&<T title size={compact?15:17} color={white} style={{flexShrink:1}}>{land}</T>}
      <T title color={gold} size={compact?15:16} style={{flexShrink:1}}>{target??('Beat '+score)}</T>
     </View>
     {cycling&&painted&&cycle(true)}
     </View>
-    <CTA disabled={!painted} size={panel?18:24} style={panel?{minHeight:54}:undefined} label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon="icons/banner" onPress={start} testID="attack"/>
+    <CTA disabled={!painted} size={panel?18:24} style={panel?{minHeight:54}:undefined} label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon={cycling?'ui/play':actionIcon} onPress={start} testID="attack"/>
    </LinearGradient>}
   </View>}
   <Tabs go={go} compact={shallow}/>

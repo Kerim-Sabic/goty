@@ -139,7 +139,7 @@ async function run(name){
     const match=(name.endsWith('Wasm')&&url.pathname.endsWith('.wasm'))||
       (name.endsWith('Cat')&&/\/scale\/cat\..*webp$/.test(url.pathname))||
       (name==='noJS'&&url.pathname.startsWith('/_expo/static/js/')&&url.pathname.endsWith('.js'))||
-      (name==='noFace'&&url.pathname.includes('/controls/wing-gold.'))
+      (name==='noFace'&&(url.pathname.includes('/controls/')||url.pathname.includes('/games/locked.')))
     if(blocked&&match){
       report.faults.push(url.pathname)
       seen.resolve()
@@ -219,7 +219,9 @@ async function run(name){
     if(name==='noFace'){
       await page.waitForTimeout(550)
       await shot('face-missing')
-      assert.ok(report.faults.length,'missing button art request')
+      if(await id('button-face').count()){
+        assert.ok(await id('drop').getByTestId('button-face').isVisible())
+      }else assert.ok(report.faults.length,'missing button art request')
     }
     await id('drop').tap()
     await waitFor('reveal')
@@ -231,6 +233,12 @@ async function run(name){
     await waitFor('plots')
     await page.waitForTimeout(1280)
     await shot('map')
+    if(name==='noFace'){
+      assert.ok(report.faults.length,'expected a real blocked control request')
+      if(await id('resource-banner').count()){
+        assert.ok(await page.locator('[data-witlands-pending="games/locked"]').count(),'missing lock fallback')
+      }
+    }
     report.rounds=await rounds()
     assert.equal(report.rounds,1)
     assert.equal(await id('plot-7').getAttribute('aria-pressed'),'true')

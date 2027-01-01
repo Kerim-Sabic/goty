@@ -49,12 +49,12 @@ export function Titlebar({label,back,tail}:{label:string,back:()=>void,tail?:Rea
  </View>
 }
 export function Option({label,action,note,icon,tid,disabled,tone='slate'}:{label:string,action:()=>void,note?:string,icon?:string,tid?:string,disabled?:boolean,tone?:'blue'|'slate'|'danger'}){
- return <Tap face={tone} label={label} testID={tid} onPress={action} disabled={disabled} style={{minHeight:54,marginVertical:2}}>
-   <View style={{...spread,width:'100%',paddingHorizontal:15,paddingTop:note?11:7,paddingBottom:note?17:10,gap:10}}>
+ return <Tap face={tone} label={label} hint={note} testID={tid} onPress={action} disabled={disabled} style={{minHeight:54,marginVertical:2}}>
+   <View style={{...spread,width:'100%',paddingHorizontal:15,paddingVertical:note?11:7,gap:10}}>
     {icon&&<Pic name={icon} size={40}/>}
     <View style={{flex:1,minWidth:0,gap:1}}>
-      <T size={18} title color={white} style={{textAlign:'left'}}>{label}</T>
-      {note&&<T size={15} color={tone==='danger'?white:'#D9EFFF'} style={{textAlign:'left'}}>{note}</T>}
+      <T size={17} color={white} style={{textAlign:'left'}}>{label}</T>
+      {note&&<T size={15} color={tone==='danger'?white:'#BED0E7'} style={{textAlign:'left'}}>{note}</T>}
     </View>
     <Pic name="icons/back" size={21} style={{transform:[{rotate:'180deg'}]}}/>
    </View>
@@ -62,10 +62,10 @@ export function Option({label,action,note,icon,tid,disabled,tone='slate'}:{label
 }
 function CollectionLink({label,icon,note,tid,action,ready=false}:{label:string,icon:string,note:string,tid:string,action:()=>void,ready?:boolean}){
  const {h}=useScreen(),small=h<690
- return <Tap face={ready?'gold':'blue'} label={label} testID={tid} onPress={action} style={{flex:1,justifyContent:'flex-start'}}>
-   <View style={{...center,width:'100%',paddingHorizontal:8,paddingBottom:small?19:20,gap:1}}>
-     <Pic name={icon} size={small?44:54} style={{marginTop:small?-12:-14}}/>
-     <T title color={ready?ink:white} size={small?16:18}>{label}</T>
+ return <Tap face={ready?'gold':'slate'} label={label} testID={tid} onPress={action} style={{flex:1,justifyContent:'flex-start'}}>
+   <View style={{...center,width:'100%',paddingHorizontal:8,paddingVertical:small?7:10,gap:1}}>
+     <Pic name={icon} size={small?35:40}/>
+     <T color={ready?ink:white} size={small?16:17}>{label}</T>
      <T color={ready?ink:'#E2F2FF'} size={15}>{note}</T>
    </View>
  </Tap>
@@ -100,7 +100,12 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
    if(picking)go('War')
  }
  const levels=heroLevel(save.xp)
- const level=<T color={gold} title size={wide?15:17} style={{textShadowColor:ink,textShadowOffset:{width:0,height:1},textShadowRadius:4}}>LEVEL {levels}   ·   {save.xp%250} / 250 XP</T>
+ const level=<View style={{...center,gap:4}}>
+  <T color="#DBE8F7" size={wide?15:16}>LEVEL {levels}   ·   {save.xp%250} / 250 XP</T>
+  {!wide&&<View style={{overflow:'hidden',backgroundColor:'#33516F',width:150,height:4,borderRadius:3}}>
+   <View style={{backgroundColor:'#78E8D1',width:(save.xp%250)*.6,height:4,borderRadius:3}}/>
+  </View>}
+ </View>
  const model=<Tap testID="hero-pose" label={still&&held?{en:'Rest',bs:'Miruj',hr:'Miruj',sr:'Мируј'}[save.locale]:'Celebrate'}
     selected={still?held:undefined} onPress={()=>{if(still)hold(v=>!v);else cheer(pose+1);fx('good-hit')}}>
    {still&&held&&artwork[wearing.cheer]?<Frame name={wearing.cheer} index={6} size={size}/>:
@@ -119,19 +124,31 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
  const previous=<Tap label="Previous outfit" style={center} onPress={()=>step(-1)}><ArrowFace/></Tap>
  const next=<Tap label="Next outfit" style={center} onPress={()=>step(1)}><ArrowFace forward/></Tap>
  const detail=<View accessibilityLiveRegion="polite" style={{flex:wide?undefined:1,width:wide?'100%':undefined}}><T color={white} title size={wide?16:compact?20:24}>{wearing?wearing.name[save.locale]:skin===17?'First Flight':outfits[skin]??monthlyNames[skin-5]}</T>
-   <T color={gold} size={15}>{equipped?'Equipped':owned?'In wardrobe':skin===4?'Shop exclusive':'Earned in the free chest'}</T></View>
+   <T color={equipped?'#7BE6D3':gold} size={15}>{equipped?'Equipped':owned?'In wardrobe':skin===4?'Shop exclusive':'Earned in the free chest'}</T></View>
  const select=(picking||!equipped)&&<CTA size={wide?17:compact&&large?20:24} style={wide?{minHeight:46}:undefined} label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>
  const wardrobeName=({en:'Island wardrobe',bs:'Otočka garderoba',hr:'Otočni ormar',sr:'Острвска гардероба'})[save.locale]
  const wardrobeArt=keeper?.art??(save.bridge?"petalreach/0":"cloudbreak-wear/0")
  const chestNote=ready?'Ready to open':save.opened===12?'Collection complete':until
  const discoveries=save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')
  const links=<>
+   {compact&&!wide?<Tap face={ready?'gold':'slate'} label="Outfit chest" hint={translate(save.locale,chestNote)}
+    testID="chest" style={{minHeight:52,marginVertical:3}} onPress={()=>go('Treasure')}>
+    <View style={{...row,width:'100%',gap:8,paddingHorizontal:14,paddingVertical:6}}>
+     <Pic name="treasure/closed" size={37}/>
+     <View style={{flex:1}}>
+      <T color={ready?ink:white} size={16} style={{textAlign:'left'}}>Outfit chest</T>
+      <T color={ready?ink:'#BED0E7'} size={15} style={{textAlign:'left'}}>{chestNote}</T>
+     </View>
+     <Pic name="icons/back" size={21} style={{transform:[{rotate:'180deg'}]}}/>
+    </View>
+   </Tap>:null}
    {wide?<Option icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>:<>
-    <View style={{flexDirection:'row',gap:10,marginTop:compact?18:23,marginBottom:10}}>
+    {!compact&&<View style={{flexDirection:'row',gap:10,marginTop:14,marginBottom:7}}>
      <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={chestNote} action={()=>go('Treasure')}/>
      <CollectionLink icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>
-    </View>
+    </View>}
     <Option icon={wardrobeArt} label={wardrobeName} note={keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>
+     {compact&&<Option icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>}
    </>}
    <Option icon="icons/medal" label="My ranks" note={save.rounds+(save.rounds===1?' round played':' rounds played')} action={()=>go('Ranks')}/>
    <Option icon="icons/crown" label="Season rewards" note={pin?.title} action={()=>go('Pass')}/>

@@ -583,7 +583,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const sideControls=wide&&(page==='Round'||page==='RouteRound'||page==='Session'&&!!ticket&&
    ['lockpick','line','touchdown','nobody','top','perfect','lasso','scale'].includes(ticket.id))
  const split=sideControls||wide&&(page==='Map'||page==='Play'||page==='Results'||page==='Verify'||
-   page==='Crew'||page==='Capital'||page==='Hero'||page==='Treasure'||page==='PetalWardrobe')
+   page==='Crew'||page==='Capital'||page==='Hero'||page==='Treasure'||page==='PetalWardrobe'||page==='Settings')
  const w=split?Math.min(width,990):screen.w
  // Leave visual-viewport resizing to the text entry game. Other portrait
  // boards on a shallow window can scroll instead of hiding their controls.
@@ -1306,21 +1306,26 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
     {(world?[0,10,11]:[0]).map(id=><Terrace key={id} traveller={traveller} tile={tiles[id]} side={side}/>)}
    </Island>
   </View>}>
-   <View style={{...spread,paddingHorizontal:split||w<360?7:14}}>
-   {offer?<Tap face="blue" testID="first-lock" label="Lockpick" onPress={()=>pick(13)} style={{width:48}}><Pic name="games/locked" size={31}/></Tap>:world===1&&project?<Tap face={allScores?'gold':'slate'} selected={allScores} testID="map-scores" label={words('scores')} onPress={()=>toggleScores(!allScores)} style={{paddingHorizontal:9}}><T verbatim title size={15} color={allScores?ink:white}>{words('scores')}</T></Tap>:<Tap face="blue" label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,paddingHorizontal:10,gap:4}}>{!split&&w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>}
-   {offer&&<Tap testID="map-canal" label={words('pipBridge')} verbatim hint={words('measure')} face="blue" onPress={()=>{
+  <View pointerEvents="box-none" style={{...row,alignSelf:'center',width:Math.min(510,(split?w-mapWidth:w)-12),gap:narrowActions||w<360?5:9}}>
+   {offer?<Tap face="slate" testID="first-lock" label="Lockpick" onPress={()=>pick(13)} style={{width:44}}><Pic name="games/locked" size={26}/></Tap>:world===1&&project?<Tap face={allScores?'gold':'slate'} selected={allScores} testID="map-scores" label={words('scores')} onPress={()=>toggleScores(!allScores)} style={{paddingHorizontal:9}}><T verbatim title size={15} color={allScores?ink:white}>{words('scores')}</T></Tap>:<Tap face="blue" label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,paddingHorizontal:10,gap:4}}>{!split&&w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>}
+   {offer&&<Tap testID="map-canal" label={words('pipBridge')} verbatim hint={words('measure')} face="slate" onPress={()=>{
      track('crossing_chosen',{game:'scale',mode:'practice'});go('Survey')
-   }} style={{paddingHorizontal:narrowActions?6:9}}>
+   }} style={{paddingHorizontal:narrowActions?6:11}}>
      <View style={{...row,gap:3}}>
-      {w>=360&&!split&&<PetalStage width={50} compact finish="jade" progress={3}/>}
+      {w>=360&&!split&&<PetalStage width={40} compact finish="jade" progress={3}/>}
       <T color="#A4FFEE" title verbatim size={narrowActions||w<360?15:16}>{words('pipBridge')}</T>
      </View>
    </Tap>}
    {score==null&&world===1&&<Tap face="blue" testID="map-expedition" label={words(built(traveller.bridge)===3?'visit':'title')} onPress={()=>go('Expedition')} style={{paddingHorizontal:10}}><T verbatim title color={white} size={15}>{words('bridge')}{project?' '+built(traveller.bridge)+'/3':''}</T></Tap>}
-   {score!=null&&<Tap face="blue" label="Share" testID="share-win" onPress={()=>go('Share')} style={center}><View style={{...center,paddingHorizontal:narrowActions?8:12}}><T color={white} title size={narrowActions?15:16}>Share</T></View></Tap>}
-   <Tap face="blue" testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
+   {score!=null&&<Tap face="slate" label="Share" testID="share-win" onPress={()=>go('Share')} style={center}>
+     <View style={{...row,paddingHorizontal:10,gap:5}}>
+      <Pic name="ui/share" size={23}/>
+      {!narrowActions&&(!offer||!large&&w>=414)&&<T color={white} size={15}>Share</T>}
+     </View>
+    </Tap>}
+   <Tap face="slate" testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
     <View style={{...row,paddingHorizontal:10,gap:4}}>
-     {(narrowActions||offer||!split&&w>=360)&&<Pic name="icons/map" size={offer?30:25}/>}{!narrowActions&&(!offer||w>=500)&&<T title color={white} size={16}>War map</T>}
+     {(narrowActions||offer||!split&&w>=360)&&<Pic name="ui/war" size={26}/>}{!narrowActions&&(!offer||w>=500&&!large)&&<T title color={white} size={16}>War map</T>}
     </View>
    </Tap></View>
   </Compass></View>

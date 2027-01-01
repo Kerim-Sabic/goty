@@ -46,7 +46,7 @@ function retryScreen(){
   status.textContent = reason
   status.setAttribute('role','alert')
   const button = document.createElement('button')
-  button.style.cssText = 'cursor:pointer;font:800 18px system-ui,sans-serif;border:none;border-bottom:5px solid #D99400;background:#FFC21A;color:#101A2B;border-radius:16px;padding:15px 30px'
+  button.style.cssText = 'cursor:pointer;font:800 18px system-ui,sans-serif;border:none;border-bottom:3px solid #EE9E32;background:#FFD46B;color:#101A2B;border-radius:16px;padding:15px 30px'
   button.textContent = retry
   button.onclick = () => window.location.reload()
   screen.append(title, status, button)
@@ -71,15 +71,9 @@ async function bootGraphics(){
 // download. The browser drops these small local silhouettes on image load.
 function initialIcons(){
   const symbols:Record<string,string>={
-    'icons/back':'<path d="M5 14 16 3v7h11v8H16v7Z"/>',
     'icons/map':'<path d="M3 7 11 3l10 4 8-4v22l-8 4-10-4-8 4Z" fill="#6DE9C5"/><path d="M11 4v20m10-16v20" fill="none"/><circle cx="18" cy="14" r="4" fill="#FF7060"/>',
-    'icons/gear':'<path d="M13 2h6l1 5 5-2 3 5-4 4 5 2-1 6-5 0 1 5-6 3-3-5-4 4-5-4 2-5-6-1v-6l6-1-2-5 5-3 3 4Z"/><circle cx="16" cy="16" r="5" fill="#19365A"/>',
     'games/locked':'<path d="M9 15v-5a7 7 0 0 1 14 0v5" fill="none" stroke="white" stroke-width="4"/><rect x="5" y="13" width="22" height="16" rx="4"/><path d="M16 18v6" stroke-width="4"/>',
-    'icons/banner':'<path d="M8 29V4" stroke="#FFF4BA" stroke-width="3"/><path d="M9 5h19l-5 6 5 7H9Z" fill="#FF5A60"/>',
-    'icons/scout':'<path d="m5 19 19-14 6 9L8 25Z" fill="#FFCC58"/><circle cx="24" cy="10" r="6" fill="#87EFFF"/>',
-    'icons/gold':'<circle cx="16" cy="16" r="12"/><path d="m16 9 5 7-5 7-5-7Z" fill="#D07812" stroke="none"/>',
     'controls/coin-gold':'<circle cx="16" cy="16" r="14" stroke="#AB610B"/><circle cx="16" cy="16" r="12" stroke="#FFF1A9"/>',
-    'controls/coin-blue':'<circle cx="16" cy="16" r="14" fill="#1B3963" stroke="#F9C648"/>',
   }
   return Object.entries(symbols).map(([name,shape])=>{
     const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#FFD057" stroke="#10203C" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'+shape+'</svg>'
@@ -95,10 +89,6 @@ export function prepareRenderer(ready: () => void) {
     css.id='witlands-controls'
     css.textContent=`
       ${initialIcons()}
-      .witlands-button{isolation:isolate}
-      .witlands-button::before{content:"";position:absolute;inset:7% 5px 8%;z-index:-1;
-        border-radius:12px;background:linear-gradient(#FFFFFF28,transparent 64%,#00000016),var(--face);
-        box-shadow:inset 0 2px #FFFFFF33,inset 0 -3px #0000002A}
       :is(button,[role=button],[role=switch],[role=slider],[role=tab],[role=link],input){touch-action:manipulation;scroll-margin:5px}
       :is(button,[role=button],[role=switch],[role=slider],[role=tab],[role=link],input,[tabindex]):focus-visible{
         outline:3px solid #FFF5B3!important;outline-offset:-2px;box-shadow:0 0 0 3px #102541,0 0 0 5px #FFF5B3!important;z-index:2}

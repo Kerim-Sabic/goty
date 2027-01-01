@@ -4,6 +4,7 @@ import {Asset} from 'expo-asset'
 import {LinearGradient} from 'expo-linear-gradient'
 import {translate} from './words'
 import type {Locale} from '../packages/game-core/common'
+import {Mark} from './Mark'
 import {art} from './art'
 export const ink='#101A2B',gold='#FFC21A',white='#FFFFFF', well='#EEF3FA',coral='#FF5B4A',crimson='#C81E3A',mint='#17B890'
 export const colors=[coral,'#6C4DF6',mint,'#1369C4','#F28C28','#A4DE02','#FF4F9A','#00A6C7']
@@ -34,7 +35,18 @@ function controlUrl(source:number){
   return url
 }
 export function Pic({name,size=36,style,fit='contain'}:{name:string,size?:number,style?:ViewStyle,fit?:'contain'|'cover'|'stretch'}){
-  if(Platform.OS==='web'&&art[name]&&(name.startsWith('controls/')||name.startsWith('icons/')||name==='games/locked')){
+  if(name==='icons/scout'||name==='icons/banner'||name==='icons/gold'){
+   return <Mark name={name==='icons/scout'?'scout':name==='icons/banner'?'banner':'gold'} size={size} style={style}/>
+ }
+ if(name==='icons/back')return <View pointerEvents="none" style={{...center,width:size,height:size,...style}}>
+   <View style={{width:size*.4,height:size*.4,borderColor:'#C3D8EC',borderRadius:1,
+    borderLeftWidth:2.4,borderBottomWidth:2.4,transform:[{rotate:'45deg'}]}}/>
+ </View>
+ if(name==='icons/gear')return <Mark name="gear" size={size*.85} style={style}/>
+ if(name==='ui/play')return <Mark name="playInk" size={size*.76} style={style}/>
+ if(name==='ui/share')return <Mark name="share" size={size} style={style}/>
+ if(name==='ui/war')return <Mark name="war" size={size} style={style}/>
+ if(Platform.OS==='web'&&art[name]&&(name.startsWith('controls/')||name.startsWith('icons/')||name==='games/locked')){
     return <View key={name} {...{dataSet:{witlandsPending:name}}} style={{width:size,height:size,overflow:'hidden',...style}}>
       <img alt="" draggable={false} src={controlUrl(art[name])}
         onLoad={event=>event.currentTarget.parentElement?.removeAttribute('data-witlands-pending')}
@@ -44,62 +56,61 @@ export function Pic({name,size=36,style,fit='contain'}:{name:string,size?:number
   }
   return <Image accessible={false} source={art[name]} resizeMode={fit} fadeDuration={0} style={{width:size,height:size,...style} as any}/>
 }
-// Single-piece castings keep their fasteners and bevels at game-specific aspect ratios.
-export type Casting='stone-bone'|'stone-gold'|'tile-ivory'|'tile-gold'|'key-ivory'|'key-gold'|'key-amethyst'|'key-slate'|'answer-ruby'|'answer-ocean'
+// The key light is shared across the keyboard, rope tiles, siege stones
+// and comparison cards. Their own gesture handlers still drive the travel.
+const pieces={
+ 'key-ivory':['#F5F8FF','#E3EAF5','#96ACC5'],
+ 'key-gold':['#FFE38A','#FFCC54','#D28926'],
+ 'key-amethyst':['#936ADC','#7248BC','#4B2C8F'],
+ 'key-slate':['#344865','#243854','#172841'],
+ 'tile-ivory':['#FFFDF2','#FFF1D4','#D1AB76'],
+ 'tile-gold':['#FFE485','#FFCB46','#CB822C'],
+ 'stone-bone':['#FBF6E9','#E4DDCB','#97938A'],
+ 'stone-gold':['#FFE693','#FFCD50','#C7872F'],
+ 'answer-ruby':['#CF3A56','#AD2448','#7B1C3D'],
+ 'answer-ocean':['#336EBE','#1F54A2','#123871'],
+} as const
+export type Casting=keyof typeof pieces
 export function CastingFace({name}:{name:Casting}){
- return <View pointerEvents="none" style={fill}>
-  <Image accessible={false} source={art['controls/'+name]} resizeMode="stretch" fadeDuration={0} style={{width:'100%',height:'100%'}}/>
+ const [lit,base,edge]=pieces[name]
+ const key=name.startsWith('key'),answer=name.startsWith('answer')
+ const radius=key?8:answer?19:13
+ return <View pointerEvents="none" style={{...fill,backgroundColor:edge,borderRadius:radius}}>
+  <LinearGradient colors={[lit,base]} style={{...fill,bottom:key?2:3,borderRadius:radius,backgroundColor:base,
+    borderColor:answer?'#FFFFFF41':'#FFFFFF4D',borderWidth:1}}/>
  </View>
 }
 export type ButtonTone='gold'|'blue'|'slate'|'danger'|'disabled'
-// The lettering must work even if a button texture never arrives. Paint a
-// slightly inset core behind all three slices so it stays inside the bevel.
-const buttonBases:Record<ButtonTone,string>={
- gold:'#FFCA38',blue:'#233E65',slate:'#2D4359',danger:'#922E44',disabled:'#ADBFCE',
-}
-// Forged hardware is lit in Blender with the same sky as the island props.
-// Keep the two end caps at full resolution. Only the undecorated middle
-// scales horizontally, including at larger accessibility text sizes.
+// A single continuous surface follows the measured text, including wrapped
+// labels. The material is present on the first frame, even without artwork.
+const finishes={
+ gold:{light:'#FFDF7C',base:'#FFC448',edge:'#EE9E32',line:'#FFF1B988'},
+ blue:{light:'#304B70',base:'#223857',edge:'#10233E',line:'#BCDFFF3D'},
+ slate:{light:'#253B58',base:'#1C304B',edge:'#11243C',line:'#BDD9FF2B'},
+ danger:{light:'#BA4357',base:'#972E45',edge:'#651F35',line:'#FFBDCB66'},
+ disabled:{light:'#B4C7D9',base:'#91AAC1',edge:'#6D889E',line:'#FFFFFF45'},
+} as const
 export function ButtonSurface({tone='blue',primary=false}:{tone?:ButtonTone,primary?:boolean}){
- const name=primary&&tone==='gold'?'wing-gold':'bar-'+tone
- const source=art['controls/'+name]
- const edge=primary?28:19
- // Paint the same three slices directly in their clipping boxes on web.
- // A 9-unit casting has one cap on each end and seven stretchable units.
- if(Platform.OS==='web'){
-   const paint:React.CSSProperties={backgroundImage:'url("'+controlUrl(source)+'")',backgroundRepeat:'no-repeat'}
-   const cap={...paint,width:'22%',maxWidth:edge,backgroundSize:'900% 100%'}
-   const base:React.CSSProperties&{'--face':string}={'--face':buttonBases[tone]}
-   return <div className="witlands-button" aria-hidden style={{...base,position:'absolute',inset:0,display:'flex',pointerEvents:'none'}}>
-     <div style={cap}/>
-     <div style={{...paint,flex:1,margin:'0 -0.65px',backgroundPosition:'center',backgroundSize:'128.5714% 100%'}}/>
-     <div style={{...cap,backgroundPosition:'right'}}/>
-   </div>
- }
- return <View pointerEvents="none" style={{...fill,flexDirection:'row'}}>
-   <View style={{width:'22%',maxWidth:edge,overflow:'hidden'}}>
-    <Image accessible={false} source={source} resizeMode="stretch" fadeDuration={0}
-     style={{position:'absolute',left:0,top:0,width:'900%',height:'100%'}}/>
-   </View>
-   <View style={{flex:1,marginHorizontal:-.65,overflow:'hidden'}}>
-    <Image accessible={false} source={source} resizeMode="stretch" fadeDuration={0}
-     style={{position:'absolute',left:'-14.2857%',top:0,width:'128.5714%',height:'100%'}}/>
-   </View>
-   <View style={{width:'22%',maxWidth:edge,overflow:'hidden'}}>
-    <Image accessible={false} source={source} resizeMode="stretch" fadeDuration={0}
-     style={{position:'absolute',right:0,top:0,width:'900%',height:'100%'}}/>
-   </View>
+ const {light,base,edge,line}=finishes[tone]
+ const radius=primary?20:14,depth=primary?3:1
+ return <View pointerEvents="none" testID={primary?'button-face':undefined}
+  style={{...fill,borderRadius:radius,backgroundColor:edge,
+    boxShadow:primary?'0 5px 11px rgba(4,12,31,0.21)':'0 2px 4px rgba(4,12,31,0.14)'}}>
+  <LinearGradient colors={[light,base]} start={{x:.45,y:0}} end={{x:.55,y:1}}
+   style={{...fill,bottom:depth,borderRadius:radius,backgroundColor:base,borderColor:line,borderWidth:1}}/>
  </View>
 }
 export function IconFace({size=42,active=false,children}:{size?:number,active?:boolean,children?:React.ReactNode}){
- return <View pointerEvents="none" style={{...center,alignSelf:'center',width:size,height:size}}>
-  <Pic name={active?'controls/coin-gold':'controls/coin-blue'} size={size} style={{position:'absolute'}}/>
-  <View style={{...center,paddingBottom:size*.075}}>{children}</View>
+ return <View pointerEvents="none" style={{...center,alignSelf:'center',width:size,height:size,borderRadius:size*.5,
+   backgroundColor:active?'#214957':'#1B3051EF',borderWidth:active?2:1,borderColor:active?'#75ECE0':'#B6DFFF38',
+   boxShadow:'0 2px 5px rgba(4,11,30,0.17)'}}>
+   {children}
  </View>
 }
 export function ArrowFace({forward=false,size=42}:{forward?:boolean,size?:number}){
  return <IconFace size={size}>
-  <Pic name="icons/back" size={size*.71} style={{transform:[{rotate:forward?'180deg':'0deg'}]}}/>
+  <View style={{width:size*.28,height:size*.28,borderRadius:1.5,borderColor:'#F1F7FF',
+    borderTopWidth:3,borderRightWidth:3,transform:[{translateX:(forward?-1:1)*size*.045},{rotate:forward?'45deg':'225deg'}]}}/>
  </IconFace>
 }
 type TapProps={face?:ButtonTone,onPress?:()=>void,onFocus?:()=>void,children:React.ReactNode,style?:ViewStyle,label:string,
@@ -111,7 +122,7 @@ export function Tap({face,onPress,onFocus,children,style,label,disabled=false,te
   const value=useRef<Animated.Value|null>(null)
   const shift=value.current??(value.current=new Animated.Value(0))
   const still=reduced||calm
-  const depth=feedback==='tab'?0:raised?2.5:1
+  const depth=feedback==='tab'?0:raised?2:1
   const press=()=>{
     if(!quiet&&feedback!=='confirm')tap(feedback==='back'?'back':'button')
     if(!still&&depth)Animated.timing(shift,{toValue:depth,duration:raised?70:60,useNativeDriver:native}).start()
@@ -127,22 +138,22 @@ export function Tap({face,onPress,onFocus,children,style,label,disabled=false,te
     {...(Platform.OS==='web'&&selected!=null?{'aria-pressed':selected}:{})}
     accessibilityHint={hint} accessibilityLabel={lang&&!verbatim?translate(lang,label):label} disabled={disabled}
     onFocus={onFocus} onPressIn={press} onPressOut={release} onPress={()=>{if(!quiet&&feedback==='confirm')tap('button');onPress?.()}}
-    style={({pressed})=>({minHeight:44,minWidth:44,...(shaped?{...center,borderRadius:raised?19:12}:{}),
+    style={({pressed})=>({minHeight:44,minWidth:44,...(shaped?{...center,borderRadius:raised?20:14}:{}),
       opacity:disabled&&!raised?.66:pressed?(still?.74:raised?.97:.84):1,...style})}>
     {shaped&&<Animated.View pointerEvents="none" style={{...fill,transform:still?undefined:[
      {translateY:shift.interpolate({inputRange:[0,depth||1],outputRange:[0,depth*.5]})},
      {scaleY:shift.interpolate({inputRange:[0,depth||1],outputRange:[1,1-depth/(raised?64:44)]})}]}}>
      <ButtonSurface tone={disabled?raised?'disabled':'slate':face??'gold'} primary={raised}/>
     </Animated.View>}
-    <Animated.View style={{alignSelf:'stretch',...(shaped?{...center,paddingBottom:raised?4:3}:{}),
+    <Animated.View style={{alignSelf:'stretch',...(shaped?{...center,paddingBottom:raised?3:1}:{}),
      transform:disabled||still?undefined:[{translateY:shift}]}}>{children}</Animated.View>
   </Pressable>
 }
-export function CTA({label,accessibilityLabel,onPress,disabled,icon,style,testID,size=24,quiet}:{quiet?:boolean,label:string,accessibilityLabel?:string,onPress?:()=>void,disabled?:boolean,icon?:string,style?:ViewStyle,testID?:string,size?:number}){
+export function CTA({label,accessibilityLabel,onPress,disabled,icon,style,testID,size=22,quiet}:{quiet?:boolean,label:string,accessibilityLabel?:string,onPress?:()=>void,disabled?:boolean,icon?:string,style?:ViewStyle,testID?:string,size?:number}){
   return <Tap raised quiet={quiet} feedback={testID&&/^(shop-action|restore|dominion-bundle)$/.test(testID)?'confirm':undefined} label={accessibilityLabel??label} style={{minHeight:64,...style}} onPress={onPress} disabled={disabled} testID={testID}>
     <View style={{...row,paddingVertical:8,paddingHorizontal:24,gap:7,width:'100%'}}>
       {icon&&<Pic name={icon} size={31} style={disabled?{opacity:.65}:undefined}/>}
-      <T title size={size} color={disabled?'#193049':ink} style={{flexShrink:1,textShadowColor:disabled?'#B5C7D555':'#FFF3AED9',textShadowOffset:{width:0,height:1.2},textShadowRadius:0}}>{label}</T>
+      <T title size={size} color={disabled?'#193049':ink} style={{flexShrink:1}}>{label}</T>
     </View>
   </Tap>
 }
