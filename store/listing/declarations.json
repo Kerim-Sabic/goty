@@ -18,7 +18,9 @@
       { "file": "src/Nobody.tsx", "has": "The 100 people are simulated. We estimate each answer separately, so the hands can overlap." },
       { "file": "src/Nobody.tsx", "has": "Each account adds one vote for its first match on this question in this language." },
       { "file": "packages/game-core/nobody.ts", "has": "return points(100*(PRIOR_WEIGHT*prior+same)/(PRIOR_WEIGHT+total))" },
-      { "file": "packages/game-core/nobody.ts", "has": "score:pick?100-pick.hands:0" } ] },
+      { "file": "packages/game-core/nobody.ts", "has": "score:pick?100-pick.hands:0" },
+      { "file": "packages/game-core/rare.ts", "has": "hands:100-discoveryPoints(x,r.locale,c.answers.length,counts[x.qid]??0,sample," },
+      { "file": "packages/game-core/rare.ts", "has": "score:pick?100-pick.hands:0" } ] },
     { "claim": "Lockpick: a five-letter word opens the vault", "evidence": [
       { "file": "packages/game-core/lockpick.ts", "has": "A vault hides a five-letter word" } ] },
     { "claim": "Touchdown: spin the globe and steer a parachute to a place", "evidence": [
@@ -27,7 +29,10 @@
     { "claim": "Lasso: rope four words that belong together", "evidence": [
       { "file": "src/Lasso.tsx", "has": "'All four bundled!'" } ] },
     { "claim": "One Line: fill the board with a single line", "evidence": [
-      { "file": "README.md", "has": "fill the board in One Line" },
+      { "file": "src/Line.tsx", "has": "fill:'Fill every square'" },
+      { "file": "packages/game-core/line.ts", "has": "if (path.length !== n) return false" },
+      { "file": "packages/game-core/line.ts", "has": "if (seen[curr]) return false" },
+      { "file": "packages/game-core/line.ts", "has": "if (!isOrthogonalNeighbor(cols, rows, prev, curr)) return false" },
       { "file": "src/Line.tsx", "has": "'Line complete!'" } ] },
     { "claim": "Perfect: draw a circle, cut a shape in half, stop a watch on time", "evidence": [
       { "file": "src/Perfect.tsx", "has": "'Chalk circle'" },
