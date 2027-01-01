@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { View, Pressable, Text, Platform, AppState } from 'react-native'
 import {
   Canvas,
@@ -631,6 +631,7 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
   const [moves, setMoves] = useState<Array<PerfectMove | null>>([null, null, null])
   const [evals, setEvals] = useState<Array<PracticeEvaluation | null>>([null, null, null])
   const [stageBox, setStageBox] = useState({ w: w - 20, h: Math.max(240, h - 320) })
+  const stage = useRef<React.ComponentRef<typeof View>>(null)
 
   const currentTest = activeTests[step]
   const currentEval = evals[step]
@@ -707,6 +708,23 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
 
   const titleSize = Math.min(short ? (large ? 22 : 26) : 33, w * (large ? 0.068 : 0.082))
   const titleLineH = Math.ceil(Math.max(15, titleSize) * (large ? 1.16 : 1) * 1.26)
+
+  // On WebKit a queued layout notification can arrive after the next
+  // gesture starts. Fit the slate before paint and read the current box
+  // even if an older resize observation is delivered later.
+  function fitStage(width:number,height:number) {
+    if(Platform.OS==='web' && stage.current instanceof HTMLElement) {
+      const rect=stage.current.getBoundingClientRect()
+      width=rect.width
+      height=rect.height
+    }
+    if(width>80 && height>80) {
+      setStageBox(prev=>prev.w===width && prev.h===height ? prev : {w:width,h:height})
+    }
+  }
+  useLayoutEffect(()=>{
+    if(Platform.OS==='web')fitStage(0,0)
+  },[w,h,large,step,ctaLabel,footerFeedback])
 
   return (
     <View testID="perfect" style={{ flex: 1 }}>
@@ -848,11 +866,10 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
 
       {/* Measured Workbench Stage */}
       <View
+        ref={stage}
         onLayout={(e) => {
           const { width, height } = e.nativeEvent.layout
-          if (width > 80 && height > 80) {
-            setStageBox({ w: width, h: height })
-          }
+          fitStage(width,height)
         }}
         style={{
           flex: 1,
@@ -909,7 +926,6 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
           <ColorCraft
             key={`color-${step}`}
             test={currentTest}
-            maxW={Math.min(stageBox.w - 16, 360)}
             maxH={stageBox.h - 8}
             difficulty={difficulty}
             calm={effectiveCalm}
@@ -1003,6 +1019,52 @@ type PadKey = Partial<Pick<KeyboardEvent,'key'|'metaKey'|'ctrlKey'|'shiftKey'|'a
   stopPropagation:()=>void
 }
 
+// A held pointer belongs to the coordinates of the board it touched.
+// Keep the last intentional value if the board moves underneath the hand.
+function usePadSurface(cancel:()=>void, span?:number) {
+  const {w,h} = useScreen()
+  const surface = useRef<React.ComponentRef<typeof View>>(null)
+  const abort = useRef(cancel)
+  abort.current = cancel
+  useLayoutEffect(()=>{abort.current()},[w,h,span])
+  useEffect(()=>{
+    const interrupt = ()=>abort.current()
+    const sub = AppState.addEventListener('change', state=>{ if(state!=='active') interrupt() })
+    if(Platform.OS!=='web') return ()=>sub.remove()
+    const node=surface.current as unknown as HTMLElement|null
+    // Limit scroll suppression to the pad. Let the next tap on Lock
+    // produce a click even immediately after a touch drag in Chromium.
+    const hold=(e:TouchEvent)=>{if(e.cancelable)e.preventDefault()}
+    node?.addEventListener('touchmove',hold,{passive:false})
+    // These pads consume the gesture directly. After a rotation Chromium
+    // can synthesize a click on a different button at the original point.
+    node?.addEventListener('touchend',hold,{passive:false})
+    window.addEventListener('resize',interrupt)
+    window.addEventListener('blur',interrupt)
+    return ()=>{
+      sub.remove()
+      node?.removeEventListener('touchmove',hold)
+      node?.removeEventListener('touchend',hold)
+      window.removeEventListener('resize',interrupt)
+      window.removeEventListener('blur',interrupt)
+    }
+  },[])
+  return surface
+}
+
+function useAdjustment(update:(x:number,y:number)=>void, span?:number) {
+  const held = useRef(false)
+  const cancel = ()=>{held.current=false}
+  const surface = usePadSurface(cancel,span)
+  const pan = usePanGesture({
+    runOnJS:true, minDistance:0, maxPointers:1,
+    onBegin:e=>{held.current=true;update(e.x,e.y)},
+    onUpdate:e=>{if(held.current)update(e.x,e.y)},
+    onFinalize:cancel,
+  })
+  return {surface,pan,cancel}
+}
+
 // Both pointer and keyboard draw the same unassisted stroke. Only an explicit
 // release may score it. A lost pointer must not spend one of the three attempts.
 function usePencil(size: number, locked: boolean, c: Copy, hint: (s:string)=>void,
@@ -1015,18 +1077,7 @@ function usePencil(size: number, locked: boolean, c: Copy, hint: (s:string)=>voi
     source.current = null
     finish(cancelled)
   }
-  const interrupt = useRef(()=>{})
-  interrupt.current = () => { end(true); show(null) }
-  useEffect(()=>{
-    const cancel = ()=>interrupt.current()
-    const sub = AppState.addEventListener('change', state=>{ if(state!=='active') cancel() })
-    if(Platform.OS==='web') window.addEventListener('blur',cancel)
-    return ()=>{
-      sub.remove()
-      if(Platform.OS==='web') window.removeEventListener('blur',cancel)
-    }
-  },[])
-  useEffect(()=>{interrupt.current()},[size])
+  const surface = usePadSurface(()=>{ end(true); show(null) },size)
   const point = (p:Point)=>({x:clampN(p.x/size,-.08,1.08), y:clampN(p.y/size,-.08,1.08)})
   const pan = usePanGesture({
     runOnJS:true, minDistance:0, maxPointers:1,
@@ -1070,7 +1121,7 @@ function usePencil(size: number, locked: boolean, c: Copy, hint: (s:string)=>voi
     <Circle cx={dot.x*size} cy={dot.y*size} r={7} color={ink}/>
     <Circle cx={dot.x*size} cy={dot.y*size} r={5} color={gold}/>
   </> : null
-  return {pan,keyboard,nib}
+  return {pan,keyboard,nib,surface}
 }
 
 function adjustable(value:number, min:number, max:number, step:number, change:(n:number)=>void, disabled:boolean){
@@ -1133,7 +1184,7 @@ function CircleCraft({
   onCommitRef.current = onCommit
   onHintRef.current = onHint
 
-  const {pan, keyboard, nib} = usePencil(inner, !!evaluation, c, onHint, p => {
+  const {pan, keyboard, nib, surface} = usePencil(inner, !!evaluation, c, onHint, p => {
       if (lockedRef.current) return
       ptsRef.current = [p]
       setPts([p])
@@ -1201,7 +1252,7 @@ function CircleCraft({
         <Pic name="games/slate" size={size} style={{ position: 'absolute' }} />
         <GestureDetector gesture={pan} touchAction="none">
           <View
-            testID="circle-pad"
+            ref={surface} testID="circle-pad"
             accessibilityLabel={guided ? precisionText(guided,'ring') : c.titles.circle}
             {...keyboard}
             collapsable={false}
@@ -1598,7 +1649,7 @@ function SliceCraft({
   onCommitRef.current = onCommit
   onHintRef.current = onHint
 
-  const {pan, keyboard, nib} = usePencil(inner, !!evaluation, c, onHint, p => {
+  const {pan, keyboard, nib, surface} = usePencil(inner, !!evaluation, c, onHint, p => {
       if (lockedRef.current) return
       const d = { a: p, b: p }
       dragRef.current = d
@@ -1702,7 +1753,7 @@ function SliceCraft({
       <Pic name="games/slate" size={size} style={{ position: 'absolute' }} />
       <GestureDetector gesture={pan} touchAction="none">
         <View
-          testID="slice-pad"
+          ref={surface} testID="slice-pad"
           accessibilityLabel={c.titles.slice}
           {...keyboard}
           collapsable={false}
@@ -1834,7 +1885,6 @@ function PigmentSlider({
   minusLabel: string
   plusLabel: string
 }) {
-  const track = useRef<React.ComponentRef<typeof View>>(null)
   const wRef = useRef(0)
   const onChangeRef = useRef(onChange)
   const disabledRef = useRef(disabled)
@@ -1853,13 +1903,7 @@ function PigmentSlider({
     onChangeRef.current(Math.round(min + ratio * (max - min)))
   }
 
-  const pan = usePanGesture({
-    runOnJS: true,
-    minDistance: 0,
-    maxPointers: 1,
-    onBegin: (e) => updateFromX(e.x),
-    onUpdate: (e) => updateFromX(e.x),
-  })
+  const {surface:track,pan,cancel} = useAdjustment(updateFromX)
 
   const pct = clampN((value - min) / (max - min), 0, 1)
   const step = max - min > 120 ? 3 : 2
@@ -1906,7 +1950,11 @@ function PigmentSlider({
           {...adjustable(value,min,max,step,onChange,disabled)}
           collapsable={false}
           ref={track}
-          onLayout={(e) => { wRef.current = e.nativeEvent.layout.width }}
+          onLayout={(e) => {
+            const width=e.nativeEvent.layout.width
+            if(wRef.current && width!==wRef.current)cancel()
+            wRef.current=width
+          }}
           style={{
             flex: 1,
             height: 44,
@@ -1964,7 +2012,6 @@ function PigmentSlider({
 
 function ColorCraft({
   test,
-  maxW,
   maxH,
   difficulty,
   calm,
@@ -1976,7 +2023,6 @@ function ColorCraft({
   onCommit,
 }: {
   test: ColorTest
-  maxW: number
   maxH: number
   difficulty: PerfectRound['difficulty']
   calm: boolean
@@ -2034,7 +2080,9 @@ function ColorCraft({
     }
   }, [phase, evaluation])
 
-  const cardW = Math.min(maxW, 340)
+  // Let the rail and the card resize in the same layout pass. A delayed
+  // onLayout width can otherwise shift the rail mid-press on WebKit.
+  const cardW = '100%'
   const tileH = phase === 'memorize' ? clampN(maxH - 72, 130, 210) : clampN(maxH - 186, 86, 150)
 
   const hueStops = ['#FF3B30', '#FFCC00', '#34C759', '#00C7BE', '#007AFF', '#AF52DE', '#FF3B30']
@@ -2042,7 +2090,7 @@ function ColorCraft({
   const lightStops = ['#141821', hslCss({ h: guess.h, s: guess.s, l: 50 }), '#FFFFFF']
 
   return (
-    <View style={{ width: cardW, alignItems: 'center', gap: 10 }}>
+    <View style={{ width: cardW, maxWidth: 340, alignItems: 'center', gap: 10 }}>
       {phase === 'memorize' ? (
         <View
           testID="color-target"
@@ -2267,13 +2315,7 @@ function AngleCraft({
     setAngleDeg(Math.round(clampN(delta, 1, 179)))
   }
 
-  const pan = usePanGesture({
-    runOnJS: true,
-    minDistance: 0,
-    maxPointers: 1,
-    onBegin: (e) => updateFromPointer(e.x, e.y),
-    onUpdate: (e) => updateFromPointer(e.x, e.y),
-  })
+  const {surface,pan} = useAdjustment(updateFromPointer,inner)
 
   const lock = () => {
     const move: PerfectMove = { kind: 'angle', angleDeg: angleRef.current }
@@ -2363,7 +2405,7 @@ function AngleCraft({
         <Pic name="games/slate" size={boardSize} style={{ position: 'absolute' }} />
         <GestureDetector gesture={pan} touchAction="none">
           <View
-            testID="angle-pad"
+            ref={surface} testID="angle-pad"
             accessible
             accessibilityRole="adjustable"
             accessibilityLabel={c.titles.angle}
