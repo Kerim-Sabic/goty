@@ -59,7 +59,8 @@ type Face={letter:string|null,state:'idle'|Mark}
 const word=(letters:readonly string[])=>letters.map(lockpickGlyph).join('')
 
 /** One brass drum. The gold sleeve drops over it like a pin when it locks. */
-function Dial({width,face,turn,hop,cursor,tags,motion,label,testID}:{
+function Dial({width,face,turn,hop,cursor,tags,motion,label,testID,review}:{
+  review?:boolean
   width:number,face:Face,turn:number,hop:number,cursor:boolean,tags?:readonly string[],motion:boolean,label:string,testID?:string
 }){
   const height=width*DRUM.h/DRUM.w
@@ -125,7 +126,7 @@ function Dial({width,face,turn,hop,cursor,tags,motion,label,testID}:{
     </View>
     <View pointerEvents="none" style={{...plate,...center,overflow:'hidden'}}>
       <Animated.Text allowFontScaling={false} style={{fontFamily:'Black',fontSize:size,lineHeight:size*1.16,color:ink,textAlign:'center',
-        includeFontPadding:false,opacity:v.ink,transform:[{translateY:v.roll.interpolate({inputRange:[-1,1],outputRange:[-plate.height,plate.height]})}]}}>{glyph}</Animated.Text>
+        includeFontPadding:false,opacity:review&&face.state==='none'?.68:v.ink,transform:[{translateY:v.roll.interpolate({inputRange:[-1,1],outputRange:[-plate.height,plate.height]})}]}}>{glyph}</Animated.Text>
     </View>
     <Animated.View pointerEvents="none" style={{...plate,borderRadius:width*.07,backgroundColor:white,opacity:v.flash}}/>
     <Animated.View pointerEvents="none" style={{position:'absolute',left:plate.left-3,top:plate.top-3,width:plate.width+6,height:plate.height+6,
@@ -285,17 +286,33 @@ const clues={
   sr:{loose:'Још звецка',history:'Преглед покушаја',extra:'вишак',previous:'Претходни покушај',close:'Затвори преглед'}
 }
 
-function Play({round,mode,locale,exit,finish,target,progress}:PlayProps<LockpickRound,LockpickMoves>){
+export function OpeningDials({letters,marks,width,locale,id}:{
+  letters:readonly string[],marks?:readonly Mark[],width:number,locale:Locale,id:string
+}){
+  const c=copy[locale]
+  return <View style={{...row,gap:2}}>
+    {letters.map((letter,i)=>{
+      const mark=marks?.[i]
+      const extra=mark==='none'&&letters.some((x,j)=>letter===x&&marks?.[j]!=='none')
+      return <Dial key={i} width={width} face={{letter,state:mark??'idle'}} turn={0} hop={0}
+        cursor={false} motion={false} review={!!marks} testID={id+'-'+i}
+        label={c.dial(i+1)+': '+lockpickGlyph(letter)+(mark?', '+(extra?clues[locale].extra:c.marks[mark]):'')}/>
+    })}
+  </View>
+}
+
+type LockpickProps=PlayProps<LockpickRound,LockpickMoves>&{practice?:{opening:readonly string[],compare:string}}
+function Play({round,mode,locale,exit,finish,target,progress,practice}:LockpickProps){
   const {w:frame,h,reduced,calm,large,tap}=useScreen()
   const still=reduced||calm
   const eraseShift=useRef(new Animated.Value(0)).current
   const landscape=frame>=550&&h<530
   const low=landscape&&h<306
   const w=landscape?Math.max(294,Math.round(frame*.54)):frame
-  const c=copy[locale]??copy.en,short=h<750,motion=!reduced
+  const c=copy[locale]??copy.en,short=h<750,motion=!reduced&&!(practice&&calm)
   const four=round.locks>1
   const [guesses,setGuesses]=useState<string[][]>([])
-  const [entry,setEntry]=useState<(string|null)[]>(()=>Array(LOCKPICK_DIALS).fill(null))
+  const [entry,setEntry]=useState<(string|null)[]>(()=>practice?[...practice.opening]:Array(LOCKPICK_DIALS).fill(null))
   // reading: the last word is still on the dials. typing: a new word is being entered.
   const [phase,setPhase]=useState<'typing'|'turning'|'reading'|'done'>('typing')
   const [shown,setShown]=useState(LOCKPICK_DIALS)
@@ -349,6 +366,7 @@ function Play({round,mode,locale,exit,finish,target,progress}:PlayProps<Lockpick
     setPhase('typing')
   }
   function press(letter:string,joined=false){
+    if(practice&&!guesses.length)return
     const active=controls.current
     if(active.phase==='turning'||active.phase==='done')return
     const now=[...active.last]
@@ -365,6 +383,7 @@ function Play({round,mode,locale,exit,finish,target,progress}:PlayProps<Lockpick
     edit(now)
   }
   function erase(){
+    if(practice&&!guesses.length)return
     if(controls.current.phase!=='typing')return
     const current=controls.current.last
     const at=slots.filter(i=>current[i]!==null).at(-1)
@@ -424,6 +443,12 @@ function Play({round,mode,locale,exit,finish,target,progress}:PlayProps<Lockpick
   const leave=()=>finish({guesses:guesses.map(g=>[...g])})
   const controls=useRef({press,erase,submit,leave,last:entry,slots,phase,locale})
   controls.current={press,erase,submit,leave,last:entry,slots,phase,locale}
+  // Both hardware and touch choices commit once through the ordinary turn path.
+  useLayoutEffect(()=>{
+    if(!practice||guesses.length)return
+    const t=setTimeout(()=>controls.current.submit(),0)
+    return ()=>clearTimeout(t)
+  },[practice,guesses.length])
   // A physical key: Enter tries the word, Backspace erases, l then j makes one lj dial.
   function key(value:string){
     const now=controls.current
@@ -526,7 +551,7 @@ function Play({round,mode,locale,exit,finish,target,progress}:PlayProps<Lockpick
     <View pointerEvents="none" style={[fill,{overflow:'hidden'}]}><Sky phase="night"/></View>
     <View style={{flex:1}}>
     <View style={{...spread,paddingTop:short?2:8,paddingHorizontal:8,minHeight:top}}>
-      <Back onPress={exit}/>
+      <Back onPress={exit} testID={practice?'opening-close':undefined}/>
       <View accessible accessibilityLabel={c.title+'. '+c.tryOf(Math.min(view.tried+1,round.tries),round.tries)} testID="lockpick-tries"
         style={{...row,gap:8,minHeight:32,backgroundColor:navy,paddingHorizontal:12,paddingVertical:5,borderRadius:13,borderWidth:1.5,borderColor:'#FCF4D1'}}>
         {named&&<T title color={gold} size={15} style={{letterSpacing:1.2}}>{c.title}</T>}
@@ -536,10 +561,12 @@ function Play({round,mode,locale,exit,finish,target,progress}:PlayProps<Lockpick
             borderWidth:i===view.tried&&!view.over?1.5:1,borderColor:i===view.tried&&!view.over?white:'#102038'}}/>)}
         </View>
       </View>
-      <View accessible accessibilityLabel={c.worth(view.worth)} style={{...row,gap:4,backgroundColor:navy,paddingHorizontal:9,paddingVertical:5,borderRadius:12,minHeight:32,minWidth:62}}>
+      {practice?<View style={{...center,backgroundColor:navy,borderRadius:10,padding:6}}>
+        <T title color={white} size={16} testID="opening-turn">{view.tried}/{round.tries}</T>
+      </View>:<View accessible accessibilityLabel={c.worth(view.worth)} style={{...row,gap:4,backgroundColor:navy,paddingHorizontal:9,paddingVertical:5,borderRadius:12,minHeight:32,minWidth:62}}>
         <Pic name="icons/medal" size={20}/>
         <T title color={white} size={15} testID="lockpick-worth">{view.worth}</T>
-      </View>
+      </View>}
     </View>
     {target!==undefined&&<View style={{...row,gap:4,marginTop:-2}}>
       <Pic name="icons/banner" size={18}/><T title color={white} size={15}>{c.goal(target)}</T>
@@ -606,12 +633,12 @@ function Play({round,mode,locale,exit,finish,target,progress}:PlayProps<Lockpick
       </View>
       {phase==='done'?<View style={{gap:short?8:12,minHeight:low?0:3*keyH+2*gap+(short?6:8)+64,justifyContent:'center',paddingHorizontal:10}}>
         {four&&!view.solved&&<T title size={19} color={white} lines={2}>{round.secrets.filter((_,n)=>!view.locks[n].opened).map(secret=>word(lockpickLetters(secret,locale))).join(' · ')}</T>}
-        <View style={{...row,gap:10}}>
+        {!practice&&<View style={{...row,gap:10}}>
           <Pic name="icons/medal" size={40}/>
           <T title size={46} color={gold} testID="lockpick-score" style={{lineHeight:large?62:52}}>{view.score}</T>
           <T size={16} color="#B6D6EA" style={{textAlign:'left',flexShrink:1}}>{c.tryOf(view.tried,round.tries).replace(/(\d+) (\S+) (\d+)/,'$1\u00A0$2\u00A0$3')}</T>
-        </View>
-        <CTA label={c.next} testID="lockpick-continue" onPress={leave} style={low?{minHeight:48}:undefined} size={low?20:24}/>
+        </View>}
+        <CTA label={practice?.compare??c.next} testID="lockpick-continue" onPress={leave} style={low?{minHeight:48}:undefined} size={low?20:24}/>
       </View>:<View style={{gap:low?2:short?6:8,alignItems:'center'}}>
         <View style={{gap}}>
           {keys.map((line,r)=><View key={r} style={{...row,gap}}>
@@ -668,7 +695,7 @@ function Hardware({onKey}:{onKey:(value:string)=>boolean}){
     }} style={{position:'absolute',left:-20,top:0,width:1,height:1,opacity:0}}/>
 }
 
-export function Lockpick(props:PlayProps<LockpickRound,LockpickMoves>){
+export function Lockpick(props:LockpickProps){
   const {seed,locale,difficulty,locks}=props.round
   return <Play key={[seed,locale,difficulty,locks].join('/')} {...props}/>
 }

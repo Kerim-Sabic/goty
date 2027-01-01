@@ -107,3 +107,36 @@ node tests/first-play.mjs 8562 mobile webkit320 chromium320 chromium390 slowCat 
 ```
 
 For a separate listening pass, set `RECORD_OPENING=1` and run just `mobile`. The Web Audio capture writes `mobile/opening.webm` under the printed ignored directory. I listened to the baseline, the silent first gestures on 8561 and both taps and landing on 8562. Capture times begin when the first node connects. File offsets differ from navigation times. Strict mobile checks verify the transfer order, twelve distinct requests and feedback on both taps and the landing. The delayed and missing Pip cases still require the visible target to load before the first score.
+
+## Committed contacts and the first uncovered frame · 1 January 2027
+
+Builds from `1d33579` give each control its own committed contact: `+` plays `key-soft` and Lock plays `key-primary`, both from `src/actionFeedback.ts`. On 8615 the `first-pair-loading` cover also keeps the title up until the pair can be played. The strict checks used to expect two generic `button` voices and compared when the download finished with when the component mounted. They now check what a player hears and sees:
+
+- The first frame with neither `#first-light` nor `#first-pair-loading` already shows both comparison images and an enabled Lock.
+- `key-soft` starts from -1 to +120 ms after the trusted `+` click, and `key-primary` in the same window after the Lock click. `object-lands` follows 240 ms or more after Lock.
+- Each heard contact had finished downloading before its pointer-down. A voice that is decoded late fails the check.
+- Pip, the ball and the dais are each requested once. No opening image and no opening audio file is requested twice before the map.
+- The order checks remain in place: the three comparison images are encoded and received before the controls appear. The test still uses trusted taps only, with the existing off-screen assertion.
+
+The test accepts any take of a contact family (`key-soft-0`…`-2`), since the take is chosen in the runtime. It does not pin take indices.
+
+| Mobile profile, Chromium, 8 Mbps and 150 ms | 8612 | 8615 | 8616, three runs |
+|---|---|---|---|
+| Strict result | fail: the first uncovered frame was not playable (Lock disabled for 15 ms) | fail: no `+` feedback | pass 3/3 |
+| First lock ready, ms | 5,844 | 6,023 (`+` click) | 5,878–6,046 |
+| `+` and Lock contacts | not heard; `key-soft-1` arrived about 1.1 s after the tap | not heard | heard 132–161 ms after ready; contacts received by 3.0–3.5 s |
+| Landing after Lock voice, ms | 244 | — | 243–249 |
+
+On 8612 and 8615, the renderer hints fetched three `button-*` takes that the opening never plays. The real contacts were requested at the moment of each tap, behind a burst of 36 effects at mount. 8616 hints the six `key-soft`/`key-primary` takes, the stretching takes and `object-lands`. That build still requests all three `button-*` takes once at ready, from 5,997 to 6,984 ms. They are not heard during the opening and do not delay the contacts.
+
+With the same command on 8616, the non-strict set passes for `mobile`, `chromium320`, `webkit320`, `chromium390`, `slowCat`, `noCat`, `slowWasm`, `noWasm`, `noJS` and `stallWasm`. `noFace` passes after the change below.
+
+**Missing controls.** The map no longer uses the lock miniature. A check on the map was vacuous when only speculative preloads failed. From 8619 the check enters Play, deliberately fails a real request for the lock, requires the drawn replacement on the Lockpick tile and checks the fallback for every failed visible control. It passed alongside the mobile profile on 8619 and 8622. The opening no longer preloads the lock or warms the three obsolete button takes. At 8 Mbps with 150 ms latency the 8619 run was ready at 5,823 ms. The two contacts started within 3 ms of their respective taps. Landing followed Lock by 244 ms.
+
+See the [input and loading checks](opening-handoff.md) and [paired captures](../design-log/compass/README.md). We listened to a browser recording of the adjustment, Lock and landing. Hardware speaker latency and throttled WebKit remain unmeasured.
+
+```powershell
+$env:STRICT_OPENING='1'; node tests/first-play.mjs 8616 mobile
+Remove-Item Env:STRICT_OPENING
+node tests/first-play.mjs 8616 mobile chromium320 webkit320 chromium390 slowCat noCat slowWasm noWasm noJS noFace stallWasm
+```

@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2027-01-01 · From the title to the first move
+
+- Kept Pip on screen through image loading. A title press can wake the sound without moving the ruler or submitting the puzzle. Startup requests the actual adjustment and Lock voices.
+- Added optional Lockpick opening practice. On review, compare the gold letters and remaining words from each opening. Kept competitive puzzles and rewards separate.
+- Restored Four locks, keyboard focus and the correct return screen after practice. A rapid duplicate tap in Discovery can no longer skip the next estimate.
+- Lifted One Line strokes over checkpoint numbers and tied Lasso thread around individual tiles. See [matched captures](design-log/compass/README.md).
+
 ## 2027-01-01 · Sound across the islands
 
 - Added [twelve new recordings](audio/places.json) for fish, carriages, charcoal, powder snow, moored boats and moving cloth. Each realm remembers its last two starts. Rapid visits share a four-second floor. Ambient mute and Calm remain independent of music and controls.

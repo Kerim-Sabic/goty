@@ -31,3 +31,9 @@ The four contact sheets run top to bottom. They sample actual frames at 320 px. 
 Chromium at 320 px during actual input. [One Line before](line-before.png) and [after](line-after.png) show how lifting the chalk over numbers keeps the next checkpoint legible. [Lasso before](thread-before.png) and [after](thread-after.png) catch the short closure around four words. Each wrap belongs to an individual tile so its position gives no hint about a solution.
 
 See [drawing and completion checks](../../docs/line-motion.md) and [the binding in motion](../../docs/lasso-motion.md).
+
+### First choice
+
+When a slow connection holds the image of Pip, the [old view](loading-before.png) offers a question with one object missing. The [title](loading-after.png) now stays until the [pair is ready](ready.png), a player dismisses it or recovery takes over. The [launch probe](../../docs/opening-handoff.md) also covers presses held across readiness.
+
+[First move](first-move.png) offers two different opening words. [Review in compact landscape](two-openings.png) shows the answer and what each choice would have left in the current pool. No probabilities or answer counts appear during the solve.

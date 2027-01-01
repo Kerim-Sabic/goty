@@ -172,16 +172,19 @@ function player(id:number){
   }
   return native.get(id)!
 }
-export function warm(){
+export function warm(opening=false){
  if(web&&!ctx&&typeof AudioContext!=='undefined')try{
    ctx=new AudioContext({latencyHint:'interactive'})
    setScoreContext(ctx)
  }catch{}
+ // Start the two committed opening families before the background bank.
+ // Their renderer hints use the same URLs, CORS mode and shared decode cache.
+ if(opening&&web&&ctx)prepareContacts('Round')
  // Browsers without Web Audio open a whole media pipeline per element.
  // Preparing every alternate during boot queued the very first tap behind
  // 36 competing decoders. Prime one first take for common actions only.
  if(web&&!ctx){
-   if(audible&&typeof Audio!=='undefined')for(const name of ['button','miss','stretching']){
+   if(audible&&typeof Audio!=='undefined')for(const name of opening?['miss','stretching']:['button','miss','stretching']){
      if(firstTake.has(name)||picked[name]!==undefined)continue
      const index=Math.floor(Math.random()*bank[name].length)
      firstTake.set(name,index)
@@ -192,7 +195,7 @@ export function warm(){
  if(!web)void setAudioModeAsync({playsInSilentMode:false,interruptionMode:'mixWithOthers',shouldPlayInBackground:false,allowsRecording:false}).catch(()=>{})
  // Keep the first press and stretch in the native player pool. Preloading
  // every alternate first evicted those takes before the opening gesture.
- for (const name of ['camera-out','hex-flips','score-tick','score-lands','territory-ripple','miss','camera-dive','object-lands','stretching','button',...web?['great-hit','good-hit']:[]]){
+ for (const name of ['camera-out','hex-flips','score-tick','score-lands','territory-ripple','miss','camera-dive', 'object-lands','stretching',...opening?[]:['button'],...web?['great-hit','good-hit']:[]]){
     for(const id of bank[name]||[])if(web)void buffer(id).catch(()=>{});else player(id)
  }
 }

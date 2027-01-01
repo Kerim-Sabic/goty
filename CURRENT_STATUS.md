@@ -1,5 +1,11 @@
 # Witlands playtest status
 
+## 1 January 2027 · Opening and private practice
+
+The new [title handoff](docs/opening-handoff.md) protects against a touch that begins before the game loads and ends over Lock. We reproduced the accidental 43 XP award and verified that the corrected path makes no move. A fresh tap still registers. [Contact timing](docs/first-play.md) covers the first adjustment, lock and landing under network throttling.
+
+[First move](docs/lockpick-study.md) lets players compare two sources of information after a Lockpick solve or loss. The [five practice routes](docs/practice-return.md) now return keyboard focus and retain the selected variant. [Short visual comparisons](design-log/compass/README.md) cover the first screen, chalk checkpoints and individual thread bindings.
+
 ## 1 January 2027 · Petalreach integration
 
 [Lockmaster now looks down to cue the river otter](design-log/compass/lockmaster.mp4). The integrated wardrobe showed the entire sequence in both portrait profiles and the held pose on reduced motion. [Verification and timing](docs/lockmaster-echo.md) include the exact atlas hash.

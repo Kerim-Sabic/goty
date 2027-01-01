@@ -210,6 +210,15 @@ function Panel({l,item,index,mark,score,exit,lock,next,again,keyboard}:PanelProp
  const value=mark?.meters??discoveryValue(item.start,control.p)
  const [ready,load]=useState(0),[failed,fail]=useState(false),[attempt,retry]=useState(0)
  const committed=useRef(false)
+ // A second touch on the old lock should not submit an unseen comparison.
+ // A deliberate adjustment always makes the new lock available immediately.
+ const [guard,hold]=useState(index>0&&!mark)
+ useEffect(()=>{
+   if(!guard)return
+   if(control.p!==.5){hold(false);return}
+   const timer=setTimeout(()=>hold(false),245)
+   return ()=>clearTimeout(timer)
+ },[guard,control.p])
  useEffect(()=>{
    if(ready===3||failed)return
    const timeout=setTimeout(()=>fail(true),8000)
@@ -225,7 +234,7 @@ function Panel({l,item,index,mark,score,exit,lock,next,again,keyboard}:PanelProp
      (mark?', '+staffText(l,'actual')+' '+measure(mark.meters,l)+', '+c.error+' '+signed(mark.ratio,l):''))
  },[index,mark,label,l,c])
  function commit(){
-   if(ready!==3||failed||control.drag.current||committed.current)return
+   if(guard||ready!==3||failed||control.drag.current||committed.current)return
    committed.current=true
    lock(discoveryValue(item.start,control.current.current))
  }
@@ -275,7 +284,7 @@ function Panel({l,item,index,mark,score,exit,lock,next,again,keyboard}:PanelProp
        </View>:<>
          <Ruler control={control} item={item} l={l}/>
          <View style={row}>
-           <Action id="lock" label={ready!==3?staffText(l,'wait'):index===2?c.reveal:c.lock} small={compact} disabled={ready!==3} run={commit}/>
+           <Action id="lock" label={ready!==3?staffText(l,'wait'):index===2?c.reveal:c.lock} small={compact} disabled={guard||ready!==3} run={commit}/>
          </View>
          <T verbatim color={ice} size={15} lines={1}>{c.hint}</T>
        </>}

@@ -14,6 +14,62 @@ await mkdir(out,{recursive:true})
 console.log(out)
 const worlds=['cloudbreak','petalreach','meridian','emberfall','frostveil','sunken-crown']
 const failed=[]
+// Field rules: takes 0-2 are /fields/<realm>-N, 3-4 are /places/<realm>-N. Entry after a
+// realm change waits 1.2-2.3 s (night 2.4-4 s), a continuing visit 12-23 s (night 20-36 s)
+// after each audible start, and any two actual starts are at least 4 s apart, across realms.
+// No take repeats either of the two previous audible takes of its realm, across visits.
+// A started take must decode within the layer's 3 s load watchdog.
+const RULES={gap:4000,entry:{day:1200,night:2400},long:{day:[12000,23000],night:[20000,36000]},load:3000}
+const folderFor=take=>take<=2?'fields':'places'
+function parseTake(name){
+  const m=/^(.+)-(\d+)$/.exec(name||'')
+  return m&&{realm:m[1],take:+m[2]}
+}
+// Night is the bed that was last started before the event.
+const nightAt=(events,at)=>/^night-/.test(events.filter(e=>e.event==='play'&&e.loop&&e.at<=at).at(-1)?.name??'')
+// An actual field start: a WebAudio source start, or the first 'playing' of a direct player.
+function fieldStarts(events){
+  const seen=new Set()
+  return events.filter(e=>e.group==='field'&&(e.event==='start'||e.event==='playing'&&!seen.has(e.id)&&seen.add(e.id)))
+    .map(e=>({...e,folder:e.folder??e.path?.split('/').at(-2)}))
+}
+function fieldRules(events){
+  const starts=fieldStarts(events)
+  const bad={path:[],gap:[],memory:[]},memory=new Map()
+  for(const [i,s] of starts.entries()){
+    const t=parseTake(s.name)
+    if(!t||t.take>4||s.folder!==folderFor(t.take))bad.path.push(s.name+' from '+(s.path??'?'))
+    if(i&&s.at-starts[i-1].at<RULES.gap)bad.gap.push(starts[i-1].name+' -> '+s.name+' '+Math.round(s.at-starts[i-1].at)+' ms')
+    if(!t)continue
+    const last=memory.get(t.realm)??[]
+    if(last.includes(t.take))bad.memory.push(s.name+' after '+last.join(','))
+    memory.set(t.realm,[...last,t.take].slice(-2))
+  }
+  // Output: source -> lowpass -> gain -> stereo panner -> destination, within the focus model
+  // (pan |0.68 tanh x|, cutoff 12400/(1+2.45 d) for d <= 1.65, gain <= sqrt 2 centre trim).
+  // A still camera gives every start in one realm the same pan and cutoff.
+  bad.output=[];bad.still=[]
+  const geometry=new Map()
+  for(const s of starts){
+    if(s.event==='playing'){
+      // Direct players carry amplitude only.
+      if(!(s.volume>0&&s.volume<=1)){bad.output.push(s.name+' volume '+s.volume);continue}
+      const realm=parseTake(s.name)?.realm,key='volume '+s.volume.toFixed(4)
+      if(geometry.has(realm)&&geometry.get(realm)!==key)bad.still.push(realm+' '+geometry.get(realm)+' then '+key)
+      geometry.set(realm,key)
+      continue
+    }
+    const types=(s.chain??[]).map(n=>n.type).join('>')
+    const f=s.chain?.find(n=>n.filter),g=s.chain?.find(n=>'gain' in n),pan=s.chain?.find(n=>'pan' in n)
+    const ok=types==='BiquadFilterNode>GainNode>StereoPannerNode>AudioDestinationNode'&&f.filter==='lowpass'&&
+      f.cutoff>=2450&&f.cutoff<=12400&&g.gain>0&&g.gain<=Math.SQRT2+1e-6&&Math.abs(pan.pan)<=.68
+    if(!ok){bad.output.push(s.name+' '+JSON.stringify(s.chain));continue}
+    const realm=parseTake(s.name)?.realm,key=[pan.pan.toFixed(4),f.cutoff.toFixed(1)].join('/')
+    if(geometry.has(realm)&&geometry.get(realm)!==key)bad.still.push(realm+' '+geometry.get(realm)+' then '+key)
+    geometry.set(realm,key)
+  }
+  return {starts,bad,folders:[...new Set(starts.map(s=>s.folder))].sort(),geometry:Object.fromEntries(geometry)}
+}
 const browser=engine==='webkit'?await webkit.launch():await chromium.launch({channel:'chromium'})
 
 // Windows WebKit sends media through the system backend, outside page.route.
@@ -59,7 +115,12 @@ function observe(worlds){
       ids.set(this,id)
       refs.push(new WeakRef(this))
       for(const event of ['playing','pause','ended','error','emptied','stalled']){
-        this.addEventListener(event,()=>log(event,{id,name:short(this.src),loop:this.loop,error:this.error?.code}))
+        this.addEventListener(event,()=>{
+          const name=short(this.src)
+          // A direct (non WebAudio) field voice starts here; keep its URL and level.
+          const more=event==='playing'?{group:group(name,this.loop),path:this.src&&new URL(this.src).pathname,volume:this.volume}:{}
+          log(event,{id,name,loop:this.loop,error:this.error?.code,...more})
+        })
       }
     }
     log('play',{id:ids.get(this),name:short(this.src),loop:this.loop})
@@ -67,13 +128,48 @@ function observe(worlds){
   }
   let serial=0
   if(window.AudioContext){
+    // Remember the actual request URL of every decoded clip, hashed export paths included.
+    const urls=new WeakMap()
+    const bytes=Response.prototype.arrayBuffer
+    Response.prototype.arrayBuffer=async function(...args){
+      const b=await bytes.apply(this,args)
+      urls.set(b,this.url)
+      return b
+    }
+    const decode=AudioContext.prototype.decodeAudioData
+    AudioContext.prototype.decodeAudioData=async function(b,...args){
+      const url=urls.get(b)
+      const pcm=await decode.call(this,b,...args)
+      if(url)urls.set(pcm,url)
+      return pcm
+    }
+    // Follow each voice's actual graph to the destination, with the values it starts at.
+    const edges=new WeakMap(),wire=AudioNode.prototype.connect
+    AudioNode.prototype.connect=function(dest,...args){
+      const r=wire.call(this,dest,...args)
+      if(dest instanceof AudioNode&&!edges.has(this))edges.set(this,dest)
+      return r
+    }
+    const graph=node=>{
+      const chain=[]
+      for(let n=edges.get(node),k=0;n&&k<8;n=edges.get(n),k++){
+        const step={type:n.constructor.name}
+        if(n instanceof GainNode)step.gain=n.gain.value
+        if(n instanceof BiquadFilterNode)Object.assign(step,{filter:n.type,cutoff:n.frequency.value})
+        if(window.StereoPannerNode&&n instanceof StereoPannerNode)step.pan=n.pan.value
+        chain.push(step)
+      }
+      return chain
+    }
     const src=AudioBufferSourceNode.prototype
     const start=src.start,disconnect=src.disconnect
     const records=new WeakMap()
     src.start=function(...args){
       const r=start.apply(this,args)
       const id=++serial, name=window.played.at(-1).name
-      const item={id,name,group:group(name,this.loop),at:performance.now(),duration:this.buffer.duration/this.playbackRate.value}
+      const url=urls.get(this.buffer),path=url&&new URL(url).pathname
+      const item={id,name,group:group(name,this.loop),at:performance.now(),duration:this.buffer.duration/this.playbackRate.value,
+        path,folder:path?.split('/').at(-2),chain:graph(this)}
       records.set(this,item)
       nodes.set(id,item)
       log('start',{...item})
@@ -151,10 +247,13 @@ async function scenario(name,exercise){
     shots.push({label,...snap})
     return snap.live
   }
-  const settled=async (label,groups,ms=500)=>{
+  // On the map a field may enter from 1.2 s; 'field' lets at most one join the expected set.
+  const settled=async (label,groups,ms=500,field)=>{
     await p.waitForTimeout(ms)
     const live=await sample(label)
-    const actual=live.map(n=>n.group).sort().join(',')
+    const heard=live.filter(n=>!(field&&n.group==='field'))
+    const actual=heard.map(n=>n.group).sort().join(',')
+    if(field)check(live.length-heard.length<=1,label+' at most one field')
     check(actual===groups,label+' expected ['+groups+'] got ['+actual+']')
     return live
   }
@@ -176,8 +275,36 @@ async function scenario(name,exercise){
     await c.detach()
     return result
   }
+  // Change realm and wait for its first audible field take. Checks the entry lower bound
+  // from before the tap, which any scheduling after the tap can only lengthen.
+  const hop=async label=>{
+    await p.waitForFunction(()=>readMix().live.some(m=>m.group==='score'))
+    const old=await p.evaluate(()=>readMix().live.find(m=>m.group==='score')?.name)
+    const t0=await p.evaluate(()=>performance.now())
+    await tap('next-realm')
+    const realm=await (await p.waitForFunction(old=>{
+      const s=readMix().live.find(m=>m.group==='score')
+      return s&&s.name!==old&&s.name
+    },old,{timeout:9000})).jsonValue()
+    const s=await (await p.waitForFunction(([t0,realm])=>historyMix.find(e=>(e.event==='start'||e.event==='playing')&&e.group==='field'&&
+      e.at>t0&&e.name.startsWith(realm+'-')&&/^\d+$/.test(e.name.slice(realm.length+1))),[t0,realm],{timeout:12300})).jsonValue()
+    const night=nightAt(await p.evaluate(()=>historyMix),s.at)
+    const wait=s.at-t0,min=night?RULES.entry.night:RULES.entry.day
+    check(wait>=min,label+' '+s.name+' entry '+Math.round(wait)+' ms >= '+min)
+    s.folder??=s.path?.split('/').at(-2)
+    shots.push({hop:label,realm,name:s.name,path:s.path,folder:s.folder,entryMs:Math.round(wait),night})
+    return s
+  }
   try{
-    await exercise({p,ctx,start,id,tap,settings,toggle,back,sample,check,settled,counts,shots,intercept:fn=>{route=fn}})
+    await exercise({p,ctx,start,id,tap,settings,toggle,back,sample,check,settled,counts,shots,hop,intercept:fn=>{route=fn}})
+    const audit=fieldRules(await p.evaluate(()=>historyMix))
+    shots.push({fields:audit.starts.map(s=>({name:s.name,path:s.path,at:Math.round(s.at)})),folders:audit.folders})
+    check(!audit.bad.path.length,'field takes 0-2 from /fields/, 3-4 from /places/ '+audit.bad.path.join(','))
+    check(!audit.bad.gap.length,'4 s between actual field starts '+audit.bad.gap.join(','))
+    check(!audit.bad.memory.length,'no take repeats either of the two previous in its realm '+audit.bad.memory.join(','))
+    check(!audit.bad.output.length,'field voices filtered, level-bounded and panned to the destination '+audit.bad.output.slice(0,3).join(' | '))
+    check(!audit.bad.still.length,'still camera keeps each realm pan and cutoff '+audit.bad.still.join(','))
+    shots.push({geometry:audit.geometry,levels:audit.starts.map(s=>[s.name,s.volume??s.chain?.find(n=>'gain' in n)?.gain])})
     check(!errors.length,'no page errors '+errors.join(','))
   }catch(e){
     check(false,e.message.slice(0,300))
@@ -201,14 +328,21 @@ try{
     shots.push({listeners:first})
     const seen=new Set()
     for(let n=0;n<6;n++){
+      const t0=await p.evaluate(()=>performance.now())
       await tap('next-realm')
       const [score]=(await settled('realm '+n,'bed,score',1050)).filter(a=>a.group==='score')
       if(!score)continue
       seen.add(score.name)
       await p.waitForFunction(w=>readMix().live.some(m=>m.group==='field'&&m.name.startsWith(w+'-')),score.name,{timeout:12300})
+      const events=await p.evaluate(()=>historyMix)
+      const first=fieldStarts(events).find(e=>e.at>t0&&parseTake(e.name)?.realm===score.name)
+      const min=nightAt(events,first?.at??Infinity)?RULES.entry.night:RULES.entry.day
+      check(first&&first.at-t0>=min,score.name+' field entry '+Math.round((first?.at??t0)-t0)+' ms >= '+min)
       const active=await sample(score.name+' field')
       check(active.filter(m=>m.group==='field').length===1,score.name+' one field')
-      check(active.some(a=>a.name===score.name&&a.time>score.time+1),score.name+' score advances')
+      // Fields now enter from 1.2 s, so wait for the score's own second rather than the field's.
+      const advanced=await p.waitForFunction(([w,t])=>readMix().live.some(a=>a.name===w&&a.time>t+1),[score.name,score.time],{timeout:4000}).then(()=>true,()=>false)
+      check(advanced,score.name+' score advances')
       await tap('tab-Hero')
       await settled('off map '+n,'bed,score',390)
       await tap('tab-Map')
@@ -337,7 +471,7 @@ try{
     await ctx.setOffline(false)
     await tap('tab-Hero')
     await tap('tab-Map')
-    const current=await settled('network restored','bed,score',1750)
+    const current=await settled('network restored','bed,score',1750,'field')
     check(current.some(m=>m.group==='score'&&m.time>.1),'score progressing after network recovery')
     const after=await counts()
     if(after)check(!after['window.pointerdown']&&!after['window.keydown'],'retry listeners removed')
@@ -374,7 +508,7 @@ try{
     const held=[]
     const arrived=Promise.withResolvers()
     intercept(async(r,u)=>{
-      if(!u.includes('/fields/'))return false
+      if(!/\/(fields|places)\//.test(u))return false
       held.push(r)
       arrived.resolve()
       return true
@@ -394,6 +528,21 @@ try{
     await tap('tab-Map')
     await p.waitForFunction(()=>readMix().live.some(m=>m.group==='field'),null,{timeout:12200})
     check(true,'field resumes on return')
+  })
+
+  // Real playback only: hop between realms until takes from both folders have played.
+  // An arrival prefers a place take, and per-realm memory excludes the last two audible
+  // takes, so once a realm's eligible places are both recent it falls back to /fields/.
+  // With take 4 gated that is the second visit to a realm (hop 7), otherwise the third (13).
+  await scenario('places',async({p,start,tap,hop,check,shots})=>{
+    await start()
+    await tap('tab-Hero')
+    await tap('tab-Map')
+    const seen=new Set()
+    let n=0
+    for(;n<24&&seen.size<2;n++)seen.add((await hop('hop '+n)).folder)
+    shots.push({hops:n,seen:[...seen]})
+    check(seen.has('fields')&&seen.has('places'),'takes played from both /fields/ and /places/ in '+n+' hops')
   })
 
   // Capture separately so the primary checks keep native media routing.
@@ -418,6 +567,7 @@ try{
   await scenario('wrap',async({p,start,tap,check,sample,counts,shots})=>{
     await start()
     await tap('tab-Hero')
+    const t0=await p.evaluate(()=>performance.now())
     await tap('tab-Map')
     await p.waitForFunction(()=>readMix().live.some(a=>a.group==='bed'))
     const first=await counts()
@@ -430,6 +580,14 @@ try{
     const b=(await sample('moving')).filter(x=>x.group==='bed')
     check(a.length===1&&b.length===1&&a[0].id===bed.id&&b[0].id===bed.id,'one continuing bed across its boundary')
     check((b[0]?.time??b[0]?.age)>(a[0]?.time??a[0]?.age)+.4,'loop clock advancing')
+    // One uninterrupted 33 s visit: each audible take schedules the next after a long interval.
+    const events=await p.evaluate(()=>historyMix)
+    const dwell=fieldStarts(events).filter(e=>e.at>t0)
+    const night=nightAt(events,dwell[0]?.at??Infinity),[lo,hi]=night?RULES.long.night:RULES.long.day
+    const gaps=dwell.slice(1).map((s,i)=>Math.round(s.at-dwell[i].at))
+    shots.push({dwell:dwell.map(s=>s.name),gaps,night})
+    check(night||gaps.length>=1,'a continuing field interval within the day visit '+dwell.length+' starts')
+    check(gaps.every(g=>g>=lo&&g<=hi+RULES.load),'continuing intervals '+gaps.join(',')+' ms within '+lo+'-'+(hi+RULES.load))
     const last=await counts()
     shots.push({listeners:last})
     if(first)check(JSON.stringify(Object.entries(first).sort())===JSON.stringify(Object.entries(last).sort()),'idle listener counts stable')

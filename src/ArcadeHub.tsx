@@ -48,7 +48,7 @@ function GamePreview({game,world,edge}:{game:GameId,world:number,edge:(d:number)
  </View>
 }
 
-export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
+export function Play({save,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt}:Hub&{practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
  const [chosen,pick]=useState(initial)
  const [mode,select]=useState<Mode>('endless')
  const [todayUTC,refreshDay]=useState(()=>Math.floor(Date.now()/86400000))
@@ -61,7 +61,15 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
    return ()=>{clearTimeout(timer);sub.remove()}
  },[todayUTC])
  const tip=varietyWeek(save,chosen,mode,titles)
- const [alt,choose]=useState(false)
+ const [alt,choose]=useState(initialAlt??false)
+ // Only the back arrow overlaps its preceding touch target. Keep the
+ // practice links, mode picker, friends and launch immediately available.
+ const [protectBack,protect]=useState(returning)
+ useEffect(()=>{
+   if(!protectBack)return
+   const timer=setTimeout(()=>protect(false),200)
+   return ()=>clearTimeout(timer)
+ },[protectBack])
  const {w,h,large}=useScreen(),short=h<740,compact=h<670||h<745&&large
  const list=ids.filter(id=>!!games[id])
  const index=ids.indexOf(chosen)
@@ -78,12 +86,14 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
  useLayoutEffect(()=>revealPick(index),[index,w,itemWidth,list.length])
  // Reserve two lines for both the Daily rule and its button in the large type layout.
  // Keep the stage still as the player switches modes.
- const typeAllowance=large?(compact?40:20):0
+ // Large text keeps a compact lobby through 809px. Leave a full 44px
+ // between its mode row and the fixed actions even for a two-line rule.
+ const smallLobby=compact||large&&h<810
+ const typeAllowance=large?(compact?40:smallLobby?36:20):0
  const stage=Math.round(Math.min(w-110,(h-(compact?411:live?500:455)-typeAllowance)/.915,w*.69))
  // Reserve the recovery action before sizing the artwork so the last
  // selectable practice row stays above the fixed launch controls.
  const artSize=resume?Math.max(74,stage-58):Math.max(compact?99:149,stage)
- const smallLobby=compact||large&&h<810
  const navigate=(delta:number)=>{pick(list[(list.indexOf(chosen)+delta+list.length)%list.length]);choose(false)}
  const today=status?.games[chosen]
  const used=status?(today?.state==='done'?today.score??-1:undefined):save.daily[utcDate()+'/'+chosen]
@@ -139,11 +149,13 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
    {modes.map(k=><Segment key={k} label={cap(k)} testID={'mode-'+k} active={mode===k} onPress={()=>select(k)}
      style={{flex:k==='endless'?1.38:k==='daily'?1.15:k==='duel'?1:.8}}/>)}
  </View>
+ const opening={en:'First move',bs:'Prvi potez',hr:'Prvi potez',sr:'Први потез'}[save.locale]
+ const lockCount=alt?'Four locks':'Single lock'
  const workshop={en:'Workshop · Practice',bs:'Radionica · Vježba',hr:'Radionica · Vježba',sr:'Радионица · Вежба'}[save.locale]
  const discover={en:'Discovery',bs:'Otkriće',hr:'Otkriće',sr:'Откриће'}[save.locale]
  const roomy=(wide?Math.max(310,w*.49):w)>=(large?485:372)
  const variant=mode==='endless'&&chosen==='scale'?<View style={{...row,alignSelf:'stretch'}}>
-     <Tap label={staffText(save.locale,'title')} verbatim testID="staff-practice" onPress={()=>go('StaffTrial')}
+     <Tap label={staffText(save.locale,'title')} verbatim nativeID="practice-StaffTrial" testID="staff-practice" onPress={()=>practice('StaffTrial')}
        style={{...center,flex:1.5,minHeight:44}}>
        <View style={{...row,gap:6}}>
          {roomy&&<Pic name="crossing/rail" size={32} style={{height:12}}/>}
@@ -151,25 +163,38 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
        </View>
      </Tap>
      <View style={{height:17,width:1,backgroundColor:glint}}/>
-     <Tap label={discover} verbatim testID="discovery-start" onPress={()=>go('Discovery')}
+     <Tap label={discover} verbatim nativeID="practice-Discovery" testID="discovery-start" onPress={()=>practice('Discovery')}
        style={{...center,flex:1,minHeight:44}}>
         <View style={{...row,gap:6}}>
           {roomy&&<Pic name="icons/scout" size={22}/>}
           <T verbatim size={compact?15:16} color={accent}>{discover}</T>
         </View>
      </Tap>
-    </View>:mode==='endless'&&chosen==='lasso'?<Tap testID="workshop-start" label={workshop} verbatim feedback="review"
-       onPress={()=>go('LassoWorkshop')} style={{...center,minHeight:44}}>
+    </View>:mode==='endless'&&chosen==='lasso'?<Tap nativeID="practice-LassoWorkshop" testID="workshop-start" label={workshop} verbatim feedback="review"
+       onPress={()=>practice('LassoWorkshop')} style={{...center,minHeight:44}}>
        <T verbatim size={compact?15:17} color={accent}>{workshop}</T>
      </Tap>:mode==='endless'&&chosen==='perfect'?<Tap label={precisionText(save.locale,'title')} verbatim
-       testID="precision-entry" onPress={()=>go('PrecisionPractice')} style={{...center,minHeight:44}}>
+       nativeID="practice-PrecisionPractice" testID="precision-entry" onPress={()=>practice('PrecisionPractice')} style={{...center,minHeight:44}}>
        <View style={{...row,gap:7,justifyContent:'center'}}>
          <Pic name="games/chalk" size={30}/>
          <T verbatim size={compact?15:17} color={accent}>{precisionText(save.locale,'title')}</T>
          <T verbatim size={15} color={slate}>×3</T>
        </View>
-     </Tap>:mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap feedback="toggle" label="Switch variant" onPress={()=>choose(!alt)} style={center}>
-       <T color={accent} size={compact?15:17}>{chosen==='nobody'?(alt?'Day stadium':'Night stadium'):(alt?'Four locks':'Single lock')}  ·  Switch</T>
+     </Tap>:mode==='endless'&&chosen==='lockpick'?<View style={{...row,alignSelf:'stretch'}}>
+       <Tap feedback="toggle" label="Switch variant" hint={translate(save.locale,lockCount)} onPress={()=>choose(!alt)}
+            style={{...center,flex:1.24,minHeight:44}}>
+         <View style={{...row,gap:5}}>
+           <T size={compact?15:17} color={accent}>{lockCount}</T>
+           <T verbatim size={16} color={accent}>↔</T>
+         </View>
+       </Tap>
+       <View style={{height:17,width:1,backgroundColor:glint}}/>
+       <Tap feedback="review" label={opening} verbatim nativeID="practice-LockpickStudy" testID="play-openings" onPress={()=>practice('LockpickStudy',alt)}
+            style={{...center,flex:1,minHeight:44}}>
+         <T verbatim size={compact?15:17} color={accent}>{opening} ›</T>
+       </Tap>
+     </View>:mode==='endless'&&chosen==='nobody'?<Tap feedback="toggle" label="Switch variant" onPress={()=>choose(!alt)} style={{...center,minHeight:44}}>
+       <T color={accent} size={compact?15:17}>{alt?'Day stadium':'Night stadium'}  ·  Switch</T>
      </Tap>:<View style={{...center,minHeight:compact?26:42}}>
       <T style={wide?{lineHeight:20}:undefined} testID="mode-description" color={done?accent:slate} size={15}>{done?(used<0?today?.state==='done'?'Daily ended':'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>
      </View>
@@ -179,7 +204,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
      <SkyWorld world={save.world} flight={false}/>
      <LinearGradient colors={['#101E39A6','#101E3936','#101E39EB']} style={fill}/>
      <View style={{...row,paddingHorizontal:6,backgroundColor:'#101E39F5'}}>
-       <Back onPress={()=>go('Map')}/>{picks}{events}{settings}
+       <Back disabled={protectBack} onPress={()=>go('Map')}/>{picks}{events}{settings}
      </View>
      <View style={{flex:1,flexDirection:'row'}}>
        <View style={{flex:1,justifyContent:'space-evenly',paddingHorizontal:4,paddingVertical:3}}>
@@ -199,7 +224,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
    <SkyWorld world={save.world} flight={false}/>
    <LinearGradient colors={['#101E39AA','#101E390A','#101E39EA',navy]} locations={[0,.17,compact?.33:.405,.525]} style={fill}/>
    <View>
-    <Titlebar label="Play" back={()=>go('Map')} tail={settings}/>{events}
+    <Titlebar label="Play" backDisabled={protectBack} back={()=>go('Map')} tail={settings}/>{events}
    </View>
    <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:10,gap:compact?1:short?3:6,paddingBottom:3}}>
      {recovery}

@@ -1,6 +1,8 @@
 import { LoadSkiaWeb } from '@shopify/react-native-skia/lib/module/web'
 import { Asset } from 'expo-asset'
 import { bank } from './bank'
+import { contact } from './contact'
+import { pageContacts } from './actionFeedback'
 
 // Start the first puzzle while CanvasKit downloads. A tap can now arrive
 // before warm() gets through the rest of the effects bank. Use the same
@@ -15,13 +17,16 @@ function prepareFirstComparison(){
     document.head.append(link)
   }
   try{
-    if(location.search || localStorage.length) return
+    const params=new URLSearchParams(location.search)
+    if([...params.keys()].some(k=>k!=='locale'&&k!=='large') || localStorage.length) return
     // The visible images still own readiness and retry in ScaleArt.
     hint(require('../assets/scale/ball.webp'),'image')
     hint(require('../assets/scale/cat.webp'),'image')
     hint(require('../assets/icons/dais.webp'),'image')
-    if(typeof AudioContext!=='undefined')
-      for(const key of ['button','stretching','object-lands'])for(const id of bank[key])hint(id,'fetch')
+    if(typeof AudioContext!=='undefined'){
+      for(const key of pageContacts('Round'))for(const id of contact[key])hint(id,'fetch')
+      for(const key of ['stretching','object-lands'])for(const id of bank[key])hint(id,'fetch')
+    }
   }catch{
     // Storage may be disabled. Normal loading needs no preload hint.
   }

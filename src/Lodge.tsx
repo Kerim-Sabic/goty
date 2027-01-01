@@ -41,10 +41,10 @@ function Pose({role,skin,width,cheer,custom}:{custom?:string,role:Role,skin:numb
  if(!reduced&&!calm&&cheer&&t<1&&artwork[name+'-cheer'])return <Frame name={name+'-cheer'} size={width} index={Math.min(11,Math.floor(t*12))}/>
  return <Pic name={name} size={width}/>
 }
-export function Titlebar({label,back,tail}:{label:string,back:()=>void,tail?:React.ReactNode}){
+export function Titlebar({label,back,tail,backDisabled}:{label:string,back:()=>void,tail?:React.ReactNode,backDisabled?:boolean}){
  const {h}=useScreen()
  return <View style={{...spread,paddingHorizontal:10,paddingTop:h<730?3:12,paddingBottom:7}}>
-   <Back onPress={back}/><T title color={white} size={26} style={{flexShrink:1,textShadowColor:ink,textShadowRadius:6}}>{label}</T>
+   <Back onPress={back} disabled={backDisabled}/><T title color={white} size={26} style={{flexShrink:1,textShadowColor:ink,textShadowRadius:6}}>{label}</T>
    {tail??<View style={{width:44}}/>}
  </View>
 }

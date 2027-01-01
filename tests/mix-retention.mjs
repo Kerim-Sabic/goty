@@ -10,6 +10,8 @@ const site='http://127.0.0.1:'+port+'/'
 const banks=new Map([['ridge','petal-cloud'],['keeper','petal-canal'],['station','family-meridian'],
   ['kiln','family-emberfall'],['winter','family-frostveil'],['harbor','family-sunken']])
 const root='.cache/quality/amrudin/retention'
+const openingContacts=['key-soft','key-primary','key-info','key-plot','key-toggle','nav-map','nav-play','nav-crew','nav-hero']
+  .flatMap(k=>[0,1,2].map(take=>k+'-'+take))
 const out=root+'/'+port+'-'+Date.now()+'.json'
 const totals=items=>items.reduce((sum,{group,bytes})=>{
   sum[group]=(sum[group]??0)+bytes
@@ -23,15 +25,17 @@ async function inventory(browser){
   const rows=[]
   try{
     await p.evaluate(()=>{window.audio=new OfflineAudioContext(1,1,48000)})
-    for(const folder of ['contact','audio','fields',...banks.keys()]){
+    // Field takes live in two folders: /fields/<realm>-0..2 and /places/<realm>-3..4.
+    for(const folder of ['contact','audio','fields','places',...banks.keys()]){
       const dir=new URL('../assets/'+folder+'/',import.meta.url)
-      const names=(await readdir(dir)).filter(n=>n.endsWith('.mp3'))
+      const names=(await readdir(dir).catch(e=>{if(folder==='places'&&mode==='baseline')return [];throw e}))
+        .filter(n=>n.endsWith('.mp3'))
       for(let i=0;i<names.length;i+=5){
         const batch=await Promise.all(names.slice(i,i+5).map(async name=>
           [name,(await readFile(new URL(name,dir))).toString('base64')]))
         rows.push(...await p.evaluate(({batch,folder})=>Promise.all(batch.map(async([name,data])=>{
           const clip=await audio.decodeAudioData(Uint8Array.from(atob(data),s=>s.charCodeAt(0)).buffer)
-          const group=folder==='contact'?'pinned':folder==='fields'?'fields':
+          const group=folder==='contact'?'pinned':folder==='fields'||folder==='places'?'fields':
             clip.duration>5?'long':folder==='audio'?'short':'cheers'
           return {folder,name,group,bytes:clip.length*clip.numberOfChannels*4}
         })),{batch,folder}))
@@ -57,11 +61,11 @@ function watch(banks){
     const name=url?.split('/').pop().split('.')[0]
     try{
       const clip=await decode.call(this,data,...args)
-      const group=url.includes('/contact/')?'pinned':url.includes('/fields/')?'fields':
+      const group=url.includes('/contact/')?'pinned':/\/(fields|places)\//.test(url)?'fields':
         clip.duration>5?'long':banks.some(b=>name.startsWith(b+'-'))?'cheers':'short'
       ids.set(clip,refs.length)
       refs.push(new WeakRef(clip))
-      log.decodes.push({name,group,bytes:clip.length*clip.numberOfChannels*4,rate:clip.sampleRate})
+      log.decodes.push({name,group,folder:new URL(url).pathname.split('/').at(-2),bytes:clip.length*clip.numberOfChannels*4,rate:clip.sampleRate})
       return clip
     }catch(e){
       log.failures.push(name)
@@ -135,7 +139,11 @@ async function tour(browser,report){
   try{
     await p.goto(site)
     await tap('drop')
-    await until(()=>retention.decodes.filter(s=>s.group==='pinned').length===12)
+    // Two opening actions, four map families (one shared), four destinations.
+    await until(n=>retention.decodes.filter(s=>s.group==='pinned').length===n,openingContacts.length)
+    const pinnedAt=await p.evaluate(()=>performance.now())
+    const pinned=new Set(await p.evaluate(()=>retention.decodes.filter(s=>s.group==='pinned').map(s=>s.name)))
+    assert.deepEqual(pinned,new Set(openingContacts))
     await until(()=>retention.starts.some(s=>s.group==='fields'))
     await nav('Hero')
     await tap('hero-keepers')
@@ -181,11 +189,23 @@ async function tour(browser,report){
     await tap('petal-back')
     for(const tab of ['Map','Hero','Map','Hero'])await nav(tab)
     const log=await p.evaluate(()=>retention)
+    // Every /contact/ start is recorded; the five navigation taps are the original five.
+    // A contact decoded at startup starts on the tap's own stack. Others decode on demand.
     const contacts=log.starts.filter(s=>s.group==='pinned')
-    assert.equal(contacts.length,5)
-    assert.ok(contacts.every(s=>s.synchronous))
+    const navs=contacts.filter(s=>/^nav-/.test(s.name))
+    assert.equal(navs.length,5)
+    assert.ok(navs.every(s=>s.synchronous))
+    const warmStarts=contacts.filter(s=>s.at>pinnedAt&&pinned.has(s.name))
+    assert.ok(warmStarts.length>=5&&warmStarts.every(s=>s.synchronous),
+      'startup contacts start synchronously: '+warmStarts.filter(s=>!s.synchronous).map(s=>s.name).join(','))
+    report.contacts={starts:contacts.length,navs:navs.length,warm:warmStarts.length,
+      asynchronous:contacts.filter(s=>!s.synchronous).map(s=>s.name)}
     assert.ok(log.starts.some(s=>s.group==='cheers'&&!s.synchronous))
-    assert.equal(log.decodes.filter(s=>s.group==='pinned').length,12)
+    // No contact is ever decoded twice; the startup set is among them. Other controls'
+    // contacts decode once on demand.
+    const decoded=log.decodes.filter(s=>s.group==='pinned').map(s=>s.name)
+    assert.equal(new Set(decoded).size,decoded.length)
+    assert.ok([...pinned].every(n=>decoded.includes(n))&&pinned.size===openingContacts.length)
     assert.equal(log.starts.filter(s=>s.group==='cheers').length,11)
     assert.equal(log.starts.filter(s=>s.loop&&!s.end).length,1)
     assert.deepEqual(log.failures,['keeper-2-1'])
@@ -228,6 +248,28 @@ async function tour(browser,report){
     const final=await p.evaluate(()=>retention.starts.filter(s=>s.loop))
     assert.equal(final.length,log.starts.filter(s=>s.loop).length+1)
     assert.deepEqual(errors,[])
+    if(mode==='verify'){
+      // Both field folders share the long cache. Hop realms with real playback until a take
+      // from each has started; arrivals prefer places, revisits fall back to /fields/.
+      const folders=new Set()
+      let hops=0
+      for(;hops<24&&folders.size<2;hops++){
+        const n=await p.evaluate(()=>retention.starts.length)
+        await tap('next-realm')
+        await until(n=>retention.starts.slice(n).some(s=>s.group==='fields'),n)
+        const s=await p.evaluate(n=>retention.starts.slice(n).find(s=>s.group==='fields'),n)
+        const take=+s.name.split('-').at(-1)
+        assert.equal(s.folder,take<=2?'fields':'places',s.name+' from its own folder')
+        folders.add(s.folder)
+        const b=await snapshot('field hop '+hops+' '+s.name)
+        assert.ok((b.long??0)+(b.fields??0)<=12*1024**2,'long cache budget with '+s.name)
+        assert.ok((b.cheers??0)<=3*1024**2&&(b.short??0)<=4*1024**2)
+        assert.ok(b.pinned>=end.pinned,'pinned contacts never evicted by field takes')
+      }
+      assert.deepEqual([...folders].sort(),['fields','places'],'both field folders after '+hops+' hops')
+      report.fieldHops={hops,folders:[...folders]}
+      assert.deepEqual(errors,[])
+    }
     console.log('PASS',mode,distinct,'unique cheers, retry, rapid switching, revisit, pinned navigation and live eviction')
   }finally{
     report.audio=await p.evaluate(()=>window.retention).catch(()=>null)

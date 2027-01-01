@@ -10,7 +10,7 @@ import specimens from '../art/benchmarks/sizes.json'
 
 const ready=new Set<string>()
 // Button faces, the map counters and tab symbols are now self-contained.
-const mapControls=['games/locked','icons/flag']
+const mapControls=['icons/flag']
 // A resumed match can go straight from the menu to a running shot.
 const siege=['siege/field','siege/flags','siege/catapults','siege/smoke','icons/clock',
  'siege/light','siege/heavy','siege/shield','siege/projectile',
@@ -27,10 +27,9 @@ export function prepareArt(save:Save,screen:string){
    return preload([stage,'icons/medal',outfit,...(save.settings.reduced||save.settings.calm?[]:[outfit+(save.skin===4?'-loop':'-cheer')])])
  }
  const sky=realms[save.world]?.key
- const map=['games/locked']
  const hero=[...roles.map(r=>'wardrobe/'+r+'-0'),'icons/medal','icons/crown','treasure/closed',outfit]
  const lookout=!keeper&&save.skin===0&&(save.role==='mage'||save.role==='knight')&&!save.settings.calm&&!save.settings.reduced?'realm/heroes/'+save.role+'-idle':outfit
- const names=screen==='Round'?[...map,lookout,'games/rope','games/stopwatch','scale/tv','scale/fridge']:screen==='Map'||screen==='Pass'||screen==='Results'?[...map,...hero,'realm/sky/'+sky,'realm/flight/'+sky]:screen==='Hero'?[...hero,'treasure/open',...(save.settings.reduced||save.settings.calm?[]:['treasure/reveal-0','treasure/reveal-1','treasure/reveal-2'])]:[]
+ const names=screen==='Round'?[lookout,'games/rope','games/stopwatch','scale/tv','scale/fridge']:screen==='Map'||screen==='Pass'||screen==='Results'?[...hero,'realm/sky/'+sky,'realm/flight/'+sky]:screen==='Hero'?[...hero,'treasure/open',...(save.settings.reduced||save.settings.calm?[]:['treasure/reveal-0','treasure/reveal-1','treasure/reveal-2'])]:[]
  preload(names)
 }
 

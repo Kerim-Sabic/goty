@@ -348,7 +348,9 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
      return {opacity:1,transform:[{translateX:f.objX},{translateY:(size-f.obj)*.44+Math.max(-f.lift,drop.value)},{scale:f.obj/size}]}
    }
    const ratio=value.value/truth
-   return {opacity:Math.min(1,display.value*1.7),transform:[{translateY:(1-ratio)*mySize*.44+drop.value},{scale:ratio}]}
+   // On the first exposed frame the pair must be comparable. Keep the
+   // common lens motion, without fading Pip separately under an enabled lock.
+   return {opacity:intro?1:Math.min(1,display.value*1.7),transform:[{translateY:(1-ratio)*mySize*.44+drop.value},{scale:ratio}]}
  })
  const cue=useAnimatedStyle(()=>({
    opacity:adjusted.value?0:display.value,
@@ -380,7 +382,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
  useLayoutEffect(()=>{
   if(!web)return
   const key=(e:KeyboardEvent)=>{
-    if(images.failed())return
+    if(e.defaultPrevented||images.failed())return
     if(practice&&e.key==='Escape')cancelDrag()
     if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||busy.current||drag.current)return
     const ruler=document.activeElement?.getAttribute('data-testid')==='ruler'
@@ -432,7 +434,8 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
        {tight&&practice&&settling?t('you')+' '+decimal(guess,lang)+' '+shownUnit:practice&&settling?t('you')+' '+decimal(guess,lang)+' '+shownUnit+'  ·  '+t('actual')+' '+decimal(truth,lang)+' '+shownUnit:expedition&&settling?t('you')+' '+decimal(guess,lang)+' '+item.unit+'  ·  '+t('actual')+' '+decimal(truth,lang)+' '+item.unit:expedition&&item.id==='cat'?t('football'):settling?'You chose '+guess+' '+item.unit:item.id==='cat'&&left.id==='ball'?'How tall is he next to the ball?':item.id==='fridge'&&left.id==='tv'?'How tall is it next to the TV?':'Match the real '+(item.axis==='diameter'?'size':item.axis)}
       </T>
     </View>
- return <View testID="scale" style={{flex:1,backgroundColor:navy}}>
+ return <View testID="scale" nativeID={intro&&images.phase==='pending'?'first-pair-loading':undefined}
+    style={{flex:1,backgroundColor:navy}}>
     <SkyWorld world={world} flight={false}/>
     <LinearGradient colors={['#101E39ED','#101E3970','#101E3900']} style={{...fill,height:h*.221}}/>
     {side&&<LinearGradient colors={['#1B3051',panel,panel]} style={{position:'absolute',right:0,top:0,bottom:0,width:dock}}/>}

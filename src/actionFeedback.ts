@@ -20,6 +20,7 @@ export function actionSound(action?:ActionFeedback,raised=false){
 // take per family. Web Audio shares the small decoded clips between visits.
 export function pageContacts(page:string):readonly string[]{
   switch(page.split('/')[0]){
+    case 'Round':case 'RouteRound':return [sounds.secondary,sounds.primary]
     case 'Map':return ['key-info','key-plot','key-toggle','key-soft']
     case 'Play':return ['key-card','key-mode','key-social','key-info']
     case 'Hero':case 'Crew':return ['key-card','key-info','key-primary','key-soft']

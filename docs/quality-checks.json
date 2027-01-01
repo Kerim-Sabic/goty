@@ -1161,5 +1161,50 @@
     "open_issues": "Browser emulation only.",
     "evidence": "tests/grove-bloom.mjs",
     "docs": "docs/grove-bloom.md"
+  },
+  {
+    "id": "landmark-field",
+    "name": "Wind, landmarks and camera position",
+    "git": "009cfad",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "32 accents, no recording gaps, no prior-two repeats. All five unchanged camera positions carried between realms.",
+    "visual": "Matched camera snapshots.",
+    "audio": "Compared the same two sailing takes and heard the longer flutter separate from the pier.",
+    "performance": "170.368 s recorded. Minimum gap 4 s.",
+    "a11y": "Calm keeps wind. Mute reached silence within 169 ms.",
+    "open_issues": "Daylight Chromium only. Physical output and developed crews remain open.",
+    "evidence": "tests/field-scene.mjs; tests/mix-endurance.mjs",
+    "docs": "docs/field-scene.md"
+  },
+  {
+    "id": "chalk-contact",
+    "name": "One Line contact and checkpoint legibility",
+    "git": "26e978c",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Twelve baseline and candidate solves matched replay on Chromium and WebKit.",
+    "visual": "Reviewed the 320 px board and hold.",
+    "audio": "Existing line voice.",
+    "performance": "Existing completion window.",
+    "a11y": "Static treatment on reduced motion.",
+    "open_issues": "WebKit can show the preceding stroke on the first completion frame. No hardware latency measurement.",
+    "evidence": "tests/line-motion.mjs",
+    "docs": "docs/line-motion.md"
+  },
+  {
+    "id": "waxed-thread",
+    "name": "Lasso tile binding and release",
+    "git": "26e978c",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Sixteen Chromium and WebKit play cases. Recall replay 95 in four languages.",
+    "visual": "Matched compact Serbian views. Thread travel 17.2 to 21.9 px.",
+    "audio": "Existing contact voices.",
+    "performance": "No separate completion delay.",
+    "a11y": "Reduced motion held the binding still.",
+    "open_issues": "WebKit used mouse paths and touch taps. Native latency unmeasured.",
+    "evidence": "tests/lasso-motion.mjs",
+    "docs": "docs/lasso-motion.md"
   }
 ]

@@ -56,6 +56,14 @@ function observe(){
       mark('enabled')
       if(times.cat!=null&&times.ball!=null)mark('ready')
     }
+    // The claimed first playable frame: once neither the splash nor the first-pair loading
+    // title covers the ruler, the pair and an enabled Lock must already be there.
+    if(times.uncovered==null&&by('ruler')&&!key('#first-light')&&!key('#first-pair-loading')){
+      mark('uncovered')
+      const open=by('drop')
+      times.uncoveredPlayable=!!(loaded(by('scale-target')?.querySelector('img'))&&
+        loaded(by('scale-reference')?.querySelector('img'))&&open&&open.getAttribute('aria-disabled')!=='true')
+    }
     if(by('scale-stamp'))mark('reveal')
     if(by('map'))mark('map')
     if(by('island-retry'))mark('islandRetry')
@@ -131,7 +139,8 @@ async function run(name){
   page.on('request',r=>{
     const url=new URL(r.url())
     const file=url.pathname.split('/').pop().split('.')[0]
-    if(url.origin===origin&&/^(ball|cat|dais|(button|object-lands|stretching)-\d+)$/.test(file))openingAssets.push(file)
+    if(url.origin===origin&&/^(ball|cat|dais|(button|object-lands|stretching|key-[a-z]+)-\d+)$/.test(file))
+      openingAssets.push({file})
   })
   await context.routeWebSocket('**/*',socket=>socket.close())
   const policy=async url=>{
@@ -221,7 +230,7 @@ async function run(name){
       await shot('face-missing')
       if(await id('button-face').count()){
         assert.ok(await id('drop').getByTestId('button-face').isVisible())
-      }else assert.ok(report.faults.length,'missing button art request')
+      }else assert.fail('drawn primary action is missing')
     }
     await id('drop').tap()
     await waitFor('reveal')
@@ -234,10 +243,34 @@ async function run(name){
     await page.waitForTimeout(1280)
     await shot('map')
     if(name==='noFace'){
+      // The lock is used on Play. A prefetch failure alone proves nothing.
+      await id('tab-Play').tap()
+      await id('pick-lockpick').tap()
+      const icon=id('pick-lockpick').locator('[data-witlands-pending="games/locked"]')
+      await icon.waitFor()
+      await page.waitForFunction(()=>{
+        const img=document.querySelector('[data-testid="pick-lockpick"] [data-witlands-pending="games/locked"] img')
+        return img?.complete&&!img.naturalWidth
+      })
+      const fallback=await icon.evaluate(el=>{
+        const {width,height}=el.getBoundingClientRect()
+        return width>0&&height>0&&getComputedStyle(el).backgroundImage.includes('data:image/svg+xml')
+          &&getComputedStyle(el.firstElementChild).visibility==='hidden'
+      })
+      assert.ok(fallback,'expected the drawn lock in place of the blocked miniature')
+      await shot('lock-fallback')
       assert.ok(report.faults.length,'expected a real blocked control request')
-      if(await id('resource-banner').count()){
-        assert.ok(await page.locator('[data-witlands-pending="games/locked"]').count(),'missing lock fallback')
-      }
+      // Any control, icon or lock art that failed on screen must show its
+      // drawn fallback. The lock is actually painted here in Play.
+      const art=await page.evaluate(()=>[...document.querySelectorAll('img')].filter(i=>{
+        const src=i.getAttribute('src')||'';const r=i.getBoundingClientRect()
+        return /\/(controls|icons)\/|\/games\/locked\./.test(src)&&r.width>0&&r.height>0&&i.complete&&!i.naturalWidth
+      }).map(i=>({file:(i.getAttribute('src')||'').split('/').pop(),pending:i.parentElement?.getAttribute('data-witlands-pending')||null})))
+      report.brokenArt=art
+      assert.ok(art.some(x=>x.pending==='games/locked'))
+      assert.ok(art.every(x=>x.pending),'broken control art without fallback '+JSON.stringify(art))
+      await id('tab-Map').tap()
+      await id('plot-7').waitFor()
     }
     report.rounds=await rounds()
     assert.equal(report.rounds,1)
@@ -249,10 +282,12 @@ async function run(name){
     const {times:t,groups,resources}=await trace()
     if(mobile){
       const events=await page.evaluate(()=>window.played)
-      const hits=events.filter(e=>/^(button|stretching|object-lands)-/.test(e.name))
+      const hits=events.filter(e=>/^(button|stretching|object-lands|key-[a-z]+)-/.test(e.name))
       report.opening={empty:Math.min(t.ball,t.cat)-t.controls,artGap:t.ready-t.controls,
         images:resources.filter(r=>/\/(ball|cat|dais)\.[^.]+\.webp$/.test(r.path)),
         hits:hits.map(e=>[e.name,Math.round(e.at-t['size-pluspointerdown']),Math.round(e.at-t.droppointerdown)])}
+      report.played=events.map(e=>({...e,at:Math.round(e.at)}))
+      report.audio=resources.filter(r=>kind(r.path)==='audio').map(r=>({file:r.path.split('/').pop().split('.')[0],start:r.start,end:r.end}))
       console.log('opening',JSON.stringify(report.opening))
       if(process.env.RECORD_OPENING==='1'){
         const {b64,begin,end}=await page.evaluate(()=>window.stopMix())
@@ -265,12 +300,24 @@ async function run(name){
         const {images}=report.opening
         assert.equal(images.length,3)
         assert.ok(images.every(r=>r.encoded>0&&r.end<=t.controls),'scene arrived after controls')
-        const onTime=(name,at)=>hits.some(e=>e.name.startsWith(name+'-')&&e.at>=at-1&&e.at<at+120)
-        assert.ok(onTime('button',t['size-pluspointerdown']),'missing + feedback')
-        assert.ok(onTime('button',t.droppointerdown),'missing Lock feedback')
-        assert.ok(onTime('object-lands',t.dropclick+240),'missing landing')
-        assert.equal(openingAssets.length,12)
-        assert.equal(new Set(openingAssets).size,12,'duplicate request for an opening asset')
+        assert.equal(t.uncoveredPlayable,true,'first uncovered frame at '+t.uncovered+' ms was not playable')
+        // Taps commit on click with their action contact: + is secondary (key-soft),
+        // Lock is primary (key-primary). The landing follows acceptance by about 241 ms.
+        const onTime=(name,at,late=120)=>hits.find(e=>e.name.startsWith(name+'-')&&e.at>=at-1&&e.at<at+late)
+        const plus=onTime('key-soft',t['size-plusclick']),lock=onTime('key-primary',t.dropclick)
+        const landing=onTime('object-lands',t.dropclick+240)
+        assert.ok(plus,'missing + feedback (key-soft at click '+t['size-plusclick']+' ms)')
+        assert.ok(lock,'missing Lock feedback (key-primary at click '+t.dropclick+' ms)')
+        assert.ok(landing,'missing landing')
+        // A voice heard on a gesture must have been delivered before that gesture.
+        const arrived=name=>resources.find(r=>r.path.split('/').pop().split('.')[0]===name)?.end
+        for(const [voice,gesture] of [[plus,t['size-pluspointerdown']],[lock,t.droppointerdown]])
+          assert.ok(arrived(voice.name)<=gesture,voice.name+' arrived after its tap')
+        const names=openingAssets.map(a=>a.file)
+        assert.deepEqual(['ball','cat','dais'].map(n=>names.filter(x=>x===n).length),[1,1,1])
+        assert.equal(new Set(names).size,names.length,'duplicate request for an opening asset')
+        const audio=resources.filter(r=>kind(r.path)==='audio'&&r.start<t.map).map(r=>r.path)
+        assert.equal(new Set(audio).size,audio.length,'duplicate audio request before the map')
       }
     }
     assert.ok(t.enabled>=Math.max(t.ball,t.cat))

@@ -114,10 +114,10 @@ export function ArrowFace({forward=false,size=42}:{forward?:boolean,size?:number
     borderTopWidth:3,borderRightWidth:3,transform:[{translateX:(forward?-1:1)*size*.045},{rotate:forward?'45deg':'225deg'}]}}/>
  </IconFace>
 }
-type TapProps={face?:ButtonTone,onPress?:()=>void,onFocus?:()=>void,children:React.ReactNode,style?:ViewStyle,label:string,
+type TapProps={nativeID?:string,face?:ButtonTone,onPress?:()=>void,onFocus?:()=>void,children:React.ReactNode,style?:ViewStyle,label:string,
  disabled?:boolean,testID?:string,quiet?:boolean,feedback?:ActionFeedback,selected?:boolean,raised?:boolean,hint?:string,verbatim?:boolean}
 const native=Platform.OS!=='web'
-export function Tap({face,onPress,onFocus,children,style,label,disabled=false,testID,quiet=false,feedback,selected,raised,hint,verbatim}:TapProps){
+export function Tap({nativeID,face,onPress,onFocus,children,style,label,disabled=false,testID,quiet=false,feedback,selected,raised,hint,verbatim}:TapProps){
   const {tap,reduced,calm,locale,navigationLocale}=useScreen()
   const lang=locale??(label==='Back'?navigationLocale:undefined)
   const value=useRef<Animated.Value|null>(null)
@@ -134,7 +134,7 @@ export function Tap({face,onPress,onFocus,children,style,label,disabled=false,te
   const shaped=raised||!!face
   // Leave the target still while the crown descends. Shorten the visible
   // lip on compression and keep the bottom edge fixed.
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{disabled,selected}} android_disableSound
+  return <Pressable nativeID={nativeID} testID={testID} accessibilityRole="button" accessibilityState={{disabled,selected}} android_disableSound
     {...(Platform.OS==='web'&&selected!=null?{'aria-pressed':selected}:{})}
     accessibilityHint={hint} accessibilityLabel={lang&&!verbatim?translate(lang,label):label} disabled={disabled}
     onFocus={onFocus} onPressIn={press} onPressOut={release} onPress={()=>{
