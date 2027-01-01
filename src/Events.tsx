@@ -29,12 +29,21 @@ import {fx} from './sound'
 import {useUtcDay} from './Monthly'
 import {dateText,period} from './Insight'
 import {track} from './analytics'
+import {eventBoard} from './eventBoard'
+import {isCycleWeek,weekLabels} from '../packages/game-core/eventCycle'
 
 export type EventsProps=Hub&{play:(game:GameId)=>void,now?:number}
 type TabKey='now'|'campaign'|'season'|'calendar'
 
 const mint='#7BFFDC',soft='#C2DDF7',honey='#FFDF85',cardBg='#132C4B',cardHi='#1A3B62',line='#32557D'
 const tabs:readonly TabKey[]=['now','campaign','season','calendar']
+
+const recurring={
+ en:{shelf:'Crests',through:'Weekly trials through',rule:'Finish any two goals for the stamp.'},
+ bs:{shelf:'Grbovi',through:'Sedmični izazovi do',rule:'Ispuni bilo koja dva cilja za pečat.'},
+ hr:{shelf:'Grbovi',through:'Tjedni izazovi do',rule:'Ostvari bilo koja dva cilja za pečat.'},
+ sr:{shelf:'Грбови',through:'Недељни изазови до',rule:'Испуни било која два циља за печат.'}
+}
 
 const copyByLocale={
  en:{
@@ -481,11 +490,15 @@ function NowTab({
  openCampaign:()=>void
 }){
  const c=copyByLocale[locale]
+ const cycle=week&&isCycleWeek(week.def)?weekLabels(week.def):null
  return <View style={{gap:12}}>
   {week?<View testID="events-week-card" style={{backgroundColor:cardBg,borderRadius:20,borderWidth:1.5,borderColor:week.stampEarned?mint:line,padding:13,gap:10}}>
    <View style={{...spread,gap:8,flexWrap:'wrap'}}>
     <View style={{flex:1,minWidth:160,gap:2}}>
-     <T verbatim title size={15} color={gold} style={{textAlign:'left'}}>{c.weekLabel}</T>
+     <View accessible={!!cycle} accessibilityLabel={cycle?.spoken[locale]} style={{...row,gap:6}}>
+      {cycle&&week.def.games.map(game=><Pic key={game} name={gameProps[game]} size={25}/>)}
+      <T verbatim title testID={cycle?'cycle-mark':undefined} size={15} color={gold} style={{textAlign:'left',flexShrink:1}}>{cycle?.mark[locale]??c.weekLabel}</T>
+     </View>
      <T verbatim title size={22} color={white} style={{textAlign:'left'}}>{week.def.title[locale]}</T>
      <T verbatim size={15} color={soft} style={{textAlign:'left'}}>{inclusivePeriod(week.def.startDay,week.def.endDay,locale)}</T>
     </View>
@@ -497,7 +510,7 @@ function NowTab({
     </T>
     <T verbatim title size={15} color={week.stampEarned?mint:gold}>{week.completedObjectives}/{week.objectives.length}</T>
    </View>
-   <T verbatim size={15} color={soft} style={{textAlign:'left'}}>{c.weekNote}</T>
+   <T verbatim size={15} color={soft} style={{textAlign:'left'}}>{cycle?recurring[locale].rule:c.weekNote}</T>
    <View style={{gap:8}}>
     {week.objectives.map(obj=><ObjectiveRow key={obj.def.id} item={obj} locale={locale} play={play}/>)}
    </View>
@@ -651,9 +664,7 @@ function SeasonTab({
   <View style={{gap:8}}>
    <T verbatim title size={17} color={gold} style={{textAlign:'left',paddingHorizontal:4}}>{c.spotlights}</T>
    {season.spotlights.map(sp=><SpotlightCard key={sp.def.id} item={sp} locale={locale} go={go}/>)}
-  </View></>:<View style={{backgroundColor:cardBg,borderRadius:18,borderWidth:1,borderColor:line,padding:14}}>
-   <T verbatim size={16} color={soft}>{c.noActive}</T>
-  </View>}
+  </View></>:null}
 
   <View style={{gap:8}}>
    <T verbatim title size={17} color={white} style={{textAlign:'left',paddingHorizontal:4}}>{c.shelfTitle}</T>
@@ -689,11 +700,16 @@ function TimelineRow({
 }
 
 function CalendarTab({
- snap,locale,isCalm
+ snap,locale,isCalm,extended
 }:{
- snap:ReturnType<typeof evaluateEventsCalendar>,locale:Locale,isCalm:boolean
+ snap:ReturnType<typeof evaluateEventsCalendar>,locale:Locale,isCalm:boolean,extended:boolean
 }){
  const c=copyByLocale[locale]
+ const more=snap.upcomingCampaigns.length||snap.upcomingWeeks.length||snap.upcomingSeasons.length
+ const past=[
+  ...snap.endedWeeks.slice(0,2),
+  ...snap.endedCampaigns.slice(0,3)
+ ].sort((a,b)=>b.def.endDay.localeCompare(a.def.endDay))
  return <View testID="events-calendar-panel" style={{gap:12}}>
   {snap.beyondSchedule&&<View testID="events-beyond-banner" style={{backgroundColor:'#3A2813',borderRadius:18,borderWidth:1.5,borderColor:gold,padding:13,gap:5}}>
    <T verbatim title size={18} color={gold} style={{textAlign:'left'}}>{c.beyondTitle}</T>
@@ -725,11 +741,8 @@ function CalendarTab({
     crest={snap.activeSeason.distinction}/>}
   </View>}
 
-  <View style={{gap:7}}>
+  {more>0&&<View style={{gap:7}}>
    <T verbatim title size={17} color={honey} style={{textAlign:'left',paddingHorizontal:4}}>{c.upcoming}</T>
-   {snap.upcomingCampaigns.length===0&&snap.upcomingSeasons.length===0&&<View style={{backgroundColor:cardBg,borderRadius:14,borderWidth:1,borderColor:line,padding:12}}>
-    <T verbatim size={15} color={soft} style={{textAlign:'left'}}>{c.beyondTitle}</T>
-   </View>}
    {snap.upcomingCampaigns.slice(0,4).map(item=><TimelineRow
     key={item.def.id}
     title={item.def.title[locale]}
@@ -754,28 +767,27 @@ function CalendarTab({
     statusColor={honey}
     meta={isCalm?undefined:c.startsIn(item.daysLeft)}
     crest={item.distinction}/>)}
-  </View>
+  </View>}
 
-  {(snap.endedCampaigns.length>0||snap.endedWeeks.length>0)&&<View style={{gap:7}}>
+  {past.length>0&&<View style={{gap:7}}>
    <T verbatim title size={17} color={soft} style={{textAlign:'left',paddingHorizontal:4}}>{c.ended}</T>
-   {snap.endedCampaigns.slice(0,3).map(item=><TimelineRow
+   {past.map(item=>'stampEarned' in item?<TimelineRow
+    key={item.def.id}
+    title={`${c.weekLabel}: ${item.def.title[locale]}`}
+    dates={inclusivePeriod(item.def.startDay,item.def.endDay,locale)}
+    statusLabel={item.stampEarned?c.done:c.ended}
+    statusColor={item.stampEarned?mint:soft}
+    art={gameProps[item.def.games[0]]}/>:<TimelineRow
     key={item.def.id}
     title={item.def.title[locale]}
     dates={inclusivePeriod(item.def.startDay,item.def.endDay,locale)}
     statusLabel={item.distinctionState==='equipped'||item.distinctionState==='unlocked'?c.inShelf:c.ended}
     statusColor={item.distinctionState==='equipped'||item.distinctionState==='unlocked'?mint:soft}
     crest={item.distinction}/>)}
-   {snap.endedWeeks.slice(0,2).map(item=><TimelineRow
-    key={item.def.id}
-    title={`${c.weekLabel}: ${item.def.title[locale]}`}
-    dates={inclusivePeriod(item.def.startDay,item.def.endDay,locale)}
-    statusLabel={item.stampEarned?c.done:c.ended}
-    statusColor={item.stampEarned?mint:soft}
-    art={gameProps[item.def.games[0]]}/>)}
   </View>}
 
   <View style={{paddingVertical:4,gap:3}}>
-   <T verbatim size={15} color={soft}>{c.horizon} {dateText(snap.publishedThroughUtc,locale)} UTC</T>
+   <T verbatim size={15} color={soft}>{extended?recurring[locale].through:c.horizon} {dateText(snap.publishedThroughUtc,locale)} UTC</T>
    <T verbatim size={15} color={soft}>{c.fairNote}</T>
   </View>
  </View>
@@ -790,14 +802,16 @@ export function Events({save,set,go,play,now}:EventsProps){
  const twoRows=w<460||large
  const c=copyByLocale[save.locale]
 
- const [tab,setTab]=useState<TabKey>('now')
+ const [selectedTab,setTab]=useState<TabKey>('now')
  const [previewId,setPreviewId]=useState<string|null>(null)
  const [notice,setNotice]=useState<string>('')
  const scroller=useRef<React.ComponentRef<typeof ScrollView>>(null)
  const switchTab=(next:TabKey)=>{tap();setTab(next);setNotice('');scroller.current?.scrollTo({y:0,animated:false})}
 
- const snap=useMemo(()=>evaluateEventsCalendar(save,effectiveNow),[save,effectiveNow])
- const backdropWorld=snap.activeCampaign?.def.realmIndex??snap.activeSeason?.def.realmIndex??save.world
+ const {snap,series,extended}=useMemo(()=>eventBoard(save,effectiveNow),[save,effectiveNow])
+ const noCampaigns=extended&&!snap.activeCampaign&&!snap.upcomingCampaigns.length
+ const tab=selectedTab==='campaign'&&noCampaigns?'now':selectedTab
+ const backdropWorld=snap.activeCampaign?.def.realmIndex??snap.activeSeason?.def.realmIndex??series?.realmIndex??save.world
  const shownDistinction=previewId
   ?snap.distinctions.find(d=>d.def.id===previewId)?.def??snap.equippedDistinction
   :snap.equippedDistinction
@@ -830,7 +844,7 @@ export function Events({save,set,go,play,now}:EventsProps){
   fx('dial-locks')
  }
 
- const tabRows=twoRows?[tabs.slice(0,2),tabs.slice(2)]:[tabs]
+ const tabRows=noCampaigns?[tabs.filter(k=>k!=='campaign')]:twoRows?[tabs.slice(0,2),tabs.slice(2)]:[tabs]
  const maxContentWidth=Math.min(w,680)
 
  return <View testID="events-screen" style={{flex:1,backgroundColor:navy}}>
@@ -844,7 +858,7 @@ export function Events({save,set,go,play,now}:EventsProps){
      {items.map(key=><EventTab
       key={key}
       testID={'events-tab-'+key}
-      label={c.tabs[key]}
+      label={!snap.activeSeason&&noCampaigns&&key==='season'?recurring[save.locale].shelf:c.tabs[key]}
       active={tab===key}
       compact={compact}
       large={large}
@@ -868,7 +882,7 @@ export function Events({save,set,go,play,now}:EventsProps){
     </View>
     <View style={{flex:1,minWidth:0,gap:4}}>
      <T verbatim title size={compact?16:18} color={white} style={{textAlign:'left',flexShrink:1}}>
-      {snap.activeSeason?snap.activeSeason.def.title[save.locale]:c.beyondTitle}
+      {snap.activeSeason?.def.title[save.locale]??series?.title[save.locale]??snap.activeWeek?.def.title[save.locale]??c.tabs.calendar}
      </T>
      <T verbatim size={15} color={shownDistinction?gold:soft} style={{textAlign:'left',flexShrink:1}}>
       {shownDistinction?shownDistinction.title[save.locale]:c.fairNote}
@@ -914,7 +928,7 @@ export function Events({save,set,go,play,now}:EventsProps){
     onRemove={handleRemove}
     play={play}
     go={go}/>}
-   {tab==='calendar'&&<CalendarTab snap={snap} locale={save.locale} isCalm={isCalm}/>}
+   {tab==='calendar'&&<CalendarTab extended={extended} snap={snap} locale={save.locale} isCalm={isCalm}/>}
    <Tap face="blue" verbatim testID="events-exit" label={translate(save.locale,'Back')} onPress={()=>go('Play')} style={{minHeight:50,paddingHorizontal:16}}>
     <T verbatim title size={18} color={white}>{translate(save.locale,'Back')}</T>
    </Tap>

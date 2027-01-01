@@ -2,6 +2,7 @@ import {validBook,wornKeeper} from './expedition.ts'
 import {roles,readSettings,atlasCards,type Save} from './progress.ts'
 import {ids} from './common.ts'
 import {mirrorRights} from './receipts.ts'
+import {readEventMemory} from './eventMemory.ts'
 import type {World} from './world.ts'
 
 export function requireAccount(reviewed:string,active?:string){
@@ -84,6 +85,10 @@ export function publicBackup<T extends Copy>(j:T):T{
  // Cleaned before mirrorRights too: an object with a broken toString or valueOf would throw there.
  const choice=chosen(j.save),save={...mirrorRights({...j.save,...choice},[]),...choice}
  const copy={...j,save:{...save,settings:{...readSettings(save.settings),alerts:false}}}
+ // Event memory travels with the history it completes, in the sanitized shape only.
+ const eventMemory=readEventMemory(save)
+ if(eventMemory)copy.save.eventMemory=eventMemory
+ else Reflect.deleteProperty(copy.save,'eventMemory')
  Reflect.deleteProperty(copy,'lastSettlement')
  Reflect.deleteProperty(copy,'unconfirmed')
  return copy

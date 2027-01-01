@@ -1,7 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {View,ScrollView,Pressable,TextInput,Platform,Keyboard,Animated,AppState,type PointerEvent,type GestureResponderEvent} from 'react-native'
-import {canal,channel,festivalAnswer,ornaments,validCanal,type Ornament} from '../packages/game-core/garden'
-import {clearPath,undoStep,extendPathToCell,stepDirection,nextWaypointIndex,solveLine,type ExtendResult} from '../packages/game-core/line'
+import {bankOf,canalHelp,canalRound} from '../packages/game-core/canalRoutes'
+import {channel,festivalAnswer,ornaments,validCanal,type Ornament} from '../packages/game-core/garden'
+import {clearPath,undoStep,extendPathToCell,stepDirection,nextWaypointIndex,type ExtendResult} from '../packages/game-core/line'
 import type {BridgeBook} from '../packages/game-core/expedition'
 import type {Locale} from '../packages/game-core/common'
 import {StageSky,MarketGift} from './Expedition'
@@ -33,19 +34,26 @@ function Heading({title,back,icon}:{title:string,back:()=>void,icon:Ornament}){
 export function Garden({book,locale,go,save}:Props){
  const {w,h,large,calm,reduced}=useScreen(),t=wordsFor(locale)
  const short=h<720||large
- const unit=Math.floor(Math.min(84,(w-38)/5,Math.max(44,(h-(short?271:333))/5))),span=unit*5
- const [path,display]=useState(()=>book.water??clearPath(canal))
+ const unit=Math.floor(Math.min(84,(w-38)/5,Math.max(44,(h-(short?297:365))/5))),span=unit*5
+ const [path,display]=useState(()=>book.water??clearPath(canalRound()))
  const [complete,finish]=useState(!!book.water),[help,mark]=useState(-1)
  const [notice,say]=useState<'blocked'|'order'|'backtrack'|'spring'>()
  const [flow,setFlow]=useState(false)
  const [focus,setFocus]=useState(-1)
  const cursor=useRef(path),settled=useRef(!!book.water)
  const board=useRef<React.ElementRef<typeof View>>(null)
+ const scrollY=useRef(0)
  const origin=useRef<{x:number,y:number}>({x:0,y:0})
  const stroke=useRef<{id:number,x:number,y:number,before:number[],last:number,dragged:boolean}|null>(null)
  const pulse=useRef(new Animated.Value(25)).current
+ const bank=bankOf(path),canal=canalRound(bank)
+ const clue=canalHelp(path,bank)
+ const canRewind=notice==='backtrack'&&!!clue?.rewind
  const end=path[path.length-1],next=nextWaypointIndex(canal,path)
  const still=calm||reduced
+ const tight=w<365||large
+ const crop=tight?46:58
+ const mini=tight?66:78
  useEffect(()=>{
    if(!flow||still){pulse.setValue(25);if(flow)setFlow(false);return}
    pulse.setValue(0)
@@ -73,7 +81,7 @@ export function Garden({book,locale,go,save}:Props){
  }
  function tap(cell:number){
    if(stroke.current||settled.current)return
-   act(extendPathToCell(canal,cursor.current,cell));commit()
+   act(extendPathToCell(canalRound(bankOf(cursor.current)),cursor.current,cell));commit()
  }
  function cancel(){
    const g=stroke.current
@@ -93,10 +101,10 @@ export function Garden({book,locale,go,save}:Props){
    if(Math.abs(x%unit-unit/2)>unit*.45||Math.abs(y%unit-unit/2)>unit*.45)return
    if(!g.dragged){
      g.dragged=true
-     if(g.last>=0)act(extendPathToCell(canal,cursor.current,g.last))
+     if(g.last>=0)act(extendPathToCell(canalRound(bankOf(cursor.current)),cursor.current,g.last))
    }
    g.last=cell
-   act(extendPathToCell(canal,cursor.current,cell))
+   act(extendPathToCell(canalRound(bankOf(cursor.current)),cursor.current,cell))
  }
  function lift(id:number,x:number,y:number){
    const g=stroke.current
@@ -113,7 +121,7 @@ export function Garden({book,locale,go,save}:Props){
  }
  const nativePoint=(e:GestureResponderEvent,op:typeof move)=>{
    const {identifier,pageX,pageY}=e.nativeEvent
-   op(Number(identifier),pageX-origin.current.x,pageY-origin.current.y)
+   op(Number(identifier),pageX-origin.current.x,pageY+scrollY.current-origin.current.y)
  }
  const handlers=web?{
    onPointerDown:(e:PointerEvent)=>{
@@ -132,43 +140,79 @@ export function Garden({book,locale,go,save}:Props){
    onResponderMove:(e:GestureResponderEvent)=>nativePoint(e,move),
    onResponderRelease:(e:GestureResponderEvent)=>nativePoint(e,lift),onResponderTerminate:cancel
  }
+ // Pointer capture already commits the tile on release. A subsequent
+ // compatibility click may hit a newly exposed Market action instead.
+ // Suppress only that touch sequence, leaving clicks and keys usable.
+ useEffect(()=>{
+  if(!web)return
+  const el=board.current as unknown as HTMLElement
+  const handled=(e:TouchEvent)=>{if(e.cancelable)e.preventDefault()}
+  el.addEventListener('touchend',handled,{passive:false})
+  return ()=>el.removeEventListener('touchend',handled)
+ },[])
  useEffect(()=>{
   function key(e:KeyboardEvent){
    if(settled.current||stroke.current||e.altKey||e.ctrlKey||e.metaKey)return
    const d=directions[e.key]
-   if(d){e.preventDefault();act(stepDirection(canal,cursor.current,...d));commit()}
-   if(e.key==='Backspace'){e.preventDefault();replace(undoStep(canal,cursor.current))}
+   if(d){e.preventDefault();act(stepDirection(canalRound(bankOf(cursor.current)),cursor.current,...d));commit()}
+   if(e.key==='Backspace'){e.preventDefault();replace(undoStep(canalRound(bankOf(cursor.current)),cursor.current))}
   }
   const sub=AppState.addEventListener('change',state=>{if(state!=='active'){cancel();setFlow(false)}})
   if(web){window.addEventListener('keydown',key);window.addEventListener('blur',cancel)}
   return ()=>{sub.remove();if(web){window.removeEventListener('keydown',key);window.removeEventListener('blur',cancel)}}
  },[book,still,unit])
  function hint(){
-   const answer=solveLine(canal)
-   if(!answer)return
-   let i=0
-   while(i<path.length&&path[i]===answer[i])i++
-   mark(i<path.length?answer[i-1]:answer[i])
-   say(i<path.length?'backtrack':'spring')
+   if(stroke.current||settled.current||cursor.current!==path||!clue)return
+   if(clue.rewind){
+     if(canRewind){replace(clue.rewind);return}
+     mark(clue.rewind[clue.rewind.length-1])
+     say('backtrack')
+   }else if(clue.next!==undefined){
+     mark(clue.next);say('spring')
+   }
  }
  function restart(){
+   if(stroke.current)return
    settled.current=false;finish(false);setFlow(false)
    replace(clearPath(canal))
  }
  const label=(cell:number)=>{
    const gate=canal.waypoints.indexOf(cell)
-   return [t('tile')+' '+(Math.floor(cell/5)+1)+', '+(cell%5+1),gate>=0?t('point')+' '+(gate+1):'',path.includes(cell)?t('filled'):'',help===cell?t('spring'):''].filter(Boolean).join(' · ')
+   return [t('tile')+' '+(Math.floor(cell/5)+1)+', '+(cell%5+1),gate>=0?t('point')+' '+(gate+1):'',path.includes(cell)?t('filled'):'',help===cell?t(canRewind?'toRing':'spring'):'',!bank&&cell===5?t('northHint'):!bank&&cell===11?t('eastHint'):''].filter(Boolean).join(' · ')
  }
  return <View testID="garden" style={{flex:1,backgroundColor:navy}}>
   <StageSky/>
   <Heading title={t('water')} back={()=>go('Expedition')} icon="lotus"/>
-  <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',gap:short?7:12,paddingHorizontal:16,paddingBottom:10}}>
+  <ScrollView onScroll={web?undefined:e=>{scrollY.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={16}
+    contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',gap:short?7:12,paddingHorizontal:16,paddingBottom:10}}>
    <View accessibilityLiveRegion="polite" style={{...center,gap:4}}>
     <T title verbatim size={short?18:24} style={light} color={gold} testID="garden-count">{complete?t('grow'):path.length+' / 25   ·   '+t('point')+' '+(next+1)}</T>
-    <T verbatim color={notice?gold:white} style={light} size={short?15:18}>{complete?'Petalreach   ·   25 / 25':notice?t(notice):t('flow')}</T>
+    <T verbatim color={notice?gold:white} style={light} size={short?15:18}>{complete?'Petalreach   ·   25 / 25':notice?t(notice):t(bank?'flow':'giftPool')}</T>
+   </View>
+   <View style={{...row,height:52,gap:7,justifyContent:'center'}}>
+    {bank?<View testID={'garden-bank-'+bank} style={{...row,gap:10,backgroundColor:'#0D2D4C',borderRadius:10,paddingRight:15}}>
+      <View pointerEvents="none" style={{borderRadius:8,overflow:'hidden',borderWidth:1,borderColor:'#F2BE76'}}>
+        <PetalStage width={72} progress={3} compact finish={book.finish}/>
+        <MarketGift size={72} bank={bank} item={book.flower??'lotus'}/>
+      </View>
+      <T verbatim title size={17} color={foam} style={light}>{t(bank)}</T>
+    </View>:(['north','east'] as const).map(dir=>
+     <Tap key={dir} testID={'garden-'+dir} verbatim label={t(dir)} hint={t(dir==='north'?'northHint':'eastHint')} face="blue"
+       style={{flex:1,maxWidth:207,height:52}} onPress={()=>{if(cursor.current.length===1)tap(dir==='north'?5:11)}}>
+       <View style={{...row,gap:tight?4:7}}>
+        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          style={{width:crop,height:36,borderRadius:7,overflow:'hidden',borderWidth:1,borderColor:'#F2BE76'}}>
+         <View style={{position:'absolute',width:mini,left:(crop-mini-2)/2,top:17-mini*.43}}>
+          <PetalStage width={mini} progress={3} compact finish={book.finish}/>
+          <MarketGift size={mini} bank={dir} item={book.flower??'lotus'} preview/>
+         </View>
+        </View>
+        <T verbatim title color={white} size={tight?15:18}>{t(dir)}</T>
+       </View>
+     </Tap>)}
    </View>
    <View style={{alignSelf:'center',backgroundColor:'#062139',borderRadius:13,borderWidth:2,borderColor:'#EBB453',padding:1}}>
-    <View ref={board} collapsable={false} onLayout={()=>{if(!web)board.current?.measureInWindow((x,y)=>{origin.current={x,y}})}} testID="garden-board" {...handlers} style={{height:span,width:span,...(web?{touchAction:'none' as const}:{})}}>
+    <View ref={board} collapsable={false} onLayout={()=>{if(!web)board.current?.measureInWindow((x,y)=>{origin.current={x,y:y+scrollY.current}})}} testID="garden-board" {...handlers} style={{height:span,width:span,...(web?{touchAction:'none' as const}:{})}}>
      {cells.map(cell=>{
        const i=path.indexOf(cell),piece=i<0?undefined:channel(path,i)
        const n=canal.waypoints.indexOf(cell),goal=canal.waypoints[next]===cell
@@ -193,19 +237,26 @@ export function Garden({book,locale,go,save}:Props){
      })}
      {canal.walls.map(([a,b])=>{
        const p=position(a,unit),vertical=b===a+1
-       return <View pointerEvents="none" key={a} style={{position:'absolute',left:p.left+(vertical?unit*.5:0),top:p.top+(vertical?0:unit*.5),transform:[{rotate:vertical?'0deg':'90deg'}]}}>
+       return <View pointerEvents="none" key={a+'-'+b} testID={'dam-'+a+'-'+b} style={{position:'absolute',left:p.left+(vertical?unit*.5:0),top:p.top+(vertical?0:unit*.5),transform:[{rotate:vertical?'0deg':'90deg'}]}}>
          <Pic name="crossing/dam" size={unit}/>
        </View>
      })}
     </View>
    </View>
-   {complete?<View style={{gap:6}}>
-    <CTA testID="garden-market" label={t('festival')} size={short?18:24} onPress={()=>go('Market')}/>
-    <Tap testID="garden-redraw" label={t('reroute')} face="slate" onPress={restart}><T title verbatim color={snow}>{t('reroute')}</T></Tap>
+   {complete?<View style={{...(short?row:{}),gap:6}}>
+    {short?<Tap raised face="gold" testID="garden-market" label={t('festival')} verbatim style={{flex:1,minHeight:52}} onPress={()=>go('Market')}>
+      <T title verbatim color={ink} size={16}>{t('festival')}</T>
+    </Tap>:<CTA testID="garden-market" label={t('festival')} size={24} onPress={()=>go('Market')}/>}
+    <Tap testID="garden-redraw" style={short?{flex:1,minHeight:52}:undefined} label={t('reroute')} face="slate" onPress={restart}><T title verbatim size={short?15:17} color={snow}>{t('reroute')}</T></Tap>
    </View>:<View style={{...row,gap:6}}>
-    {(['undo','clue','reset'] as const).map(action=><Tap key={action} testID={'garden-'+action} disabled={action!=='clue'&&path.length<2} face={action==='clue'?'blue':'slate'} label={t(action)}
-      style={{flex:1,minHeight:50}} onPress={()=>action==='undo'?replace(undoStep(canal,path)):action==='clue'?hint():restart()}>
-     <T title verbatim size={short?15:18} color={white}>{t(action)}</T>
+    {(['undo','clue','reset'] as const).map(action=><Tap key={action} testID={'garden-'+action} disabled={action!=='clue'&&path.length<2} face={action==='clue'?'blue':'slate'} verbatim label={canRewind&&action==='clue'?t('toRing'):t(action)}
+      style={{flex:1,minHeight:50}} onPress={()=>{
+        if(stroke.current||settled.current||cursor.current!==path)return
+        if(action==='undo')replace(undoStep(canal,path))
+        else if(action==='clue')hint()
+        else restart()
+      }}>
+     <T title verbatim size={short?15:18} color={white}>{t(canRewind&&action==='clue'?'rewind':action)}</T>
     </Tap>)}
    </View>}
   </ScrollView>
@@ -214,6 +265,7 @@ export function Garden({book,locale,go,save}:Props){
 
 export function Market({locale,book,save,go}:Props){
  const {w,h,large}=useScreen(),t=wordsFor(locale)
+ const bank=bankOf(book.water)
  const [draft,type]=useState('')
  const [picked,select]=useState<Ornament|undefined>(book.flower)
  const [posted,open]=useState(!!book.flower)
@@ -240,11 +292,11 @@ export function Market({locale,book,save,go}:Props){
   <Heading title={t(posted?'finished':'inviteGift')} icon={picked??'lantern'} back={()=>go('Garden')}/>
   <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{flexGrow:1,paddingHorizontal:16,paddingBottom:10,gap:posted?(short?16:32):short?6:10,justifyContent:posted?'center':'space-evenly'}}>
    <View style={{...center,alignSelf:'center',borderColor:'#EFBE61',borderWidth:2,borderRadius:16,overflow:'hidden'}}>
-    <PetalStage width={width} progress={3} finish={book.finish}/>
-    {!!(picked||book.flower)&&<MarketGift item={(picked??book.flower)!} size={width}/>}
+    <PetalStage giftOnRight={bank==='east'} width={width} progress={3} finish={book.finish}/>
+    {!!(picked||book.flower)&&<MarketGift bank={bank} item={(picked??book.flower)!} size={width}/>}
    </View>
    {posted&&picked?<View style={{gap:10}}>
-    <T testID="market-result" title verbatim size={24} color={foam} style={light}>{t(picked)} · Petalreach</T>
+    <T testID="market-result" title verbatim size={24} color={foam} style={light}>{t(picked)} · {bank?t(bank):'Petalreach'}</T>
     <CTA label={t('done')} testID="market-done" onPress={()=>go('Expedition')}/>
     <Tap face="blue" label={t('edit')} testID="market-change" onPress={()=>{open(false);matched('')}}><T verbatim title color={white}>{t('edit')}</T></Tap>
    </View>:<>

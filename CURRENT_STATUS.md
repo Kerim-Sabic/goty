@@ -1,6 +1,14 @@
 # Witlands playtest status
 
-## 1 January 2027 · Daily replay and paid selections on development
+## 1 January 2027 · The canal and the weekly calendar
+
+Try Survey → Garden in the [development preview](http://127.0.0.1:8721/). Either pool leads to a full route. The ring marks a safe place to rewind. Finishing the course determines where a decoration floats. [Phone captures](design-log/canal-week/README.md) also show the crowd under missing artwork and the stamp in a new week. The [247 weekly challenges](docs/event-cycle.md) run through 4 January 2032. Previously lost history cannot be reconstructed. The [content check](docs/content-runway.md) flags shortages even in the experimental Daily edition. The object riddle deck remains private.
+
+## 1 January 2027 · Playtest 71dc60b
+
+The [verified build](https://github.com/Kerim-Sabic/goty/commit/71dc60bf931779590b6fa99becf526ba539ffbd9) passed 1,054 tests from a clean checkout with local PostgreSQL and no skips. A previous guest reached the same island after the upgrade. The extracted package passed 32 interruptions and 24 territory recoveries. The real launcher reached 14 plots. The rebuilt ZIP weighs 83,272,129 bytes. Two mobile exports matched across 893 files. Both separate iOS exports matched across 892 files. Native linking, device tests, signing and store access remain open.
+
+### Daily replay and paid selections
 
 The [private Daily edition](docs/daily-revision.md) stays disabled without an explicit schedule. [Five years of actual deals](docs/daily-exposure.md) reduced Nobody prompt slots seen in the previous seven days from 7,214 to 1,867 of 9,130. All 44 still recur in every rolling month. A further six authored families are excluded. [Four-language screens](design-log/almanac/README.md) show the score and a WebKit loading gap.
 

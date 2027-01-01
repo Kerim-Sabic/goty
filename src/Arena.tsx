@@ -1,5 +1,6 @@
 import React,{memo,useEffect,useRef,useState} from 'react'
 import {Animated,Easing,Dimensions,Keyboard,Platform,TextInput,View} from 'react-native'
+import {HouseLights} from './HouseLights'
 import {LinearGradient} from 'expo-linear-gradient'
 import type {Locale} from '../packages/game-core/common'
 import {ArrowFace,IconFace,T,Pic,Tap,CTA,Screen,fill,center,row,spread,useScreen,gold,ink,white} from './ui'
@@ -178,6 +179,10 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
  const n=hands??0
  const t=useRef(new Animated.Value(reduced?1:0)).current
  const [shown,count]=useState(reduced?n:0)
+ const [loaded,paint]=useState(0)
+ const arenaReady=React.useCallback(()=>paint(value=>value|1),[])
+ const dayReady=React.useCallback(()=>paint(value=>value|2),[])
+ const raisingCurtain=Platform.OS==='web'&&(!(loaded&1)||(day&&!(loaded&2)))
  useEffect(()=>{
    if(!reveal||reduced||noAnswer){t.setValue(reduced?1:0);count(n);return}
    t.setValue(0)
@@ -232,8 +237,11 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
   {sign}
   <View style={{flex:1,overflow:'hidden'}}>
    {s>60&&<View style={{width:s,height:s*1.5,alignSelf:'center',top:compact?-s*.41:0}}>
-    <Pic name="grandstand/arena" size={s} style={{height:s*1.5}}/>
-    {day&&<Pic name="crowd/stadium" size={s} style={{position:'absolute',height:s*.9,top:s*.37}}/>}
+    {raisingCurtain&&<HouseLights/>}
+    <View testID="arena-art" pointerEvents="none" style={{...fill,opacity:raisingCurtain?0:1}}>
+     <Pic name="grandstand/arena" size={s} onLoad={arenaReady} style={{height:s*1.5}}/>
+     {day&&<Pic name="crowd/stadium" size={s} onLoad={dayReady} style={{position:'absolute',height:s*.9,top:s*.37}}/>}
+    </View>
     <LinearGradient colors={[dark,'#07183000']} style={{position:'absolute',width:'100%',top:compact?s*.41:0,height:s*(compact?.062:.118)}}/>
     {!compact&&<>
      {hands===0&&<Ovation clock={t} size={s} still={reduced}/>}
@@ -244,7 +252,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
      {bar&&<View style={{position:'absolute',top:s*.298,width:s*.52,alignSelf:'center'}}>{bar}</View>}
      <View style={{position:'absolute',top:s*.343,alignSelf:'center'}}>{clockView}</View>
     </>}
-    {reveal&&n>0&&<People day={day} scene={s} hands={n} t={t}/>}
+    {reveal&&n>0&&<People day={day&&!raisingCurtain} scene={s} hands={n} t={t}/>}
     {s<w-1&&<LinearGradient pointerEvents="none" colors={[dark,"#07183000","#07183000",dark]} locations={compact?[0,.074,.926,1]:[0,.048,.952,1]}
       start={{x:0,y:0}} end={{x:1,y:0}} style={fill}/>}
    </View>}

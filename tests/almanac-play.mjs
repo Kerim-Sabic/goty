@@ -88,6 +88,8 @@ async function run(browser,[locale,day,width,height,interrupt]){
       const first=Date.now()
       await shot('entry')
       await p.waitForFunction(day=>{
+        const stage=document.querySelector('[data-testid="arena-art"]')
+        if(stage&&getComputedStyle(stage).opacity!=='1')return false
         const art=Array.from(document.querySelectorAll('[style*="background-image"]')).filter(el=>el.getBoundingClientRect().width>60)
         return ['/grandstand/arena.',...(day?['/crowd/stadium.']:[])].every(part=>
           art.some(el=>el.style.backgroundImage.includes(part)))

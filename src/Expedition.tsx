@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {View,Animated,Platform,ScrollView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {petalLooks} from '../packages/game-core/petalLooks'
+import {bankOf,type Bank} from '../packages/game-core/canalRoutes'
 import type {Ornament} from '../packages/game-core/garden'
 import {bridgeGuide} from './bridgeGuide'
 import {built,stepOf,sectionResult,type BridgeBook} from '../packages/game-core/expedition'
@@ -13,9 +14,9 @@ import {decimal,difference,wordsFor} from './bridgeCopy'
 
 const ice='#BDDFF3',aqua='#6DF0D2'
 const shade={textShadowColor:'#2D1935D1',textShadowOffset:{width:0,height:2},textShadowRadius:4}
-export function MarketGift({item,size}:{item:Ornament,size:number}){
- return <View pointerEvents="none" testID={'installed-'+item}
-  style={{position:'absolute',left:size*.254,top:size*.342,width:size*.204,height:size*.19,...center}}>
+export function MarketGift({item,size,bank,preview=false}:{item:Ornament,size:number,bank?:Bank,preview?:boolean}){
+ return <View pointerEvents="none" testID={preview?'gift-preview-'+bank:'installed-'+item}
+  style={{position:'absolute',left:size*(bank==='east'?.542:.254),top:size*.342,width:size*.204,height:size*.19,...center}}>
    <View style={{position:'absolute',bottom:size*.003,width:size*.19,height:size*.039,borderRadius:size*.1,backgroundColor:'#125D7A70',borderColor:'#D3FFFCA9',borderWidth:1.5}}/>
    <Pic name={'crossing/market-'+item} size={size*.19}/>
  </View>
@@ -31,6 +32,7 @@ export function StageSky(){
 type Props={save:Save,book:BridgeBook,go:(page:string)=>void,begin:()=>void,change:(book:BridgeBook)=>void,arrival:boolean}
 export function Expedition({save,book,go,begin,change,arrival}:Props){
  const {w,h,reduced,large,calm}=useScreen(),l=save.locale,t=wordsFor(l)
+ const bank=bankOf(book.water)
  const step=stepOf(book),n=built(book),r=sectionResult(book)
  const [inspect,open]=useState(false)
  const [trial,preview]=useState(false)
@@ -80,8 +82,8 @@ export function Expedition({save,book,go,begin,change,arrival}:Props){
   </View>
   <View onLayout={e=>measure(Math.round(e.nativeEvent.layout.height))} style={{...center,flex:1,minHeight:0,paddingBottom:displayKeepers?66:0}}>
    <Animated.View testID="route-stage" pointerEvents="none" style={{position:'absolute',borderRadius:20,overflow:'hidden',borderWidth:2,borderColor:'#FFDC98',backgroundColor:'#132D47',transform:[{scale:zoom}]}}>
-    <PetalStage width={width} progress={n} finish={trial?'lantern':book.finish} animate={animate}/>
-    {!!book.water&&<MarketGift item={book.flower??'lotus'} size={width}/>}
+    <PetalStage giftOnRight={bank==='east'} width={width} progress={n} finish={trial?'lantern':book.finish} animate={animate}/>
+    {!!book.water&&<MarketGift bank={bank} item={book.flower??'lotus'} size={width}/>}
     <LinearGradient colors={['#366CA240','#366CA200']} style={{position:'absolute',left:0,right:0,top:-1,height:width*.05}}/>
     <LinearGradient colors={['#10264100','#102641A0']} style={{position:'absolute',left:0,right:0,bottom:-1,height:width*.126}}/>
    </Animated.View>

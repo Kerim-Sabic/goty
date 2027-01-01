@@ -1,11 +1,12 @@
 import {type GameId, type Locale,type Mode,utcDate,points} from './common.ts'
+import {rememberEvicted} from './eventMemory.ts'
 
 export const ranks=['Rookie','Scout','Pathfinder','Keeper','Captain','Master','Champion','Legend']
 export const rankCosts=[0,150,500,1100,2100,3800,6300,10000]
 export function gameRank(xp:number){return ranks.filter((_,i)=>xp>=rankCosts[i]).at(-1)??ranks[0]}
 export const heroLevel=(xp:number)=>1+Math.floor(xp/250)
-export const roles=['knight','mage','rogue','barbarian'] as const
-export type Role=typeof roles[number]
+import {roles,type Role} from './roles.ts'
+export {roles,type Role}
 export const outfits=['Cloudbreak','Emberfall','Frostveil','Sunken Crown','Celestial']
 export const prizeNames=['Emberfall','Frostveil','Sunken Crown']
 export type Stat={count:number,best:number,xp:number,total:number}
@@ -19,6 +20,8 @@ export type Save={
  stationOutfit?:string
  realmOutfit?:string
  events?:import('./events.ts').EventRecord
+ // What event windows still need from rounds that left history (eventMemory.ts). Bounded.
+ eventMemory?:import('./events.ts').EventMemory
  wishlist?:string[],
  emblem?:{mark:number,ink:number},
  keepsakes?:import('./achievements.ts').Keepsakes,
@@ -92,7 +95,14 @@ export function reward(s:Save,entry:Entry,cards:Card[]=[]):Save{
  const stat=s.stats[game]??blank
  const stats={...s.stats,[game]:{count:stat.count+1,best:Math.max(score,stat.best),xp:stat.xp+score,total:stat.total+score}}
  const atlas=atlasCards([...s.atlas,...cards])
- const next={...s,keepsakes:s.keepsakes&&{...s.keepsakes,xp:s.keepsakes.xp+xp},stats,atlas,scouts:s.scouts+1,xp:s.xp+xp,rounds:s.rounds+1,history:[entry,...s.history].slice(0,512)}
+ const full=[entry,...s.history]
+ const next={...s,keepsakes:s.keepsakes&&{...s.keepsakes,xp:s.keepsakes.xp+xp},stats,atlas,scouts:s.scouts+1,xp:s.xp+xp,rounds:s.rounds+1,history:full.slice(0,512)}
+ // Only when rounds actually leave history: keep the event progress, including goals after a claim.
+ if(full.length>512){
+  const memory=rememberEvicted(next,full.slice(512),day)
+  if(memory)next.eventMemory=memory
+  else delete next.eventMemory
+ }
  if(mode==='daily'){
   const key=day+'/'+game
   if(s.daily[key]!==-1)throw Error('Daily not open')

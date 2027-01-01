@@ -2121,5 +2121,50 @@
     "open_issues": "Device speakers, native haptics and background behavior remain unverified.",
     "evidence": "tests/letter-sound.mjs",
     "docs": "docs/letter-sound.md"
+  },
+  {
+    "id": "day-44-pinned",
+    "name": "Same questions after a missing result",
+    "git": "71dc60b",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Eight package journeys across four languages. Four lost replies recovered with each round scored once.",
+    "visual": "Checked the question, examples and score in Chromium and WebKit.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Compact phone and landscape cases.",
+    "open_issues": "Off by default. All 44 prompts appear by day 15.",
+    "evidence": "tests/daily-revision-server.test.mjs; tests/daily-revision-replay.test.mjs; tests/almanac-play.mjs; tests/daily-exposure.test.mjs",
+    "docs": "docs/daily-revision.md; docs/daily-exposure.md"
+  },
+  {
+    "id": "claims-730",
+    "name": "Overlapping Plus terms and restoration",
+    "git": "71dc60b",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "14 scripted journeys over 730 days. Nine histories matched local PostgreSQL, including refunds. Forged restore rights discarded.",
+    "visual": "",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Provider setup and sandbox purchases unverified. A shared-only entitlement can hide older passes.",
+    "evidence": "tests/economy-years.test.mjs; tests/backup.test.mjs; tests/store-coverage.test.mjs",
+    "docs": "docs/economy-years.md; docs/backup-selections.md; docs/store-coverage.md"
+  },
+  {
+    "id": "return-71dc60b",
+    "name": "Verified private package",
+    "git": "71dc60b",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Clean checkout with PostgreSQL passed 1,054 tests. Previous guest recovered. All 32 interrupted finishes and 24 territory recoveries passed.",
+    "visual": "Launcher reached 14 plots.",
+    "audio": "",
+    "performance": "Mobile JavaScript and assets matched across 893 files. Separate iOS exports matched across 892.",
+    "a11y": "Compact and large-type browser checks.",
+    "open_issues": "Native installers, SDKs and device behaviour unverified.",
+    "evidence": "tests/eight-finishes.mjs; tests/return-play.mjs; tests/territory-recovery.mjs; tests/mobile-export.test.mjs; tests/hero-loading.mjs",
+    "docs": "docs/mobile-export.md; docs/hero-loading.md"
   }
 ]

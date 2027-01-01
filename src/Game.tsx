@@ -18,7 +18,8 @@ import {wardrobeWorld,type Family} from '../packages/game-core/realmWardrobe'
 import {addSection,built,newBook,routeRound,routeSeed,stepOf,keepersEarned,wornKeeper,wearLook,earnedCollections,awardedCollections} from '../packages/game-core/expedition'
 import {wordsFor} from './bridgeCopy'
 import {bridgeGuide} from './bridgeGuide'
-import {Expedition} from './Expedition'
+import {Expedition,MarketGift} from './Expedition'
+import {bankOf} from '../packages/game-core/canalRoutes'
 import {crossing,crossingToken} from '../packages/game-core/crossing'
 import {CrossingInvite,CrossingArrival,localCrossings,type CrossingChallenge} from './CrossingInvite'
 import {Garden,Market} from './Garden'
@@ -1479,6 +1480,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
     {traveller.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={replay&&(reduced||phase>395)?tiles[captured]:undefined}/>}
     {project&&<View testID="map-crossing" pointerEvents="none" style={{position:'absolute',left:tiles[7].x-side*.426,top:tiles[7].y-side*.486-(tiles[7].lift??0)}}>
      <PetalStage width={side*.852} progress={built(traveller.bridge)} compact finish={traveller.bridge!.finish}/>
+     {!!traveller.bridge?.water&&<MarketGift bank={bankOf(traveller.bridge.water)} item={traveller.bridge.flower??'lotus'} size={side*.852}/>}
     </View>}
     {(world?[0,10,11]:[0]).map(id=><Terrace key={id} traveller={traveller} tile={tiles[id]} side={side}/>)}
    </Island>

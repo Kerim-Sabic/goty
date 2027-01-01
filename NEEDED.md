@@ -2,6 +2,12 @@
 
 The private playtest runs locally without credentials. The following checks still need access or a decision before release.
 
+## Event progress and content
+
+- Check pool choices and board coordinates after scrolling on physical phones. Check rewind and cancellation with touch exploration enabled.
+- The [weekly extension](docs/event-cycle.md) adds local stamps. It cannot issue paid rights or settle shared results. Existing event ids and thresholds identify stored goal progress. Version any change to an existing goal before deployment.
+- Run `node tools/content-runway.mjs --fresh` to review shortages and the end of the opt-in Almanac window. More independent families, four-language review and a verified future edition are needed. No active date was scheduled.
+
 ## Phones and builds
 
 - Confirm the temporary application ID `game.witlands.app` and provide the Expo project and signing access for iOS and Android. Use the [CocoaPods kit](docs/ios-kit.md) for iOS and the standard kit for Android. Confirm Podfile.lock, native notices and privacy resources. Inspect the merged Android launch mode and invitation filters. See the [build guide](docs/environment.md). Store submission is a separate action.

@@ -61,7 +61,7 @@ function Story(){
   :scenario==='earned'
    ?Date.parse('2027-01-02T14:00:00Z')
    :scenario==='beyond'
-    ?Date.parse('2027-05-01T12:00:00Z')
+    ?Date.parse('2032-01-05T12:00:00Z')
     :Date.parse('2026-12-31T12:00:00Z')
 
  const [save,update]=useState<Save>(()=>buildScenarioSave(scenario,locale,calm,large,persist))

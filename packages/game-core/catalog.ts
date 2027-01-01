@@ -1,4 +1,4 @@
-import {roles,type Role} from './progress.ts'
+import {roles,type Role} from './roles.ts'
 import {seasonDates,seasonSku} from './seasons.ts'
 export {seasonSku}
 export type Product={id:string,title:string,about:string,price:string,art:string,hero?:Role,animation?:string}

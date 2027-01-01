@@ -17,6 +17,7 @@ export type CrossingSceneProps={
   span?:number
   ghost?:number
   compact?:boolean
+  giftOnRight?:boolean
   dusk?:boolean
   onSight?:Readiness
 }
@@ -97,9 +98,9 @@ function Motion({width,source,x,y,w,h,cols,rows,id,clock,track,dusk}:MotionProps
   </Animated.View>
 }
 
-// Only swim under a complete deck. The post-lock path stays entirely to
-// the right of MarketGift (.458) and above the reference rail (.448).
-function Koi({width,arrival,dusk}:{width:number,arrival:boolean,dusk:boolean}){
+// Keep the swim inside the free pool and above the reference rail (.448).
+// The west and east gifts occupy [.254, .458] and [.542, .746] respectively.
+function Koi({width,arrival,dusk,west}:{width:number,arrival:boolean,dusk:boolean,west?:boolean}){
   const swim=useSharedValue(0)
   const delay=useRef(arrival?HINGE+50:1200).current
   useEffect(()=>{
@@ -112,12 +113,12 @@ function Koi({width,arrival,dusk}:{width:number,arrival:boolean,dusk:boolean}){
     timer=setTimeout(pass,delay)
     return ()=>{clearTimeout(timer);cancelAnimation(swim)}
   },[swim,delay])
-  return <Motion id="crossing-koi" width={width} source={art.koi} x={.466} y={.20}
+  return <Motion id="crossing-koi" width={width} source={art.koi} x={west?.294:.466} y={.20}
     w={.24} h={.24} cols={8} rows={6} track="water" clock={swim} dusk={dusk}/>
 }
 
-type Crossing=Pick<CrossingSceneProps,'width'|'progress'|'finish'|'animate'>
-function Build({width,progress,finish,animate,still,dusk,onSight}:Crossing&{still:boolean,dusk:boolean,onSight?:Readiness}){
+type Crossing=Pick<CrossingSceneProps,'width'|'progress'|'finish'|'animate'|'giftOnRight'>
+function Build({width,progress,finish,animate,still,dusk,onSight,giftOnRight}:Crossing&{still:boolean,dusk:boolean,onSight?:Readiness}){
   const {tap}=useScreen()
   const [active,setActive]=useState(()=>AppState.currentState!=='background'&&AppState.currentState!=='inactive')
   useEffect(()=>{
@@ -188,7 +189,7 @@ function Build({width,progress,finish,animate,still,dusk,onSight}:Crossing&{stil
       <Layer width={width} source={shade} rows={3} index={progress-1}
         x={.15} y={.218} w={.7} h={.28}/>
     </Animated.View>}
-    {full&&!quiet&&<Koi width={width} arrival={!!animate} dusk={dusk}/>}
+    {full&&!quiet&&<Koi west={giftOnRight} width={width} arrival={!!animate} dusk={dusk}/>}
     {[0,1,2].map(i=>i<progress&&<Motion key={i} id={'crossing-section-'+(i+1)} width={width}
       source={art[finish]} track="hinge" clock={i===progress-1?clock:seated}
       cols={4} rows={3} x={.13+i*.2} y={.045} w={.3} h={.35}/>)}
@@ -214,7 +215,7 @@ function Attempt({width,length,sight}:{width:number,length:number,sight:number})
 
 // No input, displayed answers, score computation, rewards or persistence here.
 // The host supplies ghost only after locking. Extents are never rounded in metres.
-export function CrossingScene({width,progress,finish,animate=false,reference,span,ghost,compact=false,onSight,dusk=finish==='lantern'}:CrossingSceneProps){
+export function CrossingScene({width,progress,finish,animate=false,reference,span,ghost,compact=false,giftOnRight,onSight,dusk=finish==='lantern'}:CrossingSceneProps){
   const {reduced,calm}=useScreen()
   const valid=span!==undefined&&Number.isFinite(span)&&span>0
   const rail=valid&&reference!==undefined&&Number.isFinite(reference)&&reference>0?GAP*reference/span:0
@@ -226,7 +227,7 @@ export function CrossingScene({width,progress,finish,animate=false,reference,spa
     {compact?<Layer id="crossing-mini" source={art.mini} index={miniRow*4+progress}
       width={width} x={0} y={0} w={1} h={.68} cols={4} rows={3}/>:<>
       <Layer layer={1} onSight={onSight} width={width} id="crossing-canal" source={dusk?art.dusk:art.day} x={0} y={0} w={1} h={.68}/>
-      <Build dusk={dusk} onSight={onSight} animate={animate} width={width} progress={progress} finish={finish}
+      <Build giftOnRight={giftOnRight} dusk={dusk} onSight={onSight} animate={animate} width={width} progress={progress} finish={finish}
         still={calm||reduced}/>
     </>}
     {rail>0&&<Layer layer={4} onSight={onSight} id="crossing-reference" width={width} source={art.rail} x={LEFT} y={.448+rise} w={rail} h={.056}/>}

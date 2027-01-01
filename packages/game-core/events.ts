@@ -1,7 +1,8 @@
 import scheduleJson from '../../content/events/schedule.json' with {type:'json'}
 import {ids,utcDate,type GameId,type Locale,type Mode} from './common.ts'
 import {seasonDates,seasonSku} from './seasons.ts'
-import {roles,type Entry,type Role,type Save} from './progress.ts'
+import {roles,type Role} from './roles.ts'
+import type {Entry,Save} from './progress.ts'
 import {deliverable} from './catalog.ts'
 
 export const EVENTS_SCHEMA='witlands.events.schedule.v1'
@@ -26,6 +27,14 @@ export type SpotlightRoute='shop'|'monthly'|'pass'|'treasure'
 
 export type EventRecord={equipped?:string,unlocked:string[]}
 export type EventSaveFields={events?:EventRecord}
+/** [rounds, points, xp, rounds at or above each window threshold (eventThresholds)] for one game on one UTC day. */
+export type EventMemoryCell=number[]
+/**
+ * Rounds that left the 512-entry history while an event window still needed them (written by
+ * eventMemory.ts from progress.reward). live: per-day aggregates by window id. done: the objectives a
+ * window had completed when it was settled after its end (bit i = objective i; 0 = settled, none complete).
+ */
+export type EventMemory={v:1,live?:Record<string,Record<string,Partial<Record<GameId,EventMemoryCell>>>>,done?:Record<string,number>}
 
 export type EventObjectiveDef={
  id:string
@@ -257,7 +266,8 @@ function eventStatus(startDay:string,endDay:string,todayUtc:string):EventStatus{
  return 'live'
 }
 
-function isValidHistoryEntry(entry:Entry,todayUtc:string):boolean{
+/** The rounds events may count: a known game and mode, a real score and time, a real UTC day not after today. */
+export function isValidHistoryEntry(entry:Entry,todayUtc:string):boolean{
  if(!entry||typeof entry!=='object')return false
  if(!ids.includes(entry.game))return false
  if(!VALID_MODES.has(entry.mode))return false
@@ -272,6 +282,63 @@ function entriesInWindow(save:Save,startDay:string,endDay:string,todayUtc:string
  return save.history.filter(e=>isValidHistoryEntry(e,todayUtc)&&e.day>=startDay&&e.day<endDay)
 }
 
+export const entryXp=(score:number)=>10+Math.ceil(0.6*score)
+/** The minimum scores a window's rounds_score objectives use, in order. A memory cell stores one count for each. */
+export function eventThresholds(objectives:readonly EventObjectiveDef[]):number[]{
+ return [...new Set(objectives.filter(o=>o.kind==='rounds_score'&&(o.minScore??0)>0).map(o=>o.minScore!))].sort((a,b)=>a-b)
+}
+/** A cell is trusted only in the exact shape eventMemory.ts writes: whole counts that agree with each other. */
+export function validMemoryCell(cell:unknown,thresholds:readonly number[]):cell is EventMemoryCell{
+ if(!Array.isArray(cell)||cell.length!==3+thresholds.length||!cell.every(v=>Number.isSafeInteger(v)&&v>=0))return false
+ const [n,pts,xp]=cell as number[]
+ if(n<1||n>100000||pts>100*n||xp<10*n||xp>70*n)return false
+ for(let i=0;i<thresholds.length;i++){
+  const c=cell[3+i] as number
+  if(c>n||(i>0&&c>(cell[2+i] as number))||pts<c*thresholds[i])return false
+ }
+ return true
+}
+const DAY_KEY=DAY_RE
+type WindowCell={day:string,game:GameId,cell:EventMemoryCell}
+/** The remembered part of one window, validated against that window's own definition. Bounded: at most days x games cells. */
+function windowMemory(save:Save,id:string,startDay:string,endDay:string,objectives:readonly EventObjectiveDef[]){
+ const memory=(save as Save&{eventMemory?:EventMemory})?.eventMemory
+ const cells:WindowCell[]=[]
+ let done=0
+ if(!memory||typeof memory!=='object'||memory.v!==1)return {cells,done}
+ const thresholds=eventThresholds(objectives)
+ const live=memory.live&&typeof memory.live==='object'?memory.live[id]:undefined
+ if(live&&typeof live==='object'&&!Array.isArray(live)){
+  for(const [day,games] of Object.entries(live)){
+   if(!DAY_KEY.test(day)||!Number.isFinite(parseUtcDay(day))||day<startDay||day>=endDay||!games||typeof games!=='object')continue
+   for(const [game,cell] of Object.entries(games))if(ids.includes(game as GameId)&&validMemoryCell(cell,thresholds))cells.push({day,game:game as GameId,cell})
+  }
+ }
+ const mask=memory.done&&typeof memory.done==='object'?memory.done[id]:undefined
+ if(Number.isSafeInteger(mask)&&mask!>=0&&mask!<2**objectives.length)done=mask!
+ return {cells,done}
+}
+
+/**
+ * One event window evaluated from the history still held plus what eventMemory.ts remembered of rounds
+ * that left it. Remembered rounds obey the same day <= today rule; a settled result applies only from the
+ * window's end, so a clock set back into the window sees live progress only.
+ */
+export function evaluateWindow(
+ objectives:readonly EventObjectiveDef[],save:Save,startDay:string,endDay:string,todayUtc:string,id:string
+){
+ const entries=entriesInWindow(save,startDay,endDay,todayUtc)
+ const memory=windowMemory(save,id,startDay,endDay,objectives)
+ const cells=memory.cells.filter(c=>c.day<=todayUtc)
+ const thresholds=eventThresholds(objectives)
+ const games=new Set<GameId>(entries.map(e=>e.game))
+ let xp=entries.reduce((t,e)=>t+entryXp(e.score),0)
+ for(const c of cells){games.add(c.game);xp+=c.cell[2]}
+ const settled=todayUtc>=endDay?memory.done:0
+ const progress=objectives.map((o,i)=>mergedObjective(o,entries,cells,thresholds,xp,games.size,(settled>>i&1)===1))
+ return {entries,xp,gamesCount:games.size,progress}
+}
+
 /** Match packages/game-core/achievements.ts XP formula using earned history only. */
 export function seasonEventXp(save:Save,startDay:string,endDay:string,todayUtc:string):number{
  return entriesInWindow(save,startDay,endDay,todayUtc)
@@ -284,8 +351,21 @@ export function evaluateObjective(
  windowXp:number,
  windowGamesCount:number
 ):EventObjectiveProgress{
+ return mergedObjective(def,windowEntries,[],[],windowXp,windowGamesCount,false)
+}
+
+function mergedObjective(
+ def:EventObjectiveDef,
+ windowEntries:readonly Entry[],
+ cells:readonly WindowCell[],
+ thresholds:readonly number[],
+ windowXp:number,
+ windowGamesCount:number,
+ remembered:boolean
+):EventObjectiveProgress{
  const allowed=def.games?.length?new Set(def.games):null
  const scoped=allowed?windowEntries.filter(e=>allowed.has(e.game)):windowEntries
+ const scopedCells=allowed?cells.filter(c=>allowed.has(c.game)):cells
  let current=0
  let gamesCurrent:number|undefined
  let gamesTarget:number|undefined
@@ -293,23 +373,23 @@ export function evaluateObjective(
  const target=Math.max(1,def.kind==='post_cap_xp'?(def.targetXp??def.target):def.target)
  switch(def.kind){
   case 'rounds_score':{
-   const minScore=def.minScore??0
-   current=scoped.filter(e=>e.score>=minScore).length
+   const minScore=def.minScore??0,slot=minScore>0?3+thresholds.indexOf(minScore):0
+   current=scoped.filter(e=>e.score>=minScore).length+scopedCells.reduce((t,c)=>t+(c.cell[slot]??0),0)
    complete=current>=target
    break
   }
   case 'total_points':{
-   current=scoped.reduce((sum,e)=>sum+e.score,0)
+   current=scoped.reduce((sum,e)=>sum+e.score,0)+scopedCells.reduce((t,c)=>t+c.cell[1],0)
    complete=current>=target
    break
   }
   case 'distinct_games':{
-   current=new Set(scoped.map(e=>e.game)).size
+   current=new Set([...scoped.map(e=>e.game),...scopedCells.map(c=>c.game)]).size
    complete=current>=target
    break
   }
   case 'active_days':{
-   current=new Set(scoped.map(e=>e.day)).size
+   current=new Set([...scoped.map(e=>e.day),...scopedCells.map(c=>c.day)]).size
    complete=current>=target
    break
   }
@@ -320,6 +400,12 @@ export function evaluateObjective(
    complete=windowXp>=target&&windowGamesCount>=gamesTarget
    break
   }
+ }
+ // Completed before its rounds left the history: shown complete, with the original target.
+ if(remembered&&!complete){
+  complete=true
+  current=Math.max(current,target)
+  if(gamesTarget!==undefined)gamesCurrent=Math.max(gamesCurrent??0,gamesTarget)
  }
  const xpRatio=Math.min(1,Math.max(0,current/target))
  const ratio=gamesTarget&&gamesTarget>0?Math.min(1,xpRatio*0.7+Math.min(1,(gamesCurrent??0)/gamesTarget)*0.3):xpRatio
@@ -686,10 +772,7 @@ function evaluateWeek(def:WeeklyEventDef,save:Save,todayUtc:string,now:number):W
  const totalDays=diffUtcDays(def.startDay,def.endDay)
  const status=eventStatus(def.startDay,def.endDay,todayUtc)
  const dayIndex=status==='live'?diffUtcDays(def.startDay,todayUtc)+1:status==='ended'?totalDays:0
- const entries=entriesInWindow(save,def.startDay,def.endDay,todayUtc)
- const xp=seasonEventXp(save,def.startDay,def.endDay,todayUtc)
- const gamesCount=new Set(entries.map(e=>e.game)).size
- const objectives=def.objectives.map(o=>evaluateObjective(o,entries,xp,gamesCount))
+ const objectives=evaluateWindow(def.objectives,save,def.startDay,def.endDay,todayUtc,def.id).progress
  const completedObjectives=objectives.filter(o=>o.complete).length
  return {
   def,status,dayIndex,totalDays,
@@ -711,10 +794,7 @@ function evaluateCampaign(
  const totalDays=diffUtcDays(def.startDay,def.endDay)
  const status=eventStatus(def.startDay,def.endDay,todayUtc)
  const dayIndex=status==='live'?diffUtcDays(def.startDay,todayUtc)+1:status==='ended'?totalDays:0
- const entries=entriesInWindow(save,def.startDay,def.endDay,todayUtc)
- const xp=seasonEventXp(save,def.startDay,def.endDay,todayUtc)
- const gamesCount=new Set(entries.map(e=>e.game)).size
- const objectives=def.objectives.map(o=>evaluateObjective(o,entries,xp,gamesCount))
+ const objectives=evaluateWindow(def.objectives,save,def.startDay,def.endDay,todayUtc,def.id).progress
  const completedObjectives=objectives.filter(o=>o.complete).length
  const allComplete=completedObjectives===objectives.length
  const distinction=distMap.get(def.distinctionId)!
@@ -739,11 +819,10 @@ function evaluateSeason(
  const totalDays=diffUtcDays(def.startDay,def.endDay)
  const status=eventStatus(def.startDay,def.endDay,todayUtc)
  const dayIndex=status==='live'?diffUtcDays(def.startDay,todayUtc)+1:status==='ended'?totalDays:0
- const entries=entriesInWindow(save,def.startDay,def.endDay,todayUtc)
- const seasonXp=seasonEventXp(save,def.startDay,def.endDay,todayUtc)
- const distinctGames=new Set(entries.map(e=>e.game)).size
- const goals=def.goals.map(o=>evaluateObjective(o,entries,seasonXp,distinctGames))
- const postCapGoals=def.postCapGoals.map(o=>evaluateObjective(o,entries,seasonXp,distinctGames))
+ const all=evaluateWindow([...def.goals,...def.postCapGoals],save,def.startDay,def.endDay,todayUtc,def.id)
+ const seasonXp=all.xp,distinctGames=all.gamesCount
+ const goals=all.progress.slice(0,def.goals.length)
+ const postCapGoals=all.progress.slice(def.goals.length)
  const goalsCompleted=goals.filter(o=>o.complete).length
  const postCapCompleted=postCapGoals.filter(o=>o.complete).length
  const allPostCapComplete=postCapCompleted===postCapGoals.length
