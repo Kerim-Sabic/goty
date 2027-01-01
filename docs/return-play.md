@@ -38,7 +38,7 @@ The cache profile probes actual static URLs independently. On 8427 the bundle, C
 
 The WebKit reload still transferred 3,177,276 bytes of CanvasKit after adding HTTP validators. A versioned URL, forced HTTP cache reuse and a separate Cache Storage entry also left the transfer in place in the tested Windows browser. The loopback host now supplies the SHA-256 digest of the installed renderer in the bootstrap HTML. It keeps HTML and game APIs outside the HTTP cache. Each compressed representation gets its own validator. A partial response resumes only when its validator matches.
 
-The browser stores a single record containing the digest and the 8,076,553 public bytes after successful initialization. The [IndexedDB transaction](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB) replaces the same record across updates. The page [computes the digest](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest) on read. If the bytes or version differ, storage is unavailable or the read exceeds 250 ms, it fetches the file normally. An unmodified static host skips this optimization. No player, cookie, response header or API payload enters this record.
+The browser stores a single record containing the digest and the 8,076,553 public bytes after successful initialization. The [IndexedDB transaction](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB) replaces the same record across updates. The page [computes the digest](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest) on read. If the bytes or version differ, storage is unavailable or the bounded read fails to finish, it fetches the file normally. An unmodified static host skips this optimization. No player, cookie, response header or API payload enters this record.
 
 Run the following checks on the packaged host. Use an older build for the second port.
 
@@ -67,3 +67,13 @@ All nine cases passed on the extracted package, including a 1,024-byte partial b
 - No service worker registration, controller or worker-served resource appeared in these test contexts. Both common worker script paths returned 404. Existing personal profiles, physical devices, browser process restarts and fully offline launches were outside the check.
 
 Evidence directories for the paired runs were `8427-1798736169190` and `8429-1798736198785`. Compare `stall/returning.png`, `stall/stalled.png`, `stall/played.png` and `webkit/returning.png` in each.
+
+## Slow renderer reads on 1 January 2027
+
+On 8558 a returning WebKit profile downloaded 3,177,276 bytes of compressed CanvasKit a second time. Its score and map survived. The network trace alone did not isolate the cause. The test now records timing for the browser's database open, cache hit, transaction completion, digest and fetch, without logging any asset, save or account values. Five concurrent WebKit returns then completed the open through digest in 212–238 ms. Those repeats all passed the old 250 ms budget. Holding delivery of the real browser digest for 350 ms deterministically caused a second download in Chromium.
+
+The page still gives a blocked database open 250 ms. Once a read has started, it allows a further 750 ms for copying and verification. A missing record, version mismatch, rejected digest or unavailable database takes the network path without waiting for the deadline. A broken check cannot hold up launch indefinitely.
+
+On 8559, five concurrent WebKit returns each fetched the renderer once across opening, returning and reloading. Their measured read and verification times on return were 243, 244, 259, 262 and 218 ms. Both engines passed all seven storage profiles. The new cases delay a valid digest by 350 ms or withhold it for the visit. The former used a single download over two launches and the latter fell back to a second download. These are controlled browser delays. The concurrent runs used ordinary browser storage.
+
+Reproduce with the commands above, substituting the current packaged origin. Run `node tests/return-play.mjs 8559 0 warmWebkit` in parallel processes for the concurrent case. Each run now has a separate process suffix to avoid colliding evidence directories.

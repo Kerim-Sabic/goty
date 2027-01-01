@@ -13,7 +13,7 @@ const origin=p=>{
   return 'http://127.0.0.1:'+p
 }
 const root=origin(port),older=previous==='0'?null:origin(previous)
-const out='.cache/quality/amrudin/return-play/'+port+'-'+Date.now()
+const out='.cache/quality/amrudin/return-play/'+port+'-'+Date.now()+'-'+process.pid
 const standard=['cache','warmWebkit','interrupt','webkit','cut','unavailable','stall']
 const runs=profiles.length?profiles:[...standard,...(older?['swap']:[])]
 assert.ok(runs.every(k=>standard.includes(k)||k==='bodyWebkit'||(k==='swap'&&older)))
@@ -166,6 +166,43 @@ function watch(){
   const marks=window.arrival={early:0}
   const by=k=>document.querySelector('[data-testid="'+k+'"]')
   const mark=k=>{marks[k]??=Math.round(performance.now())}
+  // Observe real request/transaction boundaries. Never retain the renderer
+  // or inspect a game save, receipt, or other database.
+  const open=IDBFactory.prototype.open
+  IDBFactory.prototype.open=function(name,...args){
+    const req=open.call(this,name,...args)
+    if(name==='witlands-renderer'){
+      mark('dbOpen')
+      req.addEventListener('success',()=>mark('dbReady'))
+    }
+    return req
+  }
+  const get=IDBObjectStore.prototype.get
+  IDBObjectStore.prototype.get=function(key){
+    const req=get.call(this,key)
+    if(this.transaction.db.name==='witlands-renderer'&&key==='/canvaskit.wasm'){
+      mark('dbRead')
+      req.addEventListener('success',()=>mark(req.result?'dbHit':'dbEmpty'))
+      this.transaction.addEventListener('complete',()=>mark('dbComplete'))
+    }
+    return req
+  }
+  if(globalThis.crypto?.subtle){
+    const digest=crypto.subtle.digest.bind(crypto.subtle)
+    crypto.subtle.digest=function(algorithm,bytes){
+      const result=digest(algorithm,bytes)
+      if(algorithm==='SHA-256'&&bytes.byteLength>1000000){
+        mark('digest')
+        result.then(()=>mark('digestDone'),()=>mark('digestError'))
+      }
+      return result
+    }
+  }
+  const fetch=window.fetch
+  window.fetch=function(input,...args){
+    if(typeof input==='string'&&input.startsWith('/canvaskit.wasm'))mark('rendererNetwork')
+    return fetch.call(this,input,...args)
+  }
   const sample=()=>{
     if(by('map')){
       mark('map')

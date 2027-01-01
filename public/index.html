@@ -77,7 +77,7 @@
       const version = document.querySelector('meta[name="witlands-renderer"]')?.content
       const key = '/canvaskit.wasm'
       let reused = false
-      function rendererSlot(bytes) {
+      function rendererSlot(bytes, reading) {
         return new Promise((resolve, reject) => {
           const request = indexedDB.open('witlands-renderer', 1)
           request.onupgradeneeded = () => request.result.createObjectStore('asset')
@@ -88,14 +88,15 @@
               const tx = db.transaction('asset', bytes ? 'readwrite' : 'readonly')
               const store = tx.objectStore('asset')
               const operation = bytes ? store.put({version, bytes}, key) : store.get(key)
+              reading?.()
               tx.oncomplete = () => resolve(operation.result)
               tx.onabort = () => reject()
             } catch (error) { reject(error) } finally { db.close() }
           }
         })
       }
-      async function readRenderer() {
-        const saved = await rendererSlot()
+      async function readRenderer(reading) {
+        const saved = await rendererSlot(undefined, reading)
         if (!saved || saved.version !== version || !(saved.bytes instanceof ArrayBuffer)) return null
         const {bytes} = saved
         const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
@@ -105,12 +106,15 @@
       }
       async function graphics() {
         if (!version) return fetch('/canvaskit.wasm')
-        let timer
+        let timer, reading = false
+        const timeout = ms => new Promise(resolve => { timer = setTimeout(resolve, ms) })
         try {
-          const saved = await Promise.race([
-            readRenderer(),
-            new Promise(resolve => { timer = setTimeout(() => resolve(null), 250) })
-          ])
+          // A blocked open must not delay a first visit. Once the real read
+          // starts, allow time to copy and verify the 8 MB renderer before
+          // fetching another copy. A miss or a bad digest returns null now.
+          const pending = readRenderer(() => { reading = true })
+          let saved = await Promise.race([pending, timeout(250)])
+          if (saved === undefined && reading) saved = await Promise.race([pending, timeout(750)])
           if (saved) { reused = true; return saved }
         } catch {} finally { clearTimeout(timer) }
         return fetch(key + '?v=' + version)

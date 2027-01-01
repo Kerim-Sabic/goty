@@ -14,8 +14,11 @@
       { "file": "src/ScaleView.tsx", "has": "'True size'" },
       { "file": "src/ScaleView.tsx", "has": "'Drag to resize'" },
       { "file": "packages/game-core/words.ts", "has": "'Pip the cat'" } ] },
-    { "claim": "Nobody Said That: name the least obvious correct answer. The copy does not imply real players, because the app states that its 100 people are simulated", "evidence": [
-      { "file": "src/Nobody.tsx", "has": "The 100 people are simulated. Fewer hands means more points." } ] },
+    { "claim": "Nobody Said That rewards less obvious correct answers. Each answer has a separate estimate out of 100, with eligible player answers contributing when available.", "evidence": [
+      { "file": "src/Nobody.tsx", "has": "The 100 people are simulated. We estimate each answer separately, so the hands can overlap." },
+      { "file": "src/Nobody.tsx", "has": "Each account adds one vote for its first match on this question in this language." },
+      { "file": "packages/game-core/nobody.ts", "has": "return points(100*(PRIOR_WEIGHT*prior+same)/(PRIOR_WEIGHT+total))" },
+      { "file": "packages/game-core/nobody.ts", "has": "score:pick?100-pick.hands:0" } ] },
     { "claim": "Lockpick: a five-letter word opens the vault", "evidence": [
       { "file": "packages/game-core/lockpick.ts", "has": "A vault hides a five-letter word" } ] },
     { "claim": "Touchdown: spin the globe and steer a parachute to a place", "evidence": [

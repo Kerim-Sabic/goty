@@ -40,13 +40,27 @@ function record(change){
 for(const engine of [chromium,webkit]){
   const browser=await engine.launch()
   try{
-    for(const state of ['normal','denied','hang','write-error','plain']){
+    for(const state of ['normal','denied','hang','write-error','plain','slow-verify','stuck-verify']){
       const page=await browser.newPage({viewport:{width:320,height:568},locale:'sr',hasTouch:true})
       page.setDefaultTimeout(12000)
       const errors=[],requests=[]
       let offline=false
       page.on('pageerror',e=>errors.push(e.name))
       if(!['plain','normal'].includes(state))await page.addInitScript(mode=>{
+        if(mode.endsWith('-verify')){
+          const digest=crypto.subtle.digest.bind(crypto.subtle)
+          // Wait on a real result from the browser. Never accept replacement
+          // bytes or override which digest the production code compares.
+          crypto.subtle.digest=async function(algorithm,bytes){
+            const sum=await digest(algorithm,bytes)
+            if(algorithm==='SHA-256'&&bytes.byteLength>1000000){
+              window.verifiedRenderer=true
+              if(mode==='stuck-verify')return new Promise(()=>{})
+              await new Promise(resolve=>setTimeout(resolve,350))
+            }
+            return sum
+          }
+        }
         const open=IDBFactory.prototype.open
         IDBFactory.prototype.open=function(name,...args){
           if(name==='witlands-renderer'){
@@ -100,6 +114,10 @@ for(const engine of [chromium,webkit]){
         await assertRecord(page)
         offline=true
         await play(3)
+      }else if(state.endsWith('-verify')){
+        await assertRecord(page)
+        await play(state==='slow-verify'?1:2)
+        assert.equal(await page.evaluate(()=>window.verifiedRenderer),true)
       }else await play(2)
       await page.close()
       console.log(engine.name(),state,'passed',requests.length,'renderer downloads')
