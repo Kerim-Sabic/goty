@@ -37,3 +37,7 @@ See [drawing and completion checks](../../docs/line-motion.md) and [the binding 
 When a slow connection holds the image of Pip, the [old view](loading-before.png) offers a question with one object missing. The [title](loading-after.png) now stays until the [pair is ready](ready.png), a player dismisses it or recovery takes over. The [launch probe](../../docs/opening-handoff.md) also covers presses held across readiness.
 
 [First move](first-move.png) offers two different opening words. [Review in compact landscape](two-openings.png) shows the answer and what each choice would have left in the current pool. No probabilities or answer counts appear during the solve.
+
+### Another answer
+
+After the [first result](encore-reveal.png), choosing One more asks for a different answer. [Portrait correction](encore-retry.png) shows what happens when a name has already been used. The [compact comparison](encore-found.png) shows estimated hands for each answer.

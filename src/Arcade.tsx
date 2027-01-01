@@ -138,5 +138,10 @@ export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(c
    <CTA label={translate(ticket.locale,'Back')} onPress={exit}/>
  </View>
  if(error)return <View style={{...center,flex:1,padding:20,gap:19}}><T verbatim title color={white} size={24}>{translate(ticket.locale,'Round rejected')}</T><CTA label={translate(ticket.locale,'Return')} onPress={exit}/></View>
- return <Screen {...ticket} round={round} startedAt={started} finish={finish} progress={progress} report={report} exit={exit}/>
+ // React reserves key. Resolve local practice eligibility on the intact
+ // ticket before spreading props, including the absence of a server key.
+ const localEncore=ticket.id==='nobody'&&ticket.mode==='endless'&&ticket.key===undefined&&
+   !ticket.challenge&&!ticket.visit&&!ticket.archive&&!ticket.kind&&!ticket.duel&&ticket.target===undefined&&
+   ticket.hex===undefined&&!ticket.snapshot&&ticket.issuedAt===undefined&&ticket.expiresAt===undefined
+ return <Screen {...ticket} {...(ticket.id==='nobody'?{localEncore}:{})} round={round} startedAt={started} finish={finish} progress={progress} report={report} exit={exit}/>
 }

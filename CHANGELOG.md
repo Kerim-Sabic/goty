@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2027-01-01 · One more answer
+
+- Added [One more](docs/nobody-encore.md) to local Endless Nobody Said That. The extra attempt skips the first answer and all examples already shown, including aliases. It compares estimated popularity without changing the original result. [Browser captures](design-log/compass/README.md) include a compact comparison.
+
 ## 2027-01-01 · From the title to the first move
 
 - Kept Pip on screen through image loading. A title press can wake the sound without moving the ruler or submitting the puzzle. Startup requests the actual adjustment and Lock voices.

@@ -1206,5 +1206,50 @@
     "open_issues": "WebKit used mouse paths and touch taps. Native latency unmeasured.",
     "evidence": "tests/lasso-motion.mjs",
     "docs": "docs/lasso-motion.md"
+  },
+  {
+    "id": "initial-light",
+    "name": "First press and first playable pair",
+    "git": "3d023fa",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Eighteen strict cases. Held input before and after bundle load caused no adjustment or reward. One deliberate solve per guest.",
+    "visual": "Slow, missing and recovered art in Chromium and WebKit.",
+    "audio": "Six contacts once each. Listened to adjustment, lock and landing.",
+    "performance": "At 8 Mbps and 150 ms the 8622 profile exposed the pair at 5,983 ms.",
+    "a11y": "Tab, Enter, arrows, fresh tap and retries.",
+    "open_issues": "Physical latency and throttled WebKit not measured.",
+    "evidence": "tests/opening-handoff.mjs; tests/first-play.mjs",
+    "docs": "docs/opening-handoff.md; docs/first-play.md"
+  },
+  {
+    "id": "first-move",
+    "name": "Two Lockpick openings",
+    "git": "3d023fa",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "12,112 comparisons over 757 generated targets. Four wins and four losses in the browser.",
+    "visual": "Reviewed the Bosnian choice and compact Serbian comparison.",
+    "audio": "Ordinary Lockpick board.",
+    "performance": "No second scored solve.",
+    "a11y": "Keyboard, touch, rotation, quiet play.",
+    "open_issues": "Uses the current pool. No player learning study.",
+    "evidence": "tests/lockpick-study.mjs; tests/lockpick-study-play.mjs",
+    "docs": "docs/lockpick-study.md"
+  },
+  {
+    "id": "return-entries",
+    "name": "Practice layout and safe return",
+    "git": "3d023fa",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Five routes, two rapid touches, held key, new Space, saved variant, no skipped estimates.",
+    "visual": "144 targets per engine retained at least 44 vertical pixels.",
+    "audio": "Existing gestures.",
+    "performance": "No delay after an estimate changes.",
+    "a11y": "Restored keyboard focus. Large text in four languages.",
+    "open_issues": "No physical screen reader or hardware Back check.",
+    "evidence": "tests/practice-fit.mjs; tests/practice-return.mjs",
+    "docs": "docs/practice-return.md"
   }
 ]

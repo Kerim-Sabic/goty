@@ -7,7 +7,10 @@ import {resolveNobody,type NobodySuggestion} from '../packages/game-core/nobodyF
 import {Arena,AnswerEntry,handText} from './Arena'
 import {center,CTA,fill,gold,Pic,row,spread,T,Tap,useScreen,white} from './ui'
 
-type Props=PlayProps<NobodyRound,NobodyMoves>
+import {allowsEncore} from '../packages/game-core/nobodyEncore'
+import {NobodyEncore,encoreCopy} from './NobodyEncore'
+
+type Props=PlayProps<NobodyRound,NobodyMoves>&{localEncore?:boolean}
 const copy={
  en:{
    daily:'Daily',war:'War',duel:'Duel',endless:'Endless',answer:'Your answer',submit:'Show hands',pass:'Pass',next:'Next prompt',done:'See result',
@@ -112,12 +115,15 @@ function Advance({label,disabled,onPress}:{label:string,disabled:boolean,onPress
     style={tight?{minHeight:48}:undefined} size={tight?19:24}/>
 }
 
-function Play({round,report,progress,variant,exit,finish}:Props){
+function Play({round,report,progress,variant,exit,finish,localEncore,target,mode:ticketMode}:Props){
  const {tap,calm,reduced}=useScreen()
  const {ids,locale,mode}=round
  const s=copy[locale]
  const [index,step]=useState(0),[result,reveal]=useState<NobodyResult|null>(null)
  const [canAdvance,allowAdvance]=useState(false)
+ const optional=ticketMode==='endless'&&target===undefined&&!progress&&allowsEncore(round,localEncore)
+ const [encore,open]=useState(false)
+ const [found,remember]=useState<NonNullable<NobodyResult['pick']>>()
  const [text,change]=useState(''),[seconds,showClock]=useState(PROMPT_MS/1000)
  const [miss,reject]=useState(''),[flagged,mark]=useState(false),[info,about]=useState(false)
  // A known form of a list name, waiting for the player's yes or no. Nothing is committed yet.
@@ -213,7 +219,18 @@ function Play({round,report,progress,variant,exit,finish}:Props){
    return ()=>clearTimeout(unlock)
  },[result])
  useEffect(()=>{
-   if(Platform.OS!=='web'||!result||info)return
+   if(Platform.OS!=='web'||!optional||!result)return
+   // Closing the sheet restores focus to its opener while Enter may still be down.
+   function guard(e:KeyboardEvent){
+     if(e.key!=='Enter'||!e.repeat||e.isComposing)return
+     e.preventDefault()
+     e.stopPropagation()
+   }
+   document.addEventListener('keydown',guard,true)
+   return ()=>document.removeEventListener('keydown',guard,true)
+ },[optional,result])
+ useEffect(()=>{
+   if(Platform.OS!=='web'||!result||info||encore)return
    function continueOnEnter(e:KeyboardEvent){
      if(e.key!=='Enter'||e.repeat||e.isComposing||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return
      // Focused buttons and the answer input handle their own key events.
@@ -223,7 +240,7 @@ function Play({round,report,progress,variant,exit,finish}:Props){
    }
    document.addEventListener('keydown',continueOnEnter)
    return ()=>document.removeEventListener('keydown',continueOnEnter)
- },[result,info,index])
+ },[result,info,index,encore])
  useEffect(()=>{
    advanced.current=false
    if(calm||result)return
@@ -278,10 +295,18 @@ function Play({round,report,progress,variant,exit,finish}:Props){
     dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
     announce={result?[answer,result.pick&&s.estimateLabel+' '+handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
     {result?<><Missed result={result} s={s} locale={locale}/>
-     <Advance label={index===ids.length-1?s.done:s.next} disabled={!canAdvance} onPress={next}/>
+     {optional?<View style={{...row,gap:7}}>
+       <Tap face="blue" verbatim label={encoreCopy[locale].title} testID="encore-open" disabled={!canAdvance} onPress={()=>open(true)} style={{flex:1,minHeight:48}}>
+        <T verbatim title size={16} color={white}>{encoreCopy[locale].title}</T>
+       </Tap>
+       <Tap raised verbatim label={s.done} testID="nobody-next" disabled={!canAdvance} onPress={next} style={{flex:1.45,minHeight:54}}>
+        <T verbatim title size={17}>{s.done}</T>
+       </Tap>
+     </View>:<Advance label={index===ids.length-1?s.done:s.next} disabled={!canAdvance} onPress={next}/>}
     </>:<AnswerEntry text={text} onText={edit} onSubmit={submit} label={s.submit} placeholder={s.answer}
        skip={s.pass} onSkip={calm?pass:undefined}/>}
   </Arena>
+  {optional&&result&&encore&&<NobodyEncore round={round} first={result} found={found} onFound={remember} close={()=>open(false)}/>}
   {info&&<About strings={s} sample={panel.sample} cutoff={round.snapshot?.cutoffMs} clock={!calm&&!result?time(seconds):undefined} close={()=>about(false)}/>}
  </>
 }
