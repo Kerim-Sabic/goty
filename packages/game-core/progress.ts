@@ -9,7 +9,7 @@ export type Role=typeof roles[number]
 export const outfits=['Cloudbreak','Emberfall','Frostveil','Sunken Crown','Celestial']
 export const prizeNames=['Emberfall','Frostveil','Sunken Crown']
 export type Stat={count:number,best:number,xp:number,total:number}
-export type Entry={scaleRev?:'sight-1',game:GameId,seed:number,mode:Mode,day:string,score:number,ms:number}
+export type Entry={scaleRev?:'sight-1',dailyRev?:'almanac-1',game:GameId,seed:number,mode:Mode,day:string,score:number,ms:number}
 export const blank:Stat={count:0,best:0,xp:0,total:0}
 export type Card={id:string,name:string,art?:string,description?:string}
 export type Save={
@@ -27,6 +27,8 @@ export type Save={
  atlas:Card[],stats:Partial<Record<GameId,Stat>>,history:Entry[],
  // Unlike history, this index survives the 512-entry activity limit.
  scaleDays?:Record<string,'sight-1'>,
+ // The Nobody Daily revision of each UTC day played under one. Written once, never changed by a later schedule.
+ nobodyDays?:Record<string,'almanac-1'>,
  daily:Record<string,number>,streak:number,lastDaily?:string,
  settings:{sound:boolean,haptics:boolean,reduced:boolean,large:boolean,calm:boolean,music:boolean,score:boolean,alerts:boolean},
  crew:number|null
@@ -49,10 +51,16 @@ export function readSettings(raw?:Partial<Save['settings']>):Save['settings']{
  if(settings.calm)settings.alerts=false
  return settings
 }
-export function consumeDaily(s:Save,game:GameId,day=utcDate()):Save{
+/** Opens a Daily on the device. Pass the revision the board is dealt with, so an interrupted start keeps it. */
+export function consumeDaily(s:Save,game:GameId,day=utcDate(),dailyRev?:'almanac-1'):Save{
  const key=day+'/'+game
  if(key in s.daily)throw Error('Daily used')
- return {...s,daily:{...s.daily,[key]:-1}}
+ const next={...s,daily:{...s.daily,[key]:-1}}
+ return game==='nobody'&&dailyRev==='almanac-1'?recordNobodyDay(next,day,dailyRev):next
+}
+/** The first recorded revision of a day is kept. */
+function recordNobodyDay(s:Save,day:string,rev:'almanac-1'):Save{
+ return s.nobodyDays?.[day]!==undefined?s:{...s,nobodyDays:{...s.nobodyDays,[day]:rev}}
 }
 export function earned(s:Save){return Math.min(12,Math.floor(s.rounds/3))}
 export function nextPrize(s:Save){
@@ -90,6 +98,7 @@ export function reward(s:Save,entry:Entry,cards:Card[]=[]):Save{
   if(s.daily[key]!==-1)throw Error('Daily not open')
   next.daily={...s.daily,[key]:score}
   if(game==='scale'&&entry.scaleRev==='sight-1')next.scaleDays={...s.scaleDays,[day]:entry.scaleRev}
+  if(game==='nobody'&&entry.dailyRev==='almanac-1'&&s.nobodyDays?.[day]===undefined)next.nobodyDays={...s.nobodyDays,[day]:entry.dailyRev}
   if(!s.settings.calm&&s.lastDaily!==day){
    const gap=s.lastDaily?(Date.parse(day)-Date.parse(s.lastDaily))/86400000:Infinity
    next.streak=gap<=3?s.streak+1:1

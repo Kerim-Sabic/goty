@@ -15,6 +15,7 @@ licenses/in-app/notices.json licenses/in-app/android.json licenses/in-app/billin
 licenses/in-app/android-services.json
 content/lockpick/words.json content/lasso/groups.json content/events/schedule.json
 content/touchdown/places.json content/nobody/prompts.json content/nobody/rulings.json content/top/panels.json
+content/nobody/almanac/cards.json
 server/contract.ts server/rooms.ts server/looks.ts server/registry.ts server/store.ts server/supabase.ts
 tools/mobile-assets.mjs tools/mobile-export.mjs tools/native-check.mjs tools/native-links.mjs tools/ios-project.py
 tools/withBillingReturn.js

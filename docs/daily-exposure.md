@@ -1,4 +1,52 @@
-﻿# Daily exposure at 6888fc9
+# Daily exposure
+
+## Stamped Nobody candidate
+
+Run the 44-question candidate from the project root using Node 24. The default remains the unstamped benchmark below.
+
+```sh
+node --max-old-space-size=384 --no-warnings tools/daily-exposure.mjs --almanac
+node --max-old-space-size=384 --no-warnings tools/daily-exposure.mjs --almanac --json
+node --max-old-space-size=384 --no-warnings --test --experimental-test-isolation=none tests/daily-exposure.test.mjs
+```
+
+The optional date pair must fall within 2027-01-01 through 2031-12-31 UTC inclusive. The API accepts `{almanac:true}` as the fourth argument to `dailyRound` or fifth to `simulate`. Only Nobody gets the day and `almanac-1` stamp. The runner calls the [registry](../server/registry.ts) with the normal date seed and empty midnight snapshot. It reads [the actual result](../packages/game-core/nobody.ts) for each simulated timeout. This measures an opt-in candidate with a fixed bank, no actual submissions or activation.
+
+The 1,826 registry deals per language gave the same sequence hash **2911837580** using `seedFor(...rows.map(row=>row.items.join(',')))`. No day repeated a family or eligible answer QID. The table counts hits on any of the preceding seven dates, starting with empty history. The legacy and stamped rows share the same counting rules.
+
+| Prompt exposure | 7 days | 30 days | 365 days | 1,826 days |
+|---|---:|---:|---:|---:|
+| Legacy unique | 21 | 25 | 25 | 25 |
+| Candidate unique | 35 | 44 | 44 | 44 |
+| Legacy recent | 14/35 | 108/150 | 1,446/1,825 | 7,214/9,130 |
+| Candidate recent | 0/35 | 18/150 | 356/1,825 | 1,867/9,130 |
+
+Prompt reuse fell from 79.014% to 20.449%. With a complete prior week the candidate rate was 1,867/9,095 (20.528%). There were zero adjacent repeats, 1,214 days with at least one recent prompt and 20 with all five recent. The 1,796 unordered sets gave 1,825 distinct orders. Of the 1,867 hits, 1,835 occurred in previously unseen sets. Individual prompts appeared 112–314 times, with at most 29 intervening days absent.
+
+**Replenishment priority.** Start with unrelated medium questions, then easy ones. The first 90% appeared by day 10 and all 44 by day 15. All 1,797 rolling 30-day starts covered the entire pool. A player visiting daily over any complete month here would exhaust the prompt inventory. More varied reveals can still teach additional answers. The two easy and two medium slots each consume 16 distinct questions across eight days if no previous-week repeats are allowed. Both pools have exactly 16, leaving no slack for incompatible combinations or rotation. To support 30 consecutive days without any prompt reuse would require at least 60 easy, 60 medium and 30 hard, before family and topic constraints. These are capacity bounds, not forecasts of how a new bank will schedule.
+
+| Tier | Available | Recent / slots | Rate | Full pool reached |
+|---|---:|---:|---:|---:|
+| Easy | 16 | 787/3,652 | 21.550% | Day 12 |
+| Medium | 16 | 982/3,652 | 26.889% | Day 11 |
+| Hard | 12 | 98/1,826 | 5.367% | Day 15 |
+
+The edition's 18 families repeated in 7,215/9,130 slots (79.025%). Seven-day overlap in eligible answer memberships was 121,618/557,158 (21.828%), with 2,637 distinct QIDs. This weights longer lists more heavily. `overlap` counts eligibility across the full panels and same-day collisions separately. `layers.shownQid` counts only displayed examples. Catalog topics were geography 2,834, awards 2,277, science 1,096, everyday 753, nature 523, culture 513, language 314, sport 310, games 261 and history 249. The legacy audit groups some topics differently.
+
+### Recall and reveal
+
+The recall bot times out on first encountering each prompt, remembers the first example forever and replays that exact name in three seconds. Each replay passed validation and the registry time floor. All first-week scores were zero because all 35 prompts were new. The timeout-list audit is separate. It asks what five ordered QIDs a timeout would reveal in **every** slot, even when the bot would answer. The legacy list was fixed for each of 25 questions. The candidate's `firstExample` is the lowest estimate among those shown, which can differ from the panel minimum. `showsMinimum` includes ties.
+
+| Locale | Distinct timeout lists | Recent shown QIDs / 45,650 | Mean first 30 | Mean first 365 | Mean days 31–1,826 |
+|---|---:|---:|---:|---:|---:|
+| EN | 6,935 | 3,367 | 62.500 | 86.989 | 89.197 |
+| BS | 6,955 | 3,370 | 63.433 | 88.101 | 90.305 |
+| HR | 6,945 | 3,372 | 63.367 | 88.033 | 90.234 |
+| SR | 6,965 | 3,381 | 62.967 | 87.718 | 89.938 |
+
+BS and HR still trigger `recall-90`. All four trigger `majority-family-recent` (at least half) and `full-bank-within-month` (first complete coverage within 30 days). Any repeated family or QID on a single day triggers `same-day-collision`. The [separate reveal experiment](almanac-examples.md) allows a bot to improve its remembered answer, so its scores answer a different question. Neither simulation measures player learning.
+
+## Legacy baseline at 6888fc9
 
 **Prioritize Nobody Said That.** All 25 eligible prompts appeared by January 23. Across 1,797 possible 30-day starts, 1,756 covered all 25 and the remaining 41 covered 24. A new order or topic mix can still reward the same memorized answer. Lasso shows why a repeated family alone is weaker evidence of exhaustion.
 

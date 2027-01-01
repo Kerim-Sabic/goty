@@ -1,11 +1,14 @@
-﻿// Offline audit of the unstamped medium Daily. No tickets, accounts or writes.
-import {dailySeed,ids,utcDate} from '../packages/game-core/common.ts'
+// Offline audit of medium Dailies, optionally stamping Nobody. No services or writes.
+import {dailySeed,ids,seedFor,utcDate} from '../packages/game-core/common.ts'
 import {registry,deal} from '../server/registry.ts'
 import words from '../content/lockpick/words.json' with {type:'json'}
 import groups from '../content/lasso/groups.json' with {type:'json'}
 import cities from '../content/touchdown/places.json' with {type:'json'}
 import {TEST_KINDS} from '../packages/game-core/perfect.ts'
-import {nobody,nobodyPanel,nobodyResult,PROMPT_MS} from '../packages/game-core/nobody.ts'
+import additions from '../content/nobody/almanac/cards.json' with {type:'json'}
+import {almanacCards} from '../packages/game-core/almanac.ts'
+import {FIRST_DAY,LAST_DAY} from '../packages/game-core/dailyRevision.ts'
+import {ALMANAC_VERSION,nobody,nobodyPanel,nobodyResult,PROMPT_MS} from '../packages/game-core/nobody.ts'
 import {lockpickLetters,lockpickView} from '../packages/game-core/lockpick.ts'
 import {chain,scaleScore} from '../packages/game-core/scale.ts'
 import {greatCircleKm,touchdownPlace,wrap} from '../packages/game-core/touchdown.ts'
@@ -24,6 +27,7 @@ const topics={
  history:'presidents'
 }
 const topic=new Map(Object.entries(topics).flatMap(([key,ids])=>ids.split(' ').map(id=>[id,key])))
+const catalog=new Map([...almanacCards,...additions].map(c=>[c.id,c]))
 const pools={
  nobody:()=>topic.size,lockpick:l=>words[l].medium.length,lasso:l=>groups[l].length,
  scale:()=>chain.length,touchdown:()=>cities.filter(x=>x.level==='medium').length,
@@ -149,10 +153,14 @@ export function measure(rows,lookback=7){
    gaps:distribution(gaps),longest}
 }
 
-export function dailyRound(game,date,locale){
+export function dailyRound(game,date,locale,{almanac=false}={}){
  if(!ids.includes(game)||!languages.includes(locale))throw RangeError('Unknown game or locale')
  const cutoffMs=stamp(date)
  const ticket={game,seed:dailySeed(game,date),mode:'daily',difficulty:'medium',variant:null,locale}
+ if(almanac&&game==='nobody'){
+   ticket.day=date
+   ticket.dailyRev='almanac-1'
+ }
  return deal(registry[game],ticket,game==='nobody'?{locale,cutoffMs,counts:{}}:undefined)
 }
 
@@ -178,10 +186,47 @@ function lineShape(b){
    signals:{turns:[steps.slice(1).filter((s,i)=>s!==steps[i]).length],walls:[b.walls.length]}}
 }
 
+// The first timeout example may differ from the panel minimum.
+function stampedDescription(round,panels){
+ const cards=round.ids.map(id=>catalog.get(id))
+ if(cards.length!==5||cards.some(c=>!c))throw Error('Recheck Almanac catalog')
+ const shown=panels.map((_,i)=>nobodyResult(round,i,null).missed)
+ return {items:round.ids,eligible:panels.map(p=>p.picks.map(x=>x.qid)),
+   layers:{opening:[round.ids[0]],topic:cards.map(c=>c.topic),tier:cards.map(c=>c.tier),
+     family:cards.map(c=>c.family),
+     easyPrompts:cards.filter(c=>c.tier==='easy').map(c=>c.id),
+     mediumPrompts:cards.filter(c=>c.tier==='medium').map(c=>c.id),
+     hardPrompts:cards.filter(c=>c.tier==='hard').map(c=>c.id),
+     firstExample:shown.map(list=>list[0].qid),
+     examples:shown.map(list=>JSON.stringify(list.map(x=>x.qid))),
+     shownQid:shown.flatMap(list=>list.map(x=>x.qid))},
+   signals:{choices:panels.map(p=>p.picks.length),examplePoints:shown.map(list=>100-list[0].hands),
+     showsMinimum:shown.map((list,i)=>Number(list[0].hands===panels[i].picks[0].hands))}}
+}
+
+// Eligible answers include those never displayed. Advance history once per date.
+function overlap(rows){
+ const last=new Map()
+ let memberships=0,recent=0,familyCollisions=0,qidCollisions=0
+ for(const [day,row] of rows.entries()){
+   const today=new Set()
+   familyCollisions+=row.items.length-new Set(row.layers.family).size
+   for(const panel of row.eligible)for(const qid of panel){
+     memberships++
+     if(today.has(qid))qidCollisions++
+     today.add(qid)
+     if(day-last.get(qid)<=7)recent++
+   }
+   for(const qid of today)last.set(qid,day)
+ }
+ return {memberships,unique:last.size,recent,pct:rate(recent,memberships),familyCollisions,qidCollisions}
+}
+
 export function describe(game,b){
  switch(game){
    case 'nobody':{
      const panels=b.ids.map((_,i)=>nobodyPanel(b,i))
+     if(b.version===ALMANAC_VERSION)return stampedDescription(b,panels)
      const roster=b.ids.map(id=>topic.get(id))
      if(roster.includes(undefined)||!medium.has(b.ids[0]))throw Error('Recheck Nobody bank definition')
      return {items:b.ids,layers:{opening:[b.ids[0]],topic:roster,
@@ -237,16 +282,26 @@ export function summarize(rows){
  if(primary.frequency.max>2*primary.slots/primary.unique)warnings.push('peak-over-double-mean')
  if(primary.gaps?.max>=90&&primary.unique<rows.length/2)warnings.push('internal-gap-90')
  if(signals.afterMonth?.mean>=90)warnings.push('recall-90')
- return {primary,layers,signals,mix,warnings}
+ const summary={primary,layers,signals,mix,warnings}
+ if(rows[0].eligible){
+   summary.overlap=overlap(rows)
+   if(layers.family.pct>=50)warnings.push('majority-family-recent')
+   if(primary.unique===catalog.size&&primary.lastDiscovery<=30)warnings.push('full-bank-within-month')
+   if(summary.overlap.familyCollisions||summary.overlap.qidCollisions)warnings.push('same-day-collision')
+ }
+ return summary
 }
 
-export function simulate(first='2027-01-01',last='2031-12-31',games=ids,locales=languages){
+export function simulate(first='2027-01-01',last='2031-12-31',games=ids,locales=languages,{almanac=false}={}){
  const dates=calendar(first,last),result=[]
+ if(almanac&&(first<FIRST_DAY||last>=LAST_DAY))throw RangeError('Outside Almanac UTC window')
  const horizons=[...new Set([7,30,365,dates.length].filter(d=>d<=dates.length))]
  for(const game of games)for(const locale of locales){
+   const stamped=almanac&&game==='nobody'
    const memory=new Map(),remaining=game==='lockpick'?firstGuess(locale):null
    const rows=dates.map((date,day)=>{
-     const round=dailyRound(game,date,locale)
+     const round=dailyRound(game,date,locale,{almanac})
+     if(stamped&&round.version!==ALMANAC_VERSION)throw Error('Expected stamped Nobody')
      const row=describe(game,round)
      if(remaining)row.signals.meanCandidates=[remaining(round.secrets[0])]
      if(game==='nobody')Object.assign(row.signals,recall(round,memory,day))
@@ -254,24 +309,34 @@ export function simulate(first='2027-01-01',last='2031-12-31',games=ids,locales=
    })
    const windows={}
    for(const n of horizons)windows[n]=summarize(rows.slice(0,n))
-   const coverage=pools[game]?exhaustion(rows,pools[game](locale)):null
-   result.push({game,locale,coverage,windows})
+   const size=stamped?catalog.size:pools[game]?.(locale)
+   const coverage=size?exhaustion(rows,size):null
+   const entry={game,locale,coverage,windows}
+   if(stamped)entry.sequenceHash=seedFor(...rows.map(row=>row.items.join(',')))
+   result.push(entry)
  }
  return {first,last,days:dates.length,result}
 }
 
 if(import.meta.main){
  const json=process.argv.includes('--json')
- const args=process.argv.slice(2).filter(x=>x!=='--json')
- if(args.length!==0&&args.length!==2)throw Error('Expected [first last] [--json]')
- const report=simulate(...args)
+ const almanac=process.argv.includes('--almanac')
+ const args=process.argv.slice(2).filter(x=>x!=='--json'&&x!=='--almanac')
+ if(args.length!==0&&args.length!==2)throw Error('Expected [first last] [--almanac] [--json]')
+ const report=simulate(args[0],args[1],ids,languages,{almanac})
  if(json)console.log(JSON.stringify(report))
  else{
    console.log(report.first,report.last,'UTC | game locale | days:unique/recent-slots/slots | %7d sets adjacent drought warnings')
-   for(const {game,locale,windows} of report.result){
+   for(const {game,locale,windows,coverage,sequenceHash} of report.result){
      const {primary:p,warnings}=windows[report.days]
      console.log(game,locale,...Object.values(windows).map(({primary:m})=>m.days+':'+[m.unique,m.repeats,m.slots].join('/')),
        p.pct,p.sets,p.adjacent,p.longest,warnings.join(','))
+     if(sequenceHash!==undefined){
+       const {overlap:o,layers,signals}=windows[report.days]
+       console.log('almanac-1',locale,'hash',sequenceHash,'day90/100',coverage.day90,coverage.day100,
+         'family/QID collisions',o.familyCollisions,o.qidCollisions,'recent % family/QID',layers.family.pct,o.pct,
+         'timeout lists',layers.examples.unique,'recall after month',signals.afterMonth?.mean??'n/a')
+     }
    }
  }
 }

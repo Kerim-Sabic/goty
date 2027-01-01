@@ -1,6 +1,7 @@
 // A short device-only journal of unconfirmed server tickets. Never store
 // auth tokens, player IDs, scores, purchases, generated boards or raw free text.
 import {ids,seedFor} from '../packages/game-core/common.ts'
+import {playableDaily} from '../packages/game-core/dailyRevision.ts'
 import {nobodyResult,type NobodyMoves} from '../packages/game-core/nobody.ts'
 import type {Finished,Ticket} from './Arcade'
 
@@ -14,7 +15,7 @@ function validTicket(t:Ticket):t is IssuedTicket{
  if(!t||typeof t.key!=='string'||!/^[a-z0-9]{26}$/.test(t.key)||!ids.includes(t.id)||
    !['en','bs','hr','sr'].includes(t.locale)||!['easy','medium','hard'].includes(t.difficulty)||
    !Number.isSafeInteger(t.seed)||t.challenge||t.archive||t.visit||t.incompatible||
-   t.scaleRev!==undefined&&(t.id!=='scale'||t.scaleRev!=='sight-1'))return false
+   t.scaleRev!==undefined&&(t.id!=='scale'||t.scaleRev!=='sight-1')||!playableDaily(t))return false
  if(t.kind==='daily'||t.kind==='endless')return t.mode===t.kind&&t.target===undefined&&
    t.duel===undefined&&t.hex===undefined&&(t.kind==='daily'?typeof t.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(t.day):t.day===undefined)
  // A late retry may recover a verdict the host already recorded. Do not
@@ -26,6 +27,7 @@ function validTicket(t:Ticket):t is IssuedTicket{
  return (t.kind==='war'||t.kind==='raid')&&t.mode==='war'&&t.duel===undefined&&t.target!==undefined&&
    typeof t.hex==='number'&&Number.isInteger(t.hex)&&t.hex>=0&&t.hex<169
 }
+
 function valid(r:Unconfirmed,now:number){
  return !!r&&validTicket(r.ticket)&&typeof r.owner==='string'&&r.owner.length<=16&&
    Number.isSafeInteger(r.at)&&r.at<=now+60000&&r.at>now-lifetime&&

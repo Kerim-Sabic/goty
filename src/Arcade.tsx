@@ -2,7 +2,8 @@ import React,{useEffect,useRef,useState} from 'react'
 import {Image,Platform,View} from 'react-native'
 import {Asset} from 'expo-asset'
 import {ids,dailySeed,type GameId,type Difficulty,type Mode,type Locale,type Plugin} from '../packages/game-core/common'
-import {nobody} from '../packages/game-core/nobody'
+import {dealNobody,nobody} from '../packages/game-core/nobody'
+import {playableDaily} from '../packages/game-core/dailyRevision'
 import {lockpick} from '../packages/game-core/lockpick'
 import {Lockpick} from './Lockpick'
 import {touchdown} from '../packages/game-core/touchdown'
@@ -29,7 +30,7 @@ import {art} from './art'
 import {translate} from './words'
 
 export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
-export type Ticket={issuedAt?:number,expiresAt?:number,incompatible?:boolean,scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
+export type Ticket={issuedAt?:number,expiresAt?:number,incompatible?:boolean,dailyRev?:'almanac-1',scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  touchdown:{game:touchdown,Screen:Touchdown},
@@ -49,11 +50,18 @@ export function parseTicket(query:URLSearchParams):Ticket|undefined{
  const date=query.get('day')
  const day=query.get('mode')==='daily'&&date&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&dailySeed(id,date)===seed?date:undefined
  const scaleRev=parseScaleRevision(query)
- return {id,seed,day,scaleRev,...(query.has('scaleRev')&&!scaleRev?{incompatible:true}:{}),
+ const parsed:Ticket={id,seed,day,scaleRev,...(query.has('scaleRev')&&!scaleRev?{incompatible:true}:{}),
   difficulty:value('difficulty',['easy','medium','hard'],'easy'),
   mode:value('mode',['daily','endless','duel','war'],'endless'),
   locale:value('locale',['en','bs','hr','sr'],'en'),
   variant:query.get('variant')||undefined,challenge:true}
+ if(!query.has('dailyRev'))return parsed
+ const stamped={...parsed,dailyRev:'almanac-1' as const}
+ const keys=['game','seed','day','mode','difficulty','dailyRev']
+ if(query.get('dailyRev')!=='almanac-1'||keys.some(k=>query.getAll(k).length!==1)||
+   !Number.isSafeInteger(Number(query.get('seed')))||String(seed)!==query.get('seed')||
+   query.getAll('variant').length>1||query.has('scaleRev')||!playableDaily(stamped))return {...parsed,incompatible:true}
+ return stamped
 }
 // A link can pin a preview craft. Only offer repeatable gameplay variants to
 // authenticated sessions. A completed size chain returns to the full pool.
@@ -65,10 +73,11 @@ export function replayVariant(id:GameId,variant?:string){
 }
 export function generateRound(ticket:Ticket){
  const {id,seed,difficulty,locale,mode,variant}=ticket
+ if(!playableDaily(ticket))return
  if(ticket.scaleRev!=null)return dealScale(ticket)
  if(usesScalePractice(ticket))return scalePractice.generate(seed,difficulty,locale,mode)
  if(id==='scale'&&variant&&/^step-[0-6]$/.test(variant))return newComparison(+variant.slice(-1),seed,difficulty,mode)
- if(id==='nobody')return nobody.generate(seed,difficulty,locale,mode,ticket.snapshot)
+ if(id==='nobody')return dealNobody(ticket,ticket.snapshot)
  if(id==='lasso')return lasso.generate(seed,difficulty,locale,mode,variant)
  if(id==='line')return line.generate(seed,difficulty,locale,mode,variant)
  if(id==='lockpick')return lockpick.generate(seed,difficulty,locale,mode,variant)
@@ -118,7 +127,14 @@ export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(c
  useEffect(()=>{
   if(ticket.mode==='endless'&&!ticket.archive&&!ticket.visit)return warmReplay(ticket.id)
  },[ticket.mode,ticket.archive,ticket.visit,ticket.id])
- const [round]=useState(()=>ticket.incompatible||!resolveScale(ticket).ok?undefined:generateRound(ticket))
+ const [round]=useState(()=>{
+   if(ticket.incompatible||!resolveScale(ticket).ok)return
+   try{return generateRound(ticket)}catch(error){
+     // Refuse a damaged or incompatible calendar snapshot before play.
+     if(ticket.dailyRev)return
+     throw error
+   }
+ })
  const locked=useRef(false)
  const {game:legacy,Screen:original}=games[ticket.id]!
  const sight=ticket.id==='scale'&&ticket.scaleRev==='sight-1'

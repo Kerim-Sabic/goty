@@ -40,11 +40,20 @@ test('explicit claims survive expiry, have no sale SKU and cannot replace a diff
 })
 const sql=await openSql()
 test.after(async()=>sql.close?.())
+// openSql reuses one database per file. fresh resets rows only.
+const installed=new Set()
+async function migrate(name){
+ if(installed.has(name))return
+ await sql.admin.query(await readFile(new URL('../supabase/migrations/'+name+'.sql',import.meta.url),'utf8'))
+ installed.add(name)
+}
+test.before(async()=>{
+ if(sql.skip)return
+ await migrate('20261231200000_save_and_store')
+ await migrate('20270101002000_wardrobe')
+})
 test('sql: monthly collection serializes claims, separates test receipts and revokes only refunded terms',{skip:sql.skip},async()=>{
  await sql.fresh()
- for(const name of ['20261231200000_save_and_store.sql','20270101002000_wardrobe.sql']){
-  await sql.admin.query(await readFile(new URL('../supabase/migrations/'+name,import.meta.url),'utf8'))
- }
  const term={id:plan,start:at-1000,refunded:false,sandbox:false}
  async function call({user=u.ann,items=[plan],t=at,month=null,terms=[term],sandbox=false}={}){
   const query='select public.reconcile_wardrobe($1,$2,$3,$4,$5,$6) as inventory'
@@ -67,4 +76,58 @@ test('sql: monthly collection serializes claims, separates test receipts and rev
  await assert.rejects(sql.asRole('authenticated',u.cy,q=>q("select public.reconcile_wardrobe($1,'{}',100,1,'[]',true)",[u.cy])),e=>e.code==='42501')
  await sql.admin.query('delete from auth.users where id=$1',[u.cy])
  assert.equal((await sql.admin.query('select * from public.monthly_wardrobe')).rowCount,0)
+})
+
+test('sql: keep concurrent coverage, including claims made before the migration',{skip:sql.skip},async()=>{
+ await sql.fresh()
+ const march=Date.UTC(2027,2,29),april=Date.UTC(2027,3,3),annual='plus-year'
+ const first={id:plan,start:march-2000,refunded:false,sandbox:false},second={...first,id:annual,start:march-5000}
+ const undo=t=>({...t,refunded:true})
+ async function sync(user,t,items,terms,month=null,sandbox=false){
+  const query='select public.reconcile_wardrobe($1,$2,$3,$4,$5,$6) as inventory'
+  return (await sql.service.query(query,[user,items,t,month,JSON.stringify(terms),sandbox])).rows[0].inventory
+ }
+ const open=user=>sync(user,march,[annual,plan],[second,first],2)
+ const look='monthly-2',both=[look,plan,annual]
+ assert.deepEqual(await open(u.ann),both)
+ assert.deepEqual(await open(u.bob),both)
+ // Prove the legacy loss, then migrate with Ann's actual claim still in place.
+ assert.deepEqual(await sync(u.bob,april,[annual],[undo(first),second]),[annual])
+ await migrate('20270101130000_wardrobe_coverage')
+ assert.deepEqual(await sync(u.ann,april,[annual],[undo(first),second]),[look,annual])
+ const row=async user=>(await sql.admin.query('select * from public.monthly_wardrobe where user_id=$1',[user])).rows[0]
+ const retained=await row(u.ann)
+ assert.equal(retained.plan,annual)
+ assert.equal(+retained.claimed_at,march)
+ assert.equal(+retained.term_start,second.start)
+ assert.equal(retained.other_start,null)
+ assert.deepEqual(await sync(u.ann,april-1,[],[undo(second)]),[look,annual])
+ assert.deepEqual(await sync(u.ann,april+1,[],[undo(second)]),[])
+ assert.deepEqual(await open(u.cy),both)
+ assert.equal(+(await row(u.cy)).other_start,second.start)
+ // A still-unrefunded annual term may have ended since March.
+ assert.deepEqual(await sync(u.cy,april,[],[undo(first)]),[look])
+ assert.deepEqual(await sync(u.cy,april+1,[],[undo(second)]),[])
+ await assert.rejects(sql.asRole('authenticated',u.cy,q=>q('update public.monthly_wardrobe set other_start=0')),e=>e.code==='42501')
+})
+
+test('sql: denied, newer, test and refunded terms cannot restore a lost claim',{skip:sql.skip},async()=>{
+ await sql.fresh()
+ await migrate('20270101130000_wardrobe_coverage')
+ const month={id:plan,start:at-1000,sandbox:false,refunded:false},annual={...month,id:'plus-year'}
+ const sync=async(user,t,items,terms,claim=null)=>(await sql.service.query(
+   'select public.reconcile_wardrobe($1,$2,$3,$4,$5,true) as inventory',[user,items,t,claim,JSON.stringify(terms)])).rows[0].inventory
+ const refund={...month,refunded:true},other={...annual,refunded:true}
+ const claim=async user=>assert.deepEqual(await sync(user,at,[plan,annual.id],[month,annual],11),['monthly-11',plan,annual.id])
+ await claim(u.ann)
+ assert.deepEqual(await sync(u.ann,at+1,[],[refund,other]),[])
+ await claim(u.bob)
+ assert.deepEqual(await sync(u.bob,at+1,[plan],[month,other]),['monthly-11',plan])
+ assert.deepEqual(await sync(u.bob,at+2,[],[refund]),[])
+ assert.deepEqual(await sync(u.cy,at,[plan],[month,annual],11),['monthly-11',plan])
+ assert.deepEqual(await sync(u.cy,at+1,[annual.id],[refund,{...annual,start:at+1}]),[annual.id])
+ assert.deepEqual(await sync(u.cy,at+2,[plan],[month],11),['monthly-11',plan])
+ assert.deepEqual(await sync(u.cy,at+3,[annual.id],[refund,{...annual,sandbox:true}]),[annual.id])
+ assert.deepEqual(await sync(u.cy,at+4,[plan],[month],11),['monthly-11',plan])
+ assert.deepEqual(await sync(u.cy,at+5,[],[refund,annual]),[])
 })

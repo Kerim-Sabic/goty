@@ -1,11 +1,24 @@
 import approved from '../../content/nobody/rulings.json' with {type:'json'}
 import prompts from '../../content/nobody/prompts.json' with {type:'json'}
-import {seedFor,shuffle,points,type Difficulty,type Locale,type Mode,type Plugin,type RoundInput} from './common.ts'
+import extras from '../../content/nobody/almanac/cards.json' with {type:'json'}
+import {almanacExamples} from './almanacExamples.ts'
+import {almanacCards,createAlmanac} from './almanac.ts'
+import {playableDaily} from './dailyRevision.ts'
+import {dailySeed,seedFor,shuffle,points,type Difficulty,type Locale,type Mode,type Plugin,type RoundInput} from './common.ts'
 
 type Localized<T> = Record<Locale,T>
 type Answer = Localized<string> & {qid:string, prior:Localized<number>, aliases?:string[]}
 type Prompt = {id:string, question:Localized<string>, answers:Answer[]}
-const bank=new Map<string,Prompt>(prompts.map(p=>[p.id,p]))
+// Only explicitly stamped Dailies can select this second shelf. In
+// particular, the legacy hard pool below must never see new identifiers.
+const bank=new Map<string,Prompt>([...prompts,...extras].map(p=>[p.id,p]))
+const exactCards=new Set(extras.map(c=>c.id))
+export const ALMANAC_VERSION='almanac-1.2026-12-28'
+let calendar:ReturnType<typeof createAlmanac>|undefined
+export function almanacQuestions(day:string){
+ calendar??=createAlmanac([...almanacCards,...extras.map(c=>({...c,tier:c.tier as Difficulty}))])
+ return calendar(day)
+}
 const easy=['countries','flightless','instruments','capitals','kitchen','zodiac_animals','eu','elements','states','months','presidents','africa']
 const medium=['eu_capitals','south_america','constellations','actor','actress','direction','croatia','germany','italy','spain','state_capitals','peace','literature']
 const hard=prompts.map(p=>p.id).filter(id=>!easy.includes(id)&&!medium.includes(id))
@@ -133,6 +146,12 @@ function oneEdit(a:string,b:string){
 export function matchNobody(id:string,text:string,locale:Locale='en',day=''){
  if(!bank.has(id)||typeof text!=='string'||text.length>MAX_ANSWER||
     /[\u0000-\u001f\u007f]|[^\p{L}\p{M}\p{N}\p{Zs}.'’ʻ–—\-&,()/]/u.test(text))return null
+ // Folding punctuation must not turn 1.00 m or -100 m into a race.
+ // Permit a locale-appropriate thousands separator in the 1,500 m event.
+ if(id==='decathlon'&&/\p{N}/u.test(text)){
+   const number=text.normalize('NFC').replace(locale==='en'?/1[,\p{Zs}]500/u:/1[.\p{Zs}]500/u,'1500')
+   if(!/^[\p{L}\p{M}\p{Zs}]*[0-9]+(?:-[\p{L}]|[\p{L}\p{M}\p{Zs}])*\s*$/u.test(number))return null
+ }
  const query=foldNobody(text)
  if(!query)return null
  const {exact,byLength}=lookup(id,locale,day)
@@ -140,7 +159,9 @@ export function matchNobody(id:string,text:string,locale:Locale='en',day=''){
    const qid=exact.get(query)
    return qid?{qid,corrected:false}:null
  }
- if(query.length<4||['congo','kongo','korea','koreja','bush','adams','johnson','roosevelt'].includes(query))return null
+ // With finite short lists one edit can change the fact (100 m vs
+ // 110 m hurdles, or stigma vs sigma). Accept the reviewed spellings.
+ if(exactCards.has(id)||query.length<4||['congo','kongo','korea','koreja','bush','adams','johnson','roosevelt'].includes(query))return null
  let found:string|undefined
  for(let len=query.length-1;len<=query.length+1;len++){
    for(const [form,qid] of byLength.get(len)??[]){
@@ -206,6 +227,21 @@ function choose(seed:number,difficulty:Difficulty,mode:Mode){
 function generate(seed:number,difficulty:Difficulty,locale:Locale='en',mode:Mode='endless',snapshot?:NobodySnapshot):NobodyRound{
  const ids=Object.freeze(choose(seed,difficulty,mode))
  const round={seed,difficulty,locale,mode,version:NOBODY_VERSION,ids,...(approved.length?{day:new Date(snapshot?.cutoffMs??Date.now()).toISOString().slice(0,10)}:{})}
+ return attachSnapshot(round,snapshot)
+}
+
+type Deal={seed:number,difficulty:Difficulty,locale:Locale,mode:Mode,day?:string|null,variant?:string|null,
+  dailyRev?:string|null,scaleRev?:string|null,kind?:string}
+export function dealNobody(t:Deal,snapshot?:NobodySnapshot):NobodyRound{
+ if(t.dailyRev==null)return generate(t.seed,t.difficulty,t.locale,t.mode,snapshot)
+ const {seed,difficulty,locale,mode,day}=t
+ if(!day||!locales.includes(locale)||!playableDaily({...t,id:'nobody'})||
+    (snapshot&&snapshot.cutoffMs!==Date.parse(day+'T00:00:00Z')))throw RangeError('Incompatible Nobody daily')
+ return attachSnapshot({seed,difficulty,locale,mode,day,ids:almanacQuestions(day),version:ALMANAC_VERSION},snapshot)
+}
+
+function attachSnapshot(round:NobodyRound,snapshot?:NobodySnapshot):NobodyRound{
+ const {locale,ids}=round
  if(!snapshot)return Object.freeze(round)
  if(!validSnapshot(snapshot,locale))throw new RangeError('Invalid Nobody snapshot')
  const counts=Object.freeze(Object.fromEntries(ids.map(id=>[id,Object.freeze({...snapshot.counts[id]})])))
@@ -223,7 +259,7 @@ export function nobodyHands(prior:number,same:number,total:number){
 }
 export function nobodyPanel(round:NobodyRound,index:number):Panel{
  const id=round.ids[index],locale=round.locale
- const key=id+':'+locale+':'+(round.day??'')
+ const key=id+':'+locale+':'+(approved.length?round.day??'':'')
  let cache=estimated
  if(round.snapshot){
    cache=frozen.get(round)??new Map()
@@ -249,16 +285,23 @@ export function nobodyResult(round:NobodyRound,index:number,text:string|null):No
  if(text!==null&&!match)return null
  const {picks,sample}=nobodyPanel(round,index)
  const pick=match?picks.find(p=>p.qid===match.qid)!:null
- return {pick,sample,missed:picks.filter(p=>p!==pick).slice(0,5),score:pick?100-pick.hands:0,corrected:!!match?.corrected}
+ const missed=round.version===ALMANAC_VERSION&&round.mode==='daily'&&round.day?
+   almanacExamples(round.day,id,picks,pick):picks.filter(p=>p!==pick).slice(0,5)
+ return {pick,sample,missed,score:pick?100-pick.hands:0,corrected:!!match?.corrected}
 }
 
 function evaluate(input:Input):number|null{
  if(!input||!Number.isFinite(input.elapsedMs)||input.elapsedMs<0)return null
  const {round:r,moves}=input
  if(!r||!Number.isSafeInteger(r.seed)||!locales.includes(r.locale)||!['easy','medium','hard'].includes(r.difficulty)||
-   typeof r.mode!=='string'||!Object.hasOwn(lengths,r.mode)||r.version!==NOBODY_VERSION||!Array.isArray(r.ids)||!Array.isArray(moves?.answers)||
+   typeof r.mode!=='string'||!Object.hasOwn(lengths,r.mode)||!Array.isArray(r.ids)||!Array.isArray(moves?.answers)||
    (r.snapshot!==undefined&&!validSnapshot(r.snapshot,r.locale)))return null
- const ids=choose(r.seed,r.difficulty,r.mode)
+ let ids:readonly string[]
+ if(r.version===NOBODY_VERSION)ids=choose(r.seed,r.difficulty,r.mode)
+ else if(r.version===ALMANAC_VERSION&&r.day&&r.mode==='daily'&&r.difficulty==='medium'&&r.seed===dailySeed('nobody',r.day)&&
+   (!r.snapshot||r.snapshot.cutoffMs===Date.parse(r.day+'T00:00:00Z'))){
+   try{ids=almanacQuestions(r.day)}catch{return null}
+ }else return null
  if(r.ids.length!==ids.length||moves.answers.length!==ids.length)return null
  let sum=0,time=0
  for(let i=0;i<ids.length;i++){

@@ -1,0 +1,743 @@
+[
+  {
+    "id": "un_languages",
+    "tier": "easy",
+    "topic": "language",
+    "family": "languages",
+    "question": {
+      "en": "Name one of the six official UN languages.",
+      "bs": "Navedi jedan od šest službenih jezika UN-a.",
+      "hr": "Navedi jedan od šest službenih jezika UN-a.",
+      "sr": "Наведи један од шест службених језика УН."
+    },
+    "sources": [
+      "https://languages.un.org/en/six-official-un-languages"
+    ],
+    "answers": [
+      {
+        "qid": "Q13955",
+        "en": "Arabic",
+        "bs": "Arapski",
+        "hr": "Arapski",
+        "sr": "Арапски",
+        "aliases": [
+          "arapski jezik",
+          "Arabic language",
+          "Modern Standard Arabic"
+        ]
+      },
+      {
+        "qid": "Q7850",
+        "en": "Chinese",
+        "bs": "Kineski",
+        "hr": "Kineski",
+        "sr": "Кинески",
+        "aliases": [
+          "kineski jezik",
+          "Chinese language",
+          "Mandarin Chinese",
+          "Mandarin",
+          "mandarinski",
+          "mandarinski kineski"
+        ]
+      },
+      {
+        "qid": "Q1860",
+        "en": "English",
+        "bs": "Engleski",
+        "hr": "Engleski",
+        "sr": "Енглески",
+        "aliases": [
+          "engleski jezik",
+          "English language"
+        ]
+      },
+      {
+        "qid": "Q150",
+        "en": "French",
+        "bs": "Francuski",
+        "hr": "Francuski",
+        "sr": "Француски",
+        "aliases": [
+          "francuski jezik",
+          "French language"
+        ]
+      },
+      {
+        "qid": "Q7737",
+        "en": "Russian",
+        "bs": "Ruski",
+        "hr": "Ruski",
+        "sr": "Руски",
+        "aliases": [
+          "ruski jezik",
+          "Russian language"
+        ]
+      },
+      {
+        "qid": "Q1321",
+        "en": "Spanish",
+        "bs": "Španski",
+        "hr": "Španjolski",
+        "sr": "Шпански",
+        "aliases": [
+          "španski jezik",
+          "španjolski jezik",
+          "Spanish language",
+          "Castilian",
+          "kastiljski"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ancient_wonders",
+    "tier": "medium",
+    "topic": "history",
+    "family": "monuments",
+    "question": {
+      "en": "Name one of the classic Seven Wonders of the Ancient World.",
+      "bs": "Navedi jedno od sedam svjetskih čuda starog vijeka.",
+      "hr": "Navedi jedno od sedam svjetskih čuda staroga vijeka.",
+      "sr": "Наведи једно од седам светских чуда старог века."
+    },
+    "sources": [
+      "https://www.worldhistory.org/The_Seven_Wonders/",
+      "https://www.wikidata.org/wiki/Q489772"
+    ],
+    "answers": [
+      {
+        "qid": "Q37200",
+        "en": "Great Pyramid of Giza",
+        "bs": "Keopsova piramida",
+        "hr": "Keopsova piramida",
+        "sr": "Кеопсова пирамида",
+        "aliases": [
+          "Great Pyramid",
+          "Great Pyramid at Giza",
+          "Pyramid of Khufu",
+          "Khufu's pyramid",
+          "Pyramid of Cheops",
+          "Cheops pyramid",
+          "Velika piramida u Gizi",
+          "Kufuova piramida"
+        ]
+      },
+      {
+        "qid": "Q41931",
+        "en": "Hanging Gardens of Babylon",
+        "bs": "Viseći vrtovi Babilona",
+        "hr": "Viseći vrtovi Babilona",
+        "sr": "Висећи вртови Вавилона",
+        "aliases": [
+          "Hanging Gardens",
+          "Hanging Gardens of Semiramis",
+          "Babylon's Hanging Gardens",
+          "Viseći vrtovi",
+          "Viseći vrtovi u Babilonu",
+          "Viseći vrtovi u Vavilonu",
+          "Viseći vrtovi iz Vavilona",
+          "Semiramidini viseći vrtovi",
+          "Semiramidini vrtovi",
+          "Semiramidini viseći vrtovi Babilona",
+          "Semiramidini viseći vrtovi Vavilona"
+        ]
+      },
+      {
+        "qid": "Q46239",
+        "en": "Statue of Zeus at Olympia",
+        "bs": "Zeusov kip u Olimpiji",
+        "hr": "Zeusov kip u Olimpiji",
+        "sr": "Статуа Зевса у Олимпији",
+        "aliases": [
+          "Statue of Zeus",
+          "Zeus statue",
+          "Zeus at Olympia",
+          "Zeusov kip",
+          "Kip Zeusa",
+          "Kip Zeusa u Olimpiji",
+          "Zevsov kip",
+          "Kip Zevsa",
+          "Kip Zevsa u Olimpiji",
+          "Statua Zevsa",
+          "Zevsova statua",
+          "Zeusova statua",
+          "Statua Zeusa"
+        ]
+      },
+      {
+        "qid": "Q43018",
+        "en": "Temple of Artemis at Ephesus",
+        "bs": "Artemidin hram u Efesu",
+        "hr": "Artemidin hram u Efezu",
+        "sr": "Артемидин храм у Ефесу",
+        "aliases": [
+          "Temple of Artemis",
+          "Artemis temple",
+          "Temple of Diana",
+          "Artemision",
+          "Artemidin hram",
+          "Hram Artemide",
+          "Hram Artemide u Efesu",
+          "Hram Artemide u Efezu"
+        ]
+      },
+      {
+        "qid": "Q45368",
+        "en": "Mausoleum at Halicarnassus",
+        "bs": "Mauzolej u Halikarnasu",
+        "hr": "Mauzolej u Halikarnasu",
+        "sr": "Маузолеј у Халикарнасу",
+        "aliases": [
+          "Mausoleum of Halicarnassus",
+          "Mausoleum of Mausolus",
+          "Halicarnassus Mausoleum",
+          "Halikarnaski mauzolej",
+          "Mauzolova grobnica",
+          "Grobnica kralja Mauzola"
+        ]
+      },
+      {
+        "qid": "Q41553",
+        "en": "Colossus of Rhodes",
+        "bs": "Kolos s Rodosa",
+        "hr": "Kolos s otoka Roda",
+        "sr": "Колос са Родоса",
+        "aliases": [
+          "Rhodes Colossus",
+          "Kolos s Roda",
+          "Kolos",
+          "Colossus",
+          "Kolos na Rodosu",
+          "Kolos na Rodu",
+          "Rodoski kolos",
+          "Rodski kolos"
+        ]
+      },
+      {
+        "qid": "Q43244",
+        "en": "Lighthouse of Alexandria",
+        "bs": "Svjetionik u Aleksandriji",
+        "hr": "Aleksandrijski svjetionik",
+        "sr": "Светионик у Александрији",
+        "aliases": [
+          "Pharos of Alexandria",
+          "Pharos lighthouse",
+          "Aleksandrijski faros",
+          "Pharos",
+          "Lighthouse at Alexandria",
+          "Alexandrian lighthouse",
+          "Aleksandrijski svetionik",
+          "Svjetionik na Farosu",
+          "Svetionik na Farosu",
+          "Faros"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hesiod_muses",
+    "tier": "hard",
+    "topic": "culture",
+    "family": "mythology",
+    "question": {
+      "en": "Name one of the nine Muses in Hesiod’s Theogony.",
+      "bs": "Navedi jednu od devet muza iz Hesiodove Teogonije.",
+      "hr": "Navedi jednu od devet muza iz Heziodove Teogonije.",
+      "sr": "Наведи једну од девет муза из Хесиодове Теогоније."
+    },
+    "sources": [
+      "https://www.theoi.com/Text/HesiodTheogony.html",
+      "https://www.wikidata.org/wiki/Q66016"
+    ],
+    "answers": [
+      {
+        "qid": "Q103968",
+        "en": "Clio",
+        "bs": "Klio",
+        "hr": "Klio",
+        "sr": "Клио",
+        "aliases": [
+          "Cleio",
+          "Kleio"
+        ]
+      },
+      {
+        "qid": "Q104012",
+        "en": "Euterpe",
+        "bs": "Euterpa",
+        "hr": "Euterpa",
+        "sr": "Еутерпа"
+      },
+      {
+        "qid": "Q108019",
+        "en": "Thalia",
+        "bs": "Talija",
+        "hr": "Talija",
+        "sr": "Талија",
+        "aliases": [
+          "Thaleia",
+          "Talia"
+        ]
+      },
+      {
+        "qid": "Q103992",
+        "en": "Melpomene",
+        "bs": "Melpomena",
+        "hr": "Melpomena",
+        "sr": "Мелпомена"
+      },
+      {
+        "qid": "Q104042",
+        "en": "Terpsichore",
+        "bs": "Terpsihora",
+        "hr": "Terpsihora",
+        "sr": "Терпсихора",
+        "aliases": [
+          "Terpsikhore"
+        ]
+      },
+      {
+        "qid": "Q104413",
+        "en": "Erato",
+        "bs": "Erato",
+        "hr": "Erato",
+        "sr": "Ерато"
+      },
+      {
+        "qid": "Q104425",
+        "en": "Polyhymnia",
+        "bs": "Polihimnija",
+        "hr": "Polihimnija",
+        "sr": "Полихимнија",
+        "aliases": [
+          "Polymnia",
+          "Polimnija",
+          "Polihimnia"
+        ]
+      },
+      {
+        "qid": "Q104002",
+        "en": "Urania",
+        "bs": "Uranija",
+        "hr": "Uranija",
+        "sr": "Уранија",
+        "aliases": [
+          "Ourania"
+        ]
+      },
+      {
+        "qid": "Q103975",
+        "en": "Calliope",
+        "bs": "Kaliopa",
+        "hr": "Kaliopa",
+        "sr": "Калиопа",
+        "aliases": [
+          "Kalliope",
+          "Kaliope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "simple_machines",
+    "tier": "medium",
+    "topic": "science",
+    "family": "mechanics",
+    "question": {
+      "en": "Name one of the six simple machines on NASA’s list.",
+      "bs": "Navedi jednu od šest jednostavnih mašina s NASA-ine liste.",
+      "hr": "Navedi jedan od šest jednostavnih strojeva s NASA-ina popisa.",
+      "sr": "Наведи једну од шест простих машина са списка НАСА."
+    },
+    "sources": [
+      "https://www.nasa.gov/wp-content/uploads/2022/06/simple_machines_classroom_connection_508.pdf"
+    ],
+    "answers": [
+      {
+        "qid": "Q40164",
+        "en": "Lever",
+        "bs": "Poluga",
+        "hr": "Poluga",
+        "sr": "Полуга",
+        "aliases": [
+          "polugu"
+        ]
+      },
+      {
+        "qid": "Q48378",
+        "en": "Pulley",
+        "bs": "Kolotura",
+        "hr": "Kolotur",
+        "sr": "Котур",
+        "aliases": [
+          "čekrk",
+          "koloturu",
+          "fixed pulley",
+          "movable pulley",
+          "nepokretni kotur",
+          "pokretni kotur",
+          "nepomična kolotura",
+          "pomična kolotura"
+        ]
+      },
+      {
+        "qid": "Q592289",
+        "en": "Wheel and axle",
+        "bs": "Točak i osovina",
+        "hr": "Kotač i osovina",
+        "sr": "Точак и осовина",
+        "aliases": [
+          "wheel axle",
+          "wheel with axle",
+          "točak s osovinom",
+          "točak sa osovinom",
+          "kotač s osovinom",
+          "kotač i os",
+          "točak i os",
+          "kotač na osovini",
+          "točak na osovini"
+        ]
+      },
+      {
+        "qid": "Q161462",
+        "en": "Inclined plane",
+        "bs": "Kosa ravan",
+        "hr": "Kosina",
+        "sr": "Коса раван",
+        "aliases": [
+          "kosa ravnina",
+          "kosinu",
+          "kosu ravan",
+          "kosu ravninu",
+          "incline",
+          "ramp",
+          "rampa"
+        ]
+      },
+      {
+        "qid": "Q131408",
+        "en": "Wedge",
+        "bs": "Klin",
+        "hr": "Klin",
+        "sr": "Клин"
+      },
+      {
+        "qid": "Q764323",
+        "en": "Screw",
+        "bs": "Vijak",
+        "hr": "Vijak",
+        "sr": "Завртањ",
+        "aliases": [
+          "šaraf",
+          "šraf"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "apollo_walkers",
+    "tier": "medium",
+    "topic": "science",
+    "family": "spaceflight",
+    "question": {
+      "en": "Name an Apollo astronaut who walked on the Moon.",
+      "bs": "Ko je u programu Apollo hodao po Mjesecu?",
+      "hr": "Tko je u programu Apollo hodao Mjesecom?",
+      "sr": "Ко је у програму Аполо ходао по Месецу?"
+    },
+    "sources": [
+      "https://science.nasa.gov/moon/moon-walkers/"
+    ],
+    "answers": [
+      {
+        "qid": "Q1615",
+        "en": "Neil Armstrong",
+        "bs": "Neil Armstrong",
+        "hr": "Neil Armstrong",
+        "sr": "Нил Армстронг",
+        "aliases": [
+          "Armstrong",
+          "Neil A. Armstrong",
+          "Neil Alden Armstrong"
+        ]
+      },
+      {
+        "qid": "Q2252",
+        "en": "Buzz Aldrin",
+        "bs": "Buzz Aldrin",
+        "hr": "Buzz Aldrin",
+        "sr": "Баз Олдрин",
+        "aliases": [
+          "Aldrin",
+          "Oldrin",
+          "Baz Aldrin",
+          "Edwin Aldrin",
+          "Edwin Buzz Aldrin",
+          "Edwin Eugene Aldrin",
+          "Edwin E. Aldrin",
+          "Edvin Oldrin"
+        ]
+      },
+      {
+        "qid": "Q213076",
+        "en": "Pete Conrad",
+        "bs": "Pete Conrad",
+        "hr": "Pete Conrad",
+        "sr": "Пит Конрад",
+        "aliases": [
+          "Conrad",
+          "Konrad",
+          "Charles Conrad",
+          "Charles Pete Conrad",
+          "Charles Conrad Jr",
+          "Čarls Konrad"
+        ]
+      },
+      {
+        "qid": "Q310924",
+        "en": "Alan Bean",
+        "bs": "Alan Bean",
+        "hr": "Alan Bean",
+        "sr": "Алан Бин",
+        "aliases": [
+          "Bean",
+          "Bin",
+          "Alan L. Bean",
+          "Alan LaVern Bean"
+        ]
+      },
+      {
+        "qid": "Q174979",
+        "en": "Alan Shepard",
+        "bs": "Alan Shepard",
+        "hr": "Alan Shepard",
+        "sr": "Алан Шепард",
+        "aliases": [
+          "Shepard",
+          "Šepard",
+          "Alan B. Shepard",
+          "Alan B. Shepard Jr",
+          "Alan Bartlett Shepard"
+        ]
+      },
+      {
+        "qid": "Q295873",
+        "en": "Edgar Mitchell",
+        "bs": "Edgar Mitchell",
+        "hr": "Edgar Mitchell",
+        "sr": "Едгар Мичел",
+        "aliases": [
+          "Mitchell",
+          "Mičel",
+          "Ed Mitchell",
+          "Edgar D. Mitchell",
+          "Edgar Dean Mitchell"
+        ]
+      },
+      {
+        "qid": "Q278656",
+        "en": "David Scott",
+        "bs": "David Scott",
+        "hr": "David Scott",
+        "sr": "Дејвид Скот",
+        "aliases": [
+          "Scott",
+          "Skot",
+          "Dave Scott",
+          "David R. Scott",
+          "David Randolph Scott"
+        ]
+      },
+      {
+        "qid": "Q297801",
+        "en": "James Irwin",
+        "bs": "James Irwin",
+        "hr": "James Irwin",
+        "sr": "Џејмс Ирвин",
+        "aliases": [
+          "Irwin",
+          "Irvin",
+          "Jim Irwin",
+          "James B. Irwin",
+          "James Benson Irwin",
+          "Džim Irvin"
+        ]
+      },
+      {
+        "qid": "Q107667",
+        "en": "John Young",
+        "bs": "John Young",
+        "hr": "John Young",
+        "sr": "Џон Јанг",
+        "aliases": [
+          "Young",
+          "Jang",
+          "John W. Young",
+          "John Watts Young"
+        ]
+      },
+      {
+        "qid": "Q112284",
+        "en": "Charles Duke",
+        "bs": "Charles Duke",
+        "hr": "Charles Duke",
+        "sr": "Чарлс Дјук",
+        "aliases": [
+          "Duke",
+          "Djuk",
+          "Charlie Duke",
+          "Charles M. Duke",
+          "Charles M. Duke Jr",
+          "Charles Moss Duke",
+          "Čarli Djuk"
+        ]
+      },
+      {
+        "qid": "Q158486",
+        "en": "Eugene Cernan",
+        "bs": "Eugene Cernan",
+        "hr": "Eugene Cernan",
+        "sr": "Јуџин Сернан",
+        "aliases": [
+          "Cernan",
+          "Sernan",
+          "Gene Cernan",
+          "Eugene A. Cernan",
+          "Eugene Andrew Cernan",
+          "Džin Sernan"
+        ]
+      },
+      {
+        "qid": "Q108886",
+        "en": "Harrison Schmitt",
+        "bs": "Harrison Schmitt",
+        "hr": "Harrison Schmitt",
+        "sr": "Харисон Шмит",
+        "aliases": [
+          "Schmitt",
+          "Šmit",
+          "Harrison H. Schmitt",
+          "Harrison Hagan Schmitt",
+          "Jack Schmitt",
+          "Herison Šmit",
+          "Džek Šmit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "henry_wives",
+    "tier": "medium",
+    "topic": "history",
+    "family": "tudors",
+    "question": {
+      "en": "Who was one of Henry VIII’s six wives?",
+      "bs": "Ko je bila jedna od šest supruga Henrika VIII?",
+      "hr": "Navedi jednu od šest supruga Henrika VIII.",
+      "sr": "Ко је била једна од шест супруга Хенрија Осмог?"
+    },
+    "sources": [
+      "https://www.hrp.org.uk/hampton-court-palace/history-and-stories/henry-viii-s-wives-six-queens-six-women/",
+      "https://www.wikidata.org/wiki/Q38370"
+    ],
+    "answers": [
+      {
+        "qid": "Q162819",
+        "en": "Catherine of Aragon",
+        "bs": "Katarina Aragonska",
+        "hr": "Katarina Aragonska",
+        "sr": "Катарина од Арагона",
+        "aliases": [
+          "Katherine of Aragon",
+          "Katharine of Aragon",
+          "Catalina de Aragón",
+          "Aragon",
+          "Aragonska",
+          "Katarinu Aragonsku"
+        ]
+      },
+      {
+        "qid": "Q80823",
+        "en": "Anne Boleyn",
+        "bs": "Anne Boleyn",
+        "hr": "Ana Boleyn",
+        "sr": "Ана Болен",
+        "aliases": [
+          "Boleyn",
+          "Bolen",
+          "Anna Boleyn",
+          "Ana Bolin",
+          "Bolin",
+          "Anu Bolen",
+          "Anu Boleyn"
+        ]
+      },
+      {
+        "qid": "Q182637",
+        "en": "Jane Seymour",
+        "bs": "Jane Seymour",
+        "hr": "Jane Seymour",
+        "sr": "Џејн Симор",
+        "aliases": [
+          "Seymour",
+          "Simor",
+          "Džejn Sejmur",
+          "Sejmur",
+          "Džejn Simur",
+          "Simur"
+        ]
+      },
+      {
+        "qid": "Q57126",
+        "en": "Anne of Cleves",
+        "bs": "Ana Klevska",
+        "hr": "Ana od Klevea",
+        "sr": "Ана Клевска",
+        "aliases": [
+          "Cleves",
+          "Kleve",
+          "Klevska",
+          "Anna of Cleves",
+          "Anna von Kleve",
+          "Ana od Kleva",
+          "Anu Klevsku"
+        ]
+      },
+      {
+        "qid": "Q188926",
+        "en": "Catherine Howard",
+        "bs": "Katarina Howard",
+        "hr": "Katarina Howard",
+        "sr": "Катарина Хауард",
+        "aliases": [
+          "Howard",
+          "Hauard",
+          "Katherine Howard",
+          "Katheryn Howard",
+          "Katharine Howard",
+          "Katarina Hovard",
+          "Hovard",
+          "Katarinu Hauard",
+          "Katarinu Howard",
+          "Katarinu Hovard"
+        ]
+      },
+      {
+        "qid": "Q192943",
+        "en": "Catherine Parr",
+        "bs": "Katarina Parr",
+        "hr": "Katarina Parr",
+        "sr": "Катарина Пар",
+        "aliases": [
+          "Parr",
+          "Par",
+          "Katherine Parr",
+          "Katharine Parr",
+          "Katarinu Par",
+          "Katarinu Parr"
+        ]
+      }
+    ]
+  }
+]

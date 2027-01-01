@@ -1,9 +1,9 @@
-﻿import test from 'node:test'
+import test from 'node:test'
 import assert from 'node:assert/strict'
-import {calendar,dailyRound,describe,measure,simulate} from '../tools/daily-exposure.mjs'
+import {calendar,dailyRound,describe,measure,simulate,summarize} from '../tools/daily-exposure.mjs'
 import {dailySeed,ids} from '../packages/game-core/common.ts'
 import {scale} from '../packages/game-core/scale.ts'
-import {nobody} from '../packages/game-core/nobody.ts'
+import {ALMANAC_VERSION,nobody,nobodyPanel,nobodyResult} from '../packages/game-core/nobody.ts'
 import {lockpick} from '../packages/game-core/lockpick.ts'
 
 test('inclusive UTC calendar crosses leap day and rejects rollover or unbounded inputs',()=>{
@@ -87,5 +87,60 @@ test('6888fc9 Daily exposure across all four languages, 2027–31',()=>{
    }
    if(game==='lasso')assert.equal(layers.quartet.repeats,[61,32,33,38][i])
    if(game==='lockpick')assert.ok(signals.meanCandidates.mean>1)
+ }
+})
+
+const stamped={almanac:true}
+test('only Nobody is stamped, within the configured UTC window',()=>{
+ const day='2028-02-29'
+ for(const game of ids.filter(id=>id!=='nobody')){
+   assert.deepEqual(dailyRound(game,day,'bs',stamped),dailyRound(game,day,'bs'))
+ }
+ for(const date of ['2026-12-31','2032-01-01']){
+   assert.throws(()=>simulate(date,date,['nobody'],['en'],stamped),/Outside Almanac/)
+   assert.throws(()=>dailyRound('nobody',date,'en',stamped))
+ }
+ const b=dailyRound('nobody',day,'sr',stamped)
+ assert.equal(b.version,ALMANAC_VERSION)
+ assert.equal(b.day,day)
+ assert.equal(b.snapshot.cutoffMs,Date.parse(day))
+ const row=describe('nobody',b)
+ assert.deepEqual(row.items,b.ids)
+ const missed=b.ids.map((_,i)=>nobodyResult(b,i,null).missed)
+ assert.deepEqual(row.layers.shownQid,missed.flat().map(x=>x.qid))
+ assert.deepEqual(row.layers.firstExample,missed.map(list=>list[0].qid))
+ assert.ok(missed.some((list,i)=>list[0].hands>nobodyPanel(b,i).picks[0].hands))
+
+ // Force one same-day collision of each kind. No previous day exists.
+ row.layers.family[1]=row.layers.family[0]
+ row.eligible[1][0]=row.eligible[0][0]
+ const {overlap,warnings}=summarize([row])
+ assert.deepEqual([overlap.familyCollisions,overlap.qidCollisions,overlap.recent],[1,1,0])
+ assert.ok(warnings.includes('same-day-collision'))
+})
+
+test('Almanac registry schedule, timeout reveals and validated first-example recall in all locales',()=>{
+ const report=simulate(undefined,undefined,['nobody'],undefined,stamped)
+ assert.equal(report.result.length,4)
+ for(const [i,{sequenceHash,coverage,windows}] of report.result.entries()){
+   assert.equal(sequenceHash,2911837580)
+   assert.deepEqual(Object.values(windows).map(({primary:p})=>[p.unique,p.repeats]),
+     [[35,0],[44,18],[44,356],[44,1867]])
+   assert.deepEqual([coverage.size,coverage.day90,coverage.day100,coverage.completeMonths],[44,10,15,1797])
+   const {primary:p,layers:l,overlap:o,signals:s,mix,warnings}=windows[1826]
+   assert.deepEqual([p.slots,p.sets,p.orders,p.all,p.adjacent,p.longest],[9130,1796,1825,20,0,29])
+   assert.deepEqual([o.familyCollisions,o.qidCollisions],[0,0])
+   assert.deepEqual([o.unique,o.memberships,o.recent],[2637,557158,121618])
+   assert.deepEqual([l.family.unique,l.family.repeats],[18,7215])
+   assert.deepEqual(mix.tier,{easy:3652,medium:3652,hard:1826})
+   assert.deepEqual([l.easyPrompts.repeats,l.mediumPrompts.repeats,l.hardPrompts.repeats],[787,982,98])
+   assert.deepEqual([mix.topic.games,mix.topic.language,mix.topic.sport],[261,314,310])
+   assert.equal(l.examples.unique,[6935,6955,6945,6965][i])
+   assert.equal(l.shownQid.slots,45650)
+   assert.equal(l.shownQid.repeats,[3367,3370,3372,3381][i])
+   assert.equal(windows[7].signals.recallPoints.mean,0)
+   assert.equal(s.afterMonth.mean,[89.197,90.305,90.234,89.938][i])
+   assert.equal(warnings.includes('recall-90'),i===1||i===2)
+   assert.ok(warnings.includes('full-bank-within-month'))
  }
 })

@@ -21,6 +21,8 @@ export type TicketRow = {
   settledAt: number | null, score: number | null, elapsedMs: number | null, result: any
   /** To Scale rules stamped at issue (scaleRevision.ts). Absent: legacy, forever. */
   scaleRev?: string
+  /** Daily rules stamped at issue (dailyRevision.ts), from the board's UTC day. Absent: legacy, forever. */
+  dailyRev?: string
 }
 export type ReportRow = {id: string, user: string, prompt: string, locale: Locale, text: string, folded: string, day: string, at: number}
 export type Counts = Record<string, Record<string, number>>

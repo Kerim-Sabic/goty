@@ -71,9 +71,18 @@ export function restoreBackup<T extends Copy>(copy:T,verified:string[]):T{
  const data=publicBackup(copy)
  return {...data,save:mirrorRights({...data.save,atlas:atlasCards(data.save.atlas)},verified)}
 }
+// The outfit and capital a player chose are choices, not rights. The copy keeps them, in a shape
+// mirrorRights can judge, and nothing else: no inventory, and no untrusted type. Every way back into
+// play is restoreBackup, which re-checks both against the verified inventory of the active account.
+function chosen(s:Save):Pick<Save,'skin'|'landmark'>{
+ const skin=s.skin,landmark=s.landmark
+ return {skin:Number.isSafeInteger(skin)&&skin>=0&&skin<64?skin:0,
+  landmark:typeof landmark==='string'&&/^[a-z][a-z0-9-]{0,31}$/.test(landmark)?landmark:undefined}
+}
 export function publicBackup<T extends Copy>(j:T):T{
  if(!shapeOfBackup(j))throw Error('Corrupt journey')
- const save=mirrorRights(j.save,[])
+ // Cleaned before mirrorRights too: an object with a broken toString or valueOf would throw there.
+ const choice=chosen(j.save),save={...mirrorRights({...j.save,...choice},[]),...choice}
  const copy={...j,save:{...save,settings:{...readSettings(save.settings),alerts:false}}}
  Reflect.deleteProperty(copy,'lastSettlement')
  Reflect.deleteProperty(copy,'unconfirmed')

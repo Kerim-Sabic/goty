@@ -5,7 +5,7 @@ import type {Difficulty, GameId, Locale, Mode, Plugin} from '../packages/game-co
 import {lasso} from '../packages/game-core/lasso.ts'
 import {line} from '../packages/game-core/line.ts'
 import {lockpick} from '../packages/game-core/lockpick.ts'
-import {matchNobody, nobody, type NobodyMoves, type NobodyRound, type NobodySnapshot} from '../packages/game-core/nobody.ts'
+import {dealNobody, matchNobody, nobody, type NobodyMoves, type NobodyRound, type NobodySnapshot} from '../packages/game-core/nobody.ts'
 import {perfect} from '../packages/game-core/perfect.ts'
 import {scale} from '../packages/game-core/scale.ts'
 import {dealScale, pluginForScale} from '../packages/game-core/scaleRevision.ts'
@@ -14,8 +14,9 @@ import {touchdown} from '../packages/game-core/touchdown.ts'
 
 export type Deal = {game: GameId, seed: number, difficulty: Difficulty, locale: Locale, mode: Mode, variant: string | null,
   /** To Scale only: the ticket's stamp. Absent: legacy. */
-  scaleRev?: string | null}
+  scaleRev?: string | null, day?: string | null, dailyRev?: string | null}
 export type Entry = {
+  dailyRevs?: readonly import('../packages/game-core/dailyRevision.ts').DailyRev[]
   plugin: Plugin<any, any>
   /** The plugin for this deal when it depends on a stamp. Throws rather than pick one for a stamp it does not know. */
   pluginFor?: (deal: Deal) => Plugin<any, any>
@@ -37,8 +38,8 @@ const variant = (v: string | null) => v ?? undefined
 
 export const registry: Registry = {
   nobody: {
-    plugin: nobody, snapshot: true,
-    round: (d, snapshot) => nobody.generate(d.seed, d.difficulty, d.locale, d.mode, snapshot),
+    plugin: nobody, snapshot: true, dailyRevs: Object.freeze(['almanac-1']),
+    round: dealNobody,
     floor: m => 250 * (Array.isArray(m?.answers) ? m.answers.filter((a: any) => a?.text != null).length : 0),
     answers: (round: NobodyRound, moves: NobodyMoves) => moves.answers.flatMap(a => {
       const hit = a.text === null ? null : matchNobody(a.id, a.text, round.locale, round.day)
@@ -79,8 +80,15 @@ export const registry: Registry = {
 
 /** The plugin that validates and scores this deal. */
 export function pluginOf(entry: Entry, d: Deal): Plugin<any, any> {
+  checkEdition(entry,d)
   return entry.pluginFor ? entry.pluginFor(d) : entry.plugin
 }
 export function deal(entry: Entry, d: Deal, snapshot?: NobodySnapshot) {
+  checkEdition(entry,d)
   return entry.round ? entry.round(d, snapshot) : entry.plugin.generate(d.seed, d.difficulty, d.locale, d.mode)
+}
+
+function checkEdition(entry: Entry, d: Deal) {
+  if (d.dailyRev != null && (d.game !== 'nobody' || !entry.dailyRevs?.some(rev => rev === d.dailyRev)))
+    throw new RangeError('unknown_revision')
 }

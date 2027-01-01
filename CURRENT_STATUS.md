@@ -1,5 +1,11 @@
 # Witlands playtest status
 
+## 1 January 2027 · Daily replay and paid selections on development
+
+The [private Daily edition](docs/daily-revision.md) stays disabled without an explicit schedule. [Five years of actual deals](docs/daily-exposure.md) reduced Nobody prompt slots seen in the previous seven days from 7,214 to 1,867 of 9,130. All 44 still recur in every rolling month. A further six authored families are excluded. [Four-language screens](design-log/almanac/README.md) show the score and a WebKit loading gap.
+
+A [second coverage record](docs/economy-years.md) protects looks earned under overlapping Plus terms. [Backup selections](docs/backup-selections.md) return only with verified ownership. The [store export check](docs/store-coverage.md) catches shared-only entitlements. Live configuration and sandbox transactions remain open. The integrated run passed 1,054 automated checks with local PostgreSQL, full two-year simulation and both mobile JavaScript exports. This does not certify a native install.
+
 ## 1 January 2027 · Playtest ecffdd6
 
 The [verified build](https://github.com/Kerim-Sabic/goty/commit/ecffdd62739e0efd2bb12d52fe8e89675e861c6d) includes both new practice rooms, the moving companions and the amber buttons. The clean checkout passed 956 tests with no skips. The extracted game passed the guest upgrade, interrupted rounds, map recovery, keyboard returns and listening checks. [Archive results](docs/mobile-export.md) include both mobile variants and the Windows package. The phone files are unsigned build inputs. Linking, signing, physical devices and store sandboxes remain open.

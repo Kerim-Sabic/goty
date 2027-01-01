@@ -1,4 +1,5 @@
 import {revisionOn,OFF,type ScaleSchedule} from './scaleRevision.ts'
+import {NO_DAILY_REVS,dailyRevisionOn,dailySchedule as checkedDaily,knownDailyRev,type DailySchedule} from './dailyRevision.ts'
 import {dailySeed,ids,utcDate,type GameId} from './common.ts'
 import type {Entry,Save} from './progress.ts'
 import {hasPlus} from './achievements.ts'
@@ -22,14 +23,24 @@ export function archiveMonth(save:Save,offset=0,now=Date.now()){
 }
 
 /** Preserve Daily generation. Callers must bypass Daily consumption and settlement. */
-export function archiveRound(save:Save,game:GameId,day:string,now=Date.now(),schedule:ScaleSchedule=OFF){
+export function archiveRound(save:Save,game:GameId,day:string,now=Date.now(),schedule:ScaleSchedule=OFF,dailySchedule:DailySchedule=NO_DAILY_REVS){
   if(!hasPlus(save)||!ids.includes(game)||typeof day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(day))return
   const stamp=Date.parse(day+'T00:00:00Z')
   if(!Number.isFinite(stamp)||utcDate(stamp)!==day||stamp<launch||!(stamp+dayMs<=now&&Number.isFinite(now)))return
   // A saved Daily owns its revision, including the absence of a stamp.
   // For a missed day use the schedule supplied by the host.
   const rev=game==='scale'?(save.scaleDays?.[day]??(save.daily?.[day+'/scale']==null?revisionOn(schedule,day):undefined)):undefined
-  return {...(rev?{scaleRev:rev}:{}),id:game,day,mode:'daily',difficulty:'medium',seed:dailySeed(game,day),locale:save.locale,archive:true,unranked:true} as const
+  // The same for a Nobody Daily: its recorded revision wins, a played day without one stays legacy,
+  // and only a day never opened on this device follows the host's schedule.
+  const recorded=game==='nobody'?save.nobodyDays?.[day]:undefined
+  if(recorded!==undefined&&!knownDailyRev(recorded))return
+  const dailyRev=game!=='nobody'?undefined:recorded??(save.daily?.[day+'/nobody']==null?dailyRevisionOn(hostSchedule(dailySchedule),game,day):undefined)
+  return {...(rev?{scaleRev:rev}:{}),...(dailyRev?{dailyRev}:{}),id:game,day,mode:'daily',difficulty:'medium',seed:dailySeed(game,day),locale:save.locale,archive:true,unranked:true} as const
+}
+
+/** A schedule from the host is data: anything malformed counts as none. */
+function hostSchedule(s:unknown):DailySchedule{
+  try{return Array.isArray(s)&&s.length?checkedDaily(s):NO_DAILY_REVS}catch{return NO_DAILY_REVS}
 }
 
 const validScore=(score:number)=>Number.isInteger(score)&&score>=0&&score<=100

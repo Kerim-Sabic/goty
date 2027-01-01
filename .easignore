@@ -54,6 +54,9 @@
 !/content/lockpick/words.json
 !/content/nobody/prompts.json
 !/content/nobody/rulings.json
+!/content/nobody/almanac/
+/content/nobody/almanac/*
+!/content/nobody/almanac/cards.json
 !/content/top/panels.json
 !/content/touchdown/places.json
 

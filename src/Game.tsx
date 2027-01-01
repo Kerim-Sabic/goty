@@ -102,7 +102,10 @@ function shareChallengeLink(ticket:Ticket){
  if(usesScalePractice(ticket)||ticket.scaleRev==='sight-1'){
    q.set('mode','endless')
    q.set('scaleRev','sight-1')
- }else if(ticket.mode==='daily'&&ticket.day)q.set('day',ticket.day)
+ }else if(ticket.mode==='daily'&&ticket.day){
+   q.set('day',ticket.day)
+   if(ticket.dailyRev)q.set('dailyRev',ticket.dailyRev)
+ }
  return base+'?'+q
 }
 export function Game({availableWidth}:{availableWidth?:number}={}){
@@ -619,7 +622,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const checked:Finished={...r,score,elapsedMs},t=r.ticket
    const cards=discoveries(checked)
    const issued=t.issuedAt
-   const day=daily?.day??utcDate(issued&&Number.isSafeInteger(issued)&&issued>0&&issued<=response.now?issued+elapsedMs:response.now)
+   const day=daily?.day??(t.mode==='daily'?t.day:undefined)??utcDate(issued&&Number.isSafeInteger(issued)&&issued>0&&issued<=response.now?issued+elapsedMs:response.now)
    const applied=await finishEdit(j=>{
      const unconfirmed=removeFinish(j.unconfirmed,key)
      if(j.lastSettlement===key)return {...j,unconfirmed}
@@ -627,7 +630,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      // before this reply arrives. A missing receipt must never pay out again.
      if(!entry||!j.unconfirmed?.some(row=>row.ticket.key===key&&ownsFinish(row,owner)))return j
      const s=t.mode==='daily'?{...j.save,daily:{...j.save.daily,[day+'/'+t.id]:-1}}:j.save
-     const newSave=reward(s,{game:t.id,score,ms:elapsedMs,mode:t.mode,day,seed:t.seed,...(t.scaleRev?{scaleRev:t.scaleRev}:{})},cards)
+     const newSave=reward(s,{game:t.id,score,ms:elapsedMs,mode:t.mode,day,seed:t.seed,...(t.scaleRev?{scaleRev:t.scaleRev}:{}),
+       ...(t.dailyRev?{dailyRev:t.dailyRev}:{})},cards)
      if(daily&&!newSave.settings.calm)newSave.streak=daily.streak
      const w=current(worldOf(j))
      return putWorld({...j,lastSettlement:key,unconfirmed,save:newSave,territory:war||raid?true:j.territory},finishRound(w,local,w.now))
@@ -1173,7 +1177,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(!result.ok){showWarning(result.issue);saveJourney(change)}
     }} restore={copy=>{
     comparisonSource.current=undefined;lastPair.current=undefined;handover.current=undefined
-    priorChoice.current=undefined
+    // When a signed-in restore beats the first inventory refresh, retain
+    // only a preference. The matching account still has to verify it.
+    priorChoice.current=net.user&&!net.hostedTest&&!verifiedAt.current?copy.save:undefined
     // A restore changes campaign progress. It cannot import a finish key
     // or discard an unresolved confirmation on this device.
     saveJourney(currentState=>({...restoreBackup(putWorld(copy,current(worldOf(copy))),currentState.save.owned),
@@ -1190,7 +1196,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     return ids
   }:undefined}/>
   if(page==='Plus')return <Plus {...hub} lastReplay={replayOwner.current===net.user&&result?.ticket.archive&&result.ticket.day?{game:result.ticket.id,day:result.ticket.day,score:result.score,ms:result.elapsedMs}:undefined} archive={(id,day)=>{
-    const t=archiveRound(save,id,day,Date.now(),net.hello?.scaleSchedule)
+    const t=archiveRound(save,id,day,Date.now(),net.hello?.scaleSchedule,net.hello?.dailySchedule)
     if(t&&games[id])session(t)
   }}/>
   if(page==='Pass')return <Season {...hub} world={seasonBoard??world} player={local} sharedCrew={seasonBoard?.players[local].crew}/>

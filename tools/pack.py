@@ -40,7 +40,7 @@ def check_client(data):
 
 sources = [
     "tools/host.mjs", "tools/webTransfer.mjs", "store/PLAY.md", "store/OBSERVE.md", "art/benchmarks/sizes.json",
-    "content/nobody/prompts.json", "content/nobody/rulings.json",
+    "content/nobody/prompts.json", "content/nobody/rulings.json", "content/nobody/almanac/cards.json",
     "content/lockpick/words.json", "content/touchdown/places.json",
     "content/touchdown/LICENSE.md", "content/top/panels.json", "content/lasso/groups.json",
     "docs/credits.md", "content/events/schedule.json",

@@ -14,6 +14,8 @@ import {WIRE, type Capture, type DailyGame, type Duel, type Fault, type Feed, ty
 import {lookResolver, type Looks} from './looks.ts'
 import {deal, pluginOf, registry as standard, type Registry} from './registry.ts'
 import {OFF, clientSupports, parseClientRevs, scaleSchedule, stampScale, type IssueInput, type ScaleSchedule} from '../packages/game-core/scaleRevision.ts'
+import {DAILY_REV_GAME, NO_DAILY_REVS, dailyClientSupports, dailyRevisionOn, dailyRevsOf, dailySchedule, knownDailyRev, parseClientDailyRevs,
+  type DailySchedule} from '../packages/game-core/dailyRevision.ts'
 import {withoutPlayer, type Batch, type Commit, type Doc, type ReportRow, type Store, type TicketRow} from './store.ts'
 import {fairDay, fairView, lightLantern, LANTERN_GOLD} from '../packages/game-core/lanterns.ts'
 
@@ -234,6 +236,8 @@ export type EngineOptions = {
   lookTtl?: number
   /** When To Scale revisions apply (scaleRevision.ts). The host reads it with readScaleSchedule(env). Default: off. */
   scaleSchedule?: ScaleSchedule
+  /** When Daily revisions apply (dailyRevision.ts). The host reads it with readDailySchedule(env). Default: off. */
+  dailySchedule?: DailySchedule
 }
 
 export function createEngine(o: EngineOptions) {
@@ -246,9 +250,27 @@ export function createEngine(o: EngineOptions) {
     return s.reason === 'upgrade' ? refuse('upgrade', {need: 'scale:' + s.need}) : refuse('rule', {reason: 'The size ladder is not played against others'})
   }
   /** A stamped round or duel goes only to a client that declared support for its stamp. */
-  const handOver = (stamped: {scaleRev?: string}, ask: any) => {
+  const handOver = (stamped: {scaleRev?: string, dailyRev?: string}, ask: any) => {
     if (!clientSupports(parseClientRevs(ask?.supports?.scale), stamped.scaleRev)) refuse('upgrade', {need: 'scale:' + stamped.scaleRev})
+    if (!dailyClientSupports(parseClientDailyRevs(ask?.supports?.daily), stamped.dailyRev)) refuse('upgrade', {need: 'daily:' + stamped.dailyRev})
   }
+  // Daily revisions. A revision is only ever issued, handed over or scored when this registry's entry declares it.
+  const days = o.dailySchedule ? dailySchedule(o.dailySchedule) : NO_DAILY_REVS
+  const dealsDaily = (game: GameId, rev: unknown) => knownDailyRev(rev) && dailyRevsOf(registry[game]).includes(rev)
+  /** The schedule as this host can honour it, announced in hello. Other entries are refused on their days, never dealt legacy. */
+  const offered: DailySchedule = Object.freeze(days.filter(e => dealsDaily(DAILY_REV_GAME[e.rev] as GameId, e.rev)))
+  if (offered.length < days.length) o.onError?.(new Error('Daily revision scheduled that the registry cannot deal: ' +
+    days.filter(e => !offered.includes(e)).map(e => e.rev + '@' + e.from + '/' + e.until).join(',')))
+  /** The Daily stamp for a new board of this game and UTC day. Refuses before anything is written. */
+  const stampDaily = (game: GameId, day: string, ask: any): {dailyRev?: string} => {
+    const rev = dailyRevisionOn(days, game, day)
+    if (!rev) return {}
+    if (!dealsDaily(game, rev)) refuse('game', {reason: 'Daily revision unavailable'})
+    if (!dailyClientSupports(parseClientDailyRevs(ask?.supports?.daily), rev)) refuse('upgrade', {need: 'daily:' + rev})
+    return {dailyRev: rev}
+  }
+  /** What the registry deals and replays a ticket from: its own stamps and, for a Daily, its board day. */
+  const dealOf = (t: TicketRow) => ({...t, day: t.kind === 'daily' ? t.day : null, dailyRev: t.dailyRev ?? null})
   const id = (n: number) => Array.from({length: n}, () => alphabet[Math.floor(random() * alphabet.length)]).join('')
   const seed32 = () => Math.floor(random() * 4294967296) >>> 0
 
@@ -322,12 +344,13 @@ export function createEngine(o: EngineOptions) {
   async function ticketFor(t: TicketRow): Promise<Ticket> {
     const entry = registry[t.game]
     let snapshot: NobodySnapshot | undefined
-    if (entry?.snapshot && t.cutoffMs !== null) snapshot = (deal(entry, t, await snapshotFor(t.locale, t.cutoffMs)) as NobodyRound).snapshot
+    if (entry?.snapshot && t.cutoffMs !== null) snapshot = (deal(entry, dealOf(t), await snapshotFor(t.locale, t.cutoffMs)) as NobodyRound).snapshot
     return {key: t.key, kind: t.kind, id: t.game, mode: t.mode, seed: t.seed, difficulty: t.difficulty, locale: t.locale,
       ...(t.variant ? {variant: t.variant} : {}), ...(typeof t.meta?.target === 'number' ? {target: t.meta.target} : {}),
       ...(typeof t.meta?.hex === 'number' ? {hex: t.meta.hex} : {}), ...(t.kind === 'duel' && t.ref ? {duel: t.ref} : {}),
       ...(t.kind === 'daily' ? {day: t.day} : {}), issuedAt: t.issuedAt, expiresAt: t.expiresAt, ...(snapshot ? {snapshot} : {}),
-      ...(t.scaleRev ? {scaleRev: t.scaleRev as Ticket['scaleRev']} : {})}
+      ...(t.scaleRev ? {scaleRev: t.scaleRev as Ticket['scaleRev']} : {}),
+      ...(t.dailyRev !== undefined ? {dailyRev: t.dailyRev as Ticket['dailyRev']} : {})}
   }
   async function start(user: string, ask: any) {
     const game = oneOf(ask.game, ids), mode = oneOf(ask.mode, ['daily', 'endless'] as const), locale = oneOf(ask.locale, locales)
@@ -346,8 +369,13 @@ export function createEngine(o: EngineOptions) {
     for (let i = 0; i < 2; i++) {
       const dealt = (await store.dailies(user, day)).find(t => t.game === game)
       if (dealt && (dealt.settledAt !== null || at > dealt.expiresAt)) return refuse('daily_used')
-      if (dealt) { handOver(dealt, ask); return {ticket: await ticketFor(dealt)} }
-      const t = row(user, 'daily', game, mode, dailySeed(game, day), 'medium', locale, null, at, stamp({game, kind: 'daily', day, issuedAt: at}, ask))
+      if (dealt) {
+        if (dealt.dailyRev !== undefined && !dealsDaily(game, dealt.dailyRev)) refuse('game', {reason: 'Daily revision unavailable'})
+        handOver(dealt, ask)
+        return {ticket: await ticketFor(dealt)}
+      }
+      const t = row(user, 'daily', game, mode, dailySeed(game, day), 'medium', locale, null, at,
+        {...stamp({game, kind: 'daily', day, issuedAt: at}, ask), ...stampDaily(game, day, ask)})
       const done = await store.commit({issue: [t]})
       if (done === 'ok') return {ticket: await ticketFor(t)}
       if (done !== 'daily_used') refuse('conflict')
@@ -416,8 +444,10 @@ export function createEngine(o: EngineOptions) {
         if (elapsedMs < 0 || elapsedMs < (entry.floor?.(moves) ?? 0)) refuse('too_fast')
         const snapshot = entry.snapshot && t.cutoffMs !== null ? await snapshotFor(t.locale, t.cutoffMs) : undefined
         // The ticket's own stamped rules, forever. A stamp this build does not know throws here: a 500, logged, never scored.
-        const plugin = pluginOf(entry, t)
-        const input = {round: deal(entry, t, snapshot), moves, elapsedMs}
+        // The same for a Daily stamp: a stamp this registry does not declare throws, never scored under other rules.
+        if (t.dailyRev !== undefined && !dealsDaily(t.game, t.dailyRev)) throw new RangeError('unknown_revision')
+        const issued = dealOf(t), plugin = pluginOf(entry, issued)
+        const input = {round: deal(entry, issued, snapshot), moves, elapsedMs}
         let score = -1
         try { if (plugin.validate(input)) score = plugin.score(input) } catch { /* malformed moves are invalid moves */ }
         if (score === -1) refuse('invalid_moves')
@@ -966,6 +996,7 @@ export function createEngine(o: EngineOptions) {
       ? {hex: open.meta.hex as number, kind: open.kind, expiresAt: open.expiresAt} : null
     return {user, day: utcDate(at), realm: player.realm, siege: seated ? match!.id : null, duels, feed: await store.feedHead(user), wire: WIRE,
       ...(schedule.length ? {scaleSchedule:schedule} : {}),
+      ...(offered.length ? {dailySchedule: offered} : {}),
       ...(verdict ? {siegeResult: verdict} : {}),
       ...(war ? {war} : {})}
   }

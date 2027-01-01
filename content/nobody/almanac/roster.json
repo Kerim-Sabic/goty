@@ -1,0 +1,907 @@
+[
+  {
+    "id": "planets",
+    "tier": "easy",
+    "topic": "science",
+    "family": "astronomy",
+    "question": {
+      "en": "Name one of the eight planets orbiting the Sun.",
+      "bs": "Navedi jednu od osam planeta oko Sunca.",
+      "hr": "Navedi jedan od osam planeta oko Sunca.",
+      "sr": "Наведи једну од осам планета око Сунца."
+    },
+    "sources": [
+      "https://science.nasa.gov/solar-system/planets/"
+    ],
+    "answers": [
+      {
+        "qid": "Q308",
+        "en": "Mercury",
+        "bs": "Merkur",
+        "hr": "Merkur",
+        "sr": "Меркур"
+      },
+      {
+        "qid": "Q313",
+        "en": "Venus",
+        "bs": "Venera",
+        "hr": "Venera",
+        "sr": "Венера",
+        "aliases": [
+          "Veneru"
+        ]
+      },
+      {
+        "qid": "Q2",
+        "en": "Earth",
+        "bs": "Zemlja",
+        "hr": "Zemlja",
+        "sr": "Земља",
+        "aliases": [
+          "Terra",
+          "Zemlju"
+        ]
+      },
+      {
+        "qid": "Q111",
+        "en": "Mars",
+        "bs": "Mars",
+        "hr": "Mars",
+        "sr": "Марс"
+      },
+      {
+        "qid": "Q319",
+        "en": "Jupiter",
+        "bs": "Jupiter",
+        "hr": "Jupiter",
+        "sr": "Јупитер"
+      },
+      {
+        "qid": "Q193",
+        "en": "Saturn",
+        "bs": "Saturn",
+        "hr": "Saturn",
+        "sr": "Сатурн"
+      },
+      {
+        "qid": "Q324",
+        "en": "Uranus",
+        "bs": "Uran",
+        "hr": "Uran",
+        "sr": "Уран"
+      },
+      {
+        "qid": "Q332",
+        "en": "Neptune",
+        "bs": "Neptun",
+        "hr": "Neptun",
+        "sr": "Нептун"
+      }
+    ]
+  },
+  {
+    "id": "weekdays",
+    "tier": "easy",
+    "topic": "everyday",
+    "family": "calendar",
+    "question": {
+      "en": "Name any day of the week, weekends included.",
+      "bs": "Navedi dan u sedmici, uključujući vikend.",
+      "hr": "Navedi dan u tjednu, uključujući vikend.",
+      "sr": "Наведи дан у недељи, укључујући викенд."
+    },
+    "sources": [
+      "https://raw.githubusercontent.com/unicode-org/cldr/release-47/common/main/en.xml",
+      "https://raw.githubusercontent.com/unicode-org/cldr/release-47/common/main/bs.xml",
+      "https://raw.githubusercontent.com/unicode-org/cldr/release-47/common/main/hr.xml",
+      "https://raw.githubusercontent.com/unicode-org/cldr/release-47/common/main/sr.xml"
+    ],
+    "answers": [
+      {
+        "qid": "Q105",
+        "en": "Monday",
+        "bs": "Ponedjeljak",
+        "hr": "Ponedjeljak",
+        "sr": "Понедељак",
+        "aliases": [
+          "Mon",
+          "pon"
+        ]
+      },
+      {
+        "qid": "Q127",
+        "en": "Tuesday",
+        "bs": "Utorak",
+        "hr": "Utorak",
+        "sr": "Уторак",
+        "aliases": [
+          "Tue",
+          "Tues",
+          "uto"
+        ]
+      },
+      {
+        "qid": "Q128",
+        "en": "Wednesday",
+        "bs": "Srijeda",
+        "hr": "Srijeda",
+        "sr": "Среда",
+        "aliases": [
+          "Wed",
+          "sri",
+          "sre"
+        ]
+      },
+      {
+        "qid": "Q129",
+        "en": "Thursday",
+        "bs": "Četvrtak",
+        "hr": "Četvrtak",
+        "sr": "Четвртак",
+        "aliases": [
+          "Thu",
+          "Thur",
+          "Thurs",
+          "čet"
+        ]
+      },
+      {
+        "qid": "Q130",
+        "en": "Friday",
+        "bs": "Petak",
+        "hr": "Petak",
+        "sr": "Петак",
+        "aliases": [
+          "Fri",
+          "pet"
+        ]
+      },
+      {
+        "qid": "Q131",
+        "en": "Saturday",
+        "bs": "Subota",
+        "hr": "Subota",
+        "sr": "Субота",
+        "aliases": [
+          "Sat",
+          "sub"
+        ]
+      },
+      {
+        "qid": "Q132",
+        "en": "Sunday",
+        "bs": "Nedjelja",
+        "hr": "Nedjelja",
+        "sr": "Недеља",
+        "aliases": [
+          "Sun",
+          "ned"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chess_pieces",
+    "tier": "easy",
+    "topic": "games",
+    "family": "chess",
+    "question": {
+      "en": "Name one of the six types of chess piece.",
+      "bs": "Navedi jednu od šest vrsta šahovskih figura.",
+      "hr": "Navedi jednu od šest vrsta šahovskih figura.",
+      "sr": "Наведи једну од шест врста шаховских фигура."
+    },
+    "sources": [
+      "https://handbook.fide.com/chapter/E012023"
+    ],
+    "answers": [
+      {
+        "qid": "Q138",
+        "en": "King",
+        "bs": "Kralj",
+        "hr": "Kralj",
+        "sr": "Краљ",
+        "aliases": [
+          "Kings"
+        ]
+      },
+      {
+        "qid": "Q139",
+        "en": "Queen",
+        "bs": "Dama",
+        "hr": "Kraljica",
+        "sr": "Краљица",
+        "aliases": [
+          "Queens",
+          "Kraljicu",
+          "Damu"
+        ]
+      },
+      {
+        "qid": "Q137",
+        "en": "Rook",
+        "bs": "Top",
+        "hr": "Top",
+        "sr": "Топ",
+        "aliases": [
+          "Rooks",
+          "Castle",
+          "Kula"
+        ]
+      },
+      {
+        "qid": "Q134",
+        "en": "Bishop",
+        "bs": "Lovac",
+        "hr": "Lovac",
+        "sr": "Ловац",
+        "aliases": [
+          "Bishops",
+          "Laufer"
+        ]
+      },
+      {
+        "qid": "Q136",
+        "en": "Knight",
+        "bs": "Skakač",
+        "hr": "Skakač",
+        "sr": "Скакач",
+        "aliases": [
+          "Knights",
+          "Horse",
+          "Konj"
+        ]
+      },
+      {
+        "qid": "Q135",
+        "en": "Pawn",
+        "bs": "Pješak",
+        "hr": "Pješak",
+        "sr": "Пешак",
+        "aliases": [
+          "Pawns",
+          "Pijun",
+          "Pion"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rainbow_colours",
+    "tier": "easy",
+    "topic": "nature",
+    "family": "colours",
+    "question": {
+      "en": "Name one of the seven traditional rainbow colours.",
+      "bs": "Navedi jednu od sedam tradicionalnih duginih boja.",
+      "hr": "Navedi jednu od sedam tradicionalnih duginih boja.",
+      "sr": "Наведи једну од седам традиционалних дугиних боја."
+    },
+    "sources": [
+      "https://weather.metoffice.gov.uk/learn-about/weather/optical-effects/rainbows"
+    ],
+    "answers": [
+      {
+        "qid": "Q3142",
+        "en": "Red",
+        "bs": "Crvena",
+        "hr": "Crvena",
+        "sr": "Црвена",
+        "aliases": [
+          "crveno",
+          "crven",
+          "crvena boja"
+        ]
+      },
+      {
+        "qid": "Q39338",
+        "en": "Orange",
+        "bs": "Narandžasta",
+        "hr": "Narančasta",
+        "sr": "Наранџаста",
+        "aliases": [
+          "narandžasto",
+          "narančasto",
+          "narandžast",
+          "narančast",
+          "narandžasta boja",
+          "narančasta boja"
+        ]
+      },
+      {
+        "qid": "Q943",
+        "en": "Yellow",
+        "bs": "Žuta",
+        "hr": "Žuta",
+        "sr": "Жута",
+        "aliases": [
+          "žuto",
+          "žut",
+          "žuta boja"
+        ]
+      },
+      {
+        "qid": "Q3133",
+        "en": "Green",
+        "bs": "Zelena",
+        "hr": "Zelena",
+        "sr": "Зелена",
+        "aliases": [
+          "zeleno",
+          "zelen",
+          "zelena boja"
+        ]
+      },
+      {
+        "qid": "Q1088",
+        "en": "Blue",
+        "bs": "Plava",
+        "hr": "Plava",
+        "sr": "Плава",
+        "aliases": [
+          "plavo",
+          "plav",
+          "plava boja"
+        ]
+      },
+      {
+        "qid": "Q5967009",
+        "en": "Indigo",
+        "bs": "Indigo",
+        "hr": "Indigo",
+        "sr": "Индиго",
+        "aliases": [
+          "indigo blue",
+          "indigo plava",
+          "indigo plavo"
+        ]
+      },
+      {
+        "qid": "Q428124",
+        "en": "Violet",
+        "bs": "Ljubičasta",
+        "hr": "Ljubičasta",
+        "sr": "Љубичаста",
+        "aliases": [
+          "ljubičasto",
+          "ljubičast",
+          "ljubičasta boja",
+          "violetna",
+          "violetno"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "greek_letters",
+    "tier": "medium",
+    "topic": "language",
+    "family": "alphabet",
+    "question": {
+      "en": "Name a letter in the 24-letter Greek alphabet.",
+      "bs": "Navedi jedno od 24 slova grčkog alfabeta.",
+      "hr": "Navedi jedno od 24 slova grčkog alfabeta.",
+      "sr": "Наведи једно од 24 слова грчког алфабета."
+    },
+    "sources": [
+      "https://www.unicode.org/Public/16.0.0/ucd/UnicodeData.txt",
+      "https://www.wikidata.org/wiki/Q8216"
+    ],
+    "answers": [
+      {
+        "qid": "Q9887",
+        "en": "Alpha",
+        "bs": "Alfa",
+        "hr": "Alfa",
+        "sr": "Алфа",
+        "aliases": [
+          "α"
+        ]
+      },
+      {
+        "qid": "Q14382",
+        "en": "Beta",
+        "bs": "Beta",
+        "hr": "Beta",
+        "sr": "Бета",
+        "aliases": [
+          "β",
+          "vita"
+        ]
+      },
+      {
+        "qid": "Q14387",
+        "en": "Gamma",
+        "bs": "Gama",
+        "hr": "Gama",
+        "sr": "Гама",
+        "aliases": [
+          "γ"
+        ]
+      },
+      {
+        "qid": "Q14390",
+        "en": "Delta",
+        "bs": "Delta",
+        "hr": "Delta",
+        "sr": "Делта",
+        "aliases": [
+          "δ"
+        ]
+      },
+      {
+        "qid": "Q14392",
+        "en": "Epsilon",
+        "bs": "Epsilon",
+        "hr": "Epsilon",
+        "sr": "Епсилон",
+        "aliases": [
+          "ε"
+        ]
+      },
+      {
+        "qid": "Q14394",
+        "en": "Zeta",
+        "bs": "Zeta",
+        "hr": "Zeta",
+        "sr": "Зета",
+        "aliases": [
+          "ζ",
+          "zita"
+        ]
+      },
+      {
+        "qid": "Q14396",
+        "en": "Eta",
+        "bs": "Eta",
+        "hr": "Eta",
+        "sr": "Ета",
+        "aliases": [
+          "η",
+          "ita"
+        ]
+      },
+      {
+        "qid": "Q14398",
+        "en": "Theta",
+        "bs": "Teta",
+        "hr": "Teta",
+        "sr": "Тета",
+        "aliases": [
+          "θ",
+          "thita"
+        ]
+      },
+      {
+        "qid": "Q14399",
+        "en": "Iota",
+        "bs": "Jota",
+        "hr": "Jota",
+        "sr": "Јота",
+        "aliases": [
+          "ι"
+        ]
+      },
+      {
+        "qid": "Q14401",
+        "en": "Kappa",
+        "bs": "Kapa",
+        "hr": "Kapa",
+        "sr": "Капа",
+        "aliases": [
+          "κ"
+        ]
+      },
+      {
+        "qid": "Q10897",
+        "en": "Lambda",
+        "bs": "Lambda",
+        "hr": "Lambda",
+        "sr": "Ламбда",
+        "aliases": [
+          "λ",
+          "lamda"
+        ]
+      },
+      {
+        "qid": "Q9902",
+        "en": "Mu",
+        "bs": "Mi",
+        "hr": "Mi",
+        "sr": "Ми",
+        "aliases": [
+          "μ"
+        ]
+      },
+      {
+        "qid": "Q14402",
+        "en": "Nu",
+        "bs": "Ni",
+        "hr": "Ni",
+        "sr": "Ни",
+        "aliases": [
+          "ν"
+        ]
+      },
+      {
+        "qid": "Q14406",
+        "en": "Xi",
+        "bs": "Ksi",
+        "hr": "Ksi",
+        "sr": "Кси",
+        "aliases": [
+          "ξ"
+        ]
+      },
+      {
+        "qid": "Q14408",
+        "en": "Omicron",
+        "bs": "Omikron",
+        "hr": "Omikron",
+        "sr": "Омикрон",
+        "aliases": [
+          "ο"
+        ]
+      },
+      {
+        "qid": "Q168",
+        "en": "Pi",
+        "bs": "Pi",
+        "hr": "Pi",
+        "sr": "Пи",
+        "aliases": [
+          "π"
+        ]
+      },
+      {
+        "qid": "Q14412",
+        "en": "Rho",
+        "bs": "Ro",
+        "hr": "Ro",
+        "sr": "Ро",
+        "aliases": [
+          "ρ"
+        ]
+      },
+      {
+        "qid": "Q14413",
+        "en": "Sigma",
+        "bs": "Sigma",
+        "hr": "Sigma",
+        "sr": "Сигма",
+        "aliases": [
+          "σ",
+          "ς"
+        ]
+      },
+      {
+        "qid": "Q14415",
+        "en": "Tau",
+        "bs": "Tau",
+        "hr": "Tau",
+        "sr": "Тау",
+        "aliases": [
+          "τ",
+          "taf"
+        ]
+      },
+      {
+        "qid": "Q14423",
+        "en": "Upsilon",
+        "bs": "Ipsilon",
+        "hr": "Ipsilon",
+        "sr": "Ипсилон",
+        "aliases": [
+          "υ",
+          "ypsilon"
+        ]
+      },
+      {
+        "qid": "Q10029",
+        "en": "Phi",
+        "bs": "Fi",
+        "hr": "Fi",
+        "sr": "Фи",
+        "aliases": [
+          "φ"
+        ]
+      },
+      {
+        "qid": "Q14425",
+        "en": "Chi",
+        "bs": "Hi",
+        "hr": "Hi",
+        "sr": "Хи",
+        "aliases": [
+          "χ",
+          "khi"
+        ]
+      },
+      {
+        "qid": "Q14432",
+        "en": "Psi",
+        "bs": "Psi",
+        "hr": "Psi",
+        "sr": "Пси",
+        "aliases": [
+          "ψ"
+        ]
+      },
+      {
+        "qid": "Q9890",
+        "en": "Omega",
+        "bs": "Omega",
+        "hr": "Omega",
+        "sr": "Омега",
+        "aliases": [
+          "ω"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "si_base_units",
+    "tier": "medium",
+    "topic": "science",
+    "family": "measurement",
+    "question": {
+      "en": "Name one of the seven SI base units.",
+      "bs": "Navedi jednu od sedam osnovnih SI jedinica.",
+      "hr": "Navedi jednu od sedam osnovnih SI jedinica.",
+      "sr": "Наведи основну јединицу Међународног система јединица."
+    },
+    "sources": [
+      "https://www.bipm.org/en/measurement-units/si-base-units"
+    ],
+    "answers": [
+      {
+        "qid": "Q11574",
+        "en": "Second",
+        "bs": "Sekunda",
+        "hr": "Sekunda",
+        "sr": "Секунда",
+        "aliases": [
+          "s",
+          "seconds",
+          "sekund"
+        ]
+      },
+      {
+        "qid": "Q11573",
+        "en": "Metre",
+        "bs": "Metar",
+        "hr": "Metar",
+        "sr": "Метар",
+        "aliases": [
+          "m",
+          "meter",
+          "meters",
+          "metres"
+        ]
+      },
+      {
+        "qid": "Q11570",
+        "en": "Kilogram",
+        "bs": "Kilogram",
+        "hr": "Kilogram",
+        "sr": "Килограм",
+        "aliases": [
+          "kg",
+          "kilograms"
+        ]
+      },
+      {
+        "qid": "Q25272",
+        "en": "Ampere",
+        "bs": "Amper",
+        "hr": "Amper",
+        "sr": "Ампер",
+        "aliases": [
+          "A",
+          "amp",
+          "amperes"
+        ]
+      },
+      {
+        "qid": "Q11579",
+        "en": "Kelvin",
+        "bs": "Kelvin",
+        "hr": "Kelvin",
+        "sr": "Келвин",
+        "aliases": [
+          "K",
+          "kelvins"
+        ]
+      },
+      {
+        "qid": "Q41509",
+        "en": "Mole",
+        "bs": "Mol",
+        "hr": "Mol",
+        "sr": "Мол",
+        "aliases": [
+          "moles"
+        ]
+      },
+      {
+        "qid": "Q83216",
+        "en": "Candela",
+        "bs": "Kandela",
+        "hr": "Kandela",
+        "sr": "Кандела",
+        "aliases": [
+          "cd",
+          "candelas"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "decathlon",
+    "tier": "medium",
+    "topic": "sport",
+    "family": "athletics",
+    "question": {
+      "en": "Name an event in the men’s outdoor decathlon.",
+      "bs": "Navedi disciplinu muškog desetoboja na otvorenom.",
+      "hr": "Navedi disciplinu muškog desetoboja na otvorenom.",
+      "sr": "Наведи дисциплину мушког десетобоја на отвореном."
+    },
+    "sources": [
+      "https://worldathletics.org/disciplines/combined-events/decathlon"
+    ],
+    "answers": [
+      {
+        "qid": "Q164761",
+        "en": "100 m",
+        "bs": "100 m",
+        "hr": "100 m",
+        "sr": "100 м",
+        "aliases": [
+          "100",
+          "100 metres",
+          "100 meters",
+          "100 metara",
+          "100m sprint",
+          "100m dash",
+          "trka na 100 m",
+          "utrka na 100 m",
+          "trčanje na 100 m",
+          "trka na 100 metara",
+          "utrka na 100 metara",
+          "trčanje na 100 metara"
+        ]
+      },
+      {
+        "qid": "Q170737",
+        "en": "Long jump",
+        "bs": "Skok udalj",
+        "hr": "Skok udalj",
+        "sr": "Скок удаљ",
+        "aliases": [
+          "udalj",
+          "broad jump"
+        ]
+      },
+      {
+        "qid": "Q180935",
+        "en": "Shot put",
+        "bs": "Bacanje kugle",
+        "hr": "Bacanje kugle",
+        "sr": "Бацање кугле",
+        "aliases": [
+          "kugla"
+        ]
+      },
+      {
+        "qid": "Q165704",
+        "en": "High jump",
+        "bs": "Skok uvis",
+        "hr": "Skok uvis",
+        "sr": "Скок увис",
+        "aliases": [
+          "uvis"
+        ]
+      },
+      {
+        "qid": "Q334734",
+        "en": "400 m",
+        "bs": "400 m",
+        "hr": "400 m",
+        "sr": "400 м",
+        "aliases": [
+          "400",
+          "400 metres",
+          "400 meters",
+          "400 metara",
+          "400m sprint",
+          "400m dash",
+          "trka na 400 m",
+          "utrka na 400 m",
+          "trčanje na 400 m",
+          "trka na 400 metara",
+          "utrka na 400 metara",
+          "trčanje na 400 metara"
+        ]
+      },
+      {
+        "qid": "Q170004",
+        "en": "110 m hurdles",
+        "bs": "110 m s preponama",
+        "hr": "110 m s preponama",
+        "sr": "110 м с препонама",
+        "aliases": [
+          "110m prepone",
+          "trka na 110 m s preponama",
+          "utrka na 110 m s preponama",
+          "trka na 110 m sa preponama",
+          "110 m preko prepona",
+          "110m hurdle",
+          "110 metre hurdles",
+          "110 meter hurdles",
+          "110 m sa preponama",
+          "110 metara s preponama",
+          "110 metara sa preponama",
+          "110m hurdles race",
+          "110 metres hurdles",
+          "110 meters hurdles",
+          "hurdles",
+          "prepone"
+        ]
+      },
+      {
+        "qid": "Q182570",
+        "en": "Discus throw",
+        "bs": "Bacanje diska",
+        "hr": "Bacanje diska",
+        "sr": "Бацање диска",
+        "aliases": [
+          "discus",
+          "disk"
+        ]
+      },
+      {
+        "qid": "Q185027",
+        "en": "Pole vault",
+        "bs": "Skok s motkom",
+        "hr": "Skok s motkom",
+        "sr": "Скок мотком",
+        "aliases": [
+          "skok sa motkom",
+          "motka",
+          "pole vaulting"
+        ]
+      },
+      {
+        "qid": "Q178108",
+        "en": "Javelin throw",
+        "bs": "Bacanje koplja",
+        "hr": "Bacanje koplja",
+        "sr": "Бацање копља",
+        "aliases": [
+          "javelin",
+          "koplje"
+        ]
+      },
+      {
+        "qid": "Q191691",
+        "en": "1500 m",
+        "bs": "1500 m",
+        "hr": "1500 m",
+        "sr": "1500 м",
+        "aliases": [
+          "1500",
+          "1500 metres",
+          "1500 meters",
+          "1500 metara",
+          "trka na 1500 m",
+          "utrka na 1500 m",
+          "trčanje na 1500 m",
+          "trka na 1500 metara",
+          "utrka na 1500 metara",
+          "trčanje na 1500 metara"
+        ]
+      }
+    ]
+  }
+]

@@ -12,7 +12,7 @@ import type {Building, Phrase, World} from '../packages/game-core/world.ts'
 // Version 2 requires the same cross-list answer matcher on client and server.
 // Public looks (op look.set and the look fields below) are optional on both sides, so the number stays.
 // To Scale revisions (supports, scaleRev, 'upgrade') are optional too: an old client sends no supports and
-// is refused only while a revision is scheduled.
+// is refused only while a revision is scheduled. Daily revisions (supports.daily, dailyRev, dailySchedule) likewise.
 export const WIRE = 2
 
 /** The hero and outfit a player lets others see: {role, skin} and nothing else. A missing look means the
@@ -43,11 +43,14 @@ export type Ticket = {
   /** To Scale rules this round was stamped with at issue. Absent: legacy. Deal it with dealScale from
    * packages/game-core/scaleRevision.ts. A stamp the client does not know must not be played. */
   scaleRev?: 'sight-1'
+  /** Daily rules this Daily was stamped with at issue, from the UTC day of its board. Absent: legacy. Deal it
+   * by this stamp alone, never by today's schedule. A stamp the client does not know must not be played. */
+  dailyRev?: import('../packages/game-core/dailyRevision.ts').DailyRev
 }
 
 /** What a client build can play, sent on any ask. Capabilities only: the server alone picks the rules.
  * A To Scale ticket or duel stamped with a revision missing here is refused with 'upgrade'. */
-export type Supports = {supports?: {scale?: string[]}}
+export type Supports = {supports?: {scale?: string[], daily?: string[]}}
 
 export type Me = {id: string, crew: number, banners: number, scouts: number}
 /** A capture as everybody in the realm may see it: the hex, the crew that took it, and what its captor wore
@@ -149,6 +152,8 @@ export type Finish = {
 export type Answers = {
   'hello': {
     scaleSchedule?: import('../packages/game-core/scaleRevision.ts').ScaleSchedule
+    /** Daily revisions this host deals, when they apply (until is exclusive). Absent while none is scheduled. */
+    dailySchedule?: import('../packages/game-core/dailyRevision.ts').DailySchedule
     user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number
     /** A completed seat for up to a day, until siege.leave or the next match. */
     siegeResult?: string
@@ -205,7 +210,7 @@ export const errors = [
   'duel',          // unknown, full or finished duel
   'match',         // unknown match, or not seated in it
   'limit',         // daily report allowance used
-  'upgrade',       // this build cannot play the rules this round needs, see need (for example 'scale:sight-1')
+  'upgrade',       // this build cannot play the rules this round needs, see need (for example 'scale:sight-1' or 'daily:almanac-1')
 ] as const
 export type Fault = typeof errors[number]
 
