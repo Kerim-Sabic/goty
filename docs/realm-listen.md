@@ -56,3 +56,14 @@ node --no-warnings tests/realm-listen.mjs 8665 sunken-crown tidalkeys 8664-17987
 Keep the quiet middle. At music 46–54 s the water comes forward before the reed answers the harp. The new opening measured 1.4–1.5 LU louder over 25 s. With playback levels matched, the first two plot taps still stood out more on 8664. I could hear both zoom clicks through the high reed in stereo and mono on 8665. Showing scores at music 78 s was softer, 1.9 dB below the background.
 
 The hollow knock at **73.57 s** in the section 65 desktop recording sounds like an early tap. It also occurs without input at **53.60 s** on section 81 mobile, about 0.8 s into `sunken-crown-4` each time. The realm press at 73.73 s triggered one response. The shifted run covered the full 95–119 s echo. Hiding scores at 95.78 s nearly joined the rhythm. All three new runs passed 39 timed actions each. After the last puzzle the music resumed within 11 ms of its saved position.
+
+### Softer mooring on 8679
+
+```sh
+node --no-warnings tests/realm-listen.mjs 8679 sunken-crown tidalkeys --section=65 --desktop
+node --no-warnings tests/realm-listen.mjs 8679 sunken-crown tidalkeys --section=81 --mobile
+```
+
+These replay the music windows. Field timing varies. For the paired check, I used the four-second gap between accents to time a return from Frostveil. I listened at idle and pressed Previous 960 ms into `sunken-crown-4` on desktop. The logged music positions differed from 8665 by 7 ms on touch and 42 ms on desktop. I aligned the touch excerpt to the recorded onset, 2.7 ms after the event.
+
+The wood still reads against the water in stereo and folded mono. The effect peaks at 0.802 s, 5.00 dB quieter. The approach and tail changed by less than 0.01 dB. Idle had no inputs. The desktop press triggered one `key-soft-1` 158 ms after the knock, 5.3 dB above the background in stereo and 6.0 dB in mono over 64 ms. The earlier take used `key-soft-2`. The music files matched byte for byte.

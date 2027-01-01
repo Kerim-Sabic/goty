@@ -39,3 +39,19 @@ The WAVs retain browser levels. I used a common +10 dB monitoring lift. Takes an
 ## Cloudbreak revision
 
 `node --no-warnings tests/field-scene.mjs 8611 --strict 8605-1798782776334 --extended` passed in `8611-1798783202995`. All 12 new accents played through on the personal island. The 170.37 s session had 32 starts, 4.000 s minimum separation, no recording gaps and no rapid starts. The last two cuts of each `places.wav` are Cloudbreak at the same camera position. From 8608 to 8611, take 3 measured -47.08 to -47.61 dBFS and take 4 measured -50.35 to -49.74 dBFS across each accent alone. The wind is centered and varies independently.
+
+## Sunken Crown · separating the mooring from a tap
+
+A knock in the second new Sunken Crown take sounded like a control press just before a realm change. Four matched treatments kept the original, softened only the strike by 5 dB, softened the whole take by 5 dB or softened only the strike by 4 dB. The selective 5 dB cut keeps both the approach and tail. The render eases in from 700 to 780 ms, holds until 910 ms and eases out by 1,150 ms using raised cosines in dB. Both audio backends use the same file. No runtime gain or timing changed.
+
+| Decoded mono at 48 kHz | Original | Retained |
+|---|---:|---:|
+| Wave 0–695 ms RMS, dBFS | −38.697 | −38.697 |
+| Impact 780–910 ms RMS, dBFS | −20.898 | −25.898 |
+| Decay 1,155–2,310 ms RMS, dBFS | −43.385 | −43.385 |
+| Peak position, sample | 38,493 | 38,493 |
+| True peak, dBTP | −8.960 | −13.962 |
+
+Run `python -B tests/hull-contact.py` with NumPy, SciPy and FFmpeg. The test derives the intended envelope independently and checks the delivered audio. The field audit also checks the original mastering window after reversing this single contour, and checks the delivered level separately. A second export from the same masters reproduced the file. See [realm listening](realm-listen.md) for the controls in the mix.
+
+[Listen to the four served excerpts](../design-log/compass/mooring.flac). Idle plays first at 0 and 4 seconds, then a realm switch at 8 and 12 seconds. Each pair starts with the earlier build. The controls used different soft-key takes, and music positions varied by up to 42 ms. The FLAC decodes to the same stereo samples as the comparison WAV.

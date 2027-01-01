@@ -171,11 +171,12 @@
       "file": "sunken-crown-4.mp3",
       "durationMs": 2310,
       "bytes": 28557,
-      "sha256": "9d1c89d2d2c57fae19eb5af61edf9ea7df9450046b1c5deb7720098d8631dbb5",
-      "k200Db": -22.446,
-      "truePeakDb": -8.96,
-      "dc": 1.177e-05,
-      "edgeDb": -153.613
+      "sha256": "c3b2259ef3247781c6bf3fc4610bb81af8a98b0cfa31e8508388dea9e4ee3b40",
+      "k200Db": -27.407,
+      "truePeakDb": -13.962,
+      "dc": 6.75e-06,
+      "edgeDb": -153.613,
+      "beforeTrimK200Db": -22.446
     }
   ],
   "bytes": 301212

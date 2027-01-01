@@ -67,6 +67,15 @@ def envelope(t, end, attack, release):
     return np.sin(np.pi*.5*np.minimum(np.clip(t/attack, 0, 1), np.clip((end-t)/release, 0, 1)))**2
 
 
+HULL = 'sunken-crown-4.mp3'
+
+
+def hull_gain(times_ms):
+    # A single hard mooring strike reads as a second UI press. Preserve
+    # the approaching wave and timber decay on both playback backends.
+    return 10**(-5/20 * envelope(times_ms-700, 450, 80, 240))
+
+
 def edit(scene, take):
     _, ms, parts = SCENES[scene][take]
     space, delays, damping = ROOMS[scene]
@@ -107,6 +116,8 @@ def edit(scene, take):
     y = scaled(y*envelope(t, ms, 55, 230), -22)
     if true_peak(y)>-6.5:
         y = scaled(.31*np.tanh(y/.31), -22)
+    if scene == 'sunken-crown' and take == 1:
+        y *= hull_gain(t)
     return y, masters
 
 
@@ -117,9 +128,17 @@ def audit(path, duration):
                  sha256=hashlib.sha256(raw).hexdigest(), k200Db=energy(x, 9600),
                  truePeakDb=true_peak(x), dc=round(float(x.mean()), 8),
                  edgeDb=db(max(abs(x[0]), abs(x[-1]))))
+    # Undo the localized trim for the common mastering check, and verify
+    # the level of the audible hit independently on the delivered file.
+    reference = stats['k200Db']
+    if path.name == HULL:
+        reference = energy(x / hull_gain(np.arange(len(x))/48), 9600)
+        stats['beforeTrimK200Db'] = reference
+        if not -5.08 <= stats['k200Db'] - reference <= -4.88:
+            raise ValueError(stats)
     print(path.name, stats['k200Db'], stats['truePeakDb'], stats['edgeDb'])
     if (len(x) != 48*duration or not np.isfinite(x).all() or abs(x.mean()) > .0003
-            or stats['truePeakDb'] > -5 or abs(stats['k200Db']+22) > .85 or stats['edgeDb'] > -58):
+            or stats['truePeakDb'] > -5 or abs(reference+22) > .85 or stats['edgeDb'] > -58):
         raise ValueError(stats)
     return stats
 
