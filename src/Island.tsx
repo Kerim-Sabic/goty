@@ -23,7 +23,7 @@ export function FlightOnMap({side,base,target}:{side:number,base?:Plot,target?:P
    </View>}
  </>
 }
-export interface Plot { id:number; reach?:number; x:number; y:number; land:number; score?:number; owner?:number; active?:boolean; cloud?:boolean; capital?:boolean; name?:string;crew?:string;variant?:number;lift?:number;flip?:number;plain?:number;golden?:boolean;skin?:string }
+export interface Plot { id:number; reach?:number; x:number; y:number; land:number; score?:number; owner?:number; active?:boolean; cloud?:boolean; capital?:boolean; name?:string;crew?:string;variant?:number;lift?:number;flip?:number;plain?:number;golden?:boolean;skin?:string;suggestion?:string }
 export const crewColors=['#00564A','#A71936','#16519D','#532984','#7F3819','#124655']
 const tint = ['#16E5AA','#F52E49','#249FFF','#B767FF','#FF9C19','#1FE4FA']
 export const symbols = ['◆','●','■','▲','✦','✚']
@@ -82,13 +82,20 @@ function Approach({from,to,side}:{from:Plot,to:Plot,side:number}){
  </View>
 }
 
-export function MapScores({allScores,toggleScores,compact}:{
- allScores:boolean,toggleScores:(v:boolean)=>void,compact?:boolean
+export function MapScores({allScores,toggleScores,compact,suggested}:{
+ allScores:boolean,toggleScores:(v:boolean)=>void,compact?:boolean,suggested?:boolean
 }){
- const label=wordsFor(useScreen().locale??'en')('scores')
- return <Tap feedback="toggle" testID="map-scores" label={label} verbatim selected={allScores}
-   face="slate" onPress={()=>toggleScores(!allScores)}
-   style={{height:44,...(compact?{width:44}:{paddingHorizontal:10})}}>
+ const locale=useScreen().locale??'en'
+ const label=wordsFor(locale)('scores')
+ const hint=suggested?{
+   en:'The dot marks a game that helps you unlock outfits.',
+   bs:'Tačka označava igru koja pomaže u otključavanju odjeće.',
+   hr:'Točka označava igru koja pomaže u otključavanju odjeće.',
+   sr:'Тачка означава игру која помаже у откључавању одеће.'
+ }[locale]:undefined
+ return <Tap feedback="toggle" testID="map-scores" label={label} hint={hint} verbatim selected={allScores}
+   onPress={()=>toggleScores(!allScores)}
+   style={{...center,height:44,...(compact?{width:44}:{paddingHorizontal:10})}}>
    <View pointerEvents="none" style={center}>
     {compact?<Mark name="scores" size={24}/>:<T verbatim title size={15} color={allScores?'#79F3D8':'#FFF9EB'}>{label}</T>}
     {allScores&&<View style={{position:'absolute',bottom:-5,width:19,height:3,borderRadius:2,backgroundColor:'#66E4CE'}}/>}
@@ -96,11 +103,13 @@ export function MapScores({allScores,toggleScores,compact}:{
  </Tap>
 }
 
-// From the grove, suggest an unclaimed plot in Previous order. Elsewhere
-// keep the grove available as the way back. Never strip a plot's spoken score.
+// The suggested score replaces the grove’s second plaque. Keep the way
+// home visible everywhere else and preserve every plot’s spoken score.
 function companion(tiles:Plot[]){
  const grove=7
  if(!tiles[grove]?.active)return grove
+ const next=tiles.find(p=>p.suggestion)
+ if(next)return next.id
  for(let step=1;step<tiles.length;step++){
    const p=tiles[(grove-step+tiles.length)%tiles.length]
    if(p.owner==null&&p.score!=null)return p.id
@@ -118,7 +127,7 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges,home,sho
  const title=translate(locale,cloud?'Scout':p.name??'Hex')
  const ordinal=home?({en:'Plot',bs:'Polje',hr:'Polje',sr:'Поље'}[locale]+' '+(p.id+1)):''
  const label=[title,ordinal,!cloud&&p.score!=null?String(p.score):'',golden?translate(locale,'Golden hex'):'',
-   !cloud&&p.crew?translate(locale,p.crew):''].filter(Boolean).join(' · ')
+   !cloud&&p.crew?translate(locale,p.crew):'',p.suggestion].filter(Boolean).join(' · ')
  const compact=side<91
  const font=(compact?active?17:15:active?19:15)*(large?1.16:1)
  const stroke=home?1:active?2:1.25
@@ -163,6 +172,8 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges,home,sho
     {...guard} disabled={!select} onPress={press}
     style={{...hit,position:'absolute',top:p.y+bottom-side*.412-reach,
       height:side*.412+reach,alignItems:'center'}}>
+    {!showScore&&p.suggestion&&<View pointerEvents="none" testID="map-suggestion" style={{
+      position:'absolute',bottom:1,width:13,height:13,borderRadius:7,backgroundColor:'#66E4CE',borderWidth:2.5,borderColor:'#0B203D'}}/>}
     {marker&&(active||golden?<View pointerEvents="none" style={{...center,position:'absolute',bottom:bottom-size*.5,
        width:size,height:size,borderRadius:size*.5,borderColor:active?gold:'#FFF8DD',borderWidth:badges?2:3,
        backgroundColor:active?ink:'#57370F',boxShadow:active?'0 0 10px 3px #FFE669':'0 2px 1px #2C182C'}}>
@@ -178,10 +189,12 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges,home,sho
       aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" disabled={!select}
       {...guard} onPress={press} style={{
        minWidth:compact?26:29,paddingHorizontal:compact?3:4,height,borderWidth:stroke,
-       borderColor:active||golden?'#FFF4BB':owned?'#91F5E5':home?'#BDD1E966':'#C2DEFB96',borderRadius:12,
+       borderColor:active||golden?'#FFF4BB':p.suggestion?'#66E4CE':owned?'#91F5E5':home?'#BDD1E966':'#C2DEFB96',borderRadius:12,
        backgroundColor:active?'#FFD45F':owned?team:home?'#101E39F7':'#0F213DF0',...center,flexDirection:'row',gap:compact?2:3,
        opacity:.14+.86*flip,transform:[{scale:.8+.2*flip}],
        boxShadow:active?'0 1px 6px 2px #21203F99':raised?'0 0 8px 3px #FFF69E':'0 2px 4px #0C213878'}}>
+       {p.suggestion&&<View pointerEvents="none" testID="map-suggestion" style={{
+         width:8,height:8,borderRadius:4,backgroundColor:active?ink:'#66E4CE',marginHorizontal:1}}/>}
        {!!tag&&<T title size={15} color={active?team:golden?gold:white}
           style={{fontSize:Math.round(font*.77),lineHeight:Math.ceil(font)+1}}>{tag}</T>}
        <T title={active} size={15} color={active?ink:white} style={{letterSpacing:-.3,fontSize:font,lineHeight:Math.ceil(font)+1}}>{p.score}</T>

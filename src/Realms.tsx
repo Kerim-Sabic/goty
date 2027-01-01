@@ -172,7 +172,7 @@ export function WorldTitle({world,set,status}:{world:number,set:(id:number)=>voi
  </Tap>
  return <View style={{...row,width:Math.min(w-12,420),alignSelf:'center',marginTop:small?0:1}}>
     {arrow(false)}
-    {status??<T title lines={1} size={Math.min(w/(large?13.8:11),small?26:32)} color={white} testID="realm-title" style={{flex:1,letterSpacing:-.7,textShadowOffset:{width:0,height:1},textShadowColor:'#0B1639BF',textShadowRadius:4}}>{realms[world].name}</T>}
+    {status??<T title lines={1} size={Math.min(w/(large?13.8:11),small?24:28)} color={white} testID="realm-title" style={{flex:1,letterSpacing:-.4,textShadowOffset:{width:0,height:2},textShadowColor:'#081930A8',textShadowRadius:4}}>{realms[world].name}</T>}
     {arrow(true)}
  </View>
 }

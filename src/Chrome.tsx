@@ -37,6 +37,7 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
  // direct picks precise and offer a second route using the same selection.
  const current=select&&tiles.length===14?tiles.findIndex(tile=>tile.active):-1
  const cycling=current>=0
+ const suggested=cycling&&!!tiles[current].suggestion
  const campaign=!!panel&&!cycling
  const shallow=!!panel&&h<318
  const fullRail=!!panel&&cycling
@@ -90,7 +91,7 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
            <Pic name="ui/play" size={22}/>
            <T title lines={1} size={16} style={{flexShrink:1,lineHeight:21}}>{primary==='Play '+land?land:primary??land}</T>
          </View>
-         <T title lines={1} color="#52330A" size={15} style={{lineHeight:19}}>{target??('Beat '+score)}</T>
+         <T title lines={1} verbatim={suggested} testID={suggested?"map-progress":undefined} color="#52330A" size={15} style={{lineHeight:19}}>{target??('Beat '+score)}</T>
        </View>
      </Tap>
      {painted&&cycle(true)}
@@ -99,7 +100,7 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
     {cycling&&painted&&cycle(false)}
     <View testID="map-status" accessibilityLiveRegion={cycling?'polite':undefined} style={{...row,flexDirection:stacked?'column':'row',alignSelf:'center',backgroundColor:cycling?'#0B1C36F2':ink,borderRadius:17,paddingHorizontal:compact?11:16,paddingVertical:6,marginBottom:cycling?0:7,gap:stacked?1:9,...(cycling?{flex:1,paddingVertical:2,minHeight:42,justifyContent:'center',flexDirection:'column',gap:0}:null)}}>
      {!captureOnly&&<T title size={compact?15:17} color={white} style={{flexShrink:1}}>{land}</T>}
-     <T title color={gold} size={compact?15:16} style={{flexShrink:1}}>{target??('Beat '+score)}</T>
+     <T title verbatim={suggested} testID={suggested?"map-progress":undefined} color={suggested?"#80F7DD":gold} size={compact?15:16} style={{flexShrink:1}}>{target??('Beat '+score)}</T>
     </View>
     {cycling&&painted&&cycle(true)}
     </View>

@@ -124,7 +124,12 @@ try{
  await miss.routeWebSocket('**/*',s=>s.close())
  await miss.route('**/*',r=>new URL(r.request().url()).origin===url.origin?r.continue():r.abort())
  await miss.goto(url.href)
- await miss.getByTestId('ruler').press('Home')
+ // A key sent to the inert title is intentionally consumed on a slow first visit.
+ await miss.locator('#first-light').waitFor({state:'hidden'})
+ const ruler=miss.getByTestId('ruler')
+ await ruler.press('Home')
+ await miss.waitForFunction(()=>{const r=document.querySelector('[data-testid=ruler]')
+   return r?.hasAttribute('aria-valuemin')&&r.getAttribute('aria-valuenow')===r.getAttribute('aria-valuemin')})
  await miss.getByTestId('drop').tap()
  await miss.getByText('A whisker off',{exact:true}).waitFor()
  await miss.getByRole('button',{name:'Back',exact:true}).tap()
