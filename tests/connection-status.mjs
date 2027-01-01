@@ -270,7 +270,7 @@ async function run(key){
       await toMap()
     }
     // 8. A remote launch while offline (round.start is reset by the route, never served).
-    await tapSafe(id('tab-Play'),'play');await id('launch').waitFor()
+    await toMap();await tapSafe(id('tab-Play'),'play');await id('launch').waitFor()
     link='down';event('offline launch')
     await tapSafe(id('launch'),'launch')
     await id('network-notice').waitFor({timeout:5000}).catch(()=>{})
@@ -289,12 +289,17 @@ async function run(key){
     }
     if(row.offlineLaunch){await id('network-notice').focus();await p.keyboard.press('Enter');await id('network-notice').waitFor({state:'detached'})}
     // 9. Games still defer the status: in a local practice page nothing announces through a failed bootstrap.
-    let practice
-    for(const k of ['precision-entry','discovery-start','staff-practice'])if(await id(k).isVisible().catch(()=>false)){practice=k;break}
-    assert.ok(practice,'a local practice entry on Play')
-    row.practice=practice
-    await tapSafe(id(practice),'practice')
-    await id('arcade').waitFor({state:'detached'})
+    // (8661 starts a local round straight from the offline launch; that round is the game checked here.)
+    row.launchEnteredGame=!(await id('arcade').count())
+    if(before&&row.launchEnteredGame)row.practice='offline launch round'
+    else{
+      let practice
+      for(const k of ['precision-entry','discovery-start','staff-practice'])if(await id(k).isVisible().catch(()=>false)){practice=k;break}
+      assert.ok(practice,'a local practice entry on Play')
+      row.practice=practice
+      await tapSafe(id(practice),'practice')
+      await id('arcade').waitFor({state:'detached'})
+    }
     const m8=mark()
     await failed(m8,1)
     row.inGame={notice:await count('network-notice'),signal:await count('connection-signal')}

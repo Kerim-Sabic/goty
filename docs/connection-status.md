@@ -56,15 +56,34 @@ Viewports: 568×234 Serbian with large text, 320×568 English, and 390×844 Engl
 
 Steps 1 and 2 run as above. Dismissing the notice is then shown to bring it back within one cycle, twice. On each secondary screen the floating notice and signal counts are recorded (no signal exists there), followed by steps 9 and 10.
 
-## Results
+## Results (measured 2027-01-01, Chromium)
 
-See the latest task report for measured runs. The first measured candidate run was on 8664 at 568, `.cache/quality/claude/connection-status/8664-1798793496349/`, and it passed:
+| Build | 568 | 320 | 390 |
+|---|---|---|---|
+| 8667 candidate | PASS (`8667-1798795097278`) | PASS (`8667-1798794088679`) | PASS (same run) |
+| 8664 | FAIL at step 9: raw "Failed to fetch" (`8664-1798794355624`); steps 1 to 8 PASS, and 10 PASS in `8664-1798793496349` | PASS before step 9 existed (`8664-1798793644432`) | PASS before step 9 existed (same run) |
+| 8661 `--before` | PASS (`8661-1798794907431`) | PASS | PASS |
 
-- Outage 1 was announced after 10.0 s and stayed dismissed for 18.9 s across two failed bootstraps.
-- After recovery, the signal cleared 3.2 s after the link returned (at the next heartbeat).
-- Outage 2 showed the signal after 12.1 s, and outage 3 was announced after 12.0 s.
-- The undismissed notice cleared 11.8 s after the link returned.
-- The signal is 19×19 inside a 44×44 Back on all 14 screens checked.
+Timings on 8667, all viewports:
+
+| Measure | Time |
+|---|---|
+| First outage announced | 10.5 s |
+| Dismissal held across two failed bootstraps | 18.6 to 18.7 s |
+| Signal cleared after the link returned | 2.2 to 2.6 s (next heartbeat) |
+| Signal shown for an outage that starts on Hero | 12.0 s |
+| Third outage announced | 12.0 s |
+| Undismissed notice cleared after the link returned | 11.8 s |
+
+- The signal is 19×19 inside a 44×44 Back on all 14 screen states per viewport.
+- In each state Back's accessibility description carried the localized "Connection interrupted".
+- The only operations refused are `look.set`.
+
+On 8661 the baseline is as follows:
+
+- A dismissed notice returns after 11.3 to 12.1 s, twice.
+- Every secondary screen shows the floating notice and has no signal. On Rooms it covers the title.
+- A launch during a known outage starts a local round without any request, and that round defers the notice.
 
 ## Issue found and fixed
 
