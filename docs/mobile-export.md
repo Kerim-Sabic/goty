@@ -35,6 +35,28 @@ python3 -B tools/mobile-archive.py .cache/phone-a .cache/phone-b .cache/unsigned
 
 The helper checks the two export directories against their reports, checks their contents against each other, then rereads every archived member. The check option also verifies the accompanying SHA-256 file. Compression can vary across zlib versions. The separate native check still needs to compare the exports against the source tree. Matching archives alone cannot establish that a program compiles in a native app.
 
+## First move and Workshop · e18f6e7 · 1 January 2027
+
+[The clean source](https://github.com/Kerim-Sabic/goty/commit/e18f6e79ad9d989b9853bb545694aa20d34c23db) passed 879 tests, including the isolated PostgreSQL fixture and the mobile export check. Both source kits carried 1,243 files, with 1,240 unchanged by the iOS substitution. The full source and both variants installed the locked 568 packages offline and passed TypeScript.
+
+| Input and repeat | Files | Bytes | Aggregate SHA-256 |
+| --- | ---: | ---: | --- |
+| Full LF checkout and standard kit | 869 | 78,683,841 | `ef36aad24b00d57fc42f14e4e6f06535853838c316ee7579b3a83ffa1adc95cc` |
+| iOS variant, two exports | 868 | 70,251,706 | `79da7b8a8e3a2e1dce4057b918b1ec0dbabef80fab4cbc918e9709535cbbb2d6` |
+| Common media | 866 | 62,425,403 | `ba3a12588266600cb6d38717db6b75beaf552bd8033dca428fad7c9a14a3a26b` |
+
+The standard Hermes programs measured 8,314,904 bytes for Android and 7,831,304 for iOS. Every member of each archive matched its reference. Android prebuild and iOS project inspection passed, including rejection of nine mutations per iOS project. The generated Android template still has its debug key. Both generated iOS projects lack installed Pods. Signed binaries, store checks and on-device play remain outstanding.
+
+| Local file | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Witlands-source-e18f6e7.zip | 67,337,830 | `8b76b9672b5b7de86317175590c77367e218dcd4f775ea5181cf095f38ee5b2e` |
+| Witlands-mobile-e18f6e7.zip | 68,581,652 | `6eb6d94dba8e69714312d4d946c484f2155d2eabc8e815101132eb8bf2311f65` |
+| Witlands-iOS-source-e18f6e7.zip | 67,337,947 | `53fa470477246b8c64bb25d13d8ff49ba443439b54e257891c10d9f73dc0b3b8` |
+| Witlands-iOS-e18f6e7.zip | 65,178,115 | `47000103b4ee74b7ec0531bd30bd8fe87812be1f8c1771aa130ed44382bc7138` |
+| Witlands-playtest.zip | 67,372,995 | `5d73c7a09f39138cb4a72bb6d1a275817573986746bf386a35846a9551e36776` |
+
+Three packages of the same web export produced the same ZIP. The extracted game passed 32 round finishes, 24 map recoveries, eight return journeys including upgrade from 70befa5, 18 opening checks, keyboard play, the five practice returns, Workshop, First move and One more. In the throttled mobile profile the first lock was ready at 5,909 ms. The following music and interface changes on development require their own export.
+
 ## Source parity · 70befa5 · 1 January 2027
 
 The Discovery shelf imported calibration outside the previous source list. The kit now carries that JSON, and a case-sensitive check resolves literal relative dependencies against the actual kit file set. A clean LF checkout and two extracted kits each installed the 568 locked packages offline and typechecked. With the standard kit, 1,225 members occupied 70,135,869 bytes before compression. The exclusion total was 235,670,412 bytes.

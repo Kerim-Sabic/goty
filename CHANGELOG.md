@@ -1,5 +1,13 @@
 # Development changelog
 
+## 2027-01-01 · Another attempt at the island
+
+- [Retry plot](docs/plot-retry.md) keeps a personal target after a miss. A successful retry records the plot. After a capture or a best of 100, Play endless explicitly starts an ordinary game.
+- [Lasso](docs/lasso-counter.md) separates attempts, groups, maximum points and final points. The last coin-shaped grip in Metre Challenge now uses the same handle as the opening ruler. See the [compact controls](design-log/compass/README.md#keeping-distinct-counts).
+- [Cloudbreak’s Weather Scribe](docs/weather-scribe.md) conjures a matching hat for the Rain Frog. The held frame shows both faces.
+- Two [original scores](docs/score-suites.md) accompany the island and social spaces. [Listening and gesture checks](docs/suite-play.md) led to a clearer sound for the arrows in Rooms.
+- Clean builds at `e18f6e7` passed 879 tests and [mobile export verification](docs/mobile-export.md). The Apple source kit remains separate for native linking.
+
 ## 2027-01-01 · One more answer
 
 - Added [One more](docs/nobody-encore.md) to local Endless Nobody Said That. The extra attempt skips the first answer and all examples already shown, including aliases. It compares estimated popularity without changing the original result. [Browser captures](design-log/compass/README.md) include a compact comparison.

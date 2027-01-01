@@ -41,3 +41,19 @@ When a slow connection holds the image of Pip, the [old view](loading-before.png
 ### Another answer
 
 After the [first result](encore-reveal.png), choosing One more asks for a different answer. [Portrait correction](encore-retry.png) shows what happens when a name has already been used. The [compact comparison](encore-found.png) shows estimated hands for each answer.
+
+### Hearing the controls in context
+
+[Earlier mix](arrival-before.mp3) · [New mix](arrival.mp3)
+
+These are the first 25.75 seconds of two guest journeys, edited with the same half-second fade at the end. Keep playback volume unchanged. Listen for the island flip and bell at 4 seconds, the entrance to Rooms around 17 seconds and the two card taps at 22 and 24 seconds. [Playback notes](../../docs/suite-play.md) also compare two versions of the controls within the same brass phrase.
+
+### Keeping distinct counts
+
+In [Lasso](lasso-limit.png), a rope is a remaining attempt. The two numbers describe groups found and the maximum still possible. The [finished board](lasso-score.png) replaces that maximum with the actual score. The [Metre Challenge](metre-fine.png) has an ivory grip on the ruler. A mint check shows when fine adjustment is active.
+
+### A hat that fits
+
+[Watch the Weather Scribe and the Rain Frog](scribe.mp4) · [See the reduced-motion pose](scribe-held.png)
+
+The Scribe casts a miniature hat. The frog settles under it and tips the brim. Both feet stay on the platform for the tilt. [The shot notes](../../docs/weather-scribe.md) include the pose and alignment checks.

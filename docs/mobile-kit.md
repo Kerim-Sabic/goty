@@ -33,6 +33,10 @@ The offline packer compares the index with the commit, refuses extra eligible wo
 
 The tests compare Git's rules to the installed npm ignore parser and probe excluded credentials, proof captures, private maps and native build outputs. This checks paths. Review the content before any transfer. No hosted build, archive upload or signing took place.
 
+## Source check for e18f6e7
+
+Of 311,575,202 source bytes, the standard kit admitted 70,493,629 across 1,243 files. Both the full LF checkout and extracted source built the same 869 mobile files. See [checksums and limits](mobile-export.md). Use the separate CocoaPods inputs for the iOS build.
+
 ## Measured on 1 January 2027
 
 A clean checkout of `776b3bd` produced 1,224 kit files. One of 1,764 literal local references was missing, the new calibration file `art/benchmarks/discovery/sizes.json`. The corrected policy admits this file while excluding the Blender sources alongside it. Both ignore readers agree and all six kit tests pass against the corrected policy.
