@@ -577,7 +577,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const phase=useDayPhase()
  const width=availableWidth??screen.w
  const wide=Platform.OS==='web'&&width>=550&&screen.h<530
- const sideControls=wide&&page==='Session'&&(ticket?.id==='lockpick'||ticket?.id==='line'||ticket?.id==='touchdown'||ticket?.id==='nobody')
+ const sideControls=wide&&page==='Session'&&!!ticket&&
+   ['lockpick','line','touchdown','nobody','top','perfect'].includes(ticket.id)
  const split=sideControls||wide&&page==='Map'&&!j.territory
  const w=split?Math.min(width,990):screen.w
  // Leave visual-viewport resizing to the text entry game. Other portrait

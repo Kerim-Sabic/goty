@@ -158,10 +158,10 @@ const COPY: Record<Locale, Copy> = {
       stopwatch: 'Keep counting when the dial goes dark',
       slice: 'Drag straight across to split 50 / 50',
       color: 'Study the glaze before mixing',
-      angle: 'Swing the brass arm to match above',
+      angle: 'Match the arm to the reference',
     },
     idleCta: {
-      circle: 'Draw above',
+      circle: 'Draw a loop',
       stopwatch: 'Start watch',
       slice: 'Drag to slice',
       color: 'Hide & mix',
@@ -244,10 +244,10 @@ const COPY: Record<Locale, Copy> = {
       stopwatch: 'Dodirni za start · cifre se sakriju',
       slice: 'Povuci liniju pravo preko pločice',
       color: 'Zapamti nijansu prije miješanja',
-      angle: 'Pomjeri krak da odgovara gornjem',
+      angle: 'Pomjeri krak prema uzorku',
     },
     idleCta: {
-      circle: 'Crtaj gore',
+      circle: 'Nacrtaj krug',
       stopwatch: 'Pokreni sat',
       slice: 'Povuci rez',
       color: 'Sakrij i miksaj',
@@ -330,10 +330,10 @@ const COPY: Record<Locale, Copy> = {
       stopwatch: 'Dodirni za start · brojke se skriju',
       slice: 'Povuci liniju ravno preko pločice',
       color: 'Zapamti nijansu prije miješanja',
-      angle: 'Pomakni krak prema gornjem uzorku',
+      angle: 'Pomakni krak prema uzorku',
     },
     idleCta: {
-      circle: 'Crtaj gore',
+      circle: 'Nacrtaj krug',
       stopwatch: 'Pokreni sat',
       slice: 'Povuci rez',
       color: 'Sakrij i miksaj',
@@ -416,10 +416,10 @@ const COPY: Record<Locale, Copy> = {
       stopwatch: 'Додирни за старт · цифре се крију',
       slice: 'Повуци линију право преко плочице',
       color: 'Запамти нијансу пре мешања',
-      angle: 'Помери крак према горњем узорку',
+      angle: 'Помери крак према узорку',
     },
     idleCta: {
-      circle: 'Цртај горе',
+      circle: 'Нацртај круг',
       stopwatch: 'Покрени сат',
       slice: 'Повуци рез',
       color: 'Сакриј и миксај',
@@ -618,7 +618,9 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
   const { w, h, reduced, large, calm } = useScreen()
   const c = COPY[locale] ?? COPY.en
   const short = h < 750
-  const tight = w < 360 || (w < 400 && large)
+  const split = !practice && w >= 550 && h < 530
+  const panel = split ? clampN(Math.round(w * .414), 242, 348) : w
+  const tight = panel < 360 || (panel < 400 && large)
   const finishedRef = useRef(false)
 
   const effectiveCalm = Boolean(calm || round.calm || variant === 'calm')
@@ -644,8 +646,10 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
     return Math.round(done.reduce((sum, e) => sum + e.score, 0) / done.length)
   }, [evals, practice])
 
-  const boardSize = Math.max(188, Math.min(stageBox.w - 18, stageBox.h - (practice ? 50 : 14), 336))
-  const watchSize = Math.max(188, Math.min(stageBox.w - 12, stageBox.h - (practice ? 60 : 10), 340))
+  // Keep the drawing surface fixed when the result chips appear.
+  const boardMargin = practice ? 50 : split && currentTest.kind === 'circle' ? 42 : 14
+  const boardSize = Math.max(188, Math.min(stageBox.w - 18, stageBox.h - boardMargin, 336))
+  const watchSize = Math.max(188, Math.min(stageBox.w - 12, stageBox.h - (practice ? 60 : split ? 42 : 10), 340))
 
   const [statusLine, setStatusLine] = useState<string>('')
   const [ctaState, setCtaState] = useState<{ label: string; disabled: boolean; action: () => void } | null>(null)
@@ -706,7 +710,7 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
       : practice ? precisionText(locale, 'review') : c.finish
     : ctaState?.label ?? c.idleCta[currentTest.kind]
 
-  const titleSize = Math.min(short ? (large ? 22 : 26) : 33, w * (large ? 0.068 : 0.082))
+  const titleSize = split ? Math.min(24, panel * (large ? .067 : .077)) : Math.min(short ? (large ? 22 : 26) : 33, w * (large ? 0.068 : 0.082))
   const titleLineH = Math.ceil(Math.max(15, titleSize) * (large ? 1.16 : 1) * 1.26)
 
   // On WebKit a queued layout notification can arrive after the next
@@ -727,17 +731,18 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
   },[w,h,large,step,ctaLabel,footerFeedback])
 
   return (
-    <View testID="perfect" style={{ flex: 1 }}>
+    <View testID="perfect" style={{ flex: 1, ...(split ? { paddingLeft: w-panel, justifyContent: 'space-between' } : {}) }}>
       {!practice && <Sky phase="noon" />}
 
+      {split && <LinearGradient colors={['#113B63',navy,ink]} style={{ position:'absolute', right:0, width:panel, top:0, bottom:0 }} />}
       {/* Compact Top Bar */}
       <View
         style={{
           ...spread,
           gap: tight ? 4 : 8,
-          paddingTop: short ? 4 : 12,
+          paddingTop: split ? 0 : short ? 4 : 12,
           paddingHorizontal: tight ? 6 : 10,
-          minHeight: short ? 48 : 56,
+          minHeight: split ? 44 : short ? 48 : 56,
         }}
       >
         <Back testID={practice ? 'precision-exit' : undefined} onPress={exit} />
@@ -747,14 +752,14 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
             flexShrink: 1,
             gap: tight ? 5 : 8,
             backgroundColor: navy,
-            paddingHorizontal: tight ? 7 : 12,
+            paddingHorizontal: split ? 4 : tight ? 7 : 12,
             paddingVertical: 5,
             borderRadius: 13,
             borderWidth: 1.5,
             borderColor: '#FCF4D1',
           }}
         >
-          <T
+          {!split && <T
             title
             color={gold}
             size={15}
@@ -766,7 +771,7 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
             }}
           >
             {practice ? precisionText(locale, single ? 'drill' : 'badge') : tight && completedCount > 0 ? `${step + 1}/3` : c.badge}
-          </T>
+          </T>}
           <View style={{ ...row, gap: tight ? 3 : 4 }}>
             {(single ? [step] : [0, 1, 2]).map((i) => {
               const e = evals[i]
@@ -776,9 +781,9 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
                   key={i}
                   testID={`perfect-pip-${i}`}
                   style={{
-                    minWidth: e ? 33 : tight ? 16 : 20,
+                    minWidth: e ? (split ? 29 : 33) : tight ? 16 : 20,
                     height: 22,
-                    paddingHorizontal: e ? (tight ? 3 : 4) : 0,
+                    paddingHorizontal: e ? (split ? 1 : tight ? 3 : 4) : 0,
                     borderRadius: 10,
                     backgroundColor: e ? scoreColor(e.score) : active ? gold : '#2C425E',
                     borderWidth: active ? 2 : 1,
@@ -841,10 +846,11 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
       </View>
 
       {/* Craft Heading */}
-      <View style={{ alignItems: 'center', paddingHorizontal: 14, marginTop: short ? 2 : 6 }}>
+      <View style={{ alignItems: 'center', paddingHorizontal: split ? 6 : 14, marginTop: short ? 2 : 6 }}>
         <T
+          testID="perfect-heading"
           title
-          color={practice ? white : ink}
+          color={split || practice ? white : ink}
           size={titleSize}
           lines={1}
           style={{ lineHeight: titleLineH, ...(practice ? {textShadowColor:navy,textShadowRadius:4,textShadowOffset:{width:0,height:2}} : {}) }}
@@ -857,7 +863,7 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
         {target !== undefined && (
           <View style={{ ...row, gap: 4, marginTop: 2 }}>
             <Pic name="icons/banner" size={18} />
-            <T title color={navy} size={15}>
+            <T title color={split ? gold : navy} size={15}>
               {c.target(target)}
             </T>
           </View>
@@ -872,7 +878,7 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
           fitStage(width,height)
         }}
         style={{
-          flex: 1,
+          ...(split ? { position:'absolute', left:0, top:0, bottom:0, width:w-panel } : { flex:1 }),
           alignItems: 'center',
           justifyContent: 'center',
           paddingHorizontal: 8,
@@ -926,6 +932,7 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
           <ColorCraft
             key={`color-${step}`}
             test={currentTest}
+            compact={split}
             maxH={stageBox.h - 8}
             difficulty={difficulty}
             calm={effectiveCalm}
@@ -941,6 +948,7 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
           <AngleCraft
             key={`angle-${step}`}
             test={currentTest}
+            beside={split}
             maxW={stageBox.w - 16}
             maxH={stageBox.h - 8}
             difficulty={difficulty}
@@ -958,9 +966,9 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
         colors={['#0D203B00', navy, ink]}
         locations={[0, 0.25, 1]}
         style={{
-          paddingHorizontal: 16,
-          paddingTop: short ? 10 : 14,
-          paddingBottom: short ? 10 : 18,
+          paddingHorizontal: split ? 7 : 16,
+          paddingTop: split ? 2 : short ? 10 : 14,
+          paddingBottom: split ? 6 : short ? 10 : 18,
           gap: short ? 6 : 10,
         }}
       >
@@ -974,8 +982,8 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
             borderRadius: 16,
             borderWidth: 1.5,
             borderColor: currentEval ? scoreColor(currentEval.score) : '#2F4D73',
-            paddingHorizontal: 14,
-            paddingVertical: 6,
+            paddingHorizontal: split ? 7 : 14,
+            paddingVertical: split ? 4 : 6,
             gap: 8,
             maxWidth: '100%',
           }}
@@ -994,13 +1002,15 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
               </T>
             </View>
           )}
-          <T size={15} color={white} lines={2} style={{ flexShrink: 1 }} testID="perfect-feedback">
+          <T size={15} color={white} lines={split ? 3 : 2} style={{ flexShrink: 1, ...(split ? {lineHeight:21} : {}) }} testID="perfect-feedback">
             {footerFeedback}
           </T>
         </View>
 
         <CTA
           testID="perfect-cta"
+          size={split ? (large ? 17 : 19) : 24}
+          style={split ? { minHeight:52 } : undefined}
           label={ctaLabel}
           disabled={!currentEval && (!ctaState || ctaState.disabled)}
           onPress={currentEval ? advance : ctaState?.action}
@@ -2012,6 +2022,7 @@ function PigmentSlider({
 
 function ColorCraft({
   test,
+  compact,
   maxH,
   difficulty,
   calm,
@@ -2023,6 +2034,7 @@ function ColorCraft({
   onCommit,
 }: {
   test: ColorTest
+  compact: boolean
   maxH: number
   difficulty: PerfectRound['difficulty']
   calm: boolean
@@ -2083,7 +2095,10 @@ function ColorCraft({
   // Let the rail and the card resize in the same layout pass. A delayed
   // onLayout width can otherwise shift the rail mid-press on WebKit.
   const cardW = '100%'
-  const tileH = phase === 'memorize' ? clampN(maxH - 72, 130, 210) : clampN(maxH - 186, 86, 150)
+  // Three 44px rows, two 4px gaps, 10px of inset and 8px below the swatch.
+  const tileH = compact
+    ? phase === 'memorize' || evaluation ? clampN(maxH - 34, 130, 210) : clampN(maxH - 158, 58, 150)
+    : phase === 'memorize' ? clampN(maxH - 72, 130, 210) : clampN(maxH - 186, 86, 150)
 
   const hueStops = ['#FF3B30', '#FFCC00', '#34C759', '#00C7BE', '#007AFF', '#AF52DE', '#FF3B30']
   const satStops = [hslCss({ h: guess.h, s: 0, l: guess.l }), hslCss({ h: guess.h, s: 100, l: guess.l })]
@@ -2263,6 +2278,7 @@ function wedgePath(cx: number, cy: number, r: number, baseDeg: number, sweepDeg:
 
 function AngleCraft({
   test,
+  beside,
   maxW,
   maxH,
   difficulty,
@@ -2273,6 +2289,7 @@ function AngleCraft({
   onCommit,
 }: {
   test: AngleTest
+  beside: boolean
   maxW: number
   maxH: number
   difficulty: PerfectRound['difficulty']
@@ -2288,9 +2305,11 @@ function AngleCraft({
 
   // Budget the entire 44 px nudge row and both 6 px gaps before sizing
   // the slate. Moving the label left of the sample keeps every arm visible.
-  const refH = clampN(Math.round(maxH * (maxH < 340 ? .235 : .28)), 64, 126)
-  const boardSize = Math.max(110, Math.min(maxW - 8, maxH - refH - 56, 286))
-  const refW = Math.min(maxW - 8, Math.max(246,boardSize))
+  const sideW = clampN(Math.round(maxW / 3), 96, 176)
+  const refH = beside ? Math.min(sideW + 42, maxH) : clampN(Math.round(maxH * (maxH < 340 ? .235 : .28)), 64, 126)
+  const boardSize = beside ? Math.min(maxW-sideW-6, maxH-50, 286)
+    : Math.max(110, Math.min(maxW - 8, maxH - refH - 56, 286))
+  const refW = beside ? sideW : Math.min(maxW - 8, Math.max(246,boardSize))
   const inner = Math.round(boardSize * INNER_FRAC)
   const off = Math.round(boardSize * INNER_OFFSET)
 
@@ -2329,9 +2348,9 @@ function AngleCraft({
     else onCta({ label: c.lockAngle, disabled: false, action: lock })
   }, [evaluation])
 
-  const refCx = refW * 0.68
-  const refCy = refH * 0.52
-  const refR = Math.min(boardSize, refH) * 0.36
+  const refCx = beside ? refW * .5 - 2 : refW * .68
+  const refCy = refH * (beside ? .635 : .52)
+  const refR = beside ? Math.min(refW * .38,refH * .27) : Math.min(boardSize, refH) * .36
   const refBaseRad = (test.referenceBaseDeg * Math.PI) / 180
   const refArmRad = ((test.referenceBaseDeg + test.targetDeg) * Math.PI) / 180
 
@@ -2346,7 +2365,7 @@ function AngleCraft({
   const knobY = cy - Math.sin(curRad) * armR
 
   return (
-    <View style={{ alignItems: 'center', gap: 6 }}>
+    <View style={{ alignItems: 'center', flexDirection:beside?'row':'column', gap: 6 }}>
       {/* Reference Bevel Card (no degrees shown before reveal) */}
       <View
         testID="angle-ref"
@@ -2384,13 +2403,14 @@ function AngleCraft({
           />
           <Circle cx={refCx} cy={refCy} r={6} color={gold} />
         </Canvas>
-        <View style={{ position: 'absolute', left: 6, top: 0, bottom: 0, width: refW * .42, ...center }}>
+        <View style={{ position: 'absolute', left: 6, top: 0, bottom: beside ? refH-48 : 0, width: beside ? refW-16 : refW*.42, ...center }}>
           <T title size={15} color="#B8D4F5">
             {evaluation ? `${c.targetChip} ${test.targetDeg}°` : c.targetChip}
           </T>
         </View>
       </View>
 
+      <View style={{ alignItems: 'center', gap: 6 }}>
       {/* Main Draggable Slate Caliper */}
       <View
         testID="angle-board"
@@ -2510,6 +2530,7 @@ function AngleCraft({
           </Tap>
         </View>
       )}
+      </View>
     </View>
   )
 }

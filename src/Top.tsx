@@ -172,21 +172,24 @@ function Play({round,exit,finish,progress,target}:Props){
    window.addEventListener('keydown',onKey)
    return ()=>window.removeEventListener('keydown',onKey)
  },[])
- const small=h<690,narrow=w<365
- const margin=narrow?10:16
+ const split=w>=550&&h<530
+ const panel=split?Math.max(344,Math.min(490,Math.round(w*.59))):w
+ const stageW=split?w-panel:w
+ const small=h<690,narrow=panel<365
+ const margin=split?8:narrow?10:16
  const gap=small?6:10
- const cardW=(w-2*margin-10)/2
- const cardH=small?110:Math.max(110,Math.min(128,Math.round(h*.146)))
- const controls=cardH+62+gap+(small?9:18)
- const header=(small?148:h<766?164:181)+(large?16:0)
- const stageH=Math.max(0,h-header-controls)
- const size=Math.max(0,Math.min(w-4,(stageH-10)/1.16))
+ const cardW=(panel-2*margin-10)/2
+ const cardH=split?Math.min(128,h-128):small?110:Math.max(110,Math.min(128,Math.round(h*.146)))
+ const controls=cardH+62+gap+(split?4:small?9:18)
+ const header=split?56:(small?148:h<766?164:181)+(large?16:0)
+ const stageH=Math.max(0,h-header-(split?22:controls))
+ const size=Math.max(0,Math.min(stageW-4,(stageH-(split?4:10))/1.16))
  const info=topScope[kind][locale]
  const showScope=info.length*(large?9:7.7)>w-2*margin-27?info.replace(' · ','\n'):info
- const bg=Math.max(w,Math.min(1.63*w,h*.94))
+ const bg=Math.max(stageW,Math.min(1.63*stageW,h*.94))
  const skyY=header+stageH*.45-bg*.395
  const fade=header+stageH*.28
- const questionSize=(small||narrow)?(copy[kind].length>22?21:23):copy[kind].length>25?24:29
+ const questionSize=split?(w<650?19:22):(small||narrow)?(copy[kind].length>22?21:23):copy[kind].length>25?24:29
  const difference=reveal||index===0?turn.gap:turns[index-1].gap
  const unit=kind==='birth'?({en:' yr',bs:' god.',hr:' god.',sr:' год.'})[locale]:''
  const diff=(topValue(kind,difference).replace('≈','')+unit).replaceAll(' ','\u00A0')
@@ -194,45 +197,66 @@ function Play({round,exit,finish,progress,target}:Props){
  const gapText=copy.gap+(reveal?(splitGap?'\n':' · '):' < ')+diff
  const tip=target!==undefined?copy.target+' '+target:copy.tip
  const action=end?copy.result:copy.next
- return <View style={{flex:1,backgroundColor:navy,overflow:'hidden'}}>
-   <View pointerEvents="none" style={fill}>
-     <Pic name="realm/sky/meridian" size={bg} style={{position:'absolute',height:bg*2.164,top:skyY,left:w*.5-bg*.31}}/>
-     <LinearGradient colors={[navy,navy,'#10325F00']} locations={[0,Math.max(.04,(skyY+1)/fade),1]} style={{height:fade}}/>
-     <LinearGradient colors={['#081B3400','#081B34EB',navy,navy]} locations={[0,.48,.63,1]} style={{position:'absolute',bottom:0,width:w,height:controls+stageH*.41}}/>
-   </View>
-   <View style={{height:header,paddingTop:small?0:9,paddingHorizontal:margin}}>
-     <View style={spread}>
-       <Tap testID="top-back" label={copy.back} onPress={exit} style={{width:60,justifyContent:'center',marginLeft:-5}}><ArrowFace/></Tap>
-       <T title size={narrow?19:22} color={white}>{copy.title}</T>
-       <View style={{...row,width:60,justifyContent:'flex-end',gap:3}}>
+ const back=<Tap testID="top-back" label={copy.back} onPress={exit} style={{width:60,justifyContent:'center',marginLeft:-5}}><ArrowFace/></Tap>
+ const score=<View style={{...row,width:60,justifyContent:'flex-end',gap:3}}>
          <Pic name="icons/medal" size={24}/><T title testID="top-score" size={20} color={white}>{points}</T>
        </View>
-     </View>
-     <View style={{...row,gap:9,height:small?21:28}}>
+ const meter=<View style={{...row,gap:9,height:small?21:28}}>
        <View style={{...row,flex:1,gap:4}}>
          {turns.map((t,i)=><View key={i} style={{height:8,flex:1,borderRadius:4,
            backgroundColor:i<picks.length?(picks[i]===t.winner?gold:'#FA4756'):i===index?'#FFF1BA':'#36577C'}}/>)}
        </View>
        <T title size={16} color={gold}>{(index+1)+' / 10'}</T>
      </View>
+ const prompt=<T testID="top-question" title color={white} size={questionSize} lines={2} style={{fontSize:questionSize*(large?1.09:1),lineHeight:Math.round(questionSize*(large?1.26:1.15)),textShadowColor:navy,textShadowRadius:4,textShadowOffset:{width:0,height:2}}}>{copy[kind]}</T>
+ return <View style={{flex:1,backgroundColor:navy,overflow:'hidden'}}>
+   <View pointerEvents="none" style={{...fill,width:stageW,overflow:'hidden'}}>
+     <Pic name="realm/sky/meridian" size={bg} style={{position:'absolute',height:bg*2.164,top:skyY,left:split?(stageW-bg)*.5:w*.5-bg*.31}}/>
+     <LinearGradient colors={[navy,navy,'#10325F00']} locations={[0,Math.max(.04,(skyY+1)/fade),1]} style={{height:fade}}/>
+     <LinearGradient colors={['#081B3400','#081B34EB',navy,navy]} locations={[0,.48,.63,1]} style={{position:'absolute',bottom:0,width:stageW,height:split?stageH*.26:controls+stageH*.41}}/>
+   </View>
+   {split?<View style={{...spread,height:header,paddingHorizontal:12,backgroundColor:navy}}>
+     {back}
+     <Tap testID="top-info" label={copy[kind]+' · '+info+' · '+copy.info} onPress={()=>show(true)}
+       style={{flex:1,justifyContent:'center',alignSelf:'stretch'}}>
+       <View style={{...row,gap:8}}>
+         <View style={{...center,flexShrink:1}}>
+           {prompt}
+           <T testID="top-scope" size={15} color="#FFF3CC" style={{lineHeight:21}}>{info}</T>
+         </View>
+         <IconFace size={30}><T title color={white} size={15}>i</T></IconFace>
+       </View>
+     </Tap>
+     {score}
+   </View>:<View style={{height:header,paddingTop:small?0:9,paddingHorizontal:margin}}>
+     <View style={spread}>
+       {back}
+       <T title size={narrow?19:22} color={white}>{copy.title}</T>
+       {score}
+     </View>
+     {meter}
      <View style={{...center,flex:1,paddingTop:small?2:9}}>
-       <T testID="top-question" title color={white} size={questionSize} lines={2} style={{fontSize:questionSize*(large?1.09:1),lineHeight:Math.round(questionSize*(large?1.26:1.15)),textShadowColor:navy,textShadowRadius:4,textShadowOffset:{width:0,height:2}}}>{copy[kind]}</T>
+       {prompt}
        <Tap label={copy.info+' · '+info} testID="top-info" onPress={()=>show(true)} style={{...center,alignSelf:'stretch'}}>
          <View style={{...row,gap:7}}>
-           <T size={15} color="#FFF3CC" style={{flexShrink:1,lineHeight:large?20:18}}>{showScope}</T>
+           <T testID="top-scope" size={15} color="#FFF3CC" style={{flexShrink:1,lineHeight:large?20:18}}>{showScope}</T>
            <IconFace size={small?26:28}>
              <T title color={white} size={15} style={{fontSize:15,lineHeight:17}}>i</T>
            </IconFace>
          </View>
        </Tap>
      </View>
-   </View>
+   </View>}
+   <View style={{width:stageW}}>
+   {split&&<View style={{paddingHorizontal:10,backgroundColor:navy,height:22}}>{meter}</View>}
    <View style={{...center,height:stageH,overflow:'hidden'}}>
      <View style={{height:size*1.14}}>
        <Balance turn={turn} reveal={reveal} locale={locale} size={size} choose={choose}/>
      </View>
    </View>
-   <View style={{height:controls,paddingHorizontal:margin,gap}}>
+   </View>
+   <View style={{height:controls,paddingHorizontal:margin,gap,
+     ...(split?{position:'absolute',right:0,top:header+(h-header-controls)/2,width:panel}:null)}}>
      <View style={{...row,gap:10,alignItems:'stretch'}}>
        {sides.map(side=>{
          const fact=turn.pair[side],name=topName(fact,locale)
