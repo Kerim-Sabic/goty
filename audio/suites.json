@@ -24,5 +24,18 @@
     "foldDb": -0.46,
     "correlation": 0.799,
     "dc": 2.9e-06
+  },
+  {
+    "key": "skypost",
+    "title": "The Sky Post",
+    "bytes": 2412525,
+    "sha256": "de46586168ff75e22f86ab8b1d2dceee1a9f6fbb2b9c3728e6044920797bebe8",
+    "frames": 5786880,
+    "lufs": -21.7,
+    "rangeLU": 13.0,
+    "peakDbTP": -5.5,
+    "foldDb": -0.767,
+    "correlation": 0.688,
+    "dc": 5e-07
   }
 ]

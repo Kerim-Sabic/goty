@@ -12,12 +12,14 @@ const tracks=[
  require('../assets/music/garden-gate.mp3'),require('../assets/music/gate.mp3'),
  require('../assets/music/pocketbell.mp3')
 ]
-const PETALREACH=1
-const overture=require('../assets/music/highwater.mp3')
+const overtures:Record<number,number>={
+ 0:require('../assets/music/skypost.mp3'),
+ 1:require('../assets/music/highwater.mp3')
+}
 export const GARDEN_THEME=6,OPENING=7,FESTIVAL=8
 // Two arrangements share one island position and rest. Choose the initial
 // one on arrival. Only reaching the end switches to the other piece.
-let highWater:boolean|undefined
+const longPhrase:(boolean|undefined)[]=[]
 let introduced=false
 const web=Platform.OS==='web'
 let context:AudioContext|undefined
@@ -32,7 +34,7 @@ let duckUntil=0
 const seconds=()=>performance.now()/1000
 
 function load(index:number):Voice{
- const track=index===PETALREACH&&highWater?overture:tracks[index]
+ const track=longPhrase[index]?overtures[index]:tracks[index]
  let gain:GainNode|undefined,curve:GainPoint[]=[]
  let timer:ReturnType<typeof setTimeout>|undefined
  let ready=false,stopped=false
@@ -76,7 +78,7 @@ function load(index:number):Voice{
    if(tail===voice)tail=undefined
    voice.stop()
    positions[index]=0
-   if(index===PETALREACH)highWater=!highWater
+   if(overtures[index]!==undefined)longPhrase[index]=!longPhrase[index]
    restUntil[index]=Date.now()+48000
    if(index===OPENING){introduced=true;return}
    if(current)sync()
@@ -236,7 +238,7 @@ export function scoreScene(index:number|undefined,enabled:boolean,soft=false,pla
  const next=index!==undefined&&tracks[index]!==undefined?index:undefined
  if(requested===OPENING&&(!enabled||next!==OPENING))introduced=true
  if(!enabled){requested=undefined;stop();return}
- if(next===PETALREACH)highWater??=playOverture
+ if(next!==undefined&&overtures[next]!==undefined)longPhrase[next]??=playOverture
  if(next===requested&&soft===quiet)return
  requested=next
  quiet=soft

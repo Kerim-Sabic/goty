@@ -1,4 +1,4 @@
-// A real player's first Petalreach visit. Do not seek, accelerate or replace media.
+// A real visit and a complete arrangement. Do not seek, accelerate or replace media.
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium,webkit} from 'playwright'
@@ -6,6 +6,8 @@ import {chromium,webkit} from 'playwright'
 const host=process.env.GAME_URL
 assert.match(host??'',/^http:\/\/127\.0\.0\.1:\d+\/$/)
 const engine=process.argv.includes('--webkit')?webkit:chromium
+const sky=process.argv.includes('--cloudbreak')
+const [first,reply,duration]=sky?['skypost','cloudbreak',120.56]:['highwater','petalreach',104.14]
 const browser=await engine.launch()
 const out='.cache/quality/amrudin/arrivals/'+new URL(host).port+'-'+engine.name()+'-'+Date.now()
 await mkdir(out,{recursive:true})
@@ -41,19 +43,26 @@ try{
  await id('plot-7').waitFor({timeout:12000})
  const playing=name=>page.waitForFunction(name=>phrases.some(e=>e.event==='playing'&&e.name===name),name,{timeout:64000})
  await playing('highwater')
+ if(sky){
+   await id('previous-realm').tap()
+   await playing(first)
+ }
  // A navigation action within the island must keep the current melody.
  await id('tab-Hero').tap()
  await id('tab-Map').tap()
- await page.waitForFunction(()=>phrases.some(e=>e.name==='highwater'&&e.event==='ended'),undefined,{timeout:120000})
- await playing('petalreach')
+ await page.waitForFunction(name=>phrases.some(e=>e.name===name&&e.event==='ended'),first,{timeout:Math.ceil((duration+16)*1000)})
+ await playing(reply)
  const events=await page.evaluate(()=>phrases)
- const cues=events.filter(e=>e.name!=='gate')
- assert.deepEqual(cues.filter(e=>e.event==='playing').map(e=>e.name),['highwater','petalreach'])
- assert(!cues.some(e=>e.audible>1||e.event==='error'))
+ const played=events.filter(e=>e.name!=='gate'&&e.event==='playing').map(e=>e.name)
+ assert.deepEqual(played,sky?['highwater',first,reply]:[first,reply])
+ const cues=events.filter(e=>e.name===first||e.name===reply)
+ // The first island can still be fading when the new one starts.
+ assert(!events.some(e=>e.event==='error'))
+ assert(!cues.some((e,i)=>e.audible>(sky&&i===0?2:1)))
  const a=cues[0],end=cues.find(e=>e.event==='ended'),b=cues.at(-1)
- assert(Math.abs(end.duration-104.14)<.12)
+ assert(Math.abs(end.duration-duration)<.12)
  assert(Math.abs(end.time-end.duration)<.12)
- assert(end.elapsed-a.elapsed>103)
+ assert(end.elapsed-a.elapsed>duration-1)
  assert(b.elapsed-end.elapsed>=47.95&&b.elapsed-end.elapsed<53)
  assert.deepEqual(errors,[])
  console.log(engine.name(),'overture',end.time,'natural rest',b.elapsed-end.elapsed,'next',b.name,out)

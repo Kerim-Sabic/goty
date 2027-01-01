@@ -1,18 +1,26 @@
-# A first arrival and a festival
+# Island arrivals and a festival
 
 [Swallows at High Water](../assets/music/highwater.mp3) starts with a clarinet call. Guitar answers it. After the central pause the lower strings carry the idea before the two lines meet. The opening puzzle still has its short Gate signal. First arrival in Petalreach brings in the longer piece on the existing music control.
 
 [Pilot’s Pocket Bell](../assets/music/pocketbell.mp3) pairs a brass call with a marimba response in Rooms, Duels and Events. The string passage gives the room a quieter middle. A last bell answers the stop. The next puzzle clears the music. No beat follows a countdown.
 
-Both pieces are original instrumental Sound generations. The score uses the supplied stereo masters. The game contains the final encodes only. It makes no generation requests. The old Petalreach music remains in rotation.
+[The Sky Post](../assets/music/skypost.mp3) carries Cloudbreak. Two low harp notes make room for a flute call. Listen for a tap and the lower strings answering around seven seconds. A quieter passage at 42 seconds makes a wide turn into a dance, a breath, and a final exchange between woodwind and bass.
+
+All three pieces are original instrumental Sound generations. The score uses the supplied stereo masters. The game contains the final encodes only. It makes no generation requests. The shorter Petalreach and Cloudbreak pieces remain in rotation.
 
 ## Timing and listening
 
-The island keeps one playback position across tabs. On a fresh load the first two round counts and later odd counts choose High Water. An established player with an even number of completed rounds starts with the shorter cue. Reaching the end switches the next choice. Leaving the map, returning to it, muting or changing a setting doesn't advance the rotation. The 48-second rest belongs to the island. The social theme keeps an independent position and rest.
+The island keeps one playback position across tabs. On a fresh load the first two round counts and later odd counts choose High Water in Petalreach and The Sky Post in Cloudbreak. An established player with an even number of completed rounds starts with the shorter cue. Reaching the end switches the next choice. Leaving the map, returning to it, muting or changing a setting doesn't advance the rotation. The 48-second rest belongs to the island. The social theme keeps an independent position and rest.
 
 Run `node tests/suite-hold.mjs` with `GAME_URL` set to the exported loopback host, then add `--webkit`. Both use real elapsed time. On 8626 Chromium played 104.14 seconds, then left 48.031 seconds for the environment before starting the original Petalreach track. WebKit reported 104.208 seconds including media padding and a 48.088-second rest. No overlap was observed. The first probe read the ended event after the player had released its source, giving a blank duration. Capturing before the release fixes the measurement.
 
 The six-realm tour and landmark hops passed in Chromium and WebKit. Their evidence uses the actual track names. During the first claim the flip and the bell still lead the clarinet. A softer tap on the room selector could disappear into a brass attack in the first mix. The arrows now use the same card sound as game selection in Play.
+
+### The Sky Post
+
+In a level-matched comparison the more open version gave the flute room to clear the harp and softened the high passage around 83 seconds. After the 18 Hz high-pass, phrase adjustments and a side-channel multiplier of 0.58, the measured change in mono was −0.77 dB, compared to −1.88 dB in the original. The 2,412,525-byte file measures −21.7 LUFS, −5.5 dBTP and 13.0 LU loudness range. Two independent renders matched.
+
+Add `--cloudbreak` to both browser commands. This crosses from the first island to Cloudbreak, visits Hero, returns to the map and lets the recording play through. On 8640 Chromium reported 120.56 seconds of media followed by 48.028 seconds of rest. WebKit measured 120.624 and 48.078 seconds respectively. Each next piece was the short Cloudbreak theme. The adapter test covers the independent positions and rest periods of both islands. Strict autoplay can require another gesture, as observed in the [long listen](suite-play.md).
 
 ## Reproduction
 
@@ -24,4 +32,4 @@ python -B tests/suites.py
 node --no-warnings --test tests/score-envelope.test.mjs
 ```
 
-The first command needs the two private WAVs and a fresh output location. The other two run on the checked-in game with the normal QA prerequisites. Both tracks measured −21.6 LUFS integrated. True peaks were −6.0 and −6.6 dBTP, and mono level changes were −0.44 and −0.46 dB. The combined download for the two tracks is 3,753,210 bytes. The media player streams the selected cue. The measurements cover encoded files, browser playback and a controlled native adapter. Phone speakers, native timing and final SDK audio interruptions still need hardware checks.
+The first command needs all three private WAVs and a fresh output location. The other two run on the checked-in game with the normal QA prerequisites. The first two tracks measured −21.6 LUFS integrated. True peaks were −6.0 and −6.6 dBTP, and mono level changes were −0.44 and −0.46 dB. The combined download for those two tracks is 3,753,210 bytes. The media player streams the selected cue. The measurements cover encoded files, browser playback and a controlled native adapter. Phone speakers, native timing and final SDK audio interruptions still need hardware checks.

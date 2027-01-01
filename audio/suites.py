@@ -1,4 +1,4 @@
-"""Master the two original long themes. Originals and generation metadata stay private."""
+"""Master the original long themes. Originals and generation metadata stay private."""
 import argparse
 import hashlib
 import json
@@ -27,6 +27,17 @@ SCORES = {
         "seconds": 88, "span": (.10, 86), "join": (72.95, 75.4, .05),
         "rides": [(0, 0), (29, 0), (38, 2.4), (55, 2.4), (63, 0), (72, 0), (75, 2.8), (88, 2.8)],
         "trim": -1.5,
+    },
+    "skypost": {
+        "title": "The Sky Post",
+        "source": "8ce73e9d0d418515634bba11f5be0bef2afbb1d06e19f34043a306024fd1a3bf",
+        "seconds": 126, "span": (.24, 120.8), "side": .58,
+        "rides": [(0, 1), (5, 1), (9, 3.7), (14, .6), (21, .4),
+                  (25, -2.2), (29, -2.2), (34, 2.2), (44, 3.2), (48, 2.6),
+                  (53, .7), (57, 0), (62, .7), (67, 1.3), (72, -.5), (76, -.5),
+                  (80, -1.9), (85, -1.9), (89, 0), (94, 0), (103, .9),
+                  (106, -1.1), (110, -.8), (114, 3.1), (119, 3.1), (126, 1.5)],
+        "trim": 8.55,
     },
 }
 
@@ -80,6 +91,10 @@ def shape(x, recipe):
         out = y[start:end]
     for n, edge in [(sample(.035), out), (sample(1.05), out[::-1])]:
         edge[:n] *= np.sin(np.linspace(0, np.pi / 2, n))[:, None] ** 2
+    if "side" in recipe:
+        # Narrow the wide room without cancelling the centered wind melody.
+        mid = out.mean(axis=1, keepdims=True)
+        out = mid + recipe["side"] * (out - mid)
     return out
 
 

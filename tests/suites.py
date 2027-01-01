@@ -13,8 +13,8 @@ class SuiteRelease(unittest.TestCase):
     def test_release(self):
         records = json.loads((ROOT / "audio/suites.json").read_text(encoding="utf-8"))
         runtime = (ROOT / "src/score.ts").read_text(encoding="utf-8")
-        self.assertEqual([r["key"] for r in records], ["highwater", "pocketbell"])
-        lengths = {"highwater": 104.14, "pocketbell": 83.4}
+        self.assertEqual([r["key"] for r in records], ["highwater", "pocketbell", "skypost"])
+        lengths = {"highwater": 104.14, "pocketbell": 83.4, "skypost": 120.56}
         for r in records:
             key = r["key"]
             with self.subTest(piece=key):
