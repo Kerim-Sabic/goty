@@ -6,7 +6,25 @@ import {Mark} from './Mark'
 import {Pic} from './ui'
 
 // The pennant and coin share the same cut diamond. Keep the lens readable at 20px.
-const shapes:Record<Resource,string>={
+type IslandAction='scores'|'share'|'war'
+const shapes:Record<Resource|IslandAction,string>={
+ scores:`<path fill="#537998" d="M4 29h28v4H4z"/>
+ <rect x="2" y="27" width="32" height="4" rx="2" fill="url(#rim)"/>
+ <rect x="5" y="15" width="7" height="10" rx="2" fill="url(#rim)"/>
+ <rect x="14.5" y="4" width="7" height="21" rx="2" fill="url(#brass)"/>
+ <rect x="24" y="10" width="7" height="15" rx="2" fill="url(#sea)"/>
+ <path d="M7 17h3m6.5-11h3M26 12h3" stroke="#fff8d8" stroke-width="1.7" stroke-linecap="round"/>`,
+ share:`<path d="M5 18v9q0 4 4 4h18q4 0 4-4v-9" fill="none" stroke="#286590" stroke-width="5" stroke-linecap="round"/>
+ <path d="M5 16v9q0 4 4 4h18q4 0 4-4v-9" fill="none" stroke="url(#sea)" stroke-width="5" stroke-linecap="round"/>
+ <path fill="#537998" d="M15 23V13H9q-1 0-1-1L17 3q1-1 2 0l9 9q0 1-1 1h-6v10z"/>
+ <path fill="url(#rim)" d="M15 22V12H9q-1 0-1-1L17 2q1-1 2 0l9 9q0 1-1 1h-6v10z"/>`,
+ war:`<path d="M2 7L18 2L34 7V16Q34 28 18 35Q2 28 2 16Z" fill="url(#brass)"/>
+ <path d="M5 10L18 6L31 10V17Q31 26 18 32Q5 26 5 17Z" fill="#62402e"/>
+ <path d="M5 9L18 5L31 9V16Q31 25 18 31Q5 25 5 16Z" fill="url(#sea)"/>
+ <path d="M18 5L31 9V16Q31 25 18 31Z" fill="#247097"/>
+ <path d="M18 10L25 17L18 25L11 17Z" fill="#145070"/>
+ <path d="M18 9L24 16L18 23L12 16Z" fill="url(#brass)"/>
+ <path d="M18 9V23L12 16Z" fill="#fffad9"/>`,
  banner:`<path d="M6 8Q12 3 21 7L32 6L28 14L31 20L20 21Q13 17 6 22Z" fill="#9d3441"/>
   <path d="M6 6Q14 1 21 6L32 5L27 12L30 18L20 19Q13 15 6 20Z" fill="url(#silk)"/>
   <path d="M21 6L32 5L27 12L30 18L20 19Z" fill="#e24841"/>
@@ -42,7 +60,7 @@ function ramp(id:string,...colors:string[]){
   colors.map((color,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="#'+color+'"/>').join('')+
   '</linearGradient>'
 }
-const paint=ramp('silk','ffac83','ff6254','d53b4a')+ramp('brass','fff1b1','ffb33b','c8731b')+
+const paint=ramp('rim','ffffff','e0f2ff','84a8ce')+ramp('silk','ffac83','ff6254','d53b4a')+ramp('brass','fff1b1','ffb33b','c8731b')+
  ramp('sea','cbfff4','51dcc6','218894')+ramp('coin','ffefa7','ffd150','f59a17')+ramp('coin2','f69d19','ffd458')
 
 // Five unlettered drums keep the miniature independent of the current puzzle.
@@ -63,7 +81,7 @@ const cabinet=`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" 
 ${[5,13,21,29,37].map(x=>'<rect x="'+x+'" y="26" width="6" height="8" rx="1" fill="#fff5d8"/><path d="M'+x+' 33h6" stroke="#cf9460" stroke-width="2"/>').join('')}
 </svg>`
 
-type Illustration=Resource|'vault'
+type Illustration=Resource|IslandAction|'vault'
 const sources=new Map<Illustration,string|null>()
 function source(name:Illustration){
  if(sources.has(name))return sources.get(name)
@@ -107,13 +125,20 @@ export function ResourceMark({name,size}:{name:Resource,size:number}){
  return <IllustrationImage name={name} size={size}/>
 }
 
+export function IslandMark({name,size=26}:{name:IslandAction,size?:number}){
+ return <IllustrationImage name={name} size={size}/>
+}
+
 export function VaultMark({size}:{size:number}){
  return <IllustrationImage name="vault" size={size}/>
 }
 
 function IllustrationImage({name,size}:{name:Illustration,size:number}){
  const uri=source(name)
- if(!uri)return name==='vault'?<Pic name="games/locked" size={size}/>:<Mark name={name} size={size}/>
+ if(!uri){
+  if(name==='share'||name==='war')return <Pic name={name==='war'?'ui/war':'ui/share'} size={size}/>
+  return name==='vault'?<Pic name="games/locked" size={size}/>:<Mark name={name} size={size}/>
+ }
  return <View pointerEvents="none" style={{width:size,height:size}}>
   {Platform.OS==='web'?<img alt="" draggable={false} src={uri} style={{width:'100%',height:'100%'}}/>:
    <Image accessible={false} source={{uri}} fadeDuration={0} style={{width:size,height:size}}/>}

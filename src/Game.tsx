@@ -30,7 +30,7 @@ import {useDayPhase} from './daylight'
 import {warmIsland,releaseIslandTextures} from './textureCache'
 import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,landmarkView,prepareContacts} from './sound'
 import {Compass,Back,navy} from './Chrome'
-import {Mark} from './Mark'
+import {IslandMark,VaultMark} from './ResourceMark'
 import {Island,MapScores,FlightOnMap,focusFor,type Plot} from './Island'
 import {plotSuggestion} from './plotSuggestion'
 import {useTimeline,Tally,Frame} from './Motion'
@@ -306,11 +306,27 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    go(route)
  }
  const tabFocus=useRef<string|undefined>(undefined)
+ // The personal and crew boards share a page. Remember keyboard entry
+ // across that swap as well as a share preview or a cancelled Lockpick.
+ const islandLink=useRef<string|undefined>(undefined)
+ function rememberIslandLink(){
+   if(Platform.OS!=='web'||page!=='Map'||j.territory)return
+   const el=document.activeElement
+   const id=el?.getAttribute('data-testid')
+   islandLink.current=id&&['war-map','first-lock','share-win','map-canal','map-expedition'].includes(id)&&el?.matches(':focus-visible')?id:undefined
+ }
  useLayoutEffect(()=>{
    const name=tabFocus.current
    tabFocus.current=undefined
    if(Platform.OS==='web'&&name===page){
      document.querySelector<HTMLElement>('[data-testid="tab-'+name+'"]')?.focus({preventScroll:true})
+   }
+   const restoreLink=page==='Map'&&!j.territory?islandLink.current:undefined
+   if(restoreLink){
+     islandLink.current=undefined
+     document.querySelector<HTMLElement>('[data-testid="'+restoreLink+'"]')?.focus({preventScroll:true})
+   }else if(page!=='Map'&&page!=='Session'&&page!=='Share'&&page!=='Expedition'&&page!=='Survey'){
+     islandLink.current=undefined
    }
    const practice=returnPractice.current
    if(page==='Play'&&practice){
@@ -320,7 +336,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      returnPractice.current=undefined
      practiceKeyboard.current=false
    }
-   if(Platform.OS!=='web'||(page!=='Play'&&page!==practice?.route))return
+   if(Platform.OS!=='web'||(!restoreLink&&page!=='Play'&&page!==practice?.route))return
    // A held Enter on Back must not click the newly focused link.
    const repeat=(e:KeyboardEvent)=>{
      if(!e.repeat||e.key!=='Enter'&&e.key!==' ')return
@@ -333,8 +349,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      document.querySelector<HTMLElement>('#witlands-stage [role="button"],#witlands-stage button')?.focus({preventScroll:true})
    }
    return ()=>window.removeEventListener('keydown',repeat,true)
- },[page])
+ },[page,j.territory])
  function go(where:string){
+   rememberIslandLink()
    const active=Platform.OS==='web'?document.activeElement:null
    tabFocus.current=active?.getAttribute('data-testid')==='tab-'+where||
      where==='Map'&&active?.matches('[data-testid="result-return"]:focus-visible')?where:undefined
@@ -720,6 +737,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  }
  // Keep personal plot identity here, outside the public ticket and its links.
  function playPlot(plot:number,id:GameId,from?:Focus){
+   rememberIslandLink()
    choosePlot(plot)
    origin.current=from
    const target=frontierScore(plot,j.preview)
@@ -1423,7 +1441,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
    <MapScores allScores={allScores} toggleScores={toggleScores} compact={icons} suggested={!!tip}/>
    {!project&&<Tap feedback="launch" testID="first-lock" label="Lockpick" onPress={()=>pick(13)} style={center}>
      <View style={{...row,paddingHorizontal:icons?8:10,gap:5}}>
-      <Mark name="vault" size={24}/>
+      <VaultMark size={26}/>
       {!icons&&<T color={white} title size={16}>Lockpick</T>}
      </View>
    </Tap>}
@@ -1440,14 +1458,14 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
     <View pointerEvents="none" style={{...fill,left:-7,right:-7,top:-6,bottom:-6,backgroundColor:'#214A60',borderRadius:17}}/>
     <T verbatim title color="#DDF9FF" size={15}>{project&&!atHome?guide.compact:words('bridge')+(project?' '+built(traveller.bridge)+'/3':'')}</T></Tap>}
    {score!=null&&<Tap label="Share" testID="share-win" onPress={()=>go('Share')} style={center}>
-     <View style={{...row,paddingHorizontal:10,gap:5}}>
-      <Pic name="ui/share" size={23}/>
+     <View style={{...row,paddingHorizontal:icons?9:10,gap:5}}>
+      <IslandMark name="share"/>
       {!icons&&<T color={white} size={15}>Share</T>}
      </View>
     </Tap>}
    <Tap testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
     <View style={{...row,paddingHorizontal:10,gap:4}}>
-     <Pic name="ui/war" size={26}/>{!icons&&<T title color={white} size={16}>War map</T>}
+     <IslandMark name="war"/>{!icons&&<T title color={white} size={16}>War map</T>}
     </View>
    </Tap></View>
   </Compass></View>

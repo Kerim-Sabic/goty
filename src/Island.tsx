@@ -1,4 +1,4 @@
-import {Mark} from './Mark'
+import {IslandMark} from './ResourceMark'
 import {translate} from './words'
 import {wordsFor} from './bridgeCopy'
 import React from 'react'
@@ -97,7 +97,7 @@ export function MapScores({allScores,toggleScores,compact,suggested}:{
    onPress={()=>toggleScores(!allScores)}
    style={{...center,height:44,...(compact?{width:44}:{paddingHorizontal:10})}}>
    <View pointerEvents="none" style={center}>
-    {compact?<Mark name="scores" size={24}/>:<T verbatim title size={15} color={allScores?'#79F3D8':'#FFF9EB'}>{label}</T>}
+    {compact?<IslandMark name="scores"/>:<T verbatim title size={15} color={allScores?'#79F3D8':'#FFF9EB'}>{label}</T>}
     {allScores&&<View style={{position:'absolute',bottom:-5,width:19,height:3,borderRadius:2,backgroundColor:'#66E4CE'}}/>}
    </View>
  </Tap>
