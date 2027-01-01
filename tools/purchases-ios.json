@@ -1,0 +1,42 @@
+{
+  "description": "Pinned upstream metadata for the iOS purchases chain. Files are fetched read-only at the commits below and checked by SHA-256; they are cached outside the repository and never vendored.",
+  "local": {
+    "package": {"file": "node_modules/react-native-purchases/package.json", "version": "12.5.2"},
+    "podspec": {"file": "node_modules/react-native-purchases/RNPurchases.podspec", "dependency": "PurchasesHybridCommon", "version": "22.4.0"},
+    "swiftpm": {"file": "node_modules/react-native-purchases/Package.swift", "url": "https://github.com/RevenueCat/purchases-hybrid-common", "version": "22.4.0"},
+    "configure": {"file": "src/checkout.ts", "call": "rc.configure({apiKey:key,appUserID:owner})"}
+  },
+  "tags": [
+    {"id": "tag-phc", "repo": "RevenueCat/purchases-hybrid-common", "tag": "22.4.0", "commit": "769a3542e58747ea1af38250eb8287ddb924af14"},
+    {"id": "tag-rc", "repo": "RevenueCat/purchases-ios", "tag": "5.115.1", "commit": "69e37f3889bda4f0efebd58fe50336b87bdc1198"},
+    {"id": "tag-rc-spm", "repo": "RevenueCat/purchases-ios-spm", "tag": "5.115.1", "commit": "69e37f3889bda4f0efebd58fe50336b87bdc1198"}
+  ],
+  "files": [
+    {"id": "phc-podspec", "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/769a3542e58747ea1af38250eb8287ddb924af14/PurchasesHybridCommon.podspec", "sha256": "ad3bad6b8d43f77da24db5e7c69dfc511cc51bda86438c7395269d7a3606be35"},
+    {"id": "phc-package", "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/769a3542e58747ea1af38250eb8287ddb924af14/Package.swift", "sha256": "2729f8558019abf1e26414de2fa78705e1878e06fb9905149ea0bb25a178524f"},
+    {"id": "phc-manifest", "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/769a3542e58747ea1af38250eb8287ddb924af14/ios/PurchasesHybridCommon/PurchasesHybridCommon/PrivacyInfo.xcprivacy", "sha256": "86676ccabdb5115b8907bfe0e1912fd5e2e8edf2716838b7bc890be63eda9282"},
+    {"id": "phc-license", "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/769a3542e58747ea1af38250eb8287ddb924af14/LICENSE", "sha256": "77e57f8a31eb21899940135b8f3acba2b0fc1825cc07db66e7b63b2f936f35ff"},
+    {"id": "rc-podspec", "url": "https://raw.githubusercontent.com/RevenueCat/purchases-ios/69e37f3889bda4f0efebd58fe50336b87bdc1198/RevenueCat.podspec", "sha256": "22ce925eb8bddd337b789dd4e96e9d3ca6ac6773dd36b5fb35e040b3b78091cf"},
+    {"id": "rc-spm-package", "url": "https://raw.githubusercontent.com/RevenueCat/purchases-ios-spm/69e37f3889bda4f0efebd58fe50336b87bdc1198/Package.swift", "sha256": "d7c288427fbe81bd77b73e756acd50630fdd428095c07b0d13fa8670336cd0ea"},
+    {"id": "rc-manifest", "url": "https://raw.githubusercontent.com/RevenueCat/purchases-ios/69e37f3889bda4f0efebd58fe50336b87bdc1198/Sources/PrivacyInfo.xcprivacy", "sha256": "76c876c73bf37d63b2944d0491e4d9a43d420de78b66512fcca27a484ae92e79"},
+    {"id": "rc-license", "url": "https://raw.githubusercontent.com/RevenueCat/purchases-ios/69e37f3889bda4f0efebd58fe50336b87bdc1198/LICENSE", "sha256": "9f0832999aa913fb2d4a94179839573467a2b79b43f6417ebaab93003506f1a2"}
+  ],
+  "observations": [
+    {"id": "trunk-phc", "url": "https://cdn.cocoapods.org/all_pods_versions_9_a_d.txt", "pod": "PurchasesHybridCommon", "version": "22.4.0", "listed": false},
+    {"id": "trunk-rc", "url": "https://cdn.cocoapods.org/all_pods_versions_e_9_b.txt", "pod": "RevenueCat", "version": "5.115.1", "listed": false},
+    {"id": "apple-sdk-list", "url": "https://developer.apple.com/support/third-party-SDK-requirements/", "names": ["RevenueCat", "PurchasesHybridCommon"], "listed": false}
+  ],
+  "expect": {
+    "phc_requires_revenuecat": "5.115.1",
+    "phc_podspec_bundle": "ios/PurchasesHybridCommon/PurchasesHybridCommon/PrivacyInfo.xcprivacy",
+    "phc_swiftpm_resources": false,
+    "rc_podspec_bundle": "Sources/PrivacyInfo.xcprivacy",
+    "rc_swiftpm_copies_manifest": true,
+    "manifests": {
+      "phc-manifest": {"tracking": false, "apis": {"NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"]}, "collected": []},
+      "rc-manifest": {"tracking": false, "apis": {"NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"]},
+                      "collected": [{"type": "NSPrivacyCollectedDataTypePurchaseHistory", "linked": false, "tracking": false,
+                                     "purposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"]}]}
+    }
+  }
+}
