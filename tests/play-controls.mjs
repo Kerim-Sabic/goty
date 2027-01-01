@@ -2,6 +2,7 @@
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium,webkit} from 'playwright'
 import {games,labels} from '../packages/game-core/words.ts'
+import {showCopy} from '../src/showCopy.ts'
 
 const centers=process.argv.includes('--centers')
 const before=process.argv.includes('--before')
@@ -10,7 +11,7 @@ assert.match(url,/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/?$/)
 const {port,origin}=new URL(url)
 const out=centers?'.cache/quality/cipher/play-centers/'+port:'.cache/quality/mesa/play-controls/'+port+(before?'/before':'/checked')
 await mkdir(out,{recursive:true})
-const names={nobody:'Nobody Said That',lockpick:'Lockpick',scale:'To Scale',touchdown:'Touchdown',lasso:'Lasso',line:'One Line',perfect:'Perfect',top:'Top That'}
+const names={nobody:'Oddsea',lockpick:'Lockpick',scale:'To Scale',touchdown:'Touchdown',lasso:'Lasso',line:'One Line',perfect:'Perfect',top:'Top That'}
 const links={
  'flight-entry':['Next flight · Practice','Sljedeći let · Vježba','Sljedeći let · Vježba','Следећи лет · Вежба'],
  'gap-entry':['Find the gap · Practice','Nađi mjesto · Vježba','Nađi mjesto · Vježba','Нађи место · Вежба'],
@@ -31,7 +32,7 @@ const spread=xs=>Math.round(10*(Math.max(...xs)-Math.min(...xs)))/10
 // Sample the top, middle and bottom before any scroll or locator action.
 function inspect({game,keys,variant}){
  const id=k=>document.querySelector('[data-testid="'+k+'"]')
- const get=k=>k==='variant'?[...id('arcade').querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===variant):id(k)
+ const get=k=>k==='variant'?[...id('arcade').querySelectorAll('button,[role=button]')].find(b=>b.getAttribute('aria-label')===variant):id(k)
  const box=e=>e.getBoundingClientRect()
  function sample(k){
    const e=get(k)
@@ -41,6 +42,7 @@ function inspect({game,keys,variant}){
    const clipped=[...e.querySelectorAll('[dir=auto]')].filter(n=>!n.childElementCount&&
      (n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1)).map(n=>n.textContent)
    return {k,x,y,w,h,hits,clipped,label:e.getAttribute('aria-label'),text:e.innerText,
+     hint:document.getElementById(e.getAttribute('aria-describedby'))?.textContent,
      ok:w>=43.99&&h>=43.99&&x>=-.1&&y>=-.1&&x+w<=innerWidth+.1&&y+h<=innerHeight+.1&&
        hits.every(Boolean)&&!clipped.length&&!e.disabled&&e.getAttribute('aria-disabled')!=='true'}
  }
@@ -50,7 +52,7 @@ function inspect({game,keys,variant}){
  const img=id('pick-lockpick').querySelector('img')
  const vault=img&&img.complete&&img.naturalWidth>0&&img.src.startsWith('data:image/svg+xml,')&&
    decodeURIComponent(img.src).includes('#8b34c0')&&box(img).width>=30&&box(img).height>=30
- return {game,title:title?.textContent,rule:rule?.textContent,ruleH:rule&&box(rule).height,
+ return {game,title:title?.textContent,picker:id('pick-'+game)?.getAttribute('aria-label'),rule:rule?.textContent,ruleH:rule&&box(rule).height,
    previewH:preview&&box(preview).height,strip:box(id('game-strip')).y,vault,
    selected:[...document.querySelectorAll('[data-testid^=pick-][aria-pressed=true]')].map(e=>e.dataset.testid),
    controls:keys.map(sample)}
@@ -60,6 +62,25 @@ async function run(browser,locale,sizes){
  const lang=['en','bs','hr','sr'].indexOf(locale)
  const word=k=>[...games,...labels].find(a=>a[0]===k)[lang]
  const variant=word('Switch variant')
+ const copy=showCopy[locale]
+ const title=state=>{
+   // The old baseline predates both new titles. Its translated picker is still in the old build.
+   if(before&&state.game==='nobody')return state.picker
+   if(!before&&state.game==='perfect')return 'Instinct'
+   return word(names[state.game])
+ }
+ const oddsea=(state,quick)=>{
+   const control=state.controls.find(c=>c.k==='variant')
+   const value=quick?copy.short:copy.dive
+   assert.equal(state.title,'Oddsea')
+   assert.ok(state.picker==='Oddsea'||state.picker?.startsWith('Oddsea. '),state.picker)
+   assert.deepEqual(state.selected,['pick-nobody'])
+   assert.equal(state.rule,quick?copy.goal:copy.start)
+   assert.ok(control?.ok,JSON.stringify(control))
+   assert.equal(control.label,variant)
+   assert.equal(control.text.trim(),value)
+   assert.equal(control.hint,value)
+ }
  const [width,height]=sizes[0]
  const p=await browser.newPage({locale,viewport:{width,height},hasTouch:true,serviceWorkers:'block'})
  p.setDefaultTimeout(6500)
@@ -81,8 +102,56 @@ async function run(browser,locale,sizes){
    assert(rect,k)
    await p.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2)
  }
+ // Only the GET-only guest pass plays a round. The hosted layout pass never
+ // starts a ticket. The complete five-answer journey lives in three-shots-play.
+ async function checkEntries(){
+   const {discoveryBank,discoveryMatch,dealDiscovery,discoveryResult}=await import('../packages/game-core/rare.ts')
+   // Exercise both full-screen entry points after the 568×234 picker measurements.
+   await p.setViewportSize({width:568,height:285})
+   await p.waitForFunction(()=>document.querySelector('[data-testid=playfield]')?.getBoundingClientRect().height===285)
+   await tick()
+   const choose=async quick=>{
+     await id('pick-nobody').tap()
+     await tick()
+     if(quick){await touch('variant');await tick()}
+     oddsea(await p.evaluate(inspect,{game:'nobody',keys:['variant'],variant}),quick)
+     await touch('launch')
+     await id('oddsea').waitFor()
+     await id('answer').waitFor()
+     const frame=await id('oddsea').boundingBox()
+     assert.ok(frame&&Math.abs(frame.width-568)<1&&Math.abs(frame.height-285)<1,JSON.stringify(frame))
+     assert.equal((await id('nobody-round').innerText()).replace(/\s+/g,''),quick?'1/1':'1/5')
+     assert.equal((await id('odd-depth').innerText()).trim(),'0 m')
+   }
+   await choose(false)
+   await id('nobody-exit').tap()
+   await choose(true)
+   const clean=s=>s.replace(/\s+/gu,' ').trim()
+   const question=clean(await id('arena-marquee').innerText())
+   const card=discoveryBank.find(c=>clean(c.question[locale])===question)
+   assert.ok(card,question)
+   const answer=card.answers.find(a=>discoveryMatch(card.id,a[locale],locale)?.qid===a.qid)
+   assert.ok(answer,card.id)
+   await id('answer').fill(answer[locale])
+   await id('answer-submit').tap()
+   await id('arena-answer').waitFor()
+   assert.equal(clean(await id('arena-answer').innerText()),clean(answer[locale]))
+   assert.equal(await id('answer').count(),0)
+   const score=Number(await id('rare-points').innerText())
+   assert.equal(await id('arena-score').innerText(),String(score))
+   await p.waitForFunction(m=>document.querySelector('[data-testid=odd-depth]')?.textContent===m,score+' m')
+   await id('nobody-next').tap()
+   await id('results').waitFor()
+   const h=await p.evaluate(()=>JSON.parse(localStorage.getItem('witlands.journey.2')).save.history[0])
+   assert.deepEqual([h.game,h.mode,h.edition,h.variant,h.locale],['nobody','endless','discovery-1','day',locale])
+   const round=dealDiscovery({mode:h.mode,difficulty:h.difficulty,seed:h.seed,locale,variant:h.variant})
+   assert.deepEqual(round.ids,[card.id])
+   assert.equal(h.score,discoveryResult(round,0,answer[locale]).score)
+   assert.equal(score,h.score)
+   console.log(prefix,'Dive 1/5 and Quick dip 1/1',card.id,score)
+ }
  try{
-   await p.goto(origin+'/?locale='+locale+(locale==='en'?'':'&large=1'))
+   await p.goto(origin+'/?locale='+locale+(locale==='en'?'':'&large=1')+(centers&&!before?'&solo=1':''))
    for(const k of ['size-plus','drop','tab-Play']){
      await id(k).waitFor()
      if(await id('network-notice').isVisible())await id('network-notice').tap()
@@ -111,8 +180,8 @@ async function run(browser,locale,sizes){
      await p.waitForTimeout(240)
      await dismiss()
      if(centers){
-       // Measure the transformed arrow and the title separately. Agreement
-       // with each other alone missed a whole row sitting at the top.
+       // Measure the transformed icon and title separately. Gap and Precision
+       // now share their row with a second action and have text only.
        for(const [game,k,exit] of [
          ['top','gap-entry','gap-back'],['touchdown','flight-entry','flight-back'],
          ['lasso','workshop-start','workshop-close'],['nobody','variant'],
@@ -124,30 +193,38 @@ async function run(browser,locale,sizes){
          await tick()
          const state=await p.evaluate(inspect,{game,keys:[k],variant})
          const c=state.controls[0]
-         assert.equal(state.title,word(names[game]))
+         assert.equal(state.title,title(state))
+         if(game==='nobody'&&!before)oddsea(state,false)
          assert.equal(c.label,links[k]?.[lang]??variant)
          assert.ok(c.ok,JSON.stringify(c))
-         const offsets=await control.evaluate(button=>{
+         const offsets=await control.evaluate((button,textOnly)=>{
            const title=[...button.querySelectorAll('[dir=auto]')].find(n=>!n.childElementCount&&n.textContent.trim())
            const arrow=title.parentElement.lastElementChild
            const mid=n=>{const r=n.getBoundingClientRect();return r.top+r.height/2}
+           if(textOnly&&arrow===title)return [mid(title)-mid(button)]
            if(arrow===title||!arrow.getBoundingClientRect().width)throw Error('Missing arrow')
            return [mid(title)-mid(button),mid(arrow)-mid(button)]
-         })
-         const [label,arrow]=offsets
+         },!before&&(k==='gap-entry'||k==='precision-entry'))
          state.offsets=offsets
          row.states.push(state)
-         if(Math.max(Math.abs(label),Math.abs(arrow),Math.abs(label-arrow))>.5)
-           row.issues.push([game,label,arrow])
+         if(Math.max(0,...offsets)-Math.min(0,...offsets)>.5)row.issues.push([game,...offsets])
          if(locale==='sr')await shot(game)
          await touch(k)
          if(exit){
            await id(exit).waitFor()
            await id(exit).tap()
            await control.waitFor()
-         }else{
+         }else if(before){
            await tick()
            assert.equal(await control.innerText(),word('Day stadium'))
+         }else{
+           await tick()
+           const quick=await p.evaluate(inspect,{game,keys:[k],variant})
+           oddsea(quick,true)
+           state.quickDip=quick.controls[0]
+           await touch('variant')
+           await tick()
+           oddsea(await p.evaluate(inspect,{game,keys:[k],variant}),false)
          }
          await tick()
        }
@@ -170,8 +247,11 @@ async function run(browser,locale,sizes){
        state.settled=settled
        row.states.push(state)
        const issues=[]
-       const name=word(names[game])
+       const name=title(state)
        if(state.selected.join()!=='pick-'+game||state.title!==name)issues.push('selection '+state.title)
+       if(!before&&game==='nobody'){
+         try{oddsea(state,false)}catch(e){issues.push('Oddsea '+e.message.slice(0,140))}
+       }
        if(!state.rule||!state.rule.trim())issues.push('rule')
        if(!before&&game==='lockpick'&&!state.vault)issues.push('vault')
        for(const c of state.controls){
@@ -213,7 +293,10 @@ async function run(browser,locale,sizes){
      console.log(tag,row.shift,row.issues.slice(0,2))
      await writeFile(out+'/'+tag+'.json',JSON.stringify(row,null,2))
    }
-   if(centers)return
+   if(centers){
+     if(!before)await checkEntries()
+     return
+   }
    // Finish on a phone where the practice action can be reached on both builds.
    await p.setViewportSize({width:320,height:568})
    await p.waitForTimeout(450)

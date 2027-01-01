@@ -6,7 +6,7 @@ Open Play and launch a game normally. The options button adds favorites, recent 
 
 | Experience | New default for a capable client | What stays separate |
 |---|---|---|
-| Nobody Said That | `discovery-1` recognizes four languages, distinguishes suggested spellings from accepted forms and shows a rarity estimate, alternatives and a field note. | The old matcher and almanac-1 still replay older tickets. |
+| Oddsea | `discovery-1` recognizes four languages, distinguishes suggested spellings from accepted forms and shows a rarity estimate, alternatives and a field note. | The old matcher and almanac-1 still replay older tickets. |
 | Instinct | `instinct-1` replaces the three fixed Perfect crafts with a rotating set. Five tests in Daily and War, three in Endless and Duels. | The 16 selectable solo practices and their daily targets have personal history. Legacy Precision remains available. |
 | To Scale | `sight-1` gives plain guest play and the scheduled server the same independent starting rule and common ranges per unit. The local preview switches to `ruler-1` on January 2. Its [Daily rotation](scale-ruler.md) spaces targets by at least 11 days. Fresh Endless questions avoid recent targets and the preceding labelled reference. | Pair, Order and Gap each have five questions. The step ladder retains its original rules. |
 | Lockpick | `words-1` offers 281–299 five-letter answers per language, a four-lock option, multigraph support and a dated rotation. | Four-letter entries are curated only. Exploratory strings remain playable. |
@@ -24,7 +24,7 @@ Guest Daily and the local preview have a UTC schedule for 2027–31. Hosted rank
 
 The calibration and daily deals were adjusted during development. Test profiles created with an earlier candidate on a different preview port are disposable. Do not use a second set of rules under a tag after release. Keep the old plugin and issue a new tag.
 
-## Nobody Said That
+## Oddsea
 
 The English kitchen prompt now asks for equipment. Salt and olive oil belong on the cake ingredients prompt. Registered alternatives include Bosnian cookware and serving vessels, regional synonyms, Latin and Cyrillic scripts, and explicit inflections. The matcher checks prompt membership before awarding a score. Corrections are offers. An unlisted suggestion does not incur a miss deduction, but a timed question still has a deadline. [Review intake](review-discovery.md) records the edition and regional variant with new flags so the editor can reproduce the original decision. The offline tool offers suggestions without changing a score.
 
@@ -34,15 +34,9 @@ The rarity estimate combines editorial familiarity, locale-specific evidence whe
 
 The shared schedule retains 3,645 memberships per language. The first regional set has 3,732. The second set has 3,757, including the new instrument terms. Current Endless has 3,858 with the third set. It includes regional workshop, garden and food terms. A shared surname can lead to a choice of two full names before a score is recorded. There are 37 Easy Endless prompts instead of 12. The five-year check found no same-day family or answer overlap. A 2,000-round unranked simulation per locale avoided the prior 20 prompts. All 66 Daily prompts appear by day 18. The six additional medium and hard questions cover SI units, amino acids, dances, gemstones, chess openings and art movements. Family reuse within seven days fell from 62.8% to 53.1%. [The simulation](current-runway.md) separates topic frequency, identical content and solutions. It cannot tell us how often people want to play.
 
-### Best of three
+### The dive
 
-In current Endless, Pip offers two clues per question. Each distinct answer gets a chance to beat the best so far. A weaker guess or an expired follow-up leaves that best intact. **Finish & compare** ends the attempts and shows five other possibilities. The [regional guide](discovery-field.md) walks through scoring and replay.
-
-### Find three
-
-A successful Endless player can keep the question and look for three answers beyond the answers already tried and the five examples. The estimate to beat updates after each discovery. If nothing remaining can improve the best, the goal switches to finding another valid answer. All three steps use the first panel’s evidence, without extra points or a timer. Aliases and inflections share an identity.
-
-A local guest can open **Find three** from the reveal. Connected players get the same challenge on Results after the server has settled the round. This avoids running down a server clock while someone tries an unusual idea. Closing and reopening retains the trail until leaving. The extra ideas stay on the device for this round only.
+[Oddsea](oddsea.md) deals five different questions in fresh Endless sessions with `dive-1`. A correct match locks its prompt. Score adds to the dive depth and the rounded average is the arcade grade. **Other answers** shows five alternatives without accepting a second pick. Quick dip deals one question. Older tickets retain their original scoring, including any extra answers recorded by the previous client.
 
 ## Instinct
 

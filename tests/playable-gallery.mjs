@@ -36,9 +36,23 @@ for(const engine of [webkit,chromium]){
   assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth))
   if(process.argv[3])await page.screenshot({path:join(process.argv[3],engine.name()+'-menu.png'),fullPage:true})
   for(const {game} of sizes){
-   await page.locator('a[href="'+game+'.html"]').tap()
+   const card=page.locator('a[href="'+game+'.html"]')
+   if(game==='discovery'){
+    assert.equal(await card.locator('span').evaluate(s=>s.firstChild.textContent.trim()),'Oddsea')
+    assert.match(await card.locator('strong').textContent(),/five questions/i)
+    assert.equal(await card.locator('img').getAttribute('src'),'discovery.png')
+   }
+   await card.tap()
    await page.locator('#game button').first().waitFor({state:'attached'})
    assert.equal(page.url(),new URL(game+'.html',home).href)
+   if(game==='discovery'){
+    assert.equal(await page.title(),'Oddsea · Witlands')
+    assert.equal(await page.textContent('.brand span'),'Oddsea')
+    assert.match(await page.textContent('#progress'),/1 \/ 5$/)
+    assert.equal(await page.textContent('#metres'),'0')
+    assert(await page.locator('#word').isVisible())
+    assert(await page.locator('#next').isHidden())
+   }
    await page.goBack()
    assert.equal(page.url(),home)
   }

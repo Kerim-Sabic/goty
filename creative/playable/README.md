@@ -1,14 +1,16 @@
 # Quick play
 
-Open `index.html` after extracting `Witlands-playables.zip`. Choose an angle, a kitchen question or a flight. Use the browser’s Back button to return. Each game also works as a standalone HTML file with no installation, login, game save or network connection.
+Extract `Witlands-playables.zip` and open `index.html`. Choose Oddsea, Angle or Landing. Use the browser’s Back button to return to the gallery. Each game also opens as a standalone offline HTML file without an account or installation.
 
-## Nobody Said That
+## Oddsea
 
-Pip opens with a kitchen question. Try **spoon**, **air fryer**, then **dzezva** in English. Their estimated rarity scores are 32, 54 and 84. The last answer gives 100 − 16 = 84. The deduction reflects estimated recall, with no live audience or survey. The teal and gold bar shows the latest answer. Your best score stays visible even after a lower score. The invitation to beat it disappears at the highest available score.
+Open `discovery.html` for an untimed dive. **Five questions, one accepted answer each.** Rarer answers take the submarine deeper. Each point adds one metre to your depth, on a scale from 0 to 500 m.
 
-The language selector offers English, Bosnian, Croatian and Serbian Cyrillic. Changing language resets the estimate and attempts on the current question. Try *dzezva* followed by *džezva*. They count as the same discovery. On the next question try *bisernica*. Accept or decline the proposed parent instrument.
+Start in the kitchen. In English, type **air fryer** and press **Check** or Enter. The estimate is 100 − 46 = 54, so you reach 54 m. The answer locks. Select **Descend** for the next question. On the instrument prompt, try **bisernica**. Confirm Tamburica or edit your entry. Unlisted words and declined suggestions leave the question open.
 
-Try as many different answers as you like before moving on. This untimed exercise uses the `field-3` edition of [the game’s matcher and scores](../../docs/discovery-field.md) with no player sample. All 37 Easy prompts appear once before the kitchen comes back. The prompt order is fixed for the preview. The full game also offers timed play and field notes. Scores here last only for the current question.
+Watch the reef fade into twilight near 90 m and the temple emerge around 240 m. After the fifth answer, **New dive** starts the next set at 0 m. Reloading returns to the first dive. Switching between English, Bosnian, Croatian and Serbian Cyrillic clears unsubmitted text and keeps accepted answers and depth.
+
+The preview uses the game’s `dive-1` deals and [field-3 vocabulary and estimates](../../docs/discovery-field.md). Scores reflect estimated recall without a live audience or survey. The eight fixed seeds are 557, 1, 13, 30, 36, 360, 2857 and 3244, in order. The first 37 questions cover every Easy prompt once. Three repeats finish the eighth dive before the cycle restarts.
 
 ### Build and test all three
 
@@ -24,9 +26,9 @@ py -3.12 -B creative/playable/package.py .cache/three .cache/three-states .cache
 node tests/playable-gallery.mjs .cache/three-delivery/gallery
 ```
 
-The four-language walkthrough checks Pip’s three poses, the score bar, recognition, rejected guesses, aliases, corrections, keeping a better score and the replay cue. The layout sweep submits the longest recognized display name by character count for each prompt at 320 × 568 and 568 × 250 in all four languages, plus 390 × 844 in Croatian and 640 × 320 in Serbian. It advances the local clock between submissions to exercise the entire loop. Pip’s preview matched all 740 expected scores in Chromium and WebKit. No screen overflowed and no request left the device.
+The recorded Oddsea walkthrough checked recognition, corrections, answer locking, depth, language changes and replay. The layout sweep matched **800 scores** with no overflow or external requests. Chromium and WebKit each ran 40 answers across ten language and viewport combinations. All four languages covered 320 × 568 and 568 × 250, with additional checks at 390 × 844 in Croatian and 640 × 320 in Serbian.
 
-The shared test exercises opening, scoring, landscape rotation, replay and reload for all three previews. All 30 preview states passed. Both browsers opened each game in the extracted ZIP and returned to the gallery, for six round trips. Two packages from the same evidence were byte-identical. This checks the offline builds. Hardware input, screen readers, advertising platform validation and public distribution remain open.
+The standalone sweep covers the game page. For a fresh delivery, run the shared pack test in both engines on the exact build. The packager needs the five states per game and engine in `report.json` and each WebKit opening screenshot for the gallery. The gallery test checks the generated directory against its sibling `sizes.json`, including the Oddsea card and initial dive. To check an extracted ZIP, place its contents in a directory beside the matching `sizes.json` and pass that directory to the gallery test. Hardware input, screen readers and public distribution remain unverified.
 
 ## Instinct challenges
 
@@ -44,6 +46,8 @@ node tests/play-landing.mjs .cache/instinct --shots
 The two previews use the game’s own trials. Both passed Chromium and WebKit at 320 × 568 and 568 × 250. The published files for internal review match the checked HTML byte for byte. Store links, tracking and paid distribution are outside these previews.
 
 ## Original six-game campaign
+
+The archived `nobody.html` is **Nobody Said That**, the English flightless-bird preview. Its rules, sizes and checks below belong to that campaign. Use `discovery.html` for Oddsea.
 
 Open `index.html` after extracting the full archive. Each individual ZIP contains one offline `index.html` including the fonts, licenses, art and game code it needs. The previews use the English rules of the corresponding game. Reload starts over. They never read or write a Witlands save, send analytics, take payment or redirect a player.
 

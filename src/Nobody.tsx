@@ -1,6 +1,7 @@
 import {answerFeedback} from '../packages/game-core/answerFeedback'
 import {Showtime} from './Showtime'
 import {showCopy} from './showCopy'
+import dives from '../content/nobody/discovery/dive-notes.json'
 import spotlight from '../content/nobody/discovery/spotlight.json'
 import regional from '../content/nobody/discovery/local-spotlight.json'
 import localNotes from '../content/nobody/discovery/local-notes.json'
@@ -317,7 +318,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
  if(newRules){
    const qid=result?.pick?.qid
    const identity=qid?discoveryRoster(id,round.variant).find(a=>a.qid===qid):undefined
-   const detail=qid?localNotes.find(a=>a.qid===qid)??highlights.find(a=>a.qid===qid)??spotlight.find(a=>a.qid===qid)??regional.find(a=>a.qid===qid):undefined
+   const detail=qid?dives.find(a=>a.qid===qid)??localNotes.find(a=>a.qid===qid)??highlights.find(a=>a.qid===qid)??spotlight.find(a=>a.qid===qid)??regional.find(a=>a.qid===qid):undefined
    const field=detail??(identity?.note?undefined:notes.find(n=>n.id===id)??challenge.find(c=>c.id===id)?.field)
    return <>
     <Showtime details={details} setDetails={setDetails} locale={locale} id={id} mode={s[mode]} depth={scores.current.reduce((a,b)=>a+b,0)}

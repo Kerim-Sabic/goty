@@ -1,4 +1,4 @@
-// Nobody Said That: how the live matcher treats list names typed in another
+// Oddsea (legacy one-question edition): how the live matcher treats list names typed in another
 // grammatical form. Offline, deterministic, no browser.
 //   node --no-warnings tests/nobody-forms-study.mjs
 // For each list and language, the forms packages/game-core/nobodyForms.ts derives

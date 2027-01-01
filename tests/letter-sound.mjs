@@ -1,8 +1,21 @@
 // Real local Endless guests. Keep the rendered audio graph intact and tap its output.
+// A guest Endless round is a five-prompt Oddsea dive (dive-1): one answer per prompt, no Encore,
+// no second answer and one Guess mine handover. Every accepted answer starts the dive wake
+// ('dive-wake', files plunge-N), the crowd bus. Prompts 1-4 take common answers, which end on good-hit
+// at 370 ms. The measured final prompt takes a rare answer (81-92 points), which ends on the first
+// sonar ('dive-sonar', file ping) 530 ms after the reveal, the stamp bus. Next unlocks at 260 ms, so a
+// quick Next cancels the ping. Dive Results use the quiet RoundScore: no 'score-lands', unless a new
+// collection replaces the dive podium with the ordinary one. The test never taps the sub (odd-sonar)
+// or the hint, either of which would ping, and fails if any such pointer event is seen.
+// Minimum run for this dive: serve an export with `node tools/host.mjs dist <port>` (plain root, with its
+// local marker), then `node --no-warnings tests/letter-sound.mjs <port> --strict overlap` (or normal, quick, pending).
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
-import {nobody,nobodyPanel,nobodyResult} from '../packages/game-core/nobody.ts'
+import {dealDiscovery,discoveryBank,discovery} from '../packages/game-core/rare.ts'
+import {sessionPanel,sessionOffer,sessionResult} from '../packages/game-core/answerSession.ts'
+import {PROMPT_MS} from '../packages/game-core/nobody.ts'
+import {startFriend} from '../packages/game-core/nobodyFriend.ts'
 import {probe} from './playback-probe.mjs'
 
 const [port,mode,filter,...extra]=process.argv.slice(2)
@@ -12,7 +25,16 @@ assert(['--before','--strict'].includes(mode)&&!extra.length&&(!filter||cases.in
 const base='http://127.0.0.1:'+port+'/',block=512
 const root='.cache/quality/nabke/letter-sound/'+port+mode.slice(1)+'-'+Date.now()
 const clean=s=>s.replace(/[\s\u00ad]/gu,'')
-const panels=Array.from({length:12},(_,i)=>nobodyPanel(nobody.generate(i,'easy','en'),0))
+const DIVE='dive-1',EDITION='discovery-1'
+// A prompt's answers and estimates do not depend on the seed: a one-prompt sample reads them.
+const sample=id=>({version:EDITION,seed:1,difficulty:'easy',locale:'en',mode:'endless',ids:[id],variant:DIVE})
+const prompts=new Map(discoveryBank.map(c=>[clean(sessionPanel(sample(c.id),0).question),c.id]))
+/** Listed names accepted outright, with their single-answer score. */
+const accepted=id=>{
+  const r=sample(id)
+  return sessionPanel(r,0).picks.filter(x=>sessionOffer(r,0,x.name).kind==='accept'&&sessionResult(r,0,x.name)?.pick?.qid===x.qid)
+    .map(x=>({name:x.name,score:100-x.hands}))
+}
 const coldCase=name=>name==='cold-catch'||name==='cold-slip'
 const family=name=>name.replace(/-\d+$/,'')
 const results=[]
@@ -28,7 +50,7 @@ function monitor(block){
   window.mark=k=>{trial=k;note('trial',{trial})}
   // Observe both the initial request and completion of the real decoder.
   const fetch0=window.fetch,read=Response.prototype.arrayBuffer,decode=AudioContext.prototype.decodeAudioData
-  const clip=url=>url?.split('/').pop().match(/^(key-(?:card|catch|slip)|many-hands|score-lands)-\d+/)?.[0]
+  const clip=url=>url?.split('/').pop().match(/^(key-(?:card|catch|slip)|many-hands|score-lands|great-hit|nobody|plunge)-\d+|^ping(?=\.|$)/)?.[0]
   window.fetch=function(input,...args){
     const name=clip(typeof input==='string'?input:input.url)
     if(name)note('fetch',{name,trial,view})
@@ -54,7 +76,7 @@ function monitor(block){
   new MutationObserver(check).observe(document,{childList:true,subtree:true})
   for(const k of ['pointerdown','pointerup','pointercancel','click'])addEventListener(k,e=>{
     if(!e.isTrusted)return
-    const id=e.target.closest?.('[data-testid^="friend-"],[data-testid="nobody-next"],[data-testid="answer-submit"]')?.dataset.testid
+    const id=e.target.closest?.('[data-testid^="friend-"],[data-testid="nobody-next"],[data-testid="answer-submit"],[data-testid="odd-sonar"],[data-testid="rare-hint"]')?.dataset.testid
     if(!id)return
     note(k,{id,view,trial})
   },true)
@@ -122,7 +144,7 @@ function monitor(block){
   AudioBufferSourceNode.prototype.start=function(...args){
     const r=start.apply(this,args)
     const {name,rate,level}=window.played.at(-1)
-    const bus=name.startsWith('key-')?1:/^(many-hands|hand-raised|nobody)-/.test(name)?2:/^(score-lands|great-hit)-/.test(name)?3:0
+    const bus=name.startsWith('key-')?1:/^(many-hands|hand-raised|nobody|plunge)-/.test(name)?2:/^(score-lands|great-hit)-|^ping$/.test(name)?3:0
     if(bus){
       let node=this
       while(routes.has(node)&&routes.get(node)!==ac.destination)node=routes.get(node)
@@ -185,8 +207,10 @@ async function play(browser,name){
   const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('witlands.journey.2')).save)
   p.setDefaultTimeout(7000)
   const held=new Set(),cold=coldCase(name)
+  // pending holds the final prompt's first sonar ping (and any podium behind it). The wake is
+  // already decoded by the first four prompts. pending-podium holds only a podium landing.
   const blocked=new Set(cold?['key-card','key-slip','key-catch']:['score-lands'])
-  if(name==='pending')blocked.add('many-hands')
+  if(name==='pending')blocked.add('ping')
   let hold=cold||pending,removed=false
   let release
   const barrier=new Promise(r=>release=r)
@@ -201,7 +225,7 @@ async function play(browser,name){
       removed=s.includes(marker)
       return r.fulfill({response,body:s.replace(marker,'')})
     }
-    const take=u.split('/').pop().match(/^(key-(?:card|catch|slip)|many-hands|score-lands)-\d+/)?.[0]
+    const take=u.split('/').pop().match(/^(key-(?:card|catch|slip)|many-hands|score-lands|great-hit|nobody|plunge)-\d+|^ping(?=\.|$)/)?.[0]
     if(hold&&take&&blocked.has(family(take))){
       held.add(family(take))
       await barrier
@@ -222,7 +246,7 @@ async function play(browser,name){
     const {x,y}=await point(k)
     await p.touchscreen.tap(x,y)
   }
-  let settled,score,mine
+  let settled,score,mine,quiet
   const verify=async k=>{
     await f(k).waitFor()
     const state=await save()
@@ -276,8 +300,11 @@ async function play(browser,name){
     if(cold&&exit==='back')await unlock()
     await wait(normal?880:340)
   }
-  const voice=(kind,trial)=>p.waitForFunction(([kind,trial])=>window.trace().events.some(x=>
-    x.trial===trial&&x.kind===kind&&(kind==='reserve'||x.name.startsWith('score-lands-'))),[kind,trial],{polling:8,timeout:3000})
+  const voice=(kind,trial,sound='score-lands')=>p.waitForFunction(([kind,trial,sound])=>window.trace().events.some(x=>
+    x.trial===trial&&x.kind===kind&&(kind==='reserve'||x.name===sound||x.name.startsWith(sound+'-'))),[kind,trial,sound],{polling:8,timeout:3000})
+  const noEncore=async()=>{
+    for(const k of ['encore-open','result-find-three','rare-beat','rare-compare','rare-bank'])assert.equal(await id(k).count(),0,k+' is shown')
+  }
   try{
     await p.goto(base)
     assert(removed)
@@ -293,27 +320,58 @@ async function play(browser,name){
       await p.getByRole('button',{name:'Back',exact:true}).tap()
     }
     await mark('tour')
-    for(const k of ['tab-Play','pick-nobody','mode-endless','launch'])await tap(k)
-    await id('answer').waitFor()
     const prior=await save()
     assert.equal(prior.settings.sound,!off)
-    const q=clean(await id('arena-marquee').innerText())
-    const panel=panels.find(x=>clean(x.question)===q)
-    assert(panel)
-    // A crowd of at least 17 gives Next time to unlock before the score accent.
-    const candidate=panel.picks.find(x=>x.name.length<18&&x.hands>=17&&x.hands<65)
-    assert(candidate)
-    const raw=candidate.name
+    const launch=async()=>{for(const k of ['tab-Play','pick-nobody','mode-endless','launch'])if(k!=='tab-Play'||await id(k).count())await tap(k)}
+    await launch()
+    let raw,texts
+    for(let attempt=0;!raw;attempt++){
+      assert(attempt<8,'no final prompt with a rare answer')
+      texts=[]
+      let previous=''
+      for(let i=0;i<5;i++){
+        await id('answer').waitFor()
+        if(i)await p.waitForFunction(q=>document.querySelector('[data-testid=arena-marquee]')?.innerText!==q,previous)
+        previous=await id('arena-marquee').innerText()
+        const prompt=prompts.get(clean(previous))
+        assert(prompt,previous)
+        const list=accepted(prompt)
+        if(i<4){
+          // Familiar first, then clear: good-hit, or score-tick and good-hit. Never the measured voices.
+          const common=list.find(x=>x.score<58)??list.find(x=>x.score<70)
+          assert(common,'no common answer for '+prompt)
+          await id('answer').fill(common.name)
+          await tap('answer-submit')
+          await id('nobody-next').waitFor()
+          await noEncore()
+          texts.push(common.name)
+          await wait(320)
+          await tap('nobody-next')
+          continue
+        }
+        raw=list.filter(x=>x.score>=81&&x.score<=92).sort((a,b)=>a.name.length-b.name.length)[0]?.name
+        if(raw)break
+        // Six prompts have no rare answer. Leave the unfinished dive, which records nothing, and dive again.
+        const kept=JSON.stringify(await save())
+        await tap('nobody-exit')
+        await id('pick-nobody').waitFor()
+        assert.equal(JSON.stringify(await save()),kept,'leaving a dive changed the save')
+        await launch()
+      }
+    }
     await id('answer').fill(raw)
+    texts.push(raw)
     await wait(normal?1150:290)
     await mark('stadium')
     await tap('answer-submit')
     await id('nobody-next').waitFor()
+    await noEncore()
     if(normal)await wait(1570)
-    if(name==='overlap')await voice('start','stadium')
+    // overlap lets the ping start, then leaves while wake and ping both sound.
+    if(name==='overlap')await voice('start','stadium','ping')
     if(name==='pending'){
-      // Past submit, before the arena accent. Observe a real unloaded voice
-      // being allocated, then retire it before unblocking the requests.
+      // Past the reveal, before the ping (530 ms). Observe the real unloaded ping being
+      // allocated, then retire it before unblocking the requests.
       await wait(150)
       await mark('accent')
       await voice('reserve','accent')
@@ -321,22 +379,35 @@ async function play(browser,name){
     await mark('result')
     await tap('nobody-next')
     await f('entry').waitFor()
+    await noEncore()
+    assert.equal(await id('friend-entry').count(),1,'one handover')
+    // The dive podium (odd-stops) keeps the score quiet. A new collection shows the ordinary podium.
+    quiet=await id('odd-stops').count()>0
     const state=await save()
     settled=JSON.stringify(state)
     score=await id('result-score').innerText()
     const h=state.history[0]
-    assert.equal(h.game,'nobody')
+    assert.deepEqual([h.game,h.mode,h.variant,h.edition,h.difficulty],['nobody','endless',DIVE,EDITION,'easy'])
     assert.equal(state.history.length,prior.history.length+1)
     assert.equal(state.rounds,prior.rounds+1)
-    const round=nobody.generate(h.seed,'easy','en')
-    const answer=nobodyResult(round,0,raw)
-    assert.equal(answer.score,h.score)
-    mine=answer.pick.name
-    if(name==='podium')await voice('start','result')
+    const round=dealDiscovery({seed:h.seed,difficulty:'easy',locale:'en',mode:'endless',variant:DIVE})
+    const answers=round.ids.map((pid,i)=>({id:pid,text:texts[i],ms:0})),input={round,moves:{answers},elapsedMs:5*PROMPT_MS}
+    assert(discovery.validate(input))
+    assert.equal(discovery.score(input),h.score)
+    const owner=startFriend({...input,score:h.score,ticket:{id:'nobody',seed:h.seed,locale:'en',difficulty:'easy',mode:'endless',variant:DIVE,edition:EDITION}},0)
+    assert(owner,'no handover')
+    mine=sessionResult(round,4,raw).pick.name
+    assert.equal(owner.original,mine,'the rare final answer is handed over')
+    if(name==='podium'){
+      if(quiet)await wait(1200)
+      else await voice('start','result')
+    }
     if(name==='pending-podium'){
       await wait(175)
       await mark('landing')
-      await voice('reserve','landing')
+      // The quiet score allocates no landing at all: wait past its 600 ms sweep instead.
+      if(quiet)await wait(900)
+      else await voice('reserve','landing')
     }
     if(normal||off||name==='cancel'||cold)await wait(1200)
     if(pending){
@@ -365,7 +436,7 @@ async function play(browser,name){
     await verify('entry')
     assert.deepEqual(errors,[])
     const {trace,pcm}=await capture(p,path)
-    const result=analyse(name,trace,pcm,turns,held)
+    const result=analyse(name,trace,pcm,turns,held,quiet)
     await writeFile(path+'/report.json',JSON.stringify({...result,checks:checks.length},null,2))
     results.push(result)
     console.log(name,checks.length,'saved-state checks',JSON.stringify(result))
@@ -375,7 +446,7 @@ async function play(browser,name){
   }
 }
 
-function analyse(name,trace,pcm,turns,held){
+function analyse(name,trace,pcm,turns,held,quiet){
   const {rate,events,blocks,issues,media}=trace,frames=blocks*block
   assert.deepEqual(issues,[])
   const first=(kind,field,value)=>{
@@ -383,7 +454,11 @@ function analyse(name,trace,pcm,turns,held){
     assert(e,'missing '+value)
     return e
   }
-  const submit=first('pointerup','id','answer-submit'),next=first('pointerup','id','nobody-next')
+  // The measured prompt is the last one: its submit carries the 'stadium' trial, and its Next follows.
+  const submit=events.find(v=>v.kind==='pointerup'&&v.id==='answer-submit'&&v.trial==='stadium')
+  assert(submit,'missing stadium submit')
+  const next=events.find(v=>v.kind==='pointerup'&&v.id==='nobody-next'&&v.ms>submit.ms)
+  assert(next,'missing final Next')
   const entry=first('pointerup','id','friend-entry'),owner=first('view','view','friend-owner')
   const starts=events.filter(e=>e.kind==='start'&&e.ms>=submit.ms)
   const keys=starts.filter(e=>e.ms>=entry.ms&&e.name.startsWith('key-'))
@@ -401,17 +476,25 @@ function analyse(name,trace,pcm,turns,held){
   }
   assert(submit.at>0&&submit.ms<next.ms&&next.ms<entry.ms&&owner.at<frames-rate*.7)
   assert(peak('mix',submit.at)>0,'mix missing')
-  assert(!media.some(x=>/^(key-|score-lands|many-hands)/.test(x)),'effect bypassed Web Audio')
-  const room=starts.filter(x=>family(x.name)==='many-hands')
-  const scores=starts.filter(x=>family(x.name)==='score-lands')
+  assert(!media.some(x=>/^(key-|score-lands|many-hands|great-hit|nobody-|plunge-|ping$)/.test(x)),'effect bypassed Web Audio')
+  // The answer cue belongs to the player's own submit: nobody tapped the sub or the hint.
+  check(!events.some(e=>e.id==='odd-sonar'||e.id==='rare-hint'),'sonar or hint tapped')
+  check(!starts.some(x=>['many-hands','nobody','great-hit'].includes(family(x.name))),'legacy arena voice in a dive')
+  const room=starts.filter(x=>family(x.name)==='plunge')
+  const sonar=starts.filter(x=>x.name==='ping')
+  const podium=starts.filter(x=>family(x.name)==='score-lands')
   if(off){
-    check(!keys.length&&!room.length&&!scores.length&&['keys','crowd','stamp','paper'].every(k=>!peak(k,submit.at)),'effects off leaked')
+    check(!keys.length&&!room.length&&!sonar.length&&!podium.length&&['keys','crowd','stamp','paper'].every(k=>!peak(k,submit.at)),'effects off leaked')
   }else{
-    check(room.length===(name==='pending'?0:1),'crowd count')
-    const expectedScores=name==='normal'?2:cold||['overlap','podium','cancel'].includes(name)?1:0
-    check(scores.length===expectedScores,'score count '+scores.length)
-    if(name==='normal')check(scores[0]?.ms<next.ms&&scores[1]?.ms>next.ms,'arena and podium timing')
-    check(!starts.some(i=>i.ms>=entry.ms&&/^(many-hands|hand-raised|score-|level-up|great-hit|good-hit|miss|nobody-)/.test(i.name)),'late reward or arena')
+    check(room.length===1,'wake count '+room.length)
+    // Only a Next after 530 ms lets the ping start: normal waits, overlap waits for it.
+    check(sonar.length===(name==='normal'||name==='overlap'?1:0),'sonar count '+sonar.length)
+    check(sonar.every(x=>x.ms<next.ms&&x.at-room[0].at>=rate*.45),'ping after the wake, before Next')
+    const podiumCount=quiet?0:['normal','podium','cancel'].includes(name)||cold?1:0
+    check(podium.length===podiumCount,(quiet?'quiet ':'')+'podium count '+podium.length)
+    check(podium.every(x=>x.ms>next.ms),'podium after Next')
+    if(name==='normal')check(sonar[0]?.ms<next.ms&&(quiet||podium[0]?.ms>next.ms),'sonar and podium timing')
+    check(!starts.some(i=>i.ms>=entry.ms&&/^(many-hands|hand-raised|score-|level-up|great-hit|good-hit|miss|nobody-|plunge-|ping$)/.test(i.name)),'late reward or arena')
   }
   const tails={}
   function stopped(layer,v,boundary){
@@ -423,19 +506,24 @@ function analyse(name,trace,pcm,turns,held){
     check(stop&&stop.until-stop.at<=rate*.05&&end<=stop.until+128&&tails[layer]<=90,layer+' continued '+tails[layer]+' ms')
   }
   if(name==='quick'||name==='overlap')stopped('crowd',room[0],next)
-  if(name==='overlap')stopped('stamp',scores[0],next)
-  if(name==='podium')stopped('stamp',scores[0],entry)
+  if(name==='overlap')stopped('stamp',sonar[0],next)
+  if(name==='podium'&&!quiet)stopped('stamp',podium[0],entry)
   if(pending||cold){
     const unlock=events.find(x=>x.kind==='unlock')
-    assert(unlock&&held.size,'no held response')
+    const idle=name==='pending-podium'&&quiet
+    assert(unlock&&(held.size||idle),'no held response')
     if(pending){
-      assert(held.has('score-lands')&&(name!=='pending'||held.has('many-hands')))
-      const voice=first('reserve','trial',name==='pending'?'accent':'landing')
-      assert.equal(voice.view,name==='pending'?'nobody-next':'results','wrong screen held')
-      const ready=events.filter(v=>v.kind==='decoded'&&v.name.startsWith('score-lands-')&&v.ms>unlock.ms)
-      if(name==='pending')assert(events.some(x=>x.kind==='decoded'&&x.name.startsWith('many-hands')&&x.ms>unlock.ms),'crowd never decoded')
-      assert(ready.length>=3&&ready.at(-1).ms-voice.ms<240,'pending test missed normal score window')
-      check(!starts.some(x=>x.voice===voice.voice)&&!peak('stamp',unlock.at),'pending score escaped')
+      if(idle){
+        // Quiet dive Results: no landing is ever allocated or heard.
+        check(!events.some(x=>x.trial==='landing'&&x.kind==='reserve')&&!peak('stamp',next.at),'quiet score landed')
+      }else{
+        assert(name==='pending'?held.has('ping'):held.has('score-lands'),'missing held voice')
+        const voice=first('reserve','trial',name==='pending'?'accent':'landing')
+        assert.equal(voice.view,name==='pending'?'nobody-next':'results','wrong screen held')
+        const ready=events.filter(v=>v.kind==='decoded'&&(name==='pending'?v.name==='ping':v.name.startsWith('score-lands-'))&&v.ms>unlock.ms)
+        assert(ready.length>=(name==='pending'?1:3)&&ready.at(-1).ms-voice.ms<240,'pending test missed normal window')
+        check(!starts.some(x=>x.voice===voice.voice)&&!peak('stamp',unlock.at),'pending voice escaped')
+      }
     }else{
       assert(held.has('key-card')||held.has('key-catch')&&held.has('key-slip'),'missing held pair')
       const pick=events.find(v=>v.kind==='click'&&v.id.startsWith('friend-pick-'))

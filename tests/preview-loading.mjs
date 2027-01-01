@@ -17,22 +17,22 @@ const judgeFile=arg('judge')
 const out='.cache/quality/claude/preview-loading/'+port+'-'+Date.now()
 if(!judgeFile)await mkdir(out,{recursive:true})
 
-// Large parts each preview draws over the terrace, by asset name, with repeats counted.
-// The first set is ArcadeDisplay on 8691; later sets are the 8693/8699 candidates' art where it differs.
-// Scale on 8699 shows one poster (paw-start, or paw-rest with reduced motion) or the paw-tap strip.
+// Count repeated parts. Oddsea draws its submarine directly in GamePreview.
+// The other seven ArcadeDisplay previews still need their terrace.
+const sub='dive/sub'
 const wheels=['games/dial','games/dial','games/dial','games/locked','games/locked']
 const sets={
-  nobody:[['divine/bravo','divine/respect','divine/wow']],scale:[['scale/ball','scale/cat'],['games/paw-start'],['games/paw-tap'],['games/paw-rest']],perfect:[['games/stopwatch']],
+  nobody:[[sub]],scale:[['scale/ball','scale/cat'],['games/paw-start'],['games/paw-tap'],['games/paw-rest']],perfect:[['games/stopwatch']],
   touchdown:[['games/parachute','touchdown/pin']],lockpick:[['games/vault',...wheels],['games/display-vault',...wheels]],
   line:[['games/slate','games/chalk']],lasso:[['games/rope']],top:[['games/scales','scale/duck','scale/mug'],['games/balance']]}
 const parts=Object.fromEntries(Object.entries(sets).map(([g,v])=>[g,[...new Set(v.flat())]]))
 // Picker symbols. A placeholder may show its own game's symbol, never another game's.
 // games/miniatures is one sheet; the sampler names the visible cell as games/miniatures#<index>.
-const symbols={nobody:'icons/hand',lockpick:'games/locked',scale:'scale/cat',touchdown:'games/parachute',
+const symbols={nobody:sub,lockpick:'games/locked',scale:'scale/cat',touchdown:'games/parachute',
   lasso:'games/rope',line:'games/chalk',perfect:'games/stopwatch',top:'games/scales'}
-const cells=['nobody','scale','touchdown','lasso','line','perfect','top','respect','wow']
-const titles={nobody:'Nobody Said That',lockpick:'Lockpick',scale:'To Scale',touchdown:'Touchdown',lasso:'Lasso',line:'One Line',perfect:'Perfect',top:'Top That'}
-const late=['games/vault','games/display-vault','divine/wow','touchdown/pin','realm/atlas/valley-0','realm/deck-0','games/paw-tap']
+const cells=['archive','scale','touchdown','lasso','line','perfect','top','respect','wow']
+const titles={nobody:'Oddsea',lockpick:'Lockpick',scale:'To Scale',touchdown:'Touchdown',lasso:'Lasso',line:'One Line',perfect:'Instinct',top:'Top That'}
+const late=['games/vault','games/display-vault',sub,'touchdown/pin','realm/atlas/valley-0','realm/deck-0','games/paw-tap']
 const SLOW={offline:false,latency:150,downloadThroughput:1.6e6/8,uploadThroughput:7.5e5/8}
 const assetName=u=>{const m=decodeURIComponent(u).match(/\/assets\/(?:assets\/)?(.+?)(?:\.[0-9a-f]{32})?\.(webp|png|jpg|svg)(\?|$)/);return m?m[1]:null}
 
@@ -94,7 +94,8 @@ function sampler(){
   requestAnimationFrame(sample)
 }
 
-const owner=n=>n.startsWith('games/miniatures#')?[cells[+n.split('#')[1]]]:
+const owner=n=>n.startsWith('divine/')||n==='icons/hand'?['archive']:
+  n.startsWith('games/miniatures#')?[cells[+n.split('#')[1]]]:
   Object.keys(parts).filter(g=>parts[g].includes(n)||symbols[g]===n||(g==='lockpick'&&n==='svg/vault-mark'))
 const base=n=>n.startsWith('realm/atlas/valley')||n.startsWith('realm/deck')
 // How many of a set's parts are visible, counting repeats.
@@ -102,6 +103,12 @@ const have=(set,shown)=>{const pool=[...shown];let k=0;for(const w of set){const
 // Classify one sampled frame for the selected game.
 function judge(l,game){
   const shown=l.pieces.filter(x=>x[1]).map(x=>x[0])
+  if(game==='nobody'){
+    const wrong=shown.filter(n=>n!==sub)
+    const count=shown.length-wrong.length
+    return {complete:count===1&&!wrong.length,hollow:count>1,wrong:wrong.length?wrong:null,
+      placeholder:false,empty:!shown.length}
+  }
   const counts=sets[game].map(set=>[have(set,shown),set.length])
   const full=counts.some(([k,n])=>k===n),some=counts.some(([k])=>k>0)
   const wrong=shown.filter(n=>!base(n)&&owner(n).length&&!owner(n).includes(game))
@@ -153,15 +160,16 @@ try{
     const id=k=>p.getByTestId(k)
     const dismiss=async()=>{if(await id('network-notice').isVisible().catch(()=>false))await id('network-notice').tap().catch(()=>{})}
     const selected=()=>p.evaluate(()=>document.querySelector('[data-testid^=pick-][aria-pressed=true]')?.dataset.testid.slice(5))
-    // Complete and still: every large part and the terrace visible, with the same boxes for 12 frames.
-    const settle=(game,timeout)=>p.waitForFunction(([options])=>{
+    // Require 12 frames of this selection, even when switching between cached games.
+    const settle=(game,timeout)=>p.waitForFunction(([game,options])=>{
       const l=window.__log,n=12
       if(l.length<n)return false
       const tail=l.slice(-n),key=x=>JSON.stringify([x.terrace,x.pieces.filter(q=>q[1]).map(q=>q[0]+q[2])])
       const shown=tail[0].pieces.filter(q=>q[1]).map(q=>q[0])
       const full=options.some(set=>{const pool=[...shown];return set.every(w=>{const i=pool.indexOf(w);if(i<0)return false;pool.splice(i,1);return true})})
-      return full&&shown.some(s=>s.startsWith('realm/atlas/valley')||s.startsWith('realm/deck'))&&tail.every(x=>key(x)===key(tail[0]))
-    },[sets[game]],{timeout,polling:'raf'}).then(()=>true,()=>false)
+      const backdrop=game==='nobody'?shown.length===1:shown.some(s=>s.startsWith('realm/atlas/valley')||s.startsWith('realm/deck'))
+      return full&&backdrop&&tail.every(x=>x.pick===game&&key(x)===key(tail[0]))
+    },[game,sets[game]],{timeout,polling:'raf'}).then(()=>true,()=>false)
     async function deck(game){
       const l=await p.evaluate(()=>window.__log.at(-1))
       const terrace=l.terrace??l.pieces.find(x=>x[1]&&x[0].startsWith('realm/atlas/valley'))?.[2]??null
@@ -191,11 +199,11 @@ try{
       }
       for(const g of order){
         await pick(g)
-        if(scenario==='late'&&(g==='lockpick'||g==='touchdown')){await p.waitForTimeout(400);await p.screenshot({path:out+'/'+tag+'-'+g+'-late.png'})}
+        if(scenario==='late'&&(g==='lockpick'||g==='touchdown'||g==='nobody')){await p.waitForTimeout(400);await p.screenshot({path:out+'/'+tag+'-'+g+'-late.png'})}
         const ok=await settle(g,scenario==='normal'?6000:40000)
         if(!ok)fail(tag,g+' never complete and still')
         await deck(g)
-        if(g==='touchdown'&&ok)await p.locator('[data-testid=play-preview]').screenshot({path:out+'/'+tag+'-touchdown.png'})
+        if((g==='touchdown'||g==='nobody')&&ok)await id('play-preview').screenshot({path:out+'/'+tag+'-'+g+'.png'})
       }
       // Rapid picker: seven Next taps 90 ms apart, then five strip taps 120 ms apart.
       await p.evaluate(()=>window.__taps.push([performance.timeOrigin+performance.now(),'phase:rapid']))
@@ -244,7 +252,7 @@ for(const run of judgeFile?[]:report.runs){
         if(!parts[l.pick])continue
         s.frames++
         for(const n of new Set(l.loading??[]))s.drawnWhileLoading[n]=(s.drawnWhileLoading[n]??0)+1
-        if(l.title!==null&&titles[l.pick]&&l.title!==titles[l.pick])s.titleMismatch++
+        if(l.title!==titles[l.pick])s.titleMismatch++
         const j=judge(l,l.pick)
         if(j.hollow){hollow++;s.hollow++;s.hollowByGame[l.pick]=(s.hollowByGame[l.pick]??0)+1}
         if(j.wrong){wrong++;s.wrong++;s.wrongNames.push(l.pick+':'+j.wrong.join('+'))}

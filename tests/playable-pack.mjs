@@ -101,10 +101,16 @@ for (const name of selected.length?selected:Object.keys(engines)){
      await tap('#go')
      reset='#game[data-phase="result"] #go';ready='#game[data-phase="aim"] #again'
     }else if(id==='discovery'){
+     assert.equal(await page.textContent('.brand span'),'Oddsea')
+     assert.equal(await page.textContent('#metres'),'0')
+     assert.match(await page.textContent('#progress'),/1 \/ 5$/)
      await page.fill('#word','air fryer')
      await press('Enter')
      assert.equal(await page.textContent('#status strong'),'Air fryer')
-     assert.equal(await page.getAttribute('#scene','data-mood'),'ovation')
+     assert.equal(await page.getAttribute('#scene','data-depth'),'54')
+     assert.equal(await page.textContent('#metres'),'54')
+     assert(await page.locator('#word').isHidden())
+     assert.equal(await page.textContent('#next'),'Descend')
      assert.match(await page.textContent('#status output'),/100 − 46 = 54/)
      reset='#play:has(#status strong) #next';ready='#word'
     }else{
@@ -121,11 +127,21 @@ for (const name of selected.length?selected:Object.keys(engines)){
     await tap(reset)
     await page.locator(ready).waitFor()
     await page.locator(reset).waitFor({state:'hidden'})
-    if(id==='discovery')assert.match(await page.textContent('#progress'),/2 \/ 37$/)
+    if(id==='discovery'){
+     assert.match(await page.textContent('#progress'),/2 \/ 5$/)
+     assert.equal(await page.textContent('#metres'),'54')
+     assert.equal(await page.inputValue('#word'),'')
+     assert.equal(await page.locator('#status strong').count(),0)
+    }
     await check('replay')
     await page.setViewportSize({width:390,height:844})
     await page.reload()
     assert.equal(page.url(),url)
+    if(id==='discovery'){
+     assert.equal(await page.textContent('#metres'),'0')
+     assert.match(await page.textContent('#progress'),/1 \/ 5$/)
+     assert(await page.locator('#word').isVisible())
+    }
     await check('reload')
     visited.push({name,id,sha256,sizes})
     console.log(name,id,bytes,'bytes,',sizes.length,'states')

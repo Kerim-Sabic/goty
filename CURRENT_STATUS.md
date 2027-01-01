@@ -1,8 +1,14 @@
 # Witlands playtest status
 
+## 2 January 2027 · Arcade 09
+
+[Oddsea](docs/oddsea.md) opens on a full-screen reef. Five different questions take you down to a sunken city. Each question locks one answer. **Quick dip** plays one question. Older tickets keep their original scoring. The [local launcher](README.md#play-on-this-computer) prints the address to open.
+
+[See the dive](README.md#oddsea) for the five drops, running depth and final grade. The original game key remains in save files and links. The offline preview uses eight fixed dives. Device testing, player feedback and [release work](NEEDED.md) remain open.
+
 ## 1 January 2027 · Arcade 07
 
-The [current game](docs/arcade-06.md) keeps the three-answer rules from Arcade 06. One more repair keeps the full save warning on screen after keyboard focus returns. On large-text Serbian at 320 × 568, the previous version pushed 119 pixels of that message out of view. In the [two-tab check](docs/account-journey.md#one-device-two-tabs) the full warning was visible and the newer local progress survived a reload in all four browser and language profiles.
+This [earlier build](docs/arcade-06.md) kept the three-answer rules from Arcade 06. One more repair keeps the full save warning on screen after keyboard focus returns. On large-text Serbian at 320 × 568, the previous version pushed 119 pixels of that message out of view. In the [two-tab check](docs/account-journey.md#one-device-two-tabs) the full warning was visible and the newer local progress survived a reload in all four browser and language profiles.
 
 ## 1 January 2027 · Arcade 06
 

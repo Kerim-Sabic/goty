@@ -24,11 +24,12 @@ npm run playtest
 
 ## Try the arcade
 
-- **Play → Nobody Said That → Endless** gives you one question. Choose an answer before time runs out. Lower estimated hands earn more points. Try the field note on the reveal. **Find three** lets you keep looking after the score is locked. Look for it on the connected result screen or the offline reveal.
+- **Play → Oddsea → Endless** starts on **Dive**. Press **Play endless** to explore the reef, twilight zone and sunken city. You get five different questions. The first accepted answer locks each one. Rarer answers take you deeper, one metre per point. Each drop can reach 99 m, for a limit of 495 m across the five stops. Your round grade is the average of the five scores, rounded to a whole number out of 100.
+- For one question, tap **Dive** to switch to **Quick dip**, then press **Play endless**. Tap **Quick dip** to switch back before starting. Both choices are under Endless. **Daily** is separate.
 - **Play → Instinct → Daily** combines five perception trials. Afterwards you can practise one skill. For a specific target, add `?instinct=create&seed=137&locale=en` to the address. Try `?instinct=landing&seed=8&locale=en` for the disappearing ball.
 - Open the game list in **Play** to select a difficulty, mark favourites, or start **Cluefall**, **Compare sizes** or one of 16 Instinct trials. To narrow Touchdown to a region, select it on Play before opening the list.
 - Select **Choose a trial → Circle** for a single freehand challenge. Draw around the dot through the gold diamond. You can switch to **Points** and place vertices. Close the loop before you lock it in. For the same target on another screen, use `?instinct=circle&seed=137&locale=en`.
-- In **Nobody Said That**, try *šupeljka* on a musical instrument question or *kuvalo* on a kitchen equipment question. You can confirm more specific answers under a broader name. Your original score stays fixed when you try **Find three**.
+- To try the same **Oddsea** dive twice, add `?game=nobody&mode=endless&difficulty=easy&locale=en&seed=557&edition=discovery-1&variant=dive-1` to the printed address. Start with *kuvalo* in the kitchen. On the instrument question try *bisernica*. Check that the depth stays put until you confirm *Tamburica*. Older challenge links keep their original rules.
 - Shared Dailies change at midnight UTC. The local host uses the new game editions, with the spaced To Scale calendar starting on January 2, 2027. Existing friend rooms use the original games except for the scheduled To Scale revision.
 
 ## Practise without changing your campaign

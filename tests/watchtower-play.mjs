@@ -9,7 +9,8 @@ const base=process.env.GAME_URL,before=process.argv.includes('--before')
 assert.ok(/^http:\/\/127\.0\.0\.1:\d+\/$/.test(base)&&new URL(base).href===base)
 if(before)assert.equal(new URL(base).port,'8655')
 const player='traveller'
-const titles={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
+// The watchtower describes the map game. Its saved ID stays 'nobody'.
+const titles={scale:'To Scale',nobody:'Oddsea',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
 function previews(w){
  return w.tiles.flatMap(({id})=>{
    const {visible,game,score}=inspectHex(w,w.players[player].crew,id)
@@ -134,6 +135,8 @@ try{for(const [locale,size,width,height] of [['sr',169,568,234],['en',91,320,568
    assert.equal(w.crews[0].gold,12)
    const list=previews(w),old=nextHex(w,player)
    assert.ok(list.length>2&&list.some(t=>t.id===old))
+   // The larger fixture covers Oddsea in both the next scout hint and the compact status.
+   if(!before&&size===169)assert.ok(list.some(t=>t.game==='nobody'),'missing Oddsea preview')
    const check=async i=>{
      const pos=i<0?compare:(i+1)+'/'+list.length
      const offer=list[(i+1)%list.length]

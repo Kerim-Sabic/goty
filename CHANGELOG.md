@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2027-01-02 · Oddsea
+
+- Pilot a submarine through [five different questions](docs/oddsea.md). Lock one answer on each. Choose **Quick dip** for a single question. The previous three-answer challenge has ended.
+- Watch the reef fade into twilight, follow the rays toward the ruins and tap the sub to hear the echo. Calm mode skips the motion.
+- See your depth in metres and your grade out of 100. A friend can try to [guess your strongest answer](docs/nobody-friend.md) after a guest dive.
+- Play eight fixed dives in the [offline preview](creative/playable/README.md) or try [the recorded route](README.md#oddsea) in the game.
+
 ## 2027-01-01 · Pip’s three-answer challenge
 
 - Try a second and third answer in [Nobody Said That](docs/arcade-06.md). A rare idea earns its own reaction. All 66 prompts have two clues in each language. Find regional names for tools, food, plants and instruments.

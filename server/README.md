@@ -6,8 +6,9 @@ Siege. The app sends moves. The server owns seeds, time, scores, banners and cap
 Nothing here is deployed. No remote project was touched.
 
 The current client expects protocol 2 in the `hello` response. Deploy the app and
-play function together. Nobody Said That uses rules `2026-12-31.2` for short
-names and misspellings across related lists. A mismatched client clears its
+play function together. Oddsea keeps the game ID `nobody`. Archived rounds without an
+edition retain their original matcher, including `2026-12-31.2` for short names
+and misspellings across related lists. A mismatched client clears its
 online view and displays an update prompt before asking for a round.
 
 ## Files
@@ -72,8 +73,33 @@ Set an override when you run `tools/host.mjs` directly. `npm run playtest` remov
 | Touchdown | `africa`, `asia`, `europe`, `north-america`, `south-america`, `oceania` | Endless, duel |
 | Perfect | `calm` | Endless, duel |
 | Perfect | `range-1`, `range-2`, each also with `-calm` | Endless |
-| Nobody Said That | `day` | all |
-| Nobody Said That | a field variant | Endless |
+| Oddsea (`nobody`) | `dive-1` | Endless, five questions |
+| Oddsea (`nobody`) | `day` | Client presentation only. Quick dip uses one Endless question. |
+| Oddsea (`nobody`) | `field-1`, `field-2`, `field-3` | Endless, one question |
+
+### Oddsea on a current client
+
+The default **Dive** is a client choice. When `hello.discoveryDive` is `dive-1`, the
+client requests `round.start` with `game: "nobody"`, `mode: "endless"`,
+`variant: "dive-1"` and `discovery-1` in `supports.editions`. The ticket keeps
+both stamps. Offline play uses the same dive. With an older host the client
+falls back to the latest advertised field list or the base round.
+
+**Quick dip** keeps `day` on the client and omits the variant from the start
+request. A plain Endless request still deals one question. Neither choice
+changes Daily, duels, War or rooms. Replay the original ticket and snapshot
+without upgrading archived variants.
+
+For a dive, [the edition](../packages/game-core/rare.ts) deals five distinct
+prompts using the Field 3 vocabulary. Send five ordered `{id, text, ms}` records
+in `moves.answers`, one accepted answer per prompt or `text: null` for zero.
+The server rejects a `tries` list on a dive. The sum of the five scores is
+depth in metres (0–500). The server returns the rounded mean (0–100) as
+`score`. The client sends neither depth nor grade.
+
+Run `node --no-warnings --max-old-space-size=256 tests/discovery-dive.test.mjs`
+and then `node --no-warnings --max-old-space-size=256 tests/dive-server.test.mjs`
+to check the deal, refusals and settlement in memory.
 
 ## What the server enforces
 
@@ -82,9 +108,14 @@ Set an override when you run `tools/host.mjs` directly. `npm run playtest` remov
 - **A key settles once.** Sending it again returns the stored result with `repeat: true`.
 - **Daily**: UTC day, seed `dailySeed(game, day)`, medium, no variant, one per player and
   game. It locks when dealt. One that ran out counts for nothing.
-- **Nobody Said That** is scored against answer counts frozen at UTC midnight. The ticket
-  carries them. Reports ("my answer should count") are capped at 20 a day and exported
-  per finished day with `play_disputes(day)` in the format `tools/calendar.mjs` imports.
+- **Oddsea** tickets carry answer counts frozen at UTC midnight. Discovery counts use
+  `d1.<prompt>` across variants and stay separate from legacy counts. Missing-answer
+  reports retain the vocabulary stamp, e.g. `d1.dive-1.workshop`. Quick dip
+  reports must omit the presentation flag `day` and use the base edition key
+  `d1.<prompt>`. The cap is 20 reports per player per UTC day. For finished
+  days `play_disputes(day)` exports both formats.
+  Use the [offline review guide](../docs/review-discovery.md) for sanitized
+  Discovery fixtures. `tools/calendar.mjs` skips Discovery reports.
 - **War** uses `world.ts` only. A banner is spent by any legal attempt, also one that ran
   out. Of two attackers on one hex only the first write lands; the other is retried on
   the new realm and answers `stale: true` with the banner kept. A crew sees only what

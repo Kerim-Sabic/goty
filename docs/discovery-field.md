@@ -1,14 +1,14 @@
-# Nobody Said That · Regional answers
+# Oddsea · Regional answers
 
-Try **Play → Nobody Said That → Endless**. Fresh guest play and hosts advertising `hello.discoveryLocal` use `field-3` of `discovery-1`. Earlier hosts offering `hello.discoveryInstruments` use `field-2`. Hosts advertising only `hello.discoveryField` still use `field-1`. The same choice is kept through the reveal, Find three, replay and settlement. This does not change a past result, the shared Daily, duels, War, raids or older tickets.
+Fresh guests and hosts offering `hello.discoveryDive` play a [five-question dive](oddsea.md) on the `field-3` vocabulary. A host offering only `hello.discoveryLocal` uses the single-question `field-3` round. Earlier hosts can offer `field-2` through `hello.discoveryInstruments` or `field-1` through `hello.discoveryField`. A saved round retains its vocabulary. Daily and competitive play keep the rules on their own tickets.
 
-## A round with Pip
+## What changes a score
 
-Try the kitchen question in English with an empty player sample. **Spoon** gets 32. Ask Pip for a clue, then try **air fryer** for 54 and **džezva** for 84. The reveal names it *cezve* in English. Another spelling of the same vessel cannot take a second slot. Salt is an ingredient, while a salt shaker is equipment.
+For the English kitchen question, three separate opening plays with the same empty sample illustrate the range. **Spoon** earns 32 points, **air fryer** 54 and **džezva** 84. The game recognizes the last one as *cezve*. A salt shaker is equipment. Salt belongs with ingredients.
 
-Each of the 66 questions has two clues in each language. A timed try lasts 20 seconds. In Calm you can take your time. Keep the best answer whenever you like. If the next answer scores lower or time runs out, you keep the higher score. **Finish & compare** closes the attempts and shows five alternatives. **Find three** then offers unscored practice with that same question.
+Each of the 66 questions has two clues in each language. A timed question lasts 20 seconds. Calm removes the clock. After a match, **Other answers** shows five alternatives. Only unlisted words or an unconfirmed spelling leave the question open.
 
-The server checks the distinct identities, order and timing of each try. It recomputes the highest score and keeps the earliest answer on a tie. Only the first accepted identity contributes to later popularity estimates. Daily and competitive play retain one answer per prompt.
+The server checks each prompt in order against the saved vocabulary and sample. A dive rejects attempts to submit extra picks. A prior ticket that supported several tries still settles under its original rules. Historical rounds only contribute the first accepted identity to later popularity estimates.
 
 The [recall ratings](../packages/game-core/recallRatings.ts) cover 2,137 entries across 44 prompts. Editors rated how readily each answer might come to mind for its question. Where regional recall differs, there are separate English and shared Bosnian, Croatian and Serbian ratings. These are estimates. With no player sample, all 37 Easy prompts now offer at least six different scores in each language. The earlier version gave 19 of those prompts three scores or fewer.
 

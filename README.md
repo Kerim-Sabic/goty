@@ -2,7 +2,7 @@
   <a href="#play-on-this-computer"><img width="100%" src="docs/readme/witlands.png" alt="Witlands — Your mind builds worlds. Pip looks out over Petalreach."></a>
 </p>
 
-<p align="center"><strong>Find an answer nobody else thought of. Land a blind jump. Build a floating island.</strong></p>
+<p align="center"><strong>Dive for rare answers. Land a blind jump. Build a floating island.</strong></p>
 <p align="center">
   <a href="#play-on-this-computer"><strong>Play</strong></a> ·
   <a href="#pick-a-game">Games</a> ·
@@ -14,12 +14,12 @@
 Witlands is a puzzle arcade for one player, two friends sharing a screen, or a crew. Pick a game and chase a personal best. If you want a longer expedition, take what you learn back to Petalreach.
 
 <p align="center">
-  <a href="#nobody-said-that"><img src="docs/readme/nobody.png" width="31%" alt="Pip asks for a kitchen tool, appliance or vessel. The first of three tries is ready."></a>
+  <a href="#oddsea"><img src="docs/readme/nobody.png" width="31%" alt="A yellow submarine waits over a coral reef. Name a kitchen tool to descend."></a>
   <a href="#pick-a-game"><img src="docs/readme/angle.png" width="31%" alt="Instinct asks you to make 137 degrees on a full-circle dial."></a>
   <a href="#petalreach"><img src="design-log/summit-realms/Petalreach.png" width="31%" alt="Petalreach, with cherry trees, a knight and the captured Grove."></a>
 </p>
 
-<p align="center"><sub>Nobody Said That &nbsp; · &nbsp; Instinct &nbsp; · &nbsp; Petalreach</sub></p>
+<p align="center"><sub>Oddsea &nbsp; · &nbsp; Instinct &nbsp; · &nbsp; Petalreach</sub></p>
 
 ## Play on this computer
 
@@ -50,28 +50,35 @@ To request a port, run `npm run playtest -- 8764`. The launcher also prints a sh
 
 > **Local playtest** · Progress stays in that browser profile at that address. For a second seat, use a different browser profile on the same computer and port. Restarting the host ends shared matches. The preview uses an in-memory server with live accounts and checkout disabled. [Playtest guide](store/PLAY.md) · [Configuration](docs/environment.md)
 
-## Nobody Said That
+## Oddsea
 
-**Name a kitchen tool, appliance or vessel.** Give yourself a moment before opening the example.
+**How deep can you get on five answers?** A yellow sub hangs just below the surface. In the example dive, the first question asks for a kitchen tool, appliance or vessel. A spoon will get you moving. A *cezve*, the little pot used to brew Turkish coffee, can take you much deeper.
+
+Choose **Play → Oddsea → Endless**. One answer locks in per question. A rarer answer takes you farther, with one metre for every point. Tap the sub to send a sonar pulse or use **Clue** for a different way into the question. **Quick dip** plays a single question.
+
+For the kitchen opening, append `?game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant=dive-1&locale=en&solo=1` to the local address. In Settings, choose English, Bosanski, Hrvatski or Српски.
 
 <details>
-<summary>See how one round went</summary>
+<summary><strong>See the five answers from a 371 m dive</strong></summary>
 
-| Try | Answer | Rarity points | Best so far |
-| ---: | --- | ---: | ---: |
-| 1 | Spoon | 32 | 32 |
-| 2 | Air fryer | 54 | 54 |
-| 3 | Džezva, recognized as *cezve* in English | 84 | **84** |
+<p align="center">
+  <img src="docs/readme/twilight.png" width="41%" alt="The submarine in twilight after the second drop.">
+  <img src="docs/readme/city.png" width="41%" alt="The submarine reaches the sunken city on the fifth answer.">
+</p>
 
-This is a real English web playthrough with the starting estimates. The score depends on the question, language and frozen answer sample. Editorial ratings and available page views supply the starting estimate. Only the first accepted answer contributes to future samples.
+| Stop | Question | Answer | Drop | Depth |
+| ---: | --- | --- | ---: | ---: |
+| 1 | Kitchen equipment | Cezve | 84 m | 84 m |
+| 2 | A chemical element | Neon | 43 m | 127 m |
+| 3 | An animal that can grow horns | Yak | 64 m | 191 m |
+| 4 | A UN member state | Palau | 96 m | 287 m |
+| 5 | A seasoning or herb | Anise | 84 m | **371 m** |
+
+The arcade records the rounded average, **74/100**. This English guest run used the starting estimates. Rarity depends on the prompt, language and any answer sample saved with the round.
 
 </details>
 
-Choose **Play → Nobody Said That → Endless**. Keep your first answer or try to beat it twice. Pip can suggest a different way to think about the question. Your best score survives a weaker guess or a timeout. **Finish & compare** closes the attempts and reveals five other answers.
-
-Try the same kitchen round by appending `?game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant=field-3&locale=en` to the local address. Switch the language to **English**, **Bosanski**, **Hrvatski** or **Српски** in Settings.
-
-[How Pip reacts](docs/arcade-06.md) · [Regional vocabulary](docs/discovery-field.md) · [How to review a missing answer](docs/review-discovery.md) · [Scoring and replay](docs/gameplay-editions.md)
+[Dive guide](docs/oddsea.md) · [Regional vocabulary](docs/discovery-field.md) · [Missing answers](docs/review-discovery.md) · [Scoring and replay](docs/gameplay-editions.md)
 
 ## Pick a game
 
@@ -79,7 +86,7 @@ Choose from eight games in **Play**. The full list also includes Cluefall, indiv
 
 | Game | Your move |
 | --- | --- |
-| [Nobody Said That](#nobody-said-that) | Find a valid answer that few people would think of. |
+| [Oddsea](#oddsea) | Pilot a sub through the reef, twilight and a sunken city. |
 | [Instinct](docs/instinct-circle.md) | Recreate an angle, predict a disappearing ball or draw a circle. Practise any of 16 trials. |
 | [To Scale](docs/scale-sequence.md) | Resize an object from a visual reference, then compare it with the real measurement. |
 | [Touchdown](docs/atlas-edition.md) | Steer a landing toward one of 156 destinations. Use the distance and bearing to improve. |
@@ -105,7 +112,7 @@ The first size challenge pairs Pip with a football. Adjust the object, lock it i
 
 **Map** connects [six realms](design-log/summit-realms/). Choose a [wardrobe collection](design-log/realm-wardrobe/README.md), inspect discoveries in the Atlas or scout a [frontier](design-log/frontier/README.md) in the 28-day campaign. Settings includes Calm, larger text, reduced motion and separate feedback controls.
 
-**Play together** · In local Endless, finish Nobody Said That and choose [Guess mine](docs/nobody-friend.md) on Results. Seal a decoy beside your answer and pass the phone. For a longer contest, invite a second player to a duel or open Crew for Siege and [Saturday battles](design-log/crew-battles/README.md).
+**Play together** · As an offline guest, finish an Easy Oddsea dive and choose [Guess mine](docs/nobody-friend.md) on Results. Seal a decoy beside your strongest answer and pass the phone. For a longer contest, invite a second player to a duel or open Crew for Siege and [Saturday battles](design-log/crew-battles/README.md).
 
 [Mastery](design-log/shared-mastery/README.md) · [Night lighting](design-log/atmosphere/README.md) · [Spoiler-free sharing](design-log/moment-reveal/README.md) · [Offline recovery](docs/retry-timing.md)
 

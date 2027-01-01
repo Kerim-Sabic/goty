@@ -6,6 +6,7 @@ import {recallRating} from '../packages/game-core/recallRatings.ts'
 import {checkEncore} from '../packages/game-core/nobodyEncore.ts'
 import easyCues from '../content/nobody/discovery/sparks.json' with {type:'json'}
 import plusCues from '../content/nobody/discovery/sparks-plus.json' with {type:'json'}
+import diveNotes from '../content/nobody/discovery/dive-notes.json' with {type:'json'}
 import notes from '../content/nobody/discovery/spotlight.json' with {type:'json'}
 import local from '../content/nobody/discovery/local-spotlight.json' with {type:'json'}
 
@@ -65,6 +66,19 @@ test('regional facts reach their identity in each language and carry a readable 
    for(const locale of languages){
      assert.ok(x.note[locale].length<=80,x.qid)
      assert.equal(discoveryResult({...kitchen,ids:[row.id],locale},0,row.a[locale]).pick.qid,x.qid)
+   }
+ }
+})
+test('a dive fact is keyed to the answer, even across scripts',()=>{
+ const deal=dealDiscovery({...d,seed:96,variant:'dive-1'})
+ assert.equal(diveNotes.length,4)
+ for(const [i,x] of diveNotes.entries()){
+   assert.equal(new URL(x.source).protocol,'https:')
+   const a=discoveryRoster(deal.ids[i+1],deal.variant).find(v=>v.qid===x.qid)
+   assert.ok(a)
+   for(const locale of languages){
+     assert.ok(x.note[locale].length<=78)
+     assert.equal(discoveryResult({...deal,locale},i+1,a[locale]).pick.qid,x.qid)
    }
  }
 })

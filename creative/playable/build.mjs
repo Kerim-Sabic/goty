@@ -12,7 +12,7 @@ const assetRoot = at('assets')
 const titles = new Map(Object.entries({
   line:'One Line', scale:'To Scale', touchdown:'Touchdown',
   top:'Top That', nobody:'Nobody Said That', perfect:'Perfect',
-  angle:'Instinct · Angle', landing:'Instinct · Landing', discovery:'Nobody Said That'
+  angle:'Instinct · Angle', landing:'Instinct · Landing', discovery:'Oddsea'
 }))
 const mime={webp:'image/webp',png:'image/png',ttf:'font/ttf',jpg:'image/jpeg'}
 const sha = bytes=>createHash('sha256').update(bytes).digest('hex')

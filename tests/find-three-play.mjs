@@ -1,9 +1,13 @@
 // Use the marked local in-memory host only. Start a real guest with no injected state.
+// Oddsea has no Find Three on fresh dives: guest and connected Play deal dive-1, one answer
+// per prompt, and a one-question link is a challenge ticket. This journey proves the optional
+// Encore stays absent, while the answer report and one-answer scoring keep working.
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {chromium,webkit} from 'playwright'
 import {discoveryBank,dealDiscovery,discoveryResult,discoveryPanel} from '../packages/game-core/rare.ts'
-import {shownAnswers} from '../packages/game-core/nobodyEncore.ts'
+import {DIVE} from '../packages/game-core/fieldVariant.ts'
+import {points} from '../packages/game-core/common.ts'
 
 const [port,only,single]=process.argv.slice(2)
 assert(/^\d{4,5}$/.test(port))
@@ -49,11 +53,11 @@ async function journey(browser,locale,width,height,server){
   return r.fulfill({response,body:(await response.text()).replace(marker,'')})
  })
  const shot=async label=>page.screenshot({path:out+'/'+tag+'-'+label+'.png'})
- const trial=async term=>{
-  await id('encore-input').fill(term)
-  await tap('encore-check')
+ const squash=t=>t.toLowerCase().replace(/\s+/gu,'')
+ const noEncore=async()=>{
+  for(const k of ['encore-open','result-find-three','encore-input','rare-beat','rare-compare','rare-bank'])
+   assert.equal(await id(k).count(),0,k+' is shown')
  }
- const opener=server?'result-find-three':'encore-open'
  try{
   await page.goto(base+'?locale='+locale)
   await tap('size-plus')
@@ -66,89 +70,84 @@ async function journey(browser,locale,width,height,server){
   await tap('launch')
   await id('answer').waitFor()
   await wait(400)
-  const text=(await page.locator('body').innerText()).toLowerCase().replace(/\s+/gu,'')
-  const category=discoveryBank.find(c=>text.includes(c.question[locale].toLowerCase().replace(/\s+/gu,'')))
-  assert(category,'localized card')
-  if(server){assert.equal(start?.edition,'discovery-1');assert.equal(start.variant,'field-3')}
-  const seed=server?start.seed:1
-  const deal={locale,seed,mode:'endless',difficulty:'easy',variant:'field-3'}
-  const sample=server?dealDiscovery(start,start.snapshot):{...dealDiscovery(deal),ids:[category.id]}
-  assert.equal(sample.ids[0],category.id)
-  // Flag one synthetic miss, then play and settle the same prompt.
-  await id('answer').fill('zzexampleword')
-  await tap('answer-submit')
-  await tap('nobody-report')
+  let round
   if(server){
-   const until=Date.now()+4500
-   while(!flagged&&Date.now()<until)await wait(50)
-   assert.equal(flagged?.status,'pending')
-   assert.equal(await page.evaluate(()=>localStorage.getItem('witlands.disputes.1')),null)
-  }else flagged=await page.evaluate(()=>JSON.parse(localStorage.getItem('witlands.disputes.1')).at(-1))
-  assert.deepEqual([flagged.prompt,flagged.variant,flagged.edition,flagged.text,flagged.locale],
-    [category.id,'field-3','discovery-1','zzexampleword',locale])
-  await page.waitForFunction(()=>document.querySelector('[data-testid="answer"]').value==='')
-  const picks=discoveryPanel(sample,0).picks
-  const low=picks.at(-1)
-  await id('answer').fill(low.name)
+   assert.equal(start?.edition,'discovery-1')
+   assert.equal(start.variant,DIVE)
+   round=dealDiscovery(start,start.snapshot)
+   assert.equal(round.ids.length,5)
+  }else round={...dealDiscovery({locale,seed:1,mode:'endless',difficulty:'easy',variant:DIVE}),ids:[]}
+  const scores=[]
+  for(let i=0;i<5;i++){
+   await id('answer').waitFor()
+   const marquee=squash(await id('arena-marquee').innerText())
+   const category=discoveryBank.find(c=>squash(c.question[locale])===marquee)
+   assert(category,'localized card')
+   if(server)assert.equal(round.ids[i],category.id)
+   else round.ids.push(category.id)
+   if(i===0){
+    // Flag one synthetic miss, then play and settle the same prompt.
+    await id('answer').fill('zzexampleword')
+    await tap('answer-submit')
+    await tap('nobody-report')
+    if(server){
+     const until=Date.now()+4500
+     while(!flagged&&Date.now()<until)await wait(50)
+     assert.equal(flagged?.status,'pending')
+     assert.equal(await page.evaluate(()=>localStorage.getItem('witlands.disputes.1')),null)
+    }else flagged=await page.evaluate(()=>JSON.parse(localStorage.getItem('witlands.disputes.1')).at(-1))
+    assert.deepEqual([flagged.prompt,flagged.variant,flagged.edition,flagged.text,flagged.locale],
+      [category.id,DIVE,'discovery-1','zzexampleword',locale])
+    await page.waitForFunction(()=>document.querySelector('[data-testid="answer"]').value==='')
+   }
+   const low=discoveryPanel(round,i).picks.at(-1)
+   await id('answer').fill(low.name)
+   await tap('answer-submit')
+   await id('discovery-tier').waitFor()
+   await wait(750)
+   const score=discoveryResult(round,i,low.name).score
+   assert.equal(score,100-low.hands)
+   assert.equal(+(await id('rare-points').innerText()).trim(),score)
+   scores.push(score)
+   assert.equal(+(await id('arena-score').innerText()).trim(),points(scores.reduce((a,b)=>a+b,0)/scores.length))
+   await noEncore()
+   if(i===0){
+    await tap('odd-others')
+    await id('nobody-missed').waitFor()
+    assert.equal(await page.locator('[data-testid^="missed-"]').count(),5)
+    await noEncore()
+    await shot('details')
+    await tap('odd-close')
+    await page.waitForFunction(()=>!document.querySelector('[data-testid="nobody-missed"]'))
+   }
+   await page.waitForFunction(()=>document.querySelector('[data-testid="nobody-next"]')?.getAttribute('aria-disabled')!=='true')
+   await tap('nobody-next')
+  }
+  await id('results').waitFor()
+  await wait(300)
+  await noEncore()
+  await shot('results')
+  const mean=points(scores.reduce((a,b)=>a+b,0)/5)
+  const h=(await saved()).history[0]
+  assert.equal(h.game,'nobody')
+  assert.equal(h.variant,DIVE)
+  assert.equal(h.score,mean)
+  assert.deepEqual([...dealDiscovery({locale,seed:h.seed,mode:'endless',difficulty:h.difficulty??'easy',variant:DIVE}).ids],round.ids)
+  assert.equal(receipts,server?1:0)
+  // A one-question link keeps its own scoring and, as a challenge ticket, offers no Encore.
+  const link=dealDiscovery({locale,seed:1,mode:'endless',difficulty:'easy',variant:'field-3'})
+  await page.goto(base+'?game=nobody&mode=endless&difficulty=easy&locale='+locale+'&seed=1&edition=discovery-1&variant=field-3')
+  await id('answer').waitFor()
+  const pick=discoveryPanel(link,0).picks.at(-1)
+  await id('answer').fill(pick.name)
   await tap('answer-submit')
   await id('discovery-tier').waitFor()
   await wait(750)
-  const original=await id('arena-score').innerText()
-  assert.equal(+original,100-low.hands)
-  if(await id('rare-compare').count())await tap('rare-compare')
-  const names=await page.locator('[data-testid^="missed-"]').allInnerTexts()
-  assert.equal(names.length,5)
-  let spare=picks.filter(p=>p.qid!==low.qid&&!names.some(n=>n.includes(p.name)))
-  if(server){
-    const shown=new Set(shownAnswers(discoveryResult(sample,0,low.name)).map(p=>p.qid))
-    spare=picks.filter(p=>!shown.has(p.qid))
-    assert.equal(await id('encore-open').count(),0)
-    await tap('nobody-next')
-    await id('results').waitFor()
-  }
-  await id(opener).waitFor()
-  const before=await saved()
-  await tap(opener)
-  await id('encore-input').waitFor()
-  await id('encore-goal').waitFor()
-  await wait(120)
-  await shot('start')
-  await trial(low.name)
-  await id('encore-message').waitFor()
-  const previous=await id('encore-message').innerText()
-  let best=low
-  for(const [i,p] of spare.slice(0,3).reverse().entries()){
-   if(i){
-    await tap('encore-another')
-    await trial(spare[3-i].name)
-    assert.equal(await id('encore-message').innerText(),previous)
-   }
-   await trial(p.name)
-   await id('encore-standing').waitFor()
-   if(p.hands<best.hands)best=p
-   const label=await id('encore-best').innerText()
-   assert(label.includes(best.name)&&label.includes((100-best.hands)+'/100'),label)
-   assert.equal(await id('encore-another').count(),i<2?1:0)
-   if(i===0)await shot('improvement')
-  }
-  await shot('finish')
-  await tap('encore-back')
-  await tap(opener)
-  await id('encore-standing').waitFor()
-  assert.equal(await id('encore-input').count(),0)
-  await tap('encore-back')
-  assert.deepEqual(await saved(),before)
-  if(!server){
-   assert.equal(await id('arena-score').innerText(),original)
-   await tap('nobody-next')
-   await id('results').waitFor()
-  }
-  const h=(await saved()).history[0]
-  assert.equal(h.game,'nobody')
-  assert.equal(h.score,+original)
-  assert.equal(receipts,server?1:0)
+  assert.equal(+(await id('arena-score').innerText()).trim(),discoveryResult(link,0,pick.name).score)
+  await noEncore()
+  await id('odd-others').waitFor()
   assert.deepEqual(errors,[])
-  console.log(tag,category.id,'score',original,'best',100-best.hands,'receipts',receipts)
+  console.log(tag,round.ids.join(','),'scores',scores.join('+'),'mean',mean,'receipts',receipts)
  }catch(e){await shot('error');console.log(tag,errors);throw e}
  finally{await page.close()}
 }

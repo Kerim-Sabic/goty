@@ -1,5 +1,5 @@
 // Record actual browser paint timestamps and the Web Audio output.
-// This private seed challenge uses no test data, save injection or score overrides.
+// Five live Oddsea answers on the guest host. No save injection or score overrides.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {spawn,execFileSync} from 'node:child_process'
@@ -21,9 +21,7 @@ try{
   const q=r.request(),u=new URL(q.url())
   if(['blob:','data:'].includes(u.protocol))return r.continue()
   if(!q.url().startsWith(base)||q.method()!=='GET'){errors.push('Unexpected request');return r.abort()}
-  if(!q.isNavigationRequest())return r.continue()
-  const reply=await r.fetch({maxRedirects:0})
-  await r.fulfill({response:reply,body:(await reply.text()).replace('<meta name="witlands-local" content="in-memory">','')})
+  return r.continue()
  })
  page.on('pageerror',e=>errors.push(e.message))
  await page.addInitScript(()=>{
@@ -43,12 +41,20 @@ try{
   }
  })
  const id=k=>page.getByTestId(k),wait=ms=>page.waitForTimeout(ms),tap=k=>id(k).tap()
- await page.goto(base+'?game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant=field-3&locale=en')
+ await page.goto(base+'?solo=1&game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant=dive-1&locale=en')
+ assert.equal(await page.locator('meta[name="witlands-local"]').count(),0)
+ await id('oddsea').waitFor()
  await id('answer').waitFor()
  await page.evaluate(()=>document.fonts.ready.then(()=>{}))
  await tap('answer')
  await page.waitForFunction(()=>window.capture?.sink?.context?.state==='running')
  await page.evaluate(()=>Promise.all(Array.from(document.querySelectorAll('[data-testid=arena-art] img')).map(i=>i.decode())))
+ const paints=await page.evaluateHandle(()=>{
+   const times=[]
+   const log=t=>{times.push(t+performance.timeOrigin);requestAnimationFrame(log)}
+   requestAnimationFrame(log)
+   return times
+ })
  const cdp=await page.context().newCDPSession(page)
  cdp.on('Page.screencastFrame',e=>{
   void cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{})
@@ -57,17 +63,49 @@ try{
  await cdp.send('Page.startScreencast',{format:'jpeg',quality:95,maxWidth:1080,maxHeight:1920,everyNthFrame:1})
  await wait(220)
  start=await page.evaluate(()=>{window.capture.rec.start();return performance.timeOrigin+performance.now()})
- await wait(1200)
- for(const [i,[word,score]] of [['spoon',32],['air fryer',54],['dzezva',84]].entries()){
-  if(i){await tap('rare-beat');await wait(340);await tap('answer');await wait(160)}
-  await id('answer').pressSequentially(word,{delay:105})
+ // The compositor throttles the screencast when only a few pixels are
+ // changing (hovering or the settled score). Collect actual page pixels
+ // in those gaps, with a midpoint timestamp for each supplemental frame.
+ let recording=true
+ const supplement=(async()=>{
+   while(recording){
+     await wait(20)
+     if(!recording||Date.now()-(frames.at(-1)?.t??0)<46)continue
+     const t=Date.now()
+     const {data}=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:95,optimizeForSpeed:true})
+     frames.push({t:(t+Date.now())/2,data:Buffer.from(data,'base64')})
+   }
+ })()
+ void supplement.catch(()=>{}) // interrupted recordings close the browser
+ let depth=0
+ for(const [i,[word,score]] of [['cezve',84],['neon',43],['yak',64],['Palau',96],['anise',84]].entries()){
+  if(i){await tap('nobody-next');await id('answer').waitFor();await wait(160);await tap('answer')}
+  const question=await id('arena-marquee').innerText()
+  assert.equal(await id('nobody-round').innerText(),(i+1)+' / 5')
+  await wait(question.length>32?1390:1060)
+  await id('answer').pressSequentially(word,{delay:126})
   await wait(420)
   await tap('answer-submit')
   await id('rare-points').waitFor()
   assert.equal(await id('rare-points').innerText(),String(score))
-  hits.push({word,score,ms:Math.round(await page.evaluate(()=>performance.timeOrigin+performance.now())-start)})
-  await wait([1850,1900,3900][i])
+  assert.equal(await id('answer').count(),0)
+  depth+=score
+  hits.push({question,word,score,depth,ms:Math.round(await page.evaluate(()=>performance.timeOrigin+performance.now())-start)})
+  await wait(i===4?2600:2020)
+  assert.equal(await id('odd-depth').innerText(),depth+' m')
  }
+ await tap('nobody-next')
+ await id('results').waitFor()
+ assert.equal(await id('odd-total').innerText(),'371 m')
+ assert.equal(await id('result-score').innerText(),'74')
+ // Chrome emits a screencast frame only after a repaint. The final tally
+ // settles into a static image. Sample the actual page during that hold too.
+ await wait(1670)
+ recording=false
+ await supplement
+ const times=await paints.jsonValue()
+ const rafs=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b)
+ console.log('Browser animation callbacks',times.length,'p95',rafs[Math.floor(rafs.length*.95)],'max',rafs.at(-1))
  const saved=await page.evaluate(async()=>{
   const {rec,chunks}=window.capture
   const finished=new Promise(ok=>rec.onstop=ok)
@@ -83,9 +121,12 @@ try{
  await writeFile(out+'/sound.webm',Buffer.from(saved.data.split(',')[1],'base64'))
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
+frames.sort((a,b)=>a.t-b.t)
 const gaps=frames.slice(1).map((f,i)=>f.t-frames[i].t).sort((a,b)=>a-b)
 const log={take,hits,ms:Math.round(end-start),frames:frames.length,first:frames[0]?.t-start,tail:end-frames.at(-1)?.t,p95:gaps[Math.floor(gaps.length*.95)],max:gaps.at(-1)}
 console.log(log)
+for(let i=1;i<frames.length;i++)if(frames[i].t-frames[i-1].t>=150)
+ console.log('Capture interval',Math.round(frames[i-1].t-start),Math.round(frames[i].t-start))
 assert.ok(frames.length>95&&Math.abs(log.first)<1000&&log.tail<400&&log.p95<=60&&log.max<200,'inspect the frame cadence before encoding')
 await writeFile(out+'/take.json',JSON.stringify({...log,times:frames.map(f=>Math.round(f.t-start))}))
 const ff=spawn('ffmpeg',['-n','-v','error','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','pipe:0','-i',out+'/sound.webm','-map','0:v','-map','1:a','-vf','scale=out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p','-c:v','libx264','-crf','15','-preset','fast','-threads','3','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart',out+'/kitchen.mp4'],{windowsHide:true,stdio:['pipe','ignore','inherit']})

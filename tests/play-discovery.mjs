@@ -4,22 +4,38 @@ import {chromium,webkit} from 'playwright'
 import {resolve,join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {mkdir} from 'node:fs/promises'
-import {dealDiscovery,discoveryIds,discoveryPanel,discoveryResult} from '../packages/game-core/rare.ts'
+import {dealDiscovery,discoveryPanel,discoveryResult} from '../packages/game-core/rare.ts'
 
 const [folder,shots]=process.argv.slice(2)
 if(!folder)throw Error('Pass the built playable directory')
 const url=pathToFileURL(resolve(folder,'discovery.html')).href
 if(shots)await mkdir(shots,{recursive:true})
-const base={mode:'endless',difficulty:'easy',variant:'field-3'}
-const rounds=new Map()
-for(const i of [96,37,...Array.from({length:512},(_,n)=>n)]){
- const id=discoveryIds({...base,seed:i,locale:'en'})[0]
- if(!rounds.has(id))rounds.set(id,i)
-}
-assert.equal(rounds.size,37)
-assert.deepEqual([...rounds.keys()].slice(0,2),['kitchen','instruments'])
-const opening=dealDiscovery({...base,locale:'en',seed:96})
+const seeds=[557,1,13,30,36,360,2857,3244]
+const deal=(seed,locale)=>dealDiscovery({mode:'endless',difficulty:'easy',variant:'dive-1',seed,locale})
+const opening=deal(557,'en')
+assert.deepEqual(opening.ids.slice(0,2),['kitchen','instruments'])
 assert.deepEqual(['spoon','air fryer','dzezva'].map(x=>discoveryResult(opening,0,x).score),[32,54,84])
+function expected(locale){
+ const rows=[]
+ for(const seed of seeds){
+   const r=deal(seed,locale)
+   assert.deepEqual(r.ids,deal(seed,'en').ids)
+   assert.equal(new Set(r.ids).size,5)
+   let depth=0
+   for(const [index,id] of r.ids.entries()){
+     const panel=discoveryPanel(r,index)
+     const pick=[...panel.picks].sort((a,b)=>b.name.length-a.name.length)
+       .find(p=>discoveryResult(r,index,p.name)?.pick?.qid===p.qid)
+     assert(pick,id)
+     const score=100-pick.hands
+     depth+=score
+     assert(depth<=500)
+     rows.push({id,index,question:panel.question,name:pick.name,score,depth})
+   }
+ }
+ assert.equal(new Set(rows.slice(0,37).map(r=>r.id)).size,37)
+ return rows
+}
 const errors=[],sizes=[]
 const profiles=[['en',320,568,'air fryer','Qanun'],['bs',568,250,'dzezva','Šupeljka'],
  ['hr',390,844,'žlica','Lira'],['sr',640,320,'кувало','Шупељка']]
@@ -36,8 +52,7 @@ for(const engine of [chromium,webkit]){
    page.on('console',e=>{if(e.type()==='error')errors.push(tag+' '+e.text().slice(0,180))})
    page.on('request',r=>{if(r.url()!==url&&!r.url().startsWith('data:'))errors.push('request '+r.url().slice(0,100))})
    const id=s=>page.locator('#'+s)
-   const mood=async expected=>assert.equal(await id('scene').getAttribute('data-mood'),expected)
-   const enter=async v=>{await id('word').fill(v);await mood('think');await id('check').tap()}
+   const enter=async v=>{await id('word').fill(v);await id('check').tap()}
    const shot=async name=>{
     await page.evaluate(async()=>{await Promise.all(document.getAnimations().filter(a=>a.effect?.target?.tagName==='BUTTON').map(a=>a.finished.catch(()=>{})))})
     const box=await page.evaluate(()=>{
@@ -51,126 +66,125 @@ for(const engine of [chromium,webkit]){
     if(box.w>width+1||box.h>height+1||box.rects.some(([,x,y,w,h,hit])=>!hit||x<-.5||y<-.5||x+w>width+1||y+h>height+1||w<43.9||h<43.9))sizes.push([tag,name,box])
     if(shots)await page.screenshot({path:join(shots,tag+'-'+name+'.png'),fullPage:true})
    }
-   const verify=async (seed,text)=>{
-    const r=dealDiscovery({...base,seed,locale})
-    assert.equal(await id('question').textContent(),discoveryPanel(r,0).question)
-    const result=discoveryResult(r,0,text)
-    assert(result?.pick,text)
+   let depth=0
+   const verify=async (index,value)=>{
+    const r=deal(557,locale)
+    const result=discoveryResult(r,index,value)
+    assert(result?.pick,value)
+    depth+=result.score
+    assert.equal(await id('question').textContent(),discoveryPanel(r,index).question)
     assert.equal(await id('status').locator('strong').textContent(),result.pick.name)
     assert((await id('status').innerText()).includes('100 − '+result.pick.hands+' = '+result.score))
-    assert((await id('streak').textContent()).includes(result.score+' / 100'))
-    await page.waitForTimeout(locale==='en'?610:100)
-    const ink=await page.locator('canvas').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(b=>b>50))
-    assert(ink)
-    await mood('ovation')
-    assert.equal(await page.locator('#scene .ovation').evaluate(e=>getComputedStyle(e).opacity),'1')
-    const filled=await id('meter').evaluate(c=>{
-     const data=c.getContext('2d').getImageData(0,7,c.width,1).data
-     let n=0
-     for(let i=0;i<data.length;i+=4)if(data[i+1]>155)n++
-     return n
+    assert.equal(await id('scene').getAttribute('data-depth'),String(depth))
+    assert.equal(await id('metres').textContent(),String(depth))
+    assert(await id('answer').isHidden())
+    assert(await id('next').isVisible())
+    // Even a second programmatic form event cannot score a different answer.
+    const saved=await id('status').textContent()
+    await id('answer').evaluate(form=>{
+      form.elements.namedItem('word').value='knife'
+      form.requestSubmit()
     })
-    assert(Math.abs(filled-result.score*7.2)<6,tag+' score fill '+filled)
+    assert.equal(await id('status').textContent(),saved)
+    assert.equal(await id('metres').textContent(),String(depth))
    }
    try{
     await page.goto(url)
     await id('language').selectOption(locale)
     await page.evaluate(()=>document.fonts.ready)
-    const poses=await page.locator('#scene img').evaluateAll(async images=>{
+    const art=await page.locator('#scene img,#sub').evaluateAll(async images=>{
       await Promise.all(images.map(im=>im.decode()))
-      return images.map(im=>[im.className,im.src.startsWith('data:image/webp'),im.naturalWidth>0])
+      return images.map(im=>[im.id,im.src.startsWith('data:image/webp'),im.naturalWidth>0])
     })
-    assert.deepEqual(poses,['host','think','ovation'].map(k=>[k,true,true]))
-    await mood('host')
+    assert.deepEqual(art,['reef','twilit','temple','sub'].map(k=>[k,true,true]))
+    assert.equal(await page.locator('.brand span').textContent(),'Oddsea')
     assert.equal(await id('word').getAttribute('maxlength'),'64')
     assert.equal(await id('word').getAttribute('aria-describedby'),'question')
     assert.equal(await id('status').getAttribute('aria-live'),'polite')
     assert.equal(await page.locator('html').getAttribute('lang'),locale)
-    assert.equal(await id('scene').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(11, 12, 36)')
+    assert.equal(await id('metres').textContent(),'0')
+    assert.equal(await id('water').isVisible(),locale==='en')
+    assert(await id('next').isHidden())
     await shot('in')
     for(const word of ['spook','plane']){
      await enter(word)
      assert.equal(await id('status').locator('strong').count(),0)
      assert(await id('accept').isHidden())
+     assert(await id('next').isHidden())
+     assert.equal(await id('metres').textContent(),'0')
     }
-    await enter(utensil)
-    await verify(96,utensil)
-    await shot('out')
-    const kitchen=dealDiscovery({...base,seed:96,locale})
-    const {picks}=discoveryPanel(kitchen,0)
-    const current=discoveryResult(kitchen,0,utensil).score
-    const ceiling=100-picks[0].hands
-    assert(ceiling>current)
-    assert((await id('word').getAttribute('placeholder')).includes(String(current)))
-    const previousBest=await id('streak').innerText()
-    await enter(locale==='bs'?'Džezva':utensil)
-    assert.equal(await id('streak').innerText(),previousBest)
-    assert.equal(await id('status').locator('strong').count(),0)
-    await enter(picks[0].name)
-    await verify(96,picks[0].name)
-    assert(!/\d/.test(await id('word').getAttribute('placeholder')))
-    await shot('best')
-    // The lowest-scoring HR name can already be the first answer.
-    const initial=discoveryResult(kitchen,0,utensil).pick.qid
-    const lower=[...picks].reverse().find(p=>p.qid!==initial&&100-p.hands<ceiling)
-    assert(lower)
-    await id('word').fill(lower.name)
+    await id('word').fill(utensil)
     await id('word').press('Enter')
-    assert((await id('streak').innerText()).includes(ceiling+' / 100'))
-    assert.equal(await id('status').locator('strong').textContent(),lower.name)
-    assert(!/\d/.test(await id('word').getAttribute('placeholder')))
+    await verify(0,utensil)
+    await shot('out')
+    await id('language').selectOption(locale==='en'?'sr':'en')
+    assert.equal(await id('metres').textContent(),String(depth))
+    assert(await id('word').isHidden())
+    await id('language').selectOption(locale)
+    assert.equal(await id('metres').textContent(),String(depth))
     await id('next').tap()
-    await mood('host')
     await enter(locale==='sr'?'бисерница':'bisernica')
     assert(await id('accept').isVisible())
     await shot('confirm')
     await id('no').tap()
     assert.equal(await id('status').locator('strong').count(),0)
+    assert.equal(await id('metres').textContent(),String(depth))
     await enter('bisernica')
     await id('yes').tap()
-    await verify(37,'Tamburica')
-    await id('language').selectOption(locale==='en'?'sr':'en')
-    await id('language').selectOption(locale)
-    assert.equal(await id('streak').textContent(),'')
-    await enter(instrument)
-    await verify(37,instrument)
+    await verify(1,'Tamburica')
     await shot('local')
-    // All 37 real prompt texts appear exactly once. Check one answer
-    // per prompt without bypassing the UI or accessing handler state.
-    const expected=[...rounds.entries()].map(([id,seed])=>{
-      const r=dealDiscovery({...base,locale,seed}),panel=discoveryPanel(r,0)
-      const pick=[...panel.picks].sort((a,b)=>b.name.length-a.name.length).find(p=>discoveryResult(r,0,p.name)?.pick?.qid===p.qid)
-      return {id,question:panel.question,name:pick.name,score:100-pick.hands}
-    })
+    await page.reload()
+    await id('language').selectOption(locale)
+    depth=0
+    await enter('džezva')
+    await verify(0,'dzezva')
+    await id('next').tap()
+    await enter(instrument)
+    await verify(1,instrument)
+    for(let i=2;i<5;i++){
+      await id('next').tap()
+      const answer=discoveryPanel(deal(557,locale),i).picks[0].name
+      await enter(answer)
+      await verify(i,answer)
+    }
+    assert.equal(await id('next').getAttribute('data-end'),'true')
+    assert(depth>=280)
+    await page.waitForFunction(()=>getComputedStyle(document.getElementById('temple')).opacity==='1')
+    await shot('end')
+    await id('next').tap()
+    assert.equal(await id('metres').textContent(),'0')
+    assert.equal(await id('question').textContent(),discoveryPanel(deal(1,locale),0).question)
+    await shot('again')
+    const rows=expected(locale)
     for(const [w,h] of [[width,height],[320,568],[568,250]].filter(([w,h],i)=>!i||w!==width||h!==height)){
      await page.setViewportSize({width:w,height:h})
      await page.reload()
      await id('language').selectOption(locale)
      await page.evaluate(()=>document.fonts.ready)
      const sweep=await page.evaluate(rows=>{
-      let tick=1000
-      const first=document.getElementById('question').textContent
-      const clock=performance.now.bind(performance)
-      Object.defineProperty(performance,'now',{configurable:true,value:()=>tick})
+      const byId=id=>document.getElementById(id)
       const seen=[],overflow=[]
-      try{
-       for(const _ of rows){
-        const byId=id=>document.getElementById(id)
-        const row=rows.find(v=>v.question===byId('question').textContent)
-        if(!row)throw Error('Unknown prompt')
-        if(document.documentElement.scrollWidth>innerWidth+1||document.documentElement.scrollHeight>innerHeight+1)overflow.push(row.id+'-in')
+      function check(tag){
+        if(document.documentElement.scrollWidth>innerWidth+1||document.documentElement.scrollHeight>innerHeight+1)overflow.push(tag)
+      }
+      for(const row of rows){
+        if(byId('question').textContent!==row.question||!byId('progress').textContent.endsWith((row.index+1)+' / 5'))throw Error('wrong deal '+row.id)
+        if(byId('answer').hidden||!byId('next').hidden)throw Error('wrong phase')
+        check(row.id+'-in')
         seen.push(row.id)
         byId('word').value=row.name
         byId('answer').requestSubmit()
-        if(!byId('status').innerText.includes('= '+row.score))throw Error('score '+row.id+' '+byId('status').innerText)
-        if(document.documentElement.scrollWidth>innerWidth+1||document.documentElement.scrollHeight>innerHeight+1)overflow.push(row.id+'-out')
-        tick+=500
+        if(!byId('status').innerText.includes('= '+row.score)||byId('metres').textContent!==String(row.depth))throw Error('score '+row.id)
+        for(const [id,start,span] of [['twilit',60,60],['temple',200,80]]){
+          const opacity=Math.min(1,Math.max(0,(row.depth-start)/span))
+          if(Math.abs(Number(byId(id).style.opacity)-opacity)>.001)throw Error('zone '+row.id)
+        }
+        check(row.id+'-out')
         byId('next').click()
-       }
-       if(document.getElementById('question').textContent!==first)throw Error('did not return to the kitchen')
-      }finally{Object.defineProperty(performance,'now',{value:clock,configurable:true})}
+      }
+      if(byId('question').textContent!==rows[0].question||byId('metres').textContent!=='0')throw Error('cycle')
       return {seen,overflow}
-     },expected)
+     },rows)
      assert.equal(new Set(sweep.seen).size,37)
      checked+=sweep.seen.length
      if(sweep.overflow.length)sizes.push([tag,w,h,sweep.overflow])

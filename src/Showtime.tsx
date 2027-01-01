@@ -21,7 +21,7 @@ type Props={
  result:NobodyResult|null,matched:boolean,canAdvance:boolean,exit:()=>void,info:()=>void,
  finish:()=>void,nextLabel:string,
  text:string,edit:(v:string)=>void,submit:()=>void,placeholder:string,choosing:boolean,pass:()=>void,
- details:boolean,setDetails:(open:boolean)=>void,feedback?:React.ReactNode,dispute?:React.ReactNode,note?:string,field?:{note:Record<Locale,string>,source:string}
+ details:boolean,setDetails:(open:boolean)=>void,feedback?:React.ReactNode,dispute?:React.ReactNode,note?:string,field?:{qid:string,note:Record<Locale,string>,source:string}
 }
 
 function Launch({onPress,label,disabled,testID,small}:{onPress:()=>void,label:string,disabled?:boolean,testID:string,small:boolean}){
@@ -40,7 +40,7 @@ function Entry({p,small}:{p:Props,small:boolean}){
  const {large}=useScreen()
  const s=showCopy[p.locale],ref=useRef<React.ComponentRef<typeof TextInput>>(null)
  const [focus,setFocus]=useState(false)
- return <View style={{...row,backgroundColor:'#E8FCFF',borderRadius:36,borderWidth:2,borderColor:focus?aqua:'#FFFFFF',
+ return <View testID="odd-entry" style={{...row,backgroundColor:'#E8FCFF',borderRadius:36,borderWidth:2,borderColor:focus?aqua:'#FFFFFF',
      padding:3,boxShadow:'0 5px 0 #00365E, 0 8px 16px #00122B70'}}>
    <TextInput ref={ref} testID="answer" accessibilityLabel={p.placeholder} placeholder={p.placeholder}
     value={p.text} onChangeText={p.edit} onSubmitEditing={p.submit} submitBehavior="submit" blurOnSubmit={false}
@@ -141,7 +141,9 @@ export function Showtime(p:Props){
  const reset=()=>{setDetails(false);hint(0);p.finish()}
  const round=(p.index+1)+' / '+p.total
  const zone=p.depth>=260?s.temple:p.depth>=118?s.twilight:s.reef
- const fact=p.field?.note[p.locale]??p.note
+ // A category fallback may describe an entirely different answer. Keep
+ // that discovery in the optional drawer, never under the player's pick.
+ const fact=r?.pick&&(p.field?.qid===r.pick.qid?p.field.note[p.locale]:p.note)
  const md=height>=706
  return <View testID="oddsea" style={{width:w,height,overflow:'hidden',backgroundColor:'#011B37'}}>
   <Ocean width={w} height={height} depth={p.depth} still={calm||reduced} short={side} sonar={sonar}/>

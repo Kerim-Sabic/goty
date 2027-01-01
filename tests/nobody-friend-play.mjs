@@ -1,14 +1,41 @@
-﻿import assert from 'node:assert/strict'
+﻿// Guess mine after a guest's five-prompt Oddsea dive, in the integrated web game.
+// GAME_URL: the served loopback root with a trailing slash (tools/host.mjs).
+// Every launch adds ?solo=1, which serves the page without the local-service
+// marker, so the game runs as an offline guest and nothing has to be rewritten.
+import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright'
-import {nobody,nobodyPanel,nobodyResult} from '../packages/game-core/nobody.ts'
+import {dealDiscovery,discoveryBank,discovery} from '../packages/game-core/rare.ts'
+import {sessionPanel,sessionOffer,sessionResult} from '../packages/game-core/answerSession.ts'
 import {dailySeed} from '../packages/game-core/common.ts'
+import {PROMPT_MS} from '../packages/game-core/nobody.ts'
 import {startFriend} from '../packages/game-core/nobodyFriend.ts'
 
-const base=process.env.GAME_URL,before=process.argv.includes('--before')
+const base=process.env.GAME_URL
 assert.ok(/^http:\/\/127\.0\.0\.1:\d+\/$/.test(base)&&new URL(base).href===base)
+const solo=base+'?solo=1'
 const failures=[]
 const guests=[['en',1000,800],['sr',320,568],['bs',390,844],['hr',568,234]]
-const clean=s=>s.replace(/[\s\u00ad]/gu,'')
+const clean=s=>s.replace(/[\s­]/gu,'')
+const DIVE='dive-1',EDITION='discovery-1'
+// Which answers a prompt is dealt does not depend on the seed: a one-prompt probe reads its panel.
+const probe=(locale,id)=>({version:EDITION,seed:1,difficulty:'easy',locale,mode:'endless',ids:[id],variant:DIVE})
+const prompts=Object.fromEntries(['en','bs','hr','sr'].map(l=>[l,new Map(discoveryBank.map(c=>[clean(sessionPanel(probe(l,c.id),0).question),c.id]))]))
+/** Typed answers accepted outright (no Yes/No offer), ordered rarest first. Prefer a short name with three extra periods. */
+function typeable(round,i){
+ const accept=raw=>p=>sessionOffer(round,i,raw(p)).kind==='accept'&&sessionResult(round,i,raw(p))?.pick?.qid===p.qid
+ const picks=sessionPanel(round,i).picks
+ const dotted=picks.filter(p=>[...p.name].length>=4&&[...p.name].length<=16).filter(accept(p=>p.name+'...')).map(p=>p.name+'...')
+ const plain=picks.filter(accept(p=>p.name)).map(p=>p.name)
+ const list=dotted.length>=3?dotted:plain
+ assert.ok(list.length,round.ids[i])
+ return list
+}
+/** The prompt a dive hands over: best single score, earliest on a tie, never a pass. */
+function bestPrompt(round,texts){
+ let at=-1,score=-1
+ texts.forEach((t,i)=>{const hit=t===null?null:sessionResult(round,i,t);if(hit?.pick&&hit.score>score){at=i;score=hit.score}})
+ return at
+}
 async function play(browser,[locale,width,height]){
  const tag=browser.browserType().name()+' '+locale,keys=locale==='en'
  const ctx=await browser.newContext({locale,viewport:{width,height},isMobile:!keys,hasTouch:true,
@@ -18,50 +45,69 @@ async function play(browser,[locale,width,height]){
  p.setDefaultTimeout(8000)
  p.on('pageerror',e=>errors.push(e.message))
  await ctx.routeWebSocket('**/*',s=>{errors.push('socket');s.close()})
- await ctx.route('**/*',async r=>{
+ await ctx.route('**/*',r=>{
    const req=r.request()
-   if(req.method()!=='GET'||new URL(req.url()).origin+'/'!==base){errors.push(req.method());return r.abort()}
-   if(req.resourceType()!=='document')return r.continue()
-   const response=await r.fetch({maxRedirects:0})
-   return r.fulfill({response,body:(await response.text()).replace('<meta name="witlands-local" content="in-memory">','')})
+   if(req.method()!=='GET'||new URL(req.url()).origin+'/'!==base){errors.push(req.method()+' '+req.url());return r.abort()}
+   return r.continue()
  })
  const absent=async k=>assert.equal(await id(k).count(),0,k)
- async function finish(pass=false){
-   await id('answer').waitFor()
-   const prior=(await save()).save
-   const q=clean(await id('arena-marquee').innerText())
-   const panel=Array.from({length:12},(_,s)=>nobodyPanel(nobody.generate(s,'easy',locale),0)).find(x=>clean(x.question)===q)
-   assert.ok(panel,q)
-   const candidates=panel.picks.filter(x=>x.name.length>=4&&x.name.length<=16)
-   const raw=pass?null:candidates[Math.floor(candidates.length/2)].name+'...'
-   if(pass)await tap('nobody-skip')
-   else{
-     await id('answer').fill(raw)
-     await tap('answer-submit')
+ // The reveal unlocks Next after about 260 ms. Wait it out so a tap is never swallowed.
+ const next=async()=>{await id('nobody-next').waitFor();await p.waitForTimeout(320);await tap('nobody-next')}
+ /** Answer one dealt board prompt by prompt. plan[i]: null passes, a fraction picks from rarest (0) to most common (1). */
+ async function board(plan,expected){
+   const questions=[],texts=[]
+   for(let i=0;i<plan.length;i++){
+     await id('answer').waitFor()
+     const q=clean(await id('arena-marquee').innerText())
+     if(i)assert.notEqual(q,questions.at(-1),'a new prompt')
+     const prompt=expected?expected.ids[i]:prompts[locale].get(q)
+     assert.ok(prompt,q)
+     const round=expected??probe(locale,prompt),at=expected?i:0
+     assert.equal(q,clean(sessionPanel(round,at).question),'the marquee is the exact localized question')
+     questions.push(q)
+     if(plan[i]===null){await tap('nobody-skip');texts.push(null)}
+     else{
+       const list=typeable(round,at),raw=list[Math.round(plan[i]*(list.length-1))]
+       await id('answer').fill(raw);await tap('answer-submit');texts.push(raw)
+     }
+     await id('nobody-next').waitFor()
+     await absent('friend-entry')
+     await next()
    }
-   await id('nobody-next').waitFor()
-   await absent('friend-entry')
-   await tap('nobody-next')
    await id('result-score').waitFor()
+   return {questions,texts}
+ }
+ /** A fresh or Play again dive from real Play: settle, recompute, then hand over the best answer. */
+ async function dive(plan,label){
+   const prior=(await save()).save
+   const {questions,texts}=await board(plan)
    const settled=await save(),s=settled.save,h=s.history[0]
    assert.equal(s.history.length,prior.history.length+1)
    assert.equal(s.rounds,prior.rounds+1)
-   assert.equal(h.game,'nobody')
+   assert.deepEqual([h.game,h.mode,h.variant,h.edition,h.difficulty],['nobody','endless',DIVE,EDITION,'easy'])
    assert.ok(Number.isSafeInteger(h.seed))
-   const round=nobody.generate(h.seed,'easy',locale)
-   assert.equal(clean(nobodyPanel(round,0).question),q)
-   const answer=nobodyResult(round,0,raw)
-   assert.equal(h.score,answer.score)
-   console.log(tag,pass?'pass':'accepted',h.seed,round.ids[0],h.score)
-   if(pass||before)return absent('friend-entry')
-   const owner=startFriend({round,ticket:{...round,id:'nobody',day:undefined},score:h.score,elapsedMs:0,
-     moves:{answers:[{id:round.ids[0],text:raw,ms:0}]}},0)
-   assert.ok(owner)
-   await handover(owner,raw,panel,settled)
+   const round=dealDiscovery({seed:h.seed,difficulty:'easy',locale,mode:'endless',variant:DIVE})
+   assert.deepEqual(round.ids.map((_,i)=>clean(sessionPanel(round,i).question)),questions)
+   const answers=round.ids.map((pid,i)=>({id:pid,text:texts[i],ms:0}))
+   const elapsedMs=5*PROMPT_MS,input={round,moves:{answers},elapsedMs}
+   assert.ok(discovery.validate(input))
+   const scores=texts.map((t,i)=>t===null?0:sessionResult(round,i,t).score)
+   assert.equal(h.score,discovery.score(input))
+   assert.equal(h.score,Math.round(scores.reduce((a,b)=>a+b,0)/5),'normal five-prompt average')
+   const owner=startFriend({...input,score:h.score,
+     ticket:{id:'nobody',seed:h.seed,locale,difficulty:'easy',mode:'endless',variant:DIVE,edition:EDITION}},0)
+   console.log(tag,label,h.seed,round.ids.join(','),h.score,owner?'eligible':'no handover')
+   if(!owner)return absent('friend-entry')
+   const best=bestPrompt(round,texts)
+   const panel=sessionPanel(round,best)
+   assert.equal(owner.question,panel.question,'the best scored answer is handed over')
+   await handover(owner,texts,panel,settled)
  }
- async function handover(owner,raw,panel,settled){
+ async function handover(owner,texts,panel,settled){
    const f=k=>id('friend-'+k),text=async k=>clean(await f(k).innerText())
    const score=await id('result-score').innerText()
+   // Typed input with the extra periods never reaches the screen; other prompts' answers do not either.
+   const raws=texts.filter(t=>t?.endsWith('...'))
    const words={
      en:['You know me!','Fooled you!','Your guess and my answer','My answer','Your guess','Bluff'],
      sr:['Погодак!','Добра варка!','Твој избор и мој одговор','Мој одговор','Твој избор','Варка'],
@@ -70,6 +116,7 @@ async function play(browser,[locale,width,height]){
    const focus=async k=>assert.equal(await p.evaluate(()=>document.activeElement?.dataset.testid),'friend-'+k)
    const press=k=>keys?f(k).press('Enter'):f(k).tap()
    const pages=['owner','pass','guess','review']
+   const wide=()=>{const v=p.viewportSize();return v.width>=550&&v.height<530}
    async function stage(k){
      await f(k).waitFor()
      if(keys)await focus('heading')
@@ -77,10 +124,12 @@ async function play(browser,[locale,width,height]){
      assert.equal(await f('back').count(),1)
      for(const page of pages)if(page!==k)await absent('friend-'+page)
      const exposed=await p.locator('body').evaluate(b=>[b.textContent,...Array.from(b.querySelectorAll('[aria-label],[title]'),e=>e.ariaLabel||e.title)])
-     assert.ok(!exposed.some(t=>t?.includes(raw)))
+     for(const raw of raws)assert.ok(!exposed.some(t=>t?.includes(raw)),raw)
+     assert.ok(!/\bXP\b/i.test(await f(k).innerText()),'no XP on '+k)
      if(k==='pass'){
        await absent('friend-question')
        await absent('friend-pick-0')
+       if(!wide())assert.equal(await f('hidden').count(),1)
        for(const name of [owner.original,...owner.alternatives])assert.ok(!exposed.some(t=>t?.includes(name)),name)
        assert.ok(!/\d/.test(await f(k).innerText()))
      }else assert.equal(await text('question'),clean(panel.question))
@@ -117,6 +166,8 @@ async function play(browser,[locale,width,height]){
        options.push(name)
      }
      assert.deepEqual([...options].sort(),[...owner.alternatives].sort())
+     const names0=new Set(panel.picks.map(x=>x.name))
+     assert.ok([owner.original,...options].every(n=>names0.has(n)),'every name is from the chosen prompt')
      await deliberate()
      if(keys)await p.keyboard.press('1')
      else await press('decoy-0')
@@ -188,40 +239,54 @@ async function play(browser,[locale,width,height]){
    }
  }
  try{
-   await p.goto(base)
+   await p.goto(solo)
    await id('drop').waitFor({timeout:18000})
+   assert.equal(await p.locator('meta[name=witlands-local]').count(),0,'?solo=1 serves no service marker')
+   // Finish the first-run measure so the journey is written, then change settings and reload.
+   await p.waitForFunction(()=>document.querySelector('[data-testid=drop]')?.getAttribute('aria-disabled')!=='true')
+   await tap('size-plus');await tap('drop');await id('plotNext').waitFor()
    await p.waitForFunction(()=>!!localStorage.getItem('witlands.journey.2'))
-   await p.evaluate(locale=>{
-     const key='witlands.journey.2',data=JSON.parse(localStorage.getItem(key))
-     data.save.locale=locale
-     Object.assign(data.save.settings,{calm:true,large:locale!=='en'})
-     localStorage.setItem(key,JSON.stringify(data))
-   },locale)
-   await p.reload()
-   for(const k of ['size-plus','drop','tab-Play','pick-nobody','mode-endless','launch'])await tap(k)
-   await finish()
-   if(keys){await tap('retry');await finish()}
+   // A late save from the previous page can overwrite the edit. Reapply until the reloaded game shows it.
+   for(let attempt=0;;attempt++){
+     await p.evaluate(locale=>{
+       const key='witlands.journey.2',data=JSON.parse(localStorage.getItem(key))
+       data.save.locale=locale
+       Object.assign(data.save.settings,{calm:true,large:locale!=='en'})
+       localStorage.setItem(key,JSON.stringify(data))
+     },locale)
+     await p.reload()
+     await id('plotNext').waitFor({timeout:18000})
+     const {save:s}=await save()
+     if(s.locale===locale&&s.settings.calm===true&&s.settings.large===(locale!=='en'))break
+     assert.ok(attempt<2,'settings did not persist')
+   }
+   if(await id('network-notice').isVisible())await tap('network-notice')
+   for(const k of ['tab-Play','pick-nobody','mode-endless','launch'])await tap(k)
+   // Rarer answers land on different prompts, so the best is seldom the first. One prompt is passed.
+   await dive([.6,.9,.1,null,.5],'fresh')
+   if(keys){await tap('retry');await dive([.3,null,.8,.3,.7],'Play again')}
    await tap('retry')
-   await finish(true)
+   const prior=(await save()).save
+   await board([null,null,null,null,null])
+   const s=(await save()).save,h=s.history[0]
+   assert.equal(s.history.length,prior.history.length+1)
+   assert.deepEqual([h.variant,h.score],[DIVE,0])
+   await absent('friend-entry')
+   console.log(tag,'all passed',h.seed)
    if(keys){
      for(const k of ['result-return','tab-Play','pick-nobody','mode-daily','launch'])await tap(k)
-     const daily=nobody.generate(dailySeed('nobody'),'medium',locale,'daily')
-     for(let i=0;i<daily.ids.length;i++){
-       const panel=nobodyPanel(daily,i)
-       await id('answer').waitFor()
-       assert.equal(clean(await id('arena-marquee').innerText()),clean(panel.question))
-       await id('answer').fill(panel.picks[0].name)
-       await tap('answer-submit');await tap('nobody-next')
-     }
-     await id('result-score').waitFor()
+     const day=new Date().toISOString().slice(0,10)
+     const daily=dealDiscovery({seed:dailySeed('nobody',day),difficulty:'medium',locale,mode:'daily',day})
+     await board(daily.ids.map(()=>0),daily)
      await absent('friend-entry')
      console.log(tag,'Daily excluded',daily.seed)
    }
-   await p.goto(base+'?game=nobody&mode=endless&difficulty=easy&seed=4&locale='+locale)
-   await id('answer').fill(nobodyPanel(nobody.generate(4,'easy',locale),0).picks[0].name)
-   await tap('answer-submit');await tap('nobody-next')
-   await id('result-score').waitFor()
+   // A shared link with the exact dive stamps is still a link.
+   const seed=4,linked=dealDiscovery({seed,difficulty:'easy',locale,mode:'endless',variant:DIVE})
+   await p.goto(solo+'&game=nobody&mode=endless&difficulty=easy&seed='+seed+'&locale='+locale+'&edition='+EDITION+'&variant='+DIVE)
+   await board(linked.ids.map(()=>0),linked)
    await absent('friend-entry')
+   console.log(tag,'link excluded',seed)
    assert.deepEqual(errors,[])
  }catch(e){console.error(tag,(await p.locator('body').innerText()).slice(-450),errors);throw e}
  finally{await ctx.close()}

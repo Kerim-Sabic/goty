@@ -18,7 +18,7 @@ CARDS = {
 
 ARCADE = {
     'angle':('Instinct · Angle','Can you make a 137° angle?'),
-    'discovery':('Nobody Said That','Which kitchen tool would nobody think of?'),
+    'discovery':('Oddsea','Five questions. Dive deeper with rare answers.'),
     'landing':('Instinct · Landing','Where will the ball land?'),
 }
 
@@ -47,7 +47,7 @@ def package(build,checks,out):
     if ids==sorted(ARCADE):
         gameset=ARCADE
         heading='Three puzzles to try'
-        intro='Play offline. Try the kitchen challenge in English, Bosnian, Croatian or Serbian. Angle and Landing use English.'
+        intro='Play offline. Dive into Oddsea in English, Bosnian, Croatian or Serbian. Angle and Landing use English.'
     elif ids==sorted(CARDS):
         gameset=CARDS
         heading='Six ways to play'

@@ -1,4 +1,5 @@
-// Usage: node tests/play-nobody-perfect.mjs <pack folder with nobody.html and perfect.html>
+// node tests/play-nobody-perfect.mjs <archive with nobody.html and perfect.html> [pack with discovery.html]
+// Keep the original campaign pinned. tests/play-discovery.mjs covers the standalone Oddsea pack.
 // One headless Chromium, fresh contexts, file:// only: every other request fails the run.
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
@@ -8,9 +9,11 @@ import {chromium} from 'playwright'
 import {nobody,nobodyPanel,nobodyResult} from '../packages/game-core/nobody.ts'
 import {generate,evaluateAngle} from '../packages/game-core/perfect.ts'
 
-const folder=process.argv[2]
+const [folder,current]=process.argv.slice(2)
 if(!folder||!existsSync(resolve(folder,'nobody.html'))||!existsSync(resolve(folder,'perfect.html')))throw Error('Pass the pack folder')
-const url=id=>pathToFileURL(resolve(folder,id+'.html')).href
+if(current&&!existsSync(resolve(current,'discovery.html')))throw Error('Missing Oddsea discovery.html')
+const archiveTitle='Nobody Said That'
+const url=id=>pathToFileURL(resolve(id==='discovery'?current:folder,id+'.html')).href
 const hands=n=>n===1?'1 hand':n+' hands'
 const passed=[]
 const check=async(name,fn)=>{await fn();passed.push(name);console.log('ok',name)}
@@ -21,7 +24,7 @@ async function open(id,{width=390,height=844,reducedMotion='no-preference'}={}){
  const problems=[]
  await ctx.route('**/*',route=>{
   const u=route.request().url()
-  if(u.startsWith('file:')||u.startsWith('data:'))return route.continue()
+  if(u===url(id)||u.startsWith('data:'))return route.continue()
   problems.push('request '+u);return route.abort()
  })
  const page=await ctx.newPage()
@@ -41,14 +44,45 @@ async function fits(page,width){
 }
 
 try{
+ if(current)await check('Oddsea: one answer per question, five drops, then a fresh dive',async()=>{
+  const {dealDiscovery,discoveryPanel,discoveryResult}=await import('../packages/game-core/rare.ts')
+  const deal=seed=>dealDiscovery({mode:'endless',difficulty:'easy',locale:'en',variant:'dive-1',seed})
+  const round=deal(557)
+  assert.equal(round.ids.length,5)
+  assert.equal(new Set(round.ids).size,5)
+  const {page,done}=await open('discovery',{reducedMotion:'reduce'})
+  let depth=0
+  for(const i of round.ids.keys()){
+   const panel=discoveryPanel(round,i)
+   await headings(page,'Oddsea',['H1:'+panel.question])
+   assert.equal(await page.textContent('#progress'),'Dive · '+(i+1)+' / 5')
+   assert.equal(await page.textContent('#metres'),String(depth))
+   const answer=i===0?'kuvalo':i===1?'šupeljka':panel.picks[0].name
+   const result=discoveryResult(round,i,answer)
+   assert.ok(result?.pick,answer)
+   await page.fill('#word',answer)
+   await page.press('#word','Enter')
+   depth+=result.score
+   assert.equal(await page.textContent('#status strong'),result.pick.name)
+   assert.equal(await page.textContent('#metres'),String(depth))
+   assert.ok(await page.isHidden('#answer'))
+   assert.equal(await page.getAttribute('#next','data-end'),String(i===4))
+   await page.click('#next')
+  }
+  assert.equal(await page.textContent('#metres'),'0')
+  await headings(page,'Oddsea',['H1:'+discoveryPanel(deal(1),0).question])
+  await done()
+ })
+
  const round=s=>nobody.generate(s,'easy','en','endless')
  const r1=round(1),panel1=nobodyPanel(r1,0)
 
- await check('nobody: real question, three real quick picks, misses and forms never score',async()=>{
+ await check('archive: distinct quick picks for one answer, misses and unconfirmed forms never score',async()=>{
   const {page,done}=await open('nobody')
-  await headings(page,'Nobody Said That',['H1:'+panel1.question])
+  await headings(page,archiveTitle,['H1:'+panel1.question])
   const picks=await page.$$eval('.ns-pick',b=>b.map(x=>x.textContent))
   assert.equal(picks.length,3)
+  assert.equal(new Set(picks).size,picks.length)
   for(const p of picks)assert.ok(panel1.picks.some(q=>q.name===p),p)
   assert.equal(await page.isDisabled('#ns-send'),true)
   // Untrusted text stays text and is a miss.
@@ -66,7 +100,8 @@ try{
   const emu=nobodyResult(r1,0,'Emu')
   assert.equal(await page.textContent('#ns-score'),'+'+emu.score)
   assert.equal(await page.textContent('#ns-name'),'Emu')
-  await headings(page,'Nobody Said That',['H2:'+panel1.question,'H2:Five more answers'])
+  assert.equal(await page.locator('#ns-answer,.ns-pick').count(),0)
+  await headings(page,archiveTitle,['H2:'+panel1.question,'H2:Five more answers'])
   await done()
  })
 

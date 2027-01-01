@@ -2,13 +2,16 @@ import localNotes from '../content/nobody/discovery/local-notes.json' with {type
 import highlights from '../content/nobody/discovery/highlights.json' with { type:'json' }
 import challenge from '../content/nobody/discovery/challenge.json' with { type:'json' }
 import notes from '../content/nobody/discovery/windows.json' with { type:'json' }
-// Real gameplay in an isolated guest, no backend or external requests.
+// Oddsea Discovery in an isolated guest, no backend or external requests. One answer per
+// prompt: one-question links keep their own scoring, the Play menu deals a five-prompt dive.
 import {chromium,webkit} from 'playwright'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import spotlight from '../content/nobody/discovery/spotlight.json' with {type:'json'}
 import regionalNotes from '../content/nobody/discovery/local-spotlight.json' with {type:'json'}
 import {discoveryResult,dealDiscovery,discoveryBank,discoveryIds} from '../packages/game-core/rare.ts'
+import {DIVE} from '../packages/game-core/fieldVariant.ts'
+import {points} from '../packages/game-core/common.ts'
 const [port,only]=process.argv.slice(2)
 assert(/^\d{4,5}$/.test(port))
 const base='http://127.0.0.1:'+port+'/'
@@ -67,6 +70,8 @@ async function journey(browser,[locale,width,height]){
    await wait(300)
    return dealDiscovery({...request,seed})
  }
+ // One answer per prompt: no second try, bank or comparison in any edition.
+ const single=async()=>{for(const k of ['rare-beat','rare-compare','rare-bank'])assert.equal(await id(k).count(),0,k)}
  async function check(r,v){
    const result=discoveryResult(r,0,v)
    await id('discovery-tier').waitFor()
@@ -74,20 +79,31 @@ async function journey(browser,[locale,width,height]){
    const label=await id('arena-answer').innerText()
    assert(label.includes(result.pick.name),label+' / '+result.pick.name)
    assert.equal(await id('arena-score').innerText(),String(result.score))
-   if(await id('rare-compare').count()){
-     await hit('rare-beat')
-     await tap('rare-compare')
-     assert.equal(await id('rare-beat').count(),0)
-   }
-   assert.equal(await id('nobody-missed').locator('[data-testid^="missed-"]').count(),5)
+   assert.equal((await id('rare-points').innerText()).trim(),String(result.score))
+   await single()
+   // A link is a challenge ticket: no optional Encore.
+   assert.equal(await id('encore-open').count(),0)
    await hit('nobody-next')
+   // Details stay folded until odd-others opens them.
+   assert.equal(await id('nobody-missed').count(),0)
+   await hit('odd-others')
+   await tap('odd-others')
+   await id('nobody-missed').waitFor()
+   assert.equal(await id('nobody-missed').locator('[data-testid^="missed-"]').count(),5)
+   await id('nobody-estimate').waitFor()
+   await id('arena-split').waitFor()
    const note=(r.variant==='field-3'?localNotes.find(n=>n.qid===result.pick.qid):undefined)??highlights.find(n=>n.qid===result.pick.qid)??spotlight.find(n=>n.qid===result.pick.qid)??regionalNotes.find(n=>n.qid===result.pick.qid)??notes.find(n=>n.id===r.ids[0])??challenge.find(c=>c.id===r.ids[0])?.field
-   await tap('discovery-note')
+   assert(note,'field note for '+r.ids[0])
+   // With a note, its fact shows in the details without another tap.
+   await id('discovery-fact').scrollIntoViewIfNeeded()
+   assert(await id('discovery-fact').isVisible(),'fact visible')
    assert.equal(await id('discovery-fact').innerText(),note.note[locale])
    assert.ok((await id('discovery-note').innerText()).includes(new URL(note.source).hostname))
-   await id('discovery-fact').scrollIntoViewIfNeeded()
    await shot('field-'+r.ids[0]+'-'+result.pick.qid.replaceAll(':','-'))
-   await tap('discovery-note')
+   await id('odd-close').scrollIntoViewIfNeeded()
+   await tap('odd-close')
+   await page.waitForFunction(()=>!document.querySelector('[data-testid="nobody-missed"]'))
+   await single()
    await hit('nobody-next')
    await shot(r.ids[0]+'-'+result.pick.qid.replaceAll(':','-'))
    console.log(tag,r.ids[0],v,result.pick.name,result.score)
@@ -167,31 +183,44 @@ async function journey(browser,[locale,width,height]){
    await tap('tab-Play')
    await tap('pick-nobody')
    await tap('launch')
-   const seen=[]
-   for(let i=0;i<4;i++){
-     await id('answer').waitFor()
-     await wait(430)
-     const text=(await page.locator('body').innerText()).toLowerCase().replace(/\s+/gu,'')
-     const category=discoveryBank.find(c=>text.includes(c.question[locale].toLowerCase().replace(/\s+/gu,'')))
-     assert(category,text.slice(0,235))
-     assert(!seen.includes(category.id))
-     seen.push(category.id)
-     const x=category.answers[0]
-     await enter(x[locale])
-     await id('discovery-tier').waitFor()
-     await wait(690)
-     await tap('nobody-next')
+   // The Play menu deals a dive: five prompts, one answer each, mean score.
+   const dives=[]
+   for(let d=0;d<2;d++){
+     const seen=[],scores=[]
+     for(let i=0;i<5;i++){
+       await id('answer').waitFor()
+       await wait(430)
+       const marquee=(await id('arena-marquee').innerText()).toLowerCase().replace(/\s+/gu,'')
+       const category=discoveryBank.find(c=>c.question[locale].toLowerCase().replace(/\s+/gu,'')===marquee)
+       assert(category,marquee.slice(0,235))
+       assert(!seen.includes(category.id))
+       seen.push(category.id)
+       const x=category.answers[0]
+       await enter(x[locale])
+       await id('discovery-tier').waitFor()
+       await single()
+       assert.equal(await id('encore-open').count(),0)
+       scores.push(+(await id('rare-points').innerText()).trim())
+       assert.equal((await id('arena-score').innerText()).trim(),String(points(scores.reduce((a,b)=>a+b,0)/scores.length)))
+       await wait(690)
+       await tap('nobody-next')
+     }
      await id('results').waitFor()
+     assert.equal(await id('result-find-three').count(),0)
      const h=(await read()).history[0]
      assert.equal(h.edition,'discovery-1')
      assert.equal(h.game,'nobody')
-     assert.equal(h.variant,'field-3')
+     assert.equal(h.variant,DIVE)
      assert.equal(h.mode,'endless')
-     const round=dealDiscovery({...deal,seed:h.seed,variant:h.variant})
-     assert.equal(round.ids[0],category.id)
-     assert.equal(h.score,discoveryResult(round,0,x[locale]).score)
-     if(i<3)await tap('retry')
+     const round=dealDiscovery({...deal,difficulty:h.difficulty??'easy',seed:h.seed,variant:h.variant})
+     assert.deepEqual([...round.ids],seen)
+     const expected=round.ids.map((q,i)=>discoveryResult(round,i,discoveryBank.find(c=>c.id===q).answers[0][locale]).score)
+     assert.deepEqual(scores,expected)
+     assert.equal(h.score,points(expected.reduce((a,b)=>a+b,0)/5))
+     dives.push(seen.join('+'))
+     if(d===0)await tap('retry')
    }
+   const seen=dives
    console.log(tag,'ordinary menu to result',seen.join(','))
    assert.deepEqual(errors,[])
  }catch(e){

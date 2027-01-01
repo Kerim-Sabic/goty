@@ -1,81 +1,87 @@
-// Untimed invitation. Each score comes directly from the issued guest rules.
+// Untimed Oddsea invitation. Each score comes directly from the issued guest rules.
 import {type Locale} from '../../packages/game-core/common.ts'
-import {dealDiscovery,discoveryIds,discoveryPanel,discoveryOffer,discoveryResult} from '../../packages/game-core/rare.ts'
+import {dealDiscovery,discoveryPanel,discoveryOffer,discoveryResult} from '../../packages/game-core/rare.ts'
 declare function asset(path:string):string
 
-const portraits={host:asset('grandstand/host.webp'),think:asset('grandstand/think.webp'),ovation:asset('grandstand/ovation.webp')}
+const art={reef:asset('dive/reef.webp'),twilit:asset('dive/twilit.webp'),temple:asset('dive/temple.webp'),sub:asset('dive/sub.webp')}
 const ui={
- en:['Practice','Your answer','Check','Next question','Try a rarer answer. Keep your best score.','Rarity estimate','Try another answer','Count as','Not on this list. Try another answer.','Already found. Try a different one.','Best','Language','Yes','No','Beat # points?'],
- bs:['Vježba','Tvoj odgovor','Provjeri','Novo pitanje','Traži rjeđi odgovor. Računa se najbolji rezultat.','Procjena rijetkosti','Pokušaj ponovo','Računaj kao','Nije na spisku. Pokušaj ponovo.','Već pronađeno. Probaj nešto drugo.','Najbolje','Jezik','Da','Ne','Više od #?'],
- hr:['Vježba','Tvoj odgovor','Provjeri','Novo pitanje','Nađi rjeđi odgovor. Računa se najbolji rezultat.','Procjena rijetkosti','Pokušaj ponovno','Računaj kao','Nije na popisu. Pokušaj ponovno.','Već pronađeno. Probaj nešto drugo.','Najbolje','Jezik','Da','Ne','Više od #?'],
- sr:['Вежба','Твој одговор','Провери','Ново питање','Нађи ређи одговор. Рачуна се најбољи резултат.','Процена реткости','Покушај поново','Рачунај као','Није на списку. Покушај поново.','Већ пронађено. Пробај нешто друго.','Најбоље','Језик','Да','Не','Више од #?'],
+ en:{dive:'Dive',word:'Your answer',check:'Check',next:'Descend',again:'New dive',done:'Dive complete',
+   rule:'One answer. Rarer goes deeper. 1 point = 1 m.',estimate:'Estimate',as:'Count as',miss:'Not on this list. Try another answer.',language:'Language',yes:'Yes',no:'Edit',choose:'Which one?'},
+ bs:{dive:'Zaron',word:'Tvoj odgovor',check:'Provjeri',next:'Zaroni dublje',again:'Novi zaron',done:'Zaron završen',
+   rule:'Jedan odgovor. Što rjeđi, to dublje. 1 bod = 1 m.',estimate:'Procjena',as:'Računaj kao',miss:'Nije na spisku. Pokušaj ponovo.',language:'Jezik',yes:'Da',no:'Izmijeni',choose:'Koji odgovor?'},
+ hr:{dive:'Zaron',word:'Tvoj odgovor',check:'Provjeri',next:'Zaroni dublje',again:'Novi zaron',done:'Zaron završen',
+   rule:'Jedan odgovor. Što rjeđi, to dublje. 1 bod = 1 m.',estimate:'Procjena',as:'Računaj kao',miss:'Nije na popisu. Pokušaj ponovno.',language:'Jezik',yes:'Da',no:'Uredi',choose:'Koji odgovor?'},
+ sr:{dive:'Зарон',word:'Твој одговор',check:'Провери',next:'Зарони дубље',again:'Нови зарон',done:'Зарон завршен',
+   rule:'Један одговор. Што ређи, то дубље. 1 поен = 1 м.',estimate:'Процена',as:'Рачунај као',miss:'Није на списку. Покушај поново.',language:'Језик',yes:'Да',no:'Измени',choose:'Који одговор?'},
 }
 const css=document.createElement('style')
 css.textContent=`
-body{background:radial-gradient(ellipse 95% 65% at 50% 60%,#222042,#10112c 64%,#0b0c24) fixed;color:#fffaea}
-main{max-width:500px;padding-bottom:12px}
-.brand{justify-content:flex-start;gap:7px;font-size:clamp(12px,3.65vw,15px);height:58px;padding-block:0}
-.brand b{font-size:clamp(16px,4.3vw,21px);color:#ffd47b}
-#language{order:4;margin-left:auto;background:#242341;color:#fff6df;border:1px solid #777299;
- border-radius:13px;min-height:44px;min-width:52px;text-align:center;font-weight:750;padding:0 4px}
-#game{display:grid;gap:clamp(10px,2.5dvh,28px);align-items:center}
-#lead{display:grid;gap:9px;min-width:0}
-#play:has(#accept:not([hidden])) #next{display:none}
-#play{display:grid;gap:14px;align-items:center;align-content:center;text-align:center;min-width:0}
-#scene{position:relative;isolation:isolate;width:min(100%,max(144px,calc((100dvh - 390px)*1.77)));margin:auto;aspect-ratio:16/9;background:#0b0c24;
- overflow:hidden;border-radius:20px;box-shadow:0 1px 0 #ffd47b61,0 9px 22px #08061966}
-#scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
-#scene[data-mood=host] .host,#scene[data-mood=think] .think,#scene[data-mood=ovation] .ovation{opacity:1}
-#scene::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b0c24a0,transparent 14%,transparent 78%,#0b0c24ed)}
-#meter{display:block;width:100%;height:7px}
-#meta{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#ffd47b;font-weight:750}
-#progress::before{content:"✦";margin-right:6px}
-#streak{font-variant-numeric:tabular-nums;color:#78eed6}
-#question{font-size:clamp(23px,7vw,32px);line-height:1.08;letter-spacing:-.025em}
-#status{min-height:68px;padding:8px 10px;border-radius:16px;background:#151531;color:#d7daf6;
- display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;font-size:16px;line-height:1.15}
-#status strong{color:#ffd47b;font:800 22px/1.1 Bricolage,sans-serif;overflow-wrap:anywhere;max-width:100%}
-#status output{color:#78eed6;font-weight:800;font-variant-numeric:tabular-nums}
-#play form{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto}
-#word{color:#fffaea;background:#1b1d38;border-radius:14px;min-height:52px;width:100%;padding:6px 10px;
- border:1.5px solid #8786a9;font-size:17px;font-weight:650;caret-color:#78eed6}
-#word:focus{border-color:#78eed6;background:#272947}
-#word::placeholder{font-weight:500;color:#c4c8e8;opacity:1}
-#play button{font-size:16px}
-#play button:not(.primary){border-color:#706592;background:linear-gradient(#373054,#272144);color:#ffe0a1}
-#play button:enabled:active{transform:none;filter:brightness(1.12)}
-#accept{display:flex;gap:7px;width:100%;justify-content:center}
-#accept button{flex:1;max-width:140px}
-#accept[hidden]{display:none}
-@media(prefers-reduced-motion:no-preference){
- #scene img{transition:opacity .18s ease-out}
+[hidden]{display:none!important}
+body{background:#031828;color:#fffbea}
+main{max-width:none;display:flex;flex-direction:column;isolation:isolate;padding:0 clamp(12px,4vw,40px);
+ min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.brand{gap:6px;padding:0;height:54px;font-size:clamp(12px,3.6vw,16px);text-shadow:0 2px 6px #021322}
+.brand b{font-size:clamp(15px,4.4vw,22px)}
+#language{order:4;margin-left:auto;min-width:54px;height:44px;text-align:center;font-weight:750;
+ border:1px solid #b4f4ffe0;border-radius:22px;background:#032638bb;color:white;font-size:15px}
+#game{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;padding-bottom:clamp(14px,4dvh,44px)}
+#scene,#scene::after,#water{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#scene{z-index:-1;background:linear-gradient(#078798,#063855 54%,#031323)}
+#scene .sea{position:absolute;left:0;top:0;width:100%;height:128%;object-fit:cover;object-position:50% 40%;
+ transform:translateY(var(--drift,0%));transition:transform 1.3s cubic-bezier(.23,.68,.29,1),opacity 1s ease-in-out}
+#twilit,#temple{opacity:0}
+#scene::after{content:"";background:linear-gradient(#00152ccd,transparent 29%,#00122b13 40%,#001629cd 62%,#00132bed)}
+#water i{position:absolute;bottom:-24px;border-radius:50%;border:1px solid #b1f8ffd4;
+ box-shadow:inset 1px 2px 2px #dbffff80;background:radial-gradient(circle at 28% 25%,white 4%,transparent 20%);
+ animation:rise 9s linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}18%{opacity:.72}58%{transform:translate(16px,-64dvh)}100%{transform:translate(-8px,-110dvh);opacity:0}}
+#meta{display:flex;align-items:center;justify-content:space-between;gap:8px;
+ font-weight:800;letter-spacing:.02em;text-shadow:0 2px 6px #011729,0 0 12px #001729}
+#progress{color:#fff3bf;font-size:15px}
+#depth{font:800 clamp(26px,7vw,42px)/1 Bricolage,sans-serif;font-variant-numeric:tabular-nums}
+#depth small{font:700 14px Onest,sans-serif;color:#cefffa}
+#channel{position:relative;pointer-events:none;min-height:60px}
+#vessel{position:absolute;left:var(--east,18%);top:var(--south,32%);width:min(40vw,27dvh,245px);height:60%;
+ transform:translate(-50%,-50%);transition:left 1.25s ease-in-out,top 1.25s ease-in-out}
+#sub{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 8px #00142766);animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px) rotate(3deg)}}
+#play{display:grid;align-self:end;justify-self:center;width:min(100%,510px);gap:14px;text-align:center;min-width:0;
+ text-shadow:0 2px 6px #001426,0 0 15px #001426}
+#question{font-size:clamp(23px,6.8vw,34px);letter-spacing:-.02em;line-height:1.09}
+#status{display:grid;gap:4px;align-content:center;font-size:16px;line-height:1.2;color:#e2fffa;font-weight:650;
+ min-height:44px;overflow-wrap:anywhere;text-wrap:balance}
+#status strong{font:800 23px/1.07 Bricolage,sans-serif;color:#ffdc82}
+#status output{color:#92ffdf;font-weight:800}
+#answer,#accept{display:flex;gap:8px;flex-wrap:wrap}
+#word{color:white;caret-color:#75ffdf;background:#052b42df;border:1.5px solid #ace8e7;border-radius:17px;
+ padding:9px 13px;min-width:0;width:100%;min-height:50px;font-weight:600;font-size:17px}
+#word::placeholder{color:#c6e1e7;opacity:1}
+#play button{flex:1;min-height:50px;font-size:17px;border-radius:17px;overflow-wrap:anywhere}
+#next::after{content:"↓";font-size:1.25em}
+#next[data-end=true]::after{content:"↻"}
+#accept button{font-size:15px;padding-inline:6px}
+#accept:has(#other:not([hidden])) #no{flex-basis:100%}
+@media(max-height:660px){
+ .brand{height:46px}#game{padding-bottom:12px}#play{gap:9px}#question{font-size:22px}
+ #status,#status output{font-size:15px}#status strong{font-size:20px}
 }
-@media(max-height:650px){
- .brand{height:48px}
- #game,#play,#lead{gap:7px}
- #question{font-size:21px}
- #status{min-height:55px;font-size:15px}
- #scene{width:min(100%,max(144px,calc((100dvh - 356px)*1.77)));margin:auto}
+@media(min-width:480px) and (max-height:530px){
+ main{padding-inline:12px}
+ #game{grid-template-columns:35% minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:14px;padding-bottom:8px}
+ #scene::after{background:linear-gradient(#01162eb3,transparent 33%),linear-gradient(90deg,transparent,#00152abe 38%,#00152aed)}
+ #meta{flex-direction:column;gap:3px}
+ #play{grid-area:1/2/3/3;align-self:center;gap:6px}
+ #question{font-size:18px}
+ #status{min-height:32px;font-size:14px;gap:2px}
+ #status strong{font-size:17px}
+ #vessel{width:min(16vw,40dvh)}
+ #answer{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #word,#play button{min-height:44px;font-size:16px;padding:6px 9px}
+ #accept button{font-size:14px;padding-inline:4px}
+ #play:has(#other:not([hidden])) #question{display:none}
 }
-@media(max-width:360px) and (max-height:650px){
- #question{font-size:20px}
- #status{padding-block:6px}
-}
-@media(min-width:480px) and (max-height:520px){
- main{max-width:900px;padding-inline:10px;padding-bottom:4px}
- .brand{height:45px}
- #game{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}
- #scene{width:min(100%,max(130px,calc((100dvh - 88px)*1.77)))}
- #play{gap:4px}
- #lead{gap:5px}
- #meta{font-size:12px}
- #question{font-size:17px}
- #word{min-height:44px;font-size:16px}
- #status{min-height:40px;padding:2px 5px;gap:2px;font-size:13px}
- #status strong{font-size:15px}
- #play button{font-size:14px}
- #play:has(#accept:not([hidden])) form{display:none}
-}
+@media(prefers-reduced-motion:reduce){#water{display:none}}
+@media(forced-colors:active){#scene,#channel{visibility:hidden}}
 `
 document.head.append(css)
 const byId=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
@@ -83,126 +89,143 @@ const language=document.createElement('select')
 language.id='language'
 for(const code of ['en','bs','hr','sr'])language.add(new Option(code==='sr'?'СР':code.toUpperCase(),code))
 document.querySelector('.brand')!.append(language)
-byId('game').innerHTML=`<section id="lead"><div id="scene" aria-hidden="true"></div>
-<canvas id="meter" width="800" height="14" aria-hidden="true"></canvas>
-<div id="meta"><span id="progress"></span><span id="streak"></span></div></section><section id="play"><h1 id="question"></h1>
+byId('game').innerHTML=`<div id="scene" aria-hidden="true"><img class="sea" id="reef" alt=""><img class="sea" id="twilit" alt=""><img class="sea" id="temple" alt=""><div id="water"></div></div>
+<div id="meta"><span id="progress"></span><span id="depth"><b id="metres"></b><small id="limit"></small></span></div>
+<div id="channel" aria-hidden="true"><div id="vessel"><img id="sub" alt=""></div></div>
+<section id="play"><h1 tabindex="-1" id="question"></h1>
 <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
-<div id="accept" hidden><button class="primary" id="yes"></button><button id="no"></button></div>
-<form id="answer" autocomplete="off"><input id="word" maxlength="64" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="primary" id="check"></button></form>
-<button id="next"></button></section>`
+<div id="accept" hidden><button class="primary" id="yes"></button><button class="primary" id="other" hidden></button><button id="no"></button></div>
+<form id="answer" autocomplete="off"><input id="word" maxlength="64" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="question"><button class="primary" id="check"></button></form>
+<button class="primary" id="next" hidden></button></section>`
+for(const [id,src] of Object.entries(art))byId<HTMLImageElement>(id).src=src
+for(let i=0;i<22;i++){
+ const bubble=document.createElement('i')
+ const size=4+i*13%11
+ Object.assign(bubble.style,{left:i*37%100+'%',width:size+'px',height:size+'px',
+   animationDuration:7+i*7%9+'s',animationDelay:-(i*1.71)+'s'})
+ byId('water').append(bubble)
+}
+
+// Eight Oddsea deals, covering every Easy prompt before the first repeat.
+const seeds=[557,1,13,30,36,360,2857,3244]
+let locale:Locale='en',c=ui[locale],dive=0,index=0,depth=0
+const deal=()=>dealDiscovery({difficulty:'easy',mode:'endless',variant:'dive-1',seed:seeds[dive],locale})
+let round=deal()
+let locked:{qid:string,score:number,hands:number}|undefined
+let options:string[]=[]
+const field=byId<HTMLInputElement>('word'),label=byId('status'),next=byId('next')
 const scene=byId('scene')
-for(const [mood,src] of Object.entries(portraits)){
- const img=new Image()
- img.alt=''
- img.className=mood
- img.src=src
- scene.append(img)
-}
-const meter=byId<HTMLCanvasElement>('meter'),ctx=meter.getContext('2d')!
-// Each segment spans five points. Clip the fill at the exact estimate.
-function stage(mood:keyof typeof portraits,score=0){
- scene.dataset.mood=mood
- ctx.clearRect(0,0,meter.width,meter.height)
- ctx.beginPath()
- for(let i=0;i<20;i++)ctx.roundRect(i*40+2,0,36,14,7)
- ctx.fillStyle='#424469'
- ctx.fill()
- if(score){
-   ctx.save()
-   ctx.clip()
-   ctx.fillStyle='#78eed6'
-   ctx.fillRect(0,0,8*score,14)
-   ctx.fillStyle='#ffd47b'
-   ctx.fillRect(40*Math.floor((score-1)/5),0,8*((score-1)%5+1),14)
-   ctx.restore()
- }
-}
-const play={difficulty:'easy',mode:'endless',variant:'field-3'} as const
-const seeds:number[]=[],prompts=new Set<string>()
-for(const seed of [96,37,...Array.from({length:512},(_,n)=>n)]){
- const id=discoveryIds({...play,seed,locale:'en'})[0]
- if(prompts.has(id))continue
- prompts.add(id);seeds.push(seed)
-}
-const field=byId<HTMLInputElement>('word')
-const label=byId('status')
-let locale:Locale='en',idx=0,c=ui[locale]
-const deal=()=>dealDiscovery({...play,locale,seed:seeds[idx]})
-let round=deal(),proposal='',best=0,top=0
-const credited=new Set<string>()
 function text(tag:string,value:string){const n=document.createElement(tag);n.textContent=value;return n}
-function hide(){
- proposal=''
- byId('accept').hidden=true
+function waterline(){
+ const fraction=depth/500
+ scene.dataset.depth=String(depth)
+ scene.style.setProperty('--drift',-21*fraction+'%')
+ // A continuous vertical track and overlapping light zones, including partial fades.
+ byId('twilit').style.opacity=String(Math.min(1,Math.max(0,(depth-60)/60)))
+ byId('temple').style.opacity=String(Math.min(1,Math.max(0,(depth-200)/80)))
+ byId('channel').style.setProperty('--east',26+48*fraction+'%')
+ byId('channel').style.setProperty('--south',31+38*fraction+'%')
+ byId('metres').textContent=String(depth)
+ byId('limit').textContent=locale==='sr'?' / 500 м':' / 500 m'
 }
-function reset(){
- hide()
- round=deal()
- credited.clear()
- best=0
+function render(){
+ options=[]
+ byId('accept').hidden=true
+ byId('other').hidden=true
+ byId('answer').hidden=!!locked
+ next.hidden=!locked
  field.value=''
- field.placeholder=c[1]
- field.setAttribute('aria-label',c[1])
- field.setAttribute('aria-describedby','question')
- language.setAttribute('aria-label',c[11])
- byId('check').textContent=c[2]
- byId('next').textContent=c[3]
- byId('yes').textContent=c[12]
- byId('no').textContent=c[13]
- byId('progress').textContent=c[0]+' · '+(idx+1)+' / '+seeds.length
- const panel=discoveryPanel(round,0)
- top=100-panel.picks[0].hands
+ field.placeholder=c.word
+ field.setAttribute('aria-label',c.word)
+ language.setAttribute('aria-label',c.language)
+ byId('check').textContent=c.check
+ byId('no').textContent=c.no
+ byId('progress').textContent=c.dive+' · '+(index+1)+' / 5'
+ const panel=discoveryPanel(round,index)
  byId('question').textContent=panel.question
- label.textContent=c[4]
- byId('streak').textContent=''
- stage('host')
+ waterline()
+ if(!locked){label.textContent=c.rule;return}
+ const {qid,score,hands}=locked
+ const end=index===4
+ // A language switch translates the credited identity without rescoring it.
+ const name=panel.picks.find(p=>p.qid===qid)!.name
+ const unit=locale==='sr'?' м':' m'
+ label.replaceChildren(text('strong',name),text('output',c.estimate+' · 100 − '+hands+' = '+score),
+   text('span',(end?c.done+' · ':'')+depth+unit))
+ next.dataset.end=String(end)
+ next.textContent=end?c.again:c.next
 }
 function submit(value:string){
+ if(locked||options.length)return
  const term=value.trim()
  if(!term){field.focus();return}
- hide()
- const offer=discoveryOffer(round.ids[0],term,locale,round.variant)
+ const offer=discoveryOffer(round.ids[index],term,locale,round.variant)
  if(offer.kind==='form'||offer.kind==='choose'){
-   stage('think')
-   proposal=offer.options[0].name
-   label.textContent=c[7]+' '+proposal+'?'
+   const choose=offer.kind==='choose'
+   options=offer.options.map(p=>p.name)
+   label.textContent=choose?c.choose:c.as+' '+options[0]+'?'
+   byId('yes').textContent=choose?options[0]:c.yes
+   byId('other').hidden=!choose
+   byId('other').textContent=options[1]??''
+   byId('answer').hidden=true
    byId('accept').hidden=false
    byId('yes').focus()
    return
  }
- const result=discoveryResult(round,0,term)
- if(!result?.pick||credited.has(result.pick.qid)){
-   label.textContent=result?.pick?c[9]:c[8]
-   stage('think')
+ const result=discoveryResult(round,index,term)
+ if(!result?.pick){
+   label.textContent=c.miss
+   field.focus()
    field.select()
    return
  }
  const {pick,score}=result
- credited.add(pick.qid)
- best=Math.max(best,score)
- field.value=''
- field.placeholder=best<top?c[14].replace('#',String(best)):c[6]
- field.setAttribute('aria-label',c[1]+' · '+field.placeholder)
+ locked={qid:pick.qid,score,hands:pick.hands}
+ depth+=score
  field.blur()
- label.replaceChildren(text('strong',pick.name),text('output',c[5]+' · 100 − '+pick.hands+' = '+score))
- byId('streak').textContent=c[10]+' '+best+' / 100'
- stage('ovation',score)
+ render()
+ next.focus({preventScroll:true})
 }
-byId('answer').onsubmit=e=>{e.preventDefault();if(!proposal)submit(field.value)}
-field.oninput=()=>{stage(field.value.trim()?'think':'host');if(proposal)hide();if(label.textContent!==c[4])label.textContent=c[4]}
-byId('yes').onclick=()=>{if(proposal)submit(proposal)}
-byId('no').onclick=()=>{hide();stage('think');label.textContent=c[4];field.focus();field.select()}
-let lastNext=-Infinity
-byId('next').onclick=()=>{
- if(performance.now()-lastNext<250)return
- lastNext=performance.now()
- idx=(idx+1)%seeds.length
- reset()
+byId('answer').onsubmit=e=>{e.preventDefault();submit(field.value)}
+field.oninput=()=>{if(!locked&&!options.length&&label.textContent!==c.rule)label.textContent=c.rule}
+function edit(){
+ options=[]
+ byId('accept').hidden=true
+ byId('other').hidden=true
+ byId('answer').hidden=false
+ label.textContent=c.rule
+ field.focus()
+ field.select()
+}
+for(const [i,id] of ['yes','other'].entries())byId(id).onclick=()=>{
+ const name=options[i]
+ if(!name||locked)return
+ options=[]
+ byId('accept').hidden=true
+ byId('other').hidden=true
+ byId('answer').hidden=false
+ submit(name)
+}
+byId('no').onclick=()=>{if(options.length)edit()}
+byId('accept').onkeydown=e=>{if(options.length&&e.key==='Escape')edit();if(e.repeat&&e.key==='Enter')e.preventDefault()}
+// Holding Enter on the answer must not also advance past the reveal.
+next.onkeydown=e=>{if(e.repeat&&e.key==='Enter')e.preventDefault()}
+next.onclick=()=>{
+ if(!locked)return
+ locked=undefined
+ if(++index===5){
+   index=depth=0
+   dive=(dive+1)%seeds.length
+   round=deal()
+ }
+ render()
+ byId('question').focus({preventScroll:true})
 }
 language.onchange=()=>{
  locale=language.value as Locale
  c=ui[locale]
  document.documentElement.lang=locale
- reset()
+ round=deal()
+ render()
 }
-reset()
+render()

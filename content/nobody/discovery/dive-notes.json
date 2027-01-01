@@ -1,0 +1,42 @@
+[
+  {
+    "qid": "Q654",
+    "note": {
+      "en": "An electric current makes pure neon glow red-orange.",
+      "bs": "Kad kroz čisti neon prođe struja, on zasja crvenonarandžasto.",
+      "hr": "Kad kroz čisti neon prođe struja, on zasja crvenonarančasto.",
+      "sr": "Кад кроз чист неон прође струја, он засија црвенонаранџасто."
+    },
+    "source": "https://periodic-table.rsc.org/element/10/neon"
+  },
+  {
+    "qid": "wl:yak",
+    "note": {
+      "en": "A yak’s large lungs help it breathe in thin mountain air.",
+      "bs": "Velika pluća pomažu jaku da diše na velikim visinama.",
+      "hr": "Velika pluća pomažu jaku da diše na velikim visinama.",
+      "sr": "Велика плућа помажу јаку да дише на великим висинама."
+    },
+    "source": "https://animaldiversity.org/accounts/Bos_grunniens/"
+  },
+  {
+    "qid": "Q695",
+    "note": {
+      "en": "Many of Palau’s Rock Islands look like mushrooms rising from the sea.",
+      "bs": "Mnogi otočići Palaua liče na gljive koje izranjaju iz mora.",
+      "hr": "Mnogi otočići Palaua nalikuju gljivama koje izranjaju iz mora.",
+      "sr": "Многа острвца Палауа личе на печурке које израњају из мора."
+    },
+    "source": "https://whc.unesco.org/en/list/1386/"
+  },
+  {
+    "qid": "wl:anise",
+    "note": {
+      "en": "What cooks call an anise seed is actually a tiny fruit.",
+      "bs": "Ono što zovemo sjemenkom anisa zapravo je sićušan plod.",
+      "hr": "Ono što zovemo sjemenkom anisa zapravo je sićušan plod.",
+      "sr": "Оно што зовемо семенком аниса заправо је сићушан плод."
+    },
+    "source": "https://plants.ces.ncsu.edu/plants/pimpinella-anisum/common-name/aniseed/"
+  }
+]

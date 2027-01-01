@@ -1,9 +1,15 @@
 ﻿// GAME_URL=http://127.0.0.1:8627/ node --no-warnings tests/plot-retry.mjs --before
 // Omit --before on the fixed export. No ticket injection or progress fixtures.
+// Current export: a Nobody plot attack is one discovery-1 prompt with the plot's target and
+// no variant. Play endless and Play again from a free round deal a five-prompt Oddsea dive
+// (dive-1), one answer per prompt, with no Encore and no second answer. --before keeps the
+// legacy one-prompt panels of the 8627 export.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import bank from '../content/lasso/groups.json' with {type:'json'}
 import {nobody,nobodyPanel} from '../packages/game-core/nobody.ts'
+import {discoveryBank} from '../packages/game-core/rare.ts'
+import {sessionPanel,sessionOffer,sessionResult} from '../packages/game-core/answerSession.ts'
 import {goals} from '../packages/game-core/achievements.ts'
 import {heldTiles} from '../packages/game-core/postcard.ts'
 import {reward} from '../packages/game-core/progress.ts'
@@ -15,6 +21,15 @@ assert.ok(/^http:\/\/127\.0\.0\.1:\d+\/$/.test(base)&&new URL(base).href===base,
 if(before)assert.equal(new URL(base).port,'8627')
 const key='witlands.journey.2'
 const clean=s=>s.replace(/\s+/g,' ').trim()
+const squash=s=>s.replace(/[\s\u00ad]/gu,'')
+// A prompt's answers do not depend on the seed. Plots read the plain discovery-1 words, dives dive-1.
+const sample=(locale,id,variant)=>({version:'discovery-1',seed:1,difficulty:'easy',locale,mode:'endless',ids:[id],...(variant?{variant}:{})})
+/** Listed names accepted outright, fewest hands first. */
+function accepted(locale,id,variant){
+ const r=sample(locale,id,variant)
+ return sessionPanel(r,0).picks.filter(x=>sessionOffer(r,0,x.name).kind==='accept'&&sessionResult(r,0,x.name)?.pick?.qid===x.qid)
+}
+const promptOf=(locale,question,variant)=>discoveryBank.find(c=>squash(sessionPanel(sample(locale,c.id,variant),0).question)===squash(question))?.id
 const browser=await chromium.launch()
 try{
  for(const [plot,locale] of [[5,'en'],[8,'en'],[8,'hr']])await journey(plot,locale)
@@ -63,25 +78,68 @@ async function journey(plot,locale){
    }
    if(!win)await tap('lasso-continue')
  }
- async function answer(win){
-   await id('answer').waitFor()
-   const q=clean(await id('arena-marquee').innerText())
-   const panel=Array.from({length:12},(_,i)=>nobodyPanel(nobody.generate(i,'easy',locale),0)).find(x=>clean(x.question)===q)
-   assert.ok(panel,q)
-   await id('answer').fill(panel.picks.at(win?0:-1).name)
-   await tap('answer-submit')
-   await tap('nobody-next')
+ async function noEncore(){
+   for(const k of ['encore-open','rare-beat','rare-compare','rare-bank','result-find-three'])assert.equal(await id(k).count(),0,k+' is shown')
+ }
+ async function answer(win,dive){
+   if(before){
+     await id('answer').waitFor()
+     const q=clean(await id('arena-marquee').innerText())
+     const panel=Array.from({length:12},(_,i)=>nobodyPanel(nobody.generate(i,'easy',locale),0)).find(x=>clean(x.question)===q)
+     assert.ok(panel,q)
+     await id('answer').fill(panel.picks.at(win?0:-1).name)
+     await tap('answer-submit')
+     await tap('nobody-next')
+     return
+   }
+   let previous='',count=0
+   for(;;){
+     await id('answer').waitFor()
+     const q=await id('arena-marquee').innerText()
+     const prompt=promptOf(locale,q,dive?'dive-1':undefined)
+     assert.ok(prompt,q)
+     const list=accepted(locale,prompt,dive?'dive-1':undefined)
+     const pick=list.at(win?0:-1)
+     // Seven plain prompts top out at 68 points, below plot 8's target. Leave that attack
+     // (nothing is recorded) and attack the plot again for a winnable prompt.
+     if(!dive&&win&&100-pick.hands<=target){
+       const kept=await read()
+       await tap('nobody-exit')
+       await selected(target)
+       assert.deepEqual(await read(),kept,'leaving an attack changed progress')
+       await tap('attack')
+       continue
+     }
+     await id('answer').fill(pick.name)
+     await tap('answer-submit')
+     await id('nobody-next').waitFor()
+     await noEncore()
+     count++
+     previous=q
+     // Next unlocks about 260 ms after the reveal, on every prompt including the last.
+     await p.waitForTimeout(320)
+     await tap('nobody-next')
+     await p.waitForFunction(q=>document.querySelector('[data-testid=retry]')||
+       document.querySelector('[data-testid=answer]')&&document.querySelector('[data-testid=arena-marquee]')?.innerText!==q,previous)
+     if(await id('retry').count())break
+   }
+   assert.equal(count,dive?5:1,'prompts in the round')
+   await noEncore()
  }
  async function finish(win,kind){
    const start=await read()
    if(game==='lasso')await lasso(win)
-   else await answer(win)
+   else await answer(win,kind==='free')
    await id('retry').waitFor()
    const end=await read(),[entry,...prior]=end.save.history
    assert.deepEqual(prior,start.save.history)
    assert.equal(end.save.rounds,start.save.rounds+1)
    assert.equal(entry.game,game)
    assert.equal(entry.mode,'endless')
+   if(game==='nobody'&&!before){
+     assert.equal(entry.edition,'discovery-1')
+     assert.equal(entry.variant,kind==='free'?'dive-1':undefined,'a plot is one prompt, a free round a dive')
+   }
    assert.equal(entry.score>target,win)
    assert.ok(Number.isInteger(entry.seed))
    assert.notEqual(entry.seed,start.save.history[0]?.seed)

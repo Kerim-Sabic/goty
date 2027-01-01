@@ -101,6 +101,12 @@ export function prepareRenderer(ready: () => void) {
       @media (hover:hover) and (pointer:fine){
         :is(button,[role=button],[role=tab],[role=link]):not(:disabled,[aria-disabled=true]):hover{filter:brightness(1.09);cursor:pointer}
       }
+      @supports selector(:has(input:focus-visible)){
+        [data-testid="odd-entry"]:has(input:focus-visible){
+          outline:3px solid #FFF5B3;outline-offset:3px}
+        [data-testid="odd-entry"] input:focus-visible{
+          outline:0!important;box-shadow:none!important}
+      }
       @media (forced-colors:active){:focus-visible{outline:3px solid Highlight!important}}
     `
     document.head.append(css)

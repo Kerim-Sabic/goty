@@ -1,4 +1,4 @@
-// Nobody Said That: natural local forms in the real game. Static loopback only.
+// Oddsea (legacy one-question edition): natural local forms in the real game. Static loopback only.
 //   $env:GAME_URL='http://127.0.0.1:8577/'; node --no-warnings tests/nobody-forms-touch.mjs --before
 //   $env:GAME_URL='http://127.0.0.1:<build with src/Nobody.tsx>/'; node --no-warnings tests/nobody-forms-touch.mjs --strict
 // One browser at a time. ENGINE=chromium (default) or webkit.
