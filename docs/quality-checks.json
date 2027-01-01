@@ -2029,7 +2029,7 @@
     "performance": "Cold ready 4953 ms and all 14 plots at 6415 ms on one 8 Mbps run.",
     "a11y": "The extracted game passed all 120 practice-row checks and map keyboard return.",
     "open_issues": "Native linking, signing, physical devices, hosted accounts and store sandbox remain open.",
-    "evidence": "tools/mobile-export.mjs; tests/return-play.mjs; tests/play-controls.mjs",
+    "evidence": "tests/mobile-export.test.mjs; tests/return-play.mjs; tests/play-controls.mjs",
     "docs": "docs/mobile-export.md"
   },
   {
@@ -2044,8 +2044,8 @@
     "performance": "24 seconds.",
     "a11y": "",
     "open_issues": "A rendered film cannot show live frame drops or phone latency.",
-    "evidence": "tools/companions.py; tools/companions-mix.py",
-    "docs": "design-log/compass/README.md"
+    "evidence": "tests/companions.py",
+    "docs": "docs/companions.md"
   },
   {
     "id": "guess-mine",
@@ -2061,5 +2061,65 @@
     "open_issues": "A trusted person still needs to hold the phone. Native accessibility remains untested.",
     "evidence": "tests/nobody-friend.test.mjs; tests/nobody-friend-play.mjs; tests/secret-letter.py",
     "docs": "docs/nobody-friend.md"
+  },
+  {
+    "id": "play-retained",
+    "name": "Play remembers visited previews until exit",
+    "git": "6888fc9",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Eight delayed and failed starts passed in Chromium and WebKit. The previous build placed the waiting base a full deck too low.",
+    "visual": "The brass plate stayed underneath the chosen game.",
+    "audio": "",
+    "performance": "No placeholders across 24 revisits at 390 px. The first picker tour held seven inactive scenes. Returning from Map rebuilt just the active one.",
+    "a11y": "Tested compact Serbian with large type.",
+    "open_issues": "Slow links still need seconds for the first full-resolution game. Revisit timing uses browser state sampled per frame.",
+    "evidence": "tests/realm-deck-play.mjs; tests/preview-loading.mjs",
+    "docs": "docs/realm-decks.md; docs/preview-loading.md"
+  },
+  {
+    "id": "enamel-nav",
+    "name": "Enamel navigation and compact labels",
+    "git": "b461c88",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "2,376 target samples across eight Chromium and WebKit scenarios. All 60 sampled moving strips retained icon ink.",
+    "visual": "Compact selected tab stays flush at the bottom.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Serbian descenders retained 1–2 px below the bright text.",
+    "open_issues": "Physical safe areas remain unverified.",
+    "evidence": "tests/dock-finish.mjs",
+    "docs": "docs/dock-finish.md"
+  },
+  {
+    "id": "hero-claim",
+    "name": "Choice of chest prize and deferred reveal",
+    "git": "b461c88",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Eight journeys covered six rounds and two guarded openings. Unopened chests made no reveal sheet requests.",
+    "visual": "Actual prize and equipment hint stayed in view.",
+    "audio": "",
+    "performance": "Cold WebKit entry gaps of 373 and 414 ms fell to 83 and 81 ms in two browser viewports.",
+    "a11y": "Four locales, large text, wide and compact screens.",
+    "open_issues": "Hardware frame times and store restoration still need device trials.",
+    "evidence": "tests/chest-choice.mjs; tests/hero-loading.mjs; tests/chest-short.mjs",
+    "docs": "docs/chest-choice.md; docs/hero-loading.md"
+  },
+  {
+    "id": "letter-audio",
+    "name": "A private guess gets one paper sound",
+    "git": "b461c88",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Ten isolated Chromium cases with 100 unchanged save comparisons.",
+    "visual": "",
+    "audio": "Catch and slip had three takes each. No clue on a held choice. The earlier crowd and score stopped before the next reveal.",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Device speakers, native haptics and background behavior remain unverified.",
+    "evidence": "tests/letter-sound.mjs",
+    "docs": "docs/letter-sound.md"
   }
 ]
