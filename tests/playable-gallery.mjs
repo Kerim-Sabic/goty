@@ -8,6 +8,8 @@ import assert from 'node:assert/strict'
 const root=resolve(process.argv[2])
 const home=pathToFileURL(join(root,'index.html')).href
 const sizes=JSON.parse(await readFile(join(root,'..','sizes.json'),'utf8'))
+const titles=sizes.map(item=>item.game).sort()
+assert.deepEqual(titles,titles.includes('discovery')?['angle','discovery','landing']:['line','nobody','perfect','scale','top','touchdown'])
 const urls=new Set([home])
 for(const {game,sha256} of sizes){
  for(const ext of ['html','png'])urls.add(pathToFileURL(join(root,game+'.'+ext)).href)
@@ -28,10 +30,11 @@ for(const engine of [webkit,chromium]){
    return r.abort()
   })
   await page.goto(home)
-  assert.equal(await page.locator('a').count(),6)
+  assert.equal(await page.locator('a').count(),titles.length)
+  assert.equal(await page.locator('h1').textContent(),titles.includes('discovery')?'Three puzzles to try':'Six ways to play')
   await page.evaluate(()=>Promise.all(Array.from(document.images,i=>i.decode())))
   assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth))
-  if(process.argv[3])await page.screenshot({path:join(process.argv[3],engine.name()+'-menu.png')})
+  if(process.argv[3])await page.screenshot({path:join(process.argv[3],engine.name()+'-menu.png'),fullPage:true})
   for(const {game} of sizes){
    await page.locator('a[href="'+game+'.html"]').tap()
    await page.locator('#game button').first().waitFor({state:'attached'})

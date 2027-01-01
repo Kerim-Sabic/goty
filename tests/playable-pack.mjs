@@ -11,7 +11,8 @@ const [dir,evidence,...selected]=process.argv.slice(2)
 assert(dir&&evidence,'Pass the sample directory and new evidence path')
 await mkdir(evidence,{recursive:true})
 const pack=JSON.parse(await readFile(join(dir,'inventory.json'),'utf8'))
-assert.deepEqual(pack.map(g=>g.id).sort(),['line','nobody','perfect','scale','top','touchdown'])
+const ids=pack.map(g=>g.id).sort()
+assert.deepEqual(ids,ids.includes('discovery')?['angle','discovery','landing']:['line','nobody','perfect','scale','top','touchdown'])
 const visited=[]
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const engines={webkit,chromium}
@@ -43,7 +44,7 @@ for (const name of selected.length?selected:Object.keys(engines)){
      const shown=node=>!!node.getClientRects().length
      const images=[...document.images].filter(shown)
      await Promise.all(images.map(im=>im.decode()))
-     const controls=[...document.querySelectorAll('input,button')].filter(shown)
+     const controls=[...document.querySelectorAll('input,button,select')].filter(shown)
      return {
        width:innerWidth,scroll:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,
        images:images.length,controls:controls.length,fonts:[...document.fonts].map(font=>font.status),
@@ -89,7 +90,23 @@ for (const name of selected.length?selected:Object.keys(engines)){
      await page.fill('#ns-answer','Ostrich')
      await press('Enter')
      reset='#ns-next';ready='#ns-answer'
+    }else if(id==='angle'){
+     await tap('#angle-right')
+     await tap('#instinct-submit')
+     reset='#angle-again';ready='#angle-right'
+    }else if(id==='landing'){
+     await tap('#go')
+     await page.locator('#game[data-phase="aim"]').waitFor()
+     await press('ArrowRight')
+     await tap('#go')
+     reset='#game[data-phase="result"] #go';ready='#game[data-phase="aim"] #again'
+    }else if(id==='discovery'){
+     await page.fill('#word','air fryer')
+     await press('Enter')
+     assert.equal(await page.textContent('#status strong'),'Air fryer')
+     reset='#play:has(#status strong) #next';ready='#word'
     }else{
+     assert.equal(id,'perfect')
      await tap('#pf-inc')
      await tap('#pf-lock')
      reset='#pf-new';ready='#pf-inc'
@@ -102,6 +119,7 @@ for (const name of selected.length?selected:Object.keys(engines)){
     await tap(reset)
     await page.locator(ready).waitFor()
     await page.locator(reset).waitFor({state:'hidden'})
+    if(id==='discovery')assert.match(await page.textContent('#progress'),/2 \/ 37$/)
     await check('replay')
     await page.setViewportSize({width:390,height:844})
     await page.reload()

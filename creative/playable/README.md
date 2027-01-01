@@ -1,4 +1,34 @@
-# Instinct challenges
+# Quick play
+
+Open `index.html` after extracting `Witlands-playables.zip`. Choose an angle, a kitchen question or a flight. Use the browser’s Back button to return. Each game also works as a standalone HTML file with no installation, login, game save or network connection.
+
+## Nobody Said That
+
+Name a kitchen tool, appliance or vessel. Try to beat your answer with a less familiar one. The crowd shows an estimate. Each raised hand costs one point. A score of 68, for instance, means 100 minus 32 estimated hands. The best score stays put if you find a more common answer. The invitation to beat it disappears at the highest available score.
+
+The language selector offers English, Bosnian, Croatian and Serbian Cyrillic. Changing language resets the estimate and attempts on the current question. Try *dzezva* followed by *džezva*. They count as the same discovery. On the next question try *bisernica*. Accept or decline the proposed parent instrument.
+
+This untimed exercise uses [the game’s matcher and scores](../../docs/discovery-field.md) with no player sample. All 37 Easy prompts appear once before the kitchen comes back. The prompt order is fixed for the preview. The full game adds time limits, field notes, alternative answers and **Find three**. Scores here last only for the current question.
+
+### Build and test all three
+
+Use fresh output paths, the project dependencies, Chromium, WebKit and Python. Run from the repository root.
+
+```sh
+node creative/playable/build.mjs .cache/three angle landing discovery
+node tests/play-discovery.mjs .cache/three
+node tests/play-angle.mjs .cache/three
+node tests/play-landing.mjs .cache/three
+node tests/playable-pack.mjs .cache/three .cache/three-states
+py -3.12 -B creative/playable/package.py .cache/three .cache/three-states .cache/three-delivery
+node tests/playable-gallery.mjs .cache/three-delivery/gallery
+```
+
+The four-language walkthrough checks recognition, rejected guesses, aliases, corrections, keeping a better score and the replay cue. The layout sweep submits the longest recognized display name by character count for each prompt at 320 × 568 and 568 × 250 in all four languages, plus 390 × 844 in Croatian and 640 × 320 in Serbian. It advances the local clock between submissions to exercise the entire loop. Both browsers matched all 740 expected scores combined with zero overflow or external requests.
+
+The shared test exercises opening, scoring, landscape rotation, replay and reload for all three previews. The gallery in the extracted ZIP passed all six opens and returns across the two browsers. Two packages from the same evidence were byte-identical. This checks the offline builds. Hardware input, screen readers, advertising platform validation and public distribution remain open.
+
+## Instinct challenges
 
 The two English previews run offline, including their typography, controls, explanations and scoring. Both work with touch and keyboard input. Open the HTML files directly in a browser.
 

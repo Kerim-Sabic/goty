@@ -1,4 +1,4 @@
-"""Package audited, standalone English games and a local review gallery."""
+"""Package audited, standalone games and a local review gallery."""
 from pathlib import Path
 from base64 import b64encode
 from html import escape
@@ -14,6 +14,12 @@ CARDS = {
     'perfect':('Perfect','Match the gold angle.'),
     'nobody':('Nobody Said That','Find a bird that can’t fly.'),
     'top':('Top That','Which state is bigger?'),
+}
+
+ARCADE = {
+    'angle':('Instinct · Angle','Can you make a 137° angle?'),
+    'discovery':('Nobody Said That','Which kitchen tool would nobody think of?'),
+    'landing':('Instinct · Landing','Where will the ball land?'),
 }
 
 
@@ -37,6 +43,17 @@ def archive(output,items):
 def package(build,checks,out):
     games=json.loads((build/'inventory.json').read_text())
     evidence=json.loads((checks/'report.json').read_text())
+    ids=sorted(game['id'] for game in games)
+    if ids==sorted(ARCADE):
+        gameset=ARCADE
+        heading='Three puzzles to try'
+        intro='Play offline. Try the kitchen challenge in English, Bosnian, Croatian or Serbian. Angle and Landing use English.'
+    elif ids==sorted(CARDS):
+        gameset=CARDS
+        heading='Six ways to play'
+        intro='Choose a game. Play offline as often as you like. These previews keep no scores or personal data.'
+    else:
+        raise ValueError('Expected the complete arcade or original pack')
     preview=out/'gallery'
     individual=out/'individual'
     out.mkdir(parents=True,exist_ok=False)
@@ -44,7 +61,7 @@ def package(build,checks,out):
     preview.mkdir()
     cards=[]
     summary=[]
-    for key,(name,headline) in CARDS.items():
+    for key,(name,headline) in gameset.items():
         record,=[item for item in games if item['id']==key]
         html=(build/(key+'.html')).read_bytes()
         expected=sha(html)
@@ -90,8 +107,8 @@ span{font-size:14px;font-weight:600}strong{display:block;font-family:Bricolage,s
 b{display:inline-block;font-size:16px;color:#ffe193}
 img{width:46%;height:auto;border-radius:10px;box-shadow:0 4px 14px #04152388}
 </style>
-<main><header>WITLANDS</header><h1>Six ways to play</h1>
-<p>Choose a game. Play offline as often as you like. These previews keep no scores or personal data.</p>
+<main><header>WITLANDS</header><h1>"""+heading+"""</h1>
+<p>"""+intro+"""</p>
 <section>"""+'\n'.join(cards)+"""</section>
 <p>Use Back to return here. You can also open any individual game directly in a browser.</p></main><template id="licenses">"""+'\n'.join(credits)+"""</template></html>
 """

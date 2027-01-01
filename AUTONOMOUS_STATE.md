@@ -2,7 +2,9 @@
 
 Start 2026-12-31 12:32:13 UTC · No fixed deadline following the January 1 instruction
 
-Checkpoint 2027-01-01 20:18:11 UTC · Wall time elapsed 31h 45m
+Checkpoint 2027-01-01 20:31:07 UTC · Wall time elapsed 31h 58m
+
+**Offline quick play** · [Angle, Landing and Nobody](creative/playable/README.md) run without a game save. Both browsers matched 740 localized scores across all 37 Easy questions. All 30 preview states passed. The combined archive reproduced twice and the original six-game package retained its hash.
 
 **Development arcade** · The [guide](docs/gameplay-editions.md) covers guest, unranked, scheduled and archived play. Fresh Endless includes [regional instruments](docs/discovery-field.md) and all 16 Instinct trials including [Circle](docs/instinct-circle.md). The expanded private playtest passed all 1,415 checks with local PostgreSQL, two unsigned Hermes exports and 58,432 Daily replay comparisons. The portable build matched across three packages. Production schedules are unchanged.
 

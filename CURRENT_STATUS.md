@@ -1,12 +1,16 @@
 # Witlands playtest status
 
+## 1 January 2027 · Three offline challenges
+
+The [quick play gallery](creative/playable/README.md) combines the 137° dial, a disappearing flight and 37 Easy questions from Nobody Said That. The game build below is unchanged. Chromium and WebKit verified all 30 preview states, 740 localized scores and six round trips from the extracted gallery. The new gallery reproduced byte for byte. All 60 states of the original six games still passed and the original ZIP matched.
+
 ## 1 January 2027 · Sixteen Instinct trials in the development playtest
 
 [Circle](docs/instinct-circle.md) is now in the unranked mix, solo practice and personal daily challenges. The issued variant preserves earlier targets. [Nobody](docs/discovery-field.md) accepts 13 more instrument identities under 25 prompt memberships. The combined Daily retains its original 12 instruments. All 58,432 deals across the four languages and five-year schedule reproduced the preceding ordered hashes.
 
 The ZIP reproduced three times at 83,781,432 bytes (SHA-256 `45ebd65ab7634cacc777afc737c24177106bd60a3580625d7ecbb6703724a3b8`). Both native Hermes builds are unsigned. Type checking and all 1,415 tests passed with a temporary PostgreSQL server. The 160,000-deal lab returned no formula disagreements and matched all 384 issued tickets. The spoken-answer probe still left 267 intended examples unlisted. Small displays and input noise can affect drawing accuracy. Physical-device and human verification remain open.
 
-## 1 January 2027 · Gameplay editions on development/petalreach
+## 1 January 2027 · Earlier fifteen-trial preview
 
 Launch [Nobody or Instinct from ordinary Play](docs/gameplay-editions.md). Fresh Endless supports a larger regional vocabulary and all 15 perception trials. The combined Daily uses five of its original 12. Play options offer individual practice, personal daily challenges, Cluefall with 72 knowledge questions plus 14 picture riddles, and three additional scale exercises. Existing tickets use their recorded rules. Hosted ranked schedules still need deliberate activation.
 

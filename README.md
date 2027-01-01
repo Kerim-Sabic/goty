@@ -12,7 +12,7 @@ To play [Circle](docs/instinct-circle.md), choose **Play → Options → Choose 
 
 In [Nobody Endless](docs/discovery-field.md), try a regional answer. For example, name *bisernica* on an instrument question and choose whether to count it as a tamburica. The estimate uses one identity across spellings.
 
-[Play modes and verification](docs/gameplay-editions.md) · [Daily coverage](docs/current-runway.md) · [Scoring comparisons](docs/edition-skill.md) · [How we picked the mechanics](docs/gameplay-decisions.md)
+[Try three offline challenges](creative/playable/README.md) · [Play modes and verification](docs/gameplay-editions.md) · [Daily coverage](docs/current-runway.md) · [Scoring comparisons](docs/edition-skill.md) · [How we picked the mechanics](docs/gameplay-decisions.md)
 
 ## Play on this computer
 

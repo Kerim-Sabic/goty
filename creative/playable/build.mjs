@@ -12,7 +12,7 @@ const assetRoot = at('assets')
 const titles = new Map(Object.entries({
   line:'One Line', scale:'To Scale', touchdown:'Touchdown',
   top:'Top That', nobody:'Nobody Said That', perfect:'Perfect',
-  angle:'Instinct · Angle', landing:'Instinct · Landing'
+  angle:'Instinct · Angle', landing:'Instinct · Landing', discovery:'Nobody Said That'
 }))
 const mime={webp:'image/webp',png:'image/png',ttf:'font/ttf',jpg:'image/jpeg'}
 const sha = bytes=>createHash('sha256').update(bytes).digest('hex')
@@ -36,7 +36,7 @@ function bundle(id) {
     const key=clean(relative(root,absolute))
     if(modules.has(key))return key
     const js=key==='creative/playable/'+id+'.ts'||/^packages\/game-core\/[\w/-]+\.ts$/.test(key)
-    const json=/^(content|art)\/[\w/-]+\.json$/.test(key)
+    const json=key==='assets/crowd/crowd.json'||/^(content|art)\/[\w/-]+\.json$/.test(key)
     if(!js&&!json)throw Error('Unexpected game dependency '+key)
     const source=readFileSync(absolute,'utf8')
     inputs[key]=sha(source)
