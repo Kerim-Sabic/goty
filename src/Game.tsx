@@ -50,6 +50,7 @@ import {Play,Results} from './ArcadeHub'
 import {TerraceClock,gameProps} from './ArcadeDisplay'
 import {Moment} from './Moment'
 import {Siege} from './Siege'
+import {LastVolley,volleyRule,volleyTitle} from './LastVolley'
 import {finishRound} from '../packages/game-core/world'
 import {Territory} from './Territory'
 import {Crew} from './Crew'
@@ -423,6 +424,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{
      if(page==='Play'||page==='Hero'||page==='Crew'){go('Map');return true}
      if(page==='PetalWardrobe'){go(petalOrigin.current);return true}
+     if(page==='LastVolley'){setPage('Siege');return true}
      if(page==='CanalArrival'){closeCanal();return true}
      if(page==='StaffTrial'||page==='PrecisionPractice'||page==='Discovery'||page==='LassoWorkshop'||page==='LockpickStudy'){go('Play');return true}
      if(page==='Survey'){leaveSurvey();return true}
@@ -631,7 +633,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const phase=useDayPhase()
  const width=availableWidth??screen.w
  const wide=Platform.OS==='web'&&width>=550&&screen.h<530
- const sideControls=wide&&(page==='Round'||page==='RouteRound'||page==='Discovery'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='Session'&&!!ticket&&
+ const sideControls=wide&&(page==='LastVolley'||page==='Round'||page==='RouteRound'||page==='Discovery'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='Session'&&!!ticket&&
    ['lockpick','line','touchdown','nobody','top','perfect','lasso','scale'].includes(ticket.id))
  const split=sideControls||wide&&(page==='Map'||page==='Play'||page==='Results'||page==='Verify'||
    page==='Crew'||page==='Capital'||page==='Hero'||page==='Treasure'||page==='PetalWardrobe'||page==='Settings'||page==='Pass'||page==='Shop'||page.startsWith('Shop/'))
@@ -1045,6 +1047,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     // Acknowledge only this completed seat. A newer join has its own pointer.
     void net.request({op:'siege.leave',match}).catch(()=>{}).finally(()=>net.bootstrap())
   }}/>
+  if(page==='LastVolley')return <LastVolley locale={save.locale} exit={()=>setPage('Siege')}/>
   if(page==='SiegeMatch')return <Siege size={size} seed={siegeSeed} locale={practiceLocale??save.locale} exit={()=>{clearPracticeLocale(undefined);go('Siege')}} finish={res=>{
     clearPracticeLocale(undefined);markPractice(true);mark(res);const w=current(world);update(finishRound(w,local,w.now));go('Siege')
   }}/>
@@ -1061,6 +1064,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      {!activeBattle&&<View style={{...row,gap:9}}>{([1,5] as const).map(n=><View style={{flex:1}} key={n}><CTA testID={'live-'+n} label={n+'v'+n} onPress={()=>openBattle(n)}/></View>)}</View>}
      {liveRealm&&!activeBattle&&<CrewBattles realm={liveRealm} locale={save.locale} pick={opponent=>openBattle(5,opponent)}/>}
     </>}
+    <Tap testID="siege-volley" hint={volleyRule(save.locale)} face="blue" label={volleyTitle(save.locale)} onPress={()=>setPage('LastVolley')} style={{minHeight:54}}>
+     <View style={{...row,gap:10}}><Pic name="siege/heavy" size={32}/><T verbatim title size={19} color={white}>{volleyTitle(save.locale)}</T><T color={gold} title size={20}>›</T></View>
+    </Tap>
+    <T verbatim size={15} color="#BBD7F2">{volleyRule(save.locale)}</T>
     <T color={white}>{settings.calm?'Untimed practice':'60 seconds'} · Bot opponents</T>
     {([1,5] as const).map(n=><CTA key={n} label={n+'v'+n+' practice'} testID={'siege-'+n} onPress={()=>{players(n);startSiege(seedFor('siege',Date.now()));setPage('SiegeMatch')}}/>)}
    </View>
@@ -1224,7 +1231,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  // A dealt round can continue during a lost heartbeat. Its clock and
  // controls stay exposed. Verify handles any unfinished submission.
  const deferInterruption=net.problem==='Connection interrupted'&&(
-   page==='Session'||page==='Discovery'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='StaffTrial'||page==='PrecisionPractice'||
+   page==='Session'||page==='LastVolley'||page==='Discovery'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='StaffTrial'||page==='PrecisionPractice'||
    page==='Round'||page==='RouteRound'||page==='Survey'&&!challenge||page==='Garden'||page==='Market')
 
  // Keep the gauges, map selection, arrows and main action exposed while a
@@ -1248,7 +1255,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  useLayoutEffect(()=>{
    if(Platform.OS==='web'&&scroller.current)(scroller.current as unknown as HTMLElement).scrollTop=0
  },[page,nonce,h])
- return <Screen.Provider value={{...screen,w,h,dockPosition,connectionHint:signal?translate(save.locale,'Connection interrupted'):undefined,navigationLocale:save.locale,locale:page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
+ return <Screen.Provider value={{...screen,w,h,dockPosition,connectionHint:signal?translate(save.locale,'Connection interrupted'):undefined,navigationLocale:save.locale,locale:page==='LastVolley'||page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
   {width>w+24&&<WideSky world={save.world} width={width} height={screen.h} board={w}/>}
   <View ref={scroller} testID="playfield" style={{width:w,alignSelf:'center',height:screen.h,overflow:h>screen.h?'scroll':'hidden',backgroundColor:ink}}>
   <View style={{height:h,overflow:'hidden'}}>{view()}

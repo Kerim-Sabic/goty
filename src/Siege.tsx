@@ -67,6 +67,7 @@ const copy: Record<Locale, Labels> = {
     words:'Крушка Лимун Шљива Јабука Смоква Манго Црна Плава Роза Жута Бела Зелена Мачка Пас Лав Вук Меда Лисица Јун Мај Април Јул Март Август Нож Тањир Чаша Тигањ Кашика Лонац',
   },
 }
+export {copy as siegeWords}
 const abs = 'absolute' as const
 
 
@@ -119,8 +120,8 @@ function Header({ state, time, bots, seat, c, exit, compact, practice }: {
 
 // Coordinates in Mesa's untrimmed 1200 x 1080 camera gate. The stone leaves
 // the sling on frame 5. The flight and impact share this clock with the gun.
-const RELEASE = 1000 * 5 / 24
-const IMPACT = 760
+export const RELEASE = 1000 * 5 / 24
+export const IMPACT = 760
 const attacking = (e: SiegeEvent) => e.result !== 'shield'
 function Flight({ event: e, age, scale: k, size }: {event: SiegeEvent; age: number; scale: number; size: number}) {
   if (age < RELEASE || age >= IMPACT) return null
@@ -160,7 +161,7 @@ function Flight({ event: e, age, scale: k, size }: {event: SiegeEvent; age: numb
   </>
 }
 
-function Battlefield({ state, now, height, sinceId = 0 }: { state: SiegeState; now: number; height: number; sinceId?: number }) {
+export function Battlefield({ state, now, height, sinceId = 0 }: { state: SiegeState; now: number; height: number; sinceId?: number }) {
   const { w, reduced } = useScreen()
   const wide = Math.min(w, height / .68), k = wide / 1200
   const recent = state.events.filter(e => e.id > sinceId && now - e.at < 1470)
@@ -302,7 +303,8 @@ function Measures({ item, guess, height }: {item:string;guess:number;height:numb
   </LinearGradient>
 }
 
-function Challenge({ c, round, answer, elapsed, practice, connected, compact, late }: {
+export function Challenge({ c, round, answer, elapsed, practice, connected, compact, late, drill }: {
+  drill?: boolean
   c: Labels; round: SiegeRound; answer: (value:number|number[], stopMs?:number) => void
   elapsed: number; practice: boolean; connected: boolean; compact: boolean; late: boolean
 }) {
@@ -636,7 +638,7 @@ function Challenge({ c, round, answer, elapsed, practice, connected, compact, la
           style={{minWidth:large ? 54 : 48,textAlign:'right'}}>{remaining+' s'}</T>
       </>}
     </View>
-    <T testID="siege-prompt" color={white} title size={tight || large ? 18 : compact ? 22 : 26} lines={1}
+    <T testID="siege-prompt" color={white} title size={drill && tight ? 16 : tight || large ? 18 : compact ? 22 : 26} lines={drill ? 2 : 1}
       style={{paddingHorizontal:10}}>{prompt}</T>
     <View style={{...center,height:bodyH,opacity:pendingSubmit ? .78 : 1}}>{body()}</View>
   </View>

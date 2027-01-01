@@ -18,7 +18,7 @@ const siege=['siege/field','siege/flags','siege/catapults','siege/smoke','icons/
  ...specimens.filter(piece=>piece.axis==='height').map(piece=>'scale/'+piece.id)]
 export function prepareArt(save:Save,screen:string){
  if(screen==='Expedition'||screen==='Survey'||screen==='Round'||screen==='RouteRound')preload(mapControls)
- if(screen==='Siege'||screen==='LiveSiege'||screen==='SiegeMatch')return preload(siege)
+ if(screen==='Siege'||screen==='LastVolley'||screen==='LiveSiege'||screen==='SiegeMatch')return preload(siege)
  const stage='realm/atlas/valley-'+Math.floor(save.world/2)
  if(screen==='Play')return preload([stage,...Object.values(gameProps),'divine/bravo','divine/respect','divine/wow','games/dial','games/vault','scale/ball','scale/duck','scale/mug','games/slate','touchdown/pin'])
  const keeper=wornKeeper(save)
