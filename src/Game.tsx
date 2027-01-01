@@ -577,13 +577,13 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const phase=useDayPhase()
  const width=availableWidth??screen.w
  const wide=Platform.OS==='web'&&width>=550&&screen.h<530
- const sideControls=wide&&page==='Session'&&(ticket?.id==='lockpick'||ticket?.id==='line')
+ const sideControls=wide&&page==='Session'&&(ticket?.id==='lockpick'||ticket?.id==='line'||ticket?.id==='touchdown')
  const split=sideControls||wide&&page==='Map'&&!j.territory
  const w=split?Math.min(width,990):screen.w
  // Leave visual-viewport resizing to the text entry game. Other portrait
  // boards on a shallow window can scroll instead of hiding their controls.
  const compact=Platform.OS==='web'&&screen.h<530&&!(page==='Session'&&ticket?.id==='nobody')
- // The split keyboard and slate keep controls beside the board at 234.
+ // Keep each supported board beside its controls down to 234 CSS pixels.
  const splitMin=sideControls?234:320
  const h=compact?(split?Math.max(splitMin,screen.h):568):screen.h
  const mapLarge=settings.large||screen.large

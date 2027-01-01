@@ -1,5 +1,11 @@
 # Touchdown gesture checks
 
+## Short landscape windows
+
+Run `node tests/touchdown-wide.mjs --before` against port 8530, then `--strict` with GAME_URL pointing to a new local export. The test captures the board and reads the actual bounds of controls, including clipping and hit targets. It plays from the globe's visible center with a 26 × 20 CSS pixel offset, checks reversible zoom, compares the distance and points to the core and holds a press across rotation at 320 px height.
+
+On 1 January 2027, the original Drop button began at 498.75 px. Sixteen large-text web views at 568 × 234 and 568 × 320 required 334 or 248 px of scrolling. The first split layout clipped city names on the shortest screens. Below 258 px the action heading now uses the top row. The full city stays on its own line. On port 8532, 24 Chromium and WebKit layouts passed without scrolling, including all four languages and three-digit longitudes. Heights under 234 px still scroll. Physical landscape play and native input are unverified.
+
 Run from the game root with the packaged site already serving on numeric loopback.
 
 ```powershell

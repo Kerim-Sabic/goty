@@ -37,7 +37,7 @@ Run `python3 -B tools/ios-kit.py --evidence <directory>` at the repository root.
 
 ## Verified with be531b0
 
-Use the [generator at d32606a](https://github.com/Kerim-Sabic/goty/tree/d32606a) to reproduce this earlier pair. Newer source kits include the Android activity plugin and the current kit verifier checks for that file.
+Run from a [full checkout at d32606a](https://github.com/Kerim-Sabic/goty/tree/d32606a) to reproduce this earlier pair. The test needs that checkout’s package files, verifier and notice sources together. Newer source kits include the Android activity plugin and the current kit verifier checks for that file.
 
 Of 1,161 files, 1,158 matched the standard source ZIP byte for byte. The candidate installed 568 packages offline. TypeScript, the [generated project](ios-project.md) and its nine adverse checks passed. The local [privacy review](ios-privacy.md) observed 13 bundled manifests in 34 local inputs. The two remote pods were checked as published sources only.
 

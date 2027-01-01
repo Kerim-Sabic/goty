@@ -131,7 +131,7 @@ function DropMarker({ lens, landing, target, fall, reveal, route, sway }: {
   const {w,h} = useScreen()
   const tiny = h < 655
   const p = landing ? screenPoint(lens,landing) : lens
-  const canopy = Math.min(w*.266,tiny ? 71 : 106)
+  const canopy = Math.min(w*.266,h<280 ? 49 : tiny ? 71 : 106)
   const head = (1-fall)*(tiny ? 24 : 65)
   const d = (landing ? 34 : 43-9*fall)
   const anchor = p.y-head-d*.874
@@ -175,7 +175,11 @@ export function Touchdown(props:PlayProps<TouchdownRound,Point>) {
 }
 
 function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound,Point>) {
-  const { w,h,calm,reduced,large,tap } = useScreen()
+  const { w:width,h,calm,reduced,large,tap } = useScreen()
+  const split = width>=550 && h<530
+  const short = split && h<258
+  const panel = split ? clamp(Math.round(width*.46),298,410) : width
+  const w = split ? width-panel : width
   const c = copy[locale], tiny = h < 655, compact = h<750
   const dest = touchdownPlace(round)
   const {map,overview,failed,retry} = useGlobeImages()
@@ -192,10 +196,11 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   const dropping = phase==='air', done = phase==='land'
   const landing = done ? camera : null
 
-  const footer = tiny ? 149 : compact ? 172 : 201
-  const canvasH = h-footer, titleH = tiny ? 107 : compact ? 122 : 151
-  const r0 = Math.min(.453*w,(canvasH-titleH)*.455,280)
-  const x = w/2, y = (canvasH+titleH)/2
+  const footer = split ? clamp(Math.round(h*.54),141,196) : tiny ? 149 : compact ? 172 : 201
+  const canvasH = split ? h : h-footer, titleH = split ? Math.min(h-footer,145) : tiny ? 107 : compact ? 122 : 151
+  const top = split ? 0 : titleH
+  const r0 = Math.min(.453*w,(canvasH-top)*.455,280)
+  const x = w/2, y = (canvasH+top)/2
   const km = landing ? greatCircleKm(landing,dest) : 0
   const reveal = done ? reduced ? 1 : ease(ms/560) : 0
   const route = done ? reduced ? 1 : ease((ms-475)/425) : 0
@@ -210,7 +215,7 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   const coords = format(Math.abs(camera.lat),locale)+'° '+d[camera.lat<0?1:0]+'   '+
     format(Math.abs(camera.lon),locale)+'° '+d[camera.lon<0?3:2]
   const place = dest.names[locale]
-  const nameSize = Math.min(tiny ? 27 : compact ? 32 : 39,(w-26)/Math.max(1,place.length*(large ? .76 : .64)))
+  const nameSize = Math.min(tiny ? 27 : compact ? 32 : 39,(panel-26)/Math.max(1,place.length*(large ? .76 : .64)))
 
   function land() {
     if (didLand.current) return
@@ -348,9 +353,26 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
       <T title color={white} size={large ? 22 : 25} style={{lineHeight:27}}>{by>0?'+':'−'}</T>
     </IconFace>
   </Tap>
+  const heading = <View pointerEvents="box-none" style={{height:titleH,paddingTop:tiny ? 1 : 6,justifyContent:'center'}}>
+    <View pointerEvents="box-none" style={{...row,height:44}}>
+      <Tap testID="touchdown-back" label={c.back} onPress={exit} style={{...center,position:abs,left:7,width:45,height:44}}>
+        <ArrowFace/>
+      </Tap>
+      {short ? <T title color={gold} size={15} style={{letterSpacing:1.3}}>{c.city}</T>
+        : <T title size={tiny && large && target!==undefined ? 17 : tiny || (large && target!==undefined) ? 19 : 23} color={white} style={{transform:[{skewX:'-8deg'}]}}>{locale==='sr'?'ТАЧДАУН':'TOUCHDOWN'}</T>}
+      {target!==undefined && <View style={{position:abs,right:10,...row}}>
+        <Pic name="icons/medal" size={21}/><T title size={15} color={gold}>{target}</T>
+      </View>}
+    </View>
+    <View style={{...center,flex:1,maxHeight:split ? 75 : undefined,paddingBottom:short ? 8 : 0}} pointerEvents="none">
+      {!short && <T title color={gold} size={15} style={{letterSpacing:1.65}}>{c.city}</T>}
+      <T title testID="touchdown-city" size={nameSize} lines={1} color={white}
+        style={{textShadowColor:'#0A2549',textShadowOffset:{width:0,height:2},textShadowRadius:3}}>{place}</T>
+    </View>
+  </View>
   const earth = useMemo(()=>map && overview ? <Earth map={map} overview={overview} lens={lens} route={route} destination={dest} landing={landing}/> : null,
     [map,overview,camera,x,y,r0,route,reveal,done,dest])
-  return <View testID="touchdown" style={{flex:1,backgroundColor:GROUND,overflow:'hidden'}}>
+  return <View testID="touchdown" style={{flex:1,flexDirection:split?'row':'column',backgroundColor:GROUND,overflow:'hidden'}}>
     <View style={{height:canvasH,width:w,overflow:'hidden'}}>
       <LinearGradient colors={[SKY,'#143377','#126DAB','#70D2EA','#134E80']}
         locations={[0,.32,.63,.86,1]} style={fill}/>
@@ -368,8 +390,10 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
         {!map && <Pic name="games/parachute" size={112} style={{position:abs,left:x-56,top:y-56}}/>}
         {map && <DropMarker lens={lens} target={dest} landing={landing} route={route} reveal={reveal} fall={fall}
           sway={dropping && !reduced && !calm ? Math.sin(fall*8)*(1-fall)*6 : 0}/>}
-        <LinearGradient colors={[SKY,SKY+'E6',SKY+'00']} style={{position:abs,top:0,width:w,height:titleH+27,opacity:clamp((zoom-1)*3,0,1)}}/>
-        <LinearGradient colors={[GROUND+'00',GROUND]} style={{position:abs,bottom:-1,width:w,height:tiny ? 29 : 49}}/>
+        {!split && <LinearGradient colors={[SKY,SKY+'E6',SKY+'00']} style={{position:abs,top:0,width:w,height:titleH+27,opacity:clamp((zoom-1)*3,0,1)}}/>}
+        {split ? <LinearGradient colors={[GROUND+'00',GROUND]} start={{x:0,y:0}} end={{x:1,y:0}}
+          style={{position:abs,top:0,bottom:0,right:-1,width:Math.max(12,(w-2*r0)*.55)}}/>
+          : <LinearGradient colors={[GROUND+'00',GROUND]} style={{position:abs,bottom:-1,width:w,height:tiny ? 29 : 49}}/>}
       </View>
       <View ref={surface} collapsable={false} testID="globe" style={{...fill,...(Platform.OS==='web' ? {touchAction:'none'} : {})}}
         onLayout={()=>{surface.current?.measureInWindow((px,py)=>{offset.current={x:px,y:py}})}}
@@ -384,50 +408,38 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
         onStartShouldSetResponder={()=>!!map && !done}
         onResponderGrant={begin} onResponderStart={contact} onResponderMove={steer} onResponderRelease={endDrag}
         onResponderTerminationRequest={()=>false} onResponderTerminate={()=>{drag.current=null}}/>
-      <View pointerEvents="box-none" style={{height:titleH,paddingTop:tiny ? 1 : 6}}>
-        <View pointerEvents="box-none" style={{...row,height:44}}>
-          <Tap testID="touchdown-back" label={c.back} onPress={exit} style={{...center,position:abs,left:7,width:45,height:44}}>
-            <ArrowFace/>
-          </Tap>
-          <T title size={tiny && large && target!==undefined ? 17 : tiny || (large && target!==undefined) ? 19 : 23} color={white} style={{transform:[{skewX:'-8deg'}]}}>{locale==='sr'?'ТАЧДАУН':'TOUCHDOWN'}</T>
-          {target!==undefined && <View style={{position:abs,right:10,...row}}>
-            <Pic name="icons/medal" size={21}/><T title size={15} color={gold}>{target}</T>
-          </View>}
-        </View>
-        <View style={{...center,flex:1}} pointerEvents="none">
-          <T title color={gold} size={15} style={{letterSpacing:1.65}}>{c.city}</T>
-          <T title testID="touchdown-city" size={nameSize} lines={1} color={white}
-            style={{textShadowColor:'#0A2549',textShadowOffset:{width:0,height:2},textShadowRadius:3}}>{place}</T>
-        </View>
-      </View>
+      {!split && heading}
     </View>
-    <View style={{height:footer,justifyContent:'space-evenly',paddingHorizontal:tiny ? 13 : 19,paddingBottom:tiny ? 2 : 11}}>
-      {!ready ? failed && <View testID="globe-status" style={center} accessibilityLiveRegion="polite">
-        <T title color={white} size={tiny ? 17 : 20}>{c.failed}</T>
-      </View> : done ? <View style={{...spread,paddingHorizontal:8}} accessibilityLiveRegion="polite">
-        <View style={{alignItems:'flex-start'}}>
-          <T title size={15} color="#BDDBFF">{c.mark}</T>
-          <T testID="distance" title size={tiny || large ? 24 : 31} color={white}>
-            {visible ? Math.round(km)+(locale==='sr'?' км':' km') : '…'}
-          </T>
-        </View>
-        <T title testID="touchdown-score" size={tiny || large ? 23 : 30} color={gold}>{visible ? winner+' '+c.points : ''}</T>
-      </View> : <>
-        <View style={spread}>
-          {zoomButton(-1)}
-          <T title testID="coordinates" color={white} size={tiny ? 16 : 19} lines={1} style={{flexShrink:1}}>{coords}</T>
-          {zoomButton(1)}
-        </View>
-        <T color="#C7E6FF" size={15} lines={1}>{dropping ? c.hint : c.drift}</T>
-      </>}
-      {dropping && !calm ? <View testID="steering" style={{...center,height:64,gap:8}} accessibilityLiveRegion="polite">
-        <T title size={22} color={gold}>{c.steer}</T>
-        {!reduced && <View style={{width:'92%',height:7,backgroundColor:SEA,borderRadius:4}}>
-          <View style={{height:7,width:(1-fall)*100+'%' as `${number}%`,backgroundColor:gold,borderRadius:4}}/>
-        </View>}
-      </View> : <CTA testID="touchdown-action" label={!map ? (failed ? c.retry : c.loading) : done ? c.next :
-        dropping ? c.land : c.jump} icon={done || !ready ? undefined : 'games/parachute'}
-        disabled={!map && !failed || (done && !visible)} onPress={failed ? retry : action}/>}
+    <View style={{width:panel,flex:1,justifyContent:split?'center':'flex-start'}}>
+      {split && heading}
+      <View style={{height:footer,justifyContent:'space-evenly',paddingHorizontal:split ? 10 : tiny ? 13 : 19,paddingBottom:tiny ? 2 : 11}}>
+        {!ready ? failed && <View testID="globe-status" style={center} accessibilityLiveRegion="polite">
+          <T title color={white} size={tiny ? 17 : 20}>{c.failed}</T>
+        </View> : done ? <View style={{...spread,paddingHorizontal:8}} accessibilityLiveRegion="polite">
+          <View style={{alignItems:'flex-start'}}>
+            <T title size={15} color="#BDDBFF">{c.mark}</T>
+            <T testID="distance" title size={tiny || large ? 24 : 31} color={white}>
+              {visible ? Math.round(km)+(locale==='sr'?' км':' km') : '…'}
+            </T>
+          </View>
+          <T title testID="touchdown-score" size={tiny || large ? 23 : 30} color={gold}>{visible ? winner+' '+c.points : ''}</T>
+        </View> : <>
+          <View style={spread}>
+            {zoomButton(-1)}
+            <T title testID="coordinates" color={white} size={split && large ? 15 : tiny ? 16 : 19} lines={1} style={{flexShrink:1}}>{coords}</T>
+            {zoomButton(1)}
+          </View>
+          <T color="#C7E6FF" size={15} lines={1}>{dropping ? c.hint : c.drift}</T>
+        </>}
+        {dropping && !calm ? <View testID="steering" style={{...center,height:64,gap:8}} accessibilityLiveRegion="polite">
+          <T title size={22} color={gold}>{c.steer}</T>
+          {!reduced && <View style={{width:'92%',height:7,backgroundColor:SEA,borderRadius:4}}>
+            <View style={{height:7,width:(1-fall)*100+'%' as `${number}%`,backgroundColor:gold,borderRadius:4}}/>
+          </View>}
+        </View> : <CTA testID="touchdown-action" size={split && large ? 20 : 24} label={!map ? (failed ? c.retry : c.loading) : done ? c.next :
+          dropping ? c.land : c.jump} icon={done || !ready ? undefined : 'games/parachute'}
+          disabled={!map && !failed || (done && !visible)} onPress={failed ? retry : action}/>}
+      </View>
     </View>
   </View>
 }
