@@ -33,6 +33,10 @@ The offline packer compares the index with the commit, refuses extra eligible wo
 
 The tests compare Git's rules to the installed npm ignore parser and probe excluded credentials, proof captures, private maps and native build outputs. This checks paths. Review the content before any transfer. No hosted build, archive upload or signing took place.
 
+## Source check for 4654ce7
+
+Of 321,931,256 source bytes, the standard kit selected 76,675,004 across 1,248 files. A second pack matched the first. The clean full checkout and the extracted kit produced the same 869 mobile files. The [archive comparison](mobile-export.md) covers the two repeat exports from the separate iOS kit.
+
 ## Source check for e18f6e7
 
 Of 311,575,202 source bytes, the standard kit admitted 70,493,629 across 1,243 files. Both the full LF checkout and extracted source built the same 869 mobile files. See [checksums and limits](mobile-export.md). Use the separate CocoaPods inputs for the iOS build.

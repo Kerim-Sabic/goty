@@ -35,6 +35,28 @@ python3 -B tools/mobile-archive.py .cache/phone-a .cache/phone-b .cache/unsigned
 
 The helper checks the two export directories against their reports, checks their contents against each other, then rereads every archived member. The check option also verifies the accompanying SHA-256 file. Compression can vary across zlib versions. The separate native check still needs to compare the exports against the source tree. Matching archives alone cannot establish that a program compiles in a native app.
 
+## Island controls and music · 4654ce7 · 1 January 2027
+
+[Clean commit](https://github.com/Kerim-Sabic/goty/commit/4654ce7d1ed39cb8048ee2b2e777fdf113a3022c) passed 891 tests with local PostgreSQL and the mobile export mounted. All three installations used the offline lock and passed TypeScript. Both kits had 1,248 inputs. The iOS variant left 1,245 of them untouched.
+
+| Source of repeat | Files | Bytes | Aggregate SHA-256 |
+| --- | ---: | ---: | --- |
+| Full LF checkout and standard source kit | 869 | 84,833,522 | `423eda9dce84662c7554fd0fb8882ed76a5f62208a1c206201412bd81c522dbe` |
+| Two builds from iOS source | 868 | 76,388,182 | `814f7dd940124b1f19b14fd31e7a9bc177cd6f7025b6a305754235682b1a7a42` |
+| Shared media | 866 | 68,555,966 | `8c083e73ea0464b2ff5bd995d7f62c3594affa82462127a03697454f6ff34ff4` |
+
+The standard Hermes programs were 8,325,404 bytes for Android and 7,839,928 for iOS. All archive entries matched the reference exports. Both iOS project reviews detected all nine mutations. The Android template has a debug key. The iOS projects have no installed Pods. The archives contain build inputs. Native linking, signing, testing on phones and store verification are still open.
+
+| Local file | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Witlands-source-4654ce7.zip | 73,488,443 | `941e02136f521691d5438cd04f3feeb4c7adf672b7c5677981f9162948e9bbcd` |
+| Witlands-mobile-4654ce7.zip | 74,700,967 | `18a27a8b586735b53288b4693d7d010cf9e89b59fb4f179b23a8fee80cd71638` |
+| Witlands-iOS-source-4654ce7.zip | 73,488,560 | `63f568d4bb76953b8e2808b30cb128b52d101909dfcbc0830da7c1ae97719f41` |
+| Witlands-iOS-4654ce7.zip | 71,290,977 | `4a882687d2e2840ade8a9b3e33f4f58d654bada8dfd80d5abca8bc00273c16a3` |
+| Witlands-playtest.zip | 72,318,909 | `87d89d366ebecf8babc8c37d0603d484a85579723bd6b1bd058e91e412be6764` |
+
+The web ZIP matched across three packs. The raw and extracted hosts passed 729 wire checks, including inspection of the private compressed files. The Windows launcher chose an available alternative port. A Chromium guest reached all fourteen plots there and claimed the grove with 62. The extracted game passed 32 game endings, 24 map recovery paths, 18 startup checks, eight return cases including an upgrade from e18f6e7, keyboard journeys, practice returns, plot retries, outfit guidance and the resource guides. In the throttled mobile check the first lock was ready at 5,042 ms. See [matched transfer timings](portable-wire.md).
+
 ## First move and Workshop · e18f6e7 · 1 January 2027
 
 [The clean source](https://github.com/Kerim-Sabic/goty/commit/e18f6e79ad9d989b9853bb545694aa20d34c23db) passed 879 tests, including the isolated PostgreSQL fixture and the mobile export check. Both source kits carried 1,243 files, with 1,240 unchanged by the iOS substitution. The full source and both variants installed the locked 568 packages offline and passed TypeScript.
