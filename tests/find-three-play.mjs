@@ -48,9 +48,7 @@ async function journey(browser,locale,width,height,server){
     return r.fulfill({response})
    }
   }
-  if(server||!req.isNavigationRequest())return r.continue()
-  const response=await r.fetch()
-  return r.fulfill({response,body:(await response.text()).replace(marker,'')})
+  return r.continue()
  })
  const shot=async label=>page.screenshot({path:out+'/'+tag+'-'+label+'.png'})
  const squash=t=>t.toLowerCase().replace(/\s+/gu,'')
@@ -59,11 +57,13 @@ async function journey(browser,locale,width,height,server){
    assert.equal(await id(k).count(),0,k+' is shown')
  }
  try{
-  await page.goto(base+'?locale='+locale)
+  const entry=base+(server?'?':'?solo=1&')
+  await page.goto(entry+'locale='+locale)
   await tap('size-plus')
   await tap('drop')
   await id('plotNext').waitFor()
   await page.reload()
+  assert.equal(await page.locator('meta[name="witlands-local"]').count(),Number(server))
   await tap('tab-Play')
   await id(server?'play-room':'play-options').waitFor()
   await tap('pick-nobody')
@@ -136,7 +136,7 @@ async function journey(browser,locale,width,height,server){
   assert.equal(receipts,server?1:0)
   // A one-question link keeps its own scoring and, as a challenge ticket, offers no Encore.
   const link=dealDiscovery({locale,seed:1,mode:'endless',difficulty:'easy',variant:'field-3'})
-  await page.goto(base+'?game=nobody&mode=endless&difficulty=easy&locale='+locale+'&seed=1&edition=discovery-1&variant=field-3')
+  await page.goto(entry+'game=nobody&mode=endless&difficulty=easy&locale='+locale+'&seed=1&edition=discovery-1&variant=field-3')
   await id('answer').waitFor()
   const pick=discoveryPanel(link,0).picks.at(-1)
   await id('answer').fill(pick.name)

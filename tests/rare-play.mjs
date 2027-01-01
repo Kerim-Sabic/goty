@@ -1,3 +1,4 @@
+import diveNotes from '../content/nobody/discovery/dive-notes.json' with {type:'json'}
 import localNotes from '../content/nobody/discovery/local-notes.json' with {type:'json'}
 import highlights from '../content/nobody/discovery/highlights.json' with { type:'json' }
 import challenge from '../content/nobody/discovery/challenge.json' with { type:'json' }
@@ -34,9 +35,7 @@ async function journey(browser,[locale,width,height]){
      errors.push('Unexpected '+req.method()+' '+u.pathname)
      return route.abort()
    }
-   if(!req.isNavigationRequest())return route.continue()
-   const response=await route.fetch({maxRedirects:0})
-   return route.fulfill({response,body:(await response.text()).replace('<meta name="witlands-local" content="in-memory">','')})
+   return route.continue()
  })
  const id=k=>page.getByTestId(k),tap=k=>id(k).tap()
  const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).save,key)
@@ -65,7 +64,7 @@ async function journey(browser,[locale,width,height]){
    let seed=0
    while(seed<2048&&discoveryIds({...request,seed})[0]!==prompt)seed++
    assert(seed<2048)
-   await page.goto(base+'?game=nobody&mode=endless&difficulty='+difficulty+'&locale='+locale+'&seed='+seed+'&edition=discovery-1'+(variant?'&variant='+variant:''))
+   await page.goto(base+'?solo=1&game=nobody&mode=endless&difficulty='+difficulty+'&locale='+locale+'&seed='+seed+'&edition=discovery-1'+(variant?'&variant='+variant:''))
    await id('answer').waitFor()
    await wait(300)
    return dealDiscovery({...request,seed})
@@ -75,7 +74,7 @@ async function journey(browser,[locale,width,height]){
  async function check(r,v){
    const result=discoveryResult(r,0,v)
    await id('discovery-tier').waitFor()
-   await wait(880)
+   await page.waitForFunction(score=>document.querySelector('[data-testid=odd-depth]')?.textContent===score+' m',result.score,{timeout:2400})
    const label=await id('arena-answer').innerText()
    assert(label.includes(result.pick.name),label+' / '+result.pick.name)
    assert.equal(await id('arena-score').innerText(),String(result.score))
@@ -92,7 +91,7 @@ async function journey(browser,[locale,width,height]){
    assert.equal(await id('nobody-missed').locator('[data-testid^="missed-"]').count(),5)
    await id('nobody-estimate').waitFor()
    await id('arena-split').waitFor()
-   const note=(r.variant==='field-3'?localNotes.find(n=>n.qid===result.pick.qid):undefined)??highlights.find(n=>n.qid===result.pick.qid)??spotlight.find(n=>n.qid===result.pick.qid)??regionalNotes.find(n=>n.qid===result.pick.qid)??notes.find(n=>n.id===r.ids[0])??challenge.find(c=>c.id===r.ids[0])?.field
+   const note=diveNotes.find(n=>n.qid===result.pick.qid)??localNotes.find(n=>n.qid===result.pick.qid)??highlights.find(n=>n.qid===result.pick.qid)??spotlight.find(n=>n.qid===result.pick.qid)??regionalNotes.find(n=>n.qid===result.pick.qid)??notes.find(n=>n.id===r.ids[0])??challenge.find(c=>c.id===r.ids[0])?.field
    assert(note,'field note for '+r.ids[0])
    // With a note, its fact shows in the details without another tap.
    await id('discovery-fact').scrollIntoViewIfNeeded()
@@ -139,6 +138,20 @@ async function journey(browser,[locale,width,height]){
    const regional=({en:'Qanun',bs:'Šupeljka',hr:'Lira',sr:'Шупељка'})[locale]
    await enter(regional)
    await check(r,regional)
+   // An answer with a specific note owns its reveal. An unrelated example
+   // can be read in the drawer, but never appears on the main dive screen.
+   const squash=text=>text.replace(/[\s\u00ad]/gu,'')
+   const gallium=notes.find(n=>n.id==='elements').note[locale]
+   const neon=diveNotes.find(n=>n.qid==='Q654').note[locale]
+   for(const name of [locale==='sr'?'неон':'neon',({en:'carbon',bs:'ugljik',hr:'ugljik',sr:'угљеник'})[locale]]){
+     r=await open('elements','easy','field-3')
+     await enter(name)
+     await id('discovery-tier').waitFor()
+     const screen=squash(await id('oddsea').innerText())
+     assert(!screen.includes(squash(gallium)),name+' inherited a category example')
+     assert.equal(screen.includes(squash(neon)),height>=706&&discoveryResult(r,0,name).pick.qid==='Q654')
+     await check(r,name)
+   }
    r=await open('workshop','easy','field-3')
    const meter=({en:'Multimeter',bs:'multimetrom',hr:'Multimetar',sr:'Мултиметар'})[locale]
    await enter(meter)
@@ -175,11 +188,12 @@ async function journey(browser,[locale,width,height]){
    r=await open(card.id,card.tier)
    await enter(term)
    await check(r,term)
-   await page.goto(base+'?locale='+locale)
+   await page.goto(base+'?solo=1&locale='+locale)
    await tap('size-plus')
    await tap('drop')
    await id('plotNext').waitFor()
    await page.reload()
+   assert.equal(await page.locator('meta[name="witlands-local"]').count(),0)
    await tap('tab-Play')
    await tap('pick-nobody')
    await tap('launch')

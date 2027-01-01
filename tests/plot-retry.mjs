@@ -1,12 +1,13 @@
 ﻿// GAME_URL=http://127.0.0.1:8627/ node --no-warnings tests/plot-retry.mjs --before
 // Omit --before on the fixed export. No ticket injection or progress fixtures.
-// Current export: a Nobody plot attack is one discovery-1 prompt with the plot's target and
+// Current export: an Oddsea plot attack is one discovery-1 prompt with the plot's target and
 // no variant. Play endless and Play again from a free round deal a five-prompt Oddsea dive
 // (dive-1), one answer per prompt, with no Encore and no second answer. --before keeps the
 // legacy one-prompt panels of the 8627 export.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
-import bank from '../content/lasso/groups.json' with {type:'json'}
+import legacy from '../content/lasso/groups.json' with {type:'json'}
+import links from '../content/lasso/links-v1/groups.json' with {type:'json'}
 import {nobody,nobodyPanel} from '../packages/game-core/nobody.ts'
 import {discoveryBank} from '../packages/game-core/rare.ts'
 import {sessionPanel,sessionOffer,sessionResult} from '../packages/game-core/answerSession.ts'
@@ -69,7 +70,7 @@ async function journey(plot,locale){
  async function lasso(win){
    await id('tile-0').waitFor()
    const words=await Promise.all(Array.from({length:16},(_,i)=>id('tile-'+i).getAttribute('aria-label')))
-   const groups=bank.en.map(g=>words.flatMap((w,i)=>g.words.some(v=>v.toLowerCase()===w.toLowerCase())?[i]:[])).filter(g=>g.length===4)
+   const groups=(before?legacy:links).en.map(g=>words.flatMap((w,i)=>g.words.some(v=>v.toLowerCase()===w.toLowerCase())?[i]:[])).filter(g=>g.length===4)
    assert.equal(groups.length,4)
    assert.equal(new Set(groups.flat()).size,16)
    for(let i=0;i<4;i++){
@@ -161,7 +162,11 @@ async function journey(plot,locale){
    assert.deepEqual(end.preview,improved?{[plot]:entry.score}:start.preview)
    assert.equal(text.includes(t('Hex captured')),captured,text)
    if(kind==='loss')assert.ok(text.includes(t('Target')+' '+target),text)
-   if(kind==='free')assert.ok(text.includes(t('Endless')+' ·'),text)
+   if(kind==='free'&&game==='nobody'&&!before){
+     assert.equal(await id('odd-stops').count(),1)
+     assert.equal(Number(await id('result-score').innerText()),entry.score)
+     assert.equal(Math.round(parseInt(await id('odd-total').innerText(),10)/5),entry.score)
+   }else if(kind==='free')assert.ok(text.includes(t('Endless')+' ·'),text)
    const expected=before||kind==='free'?'Play again':improved||kind==='max'?'Play endless':'Retry plot'
    assert.equal(label,t(expected),text)
    assert.equal(clean(await id('retry').innerText()),label)
@@ -179,7 +184,7 @@ async function journey(plot,locale){
    return entry.score
  }
  try{
-   await p.goto(base)
+   await p.goto(before?base:base+'?solo=1')
    await id('drop').waitFor()
    if(narrow){
      await p.waitForFunction(k=>!!localStorage.getItem(k),key)

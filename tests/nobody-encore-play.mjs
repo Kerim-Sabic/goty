@@ -51,6 +51,16 @@ try{
     assert.ok(b.slice(0,4).every(n=>n>=-.5)&&b[4]>=44&&b[5]>=44&&b[6],k+' '+b)
    }
   }
+  async function rotate(w,h){
+   // Playwright resolves before the visualViewport resize reaches React.
+   // Require the actual ocean to fill the new viewport before testing the button.
+   await p.setViewportSize({width:w,height:h})
+   await p.waitForFunction(([w,h])=>{
+    const r=document.querySelector('[data-testid=oddsea]')?.getBoundingClientRect()
+    return !!r&&Math.abs(r.width-w)<1&&Math.abs(r.height-h)<1
+   },[w,h],{timeout:1500})
+   await reach('nobody-next')
+  }
   const noEncore=async where=>{
    for(const k of ['encore-open','encore','encore-input','result-find-three','rare-beat','rare-compare','rare-bank'])
     assert.equal(await id(k).count(),0,k+' shown '+where)
@@ -58,7 +68,7 @@ try{
   // Next unlocks about 260 ms after each reveal, including the last.
   const unlocked=()=>p.waitForFunction(()=>document.querySelector('[data-testid=nobody-next]')?.getAttribute('aria-disabled')!=='true')
   try{
-   await p.goto(base)
+   await p.goto(base+'?solo=1')
    await id('drop').waitFor({timeout:18000})
    await p.waitForFunction(k=>!!localStorage.getItem(k),key)
    // Reapply until the reloaded game shows the settings, so a late save cannot leave a stale setup.
@@ -113,10 +123,9 @@ try{
     await reach('nobody-next')
     if(i===0)await shot('reveal')
     if(tiny&&i===2){
-     await p.setViewportSize({width:568,height:234})
-     await reach('nobody-next')
+     await rotate(568,234)
      await noEncore('in short landscape')
-     await p.setViewportSize({width,height})
+     await rotate(width,height)
     }
     assert.deepEqual(await save(),before,'nothing is saved before the last prompt')
     await press('nobody-next')
@@ -136,7 +145,7 @@ try{
    await shot('results')
    // A shared dive link is a challenge ticket: one answer per prompt and no Encore either.
    const link=dealDiscovery({seed:4,difficulty:'easy',locale,mode:'endless',variant:DIVE})
-   await p.goto(base+'?game=nobody&mode=endless&difficulty=easy&seed=4&locale='+locale+'&edition=discovery-1&variant='+DIVE)
+   await p.goto(base+'?solo=1&game=nobody&mode=endless&difficulty=easy&seed=4&locale='+locale+'&edition=discovery-1&variant='+DIVE)
    await id('answer').waitFor()
    assert.equal(normalize(await id('arena-marquee').innerText()),normalize(sessionPanel(link,0).question))
    await id('answer').fill(accepted(link,0)[0].name)
