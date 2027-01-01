@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2027-01-01 · Packaged guest journey
+
+- `39a1d48` incorporates the short-screen changes below. In the [renderer cache](docs/return-play.md) an active read gets extra time to verify the stored file. A blocked database still falls back after 250 ms. A delayed valid digest reused the original download in Chromium and WebKit.
+- The [two native input sets](docs/mobile-export.md) reproduced separately. The [guest package](docs/keyboard-journey.md) preserved progress across a version change and kept all fourteen plots reachable from the keyboard. Store evidence now follows the current wording about estimated hands.
+
 ## 2027-01-01 · First comparison through the next round
 
 - [Landscape captures](design-log/guest-landscape/README.md) cover the first lock, all fourteen plots, game choice, results and delayed credit. The [keyboard route](docs/keyboard-journey.md) reaches Play in one Tab from the island. Every plot is still available in both directions.

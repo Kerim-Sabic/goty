@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2027-01-01 02:21:09 UTC · Wall time elapsed 13h 49m · Remaining 34h 11m
+Checkpoint 2027-01-01 02:42:01 UTC · Wall time elapsed 14h 10m · Remaining 33h 50m
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,11 +16,11 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-GitHub main, the complete history bundle and the verified 902-file playtest match `051dfc4`. A clean checkout passed 764 tests with PostgreSQL and the mobile exports. The compact source kit reproduced 816 files and the iOS-specific source reproduced 815. [Archive checks](docs/mobile-export.md) verified each member. The extracted package passed 32 interrupted rounds, eight guest returns including a swap from `be531b0`, 18 map recovery cases, 24 landscape flights, four timed Perfect rounds and eight quiz sessions. The review register has 1,276 rows. Native linking, signing, physical devices, hosted services and live payment tests remain open.
+GitHub main, the history bundle and the 902-file playtest match `39a1d48`. A clean checkout passed 775 tests with local PostgreSQL and the exported mobile programs. Three web builds matched. The standard and iOS-specific source kits reproduced 816 and 815 files respectively. [Archive checks](docs/mobile-export.md) verified each member. On port 8560 the extracted game passed 32 interrupted rounds, eight return journeys including an upgrade from `051dfc4`, 14 renderer checks and 16 mid-game connection losses. The review register has 1,276 rows. Native linking, signing, physical devices, hosted services and live payment tests remain open.
 
 ## Current development checks
 
-- [Guest landscape](design-log/guest-landscape/README.md) includes the first comparison, all plots, Play, Results, recovery and both new sets in one Daily. The checks span 24 Play journeys, 72 Results views, four accepted-reply interruptions and a keyboard trip through all fourteen plots. The [next key](docs/keyboard-journey.md) reaches Play after first arrival. Verify again in the extracted package.
+- [Guest landscape](design-log/guest-landscape/README.md) includes the first comparison, all plots, Play, Results, recovery and both new sets in one Daily. The checks span 24 Play journeys, 72 Results views, four accepted-reply interruptions and a keyboard trip through all fourteen plots. The [next key](docs/keyboard-journey.md) reaches Play after first arrival. The extracted package passed four keyboard routes, twelve Play and twelve Map journeys, 36 Results views and all four Daily recovery cases.
 - [Arcade comparison](design-log/short-rounds/README.md) covers 68 Top That and Perfect rounds in short windows. Also checked [heard and measured feedback](docs/craft-mix.md), [estimated hands](docs/hand-estimates.md), [dealt-round reconnects](docs/session-notice.md) and [calendar dates](docs/calendar-review.md) before packaging.
 
 - `ebdc131` on GitHub passed the [quiz checks](docs/quiz-input.md). WebKit needed a same-origin filter for the local renderer blob. [Touchdown](docs/touchdown-touch.md) now keeps Drop and Zoom beside the globe on short windows and [recovers missing imagery](docs/touchdown-loading.md). The fixes passed again on the extracted package.
