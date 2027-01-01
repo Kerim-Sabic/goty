@@ -4,7 +4,7 @@ The private playtest runs locally without credentials. The following checks stil
 
 ## Phones and builds
 
-- Confirm the temporary application ID `game.witlands.app` and provide the Expo project and signing access for iOS and Android. The internal EAS profile and [build guide](docs/environment.md) are ready. Store submission is a separate action.
+- Confirm the temporary application ID `game.witlands.app` and provide the Expo project and signing access for iOS and Android. Use the [CocoaPods kit](docs/ios-kit.md) for iOS and the standard kit for Android. Confirm Podfile.lock, native notices and privacy resources. Inspect the merged Android launch mode and invitation filters. See the [build guide](docs/environment.md). Store submission is a separate action.
 - On a physical mid-range Android and an iPhone, check first launch, repeated rounds, keyboard clearance, safe areas, VoiceOver and TalkBack, haptics, silent mode, interruptions and reconnect. Record hardware, OS, frame times, memory and audio latency. Include slow networks, backgrounding and updated installs.
 - Exercise the compiled native clip module, OS share sheet, cancellation, PNG fallback and local notifications. Recheck store screenshots on those devices.
 - Test Lockpick with alternating thumbs and overlapping key presses on both phones. On Android verify one action per key with a second finger held down. Check the smallest supported width in each script, including the 29 × 44 keys on a 320-wide screen. Recheck web landscape with the keyboard open.

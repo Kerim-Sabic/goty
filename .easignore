@@ -70,6 +70,7 @@
 !/tools/mobile-assets.mjs
 !/tools/native-links.mjs
 !/tools/native-check.mjs
+!/tools/withBillingReturn.js
 !/tools/ios-project.py
 
 # Also exclude local files under the admitted trees.

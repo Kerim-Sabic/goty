@@ -9,14 +9,14 @@ import {verifyMobileExports} from './mobile-assets.mjs'
 const root=resolve('.'),base=join(root,'.cache','native-review')
 mkdirSync(base,{recursive:true})
 const directory=mkdtempSync(join(base,'build-'))
-for(const file of ['app.json','package.json','package-lock.json','App.tsx','index.ts','assets/identity','modules/witlands-clip']){
+for(const file of ['app.json','package.json','package-lock.json','App.tsx','index.ts','assets/identity','modules/witlands-clip','tools/withBillingReturn.js']){
  cpSync(join(root,file),join(directory,file),{recursive:true})
 }
 const read=name=>readFileSync(join(directory,name),'utf8')
 function expo(...args){
  const r=spawnSync(process.execPath,[join(root,'node_modules/expo/bin/cli'),...args],{
   cwd:directory,encoding:'utf8',timeout:120000,maxBuffer:20*1024*1024,
-  env:{...process.env,CI:'1',EXPO_NO_TELEMETRY:'1',EXPO_OFFLINE:'1',EXPO_DEBUG:'0'}
+  env:{...process.env,CI:'1',EXPO_NO_TELEMETRY:'1',EXPO_NO_DOTENV:'1',EXPO_OFFLINE:'1',EXPO_DEBUG:'0'}
  })
  if(r.status!==0)throw r.error??Error(r.stderr.slice(-1300))
  return r.stdout
@@ -41,7 +41,15 @@ for(const name of unused){
  assert.ok(found.length&&found.every(s=>s.includes('tools:node="remove"')),name)
 }
 assert.match(xml,/android:allowBackup="false"/)
-assert.ok(xml.includes('android:scheme="'+build.scheme+'"'))
+const activities=[...xml.matchAll(/<activity\s+[^>]*android:name="\.MainActivity"[^>]*>[\s\S]*?<\/activity>/g)]
+assert.equal(activities.length,1,'expected a single main activity')
+const activity=activities[0][0]
+const launchMode=activity.match(/android:launchMode="([^"]+)"/)?.[1]
+assert.equal(launchMode,'singleTop','purchase return mode')
+const filters=activity.match(/<intent-filter\b[^>]*>[\s\S]*?<\/intent-filter>/g)??[]
+assert.ok(filters.some(f=>f.includes('android.intent.action.MAIN')&&f.includes('android.intent.category.LAUNCHER')))
+assert.ok(filters.some(f=>f.includes('android.intent.action.VIEW')&&f.includes('android.intent.category.BROWSABLE')&&
+  f.includes('android.intent.category.DEFAULT')&&f.includes('android:scheme="'+build.scheme+'"')),'invitation filter')
 const icons=readdirSync(join(directory,main,'res'),{recursive:true}).filter(f=>f.endsWith('splashscreen_logo.png'))
 assert.ok(icons.length>=5)
 const resources=readdirSync(join(directory,main,'res'),{recursive:true})
@@ -71,7 +79,7 @@ const report={
  ios:{id:ios.bundleIdentifier,build:ios.buildNumber,storyboard:plist.UILaunchStoryboardName,
    entitlements:Object.keys(entitlements).sort(),
    permissionPrompts:Object.keys(plist).filter(x=>x.endsWith('UsageDescription'))},
- android:{id:android.package,versionCode:android.versionCode,template:sdk,splashDensities:icons.length,launcherLayers,
+ android:{id:android.package,versionCode:android.versionCode,launchMode,template:sdk,splashDensities:icons.length,launcherLayers,
    removed:unused,requestedAtPrebuild:permissions.filter(tag=>!tag.includes('tools:node="remove"')).map(t=>t.split('"')[1]),
    templateUsesDebugKey:/release\s*\{[^}]*signingConfig signingConfigs\.debug/.test(gradle)},
  remaining:['Android merged manifest, native bundle and signing','iOS archive, entitlements and signed SDK privacy report','physical device launch']

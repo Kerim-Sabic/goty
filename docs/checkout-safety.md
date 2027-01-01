@@ -2,6 +2,12 @@
 
 These are isolated browser experiments. A Playwright adapter replaces the authentication service and purchase SDK. The app still opens the actual review, waits for the owner, checks the offer, writes a durable hold, requests verification and applies the result. No live store was contacted or charged.
 
+## Android return from payment approval
+
+The [RevenueCat React Native installation guide](https://www.revenuecat.com/docs/getting-started/installation/reactnative) recommends `singleTop` or `standard` when another app may handle payment approval. On 1 January 2027 the previous Android prebuild generated `singleTask`. A [local Expo plugin](../tools/withBillingReturn.js) now selects [singleTop](https://developer.android.com/guide/components/activities/tasks-and-back-stack) for the main activity. No credential or store setting changes.
+
+The offline `node tools/native-check.mjs` prebuild found one main activity with `singleTop`. Its launcher filter and browsable Witlands invitation filter were both present. `node --test tests/native-activity.test.mjs` checks repeat application, unrelated activities and a missing launcher. Inspect the merged release manifest separately. On a signed device, test a new invitation while the game is visible and from another activity, the Back stack, cancellation, approval in another app and recovery of the same pending purchase. No payment or external return was exercised here.
+
 ## Observed failures and changes
 
 - A [store problem](https://www.revenuecat.com/docs/test-and-launch/errors) can follow a successful charge. A code 2 reply used to clear the purchase marker. Now codes 2, 6 and 20 leave the action on **Check purchase** [even after a restart](../design-log/checkout/after-restart.png). An empty reply leaves the hold in place. A later server grant clears it and delivers the outfit without reopening checkout.

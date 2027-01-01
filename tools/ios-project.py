@@ -32,6 +32,8 @@ def build():
     base.mkdir(parents=True, exist_ok=True)
     scratch = Path(tempfile.mkdtemp(prefix='ios-', dir=base))
     print('Project', scratch.relative_to(ROOT), flush=True)
+    (scratch / 'tools').mkdir()
+    shutil.copyfile(ROOT / 'tools/withBillingReturn.js', scratch / 'tools/withBillingReturn.js')
     for name in ['app.json', 'package.json', 'package-lock.json', 'App.tsx', 'index.ts']:
         shutil.copyfile(ROOT / name, scratch / name)
     for name in ['assets/identity', 'modules/witlands-clip']:

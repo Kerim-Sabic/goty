@@ -16,6 +16,7 @@ content/lockpick/words.json content/lasso/groups.json content/events/schedule.js
 content/touchdown/places.json content/nobody/prompts.json content/nobody/rulings.json content/top/panels.json
 server/contract.ts server/rooms.ts server/looks.ts server/registry.ts server/store.ts server/supabase.ts
 tools/mobile-assets.mjs tools/mobile-export.mjs tools/native-check.mjs tools/native-links.mjs tools/ios-project.py
+tools/withBillingReturn.js
 """.split())
 REQUIRED.update(MODULE + f for f in """
 expo-module.config.json ios/WitlandsClip.podspec ios/PrivacyInfo.xcprivacy
