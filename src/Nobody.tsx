@@ -312,12 +312,13 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
     <T title color={white} size={15} lines={1} style={w<360&&large?{fontSize:15}:undefined}>{label}</T>
    </Tap>
  const ask=offer&&!result?<View testID="nobody-offer" accessibilityLiveRegion="polite" aria-live="polite" style={{...row,gap:6,flex:1}}>
-   <T testID="nobody-offer-text" color="#FFE7A8" size={15} lines={2} style={{flexShrink:1,textAlign:'left'}}>{offer.length>1?s.which:s.mean(offer[0].name)}</T>
+   <T testID="nobody-offer-text" verbatim color="#FFE7A8" size={15} lines={2} style={{flexShrink:1,textAlign:'left'}}>{offer.length>1?s.which:offer[0].relation==='narrower'?
+    ({en:'Score as ',bs:'Računaj kao ',hr:'Računaj kao ',sr:'Рачунај као '})[locale]+offer[0].name+'?':s.mean(offer[0].name)}</T>
    {offer.length>1?offer.map((o,i)=>choice(o,o.name,s.yesLabel(o.name),'pick-'+i,i===0))
      :[choice(offer[0],s.yes,s.yesLabel(offer[0].name),'yes',true),choice(offer[0],s.no,s.noLabel,'no',false)]}
  </View>:undefined
  const feedback=ask??(!!miss&&!result?<View accessibilityLiveRegion="polite" aria-live="polite" style={{...row,gap:7,flex:1}}>
-   <T testID="nobody-retry-hint" color="#FFC5B7" size={15} lines={3} style={{flexShrink:1}}>{flagged?s.flagged:newRules&&decide(id,miss,locale).kind==='ambiguous'?label.ambiguous:s.try+(calm||newRules?'':w<355||w>=550?'\n−2s':' −2s')}</T>
+   <T testID="nobody-retry-hint" color="#FFC5B7" size={15} lines={3} style={{flexShrink:1}}>{flagged?s.flagged:newRules&&decide(id,miss,locale,round.variant).kind==='ambiguous'?label.ambiguous:s.try+(calm||newRules?'':w<355||w>=550?'\n−2s':' −2s')}</T>
    {flag}
  </View>:undefined)
  const answer=result?.pick?(result.corrected||matched?s.corrected+' · ':'')+result.pick.name:s.miss
@@ -330,7 +331,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
     announce={result?[answer,newRules&&result.pick&&rarity(locale,result.score),result.pick&&s.estimateLabel+' '+handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
     {result?<><Missed key={id} result={result} s={s} locale={locale} field={newRules?highlights.find(n=>n.qid===result.pick?.qid)??notes.find(n=>n.id===id)??challenge.find(c=>c.id===id)?.field:undefined}
       tier={newRules&&result.pick?rarity(locale,result.score):undefined}
-      note={newRules&&result.pick?discoveryRoster(id).find(x=>x.qid===result.pick?.qid)?.note?.[locale]:undefined}/>
+      note={newRules&&result.pick?discoveryRoster(id,round.variant).find(x=>x.qid===result.pick?.qid)?.note?.[locale]:undefined}/>
      {optional?<View style={{...row,gap:7}}>
        <Tap face="blue" verbatim label={newRules?findThree(locale):encoreCopy[locale].title} testID="encore-open" disabled={!canAdvance} onPress={()=>open(true)} style={{flex:1,minHeight:48}}>
         <T verbatim title size={16} color={white}>{encoreCopy[locale].title}</T>

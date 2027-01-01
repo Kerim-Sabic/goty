@@ -1,3 +1,4 @@
+import {FIELD,fieldCatalog,avoidOffer,parentOf} from './fieldLexicon.ts'
 import {supplement} from './discoverySupplement.ts'
 import challenge from '../../content/nobody/discovery/challenge.json' with {type:'json'}
 import outdoors from '../../content/nobody/discovery/outdoors.json' with {type:'json'}
@@ -49,24 +50,42 @@ const strings=new Set('Balalaika|Banjo|Bass guitar|Cello|Double bass|Electric gu
 subset('strings','instruments',names('Name an instrument with vibrating strings.','Navedi instrument na kojem titraju žice.','Navedi glazbalo na kojem titraju žice.','Наведи инструмент на којем трепере жице.'),'easy',a=>strings.has(a.en)||!!a.tags?.includes('strings'),'https://www.britannica.com/art/stringed-instrument')
 
 export const discoveryCatalog:readonly Category[]=Object.freeze([...sets.values()])
+let field:ReturnType<typeof fieldCatalog>|undefined
+let fieldWords:ReadonlySet<string>|undefined
 let words:ReadonlySet<string>|undefined
-export function discoveryRoster(id:string){
- const p=sets.get(id)
+function category(id:string,variant?:string|null){
+ if(variant===FIELD)return (field??=fieldCatalog(sets)).get(id)
+ return sets.get(id)
+}
+export function discoveryRoster(id:string,variant?:string|null){
+ const p=category(id,variant)
  if(!p)throw RangeError('Unknown discovery')
  return p.answers
 }
-export function decide(id:string,text:string,locale:Locale){
- const p=sets.get(id)
+export function decide(id:string,text:string,locale:Locale,variant?:string|null){
+ const p=category(id,variant)
  if(!p)return {kind:'invalid',options:[],confidence:'none'} as const
- return recognize(p,text,locale,words??=knownWords(discoveryCatalog))
+ if(variant!==FIELD)return recognize(p,text,locale,words??=knownWords(discoveryCatalog))
+ const verdict=recognize(p,text,locale,fieldWords??=knownWords([...field!.values()]))
+ if(verdict.confidence==='suggest'&&avoidOffer(text))return {kind:'unlisted',options:[],confidence:'none'} as const
+ // Case-folded symbols are fine candidates but can also be everyday words.
+ // Accept the official symbol directly. Otherwise ask for its full name.
+ if(verdict.confidence==='verified'&&(id==='elements'||id==='one_symbol')&&text.trim().length<=2&&
+   !verdict.options[0].aliases?.includes(text.trim()))return {...verdict,confidence:'suggest' as const}
+ return verdict
 }
-export function discoveryMatch(id:string,text:string,locale:Locale){
- const found=decide(id,text,locale)
+export function discoveryMatch(id:string,text:string,locale:Locale,variant?:string|null){
+ const found=decide(id,text,locale,variant)
  return found.confidence==='verified'?{qid:found.options[0].qid,corrected:false}:null
 }
-export function discoveryOffer(id:string,text:string,locale:Locale):NobodyResolution{
- const found=decide(id,text,locale)
+export function discoveryOffer(id:string,text:string,locale:Locale,variant?:string|null):NobodyResolution{
+ const found=decide(id,text,locale,variant)
  if(found.confidence==='verified')return {kind:'accept'}
+ if(variant===FIELD){
+   const parent=parentOf(id,text)
+   const a=parent&&category(id,variant)?.answers.find(x=>x.qid===parent)
+   if(a)return {kind:'form',options:[{qid:a.qid,name:a[locale],typed:text,relation:'narrower'}]}
+ }
  if(found.confidence==='suggest'&&found.options.length===1){
    const a=found.options[0]
    return {kind:'form',options:[{qid:a.qid,name:a[locale],typed:text}]}
@@ -82,7 +101,7 @@ const easy=discoveryBank.filter(c=>c.tier==='easy'||general.has(c.id))
 const extensive=discoveryBank.filter(c=>c.tier!=='hard')
 const lengths={endless:1,duel:3,war:3,daily:5}
 let calendar:ReturnType<typeof createAlmanac>|undefined
-type Deal={seed:number,difficulty:Difficulty,locale:Locale,mode:Mode,day?:string|null}
+type Deal={seed:number,difficulty:Difficulty,locale:Locale,mode:Mode,day?:string|null,variant?:string|null}
 export function discoveryIds({seed,difficulty,mode,day}:Deal):readonly string[]{
  if(mode==='daily'&&day&&day>='2027-01-01'&&day<'2032-01-01'){
    calendar??=createAlmanac(discoveryBank)
@@ -102,7 +121,7 @@ export function discoveryIds({seed,difficulty,mode,day}:Deal):readonly string[]{
  return picks.map(p=>p.id)
 }
 const validInt=(time:number)=>Number.isSafeInteger(time)&&time>=0&&time<8640000000000000
-function freezeSnapshot(snapshot:NobodySnapshot,ids:readonly string[],locale:Locale,day?:string){
+function freezeSnapshot(snapshot:NobodySnapshot,ids:readonly string[],locale:Locale,day?:string,variant?:string|null){
  if(!snapshot||!validInt(snapshot.cutoffMs)||snapshot.locale!==locale||!snapshot.counts||
    Array.isArray(snapshot.counts)||typeof snapshot.counts!=='object'||day&&Date.parse(day+'T00:00:00Z')!==snapshot.cutoffMs)
    throw RangeError('Invalid discovery snapshot')
@@ -110,7 +129,7 @@ function freezeSnapshot(snapshot:NobodySnapshot,ids:readonly string[],locale:Loc
  for(const id of ids){
    const data=snapshot.counts[id]??{}
    if(Array.isArray(data)||typeof data!=='object')throw RangeError('Invalid counts')
-   const keys=new Set(discoveryRoster(id).map(a=>a.qid))
+   const keys=new Set(discoveryRoster(id,variant).map(a=>a.qid))
    let total=0
    for(const [qid,n] of Object.entries(data))
      if(!keys.has(qid)||!validInt(n)||(total+=n)>1e9)throw RangeError('Invalid discovery vote')
@@ -123,8 +142,10 @@ export function dealDiscovery(d:Deal,snapshot?:NobodySnapshot):NobodyRound{
  if(!Number.isSafeInteger(seed)||!languages.includes(locale)||!Object.hasOwn(lengths,mode)||!['easy','medium','hard'].includes(difficulty)||
     day!==undefined&&(mode!=='daily'||!/^\d{4}-\d\d-\d\d$/.test(day)||utcDate(Date.parse(day))!==day||
     dailySeed('nobody',day)!==seed||difficulty!=='medium'))throw RangeError('Invalid discovery deal')
+ const variant=d.variant===FIELD?FIELD:undefined
+ if(variant&&mode!=='endless')throw RangeError('Field applies only to Endless')
  const ids=Object.freeze(discoveryIds(d))
- return Object.freeze({version:DISCOVERY,seed,difficulty,locale,mode,ids,...day?{day}:{},...snapshot?{snapshot:freezeSnapshot(snapshot,ids,locale,day)}:{}})
+ return Object.freeze({version:DISCOVERY,seed,difficulty,locale,mode,ids,...variant?{variant}:{},...day?{day}:{},...snapshot?{snapshot:freezeSnapshot(snapshot,ids,locale,day,variant)}:{}})
 }
 export const PRIOR_ANSWERS=120
 // Wikipedia visibility is weak evidence of spontaneous recall. Shrink
@@ -140,7 +161,7 @@ export function discoveryPoints(x:Entity,locale:Locale,n:number,same:number,tota
  return points(clamp(68-76*(adjusted-.5),30,99))
 }
 export function discoveryPanel(r:NobodyRound,index:number){
- const id=r.ids[index],c=sets.get(id)!
+ const id=r.ids[index],c=category(id,r.variant)!
  const counts=r.snapshot?.counts[id]??{}
  const sample=Object.values(counts).reduce((sum,v)=>sum+v,0)
  const picks=c.answers.map(x=>({qid:x.qid,name:x[r.locale],hands:100-discoveryPoints(x,r.locale,c.answers.length,counts[x.qid]??0,sample)}))
@@ -150,7 +171,7 @@ export function discoveryPanel(r:NobodyRound,index:number){
 export function discoveryResult(r:NobodyRound,index:number,text:string|null):NobodyResult|null{
  const id=r.ids[index]
  if(!sets.has(id))return null
- const matched=text===null?null:discoveryMatch(id,text,r.locale)
+ const matched=text===null?null:discoveryMatch(id,text,r.locale,r.variant)
  if(text!==null&&!matched)return null
  const {picks,sample}=discoveryPanel(r,index)
  const pick=matched?picks.find(a=>a.qid===matched.qid)??null:null
@@ -161,7 +182,7 @@ type Input=RoundInput<NobodyRound,NobodyMoves>
 function evaluate(input:Input){
  try{
   const {round:r,moves,elapsedMs}=input
-  if(r.version!==DISCOVERY||!Number.isFinite(elapsedMs)||elapsedMs<0||!Array.isArray(r.ids)||!Array.isArray(moves.answers))return null
+  if(r.version!==DISCOVERY||r.variant!==undefined&&r.variant!==FIELD||!Number.isFinite(elapsedMs)||elapsedMs<0||!Array.isArray(r.ids)||!Array.isArray(moves.answers))return null
   const expected=dealDiscovery(r,r.snapshot)
   if(expected.ids.length!==r.ids.length||moves.answers.length!==r.ids.length)return null
   let total=0,time=0
@@ -177,7 +198,7 @@ function evaluate(input:Input){
  }catch{return null}
 }
 export const discovery:Plugin<NobodyRound,NobodyMoves>={
- generate:(seed,difficulty,locale='en',mode='endless')=>dealDiscovery({seed,difficulty,locale,mode}),
+ generate:(seed,difficulty,locale='en',mode='endless',variant?:string)=>dealDiscovery({seed,difficulty,locale,mode,variant}),
  validate:input=>evaluate(input)!==null,score:input=>evaluate(input)??0
 }
 

@@ -64,7 +64,7 @@ export function dealFor(game,route,i,locale){
  if(daily&&i>=MAX_DAILY)throw RangeError('Daily boards run out after '+MAX_DAILY+' days')
  const day=daily?utcDate(FIRST_DAY+i*DAY):utcDate(FIRST_DAY+30*DAY)
  const seed=daily?dailySeed(game,day):seedFor('edition-skill',game,route,i)
- return {game,seed,difficulty:r.difficulty,locale,mode:r.mode,variant:game==='perfect'&&r.mode==='endless'?'range-1':null,day:daily?day:null,dailyRev:null,...stampFor(game,day)}
+ return {game,seed,difficulty:r.difficulty,locale,mode:r.mode,variant:r.mode==='endless'?game==='perfect'?'range-1':game==='nobody'?'field-1':null:null,day:daily?day:null,dailyRev:null,...stampFor(game,day)}
 }
 /**
  * The server's settle path (server/engine.ts finish): floor first, then the stamped plugin. As on the engine, a
@@ -525,7 +525,7 @@ export async function engineCheck({perCell=4,games=GAMES,locales=LOCALES,registr
   let tier=null,a
   const me=`00000000-0000-4000-8000-${String(++user).padStart(12,'0')}`
   const ask=async a=>wire((await engine.handle(me,wire(a))).body)
-  const started=await ask({op:'round.start',game,mode,locale,...(game==='perfect'&&mode==='endless'?{variant:'range-1'}:{}),...client})
+  const started=await ask({op:'round.start',game,mode,locale,...(mode==='endless'&&['perfect','nobody'].includes(game)?{variant:game==='perfect'?'range-1':'field-1'}:{}),...client})
   if(!started.ok){const row={game,locale,mode,tier,start:started,same:false};rows.push(row);disagreements.push(row);continue}
   const t=started.ticket
   const d={game,seed:t.seed,difficulty:t.difficulty,locale:t.locale,mode:t.mode,variant:t.variant??null,day:t.kind==='daily'?t.day:null,

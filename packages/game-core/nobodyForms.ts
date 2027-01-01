@@ -188,7 +188,7 @@ function oneEdit(a:string,b:string):boolean{
  return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))
 }
 
-export type NobodySuggestion=Readonly<{qid:string,name:string,typed:string}>
+export type NobodySuggestion=Readonly<{qid:string,name:string,typed:string,relation?:'narrower'}>
 
 function ownName(id:string,qid:string,locale:Locale,day:string):string|null{
  let roster:ReturnType<typeof reviewedRoster>

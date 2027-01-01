@@ -48,7 +48,7 @@ For Nobody it also applies `knowledgeExposure()`'s own definitions (`tools/gamep
 
 **Reproducibility.**
 - Every game and locale gets a sha256 over the JSON of its 1826 rounds, and each locale a hash over its eight games.
-- `inputs` fingerprints the exact static import graph of the tool: 79 files, relative paths, grouped by content folder.
+- `inputs` fingerprints the exact static import graph of the tool: 86 files, relative paths, grouped by content folder.
 - `inputsChangedDuringRun` lists the groups edited while the run was going. The full-run test fails if that list is not empty.
 - The test checks that the measured round equals the round the real `createEngine` issues to a current client. It covers 4 days (first, leap day, middle, last) × 8 games × 4 locales.
 
@@ -68,8 +68,8 @@ The current client received 58,432 deals across 1,826 UTC days, eight games and 
 | events | `dec6bf3abdc4` | 1 |
 | lasso | `4af566587798` | 2 |
 | lockpick | `f736403014fb` | 2 |
-| nobody | `912db3df2fbd` | 8 |
-| rules | `a6e4f0e8092a` | 56 |
+| nobody | `ef2cdf3a6ca6` | 11 |
+| rules | `8c001ab101be` | 60 |
 | scale | `8fe110478aec` | 1 |
 | top | `ef71ab9d97bd` | 7 |
 | touchdown | `7d31c314219b` | 2 |

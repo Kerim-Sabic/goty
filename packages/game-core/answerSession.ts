@@ -10,6 +10,6 @@ export function sessionResult(r:NobodyRound,i:number,text:string|null){
 }
 export function sessionOffer(r:NobodyRound,i:number,text:string){
  const id=r.ids[i]
- return r.version===DISCOVERY?discoveryOffer(id,text,r.locale):resolveNobody(id,text,r.locale,r.day)
+ return r.version===DISCOVERY?discoveryOffer(id,text,r.locale,r.variant):resolveNobody(id,text,r.locale,r.day)
 }
 export const judge=(r:NobodyRound)=>r.version===DISCOVERY?discovery:nobody

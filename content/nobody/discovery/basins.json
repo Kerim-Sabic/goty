@@ -1,0 +1,745 @@
+[
+ {
+  "id": "bih_mountains",
+  "answers": [
+   {
+    "qid": "wl:majevica",
+    "en": "Majevica",
+    "bs": "Majevica",
+    "hr": "Majevica",
+    "sr": "Мајевица",
+    "aliases": [
+     "planina Majevica",
+     "Majevica mountain"
+    ],
+    "forms": [
+     "Majevice",
+     "Majevicu",
+     "Majevici"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Majevica",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:konjuh",
+    "en": "Konjuh",
+    "bs": "Konjuh",
+    "hr": "Konjuh",
+    "sr": "Коњух",
+    "aliases": [
+     "planina Konjuh",
+     "Konjuh mountain"
+    ],
+    "forms": [
+     "Konjuha",
+     "Konjuhu"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Konjuh_(mountain)",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:visocica",
+    "en": "Visočica",
+    "bs": "Visočica",
+    "hr": "Visočica",
+    "sr": "Височица",
+    "aliases": [
+     "planina Visočica",
+     "Visočica mountain"
+    ],
+    "forms": [
+     "Visočice",
+     "Visočicu",
+     "Visočici"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Viso%C4%8Dica_(mountain)",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:radusa",
+    "en": "Raduša",
+    "bs": "Raduša",
+    "hr": "Raduša",
+    "sr": "Радуша",
+    "aliases": [
+     "planina Raduša",
+     "Raduša mountain"
+    ],
+    "forms": [
+     "Raduše",
+     "Radušu",
+     "Raduši"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Radu%C5%A1a_(mountain)",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:sator",
+    "en": "Šator",
+    "bs": "Šator",
+    "hr": "Šator",
+    "sr": "Шатор",
+    "aliases": [
+     "planina Šator",
+     "Šator mountain"
+    ],
+    "forms": [
+     "Šatora",
+     "Šatoru"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/%C5%A0ator",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:lebrsnik",
+    "en": "Lebršnik",
+    "bs": "Lebršnik",
+    "hr": "Lebršnik",
+    "sr": "Лебршник",
+    "aliases": [
+     "planina Lebršnik",
+     "Lebršnik mountain"
+    ],
+    "forms": [
+     "Lebršnika",
+     "Lebršniku"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Lebr%C5%A1nik",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:crvanj",
+    "en": "Crvanj",
+    "bs": "Crvanj",
+    "hr": "Crvanj",
+    "sr": "Црвањ",
+    "aliases": [
+     "planina Crvanj",
+     "Crvanj mountain"
+    ],
+    "forms": [],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Crvanj",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:manjaca",
+    "en": "Manjača",
+    "bs": "Manjača",
+    "hr": "Manjača",
+    "sr": "Мањача",
+    "aliases": [
+     "planina Manjača",
+     "Manjača mountain"
+    ],
+    "forms": [
+     "Manjače",
+     "Manjaču",
+     "Manjači"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Manja%C4%8Da",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:motajica",
+    "en": "Motajica",
+    "bs": "Motajica",
+    "hr": "Motajica",
+    "sr": "Мотајица",
+    "aliases": [
+     "planina Motajica",
+     "Motajica mountain"
+    ],
+    "forms": [
+     "Motajice",
+     "Motajicu",
+     "Motajici"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Motajica",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:javor",
+    "en": "Javor",
+    "bs": "Javor",
+    "hr": "Javor",
+    "sr": "Јавор",
+    "aliases": [
+     "planina Javor",
+     "Javor mountain"
+    ],
+    "forms": [
+     "Javora",
+     "Javoru"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Javor_(Bosnia_and_Herzegovina)",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:zvijezda",
+    "en": "Zvijezda",
+    "bs": "Zvijezda",
+    "hr": "Zvijezda",
+    "sr": "Звијезда",
+    "aliases": [
+     "planina Zvijezda",
+     "Zvijezda mountain"
+    ],
+    "forms": [],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Zvijezda_(mountain_near_Vare%C5%A1)",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:ljubusa",
+    "en": "Ljubuša",
+    "bs": "Ljubuša",
+    "hr": "Ljubuša",
+    "sr": "Љубуша",
+    "aliases": [
+     "planina Ljubuša",
+     "Ljubuša mountain"
+    ],
+    "forms": [
+     "Ljubuše",
+     "Ljubušu"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Ljubu%C5%A1a",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:tusnica",
+    "en": "Tušnica",
+    "bs": "Tušnica",
+    "hr": "Tušnica",
+    "sr": "Тушница",
+    "aliases": [
+     "planina Tušnica",
+     "Tušnica mountain"
+    ],
+    "forms": [
+     "Tušnice",
+     "Tušnicu"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Tu%C5%A1nica",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:stozer",
+    "en": "Stožer",
+    "bs": "Stožer",
+    "hr": "Stožer",
+    "sr": "Стожер",
+    "aliases": [
+     "planina Stožer",
+     "Stožer mountain"
+    ],
+    "forms": [],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Sto%C5%BEer",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   },
+   {
+    "qid": "wl:malovan",
+    "en": "Malovan",
+    "bs": "Malovan",
+    "hr": "Malovan",
+    "sr": "Малован",
+    "aliases": [
+     "planina Malovan",
+     "Malovan mountain"
+    ],
+    "forms": [
+     "Malovana",
+     "Malovanu"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Malovan",
+     "https://en.wikipedia.org/wiki/List_of_mountains_in_Bosnia_and_Herzegovina"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "balkan_rivers",
+  "answers": [
+   {
+    "qid": "wl:ibar",
+    "en": "Ibar",
+    "bs": "Ibar",
+    "hr": "Ibar",
+    "sr": "Ибар",
+    "aliases": [
+     "rijeka Ibar",
+     "река Ибар",
+     "Ibar river"
+    ],
+    "forms": [
+     "Ibra",
+     "Ibru",
+     "Ibrom"
+    ],
+    "familiarity": 3,
+    "source": [
+     "https://en.wikipedia.org/wiki/Ibar_(river)"
+    ]
+   },
+   {
+    "qid": "wl:timok",
+    "en": "Timok",
+    "bs": "Timok",
+    "hr": "Timok",
+    "sr": "Тимок",
+    "aliases": [
+     "rijeka Timok",
+     "река Тимок",
+     "Timok river"
+    ],
+    "forms": [
+     "Timoka",
+     "Timoku"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Timok_(river)"
+    ]
+   },
+   {
+    "qid": "wl:kolubara",
+    "en": "Kolubara",
+    "bs": "Kolubara",
+    "hr": "Kolubara",
+    "sr": "Колубара",
+    "aliases": [
+     "rijeka Kolubara",
+     "река Колубара",
+     "Kolubara river"
+    ],
+    "forms": [
+     "Kolubare",
+     "Kolubaru",
+     "Kolubari"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Kolubara"
+    ]
+   },
+   {
+    "qid": "wl:zeta",
+    "en": "Zeta",
+    "bs": "Zeta",
+    "hr": "Zeta",
+    "sr": "Зета",
+    "aliases": [
+     "rijeka Zeta",
+     "река Зета",
+     "Zeta river"
+    ],
+    "forms": [
+     "Zete",
+     "Zetu"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Zeta_(river)"
+    ]
+   },
+   {
+    "qid": "wl:sutjeska",
+    "en": "Sutjeska",
+    "bs": "Sutjeska",
+    "hr": "Sutjeska",
+    "sr": "Сутјеска",
+    "aliases": [
+     "rijeka Sutjeska",
+     "река Сутјеска",
+     "Sutjeska river"
+    ],
+    "forms": [
+     "Sutjeske",
+     "Sutjesku",
+     "Sutjesci"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Sutjeska_(river)"
+    ]
+   },
+   {
+    "qid": "wl:trebisnjica",
+    "en": "Trebišnjica",
+    "bs": "Trebišnjica",
+    "hr": "Trebišnjica",
+    "sr": "Требишњица",
+    "aliases": [
+     "rijeka Trebišnjica",
+     "река Требишњица",
+     "Trebišnjica river"
+    ],
+    "forms": [
+     "Trebišnjice",
+     "Trebišnjicu"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Trebi%C5%A1njica"
+    ]
+   },
+   {
+    "qid": "wl:ukrina",
+    "en": "Ukrina",
+    "bs": "Ukrina",
+    "hr": "Ukrina",
+    "sr": "Укрина",
+    "aliases": [
+     "rijeka Ukrina",
+     "река Укрина",
+     "Ukrina river"
+    ],
+    "forms": [
+     "Ukrine",
+     "Ukrinu"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Ukrina"
+    ]
+   },
+   {
+    "qid": "wl:vrbanja",
+    "en": "Vrbanja",
+    "bs": "Vrbanja",
+    "hr": "Vrbanja",
+    "sr": "Врбања",
+    "aliases": [
+     "rijeka Vrbanja",
+     "река Врбања",
+     "Vrbanja river"
+    ],
+    "forms": [
+     "Vrbanje",
+     "Vrbanju"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Vrbanja_(river)"
+    ]
+   },
+   {
+    "qid": "wl:korana",
+    "en": "Korana",
+    "bs": "Korana",
+    "hr": "Korana",
+    "sr": "Корана",
+    "aliases": [
+     "rijeka Korana",
+     "река Корана",
+     "Korana river"
+    ],
+    "forms": [
+     "Korane",
+     "Koranu"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Korana"
+    ]
+   },
+   {
+    "qid": "wl:mreznica",
+    "en": "Mrežnica",
+    "bs": "Mrežnica",
+    "hr": "Mrežnica",
+    "sr": "Мрежница",
+    "aliases": [
+     "rijeka Mrežnica",
+     "река Мрежница",
+     "Mrežnica river"
+    ],
+    "forms": [
+     "Mrežnice",
+     "Mrežnicu"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Mre%C5%BEnica"
+    ]
+   },
+   {
+    "qid": "wl:gacka",
+    "en": "Gacka",
+    "bs": "Gacka",
+    "hr": "Gacka",
+    "sr": "Гацка",
+    "aliases": [
+     "rijeka Gacka",
+     "река Гацка",
+     "Gacka river"
+    ],
+    "forms": [
+     "Gacke",
+     "Gacku"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Gacka"
+    ]
+   },
+   {
+    "qid": "wl:lika",
+    "en": "Lika",
+    "bs": "Lika",
+    "hr": "Lika",
+    "sr": "Лика",
+    "aliases": [
+     "rijeka Lika",
+     "река Лика",
+     "Lika river"
+    ],
+    "forms": [],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Lika_(river)"
+    ]
+   },
+   {
+    "qid": "wl:zrmanja",
+    "en": "Zrmanja",
+    "bs": "Zrmanja",
+    "hr": "Zrmanja",
+    "sr": "Зрмања",
+    "aliases": [
+     "rijeka Zrmanja",
+     "река Зрмања",
+     "Zrmanja river"
+    ],
+    "forms": [
+     "Zrmanje",
+     "Zrmanju"
+    ],
+    "familiarity": 2,
+    "source": [
+     "https://en.wikipedia.org/wiki/Zrmanja"
+    ]
+   },
+   {
+    "qid": "wl:rama",
+    "en": "Rama",
+    "bs": "Rama",
+    "hr": "Rama",
+    "sr": "Рама",
+    "aliases": [
+     "rijeka Rama",
+     "река Рама",
+     "Rama river"
+    ],
+    "forms": [],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Rama_(Neretva)"
+    ]
+   },
+   {
+    "qid": "wl:praca",
+    "en": "Prača",
+    "bs": "Prača",
+    "hr": "Prača",
+    "sr": "Прача",
+    "aliases": [
+     "rijeka Prača",
+     "река Прача",
+     "Prača river"
+    ],
+    "forms": [
+     "Prače",
+     "Praču"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Pra%C4%8Da_(river)"
+    ]
+   },
+   {
+    "qid": "wl:unac",
+    "en": "Unac",
+    "bs": "Unac",
+    "hr": "Unac",
+    "sr": "Унац",
+    "aliases": [
+     "rijeka Unac",
+     "река Унац",
+     "Unac river"
+    ],
+    "forms": [
+     "Unca",
+     "Uncu"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Unac_(river)"
+    ]
+   },
+   {
+    "qid": "wl:sitnica",
+    "en": "Sitnica",
+    "bs": "Sitnica",
+    "hr": "Sitnica",
+    "sr": "Ситница",
+    "aliases": [
+     "rijeka Sitnica",
+     "река Ситница",
+     "Sitnica river"
+    ],
+    "forms": [
+     "Sitnice",
+     "Sitnicu"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Sitnica_(Ibar)"
+    ]
+   },
+   {
+    "qid": "wl:cehotina",
+    "en": "Ćehotina",
+    "bs": "Ćehotina",
+    "hr": "Ćehotina",
+    "sr": "Ћехотина",
+    "aliases": [
+     "rijeka Ćehotina",
+     "река Ћехотина",
+     "Ćehotina river"
+    ],
+    "forms": [
+     "Ćehotine",
+     "Ćehotinu"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/%C4%86ehotina"
+    ]
+   },
+   {
+    "qid": "wl:krivaja",
+    "en": "Krivaja",
+    "bs": "Krivaja",
+    "hr": "Krivaja",
+    "sr": "Криваја",
+    "aliases": [
+     "rijeka Krivaja",
+     "река Криваја",
+     "Krivaja river"
+    ],
+    "forms": [
+     "Krivaje",
+     "Krivaju"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Krivaja_(Bosna)"
+    ]
+   },
+   {
+    "qid": "wl:usora",
+    "en": "Usora",
+    "bs": "Usora",
+    "hr": "Usora",
+    "sr": "Усора",
+    "aliases": [
+     "rijeka Usora",
+     "река Усора",
+     "Usora river"
+    ],
+    "forms": [
+     "Usore",
+     "Usoru"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Usora_(river)"
+    ]
+   },
+   {
+    "qid": "wl:pcinja",
+    "en": "Pčinja",
+    "bs": "Pčinja",
+    "hr": "Pčinja",
+    "sr": "Пчиња",
+    "aliases": [
+     "rijeka Pčinja",
+     "река Пчиња",
+     "Pčinja river"
+    ],
+    "forms": [
+     "Pčinje",
+     "Pčinju"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/P%C4%8Dinja_(river)"
+    ]
+   },
+   {
+    "qid": "wl:bregalnica",
+    "en": "Bregalnica",
+    "bs": "Bregalnica",
+    "hr": "Bregalnica",
+    "sr": "Брегалница",
+    "aliases": [
+     "rijeka Bregalnica",
+     "река Брегалница",
+     "Bregalnica river"
+    ],
+    "forms": [
+     "Bregalnice",
+     "Bregalnicu"
+    ],
+    "familiarity": 1,
+    "source": [
+     "https://en.wikipedia.org/wiki/Bregalnica"
+    ]
+   }
+  ]
+ }
+]

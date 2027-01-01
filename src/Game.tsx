@@ -863,6 +863,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    // challenges and previous Daily settlements bypass fresh launches.
    if(id==='perfect'&&mode==='endless'&&(!net.hello||!net.connected||offline||net.hello.instinctRange==='range-1'))
      variant=variant==='calm'?'range-1-calm':'range-1'
+   if(id==='nobody'&&mode==='endless'&&!variant&&(!net.hello||!net.connected||offline||net.hello.discoveryField==='field-1'))
+     variant='field-1'
    const recent=id==='scale'&&mode==='endless'&&!variant?recentMeasures(save.history):
      id==='nobody'&&mode==='endless'?save.history.filter(h=>h.mode==='endless'&&h.game===id&&h.edition==='discovery-1')
      .slice(0,20).map(h=>discoveryIds({seed:h.seed,difficulty:h.difficulty??'easy',locale:save.locale,mode:'endless'})[0]):
@@ -873,9 +875,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(sameDaily){reviewFinish(sameDaily);return}
      if(unconfirmed&&(j.unconfirmed?.length??0)>=8){reviewFinish(unconfirmed);return}
      if(mode==='duel'){pick(id);selectRoom(undefined);inviteTo(undefined);setPage('Duels');return}
-     const appearance=id==='nobody'?variant:undefined
+     const appearance=id==='nobody'&&variant==='day'?variant:undefined
      void transact(async()=>{
-       const {ticket:t}=await net.request({op:'round.start',game:id,mode,...(recent?.length?{recent}:{}),locale:save.locale,difficulty:mode==='daily'?'medium':level,variant:id==='nobody'?undefined:variant})
+       const {ticket:t}=await net.request({op:'round.start',game:id,mode,...(recent?.length?{recent}:{}),locale:save.locale,difficulty:mode==='daily'?'medium':level,variant:appearance?undefined:variant})
        session(appearance?{...t,variant:appearance}:t)
        if(mode==='daily')void net.daily().catch(()=>{})
      })

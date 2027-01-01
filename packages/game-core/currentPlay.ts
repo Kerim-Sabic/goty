@@ -30,6 +30,7 @@ export function playableEdition(t:Scope){
    if(t.variant==='calm')return t.mode==='endless'||t.mode==='duel'
    return t.mode==='endless'&&(t.variant==='range-1'||t.variant==='range-1-calm')
  }
+ if(t.id==='nobody'&&t.variant==='field-1')return t.mode==='endless'
  if(t.variant!=null&&t.id==='nobody'&&t.variant!=='day')return false
  return true
 }

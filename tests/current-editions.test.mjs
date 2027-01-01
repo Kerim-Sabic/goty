@@ -87,8 +87,8 @@ const expectedEdition = (game, client) => client === NEW ? offeredEdition(regist
  * too fast, malformed moves, then the perfect moves, then a lost reply retried twice
  * (once with the original moves, once with different ones). Checks every answer.
  */
-async function settle(s, user, t, {ms = 60_000, label = t.id} = {}) {
-  const me = s.as(user), round = roundOf(t), moves = perfectMoves(t, round)
+async function settle(s, user, t, {ms = 60_000, label = t.id, submitted} = {}) {
+  const me = s.as(user), round = roundOf(t), moves = submitted ?? perfectMoves(t, round)
   // Moves sent before the shortest honest time of these moves are refused and settle nothing.
   if (s.clock.at - t.issuedAt < floorOf(registry[t.id], dealOfTicket(t), moves))
     assert.equal(strip(await me({op: 'round.finish', key: t.key, moves})).error, 'too_fast', label + ' too fast')
@@ -379,4 +379,46 @@ test('the broader Instinct mix needs explicit Endless support and never changes 
   }
   assert.equal(kinds.size,15)
   assert.deepEqual(s.errors,[])
+})
+
+test('field-1 is advertised, judges additions on an issued ticket and filters later snapshots by roster',async()=>{
+ const s=server(), ask=s.as(u.ann)
+ const hello=await ask({op:'hello',...NEW})
+ assert.equal(hello.discoveryField,'field-1')
+ const start={op:'round.start',game:'nobody',mode:'endless',locale:'bs',...NEW}
+ const variant='field-1'
+ assert.equal((await ask({...start,variant,supports:{}})).ok,false)
+ assert.equal((await ask({...start,variant,op:'duel.create'})).ok,false)
+ const candidates={bih_mountains:'Majevica',balkan_rivers:'Ibar',kitchen:'slow cooker',cake:'kvasac',measuring_jobs:'pharmacist'}
+ let id, ticket
+ for(let i=0;i<64;i++){
+   const t=(await ask({...start,variant})).ticket
+   const r=roundOf(t)
+   if(!candidates[r.ids[0]])continue
+   ticket=t
+   id=r.ids[0]
+   break
+ }
+ assert(ticket)
+ assert.equal(ticket.variant,variant)
+ const text=candidates[id], round=roundOf(ticket)
+ const verified=sessionResult(round,0,text)
+ const submitted={answers:[{id,text,ms:4000}]}
+ const {done}=await settle(s,u.ann,ticket,{submitted,label:'expanded '+id})
+ assert.equal(done.score,verified.score)
+ s.clock.at+=86_400_000*2
+ const raw=await s.store.counts('bs',s.clock.at)
+ const qid=verified.pick.qid
+ assert.equal(raw['d1.'+id][qid],1)
+ for(const v of [undefined,variant]){
+   let found
+   for(let i=0;i<256;i++){
+    const issued=(await ask({...start,variant:v})).ticket
+    if(roundOf(issued).ids[0]===id){found=issued;break}
+   }
+   assert.ok(found)
+   assert.equal(found.snapshot.counts[id][qid],v?1:undefined)
+   assert.equal(sessionResult(roundOf(found),0,text)?.pick.qid,v?qid:undefined)
+ }
+ assert.deepEqual(s.errors,[])
 })

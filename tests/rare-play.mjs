@@ -54,12 +54,12 @@ async function journey(browser,[locale,width,height]){
 
  const enter=async v=>{await id('answer').fill(v);await tap('answer-submit')}
  const deal={locale,mode:'endless',difficulty:'easy'}
- async function open(prompt,difficulty='easy'){
-   const request={...deal,difficulty}
+ async function open(prompt,difficulty='easy',variant){
+   const request={...deal,difficulty,variant}
    let seed=0
    while(seed<2048&&discoveryIds({...request,seed})[0]!==prompt)seed++
    assert(seed<2048)
-   await page.goto(base+'?game=nobody&mode=endless&difficulty='+difficulty+'&locale='+locale+'&seed='+seed+'&edition=discovery-1')
+   await page.goto(base+'?game=nobody&mode=endless&difficulty='+difficulty+'&locale='+locale+'&seed='+seed+'&edition=discovery-1'+(variant?'&variant='+variant:''))
    await id('answer').waitFor()
    await wait(300)
    return dealDiscovery({...request,seed})
@@ -109,6 +109,19 @@ async function journey(browser,[locale,width,height]){
      await enter(term)
      await check(r,term)
    }
+   r=await open('instruments','easy','field-1')
+   await enter(locale==='sr'?'бисерница':'bisernica')
+   await id('nobody-yes').waitFor()
+   assert.equal(await id('discovery-tier').count(),0)
+   const canonical=discoveryResult(r,0,'Tamburica').pick.name
+   assert((await id('nobody-offer-text').innerText()).includes(canonical))
+   await shot('family-offer')
+   await tap('nobody-yes')
+   await check(r,canonical)
+   const [family,phrase]=({en:['measuring_jobs','pharmacist'],bs:['bih_mountains','Konjuh'],hr:['cake','kvasac'],sr:['kitchen','кувало']})[locale]
+   r=await open(family,'easy','field-1')
+   await enter(phrase)
+   await check(r,phrase)
    const i=['en','bs','hr','sr'].indexOf(locale)
    const card=challenge[(i+(browser.browserType().name()==='webkit'?3:0))%challenge.length]
    const term=card.answers.find(x=>x.qid===card.field.qid)[locale]
@@ -141,6 +154,7 @@ async function journey(browser,[locale,width,height]){
      const h=(await read()).history[0]
      assert.equal(h.edition,'discovery-1')
      assert.equal(h.game,'nobody')
+     assert.equal(h.variant,'field-1')
      assert.equal(h.mode,'endless')
      const round=dealDiscovery({...deal,seed:h.seed})
      assert.equal(round.ids[0],category.id)

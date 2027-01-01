@@ -67,6 +67,8 @@ In Nobody, a typed answer the matcher refuses is not submitted: the player skips
 
 ## Results, 1000 boards per cell
 
+The latest run covered 160,000 deals across eight games, five routes and four locales. There were zero independent formula disagreements and the engine matched all 384 issued tickets. Nobody Endless now requests `field-1`. On English Easy Endless, repeating stock answers averaged 2.61, the intermediate player averaged 48.11 and the expert averaged 83.88. These simulated players use the answer bank. [Spelling and usage checks](discovery-field.md) measure a separate problem.
+
 Instinct Endless requests `range-1`. On the resulting three-trial rounds, the fixed player scored 18.44 on average, midpoint 20.22, intermediate 60.03 and near 94.04. Earlier draws, the shared calendar and duels retain the twelve-instrument schedule. Individual daily challenges cover all fifteen.
 
 The table gives the mean score for each route, read across the four locales. One value means all four locales agree within 1 point.
@@ -75,7 +77,7 @@ The table gives the mean score for each route, read across the four locales. One
 |---|---|---|---|---|---|
 | Nobody discovery-1 | stock words 1–3 | 3–4 | 48–50 | 65–68 | 83–84 |
 | Lockpick words-1 | fixed list 7–14 | 4–6 | 49–53 | 69–80 | 77–87 |
-| Scale sight-1 | learned constant 27–29 | 14–17 | 46–51 | 78 | 96 |
+| Scale sight-1 and ruler-1 | learned constant 27–29 | 14–17 | 46–51 | 78 | 96 |
 | Touchdown atlas-1 | learned pin 14–19 | 2–3 | 28–33 | 82–84 | 98 |
 | Lasso links-1 | rows 0 | 0 | 7–25 | 59–85 | 98 |
 | Line (legacy) | never finishes a path | trial and error 12 (finishes 90% of easy boards, 8–11% of hard) | 56 (hard: 14% unfinished) | 80 | 100 |
@@ -91,7 +93,7 @@ Cross-checks:
   - Duel and war tickets are not issued on the engine; those routes are replayed through the registry only.
   - A failed `round.start` is recorded as a disagreement rather than thrown.
 
-## Scale ruler-1 and Top challenge cards (1000 boards, rules as of 2027-01-01 19:04)
+## Scale ruler-1 and Top challenge cards (1,000 boards, January 1)
 
 - **ruler-1 outside the 2027–31 Daily:**
   - The Endless, duel and war routes deal and score identically to sight-1: every tier's mean is unchanged to the hundredth.

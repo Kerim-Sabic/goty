@@ -56,7 +56,7 @@ export type Entry = {
   /** Variants the edition is dealt with in endless play and duels. Default: none, so a variant round stays legacy. */
   editionVariants?: RegExp
   /** Nobody discovery-1: the answers of one of the edition's prompts (discoveryRoster). Throws for an unknown prompt. */
-  editionRoster?: (prompt: string) => readonly {qid: string}[]
+  editionRoster?: (prompt: string, variant?:string|null) => readonly {qid: string}[]
   /** Nobody discovery-1: the edition's matcher for reports (discoveryMatch). */
   editionMatch?: (prompt: string, text: string, locale: Locale) => {qid: string, corrected: boolean} | null
 }
@@ -71,10 +71,10 @@ export const registry: Registry = {
   nobody: {
     plugin: nobody, snapshot: true, dailyRevs: Object.freeze(['almanac-1']),
     round: dealNobody,
-    edition: DISCOVERY, spaceEndless: spacedDiscovery, editionPlugin: discovery, editionRound: dealDiscovery,
+    edition: DISCOVERY, editionVariants: /^field-1$/, spaceEndless: spacedDiscovery, editionPlugin: discovery, editionRound: dealDiscovery,
     editionRoster: discoveryRoster, editionMatch: discoveryMatch,
     editionAnswers: (round:NobodyRound,moves:NobodyMoves) => moves.answers.flatMap(a=>{
-      const hit=a.text===null?null:discoveryMatch(a.id,a.text,round.locale)
+      const hit=a.text===null?null:discoveryMatch(a.id,a.text,round.locale,round.variant)
       return hit?[{prompt:a.id,qid:hit.qid}]:[]
     }),
     floor: m => 250 * (Array.isArray(m?.answers) ? m.answers.filter((a: any) => a?.text != null).length : 0),

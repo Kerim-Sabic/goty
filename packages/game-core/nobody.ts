@@ -37,7 +37,7 @@ export type NobodySnapshot=Readonly<{
 export type NobodyObservation={participant:string,locale:Locale,prompt:string,qid:string,atMs:number}
 export type NobodyRound=Readonly<{
   seed:number,difficulty:Difficulty,mode:Mode,locale:Locale,version:string
-  ids:readonly string[],snapshot?:NobodySnapshot,day?:string
+  ids:readonly string[],snapshot?:NobodySnapshot,day?:string,variant?:'field-1'
 }>
 export type NobodyMove={id:string,text:string|null,ms:number}
 export type NobodyMoves={answers:NobodyMove[]}

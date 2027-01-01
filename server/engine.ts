@@ -356,6 +356,7 @@ export function createEngine(o: EngineOptions) {
   function variantOf(game: GameId, mode: Mode, v: unknown, ask: unknown): string | null {
     if (v === undefined || v === null) return null
     if (typeof v !== 'string' || (!registry[game]?.variants?.test(v) && !casualEdition(game, v, ask).edition)) bad()
+    if (game === 'nobody' && v === 'field-1' && mode !== 'endless') bad()
     if (game === 'perfect' && v.startsWith('range-') && mode !== 'endless') bad()
     return v === 'calm' && mode !== 'endless' ? null : v     // untimed play is never ranked
   }
@@ -373,7 +374,7 @@ export function createEngine(o: EngineOptions) {
   }
   /** Frozen counts of earlier accepted answers, the same for everyone dealt with this cutoff. An edition counts only
    * its own answers, stored under its prefix and checked against its own roster; legacy never sees them. */
-  async function snapshotFor(locale: Locale, cutoffMs: number, edition?: string): Promise<NobodySnapshot> {
+  async function snapshotFor(locale: Locale, cutoffMs: number, edition?: string, variant?: string | null): Promise<NobodySnapshot> {
     const raw = await store.counts(locale, cutoffMs), day = utcDate(cutoffMs)
     const prefix = edition === undefined ? undefined : COUNT_PREFIX[edition as PlayEdition]
     if (edition !== undefined && (!prefix || !dealsEdition(registry.nobody, 'nobody', edition) || !registry.nobody?.editionRoster))
@@ -384,7 +385,7 @@ export function createEngine(o: EngineOptions) {
       const own = Object.values(COUNT_PREFIX).some(p => key.startsWith(p!))
       if (prefix ? !key.startsWith(prefix) : own) continue
       if (prefix) prompt = key.slice(prefix.length)
-      try { roster = new Set((prefix ? registry.nobody!.editionRoster!(prompt) : reviewedRoster(prompt, locale, day)).map(a => a.qid)) } catch { continue }
+      try { roster = new Set((prefix ? registry.nobody!.editionRoster!(prompt,variant) : reviewedRoster(prompt, locale, day)).map(a => a.qid)) } catch { continue }
       const kept = Object.entries(tally).filter(([qid, n]) => roster.has(qid) && Number.isSafeInteger(n) && n > 0)
       if (kept.length) counts[prompt] = Object.fromEntries(kept)
     }
@@ -393,7 +394,7 @@ export function createEngine(o: EngineOptions) {
   async function ticketFor(t: TicketRow): Promise<Ticket> {
     const entry = registry[t.game]
     let snapshot: NobodySnapshot | undefined
-    if (entry?.snapshot && t.cutoffMs !== null) snapshot = (deal(entry, dealOf(t), await snapshotFor(t.locale, t.cutoffMs, t.edition)) as NobodyRound).snapshot
+    if (entry?.snapshot && t.cutoffMs !== null) snapshot = (deal(entry, dealOf(t), await snapshotFor(t.locale, t.cutoffMs, t.edition, t.variant)) as NobodyRound).snapshot
     return {key: t.key, kind: t.kind, id: t.game, mode: t.mode, seed: t.seed, difficulty: t.difficulty, locale: t.locale,
       ...(t.variant ? {variant: t.variant} : {}), ...(typeof t.meta?.target === 'number' ? {target: t.meta.target} : {}),
       ...(typeof t.meta?.hex === 'number' ? {hex: t.meta.hex} : {}), ...(t.kind === 'duel' && t.ref ? {duel: t.ref} : {}),
@@ -500,7 +501,7 @@ export function createEngine(o: EngineOptions) {
         // An edition stamp this registry does not deal throws before any rule reads the moves: a 500, logged, never scored.
         if (t.edition !== undefined && !dealsEdition(entry, t.game, t.edition)) throw new RangeError('unknown_edition')
         if (elapsedMs < 0 || elapsedMs < floorOf(entry, dealOf(t), moves)) refuse('too_fast')
-        const snapshot = entry.snapshot && t.cutoffMs !== null ? await snapshotFor(t.locale, t.cutoffMs, t.edition) : undefined
+        const snapshot = entry.snapshot && t.cutoffMs !== null ? await snapshotFor(t.locale, t.cutoffMs, t.edition, t.variant) : undefined
         // The ticket's own stamped rules, forever. A stamp this build does not know throws here: a 500, logged, never scored.
         // The same for a Daily stamp: a stamp this registry does not declare throws, never scored under other rules.
         if (t.dailyRev !== undefined && !dealsDaily(t.game, t.dailyRev)) throw new RangeError('unknown_revision')
@@ -1078,6 +1079,7 @@ export function createEngine(o: EngineOptions) {
       ...(schedule.length ? {scaleSchedule:schedule} : {}),
       ...(offered.length ? {dailySchedule: offered} : {}),
       ...(casualOffer.length ? {editions: casualOffer} : {}),
+      ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('field-1') ? {discoveryField:'field-1' as const} : {}),
       ...(casualOffer.includes('instinct-1') && registry.perfect?.editionVariants?.test('range-1') ? {instinctRange:'range-1' as const} : {}),
       ...(rankedEditions.length ? {editionSchedule: rankedEditions} : {}),
       ...(verdict ? {siegeResult: verdict} : {}),

@@ -1,0 +1,1275 @@
+[
+  {
+    "id": "cake",
+    "answers": [
+      {
+        "qid": "wl:poppy_seeds",
+        "en": "Poppy seeds",
+        "bs": "Mak",
+        "hr": "Mak",
+        "sr": "Мак",
+        "aliases": [
+          "ground poppy seeds",
+          "mljeveni mak",
+          "mleveni mak",
+          "sjemenke maka",
+          "seme maka",
+          "mak u zrnu"
+        ],
+        "forms": [
+          "poppy seed",
+          "maka",
+          "makom",
+          "mljevenog maka",
+          "mlevenog maka"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.oetker.hr/recepti/r/torta-od-maka-s-jogurtom"
+        ]
+      },
+      {
+        "qid": "wl:yeast",
+        "en": "Yeast",
+        "bs": "Kvasac",
+        "hr": "Kvasac",
+        "sr": "Квасац",
+        "aliases": [
+          "baker's yeast",
+          "dry yeast",
+          "fresh yeast",
+          "instant yeast",
+          "germa",
+          "suha germa",
+          "svježi kvasac",
+          "sveži kvasac",
+          "suhi kvasac",
+          "suvi kvasac"
+        ],
+        "forms": [
+          "kvasca",
+          "kvascem",
+          "germe",
+          "germu",
+          "suhog kvasca",
+          "suvog kvasca"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.kingarthurbaking.com/recipes/yeasted-lemon-cake-recipe"
+        ]
+      },
+      {
+        "qid": "wl:margarine",
+        "en": "Margarine",
+        "bs": "Margarin",
+        "hr": "Margarin",
+        "sr": "Маргарин",
+        "aliases": [
+          "baking margarine",
+          "margarin za kolače",
+          "biljni margarin"
+        ],
+        "forms": [
+          "margarina",
+          "margarinom",
+          "biljnog margarina"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://www.oetker.hr/recepti/r/veganska-uskrsnja-torta"
+        ]
+      },
+      {
+        "qid": "wl:rum",
+        "en": "Rum",
+        "bs": "Rum",
+        "hr": "Rum",
+        "sr": "Рум",
+        "aliases": [
+          "dark rum",
+          "white rum",
+          "tamni rum",
+          "bijeli rum",
+          "beli rum"
+        ],
+        "forms": [
+          "ruma",
+          "rumom",
+          "tamnog ruma"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.kingarthurbaking.com/recipes/golden-fruitcake-recipe"
+        ]
+      },
+      {
+        "qid": "wl:semolina",
+        "en": "Semolina",
+        "bs": "Griz",
+        "hr": "Pšenična krupica",
+        "sr": "Гриз",
+        "aliases": [
+          "wheat semolina",
+          "pšenični griz",
+          "gris",
+          "krupica"
+        ],
+        "forms": [
+          "griza",
+          "grizom",
+          "pšeničnog griza",
+          "pšenične krupice",
+          "krupice",
+          "krupicu"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.oetker.rs/recepti/r/kapri-torta-bez-pecenja",
+          "https://www.bbcgoodfood.com/recipes/baklava-cake"
+        ]
+      },
+      {
+        "qid": "wl:ladyfingers",
+        "en": "Ladyfingers",
+        "bs": "Piškote",
+        "hr": "Piškote",
+        "sr": "Пишкоте",
+        "aliases": [
+          "sponge fingers",
+          "savoiardi",
+          "lady fingers",
+          "piškoti"
+        ],
+        "forms": [
+          "ladyfinger",
+          "sponge finger",
+          "piškota",
+          "piškotu",
+          "piškotama",
+          "piškotima"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.oetker.hr/recepti/r/torta-od-sira-s-ribizom",
+          "https://www.oetker.hr/recepti/r/tiramisu-tortica-s-jagodama"
+        ]
+      },
+      {
+        "qid": "wl:biscuits",
+        "en": "Biscuits",
+        "bs": "Keks",
+        "hr": "Keksi",
+        "sr": "Кекс",
+        "aliases": [
+          "cookies",
+          "biscuit crumbs",
+          "crushed biscuits",
+          "ground biscuits",
+          "mljeveni keks",
+          "mleveni keks",
+          "mljeveni keksi",
+          "petit beurre"
+        ],
+        "forms": [
+          "biscuit",
+          "cookie",
+          "keksa",
+          "keksom",
+          "keksima",
+          "mljevenog keksa",
+          "mlevenog keksa"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://www.oetker.rs/recepti/r/kapri-torta-bez-pecenja"
+        ]
+      },
+      {
+        "qid": "wl:vanilla_sugar",
+        "en": "Vanilla sugar",
+        "bs": "Vanilin šećer",
+        "hr": "Vanilin šećer",
+        "sr": "Ванилин шећер",
+        "aliases": [
+          "vanillin sugar",
+          "vanilija šećer",
+          "vanila šećer",
+          "vanil šećer",
+          "vanilijin šećer",
+          "šećer s vanilijom",
+          "šećer sa vanilom"
+        ],
+        "forms": [
+          "vanilin šećera",
+          "vanilin šećerom",
+          "vanilija šećera",
+          "vanilinog šećera"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://www.oetker.hr/recepti/r/torta-od-maka-s-jogurtom"
+        ]
+      },
+      {
+        "qid": "wl:cheese",
+        "en": "Cheese",
+        "bs": "Sir",
+        "hr": "Sir",
+        "sr": "Сир",
+        "aliases": [
+          "fresh cheese",
+          "curd cheese",
+          "svježi sir",
+          "sveži sir",
+          "mladi sir",
+          "posni sir",
+          "cottage cheese",
+          "zrnati sir"
+        ],
+        "forms": [
+          "cheeses",
+          "sira",
+          "sirom",
+          "svježeg sira",
+          "svežeg sira",
+          "mladog sira",
+          "posnog sira",
+          "zrnatog sira"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.oetker.hr/recepti/r/torta-od-sira-s-ribizom",
+          "https://www.oetker.hr/recepti/r/tiramisu-tortica-s-jagodama"
+        ]
+      },
+      {
+        "qid": "wl:quark",
+        "en": "Quark",
+        "bs": "Kvark",
+        "hr": "Kvark",
+        "sr": "Кварк",
+        "aliases": [
+          "quark cheese",
+          "kvark sir",
+          "sir kvark"
+        ],
+        "forms": [
+          "kvarka",
+          "kvarkom",
+          "kvark sira"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.oetker.de/rezepte/r/quark-torte"
+        ]
+      },
+      {
+        "qid": "wl:mascarpone",
+        "en": "Mascarpone",
+        "bs": "Mascarpone",
+        "hr": "Mascarpone",
+        "sr": "Маскарпоне",
+        "aliases": [
+          "mascarpone cheese",
+          "mascarpone sir",
+          "sir mascarpone",
+          "maskarpone sir"
+        ],
+        "forms": [
+          "mascarponea",
+          "mascarponeom",
+          "maskarponea",
+          "maskarponeom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.oetker.hr/recepti/r/tiramisu-tortica-s-jagodama"
+        ]
+      },
+      {
+        "qid": "wl:gelatin",
+        "en": "Gelatin",
+        "bs": "Želatina",
+        "hr": "Želatina",
+        "sr": "Желатин",
+        "aliases": [
+          "gelatine",
+          "powdered gelatin",
+          "gelatin sheets",
+          "želatin u prahu",
+          "želatina u listićima",
+          "želatina u prahu"
+        ],
+        "forms": [
+          "želatine",
+          "želatinu",
+          "želatinom",
+          "listići želatine"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.oetker.hr/recepti/r/torta-od-maka-s-jogurtom"
+        ]
+      },
+      {
+        "qid": "wl:pudding_mix",
+        "en": "Pudding mix",
+        "bs": "Puding u prahu",
+        "hr": "Prašak za puding",
+        "sr": "Пудинг у праху",
+        "aliases": [
+          "pudding powder",
+          "vanilla pudding mix",
+          "puding",
+          "puding od vanilije",
+          "puding od vanile",
+          "pudding",
+          "vanila puding",
+          "vanilija puding"
+        ],
+        "forms": [
+          "pudinga",
+          "pudingom",
+          "praška za puding",
+          "pudinga u prahu"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.oetker.hr/recepti/r/torta-od-sira-s-ribizom",
+          "https://www.oetker.rs/recepti/r/kapri-torta-bez-pecenja"
+        ]
+      },
+      {
+        "qid": "wl:vinegar",
+        "en": "Vinegar",
+        "bs": "Sirće",
+        "hr": "Ocat",
+        "sr": "Сирће",
+        "aliases": [
+          "cider vinegar",
+          "apple cider vinegar",
+          "white vinegar",
+          "jabukovo sirće",
+          "jabučni ocat",
+          "alkoholno sirće",
+          "alkoholni ocat"
+        ],
+        "forms": [
+          "sirćeta",
+          "sirćetom",
+          "octa",
+          "octom",
+          "jabučnog octa"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.kingarthurbaking.com/recipes/red-velvet-cake-recipe"
+        ]
+      },
+      {
+        "qid": "wl:food_coloring",
+        "en": "Food coloring",
+        "bs": "Boja za hranu",
+        "hr": "Jestiva boja",
+        "sr": "Боја за храну",
+        "aliases": [
+          "food colouring",
+          "food dye",
+          "red food coloring",
+          "prehrambena boja",
+          "boja za kolače",
+          "boja za torte"
+        ],
+        "forms": [
+          "food dyes",
+          "boje za hranu",
+          "boju za hranu",
+          "jestive boje",
+          "prehrambene boje",
+          "boje za kolače"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.kingarthurbaking.com/recipes/red-velvet-cake-recipe"
+        ]
+      },
+      {
+        "qid": "wl:sprinkles",
+        "en": "Sprinkles",
+        "bs": "Šarene mrvice",
+        "hr": "Šarene mrvice",
+        "sr": "Шарене мрвице",
+        "aliases": [
+          "rainbow sprinkles",
+          "sugar sprinkles",
+          "šećerne mrvice",
+          "šarene mrvice za kolače",
+          "ukrasne mrvice",
+          "šarene bombonice"
+        ],
+        "forms": [
+          "šarenih mrvica",
+          "šećernih mrvica",
+          "šarenim mrvicama"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.kingarthurbaking.com/recipes/white-velvet-cake-recipe"
+        ]
+      },
+      {
+        "qid": "wl:sweet_cherry",
+        "en": "Cherry",
+        "bs": "Trešnja",
+        "hr": "Trešnja",
+        "sr": "Трешња",
+        "aliases": [
+          "sweet cherry",
+          "candied cherry",
+          "kandirana trešnja",
+          "slatka trešnja"
+        ],
+        "forms": [
+          "cherries",
+          "sweet cherries",
+          "candied cherries",
+          "trešnje",
+          "trešnju",
+          "trešanja",
+          "trešnjama",
+          "kandirane trešnje"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.oetker.hr/recepti/r/veganskaterrazzo-torta",
+          "https://www.kingarthurbaking.com/recipes/golden-fruitcake-recipe"
+        ]
+      },
+      {
+        "qid": "wl:dried_apricot",
+        "en": "Dried apricot",
+        "bs": "Suha kajsija",
+        "hr": "Suha marelica",
+        "sr": "Сува кајсија",
+        "aliases": [
+          "dried apricot pieces",
+          "sušena kajsija",
+          "sušena marelica"
+        ],
+        "forms": [
+          "dried apricots",
+          "suhe kajsije",
+          "suve kajsije",
+          "suhe marelice",
+          "suhih marelica",
+          "suvih kajsija",
+          "sušenih kajsija"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.kingarthurbaking.com/recipes/golden-fruitcake-recipe"
+        ]
+      },
+      {
+        "qid": "wl:dried_cranberry",
+        "en": "Dried cranberry",
+        "bs": "Suha brusnica",
+        "hr": "Suha brusnica",
+        "sr": "Сува брусница",
+        "aliases": [
+          "dried cranberry fruit",
+          "sušena brusnica"
+        ],
+        "forms": [
+          "dried cranberries",
+          "suhe brusnice",
+          "suve brusnice",
+          "sušene brusnice",
+          "suhih brusnica",
+          "suvih brusnica"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.kingarthurbaking.com/recipes/golden-fruitcake-recipe"
+        ]
+      },
+      {
+        "qid": "wl:apple_juice",
+        "en": "Apple juice",
+        "bs": "Sok od jabuke",
+        "hr": "Sok od jabuke",
+        "sr": "Сок од јабуке",
+        "aliases": [
+          "jabučni sok",
+          "sok od jabuka",
+          "bistri sok od jabuke"
+        ],
+        "forms": [
+          "soka od jabuke",
+          "sokom od jabuke",
+          "jabučnog soka"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.kingarthurbaking.com/recipes/golden-fruitcake-recipe"
+        ]
+      },
+      {
+        "qid": "wl:filo_pastry",
+        "en": "Filo pastry",
+        "bs": "Jufka",
+        "hr": "Kore za savijače",
+        "sr": "Коре за питу",
+        "aliases": [
+          "phyllo",
+          "filo",
+          "phyllo dough",
+          "filo dough",
+          "phyllo pastry",
+          "kore za pitu",
+          "tanke kore",
+          "kore za baklavu"
+        ],
+        "forms": [
+          "jufke",
+          "jufku",
+          "jufkom",
+          "jufki",
+          "jufkama",
+          "kora za pitu",
+          "kora za savijače"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.bbcgoodfood.com/recipes/baklava-cake"
+        ]
+      },
+      {
+        "qid": "wl:hazelnut_spread",
+        "en": "Hazelnut spread",
+        "bs": "Namaz od lješnjaka",
+        "hr": "Namaz od lješnjaka",
+        "sr": "Намаз од лешника",
+        "aliases": [
+          "chocolate hazelnut spread",
+          "krem od lješnjaka",
+          "krem od lešnika",
+          "čokoladni namaz s lješnjacima"
+        ],
+        "forms": [
+          "namaza od lješnjaka",
+          "namaza od lešnika",
+          "namazom od lješnjaka"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.oetker.hr/recepti/r/kremasta-cokoladna-torta"
+        ]
+      },
+      {
+        "qid": "wl:rose_water",
+        "en": "Rose water",
+        "bs": "Ružina vodica",
+        "hr": "Ružina vodica",
+        "sr": "Ружина водица",
+        "aliases": [
+          "rosewater",
+          "ružina voda",
+          "vodica od ruže"
+        ],
+        "forms": [
+          "ružine vodice",
+          "ružinu vodicu",
+          "ružinom vodicom",
+          "ružine vode"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.bbcgoodfood.com/recipes/baklava-cake"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "measuring_jobs",
+    "answers": [
+      {
+        "qid": "wl:architect",
+        "en": "Architect",
+        "bs": "Arhitekta",
+        "hr": "Arhitekt",
+        "sr": "Архитекта",
+        "aliases": [
+          "building architect",
+          "arhitektica",
+          "arhitektkinja"
+        ],
+        "forms": [
+          "architects",
+          "arhitekti",
+          "arhitekte",
+          "arhitektu",
+          "arhitektice",
+          "arhitektkinje"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://www.onetonline.org/link/summary/17-1011.00"
+        ]
+      },
+      {
+        "qid": "wl:engineer",
+        "en": "Engineer",
+        "bs": "Inženjer",
+        "hr": "Inženjer",
+        "sr": "Инжењер",
+        "aliases": [
+          "civil engineer",
+          "građevinski inženjer",
+          "inženjer građevine",
+          "inženjerka",
+          "građevinska inženjerka"
+        ],
+        "forms": [
+          "engineers",
+          "civil engineers",
+          "inženjeri",
+          "inženjera",
+          "inženjerke",
+          "građevinski inženjeri",
+          "inženjeru"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://www.onetonline.org/link/summary/17-2051.00"
+        ]
+      },
+      {
+        "qid": "wl:pharmacist",
+        "en": "Pharmacist",
+        "bs": "Farmaceut",
+        "hr": "Ljekarnik",
+        "sr": "Фармацеут",
+        "aliases": [
+          "apotekar",
+          "apotekarka",
+          "magistar farmacije",
+          "farmaceutkinja",
+          "farmaceutka",
+          "compounding pharmacist"
+        ],
+        "forms": [
+          "pharmacists",
+          "farmaceuti",
+          "farmaceuta",
+          "apotekari",
+          "apotekara",
+          "ljekarnici",
+          "ljekarnika",
+          "farmaceutkinje"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.onetonline.org/link/summary/29-1051.00",
+          "https://www.onetonline.org/search/task/compare/29-1051.00?d=1816"
+        ]
+      },
+      {
+        "qid": "wl:butcher",
+        "en": "Butcher",
+        "bs": "Mesar",
+        "hr": "Mesar",
+        "sr": "Месар",
+        "aliases": [
+          "meat cutter",
+          "mesarka",
+          "mesarica"
+        ],
+        "forms": [
+          "butchers",
+          "meat cutters",
+          "mesari",
+          "mesaru",
+          "mesarke"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.onetonline.org/link/summary/51-3021.00"
+        ]
+      },
+      {
+        "qid": "wl:jeweler",
+        "en": "Jeweler",
+        "bs": "Zlatar",
+        "hr": "Zlatar",
+        "sr": "Златар",
+        "aliases": [
+          "jeweller",
+          "goldsmith",
+          "zlatarka",
+          "draguljar",
+          "draguljarka"
+        ],
+        "forms": [
+          "jewelers",
+          "jewellers",
+          "goldsmiths",
+          "zlatari",
+          "zlatarke",
+          "draguljari"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.onetonline.org/link/summary/51-9071.00"
+        ]
+      },
+      {
+        "qid": "wl:dentist",
+        "en": "Dentist",
+        "bs": "Stomatolog",
+        "hr": "Stomatolog",
+        "sr": "Стоматолог",
+        "aliases": [
+          "zubar",
+          "zubarka",
+          "stomatologinja",
+          "stomatološkinja",
+          "stomatologica",
+          "general dentist"
+        ],
+        "forms": [
+          "dentists",
+          "stomatolozi",
+          "stomatologa",
+          "zubari",
+          "zubara",
+          "zubarke"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.onetonline.org/link/summary/29-1021.00",
+          "https://www.nidcr.nih.gov/sites/default/files/2020-11/Periodontal-Gum-Disease.pdf#page=7"
+        ]
+      },
+      {
+        "qid": "wl:astronomer",
+        "en": "Astronomer",
+        "bs": "Astronom",
+        "hr": "Astronom",
+        "sr": "Астроном",
+        "aliases": [
+          "observational astronomer",
+          "astronomka",
+          "astronomkinja",
+          "astronomica"
+        ],
+        "forms": [
+          "astronomers",
+          "astronomi",
+          "astronoma",
+          "astronomke"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.onetonline.org/link/summary/19-2011.00"
+        ]
+      },
+      {
+        "qid": "wl:physicist",
+        "en": "Physicist",
+        "bs": "Fizičar",
+        "hr": "Fizičar",
+        "sr": "Физичар",
+        "aliases": [
+          "experimental physicist",
+          "eksperimentalni fizičar",
+          "fizičarka"
+        ],
+        "forms": [
+          "physicists",
+          "fizičari",
+          "fizičara",
+          "fizičarke"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.onetonline.org/link/summary/19-2012.00"
+        ]
+      },
+      {
+        "qid": "wl:cartographer",
+        "en": "Cartographer",
+        "bs": "Kartograf",
+        "hr": "Kartograf",
+        "sr": "Картограф",
+        "aliases": [
+          "mapmaker",
+          "map maker",
+          "kartografkinja",
+          "kartografica"
+        ],
+        "forms": [
+          "cartographers",
+          "mapmakers",
+          "kartografi",
+          "kartografa",
+          "kartografkinje"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.onetonline.org/link/summary/17-1021.00"
+        ]
+      },
+      {
+        "qid": "wl:upholsterer",
+        "en": "Upholsterer",
+        "bs": "Tapetar",
+        "hr": "Tapetar",
+        "sr": "Тапетар",
+        "aliases": [
+          "furniture upholsterer",
+          "tapetar namještaja",
+          "tapetar nameštaja",
+          "tapetarka"
+        ],
+        "forms": [
+          "upholsterers",
+          "tapetari",
+          "tapetara",
+          "tapetarke"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.onetonline.org/link/summary/51-6093.00"
+        ]
+      },
+      {
+        "qid": "wl:watchmaker",
+        "en": "Watchmaker",
+        "bs": "Sahadžija",
+        "hr": "Urar",
+        "sr": "Часовничар",
+        "aliases": [
+          "watch repairer",
+          "clockmaker",
+          "clock repairer",
+          "urarica",
+          "časovničarka",
+          "sahatdžija"
+        ],
+        "forms": [
+          "watchmakers",
+          "watch repairers",
+          "clockmakers",
+          "urari",
+          "urara",
+          "sahadžije",
+          "časovničari",
+          "časovničara"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.onetonline.org/link/summary/49-9064.00"
+        ]
+      },
+      {
+        "qid": "wl:metal_welder",
+        "en": "Welder",
+        "bs": "Zavarivač",
+        "hr": "Zavarivač",
+        "sr": "Заваривач",
+        "aliases": [
+          "varilac",
+          "zavarivačica"
+        ],
+        "forms": [
+          "welders",
+          "zavarivači",
+          "zavarivača",
+          "zavarivačice",
+          "varioci"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.onetonline.org/link/summary/51-4121.00"
+        ]
+      },
+      {
+        "qid": "wl:sheet_metal_worker",
+        "en": "Sheet metal worker",
+        "bs": "Limar",
+        "hr": "Limar",
+        "sr": "Лимар",
+        "aliases": [
+          "tinsmith",
+          "limarka",
+          "građevinski limar"
+        ],
+        "forms": [
+          "sheet metal workers",
+          "tinsmiths",
+          "limari",
+          "limara",
+          "limarke"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.onetonline.org/link/summary/47-2211.00"
+        ]
+      },
+      {
+        "qid": "wl:house_painter",
+        "en": "House painter",
+        "bs": "Moler",
+        "hr": "Soboslikar",
+        "sr": "Молер",
+        "aliases": [
+          "painter",
+          "painter and decorator",
+          "painting contractor",
+          "molerka",
+          "soboslikarica",
+          "ličilac",
+          "ličilac zidova",
+          "soboslikar i dekorater"
+        ],
+        "forms": [
+          "painters",
+          "house painters",
+          "moleri",
+          "molera",
+          "soboslikari",
+          "soboslikara"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.onetonline.org/link/summary/47-2141.00",
+          "https://www.nidirect.gov.uk/articles/occupational-profile-painting-and-decorating"
+        ]
+      },
+      {
+        "qid": "wl:plasterer",
+        "en": "Plasterer",
+        "bs": "Malterdžija",
+        "hr": "Žbukar",
+        "sr": "Гипсар",
+        "aliases": [
+          "solid plasterer",
+          "malterista",
+          "žbukač",
+          "majstor za žbukanje"
+        ],
+        "forms": [
+          "plasterers",
+          "žbukari",
+          "žbukara",
+          "gipsari",
+          "malterdžije"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://occupational-maps.skillsengland.education.gov.uk/maps/occupation/OCC0096B"
+        ]
+      },
+      {
+        "qid": "wl:pilot",
+        "en": "Pilot",
+        "bs": "Pilot",
+        "hr": "Pilot",
+        "sr": "Пилот",
+        "aliases": [
+          "airline pilot",
+          "airplane pilot",
+          "aeroplane pilot",
+          "pilot aviona",
+          "pilotkinja",
+          "pilotica"
+        ],
+        "forms": [
+          "pilots",
+          "airline pilots",
+          "piloti",
+          "pilota",
+          "pilotkinje"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.onetonline.org/link/summary/53-2011.00"
+        ]
+      },
+      {
+        "qid": "wl:audiologist",
+        "en": "Audiologist",
+        "bs": "Audiolog",
+        "hr": "Audiolog",
+        "sr": "Аудиолог",
+        "aliases": [
+          "audiologinja",
+          "audiološkinja",
+          "audiologica",
+          "clinical audiologist"
+        ],
+        "forms": [
+          "audiologists",
+          "audiolozi",
+          "audiologa"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.onetonline.org/link/summary/29-1181.00"
+        ]
+      },
+      {
+        "qid": "wl:photographer",
+        "en": "Photographer",
+        "bs": "Fotograf",
+        "hr": "Fotograf",
+        "sr": "Фотограф",
+        "aliases": [
+          "professional photographer",
+          "fotografkinja",
+          "fotografica"
+        ],
+        "forms": [
+          "photographers",
+          "fotografi",
+          "fotografa",
+          "fotografkinje"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.onetonline.org/link/summary/27-4021.00"
+        ]
+      },
+      {
+        "qid": "wl:carpet_installer",
+        "en": "Carpet installer",
+        "bs": "Polagač tepiha",
+        "hr": "Polagač tepiha",
+        "sr": "Полагач тепиха",
+        "aliases": [
+          "carpet fitter",
+          "carpet layer",
+          "postavljač tepiha",
+          "monter tepiha"
+        ],
+        "forms": [
+          "carpet installers",
+          "carpet fitters",
+          "polagači tepiha",
+          "postavljači tepiha"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.onetonline.org/link/summary/47-2041.00"
+        ]
+      },
+      {
+        "qid": "wl:quantity_surveyor",
+        "en": "Quantity surveyor",
+        "bs": "Građevinski kalkulant",
+        "hr": "Građevinski kalkulant",
+        "sr": "Грађевински калкулант",
+        "aliases": [
+          "construction cost consultant",
+          "građevinska kalkulantica",
+          "obračunski inženjer"
+        ],
+        "forms": [
+          "quantity surveyors",
+          "građevinski kalkulanti",
+          "građevinskog kalkulanta"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.rics.org/content/dam/ricsglobal/documents/standards/bim_for_cost_managers_1st_edition_rics.pdf#page=13"
+        ]
+      },
+      {
+        "qid": "wl:wood_floor_installer",
+        "en": "Wood floor installer",
+        "bs": "Parketar",
+        "hr": "Parketar",
+        "sr": "Паркетар",
+        "aliases": [
+          "wood floorlayer",
+          "parquet installer",
+          "hardwood floor installer",
+          "polagač parketa",
+          "postavljač parketa"
+        ],
+        "forms": [
+          "wood floor installers",
+          "parquet installers",
+          "parketari",
+          "parketara",
+          "parketaru"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://skillsengland.education.gov.uk/apprenticeship-standards/st0504-v1-2?view=standard",
+          "https://skillsengland.education.gov.uk/apprenticeships/st1498-v1-1?view=standard"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kitchen",
+    "answers": [
+      {
+        "qid": "wl:slow_cooker",
+        "en": "Slow cooker",
+        "bs": "Lonac za sporo kuhanje",
+        "hr": "Lonac za sporo kuhanje",
+        "sr": "Лонац за споро кување",
+        "aliases": [
+          "electric slow cooker",
+          "sporo kuhalo",
+          "sporo kuvalo",
+          "aparat za sporo kuhanje",
+          "aparat za sporo kuvanje"
+        ],
+        "forms": [
+          "slow cookers",
+          "lonci za sporo kuhanje",
+          "lonci za sporo kuvanje"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://ask.fsis.usda.gov/article/What-ingredients-can-you-cook-in-a-slow-cooker"
+        ]
+      },
+      {
+        "qid": "wl:vacuum_flask",
+        "en": "Vacuum flask",
+        "bs": "Termos",
+        "hr": "Termosica",
+        "sr": "Термос",
+        "aliases": [
+          "thermos",
+          "thermos flask",
+          "insulated flask",
+          "vacuum bottle",
+          "termos boca",
+          "termo boca",
+          "termos flaša"
+        ],
+        "forms": [
+          "thermoses",
+          "vacuum flasks",
+          "termosa",
+          "termosi",
+          "termosice",
+          "termosicu"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.uaex.uada.edu/media-resources/news/2025/july/07-15-2025-BTS-packing-safe-lunches.aspx"
+        ]
+      },
+      {
+        "qid": "wl:kitchen_timer",
+        "en": "Kitchen timer",
+        "bs": "Kuhinjski tajmer",
+        "hr": "Kuhinjski mjerač vremena",
+        "sr": "Кухињски тајмер",
+        "aliases": [
+          "timer",
+          "egg timer",
+          "tajmer",
+          "kuhinjski merač vremena",
+          "minutnik"
+        ],
+        "forms": [
+          "timers",
+          "kitchen timers",
+          "tajmeri",
+          "tajmera",
+          "kuhinjski tajmeri",
+          "minutnici"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://d54-h.tamu.edu/files/2023/11/2024-Food-Challenge-Rules-of-Play-Final-1.pdf#page=4"
+        ]
+      },
+      {
+        "qid": "wl:casserole_dish",
+        "en": "Casserole dish",
+        "bs": "Vatrostalna posuda",
+        "hr": "Vatrostalna posuda",
+        "sr": "Ватростална посуда",
+        "aliases": [
+          "baking dish",
+          "ovenproof dish",
+          "vatrostalna zdjela",
+          "vatrostalna činija",
+          "posuda za pečenje"
+        ],
+        "forms": [
+          "casserole dishes",
+          "baking dishes",
+          "vatrostalne posude",
+          "vatrostalnu posudu",
+          "vatrostalnom posudom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.ndsu.edu/agriculture/extension/recipes/unstuffed-cabbage-casserole"
+        ]
+      },
+      {
+        "qid": "wl:measuring_spoon",
+        "en": "Measuring spoon",
+        "bs": "Mjerna kašika",
+        "hr": "Mjerna žlica",
+        "sr": "Мерна кашика",
+        "aliases": [
+          "measuring teaspoon",
+          "mjerna kašičica",
+          "mjerna žličica",
+          "merna kašičica",
+          "kašika za mjerenje",
+          "žlica za mjerenje"
+        ],
+        "forms": [
+          "measuring spoons",
+          "mjerne kašike",
+          "mjerne žlice",
+          "merne kašike",
+          "mjerne žličice"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://d54-h.tamu.edu/files/2023/11/2024-Food-Challenge-Rules-of-Play-Final-1.pdf#page=4"
+        ]
+      },
+      {
+        "qid": "wl:food_thermometer",
+        "en": "Food thermometer",
+        "bs": "Kuhinjski termometar",
+        "hr": "Kuhinjski termometar",
+        "sr": "Кухињски термометар",
+        "aliases": [
+          "kitchen thermometer",
+          "meat thermometer",
+          "cooking thermometer",
+          "termometar za meso",
+          "termometar za hranu",
+          "kuhinjski toplomjer"
+        ],
+        "forms": [
+          "food thermometers",
+          "meat thermometers",
+          "kuhinjski termometri",
+          "kuhinjskog termometra"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://d54-h.tamu.edu/files/2023/11/2024-Food-Challenge-Rules-of-Play-Final-1.pdf#page=4"
+        ]
+      }
+    ]
+  }
+]

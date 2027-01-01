@@ -126,7 +126,8 @@ export function NobodyEncore({round,first,found,onFound,close,trail,another}:Pro
           </View>
          </View>)}
         </View>:reply&&reply.kind!=='found'?<>
-         <T verbatim testID="encore-message" color="#FFE1AD" size={15}>{reply.kind==='confirm'?s.choose:s[reply.kind]}</T>
+         <T verbatim testID="encore-message" color="#FFE1AD" size={15}>{reply.kind==='confirm'?(reply.options[0].relation==='narrower'?
+           ({en:'Count under…',bs:'Računaj kao…',hr:'Računaj kao…',sr:'Рачунај као…'})[locale]:s.choose):s[reply.kind]}</T>
          {reply.kind==='confirm'&&reply.options.map(o=><Tap key={o.qid} face="blue" verbatim label={o.name} onPress={()=>submit(o.name)}>
            <T verbatim color={white}>{o.name}</T>
          </Tap>)}

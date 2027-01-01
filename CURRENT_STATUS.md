@@ -1,5 +1,11 @@
 # Witlands playtest status
 
+## 1 January 2027 · Gameplay editions on development/petalreach
+
+Launch [Nobody or Instinct from ordinary Play](docs/gameplay-editions.md). Fresh Endless supports a larger regional vocabulary and all 15 perception trials. The combined Daily uses five of its original 12. Play options offer individual practice, personal daily challenges, Cluefall with 72 knowledge questions plus 14 picture riddles, and three additional scale exercises. Existing tickets use their recorded rules. Hosted ranked schedules still need deliberate activation.
+
+The portable web build packaged twice with the same SHA-256 (`a7dd145ebb76bfe0661da092e8d19cf181e58902d38968b9f6cb8b29ecc1908d`). Type checking, 1,397 tests with local PostgreSQL, unsigned Hermes exports and [five-year coverage](docs/current-runway.md) passed. Simulations leave open questions about repeated topics, content gaps, timing on physical devices and how long people choose to play.
+
 ## 1 January 2027 · Development measurements
 
 The [offline dashboard](docs/analytics.md) adds UTC day 90 and checks cohort size and priced buyers at each reporting horizon. Thirteen analytics tests and seven browser layouts passed. The integration run passed 1,134 checks with an isolated database and a fresh 893-file Hermes export. The commercial examples are fixtures. No live collection was enabled. [Design evidence](docs/player-evidence.md) separates product decisions from untested hypotheses.
