@@ -1231,9 +1231,16 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  // stale connection is announced. Dismiss or reconnect to see the title.
  const inTitle=page==='Map'&&net.problem==='Connection interrupted'
  const inPreview=page==='Play'&&net.problem==='Connection interrupted'
+ // On secondary screens the alert otherwise sits on top of Back, Settings,
+ // Saved and the first row of choices. Keep the network state on the rim
+ // of Back, even after dismissing its full announcement on Map or Play.
+ const signal=net.automatic&&(['Hero','Pick','Crew','Capital','Settings','Connect','Manage','PetalWardrobe',
+   'Treasure','Pass','Events','Shop','Results','Expedition','Atlas','Ranks','Duels','Gifts','Monthly','Plus',
+   'Rooms','Visit','Postcard','Share','Siege','SiegeMatch','LiveSiege','Miss','Checkout'].includes(page)
+   ||page.startsWith('Shop/')||page==='Play'&&!inPreview)
  const networkBanner=net.problem!==''&&page!=='Verify'&&!deferInterruption?
    <Tap testID="network-notice" verbatim label={translate(save.locale,net.problem)+' · '+translate(save.locale,'Dismiss')}
-     onPress={()=>net.warn('')} style={{...center,backgroundColor:navy,borderColor:gold,borderWidth:1,borderRadius:12,
+     onPress={net.dismiss} style={{...center,backgroundColor:navy,borderColor:gold,borderWidth:1,borderRadius:12,
        ...(inTitle?{flex:1,paddingHorizontal:5}:inPreview?{paddingHorizontal:6,minHeight:44,maxWidth:'100%'}:{position:'absolute',top:8,alignSelf:'center',padding:12})}}>
      <View accessibilityLiveRegion="polite"><T verbatim size={inTitle||inPreview?15:17} color={gold}>{translate(save.locale,net.problem)}  ×</T></View>
    </Tap>:undefined
@@ -1241,12 +1248,12 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  useLayoutEffect(()=>{
    if(Platform.OS==='web'&&scroller.current)(scroller.current as unknown as HTMLElement).scrollTop=0
  },[page,nonce,h])
- return <Screen.Provider value={{...screen,w,h,dockPosition,navigationLocale:save.locale,locale:page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
+ return <Screen.Provider value={{...screen,w,h,dockPosition,connectionHint:signal?translate(save.locale,'Connection interrupted'):undefined,navigationLocale:save.locale,locale:page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
   {width>w+24&&<WideSky world={save.world} width={width} height={screen.h} board={w}/>}
   <View ref={scroller} testID="playfield" style={{width:w,alignSelf:'center',height:screen.h,overflow:h>screen.h?'scroll':'hidden',backgroundColor:ink}}>
   <View style={{height:h,overflow:'hidden'}}>{view()}
    {waiting&&page!=='Verify'&&<View style={{...fill,...center,backgroundColor:'#03122740'}}><T color={white} title>Connecting…</T></View>}
-   {!inTitle&&!inPreview&&networkBanner}
+   {!signal&&!inTitle&&!inPreview&&networkBanner}
    {page==='Map'&&!liveRealm&&whileAway!=null&&<Recent w={world} since={whileAway} close={()=>since(undefined)} choose={id=>{since(undefined);go('War');battle(id,'attack')}}/>}
    {warning&&<Tap testID="storage-warning" label={translate(save.locale,saveNotices[warning])+' · '+translate(save.locale,'Dismiss')} quiet onPress={()=>showWarning(undefined)}
     style={{justifyContent:'center',position:'absolute',top:6,left:8,right:8,backgroundColor:ink,padding:10,borderColor:gold,borderWidth:1.5,borderRadius:13}}>

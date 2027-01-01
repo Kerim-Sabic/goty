@@ -43,7 +43,16 @@ export function useService(){
  const [hello,welcome]=useState<Answers['hello']>()
  const [realm,keep]=useState<Realm>()
  const [status,remember]=useState<Answers['daily.status']>()
- const [problem,warn]=useState('')
+ // A failed refresh is one interruption until a successful sync. Keep it
+ // separate from explicit errors so polling cannot hide a failed action.
+ const [message,warn]=useState('')
+ const [outage,network]=useState<'ok'|'notice'|'quiet'>('ok')
+ const automatic=outage!=='ok'&&!message
+ const problem=message||(outage==='notice'?'Connection interrupted':'')
+ const dismiss=()=>{
+   if(!message||message==='Connection interrupted')network(state=>state==='notice'?'quiet':state)
+   warn('')
+ }
  const [connected,reach]=useState(true)
  const [foreground,visible]=useState(true)
  const generation=useRef(0)
@@ -82,19 +91,26 @@ export function useService(){
     if(version!==revision.current||id!==generation.current)return
     if(sessionUser.current!==undefined&&sessionUser.current!==info.user){
       id=++generation.current
-      keep(undefined);remember(undefined)
+      keep(undefined);remember(undefined);network('ok');warn('')
     }
     sessionUser.current=info.user
     if(info.wire!==WIRE){
       welcome(undefined);keep(undefined);remember(undefined)
-      reach(false);warn('Update Witlands to reconnect')
+      reach(false);network('ok');warn('Update Witlands to reconnect')
       return
     }
     welcome(info)
     if(!info.realm)keep(undefined)
     await Promise.all([daily(),info.realm?refresh():null])
-    if(id===generation.current&&version===revision.current){reach(true);warn('')}
-   }catch{if(id===generation.current&&version===revision.current){reach(false);warn('Connection interrupted')}}
+    if(id===generation.current&&version===revision.current){
+      reach(true);network('ok')
+      warn(previous=>previous==='Connection interrupted'||previous==='Update Witlands to reconnect'?'':previous)
+    }
+   }catch{
+    if(id===generation.current&&version===revision.current){
+      reach(false);network(state=>state==='ok'?'notice':state)
+    }
+   }
  },[request,user,daily,refresh])
  useEffect(()=>{
     if(hostedTest||!configured)return
@@ -129,8 +145,8 @@ export function useService(){
    generation.current++
    welcome(undefined);keep(undefined);remember(undefined)
    sessionUser.current=undefined
+   network('ok');warn('')
    if(user)void bootstrap()
-   else warn('')
    return ()=>{generation.current++}
  },[user,bootstrap])
  useEffect(()=>{
@@ -160,6 +176,6 @@ export function useService(){
    },hostedTest?1300:5000)
    return ()=>clearInterval(timer)
  },[realm?.realm,realm?.v,realm?.world.now,foreground,request,update])
- return {call,request,user,realm,hello,hostedTest,connected,status,refresh,daily,bootstrap,update,changeWar,problem,warn}
+ return {call,request,user,realm,hello,hostedTest,connected,status,refresh,daily,bootstrap,update,changeWar,problem,warn,automatic,dismiss}
 }
 export type Connection=ReturnType<typeof useService>

@@ -7,6 +7,7 @@ import {ids,type GameId,type Locale} from '../packages/game-core/common'
 import {activeEmblem,archiveMonth,archiveRound,earnedChoice,historyStats,practicePick,unlocks,type EmblemChoice} from '../packages/game-core/plus'
 import type {Save} from '../packages/game-core/progress'
 import {Character,type Hub} from './Lodge'
+import {Back} from './Chrome'
 import {gameRank,heroLevel} from '../packages/game-core/progress'
 import {games,titles} from './Arcade'
 import {translate} from './words'
@@ -323,7 +324,7 @@ export function Plus({save,set,go,archive,lastReplay}:Props){
  const [tab,open]=useState(0),[game,pick]=useState<GameId>(()=>lastReplay&&games[lastReplay.game]?lastReplay.game:save.history.find(e=>games[e.game])?.game??ids.find(id=>games[id])!)
  return <View testID="plus" style={{flex:1,backgroundColor:night}}>
   <View style={{...spread,paddingHorizontal:7,paddingVertical:6}}>
-   <Arrow label={translate(locale,'Back')} press={()=>go('Hero')}/>
+   <Back onPress={()=>go('Hero')}/>
    <T verbatim title size={24} color={white} style={{flexShrink:1}}>Witlands Plus</T>
    {paid?<Tap label={c.tabs[2]} onPress={()=>open(2)} style={{...center,width:44,height:44}}>
     <IconFace active={tab===2}><Emblem save={save} size={30}/></IconFace>

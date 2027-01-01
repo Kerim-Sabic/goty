@@ -14,6 +14,7 @@ import {hostedTest,withDeadline} from './service'
 import {roomReceipts,type RoomFinish} from './roomReceipts'
 import {translate} from './words'
 import {Face,heroName,outfitName,useLookSheet} from './PublicLook'
+import {Back} from './Chrome'
 import {T,Tap,Pic,CTA,ArrowFace,row,center,spread,fill,white,ink,gold,useScreen,Screen} from './ui'
 
 type Props=Hub&{initial:GameId,code?:string,owner:string}
@@ -237,7 +238,7 @@ export function Rooms({save,go,code,initial,owner}:Props){
   <SkyWorld world={save.world} flight={false}/>
   <LinearGradient colors={['#071831CC','#07183155',night,night]} locations={[0,.15,.43,1]} style={fill}/>
   <View style={{...spread,paddingHorizontal:8,paddingVertical:5}}>
-   <Tap label={tr('Back')} testID="room-back" feedback="back" style={center} onPress={back}><ArrowFace/></Tap>
+   <Back testID="room-back" onPress={back}/>
    <T verbatim title color={white} size={w<360&&screen.large?18:22} style={{flexShrink:1}}>{heading}</T>
    <View style={{width:44}}/>
   </View>

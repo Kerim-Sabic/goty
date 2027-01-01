@@ -13,7 +13,7 @@ export const row:ViewStyle={flexDirection:'row',alignItems:'center',justifyConte
 export const spread:ViewStyle={...row,justifyContent:'space-between'}
 export const center:ViewStyle={alignItems:'center',justifyContent:'center'}
 export const fill=StyleSheet.absoluteFill
-export type UI={dockPosition?:Animated.Value,locale?:Locale,navigationLocale?:Locale,w:number,h:number,reduced:boolean,large:boolean,calm:boolean,tap:(key?:string,rate?:number,step?:number)=>void}
+export type UI={connectionHint?:string,dockPosition?:Animated.Value,locale?:Locale,navigationLocale?:Locale,w:number,h:number,reduced:boolean,large:boolean,calm:boolean,tap:(key?:string,rate?:number,step?:number)=>void}
 export const Screen=createContext<UI>({w:390,h:844,large:false,calm:false,reduced:false,tap:()=>{}})
 export const useScreen=()=>useContext(Screen)
 export function T({children,verbatim=false,size=17,color=ink,title=false,style,lines,testID}:{

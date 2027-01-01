@@ -6,8 +6,16 @@ import {Island,MapReady,type Plot} from './Island'
 
 export const navy='#0D203B'
 export function Back({onPress,disabled,testID}:{onPress?:()=>void,disabled?:boolean,testID?:string}){
- return <Tap feedback="back" label="Back" testID={testID} disabled={disabled} onPress={onPress} style={{...center,width:44,height:44,borderRadius:22}}>
+ const {connectionHint}=useScreen()
+ return <Tap feedback="back" label="Back" hint={connectionHint} testID={testID} disabled={disabled} onPress={onPress} style={{...center,width:44,height:44,borderRadius:22}}>
    <ArrowFace/>
+   {connectionHint&&<View pointerEvents="none" testID="connection-signal" style={{position:'absolute',bottom:0,right:0,
+     width:19,height:19,borderRadius:10,backgroundColor:navy,borderWidth:1.5,borderColor:gold,...center}}>
+     <View style={{flexDirection:'row',alignItems:'flex-end',gap:1.5}}>
+       {[4,7,10].map(height=><View key={height} style={{height,width:2,borderRadius:1,backgroundColor:gold}}/>)}
+     </View>
+     <View style={{position:'absolute',width:15,height:4,backgroundColor:gold,borderColor:navy,borderWidth:1,transform:[{rotate:'45deg'}]}}/>
+   </View>}
  </Tap>
 }
 export function Plate({text,width=202}:{text:string,width?:number}){
