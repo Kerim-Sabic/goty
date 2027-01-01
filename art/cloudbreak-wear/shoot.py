@@ -32,9 +32,98 @@ def sculpt(i):
 loom.sculpt_pet=sculpt
 
 
+def rain_hat(sc,rig,pets,pose):
+    """Keep the original camera fit. Only the paired cheer gets a second hat."""
+    before=set(sc.objects)
+    kit.disc(kit.B,0,0,.003,.34,.25,.05,32)
+    kit.ring(kit.G,0,0,.015,.332,.023)
+    kit.cloud(.042,0,.259,.21)
+    kit.ball(kit.Y,0,-.324,.072,.065)
+    finish()
+    hat=set(sc.objects)-before
+
+    # flock.animal batches disconnected solids. Bind by their original
+    # materials once, retaining the rest coordinates for absolute poses.
+    groups={kit.material('=6BBE1E'):'body',kit.material('FFF494'):'belly',
+            kit.material('8F3654'):'mouth',kit.material('=4BAD32'):'leg',
+            kit.material(flock.Y):'leg'}
+    rest={part:[] for part in ('head','body','belly','mouth','leg')}
+    for obj in pets:
+        mesh=obj.data
+        seen=set()
+        for face in mesh.polygons:
+            part=groups.get(mesh.materials[face.material_index],'head')
+            for index in face.vertices:
+                if index not in seen:
+                    seen.add(index)
+                    v=mesh.vertices[index]
+                    rest[part].append((v,v.co.copy()))
+    assert all(rest.values())
+
+    def pivot(at,m):
+        return T(at)@m@T(at).inverted()
+
+    def exchange(j):
+        pose((-1,.45,1.5,3,4,5,6,7,8,9,10.6,-1)[j])
+        cue=(0,.13,.26,.34,.35,.35,.34,.33,.27,.18,.09,0)[j]
+        if cue:
+            # Freeze this sample before adding the gaze in world space.
+            poses=[(b,b.matrix_basis.copy()) for b in rig.pose.bones]
+            rig.animation_data.action=None
+            for bone,basis in poses:
+                bone.matrix_basis=basis
+            bpy.context.view_layer.update()
+            h=rig.pose.bones['head']
+            world=rig.matrix_world
+            gaze=pivot(world@h.head,R(cue*1.49,'Z')@R(cue*.87,'X'))
+            h.matrix=world.inverted()@gaze@world@h.matrix
+
+        dip=(0,.04,.09,-.015,-.05,-.02,.08,.02,-.03,.067,.01,0)[j]
+        yaw=(0,-.15,-.26,-.3,-.22,-.08,.12,.28,.22,.03,-.14,0)[j]
+        tilt=(0,-.15,-.32,-.43,-.33,-.22,-.08,-.09,-.19,-.19,-.08,0)[j]
+        swell=(0,.1,.22,.1,0,.1,.25,.1,.06,.1,.05,0)[j]
+        base=T((.958,-.385,0))@R(-.37,'Z')@scale(.723)
+        head=T((0,0,-dip))@pivot((0,-.048,.438),R(yaw,'Z')@R(tilt,'X'))
+        for part,verts in rest.items():
+            if part=='leg':
+                continue
+            local=head
+            if part in ('body','belly'):
+                f=swell if part=='belly' else 0
+                local=pivot((0,0,.075),Matrix.Diagonal((1+f*.68,1+f,1-dip*1.95+f*.42,1)))
+            if part=='mouth':
+                local=head@pivot((0,-.328,.429),Matrix.Diagonal((1+swell,1,1+3*swell,1)))
+            for v,p in verts:
+                v.co=local@p
+        for obj in pets:
+            obj.matrix_basis=base
+            obj.data.update()
+
+        # Cast, settle on the head through the held sixth index, recall.
+        transform=None
+        if 5<=j<=8:
+            brim=base@head@T((0,-.047,.743))@R(-.103,'X')@scale(1/.723)
+            transform=brim@R((-.076,.054,-.025,-.03)[j-5])
+        elif j in (2,3,4,9,10):
+            x,z,angle,size={2:(.63,1.23,-.4,.28),3:(.86,1.37,-.24,.73),
+                            4:(.98,.99,.12,1),9:(.96,.89,-.11,.64),10:(.72,1.04,-.45,.29)}[j]
+            transform=T((x,-.56,z))@R(angle)@scale(size)
+        for obj in hat:
+            obj.hide_render=transform is None
+            if transform is not None:
+                obj.matrix_basis=transform
+        bpy.context.view_layer.update()
+    return exchange
+
+
 def shoot(i,task):
     role,sc,rig=prepare(i%4,40)
     wardrobe._swap_texture(loom.WORK/f'swatch-{i}.png',1)
+    if i==1:
+        sc.render.threads=3
+    if task=='stage-scribe':
+        loom.WORK=HERE.parents[1]/'.cache/quality/mesa/weather-scribe'
+        loom.WORK.mkdir(parents=True,exist_ok=True)
     parts,joints=kit.dress(i,role,sc,rig)
     pets=loom.companion(i,sc)
     parts.extend(pets)
@@ -121,13 +210,16 @@ def shoot(i,task):
     if task in ('still','all'):
         pose(-1)
         photo(sc,str(i),0,512,42)
-    if task in ('cheer','all'):
+    if task in ('cheer','all','stage-scribe'):
+        cheer=rain_hat(sc,rig,pets,pose) if i==1 else pose
         for j in range(12):
-            pose(j)
+            cheer(j)
             photo(sc,f'{i}-cheer',j,256,22)
 
 
 task,*ids=sys.argv[sys.argv.index('--')+1:]
+if task=='stage-scribe':
+    ids=['1']
 for i in map(int,ids or range(8)):
     if task in ('still','all'):
         wardrobe.materials.clear()
