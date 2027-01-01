@@ -8,6 +8,7 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 
 | Area | State | Evidence and next gate |
 | --- | --- | --- |
+| First visit and collections | Development export | [Captures](design-log/compact-collections/README.md) from the [opening](docs/first-play.md), [Crew](docs/crew-short.md) and [island wardrobe](docs/wardrobe-short.md). Both engines completed 816 gallery checks in total. Chest and territory checks are separate. |
 | Short guest journey | Verified on the extracted game | [Screens at 568 × 234](design-log/guest-landscape/README.md). [Play](docs/play-short.md) and [Results](docs/results-short.md) keep the main choices in view. [Daily recovery](docs/reward-short.md) exposed both earned sets. [Keyboard](docs/keyboard-journey.md) took one Tab from island arrival to Play. |
 | Timed landscape rounds | Verified on the extracted game | [Top That and Perfect](design-log/short-rounds/README.md) fit the question, timed reference and controls. [Feedback recordings](docs/craft-mix.md) cover rapid changes and exit. |
 | Estimated hands and editorial dates | Local server and browser checks | [Samples by language](docs/hand-estimates.md) and [report dates](docs/calendar-review.md). The wording queue still needs editorial decisions. |

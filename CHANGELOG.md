@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2027-01-01 · First visit and collections
+
+- [First play](docs/first-play.md) requests the two comparison objects, plinth and first sounds before the rest of the audio bank. The median time to an enabled Lock fell from 7.283 to 5.708 seconds across three local throttled runs per version.
+- The [Crew panel](docs/crew-short.md) keeps the selected action in view. The personal Lantern Fair now fits its confirmation on a short phone.
+- The [wardrobe](docs/wardrobe-short.md) keeps the model in view through outfit changes in landscape. [Browser captures](design-log/compact-collections/README.md) show the new and earlier layouts.
+
 ## 2027-01-01 · Packaged guest journey
 
 - `39a1d48` incorporates the short-screen changes below. In the [renderer cache](docs/return-play.md) an active read gets extra time to verify the stored file. A blocked database still falls back after 250 ms. A delayed valid digest reused the original download in Chromium and WebKit.

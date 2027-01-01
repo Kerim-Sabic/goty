@@ -38,13 +38,15 @@ function Pose({look,size,play}:{look:Outfit,size:number,play:boolean}){
  return pose>=0&&art[look.cheer]?<Frame name={look.cheer} index={pose} size={size}/>:<Pic name={look.art} size={size}/>
 }
 
-function Stage({look,mode,height,play,locale,pick}:{
-  look:Outfit,mode:ViewMode,height:number,play:number,locale:Save['locale'],pick:(x:Outfit)=>void
+function Stage({look,mode,height,play,locale,pick,panel}:{
+  look:Outfit,mode:ViewMode,height:number,play:number,panel?:number,locale:Save['locale'],pick:(x:Outfit)=>void
 }){
  const {w,large}=useScreen()
  const paired=mode==='pair',pet=mode==='pet'
- const span=paired?w/2:w
- const labelHeight=paired?(large?48:42):0
+ const span=(panel??w)/(paired?2:1)
+ // Narrow pairs keep the active name in the common title. A gold underline
+ // marks the selected half without covering either model or its companion.
+ const labelHeight=paired?(panel?4:large?48:42):0
  const size=Math.floor(Math.min(span*.98,(height-labelHeight)*.89))
  const deck=size*1.01
  const world=findOutfit(look.id)!.world
@@ -68,8 +70,8 @@ function Stage({look,mode,height,play,locale,pick}:{
        <CostumePose art={x.art} size={size}><Pose key={play} look={x} size={size} play={play>0}/></CostumePose>}
      </View>
     </View>
-    {paired&&<View style={{...center,width:span,height:labelHeight,backgroundColor:navy,paddingHorizontal:3}}>
-     <T verbatim title size={15} color={selected?gold:white}>{x.name[locale]}</T>
+    {paired&&<View style={{...center,width:span,height:labelHeight,backgroundColor:panel&&selected?gold:navy,paddingHorizontal:3}}>
+     {!panel&&<T verbatim title size={15} color={selected?gold:white}>{x.name[locale]}</T>}
     </View>}
    </View>
    return paired?<Tap key={x.id} verbatim label={x.name[locale]} selected={selected} testID={'petal-pair-'+x.index}
@@ -110,10 +112,14 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
  },[cheer,voice])
  const compare=mode==='pair',pet=mode==='pet'
  const on=look.id===worn,wearable=earned&&isRewardSet(look.set)
- const inset=short?9:14,gap=short?4:8
- const head=short?56:66,foot=short?62:78,tools=short?46:54
- const line=short?26:34
- const compact=w<(large?600:536)
+ const wide=w>=550&&h<530,tight=wide&&h<300
+ const panel=Math.floor(w*.46)
+ const showGoal=tight&&!earned
+ const close=showGoal?{en:'Close',bs:'Zatvori',hr:'Zatvori',sr:'Затвори'}[locale]:c.close
+ const inset=wide?5:short?9:14,gap=wide?3:short?4:8
+ const head=tight?46:short?56:66,foot=tight?46:short?62:78,tools=tight?44:short?46:54
+ const line=tight?21:short?26:34
+ const compact=wide||w<(large?600:536)
  // Allow the localized title and set labels to wrap. Share the extra space
  // between the two rows of portraits before reducing the stage below 146.
  const [measured,remember]=useState([0,0,0,0,0])
@@ -123,29 +129,31 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
  }
  const regions=[head,tools,line,line,foot].reduce((sum,min,i)=>sum+Math.max(min,measured[i]),0)
  const room=h-regions-3*gap-46-(compact?24:0)
- const tile=Math.min((w-2*inset-3*gap)/4,short?59:Math.floor(h*.104),105,Math.max(46,Math.floor((room-146)/2)))
- const height=Math.max(132,room-2*tile)
- const subtitle=pet?look.name[locale]:w<(large?390:335)?c[look.role]:c[look.role]+' · '+look.companion[locale]
+ // In landscape the stage has its own column. Size rows from the remaining
+ // height, maintaining a full touch target for each of the eight choices.
+ const tray=h-46-foot-Math.max(line,measured[2])-Math.max(line,measured[3])-4
+ const tile=wide?Math.min((w-panel-2*inset-3*gap)/4,100,Math.max(44,Math.floor(tray/2))):Math.min((w-2*inset-3*gap)/4,short?59:Math.floor(h*.104),105,Math.max(46,Math.floor((room-146)/2)))
+ const height=wide?Math.max(94,h-Math.max(head,measured[0])-Math.max(tools,measured[1])-gap*2):Math.max(132,room-2*tile)
+ const subtitle=wide?sets[collection].title+' · '+(pet?look.name[locale]:look.companion[locale]):pet?look.name[locale]:w<(large?390:335)?c[look.role]:c[look.role]+' · '+look.companion[locale]
  const staticPose=(calm||reduced)&&cheer>0
  const setView=(next:ViewMode)=>{view(next);play(0)}
  const pick=(x:Outfit)=>{show(x.index);play(0)}
  function tool(id:string,title:string,active:boolean|undefined,run:()=>void){
   return <Tap key={id} testID={'petal-'+id} label={title} verbatim selected={active} feedback="confirm"
     quiet={id==='cheer'&&voice!==undefined} onPress={run}
-    face={active?'gold':'blue'} style={{flex:1,minHeight:tools,paddingHorizontal:5}}>
+    face={active?'gold':'blue'} style={{flex:wide&&id==='cheer' ? .74 : 1,minHeight:tools,paddingHorizontal:wide?1:5}}>
     <T verbatim title size={short||w<370?15:17} color={active?ink:white}>{title}</T>
    </Tap>
  }
- return <View testID="petal-wardrobe" style={{flex:1,backgroundColor:navy}}>
-  <View onLayout={e=>measure(0,e.nativeEvent.layout.height)} style={{...row,minHeight:head,paddingHorizontal:5}}>
+ const heading=<View onLayout={e=>measure(0,e.nativeEvent.layout.height)} style={{...row,minHeight:head,paddingHorizontal:5}}>
    <Back testID="petal-back" onPress={back}/>
    <View style={{flex:1,...center}} accessibilityLiveRegion="polite">
-    <T title verbatim testID="petal-title" size={short||w<370?18:23} color={white}>{pet?look.companion[locale]:look.name[locale]}</T>
-    <T verbatim size={15} color={gold}>{subtitle}</T>
+    <T title verbatim testID="petal-title" size={tight?16:short||w<370?18:23} style={tight?{lineHeight:21}:undefined} color={white}>{pet?look.companion[locale]:look.name[locale]}</T>
+    <T verbatim size={15} color={gold} style={tight?{lineHeight:20}:undefined} testID={wide?'wardrobe-realm':undefined}>{subtitle}</T>
    </View>
-   <Pic name={pet?look.art:look.pet} size={44}/>
+   {!tight&&<Pic name={pet?look.art:look.pet} size={44}/>}
   </View>
-  <View style={{...row,height:46,paddingHorizontal:inset,gap:4}}>
+ const tabs=<View style={{...row,height:46,paddingHorizontal:inset,gap:4}}>
    {([1,0,2,3,4,5] as const).map(world=>{
      const active=world===collection
      const {title:label,id,looks}=sets[world]
@@ -161,13 +169,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
      </Tap>
    })}
   </View>
-  <ScrollView contentContainerStyle={{paddingBottom:gap}} bounces={false}>
-   {compact&&<View style={{...row,height:24,gap:8,justifyContent:'center',backgroundColor:'#122F4D'}}>
-     <T title size={15} color={gold} testID="wardrobe-realm">{sets[collection].title}</T>
-   </View>}
-   <Stage {...{look,mode,height,locale,pick}} play={cheer}/>
-   <View style={{paddingHorizontal:inset}}>
-    <View onLayout={e=>measure(1,e.nativeEvent.layout.height)} style={{...row,gap,marginVertical:gap}}>
+ const actions=<View onLayout={e=>measure(1,e.nativeEvent.layout.height)} style={{...row,gap,marginVertical:gap,marginHorizontal:wide?2:0}}>
      {tool('compare',compare?c.solo:c.compare,compare,()=>setView(compare?'solo':'pair'))}
      {tool('cheer',staticPose?c.rest:c.cheer,(calm||reduced)?staticPose:undefined,()=>{
        if(pet)view('solo')
@@ -175,13 +177,14 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
      })}
      {tool('companion',pet?c.hero:c.pet,pet,()=>setView(pet?'solo':'pet'))}
     </View>
-    {[family[0].set,family[4].set].map(set=>{
+ const outfits=[family[0].set,family[4].set].map(set=>{
      const keep=isRewardSet(set)
      const note=keep?(on?c.worn:earned?c.earned:reward):c.preview
      return <View key={set}>
       <View onLayout={e=>measure(keep?2:3,e.nativeEvent.layout.height)} style={{...spread,minHeight:line,paddingHorizontal:3,gap:4}}>
        <T verbatim title color={white} size={short||w<370?15:18} style={{flexShrink:1,textAlign:'left'}}>{c[set]}</T>
-       <T verbatim color={keep&&earned?'#8CEFC9':pale} size={15} style={{flexShrink:1,textAlign:'right'}}>{note}</T>
+       {keep&&showGoal?<Pic name="games/locked" size={21}/>:
+        <T verbatim color={keep&&earned?'#8CEFC9':pale} size={15} style={{flexShrink:1,textAlign:'right'}}>{note}</T>}
       </View>
       <View style={{...row,gap}}>
        {family.filter(x=>x.set===set).map(x=>{
@@ -199,15 +202,42 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
        })}
       </View>
      </View>
-    })}
-   </View>
-  </ScrollView>
-  <View onLayout={e=>measure(4,e.nativeEvent.layout.height)} style={{...center,minHeight:foot,paddingHorizontal:inset}}>
-   {wearable?<CTA testID="petal-equip" size={short?19:22} style={{width:'100%',minHeight:short?54:64}}
+    })
+ const footer=<View onLayout={e=>measure(4,e.nativeEvent.layout.height)} style={{...center,minHeight:foot,paddingHorizontal:inset,flexDirection:showGoal?'row':'column'}}>
+   {showGoal&&<T verbatim testID="wardrobe-goal" color={pale} size={15} style={{flex:1,lineHeight:20,marginHorizontal:3}}>{reward}</T>}
+   {wearable?<CTA testID="petal-equip" size={short?19:22} style={{width:'100%',minHeight:tight?44:short?54:64}}
     label={on?c.done:c.wear} accessibilityLabel={on?c.worn+'. '+c.done:c.wear+', '+look.name[locale]}
     onPress={()=>{if(on)back();else if(wearable)equip(look.id)}}/>:
     <Tap testID="petal-return" verbatim label={c.close} onPress={back} face="slate"
-     style={{width:'100%',minHeight:short?49:56}}><T verbatim title size={18} color={white}>{c.close}</T></Tap>}
+     style={{width:showGoal?92:'100%',minHeight:tight?44:short?49:56}}><T verbatim title size={showGoal?15:18} color={white}>{close}</T></Tap>}
   </View>
+ if(wide)return <View testID="petal-wardrobe" style={{flex:1,flexDirection:'row',backgroundColor:navy}}>
+  <View style={{width:panel}}>
+   {heading}
+   <Stage {...{look,mode,height,locale,pick,panel}} play={cheer}/>
+   {actions}
+  </View>
+  <View style={{flex:1,backgroundColor:'#0A1E39'}}>
+   {tabs}
+   <ScrollView bounces={false} contentContainerStyle={{paddingHorizontal:inset,flexGrow:1,justifyContent:'space-around'}}>
+    {outfits}
+   </ScrollView>
+   {footer}
+  </View>
+ </View>
+ return <View testID="petal-wardrobe" style={{flex:1,backgroundColor:navy}}>
+  {heading}
+  {tabs}
+  <ScrollView contentContainerStyle={{paddingBottom:gap}} bounces={false}>
+   {compact&&<View style={{...row,height:24,gap:8,justifyContent:'center',backgroundColor:'#122F4D'}}>
+     <T title size={15} color={gold} testID="wardrobe-realm">{sets[collection].title}</T>
+   </View>}
+   <Stage {...{look,mode,height,locale,pick}} play={cheer}/>
+   <View style={{paddingHorizontal:inset}}>
+    {actions}
+    {outfits}
+   </View>
+  </ScrollView>
+  {footer}
  </View>
 }

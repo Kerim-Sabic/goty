@@ -73,7 +73,9 @@ function CollectionLink({label,icon,note,tid,action,ready=false}:{label:string,i
 export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boolean,distinction?:React.ReactNode}){
  const {w,h,large,calm,reduced}=useScreen()
  const [role,choose]=useState(save.role),[preview,wear]=useState<HeroChoice>(),[pose,cheer]=useState(0)
- const compact=h<690&&!picking,size=Math.min(w*.69,h*(picking?.35:compact?.20:.274))
+ const compact=h<690&&!picking,wide=compact&&w>=550&&h<530
+ const size=wide?Math.min(w*.27,h-152):Math.min(w*.69,h*(picking?.35:compact?.20:.274))
+ const coin=wide?Math.min(w*.114,h*.224,81):w*.18
  const monthly=wearableMonths(save,role)
  const looks=[0,1,2,3,4,...monthly,...(save.owned.includes('starter')?[17]:[])]
  const keeper=wornKeeper(save)
@@ -98,54 +100,79 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
    if(picking)go('War')
  }
  const levels=heroLevel(save.xp)
+ const level=<T color={gold} title size={wide?15:17} style={{textShadowColor:ink,textShadowOffset:{width:0,height:1},textShadowRadius:4}}>LEVEL {levels}   ·   {save.xp%250} / 250 XP</T>
+ const model=<Tap testID="hero-pose" label={still&&held?{en:'Rest',bs:'Miruj',hr:'Miruj',sr:'Мируј'}[save.locale]:'Celebrate'}
+    selected={still?held:undefined} onPress={()=>{if(still)hold(v=>!v);else cheer(pose+1);fx('good-hit')}}>
+   {still&&held&&artwork[wearing.cheer]?<Frame name={wearing.cheer} index={6} size={size}/>:
+    <Character portrait custom={wearing?.art} key={role+'-'+choice+'-'+pose} role={role} skin={skin} cheer={pose>0} width={size}/>}<Pin save={save} size={size*.32}/>
+   {distinction&&<View pointerEvents="none" style={{position:'absolute',top:0,right:-15}}>{distinction}</View>}
+  </Tap>
+ const gear=<Tap label="Settings" style={center} onPress={()=>go('Settings')}><IconFace><Pic name="icons/gear" size={30}/></IconFace></Tap>
+ const portraits=<View style={{...row,gap:wide?6:9,marginVertical:wide?1:compact?3:6}}>
+   {roles.map(r=><Tap key={r} label={cap(r)} selected={r===role} onPress={()=>{choose(r);hold(false);wear(undefined);cheer(pose+1)}}>
+     <IconFace active={role===r} size={coin}>
+       <Pic name={r===save.role&&keeper?keeper.art:heroPic(r,r===save.role?save.skin:0)} size={wide?coin*.81:w*.146}/>
+     </IconFace>
+     {r===save.role&&role!==r&&<Pic name="icons/medal" size={wide?coin*.31:w*.056} style={{position:'absolute',right:-1,bottom:0}}/>}
+   </Tap>)}
+ </View>
+ const previous=<Tap label="Previous outfit" style={center} onPress={()=>step(-1)}><ArrowFace/></Tap>
+ const next=<Tap label="Next outfit" style={center} onPress={()=>step(1)}><ArrowFace forward/></Tap>
+ const detail=<View accessibilityLiveRegion="polite" style={{flex:wide?undefined:1,width:wide?'100%':undefined}}><T color={white} title size={wide?16:compact?20:24}>{wearing?wearing.name[save.locale]:skin===17?'First Flight':outfits[skin]??monthlyNames[skin-5]}</T>
+   <T color={gold} size={15}>{equipped?'Equipped':owned?'In wardrobe':skin===4?'Shop exclusive':'Earned in the free chest'}</T></View>
+ const select=(picking||!equipped)&&<CTA size={wide?17:compact&&large?20:24} style={wide?{minHeight:46}:undefined} label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>
+ const wardrobe=<Option icon={keeper?.art??(save.bridge?"petalreach/0":"cloudbreak-wear/0")} label={({en:'Island wardrobe',bs:'Otočka garderoba',hr:'Otočni ormar',sr:'Острвска гардероба'})[save.locale]} note={wide&&h<300?undefined:keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>
+ const links=<>
+   <View style={{flexDirection:'row',gap:10,marginTop:compact?18:23,marginBottom:10}}>
+    <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={ready?'Ready to open':save.opened===12?'Collection complete':until} action={()=>go('Treasure')}/>
+    <CollectionLink icon="icons/map" label="The Atlas" tid="atlas" note={save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')} action={()=>go('Atlas')}/>
+   </View>
+   {!wide&&wardrobe}
+   <Option icon="icons/medal" label="My ranks" note={save.rounds+(save.rounds===1?' round played':' rounds played')} action={()=>go('Ranks')}/>
+   <Option icon="icons/crown" label="Season rewards" note={pin?.title} action={()=>go('Pass')}/>
+   <Option icon="icons/banner" label="Events" tid="hero-events" action={()=>go('Events')}/>
+   <Option icon="icons/medal" label="Witlands Plus" tid="plus" action={()=>go('Plus')}/>
+   <Option icon="icons/hero" tone="blue" label="Shop" tid="hero-shop" note="Outfits, islands and gifts" action={()=>go('Shop')}/>
+   <Option icon="icons/map" label="Share your island" tid="invite-island" note="Invite a friend to play here" action={()=>go('Postcard')}/>
+ </>
  return <View style={{flex:1,backgroundColor:navy}}>
    <SkyWorld world={skin===4?4:save.world} flight={false}/>
    <LinearGradient colors={['#0A192144','#0D203B00',navy,navy]} locations={[0,.21,.59,1]} style={fill}/>
-   <Titlebar label={picking?'Pick your hero':'Hero'} back={()=>go('Map')} tail={<Tap label="Settings" style={center} onPress={()=>go('Settings')}><IconFace><Pic name="icons/gear" size={30}/></IconFace></Tap>}/>
+   {wide?<View style={{flex:1,flexDirection:'row'}}>
+    <View style={{width:'45%',paddingHorizontal:4,paddingBottom:3}}>
+     <View style={spread}><Back onPress={()=>go('Map')}/><T title color={white} size={18}>{cap(role)}</T>{gear}</View>
+     <View style={{...spread,flex:1}}>{previous}{model}{next}</View>
+     {detail}
+    </View>
+    <ScrollView style={{flex:1,backgroundColor:'#081B38B8'}} contentContainerStyle={{paddingTop:4,paddingHorizontal:6,paddingBottom:12,gap:3}}>
+     {level}
+     {portraits}
+     {select}
+     {wardrobe}
+     {links}
+    </ScrollView>
+   </View>:<>
+   <Titlebar label={picking?'Pick your hero':'Hero'} back={()=>go('Map')} tail={gear}/>
    <ScrollView contentContainerStyle={{paddingHorizontal:compact?11:17,paddingBottom:14,flexGrow:1}}>
     <View pointerEvents="none" style={{...fill,top:size+105,backgroundColor:navy}}>
      <LinearGradient colors={['#0D203B00',navy]} style={{position:'absolute',top:-105,left:0,right:0,height:106}}/>
     </View>
     <View style={{...center,gap:1}}>
-     <T color={gold} title size={17} style={{textShadowColor:ink,textShadowOffset:{width:0,height:1},textShadowRadius:4}}>LEVEL {levels}   ·   {save.xp%250} / 250 XP</T>
-     <Tap testID="hero-pose" label={still&&held?{en:'Rest',bs:'Miruj',hr:'Miruj',sr:'Мируј'}[save.locale]:'Celebrate'}
-       selected={still?held:undefined} onPress={()=>{if(still)hold(v=>!v);else cheer(pose+1);fx('good-hit')}}>
-      {still&&held&&artwork[wearing.cheer]?<Frame name={wearing.cheer} index={6} size={size}/>:
-       <Character portrait custom={wearing?.art} key={role+'-'+choice+'-'+pose} role={role} skin={skin} cheer={pose>0} width={size}/>}<Pin save={save} size={size*.32}/>
-      {distinction&&<View pointerEvents="none" style={{position:'absolute',top:0,right:-15}}>{distinction}</View>}
-     </Tap>
+     {level}
+     {model}
      <T color={white} title size={compact?20:large?24:31} style={{textShadowColor:ink,textShadowOffset:{width:0,height:2},textShadowRadius:5}}>{cap(role)}</T>
-     <View style={{...row,gap:9,marginVertical:compact?3:6}}>
-      {roles.map(r=><Tap key={r} label={cap(r)} selected={r===role} onPress={()=>{choose(r);hold(false);wear(undefined);cheer(pose+1)}}>
-        <IconFace active={role===r} size={w*.18}>
-          <Pic name={r===save.role&&keeper?keeper.art:heroPic(r,r===save.role?save.skin:0)} size={w*.146}/>
-        </IconFace>
-        {r===save.role&&role!==r&&<Pic name="icons/medal" size={w*.056} style={{position:'absolute',right:-1,bottom:0}}/>}
-      </Tap>)}
-     </View>
+     {portraits}
     </View>
     {!picking&&<View style={{...spread,marginVertical:compact?4:7}}>
-     <Tap label="Previous outfit" style={center} onPress={()=>step(-1)}><ArrowFace/></Tap>
-     <View accessibilityLiveRegion="polite" style={{flex:1}}><T color={white} title size={compact?20:24}>{wearing?wearing.name[save.locale]:skin===17?'First Flight':outfits[skin]??monthlyNames[skin-5]}</T>
-      <T color={gold} size={15}>{equipped?'Equipped':owned?'In wardrobe':skin===4?'Shop exclusive':'Earned in the free chest'}</T></View>
-     <Tap label="Next outfit" style={center} onPress={()=>step(1)}><ArrowFace forward/></Tap>
+     {previous}
+     {detail}
+     {next}
     </View>}
-    {(picking||!equipped)&&<CTA size={compact&&large?20:24} label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>}
-    {!picking&&<>
-      <View style={{flexDirection:'row',gap:10,marginTop:compact?18:23,marginBottom:10}}>
-       <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={ready?'Ready to open':save.opened===12?'Collection complete':until} action={()=>go('Treasure')}/>
-       <CollectionLink icon="icons/map" label="The Atlas" tid="atlas" note={save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')} action={()=>go('Atlas')}/>
-      </View>
-      <Option icon={keeper?.art??(save.bridge?"petalreach/0":"cloudbreak-wear/0")} label={({en:'Island wardrobe',bs:'Otočka garderoba',hr:'Otočni ormar',sr:'Острвска гардероба'})[save.locale]} note={keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>
-      <Option icon="icons/medal" label="My ranks" note={save.rounds+(save.rounds===1?' round played':' rounds played')} action={()=>go('Ranks')}/>
-      <Option icon="icons/crown" label="Season rewards" note={pin?.title} action={()=>go('Pass')}/>
-      <Option icon="icons/banner" label="Events" tid="hero-events" action={()=>go('Events')}/>
-      <Option icon="icons/medal" label="Witlands Plus" tid="plus" action={()=>go('Plus')}/>
-      <Option icon="icons/hero" tone="blue" label="Shop" tid="hero-shop" note="Outfits, islands and gifts" action={()=>go('Shop')}/>
-      <Option icon="icons/map" label="Share your island" tid="invite-island" note="Invite a friend to play here" action={()=>go('Postcard')}/>
-    </>}
+    {select}
+    {!picking&&links}
    </ScrollView>
-   {!picking&&<Tabs current="Hero" go={go}/>}
+   </>}
+   {!picking&&<Tabs compact={wide} current="Hero" go={go}/>}
  </View>
 }
 export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
