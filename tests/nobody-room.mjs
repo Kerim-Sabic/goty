@@ -90,6 +90,8 @@ async function flight(browser,locale,width,height) {
     if(before)return
     check(normalize(await id('arena-answer').innerText())===word,'accepted name')
     check(parseInt(await id('arena-score').innerText())===result.score,'score')
+    await measure('estimate',['nobody-estimate'])
+    check(await id('nobody-estimate').innerText()===({en:'Estimate',bs:'Procjena',hr:'Procjena',sr:'Процена'})[locale],'estimate label')
     const [first]=await page.evaluate(boxes,['missed-0'])
     check(first.room[1]>=20,'first example out of view')
     const accepted=row.result.find(b=>b.id==='arena-answer')
@@ -102,6 +104,11 @@ async function flight(browser,locale,width,height) {
     }
     await shot('examples')
     await id('nobody-info').tap()
+    await id('nobody-sample').waitFor()
+    check(!await id('nobody-weight').count(),'no prior answers expected')
+    await id('nobody-sample').scrollIntoViewIfNeeded()
+    await measure('details',['nobody-sample','nobody-about-close'])
+    await shot('details')
     await id('nobody-about-close').tap()
     await next.tap()
     await page.waitForFunction(n=>JSON.parse(localStorage.getItem('witlands.journey.2')).save.history.length===n+1,count)

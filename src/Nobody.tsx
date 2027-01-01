@@ -11,38 +11,43 @@ const copy={
  en:{
    daily:'Daily',war:'War',duel:'Duel',endless:'Endless',answer:'Your answer',submit:'Show hands',pass:'Pass',next:'Next prompt',done:'See result',
    try:'Try another answer',flag:'Flag answer',flagged:'Flagged for review',missed:'Five you missed',miss:'No answer',corrected:'Matched',
-   about:'How hands work',estimate:'The 100 people are simulated. Fewer hands means more points. Your score is the average of 100 minus the hands on each answer.',
-   base:'We estimate popularity from Wikipedia views in your language. If data is sparse, we use English or a neutral estimate.',
-   votes:'Real answers before this round',weight:`The estimate counts as ${PRIOR_WEIGHT} answers. Each recorded answer adds one vote. We round to the nearest hand and keep counts fixed during play.`,
+   estimateLabel:'Estimate',empty:'Only the starting estimate is used here.',
+   about:'How hands work',estimate:'The 100 people are simulated. We estimate each answer separately, so the hands can overlap. Each hand takes a point off 100. Your round score is the average.',
+   base:'We start with Wikipedia page views in your language. English views or a neutral estimate fill gaps. Hand counts can differ by language and stay fixed for the round.',
+   votes:'Player answers',before:'Before',weight:`The starting estimate has the weight of ${PRIOR_WEIGHT} answers. Each account adds one vote for its first match on this question in this language.`,
    rules:'Each prompt lasts 20 seconds. A miss costs 2 seconds. If time runs out, you score zero.',calm:'There’s no timer. Try again or pass for zero points.',close:'Got it'},
  bs:{
    daily:'Dnevna',war:'Rat',duel:'Dvoboj',endless:'Bez kraja',answer:'Tvoj odgovor',submit:'Pokaži ruke',pass:'Preskoči',next:'Sljedeće pitanje',done:'Vidi rezultat',
    try:'Pokušaj ponovo',flag:'Prijavi odgovor',flagged:'Prijavljeno za provjeru',missed:'Još pet odgovora',miss:'Bez odgovora',corrected:'Priznato',
-   about:'Kako brojimo ruke',estimate:'Publika od 100 ljudi je simulirana. Manje ruku znači više bodova. Rezultat je prosjek bodova po pitanju, a svaka ruka oduzima bod od 100.',
-   base:'Popularnost procjenjujemo prema pregledima Wikipedije na tvom jeziku. Kad podataka nema dovoljno, koristimo engleski ili neutralnu procjenu.',
-   votes:'Stvarni odgovori prije ove runde',weight:`Procjena vrijedi ${PRIOR_WEIGHT} glasova. Svaki stvarni odgovor dodaje jedan glas. Broj ruku zaokružujemo na najbliži cijeli broj i zadržavamo ga tokom igre.`,
+   estimateLabel:'Procjena',empty:'Ovdje se koristi samo početna procjena.',
+   about:'Kako brojimo ruke',estimate:'Publika od 100 ljudi je simulirana. Svaki odgovor procjenjujemo zasebno pa se ruke mogu preklapati. Svaka ruka oduzima bod od 100. Rezultat je prosjek bodova po pitanju.',
+   base:'Polazimo od pregleda Wikipedije na tvom jeziku. Kad podataka nema dovoljno, koristimo engleske podatke ili neutralnu procjenu. Broj ruku zavisi od jezika i ostaje isti tokom runde.',
+   votes:'Odgovori igrača',before:'Prije',weight:`Početna procjena vrijedi kao ${PRIOR_WEIGHT} odgovora. Sa svakog računa brojimo samo prvi tačan odgovor na ovo pitanje na ovom jeziku.`,
    rules:'Imaš 20 sekundi po pitanju. Greška košta 2 sekunde. Bez odgovora dobijaš nulu.',calm:'Nema sata. Pokušaj ponovo ili preskoči za nula bodova.',close:'Jasno'},
  hr:{
    daily:'Dnevna',war:'Rat',duel:'Dvoboj',endless:'Bez kraja',answer:'Tvoj odgovor',submit:'Pokaži ruke',pass:'Preskoči',next:'Sljedeće pitanje',done:'Vidi rezultat',
    try:'Pokušaj ponovno',flag:'Prijavi odgovor',flagged:'Prijavljeno za provjeru',missed:'Još pet odgovora',miss:'Bez odgovora',corrected:'Priznato',
-   about:'Kako brojimo ruke',estimate:'Publika od 100 ljudi je simulirana. Manje ruku znači više bodova. Rezultat je prosjek bodova po pitanju, a svaka ruka oduzima bod od 100.',
-   base:'Popularnost procjenjujemo prema pregledima Wikipedije na tvom jeziku. Ako nema dovoljno podataka, koristimo engleski ili neutralnu procjenu.',
-   votes:'Stvarni odgovori prije ove runde',weight:`Procjena vrijedi ${PRIOR_WEIGHT} glasova. Svaki stvarni odgovor dodaje jedan glas. Broj ruku zaokružujemo na najbliži cijeli broj i zadržavamo ga tijekom igre.`,
+   estimateLabel:'Procjena',empty:'Ovdje se koristi samo početna procjena.',
+   about:'Kako brojimo ruke',estimate:'Publika od 100 ljudi je simulirana. Svaki odgovor procjenjujemo zasebno pa se ruke mogu preklapati. Svaka ruka oduzima bod od 100. Rezultat je prosjek bodova po pitanju.',
+   base:'Polazimo od pregleda Wikipedije na tvom jeziku. Kad podataka nema dovoljno, koristimo engleske podatke ili neutralnu procjenu. Broj ruku ovisi o jeziku i ostaje isti tijekom runde.',
+   votes:'Odgovori igrača',before:'Prije',weight:`Početna procjena vrijedi kao ${PRIOR_WEIGHT} odgovora. Sa svakog računa brojimo samo prvi točan odgovor na ovo pitanje na ovom jeziku.`,
    rules:'Imaš 20 sekundi po pitanju. Pogreška košta 2 sekunde. Bez odgovora dobivaš nulu.',calm:'Nema sata. Pokušaj ponovno ili preskoči za nula bodova.',close:'Jasno'},
  sr:{
    daily:'Дневна',war:'Рат',duel:'Двобој',endless:'Без краја',answer:'Твој одговор',submit:'Покажи руке',pass:'Прескочи',next:'Следеће питање',done:'Види резултат',
    try:'Покушај поново',flag:'Пријави одговор',flagged:'Послато на проверу',missed:'Још пет одговора',miss:'Без одговора',corrected:'Признато',
-   about:'Како бројимо руке',estimate:'Публика од 100 људи је симулирана. Мање руку значи више поена. Резултат је просек поена по питању, а свака рука одузима поен од 100.',
-   base:'Популарност процењујемо према прегледима Википедије на твом језику. Ако нема довољно података, користимо енглески или неутралну процену.',
-   votes:'Стварни одговори пре ове рунде',weight:`Процена вреди ${PRIOR_WEIGHT} гласова. Сваки стварни одговор додаје један глас. Број руку заокружујемо на најближи цео број и задржавамо га током игре.`,
+   estimateLabel:'Процена',empty:'Овде се користи само почетна процена.',
+   about:'Како бројимо руке',estimate:'Публика од 100 људи је симулирана. Сваки одговор процењујемо засебно па се руке могу преклапати. Свака рука одузима поен од 100. Резултат је просек поена по питању.',
+   base:'Полазимо од прегледа Википедије на твом језику. Кад нема довољно података, користимо енглеске податке или неутралну процену. Број руку зависи од језика и остаје исти током рунде.',
+   votes:'Одговори играча',before:'Пре',weight:`Почетна процена вреди као ${PRIOR_WEIGHT} одговора. За сваки налог бројимо само први тачан одговор на ово питање на овом језику.`,
    rules:'Имаш 20 секунди по питању. Грешка кошта 2 секунде. Без одговора добијаш нулу.',calm:'Нема сата. Покушај поново или прескочи за нула поена.',close:'Јасно'},
 }
 type Strings=typeof copy.en
 const MISS_MS=2000
 const time=(seconds:number)=>'0:'+String(seconds).padStart(2,'0')
 
-function About({strings:s,sample,clock,close}:{strings:Strings,sample:number,clock?:string,close:()=>void}){
+function About({strings:s,sample,cutoff,clock,close}:{strings:Strings,sample:number,cutoff?:number,clock?:string,close:()=>void}){
  const {w,h,calm}=useScreen()
+ const day=cutoff===undefined?undefined:new Date(cutoff).toISOString().slice(0,10)
  return <Modal transparent visible onRequestClose={close} statusBarTranslucent>
   <View style={{flex:1,...center,backgroundColor:'#03091ADA'}}>
     <Pressable style={fill} accessible={false} onPress={close}/>
@@ -56,8 +61,9 @@ function About({strings:s,sample,clock,close}:{strings:Strings,sample:number,clo
         <T style={{textAlign:'left'}} color={white}>{s.estimate}</T>
         <T style={{textAlign:'left'}} color={white}>{s.base}</T>
         <View style={{gap:6,padding:12,borderRadius:14,backgroundColor:'#071830'}}>
-          <T color={gold} title size={17}>{s.votes} · {sample}</T>
-          <T color="#D6E8FF" size={16}>{s.weight}</T>
+          <T testID="nobody-sample" color={gold} title size={17}>{sample?s.votes+' · '+sample:s.empty}</T>
+          {sample>0&&day&&<T testID="nobody-cutoff" color={white} size={15}>{s.before+' '+day+' (UTC)'}</T>}
+          {sample>0&&<T testID="nobody-weight" color="#D6E8FF" size={16}>{s.weight}</T>}
         </View>
         <T color={white} size={16} style={{textAlign:'left'}}>{calm?s.calm:s.rules}</T>
       </ScrollView>
@@ -76,10 +82,13 @@ function Missed({result,s,locale}:{result:NobodyResult,s:Strings,locale:NobodyRo
  return <ScrollView testID="nobody-missed" style={{flexGrow:0,flexShrink:1}} keyboardShouldPersistTaps="handled">
    <View style={{...spread,paddingHorizontal:7,paddingBottom:4}}>
     <T size={compact?16:18} title color={white}>{s.missed}</T>
-    <Pic name="icons/hand" size={20}/>
+    <View style={{...row,gap:4}}>
+     <T testID="nobody-estimate" size={15} color="#CDE8FF" style={{fontSize:15}}>{s.estimateLabel}</T>
+     <Pic name="icons/hand" size={20}/>
+    </View>
    </View>
    {result.missed.map(({qid,name,hands},i)=>
-    <View accessible accessibilityLabel={name+', '+handText(hands,locale)} key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:short?5:9,gap:short?7:14,borderRadius:7,
+    <View accessible accessibilityLabel={name+', '+s.estimateLabel+' '+handText(hands,locale)} key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:short?5:9,gap:short?7:14,borderRadius:7,
      minHeight:compact?20:23,backgroundColor:i%2===0?'#112E50':'transparent'}}>
       <T size={compact||name.length>32?15:16} color="#E3EFFF" lines={2}
          style={{flexShrink:1,...(w<355&&large&&name.length>24?{fontSize:short?15.5:16}:{}),textAlign:'left',lineHeight:short?21:large?23:compact?19:21}}>{name}</T>
@@ -213,13 +222,13 @@ function Play({round,report,progress,variant,exit,finish}:Props){
     noAnswer={result&&!result.pick?(calm?'skip':'timeout'):undefined}
     clock={time(seconds)} question={panel.question} feedback={feedback} answer={answer}
     dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
-    announce={result?[answer,result.pick&&handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
+    announce={result?[answer,result.pick&&s.estimateLabel+' '+handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
     {result?<><Missed result={result} s={s} locale={locale}/>
      <Advance label={index===ids.length-1?s.done:s.next} disabled={!canAdvance} onPress={next}/>
     </>:<AnswerEntry text={text} onText={change} onSubmit={submit} label={s.submit} placeholder={s.answer}
        skip={s.pass} onSkip={calm?pass:undefined}/>}
   </Arena>
-  {info&&<About strings={s} sample={panel.sample} clock={!calm&&!result?time(seconds):undefined} close={()=>about(false)}/>}
+  {info&&<About strings={s} sample={panel.sample} cutoff={round.snapshot?.cutoffMs} clock={!calm&&!result?time(seconds):undefined} close={()=>about(false)}/>}
  </>
 }
 

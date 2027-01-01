@@ -195,10 +195,10 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
  </View>
 }
 const atlasText={
- en:{latest:'Newest',first:'Oldest',clear:'Clear search',order:'Reverse order',hands:'Hands'},
- bs:{latest:'Najnovije',first:'Najstarije',clear:'Obriši pretragu',order:'Obrni redoslijed',hands:'Ruke'},
- hr:{latest:'Najnovije',first:'Najstarije',clear:'Obriši pretragu',order:'Obrni redoslijed',hands:'Ruke'},
- sr:{latest:'Најновије',first:'Најстарије',clear:'Обриши претрагу',order:'Обрни редослед',hands:'Руке'},
+ en:{latest:'Newest',first:'Oldest',clear:'Clear search',order:'Reverse order',hands:'Estimated hands'},
+ bs:{latest:'Najnovije',first:'Najstarije',clear:'Obriši pretragu',order:'Obrni redoslijed',hands:'Procjena broja ruku'},
+ hr:{latest:'Najnovije',first:'Najstarije',clear:'Obriši pretragu',order:'Obrni redoslijed',hands:'Procjena broja ruku'},
+ sr:{latest:'Најновије',first:'Најстарије',clear:'Обриши претрагу',order:'Обрни редослед',hands:'Процена броја руку'},
 }
 const questions=new Map(prompts.map(p=>[p.id.replaceAll('_',' '),p.question]))
 const sources=new Map([['games/scales',titles.top],['games/parachute',titles.touchdown],
