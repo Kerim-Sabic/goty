@@ -1,0 +1,242 @@
+{
+  "provider": "Sound",
+  "project": "Witlands B01",
+  "settings": {
+    "canalB01": {
+      "seconds": 60,
+      "caption": {
+        "description": "An original instrumental film score for a tiny curious cat surveying a broken cedar bridge at dawn, discovering a flying city and lighting its lanterns together. A completely live-feeling, intimate, exquisitely recorded chamber orchestra. Warm legato strings, solo breathy clarinet with a short playful questioning phrase and a conspicuous pause for the answer, answering flute in a different register, the earthy wood tone of gentle pizzicato cello and sparkling harp. Musical clock of 120 bpm 4/4, initially felt in half time. Curious, tightly composed, gradually brave and broad, a single flowing performance. Natural wood room, delicate stereo depth, detailed expressive articulations, ample quiet between phrases. Instrumental only, with no spoken words, percussion, foley or atmospheric effects.",
+        "genres": [
+          "orchestral",
+          "chamber music",
+          "film score"
+        ],
+        "instruments": [
+          "clarinet",
+          "flute",
+          "strings",
+          "harp",
+          "pizzicato cello"
+        ],
+        "keywords": [
+          "whimsical",
+          "curious",
+          "warm",
+          "adventurous",
+          "tender"
+        ]
+      },
+      "sections": [
+        {
+          "start": 0,
+          "end": 5,
+          "description": "Silvery high bowed strings rise from the quiet, a close clarinet asks a lilting three-note question across the water, a held breath."
+        },
+        {
+          "start": 5,
+          "end": 12,
+          "description": "A quiet lilting harp pattern traces tiny measures beneath the clarinet. Leave the phrase hanging, suspended and almost silent at the end."
+        },
+        {
+          "start": 12,
+          "end": 22,
+          "description": "A deep warm pizzicato answers the question, matching violas blossom with a bouncy walking pulse, then relax into a beautiful long flute line over warm strings."
+        },
+        {
+          "start": 22,
+          "end": 32,
+          "description": "Single ten-second crescendo of flight, agile interlocking woodwind counterpoint over buoyant short cello notes, changing orchestral colours every two seconds without breaking the phrase."
+        },
+        {
+          "start": 32,
+          "end": 39,
+          "description": "Thin to one held harmony and a quiet echoed woodwind conversation. Gently lean upward at the very end."
+        },
+        {
+          "start": 39,
+          "end": 52,
+          "description": "Resolve the pause with rising harp, now a radiant, generous singing statement of the opening motif from the full strings with woodwind descant, sweeping very high over a floating town, culminating in a broad cadence."
+        },
+        {
+          "start": 52,
+          "end": 56,
+          "description": "Quiet suspended strings hold while a short nimble version of the question returns on clarinet. A beat of space."
+        },
+        {
+          "start": 56,
+          "end": 60,
+          "description": "A distinct three-note answering signature for harp and intimate woodwinds over a warm settled chord, final note resolves by 58.5 and rings down naturally to silence."
+        }
+      ]
+    },
+    "canalAir": {
+      "seconds": 26,
+      "caption": {
+        "description": "Sound effects library, one unbroken stereo location recording of a tiny garden canal early on a mild spring morning. Close transparent running water to the right, the softest little waterfall far left, a wooden jetty very occasionally creaks. A soft breeze moves the willow leaves and barely two small distant chirps. Clear liquid detail and soft open air. Gentle and peaceful. Constant underlying level with subtle life, clean edges for editing. Natural field recording only. No speech or music."
+      }
+    },
+    "canalFoley": {
+      "seconds": 14,
+      "caption": {
+        "description": "A dry stereo sound effects reel recorded for an intimate animated film, separate tactile props in a silent foley room, with silence between every action. Close, clean, clear. Sound effects only.",
+        "sections": [
+          {
+            "start": 0,
+            "end": 3,
+            "description": "A single dew drop lands in a still pond at 0.65 seconds. One clear rounded high plip with a tiny liquid tail. Silence."
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "description": "A brass spring lever presses down and the teeth catch. A quiet turning mechanism inside a wooden toy winds for one second, then a very distinct soft clunk as a latch snaps into its recess. Silence."
+          },
+          {
+            "start": 7,
+            "end": 11,
+            "description": "A small hollow silk fish windsock unfurls in a gust, silk rippling and flapping very lightly on a cord. It settles to silence."
+          },
+          {
+            "start": 11,
+            "end": 14,
+            "description": "Light wooden joinery seats with a small warm knock then a soft tick of a brass nail head. Silence."
+          }
+        ]
+      }
+    },
+    "meridianAir": {
+      "seconds": 6,
+      "caption": {
+        "description": "One detailed cinematic sound effect, close pass by a small floating airship, stereo. A gentle low chuffing wooden propeller thrum approaches from the left, pulses quicken, sweeps to the right with a soft rush of air and the discreet flutter of canvas, fades into the distance. Intimate wind-powered flying toy, warm and light. Peak at three seconds, quiet head and tail. Effects only, no engine roar, speech, music or percussion."
+      }
+    },
+    "trail45": {
+      "seconds": 45,
+      "caption": {
+        "description": "The brass trail. A buoyant chase in three movements for a little travelling orchestra, carried by unamplified solo winds. The distinctive sound of a bright brass valve is echoed by soft muted horn. An original instrumental film score for a tiny curious cat surveying a broken cedar bridge at dawn, discovering a flying city and lighting its lanterns together. A completely live-feeling, intimate, exquisitely recorded chamber orchestra. Warm legato strings, solo breathy clarinet with a short playful questioning phrase and a conspicuous pause for the answer, answering flute in a different register, the earthy wood tone of gentle pizzicato cello and sparkling harp. Musical clock of 120 bpm 4/4, initially felt in half time. Curious, tightly composed, gradually brave and broad, a single flowing performance. Natural wood room, delicate stereo depth, detailed expressive articulations, ample quiet between phrases. Instrumental only, with no spoken words, percussion, foley or atmospheric effects.",
+        "genres": [
+          "orchestral",
+          "chamber music",
+          "film score"
+        ],
+        "instruments": [
+          "clarinet",
+          "flute",
+          "strings",
+          "harp",
+          "pizzicato cello"
+        ],
+        "keywords": [
+          "whimsical",
+          "curious",
+          "warm",
+          "adventurous",
+          "tender"
+        ]
+      },
+      "sections": [
+        {
+          "start": 0,
+          "end": 3,
+          "description": "Clarinet states a short inquisitive call over two long warm chords."
+        },
+        {
+          "start": 3,
+          "end": 10,
+          "description": "Harp answers, four tiny high gestures, with space between them and gentle anticipation. Hold the breath for a dry physical latch."
+        },
+        {
+          "start": 10,
+          "end": 21,
+          "description": "A soft landing on a beautiful sustained cello note, little walking gestures and a rising woodwind melody. Float into the distance."
+        },
+        {
+          "start": 21,
+          "end": 25.7,
+          "description": "Four seconds of swift dancing staccatos, ascending, one breath. Then silence."
+        },
+        {
+          "start": 25.7,
+          "end": 31.7,
+          "description": "Two quiet clarinets answer one another over a barely audible suspension."
+        },
+        {
+          "start": 31.7,
+          "end": 37,
+          "description": "A triumphant sweep up the harp. High strings open with the theme carried by muted velvet horn."
+        },
+        {
+          "start": 37,
+          "end": 41,
+          "description": "Low pizzicato returns, thin the texture to a hush, a pause before the answer."
+        },
+        {
+          "start": 41,
+          "end": 45,
+          "description": "Three notes for harp and two close woodwinds, unmistakable answer to the opening call. Leave one second to ring out."
+        }
+      ]
+    },
+    "light30": {
+      "seconds": 30,
+      "caption": {
+        "description": "One more light. Two players answer each other on opposite sides of a quiet canal. Instrumental dialogue for clarinet and wooden flute, with a single delicate harp at first and then a small singing string ensemble. An original instrumental film score for a tiny curious cat surveying a broken cedar bridge at dawn, discovering a flying city and lighting its lanterns together. A completely live-feeling, intimate, exquisitely recorded chamber orchestra. Warm legato strings, solo breathy clarinet with a short playful questioning phrase and a conspicuous pause for the answer, answering flute in a different register, the earthy wood tone of gentle pizzicato cello and sparkling harp. Musical clock of 120 bpm 4/4, initially felt in half time. Curious, tightly composed, gradually brave and broad, a single flowing performance. Natural wood room, delicate stereo depth, detailed expressive articulations, ample quiet between phrases. Instrumental only, with no spoken words, percussion, foley or atmospheric effects.",
+        "genres": [
+          "orchestral",
+          "chamber music",
+          "film score"
+        ],
+        "instruments": [
+          "clarinet",
+          "flute",
+          "strings",
+          "harp",
+          "pizzicato cello"
+        ],
+        "keywords": [
+          "whimsical",
+          "curious",
+          "warm",
+          "adventurous",
+          "tender"
+        ]
+      },
+      "sections": [
+        {
+          "start": 0,
+          "end": 1.3,
+          "description": "Two glistening harp notes invite a response."
+        },
+        {
+          "start": 1.3,
+          "end": 8.3,
+          "description": "Low lilting clarinet question over hushed high bowed strings, hop then pause in the air, almost silent by the end."
+        },
+        {
+          "start": 8.3,
+          "end": 13.3,
+          "description": "A round plucked cello walks lightly toward the flute. One playful rising flourish."
+        },
+        {
+          "start": 13.3,
+          "end": 16.2,
+          "description": "A moment of near silence, suspenseful but warm."
+        },
+        {
+          "start": 16.2,
+          "end": 22,
+          "description": "Players find each other, flute and clarinet in harmony. Full joyful warm strings with one harp flourish supporting them."
+        },
+        {
+          "start": 22,
+          "end": 26,
+          "description": "Return to soft pizzicato. A questioning fragment from the opening. Leave a beat in between."
+        },
+        {
+          "start": 26,
+          "end": 30,
+          "description": "A gentle three-note answer for harp and clarinet in unison, resolved with the string choir. Settle early with a natural decay."
+        }
+      ]
+    }
+  }
+}

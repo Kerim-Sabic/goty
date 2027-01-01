@@ -1,5 +1,9 @@
 # Witlands playtest status
 
+## 1 January 2027 · Your Mind Builds Worlds
+
+[B01](creative/README.md) has a 60-second film, four shorter edits, two lossless masters, six stems per edit and 20 private MP4s. All 14,976 delivery frames passed the technical checks. The opening film passed both full-length Chromium screenings at three speeds. Sound captions are separate in four languages. English picture text, placement review, mobile playback and commercial clearance remain open. No asset from this shoot enters the app.
+
 ## 1 January 2027 · Private Cluefall exercise
 
 [Play three riddles](http://127.0.0.1:8724/?lab=cluefall&seed=0&locale=en) on the development web build. Fourteen objects take turns asking questions. Clues cost points and feedback explains the picture. [Six screenshots](design-log/cluefall/README.md) show rotation and compact layouts. Eight journeys passed in Chromium and WebKit. TypeScript and 82 focused tests passed with isolated PostgreSQL. The deck stays out of ranked play and the stable ZIP.
