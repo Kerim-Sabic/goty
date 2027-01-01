@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react'
 import {Animated,Easing,Image,Platform,View} from 'react-native'
+import {LinearGradient} from 'expo-linear-gradient'
 import type {GameId} from '../packages/game-core/common'
 import {T,Pic,center,fill,ink,useScreen} from './ui'
 import {art} from './art'
@@ -24,36 +25,51 @@ export function Miniature({game,size}:{game:GameId|'respect'|'wow',size:number})
 }
 
 type Ready=(name:string)=>void
-function Cell({name,size,index,columns=4,rows=3,ratio=1,loaded,error,waiting}:{
- name:string,size:number,index:number,columns?:number,rows?:number,ratio?:number,loaded?:Ready,error?:()=>void,waiting?:string
+function Cell({name,size,index,columns=4,rows=3,ratio=1,loaded,error,waiting,hide=false}:{
+ name:string,size:number,index:number,columns?:number,rows?:number,ratio?:number,loaded?:Ready,error?:()=>void,waiting?:string,hide?:boolean
 }){
  const left=-(index%columns)*size,top=-Math.floor(index/columns)*size*ratio
  const sheet={position:'absolute' as const,width:size*columns,height:size*rows*ratio,left,top}
  return <View pointerEvents="none" style={{width:size,height:size*ratio,overflow:'hidden'}}>
    {waiting&&<Image accessible={false} fadeDuration={0} resizeMode="stretch" source={{uri:waiting}} style={sheet}/>}
    <Image key="sheet" accessible={false} fadeDuration={0} resizeMode="stretch" source={art[name]} onError={error}
-    onLoad={()=>loaded?.(name)} style={sheet}/>
+    onLoad={()=>loaded?.(name)} style={{...sheet,opacity:hide||waiting?0:1}}/>
+ </View>
+}
+
+// A shallow enamel stand needs no download. Its bounds stay fixed even
+// while the hidden valley sheet is mounted in the square above it.
+function Stand({size:s}:{size:number}){
+ const disk=(width:number,y:number)=>({position:'absolute' as const,left:(.4-width/2)*s,top:(y-width/2)*s,
+   width:s*width,height:s*width,borderRadius:width*s/2,transform:[{scaleY:.215}]})
+ return <View testID="terrace-wait" style={{position:'absolute',left:.1*s,top:.5*s,width:.8*s,height:.25*s}}>
+  <View style={{...disk(.765,.16),backgroundColor:'#08172B'}}/>
+  <LinearGradient colors={['#266072','#3B8392','#102D42']} style={disk(.78,.136)}/>
+  <View style={{...disk(.78,.115),backgroundColor:'#B07C32'}}/>
+  <LinearGradient colors={['#E1AD61','#FFF5C7','#F7B94E']} style={disk(.78,.102)}/>
+  <LinearGradient colors={['#1D4B5B','#367D87','#70B1AD']} style={disk(.73,.1)}/>
+  <View style={{...disk(.415,.103),backgroundColor:'#0A2C405E'}}/>
  </View>
 }
 
 // The ground stays mounted when choosing another puzzle. The landscape
 // already used by the map can stand in on a slow link or a failed request.
 export function TerraceBase({size,world,ready}:{size:number,world:number,ready?:()=>void}){
- const [mode,set]=useState<'pending'|'late'|'deck'|'valley'|'plain'>('pending')
+ const [deck,setDeck]=useState<'pending'|'late'|'loaded'|'failed'>('pending')
+ const [valley,setValley]=useState<'pending'|'loaded'|'failed'>('pending')
  useEffect(()=>{
-   if(mode!=='pending')return
-   const timer=setTimeout(()=>set('late'),220)
+   if(deck!=='pending')return
+   const timer=setTimeout(()=>setDeck(d=>d==='pending'?'late':d),220)
    return ()=>clearTimeout(timer)
- },[mode])
+ },[deck])
  return <View testID="terrace" pointerEvents="none" style={{width:size,height:size,position:'absolute',top:0,left:0}}>
-   {(mode==='late'||mode==='valley')&&
+   {(deck==='late'||deck==='failed')&&valley!=='failed'&&
     <Cell name={'realm/atlas/valley-'+Math.floor(world/2)} index={world%2*4} rows={2} size={size}
-     loaded={()=>ready?.()} error={()=>{set('plain');ready?.()}}/>}
-   {mode==='plain'&&<View style={{width:.79*size,height:.18*size,top:.5*size,left:.105*size,
-    backgroundColor:'#275267',borderRadius:size,borderColor:'#D6C586',borderWidth:2}}/>}
-   {mode!=='valley'&&<Image accessible={false} fadeDuration={0} resizeMode="stretch"
-     source={art['realm/deck-'+world]} onError={()=>{set(m=>m==='plain'?m:'valley')}}
-     onLoad={()=>{set('deck');ready?.()}} style={{...fill,width:size,height:size}}/>}
+     hide={valley!=='loaded'} loaded={()=>{setValley('loaded');ready?.()}} error={()=>{setValley('failed');ready?.()}}/>}
+   {deck!=='loaded'&&valley!=='loaded'&&<Stand size={size}/>}
+   {deck!=='failed'&&<Image accessible={false} fadeDuration={0} resizeMode="stretch"
+     source={art['realm/deck-'+world]} onError={()=>setDeck('failed')}
+     onLoad={()=>{setDeck('loaded');ready?.()}} style={{...fill,width:size,height:size,opacity:deck==='loaded'?1:0}}/>}
  </View>
 }
 
@@ -134,7 +150,7 @@ function PipAndBall({size,run,loaded}:DisplayProps){
    {(reduced||!decoded)&&<Image accessible={false} resizeMode="stretch" fadeDuration={0}
      source={art[reduced?'games/paw-rest':'games/paw-start']} style={{...fill,width,height}}
      onLoad={()=>loaded('scale')} onError={()=>backup(true)}/>}
-   {!reduced&&request&&<Cell key="motion" name="games/paw-tap" loaded={()=>show(true)} rows={4} size={width}
+   {!reduced&&request&&<Cell key="motion" name="games/paw-tap" hide={!decoded} loaded={()=>show(true)} rows={4} size={width}
     ratio={2/3} index={Math.min(15,Math.floor(t*16))}/>}
  </View>
 }
@@ -218,7 +234,9 @@ function Puzzle({game,...props}:DisplayProps&{game:GameId}){
 }
 
 const pieces:Record<GameId,number>={nobody:3,scale:1,perfect:1,touchdown:2,lockpick:6,line:2,lasso:1,top:1}
-function DisplayPiece({game,size,ground}:{game:GameId,size:number,ground:boolean}){
+const DisplayPiece=React.memo(function DisplayPiece({game,size,ground,active,remember}:{
+ game:GameId,size:number,ground:boolean,active:boolean,remember:(game:GameId)=>void
+}){
  const {reduced}=useScreen()
  const seen=useRef(new Set<string>()).current
  const [complete,show]=useState(false)
@@ -226,7 +244,10 @@ function DisplayPiece({game,size,ground}:{game:GameId,size:number,ground:boolean
    seen.add(name)
    if(seen.size===pieces[game])show(true)
  },[game,seen])
- const ready=complete&&ground
+ const ready=complete&&ground&&active
+ useEffect(()=>{
+   if(ready&&Platform.OS==='web')remember(game)
+ },[ready,remember,game])
  const arrive=useRef(new Animated.Value(reduced?1:0)).current
  useEffect(()=>{
   if(!ready)return
@@ -236,23 +257,28 @@ function DisplayPiece({game,size,ground}:{game:GameId,size:number,ground:boolean
   return ()=>anim.stop()
  },[arrive,reduced,ready])
  return <>
-   {!ready&&<View testID="preview-symbol" style={{position:'absolute',left:size*.305,top:size*.207}}>
+   {active&&!ready&&<View testID="preview-symbol" style={{position:'absolute',left:size*.305,top:size*.207}}>
      <Miniature game={game} size={size*.39}/>
    </View>}
-   <Animated.View testID="preview-pieces" style={{...fill,opacity:ready?1:0,transform:[
+   <Animated.View testID={active?'preview-pieces':undefined} style={{...fill,display:active?'flex':'none',opacity:ready?1:0,transform:[
     {translateY:arrive.interpolate({inputRange:[0,1],outputRange:[-size*.032,0]})},
     {scale:arrive.interpolate({inputRange:[0,1],outputRange:[.965,1]})}]}}>
      {game!=='scale'&&<Contact game={game} size={size}/>}
      <Puzzle game={game} size={size} run={ready} loaded={loaded}/>
    </Animated.View>
  </>
-}
+})
 
 export function ArcadeDisplay({game,size,world}:{game:GameId,size:number,world:number}){
  const [base,setBase]=useState<number>()
+ // A loaded display lives only for this Play visit. A hidden display has no
+ // active clocks. A rapid pass through a pending game retains no pieces.
+ const [shown,setShown]=useState<GameId[]>([])
+ const remember=useCallback((id:GameId)=>setShown(items=>items.includes(id)?items:items.concat(id)),[])
+ const mounted=shown.includes(game)?shown:shown.concat(game)
  return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
   aria-hidden style={{width:size,height:size*.914}}>
    <TerraceBase key={world} size={size} world={world} ready={()=>setBase(world)}/>
-   <DisplayPiece key={game} game={game} size={size} ground={world===base}/>
+   {mounted.map(id=><DisplayPiece key={id} game={id} size={size} active={id===game} remember={remember} ground={world===base}/>)}
  </View>
 }

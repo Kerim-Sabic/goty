@@ -241,9 +241,139 @@ async function run(browser,world,width,height,mode='normal'){
  }
 }
 
+// The legacy plinth has no ID. Locate it by its fill as well so the same
+// assertions diagnose displaced paint on older exports.
+function waitingState(){
+ const id=k=>document.querySelector('[data-testid="'+k+'"]')
+ const box=e=>{
+   if(!e)return null
+   const {x,y,width,height}=e.getBoundingClientRect()
+   return [x,y,width,height]
+ }
+ const base=id('terrace'),plate=id('terrace-wait')||
+   [...base.children].find(e=>getComputedStyle(e).backgroundColor==='rgb(39, 82, 103)')
+ const controls=[...document.querySelectorAll('[data-testid^="pick-"],[data-testid=mode-endless],[data-testid=launch]')]
+ return {base:box(base),plate:box(plate),disks:plate?[...plate.children].map(box):[],symbol:box(id('preview-symbol')),layers:window.deckSample().visible,
+   copy:['play-title','play-rule'].map(k=>box(id(k))),
+   controls:controls.map(e=>{
+     const [x,y,w,h]=box(e)
+     // The eight-item picker scrolls horizontally at 320 px.
+     const left=Math.max(0,x),right=Math.min(innerWidth,x+w)
+     return {id:e.dataset.testid,box:[x,y,w,h],hit:right>left&&e.contains(document.elementFromPoint((left+right)/2,y+h/2))}
+   })}
+}
+
+function brassPixels(bytes,[x,y,w,h]){
+ const {width,height,data}=PNG.sync.read(bytes)
+ let left=0,right=0,below=0
+ for(let v=Math.floor(y);v<height;v++)for(let u=Math.ceil(x);u<x+w;u++){
+   const i=(v*width+u)*4
+   const r=data[i],g=data[i+1],b=data[i+2]
+   if(v>=y+h&&Math.abs(r-214)<6&&Math.abs(g-197)<6&&Math.abs(b-134)<6)below++
+   const side=Math.abs((u-x)/w-.5)
+   if(side>.26&&side<.41&&v>=y+.48*h&&v<=y+.72*h&&r>185&&g>140&&r>b+40&&g>b+20){if(u<x+w/2)left++;else right++}
+ }
+ return {left,right,below}
+}
+
+async function waiting(browser,width,height,locale,fail){
+ const tag=[browser.browserType().name(),width,'waiting',fail?'failure':'recover'].join('-')
+ const p=await browser.newPage({viewport:{width,height},locale,isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block'})
+ p.setDefaultTimeout(6500)
+ const id=k=>p.getByTestId(k),tap=k=>id(k).tap()
+ const report={requests:[],errors:[]}
+ const check=(ok,msg)=>{if(!ok)report.errors.push(msg)}
+ p.on('pageerror',e=>report.errors.push(e.message))
+ let unlockDeck,unlockValley
+ const deck=new Promise(r=>unlockDeck=r),valley=new Promise(r=>unlockValley=r)
+ const near=(a,b)=>a&&b&&a.every((v,i)=>Math.abs(v-b[i])<1)
+ async function capture(label,plain){
+   const state=report[label]=await p.evaluate(waitingState)
+   const bytes=await p.screenshot({path:dir+tag+'-'+label+'.png'})
+   const [x,y,s]=state.base
+   const {left,right,below}=state.pixels=brassPixels(bytes,state.base)
+   if(plain){
+     check(near(state.plate,[x+.10*s,y+.5*s,.80*s,.25*s])||near(state.plate,[x+.105*s,y+.5*s,.79*s,.18*s]),label+' plate displaced')
+     check(state.disks.every(([l,t,w,h])=>l>=x&&t>=y&&l+w<=x+s&&t+h<=y+s),label+' disk exceeds terrace')
+     check(Math.min(left,right)>s*.06,label+' missing brass')
+     check(!state.layers.length,label+' unexpected terrain')
+   }else check(!state.plate,label+' leftover plate')
+   check(below<10,label+' brass below terrace')
+   check(state.copy.every(Boolean)&&state.controls.length===10&&state.controls.every(c=>c.hit),label+' controls')
+   if(report.pending!==state)check(near(report.pending.base,state.base),label+' terrace shifted')
+ }
+ try{
+   await p.routeWebSocket('**/*',s=>s.close())
+   await p.route('**/*',async route=>{
+     const req=route.request(),u=new URL(req.url())
+     if(req.method()!=='GET'||u.origin+'/'!==url||u.pathname.includes('_play'))return route.abort()
+     const asset=u.pathname.match(/\/(deck-1|valley-0)\./)?.[1]
+     if(asset){
+       const item={asset,start:Date.now()}
+       report.requests.push(item)
+       await (asset==='deck-1'?deck:valley)
+       item.held=Date.now()-item.start
+       if(fail)return route.abort('failed')
+     }
+     return route.continue()
+   })
+   await p.goto(url+'?locale='+locale+(locale==='sr'?'&large=1':''))
+   await tap('size-plus');await tap('drop');await id('tab-Play').waitFor()
+   if(await id('network-notice').isVisible())await tap('network-notice')
+   await p.evaluate(observe)
+   await tap('tab-Play')
+   await tap('pick-lockpick')
+   await id('terrace').locator('img[src*="/valley-0."]').waitFor({state:'attached'})
+   await id('preview-symbol').waitFor()
+   // Hold both network routes past the 220 ms fallback threshold.
+   await p.evaluate(()=>new Promise(resolve=>setTimeout(resolve,260)))
+   await capture('pending',true)
+   const [x,y,s]=report.pending.base
+   check(near(report.pending.symbol,[x+.305*s,y+.207*s,.39*s,.39*s]),'symbol alignment')
+   check(await id('pick-lockpick').getAttribute('aria-pressed')==='true','Lockpick selection')
+   await tap('pick-top')
+   check(await id('pick-top').getAttribute('aria-pressed')==='true','last picker')
+   await tap('pick-lockpick')
+   await tap('mode-endless')
+   unlockValley()
+   if(fail){
+     unlockDeck()
+     await p.waitForFunction(()=>window.deckSample()?.pieces)
+   }else{
+     await p.waitForFunction(()=>window.deckSample()?.visible[0]?.name==='valley-0')
+     await capture('atlas',false)
+     check(report.atlas.layers.length===1,'atlas overlap')
+     unlockDeck()
+     await p.waitForFunction(()=>window.deckSample()?.visible[0]?.name==='deck-1')
+   }
+   await p.waitForFunction(()=>{const s=window.deckSample();return s?.pieces&&Math.abs(s.pieces[2]-s.terrace[2])<.3})
+   await capture('settled',fail)
+   if(!fail)check(report.settled.layers.length===1&&report.settled.layers[0].name==='deck-1','deck recovery')
+   check(!report.settled.symbol,'symbol remained')
+   for(const name of ['deck-1','valley-0'])check(report.requests.some(r=>r.asset===name&&r.held>220),'missing delay '+name)
+   await tap('launch')
+   await id('lockpick').waitFor()
+   report.launched=true
+ }catch(e){report.errors.push(e.message)}
+ finally{
+   unlockDeck();unlockValley()
+   await p.close()
+   await writeFile(dir+tag+'.json',JSON.stringify(report,null,2))
+   console.log(tag,report.pending?.pixels,report.settled?.pixels,report.errors)
+   failures.push(...report.errors.map(e=>tag+' '+e))
+ }
+}
+
 for(const engine of [chromium,webkit]){
  const browser=await engine.launch()
  try{
+   if(process.argv.includes('--waiting')){
+     for(const fail of [false,true]){
+       await waiting(browser,390,844,'en',fail)
+       await waiting(browser,320,568,'sr',fail)
+     }
+     continue
+   }
    const cases=before?[[3,320,568],[1,390,844,'direct']]:[
      [3,320,568],[1,390,844],[0,568,234],[2,1280,800],[4,390,844],[5,320,568],
      [1,390,844,'direct'],[1,320,568,'delay'],[3,320,568,'fail']]

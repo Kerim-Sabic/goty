@@ -30,8 +30,14 @@ export function prepareArt(save:Save,screen:string){
  const sky=realms[save.world]?.key
  const hero=[...roles.map(r=>'wardrobe/'+r+'-0'),'icons/medal','icons/crown','treasure/closed',outfit]
  const lookout=!keeper&&save.skin===0&&(save.role==='mage'||save.role==='knight')&&!save.settings.calm&&!save.settings.reduced?'realm/heroes/'+save.role+'-idle':outfit
- const names=screen==='Round'?[lookout,'games/rope','games/stopwatch','scale/tv','scale/fridge']:screen==='Map'||screen==='Pass'||screen==='Results'?[...hero,'realm/sky/'+sky,'realm/flight/'+sky]:screen==='Hero'?[...hero,'treasure/open',...(save.settings.reduced||save.settings.calm?[]:['treasure/reveal-0','treasure/reveal-1','treasure/reveal-2'])]:[]
- preload(names)
+ // A new visitor often opens Play straight from the map. Leave the locked
+ // treasure and unselected outfits to Hero, and warm bridge props on its route.
+ if(screen==='Round')return preload([lookout])
+ if(screen==='Expedition')return preload(['scale/tv','scale/fridge'])
+ if(screen==='Map'||screen==='Pass'||screen==='Results')
+   return preload([outfit,'icons/crown','realm/sky/'+sky,'realm/flight/'+sky])
+ if(screen==='Hero')preload([...hero,'treasure/open',
+   ...(save.settings.reduced||save.settings.calm?[]:['treasure/reveal-0','treasure/reveal-1','treasure/reveal-2'])])
 }
 
 function preload(names:string[]){

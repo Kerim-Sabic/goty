@@ -5,6 +5,7 @@
 ```sh
 GAME_URL=http://127.0.0.1:<port>/ node tests/preview-loading.mjs
 GAME_URL=http://127.0.0.1:<port>/ node tests/preview-loading.mjs --only=320x568 --scenarios=slow
+node tests/preview-loading.mjs --judge=<saved report.json>   # re-apply the current checks, no browser
 ```
 
 - **Browser:** Chromium via Playwright, one browser at a time, emulating a mobile phone with touch, locale en, service workers blocked, on a fresh guest (size-plus, drop, Play).
@@ -16,7 +17,7 @@ GAME_URL=http://127.0.0.1:<port>/ node tests/preview-loading.mjs --only=320x568 
 
 | Scenario | What happens |
 |---|---|
-| normal | Enter Play, choose the eight games in turn, then the rapid picker. Then a warm pass: a new document in the same profile, with the eight games again. |
+| normal | Enter Play, choose the eight games in turn, then the rapid picker. Then a cached revisit: the same eight again in the same document. Then a warm pass: a new document in the same profile, with the eight games again. |
 | slow | CDP emulation at 1.6 Mbit/s down, 750 kbit/s up, 150 ms latency. Lockpick is chosen at once on entering Play, while downloads are still on the wire, then the same tour and rapid picker. |
 | late | The deck, the vault, `divine/wow`, the pin and `games/paw-tap` are each held back 2.5 s by a route. Playwright turns off the HTTP cache while routing, so repeat downloads are not judged here. |
 
@@ -46,7 +47,8 @@ A frame is judged as follows:
 - **Hollow** (fails): some of a set is visible but no set is complete, or parts are visible without a deck. This also covers Lockpick letters without the vault and One Line dots without the slate.
 - **Wrong game** (fails): a visible part or symbol of a different game. Cells of the shared `games/miniatures` sheet are attributed to their game from the sheet offset. A symbol drawn as inline data other than the vault mark cannot be attributed.
 - **Placeholder** (reported): no large part visible, but the symbol or another picture is.
-- **Drawn while loading** (reported): an image already drawn before it has finished downloading, which the browser paints progressively.
+- **Drawn before ready** (fails for the deck, the valley and any large part, including `games/paw-tap`; reported for picker symbols): an image already drawn before it has finished downloading, which the browser paints progressively.
+- **Revisit flash** (same-document return required to be clear): for each pass (`first`, `revisit`, `warm`), how many tour picks showed any placeholder frame, how many such frames, and the slowest time to complete. Rapid-picker taps are excluded.
 - **Reaction** (fails over 100 ms): from the pointerdown to the selected tile.
 - **Complete:** the first frame after a tap where a full set and the deck are visible.
 - **Deck shift** (fails over 2 px): the `terrace` box (or the valley frame on 8691) of each game once it is complete and still for 12 frames, compared across the eight.
@@ -99,7 +101,54 @@ Notes on the table:
 - **Deck drawn progressively on the slow link.** The deck image is drawn while still downloading for about 400 frames. At 700 ms after the early Lockpick pick the screenshot shows the vault symbol above a thin, partly drawn strip of deck, with the sky not yet painted (`390x844-slow-lockpick-early.png`). Showing the valley, or nothing, until the deck has decoded would remove this.
 - **Placeholder flash on every switch.** Decoded parts could be remembered across switches so that a revisited game starts revealed.
 - **Heavy strips.** `games/balance` at 240 KB and `games/paw-tap` at 164 KB set the slow-link wait for Top and Scale.
-- **Pre-existing, outside the preview:** at 390×844 the "Next flight · Practice" chevron wraps alone onto a second line. It does so on 8691 as well.
+- **Correction:** an earlier version of this note said the "Next flight · Practice" chevron wraps alone onto a second line. That was seen only in two earlier slow-run screenshots, on 8691 and 8693. In the 8699 normal and slow `rapid-end` screenshots the chevron sits inline after "Practice", and `play-controls --centers` passed. No layout defect is claimed.
+
+## Stricter check applied to saved reports
+
+With the drawn-before-ready rule, `--judge` rejects both earlier candidates. It re-applies the checks to each saved report.
+
+| Saved report | Result | What fails |
+|---|---|---|
+| 8699 `8699-1798802619583` | 4 failed checks | Slow runs: `realm/deck-1` 407 frames, `realm/atlas/valley-0` 62 / 59 frames, `games/paw-tap` 12 / 14 frames. Late runs: `games/paw-tap` 12 / 14 frames, and `realm/deck-1` 1 frame at 320×568. |
+| 8693 `8693-1798801806512` | 3 failed checks | Slow runs: `realm/deck-1` 382 / 355 frames, `realm/atlas/valley-0` 60 / 52 frames. Late run at 390×844: `realm/deck-1` 1 frame. |
+
+The revisit-flash metric is new and is not in those saved reports.
+
+## 8705, with the stricter checks
+
+Run `8705-1798803297202`: all checks passed at 390×844 and 320×568 in the normal, slow and late scenarios.
+
+| | 390×844 | 320×568 |
+|---|---|---|
+| Hollow, wrong-game, drawn-before-ready frames | 0, 0, 0 | 0, 0, 0 |
+| Deck shift, pin | 0 px, drawn | 0 px, drawn |
+| Early Lockpick on the slow link, complete after | 7,331 ms | 7,315 ms |
+| Slow link, first pick of Touchdown / Line / Top / Nobody | 2,183 / 1,201 / 2,648 / 1,832 ms | 2,233 / 1,250 / 2,631 / 1,816 ms |
+| First tour, normal: picks with a placeholder, frames, slowest complete | 9 of 9, 19 frames, 49 ms | 9 of 9, 20 frames, 49 ms |
+| Cached revisit, same document | 8 of 8, 9 frames, 30–44 ms | 8 of 8, 8 frames, 31–34 ms |
+| Warm document | 8 of 8, 10 frames, 31–49 ms | 8 of 8, 11 frames, 29–49 ms |
+| Bytes before the Play tap; preview bytes, full tour | 9,135,678; 979,265 | 9,135,678; 979,265 |
+
+The revisit delay remains. Every cached revisit still shows at least one placeholder frame and completes about one frame later than 8691, whose switches completed in 11–33 ms. This is the DOM state sampled once per animation frame; it was not checked pixel by pixel.
+
+## A stable stand and complete return visits · 8707
+
+The symbol stays over a small stand until the fitted deck or the correct valley is ready. Neither the stage nor the large puzzle pieces paint progressively. When waiting for both terrain images, the old stand could slip 150 or 266 pixels down into the controls. The [withheld-terrain check](realm-decks.md) reproduced that in all eight cases on 8706 and passed all eight on 8707.
+
+During one web visit to Play, keep a scene only after it has been shown complete. Turning to another puzzle hides that scene and stops its clocks. A rapid pick that never completes leaves no retained scene. Leaving Play discards the set. Native retains only the active scene.
+
+The test now marks the rapid pass explicitly and counts every revisit. The old minimum of 250 ms between picks left out three of the fastest completions at 390 px. All eight games must complete without a placeholder or empty sample on the normal revisit. Applying this check to 8705 rejected all sixteen revisits.
+
+| Chromium on 8707 | 390 × 844 | 320 × 568 |
+| --- | ---: | ---: |
+| Revisit time over eight picks | 15–17 ms | 14–17 ms |
+| Revisit placeholder frames | 0 | 0 |
+| Warm document placeholder frames | 11 | 9 |
+| Early Lockpick on 1.6 Mbps | 7,581 ms | 7,133 ms |
+
+All six normal, slow and late runs recorded zero partial, wrong-game or loading large images. The deck stayed in place. A normal full tour transferred 979,265 preview bytes. The visit before Play fell from 9,135,678 to 8,894,054 bytes after moving speculative requests to their destination screens. First visits and new documents can still show the game symbol. A slow connection still needs several seconds for the full vault.
+
+A separate four-tour run at 390 px compared 8705 and 8707. The web preview retained 207 nodes instead of 44 after one full tour. Counts of nodes, images, timers and listeners then held steady. Inactive scene styles stayed fixed during each one-second idle. The preview dropped to zero nodes on Map and rebuilt with one scene on return. This measures the DOM and JavaScript heap, without GPU memory or a physical phone.
 
 ## Not covered
 

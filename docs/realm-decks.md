@@ -79,3 +79,29 @@ All 18 runs reached Results. Each engine exercised the six ordinary profiles bel
 - At device scale 1, small prop edges looked rougher in WebKit, particularly the 75 px Cloudbreak stopwatch. Native displays and higher pixel ratios were outside this run.
 
 Representative captures under `.cache/quality/mesa/realm-deck-play/8693/` include `chromium-3-320-normal-lockpick.png`, `webkit-0-568-normal-perfect.png`, `chromium-1-320-delay-waiting.png`, `chromium-1-320-delay-lockpick.png` and `webkit-3-320-fail-results.png`.
+
+## Play while both terrain requests are pending
+
+Run the isolated matrix from the project root in PowerShell. Use port 8706 to reproduce the failure and 8707 to check the fix. The switch runs only the waiting cases.
+
+```powershell
+$env:GAME_URL='http://127.0.0.1:8707/'
+node tests/realm-deck-play.mjs --waiting
+```
+
+Each fresh guest completes the opening placement and taps Play as soon as the tab is available. The map also requests valley-0, so waiting for the fully loaded map would block the test. Only same-origin loopback GETs are allowed. The probe blocks _play, sockets and service workers.
+
+Hold deck-1 and valley-0 through the 220 ms fallback threshold. With the hidden sheet mounted, sample Lockpick's symbol, plate, rule, title and controls. Check the oval against the terrace, measure its transformed disks and count brass pixels on both exposed sides. The below-terrace count uses the old rim color specifically. Tap the last game in the scrolling picker, reselect Lockpick and choose Endless. In recovery runs release the atlas first, then the deck. In failure runs abort both and check that the stand supports the loaded pieces. Launch Lockpick in both cases.
+
+Serial Chromium and WebKit, device scale 1. Each row covers recovery and total failure. Positions are rounded CSS pixels. Pixel counts are from pending screenshots.
+
+| Profile | Terrace side | Plate top 8706 → 8707 | Old rim pixels below 8706 → 8707 | 8707 brass left / right |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 390×844 EN | 266 | 512 → 246 | 406 → 0 | 237 / 237 |
+| WebKit 390×844 EN | 266 | 512 → 246 | 449 → 0 | 238 / 234 |
+| Chromium 320×568 SR large | 150 | 280 → 130 | 255 → 0 | 61 / 78 |
+| WebKit 320×568 SR large | 150 | 280 → 130 | 280 → 0 | 61 / 78 |
+
+On 8706 the hidden atlas consumed one full terrace height in layout. All eight pending captures failed geometry and paint checks, although taps still worked. On 8707 all eight passed. The initial Play deck request was held 766–1,302 ms and the Play atlas request 522–689 ms. The terrace stayed within one pixel of its pending bounds in the sampled states. All sixteen runs reached the Lockpick board. These are discrete browser samples.
+
+See `.cache/quality/mesa/realm-deck-play/{8706,8707}/` for JSON and PNG evidence. Compare `chromium-390-waiting-recover-pending.png` and `webkit-320-waiting-failure-settled.png` across ports.

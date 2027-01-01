@@ -1,9 +1,10 @@
 // Play preview loading: what a player sees while the eight game previews load and change.
 // GAME_URL=http://127.0.0.1:<port>/ node tests/preview-loading.mjs [--only=390x844] [--scenarios=normal,slow,late]
+// node tests/preview-loading.mjs --judge=<report.json>   re-applies the checks to a saved report, no browser.
 // GET on that origin only. /_play (POST-only) is blocked through CDP and any other origin is aborted.
 // Exits 1 when a check fails. Writes a JSON report and screenshots under .cache/quality/claude/preview-loading/.
 import assert from 'node:assert/strict'
-import {mkdir,writeFile} from 'node:fs/promises'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 
 const url=process.env.GAME_URL??'http://127.0.0.1:8691/'
@@ -12,8 +13,9 @@ const {port,origin}=new URL(url)
 const arg=k=>process.argv.find(a=>a.startsWith('--'+k+'='))?.split('=')[1]
 const sizes=(arg('only')??'390x844,320x568').split(',').map(s=>s.split('x').map(Number))
 const scenarios=(arg('scenarios')??'normal,slow,late').split(',')
+const judgeFile=arg('judge')
 const out='.cache/quality/claude/preview-loading/'+port+'-'+Date.now()
-await mkdir(out,{recursive:true})
+if(!judgeFile)await mkdir(out,{recursive:true})
 
 // Large parts each preview draws over the terrace, by asset name, with repeats counted.
 // The first set is ArcadeDisplay on 8691; later sets are the 8693/8699 candidates' art where it differs.
@@ -39,7 +41,7 @@ const assetName=u=>{const m=decodeURIComponent(u).match(/\/assets\/(?:assets\/)?
 function sampler(){
   window.__log=[];window.__taps=[];window.__rec=false
   const now=()=>performance.timeOrigin+performance.now()
-  document.addEventListener('pointerdown',e=>window.__taps.push([now(),e.target.closest('[data-testid]')?.dataset.testid??e.target.closest('[aria-label]')?.getAttribute('aria-label')]),true)
+  document.addEventListener('pointerdown',e=>window.__taps.push([now(),e.target.closest('[aria-label="Next game"]')?'Next game':e.target.closest('[data-testid]')?.dataset.testid??e.target.closest('[aria-label]')?.getAttribute('aria-label')]),true)
   const name=u=>{
     if(u.startsWith('data:image/svg'))return decodeURIComponent(u).toLowerCase().includes('#8b34c0')?'svg/vault-mark':'svg/other'
     const m=decodeURIComponent(u).match(/\/assets\/(?:assets\/)?(.+?)(?:\.[0-9a-f]{32})?\.(webp|png|jpg|svg)/);return m?m[1]:'other'}
@@ -111,11 +113,11 @@ function judge(l,game){
     placeholder:!some&&(l.symbol||shown.some(n=>!base(n)&&n!=='games/contact')),empty:!shown.length}
 }
 
-const report={url,port,date:new Date().toISOString(),runs:[],failures:[]}
+const report=judgeFile?{...JSON.parse(await readFile(judgeFile,'utf8')),judged:new Date().toISOString(),failures:[]}:{url,port,date:new Date().toISOString(),runs:[],failures:[]}
 const fail=(where,msg)=>{report.failures.push(where+': '+msg);console.log('FAIL',where,msg)}
-const browser=await chromium.launch()
+const browser=judgeFile?null:await chromium.launch()
 try{
-  for(const [width,height] of sizes)for(const scenario of scenarios){
+  if(!judgeFile)for(const [width,height] of sizes)for(const scenario of scenarios){
     const tag=width+'x'+height+'-'+scenario
     const run={tag,width,height,scenario,segments:[],net:[],errors:[],external:[],decks:{}}
     report.runs.push(run)
@@ -196,12 +198,16 @@ try{
         if(g==='touchdown'&&ok)await p.locator('[data-testid=play-preview]').screenshot({path:out+'/'+tag+'-touchdown.png'})
       }
       // Rapid picker: seven Next taps 90 ms apart, then five strip taps 120 ms apart.
+      await p.evaluate(()=>window.__taps.push([performance.timeOrigin+performance.now(),'phase:rapid']))
       const next=p.getByRole('button',{name:'Next game'})
       for(let i=0;i<7;i++){await next.tap();await p.waitForTimeout(90)}
       for(const g of ['top','scale','nobody','lockpick','touchdown']){await pick(g);await p.waitForTimeout(120)}
       await p.screenshot({path:out+'/'+tag+'-rapid-end.png'})
       if(!await settle('touchdown',40000))fail(tag,'touchdown not complete after rapid picking')
       if(scenario==='normal'){
+        // Cached revisit: the same eight games again in the same document, after each was complete once.
+        await p.evaluate(()=>window.__taps.push([performance.timeOrigin+performance.now(),'phase:revisit']))
+        for(const g of order){await pick(g);if(!await settle(g,6000))fail(tag,'revisit '+g+' never complete and still')}
         // Warm: a new document in the same profile.
         await p.evaluate(()=>{window.__rec=false})
         run.logs=[await p.evaluate(()=>({log:window.__log,taps:window.__taps}))]
@@ -214,12 +220,15 @@ try{
     }catch(e){fail(tag,'probe '+String(e.message??e).split('\n')[0])}
     await ctx.close()
   }
-}finally{await browser.close()}
+}finally{await browser?.close()}
 
 // Analysis of every recorded frame, segmented by tap.
-for(const run of report.runs){
+for(const run of judgeFile?[]:report.runs){
   const s={drawnWhileLoading:{},hollowByGame:{},frames:0,hollow:0,wrong:0,wrongNames:[],placeholder:0,empty:0,titleMismatch:0,slowReactions:[],segments:[]}
-  for(const {log,taps} of run.logs??[]){
+  ;(run.logs??[]).forEach(({log,taps},doc)=>{
+    // The normal scenario's second document is the warm pass. Markers split the first document.
+    const phases=taps.filter(t=>t[1]?.startsWith('phase:'))
+    const phaseAt=t=>phases.filter(m=>m[0]<=t).at(-1)?.[1].slice(6)??(doc&&run.scenario==='normal'?'warm':'first')
     const marks=taps.filter(t=>t[1]?.startsWith('pick-')||t[1]==='tab-Play'||t[1]==='Next game')
     marks.forEach((tap,i)=>{
       const seg=log.filter(l=>l.t>=tap[0]&&l.t<(marks[i+1]?.[0]??Infinity))
@@ -243,9 +252,9 @@ for(const run of report.runs){
         if(j.empty&&l.pv){empty++;s.empty++}
         if(first===null&&j.complete)first=l.t-tap[0]
       }
-      s.segments.push({tap:tap[1],game,reactMs:reactMs&&Math.round(reactMs),completeMs:first===null?null:Math.round(first),spanMs:Math.round(seg.at(-1).t-tap[0]),hollow,wrong,placeholder,empty})
+      s.segments.push({phase:phaseAt(tap[0]),tap:tap[1],game,reactMs:reactMs&&Math.round(reactMs),completeMs:first===null?null:Math.round(first),spanMs:Math.round(seg.at(-1).t-tap[0]),hollow,wrong,placeholder,empty})
     })
-  }
+  })
   s.wrongNames=[...new Set(s.wrongNames)].slice(0,8)
   // Deck steadiness across games once each was complete and still.
   const decks=Object.values(run.decks).filter(d=>d.terrace)
@@ -271,23 +280,43 @@ for(const run of report.runs){
   }
   const early=s.segments.find(x=>x.tap==='pick-lockpick')
   s.earlyLockpickCompleteMs=run.scenario==='slow'?early?.completeMs??null:undefined
+  // Placeholder flash per pass: tour picks only (each waited until complete), not the rapid picker.
+  s.flash={}
+  for(const x of s.segments.filter(x=>x.tap.startsWith('pick-')&&x.phase!=='rapid')){
+    const f=s.flash[x.phase]??={picks:0,flashPicks:0,flashFrames:0,completeMs:[]}
+    f.picks++;if(x.placeholder){f.flashPicks++;f.flashFrames+=x.placeholder}
+    f.completeMs.push(x.completeMs)
+  }
+  for(const f of Object.values(s.flash)){const c=f.completeMs.filter(v=>v!=null);f.maxCompleteMs=c.length?Math.max(...c):null}
   delete run.logs
   run.summary=s
-  const t=run.tag
+}
+// Checks, applied to a fresh run or to a saved report (--judge).
+const large=new Set(Object.values(parts).flat())
+for(const run of report.runs){
+  const s=run.summary,t=run.tag
+  // A deck, valley or large part drawn before it has finished downloading is a partly painted picture.
+  const early=Object.entries(s.drawnWhileLoading??{}).filter(([n])=>base(n)||large.has(n))
+  if(early.length)fail(t,'drawn before ready '+early.map(([n,c])=>n+' '+c+' frames').join(', '))
   if(run.external.length)fail(t,'requests to other origins '+run.external.length)
   if(run.errors.length)fail(t,'page errors '+run.errors.slice(0,2).join(' | '))
   if(s.hollow)fail(t,s.hollow+' hollow frames '+JSON.stringify(s.hollowByGame))
   if(s.wrong)fail(t,s.wrong+' frames with another game\'s art '+s.wrongNames.join(' '))
   if(s.titleMismatch)fail(t,s.titleMismatch+' frames where title and selected tile disagree')
   if(s.slowReactions.length)fail(t,'selection later than 100 ms '+JSON.stringify(s.slowReactions.slice(0,4)))
+  if(run.scenario==='normal'){
+    const revisits=s.segments.filter(x=>x.phase==='revisit'&&x.tap.startsWith('pick-'))
+    if(new Set(revisits.map(x=>x.game)).size!==8)fail(t,'incomplete cached tour')
+    for(const x of revisits)if(x.placeholder||x.empty||x.completeMs===null)
+      fail(t,x.game+' replaced complete art on a cached revisit')
+  }
   if(!s.pin)fail(t,'touchdown pin not visible')
   if(s.deckShift.y>2||s.deckShift.height>2)fail(t,'terrace moves between games by y '+s.deckShift.y+' px, height '+s.deckShift.height+' px')
   if(Array.isArray(s.bytes.repeatNetwork)&&s.bytes.repeatNetwork.length)fail(t,'preview objects downloaded more than once '+JSON.stringify(s.bytes.repeatNetwork))
   if(s.bytes.warmPreviewNetwork)fail(t,'warm document downloaded '+s.bytes.warmPreviewNetwork+' preview bytes')
-  console.log(t,JSON.stringify({hollow:s.hollowByGame,drawnWhileLoading:s.drawnWhileLoading,wrong:s.wrong,placeholder:s.placeholder,empty:s.empty,deck:s.deckShift,pin:s.pin,bytes:s.bytes,earlyLockpick:s.earlyLockpickCompleteMs,
+  console.log(t,JSON.stringify({flash:s.flash,hollow:s.hollowByGame,drawnWhileLoading:s.drawnWhileLoading,wrong:s.wrong,placeholder:s.placeholder,empty:s.empty,deck:s.deckShift,pin:s.pin,bytes:s.bytes,earlyLockpick:s.earlyLockpickCompleteMs,
     complete:s.segments.filter(x=>x.tap.startsWith('pick-')).map(x=>x.completeMs)}))
 }
-await writeFile(out+'/report.json',JSON.stringify(report,null,1))
-console.log(out+'/report.json')
+if(!judgeFile){await writeFile(out+'/report.json',JSON.stringify(report,null,1));console.log(out+'/report.json')}
 console.log(report.failures.length?report.failures.length+' failed checks':'All preview loading checks passed')
 process.exitCode=report.failures.length?1:0
