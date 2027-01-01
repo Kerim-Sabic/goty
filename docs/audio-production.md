@@ -8,13 +8,22 @@ The private SQLite ledger outside the repository is authoritative. Run `py -3.12
 
 The lead reconciles each returned count and actual before/after account debit, then logs selection or rejection. The [public production decisions](../audio/decisions.json) omit balances, user details, links, keys and private raw masters. Selected takes are candidates for editing. Release selection requires a separate in-game comparison. The residual authorization can exceed the available account balance. Only the smaller amount is usable.
 
-The first five effects requests each reserved 220 and used 68 credits for four outcomes on the connector's Sound Effects v2 route. Music v2 reserved 1,650 per track. The 45, 42 and 48 second studies debited 675, 630 and 720 respectively. Actual workspace debits differed from connector fractions. Requote and check the balance each time.
+The first five effects requests each reserved 220 and used 68 credits for four outcomes on the connector's Sound Effects v2 route. Music v2 reserved 1,650 per track. The 45, 42 and 48 second studies debited 675, 630 and 720 respectively. The 60 second Music v2.5 study reserved 1,650 and used 900 credits. Actual workspace debits differed from connector fractions. Requote and check the balance each time.
+
+## Integrated controls
+
+Five Foley sessions supplied twenty candidates. Ten takes supplied physical contacts for [the layered edits](../audio/foley.py). The mixer uses three versions of each of eleven control types plus four destinations. Only accepted presses trigger them. The [two recorded sessions](../design-log/compass/controls.mp4) use a single loudness offset per session. Full source mixes measured −25.6 and −26.7 LUFS. The first is attenuated by 1.1 dB. No time stretching, overdubs or replacements.
+
+The [navigation capture](navigation-mix.md) showed that the old Back tail ran into subsequent picks. The revised short dismissal leaves the next action clear. Map retains the cover movement, Play a short mechanical seat, Crew a pair of contacts and Hero a clasp. [Shop confirmations](shop-sound.md) depend on the exact returned item and current ownership.
 
 ## Auditions
 
+**Sunward** opens with a close reed and guitar. The guitar fills the space at 21 seconds before an ensemble answer. Its quieter opening and last full return make it the lead title candidate for private trials. Keep it out of release builds along with the other studies.
+
+
 The short takes were compared as mono folds using 160 ms K-weighted energy with peak protection. Maple has a crisp double release. Enamel has a compact body, walnut a softer stop. The folded cover and the clasp can suggest movement without long pitched tails. Reject the first cloak take for background speech.
 
-Three private instrumental studies were heard in full. The piano and cello in **Islet Letter** suit a quiet scene, with the lead entering late for a title. The repeated plucks of **Harbor Call** mask small interaction sounds. **Lantern Flight** puts the horn up front but settles into a sombre register. These are stereo mixes. No stems were delivered.
+Four private instrumental studies were heard in full. The piano and cello in **Islet Letter** suit a quiet scene, with the lead entering late for a title. The repeated plucks of **Harbor Call** mask small interaction sounds. **Lantern Flight** puts the horn up front but settles into a sombre register. These are stereo mixes. No stems were delivered.
 
 ## Release boundary
 

@@ -1,13 +1,21 @@
 # Audio profile: mastering census of the shipped catalogue
 
-Measured on 2027-01-01 with `tools/audio-profile.py` version `2027-01-01.1`. It is read only: no asset is written, no service is called and no listening is involved. This note reports measurements. Whether anything sounds right is a separate creative call.
+Measured on 2027-01-01 with `tools/audio-profile.py` version `2027-01-01.1`, and re-measured the same day after the 7 approved pre-echo fixes were installed (see "Update" below). It is read only: no asset is written, no service is called and no listening is involved. This note reports measurements. Whether anything sounds right is a separate creative call.
+
+## Integrated pass on 1 January
+
+After the [targeted repairs](audio-repair.md) and the new control library, the 281 shipped assets passed the census. There are 138 bank files, 69 contacts, 48 wardrobe sounds, 18 field recordings and 8 music files. No missing or unused references. The figures below describe the earlier snapshots. Review notes remain, including four releases to audition and three near-duplicate comparisons.
+
+Meridian lost 5.19 dB in mono. The strongest cancelling region sat near 494 Hz with cross-channel phase about −146°. A global width reduction kept the imbalance between the pluck and its reply. The selected pair of [smooth band-limited phase rotations](../audio/score_dsp.py) adjusts both channels symmetrically around that region and its upper partial. The pre-encode tests compared 80°, 108° and 132°. The middle setting preserves more width than 132° while improving the mono reply. After encoding, correlation rose to 0.639 and fold loss was 0.893 dB. Loudness stayed at −21.4 LUFS. The separate Frostveil filter reduced each channel mean below 0.00001.
+
+Use `node audio/score.mjs <master-directory> --stage` for a private audition and `py -3.12 tests/score-master.py` to check the shipped mixes. Rebuilding needs NumPy, SciPy, FFmpeg and the matching private source masters.
 
 ## Run it
 
 ```
 py -3.12 tools/audio-profile.py            # about 45 s, one worker
 py -3.12 tools/audio-profile.py --check    # exit 1 while any defect below is open
-py -3.12 -m unittest tests/audio-profile.py   # 18 tests, about 1 s
+py -3.12 -m unittest tests/audio-profile.py   # 26 tests, about 3 s
 ```
 
 You need Python with NumPy and SciPy, plus `ffmpeg` and `ffprobe` on the path. Output goes to `.cache/quality/claude/audio-profile/census.json` (every metric per file, plus the defects, notes and family medians) and `census.csv`.
@@ -20,7 +28,7 @@ You need Python with NumPy and SciPy, plus `ffmpeg` and `ffprobe` on the path. O
 
 | Family | Files | Format |
 |---|---:|---|
-| bank `assets/audio` | 138 | mp3 48 kHz mono (64 and 96 kb/s), plus 6 WAV 16-bit (`line-draws-*`, `rope-circle-*`) |
+| bank `assets/audio` | 138 | mp3 48 kHz mono (64, 96 and, for 7 one-shots, 128 kb/s), plus 6 WAV 16-bit (`line-draws-*`, `rope-circle-*`) |
 | contact `assets/contact` | 36 | mp3 48 kHz mono |
 | fields `assets/fields` | 18 | mp3 48 kHz mono |
 | materials (harbor, keeper, kiln, ridge, station, winter) | 48 | mp3 48 kHz mono |
@@ -37,7 +45,13 @@ You need Python with NumPy and SciPy, plus `ffmpeg` and `ffprobe` on the path. O
 - `k50`: the loudest 50 ms of K-weighted energy.
 - Effective level: the file's level plus the default-mix gain parsed from `src/sound.ts`, `src/contact.ts`, `src/fieldScore.ts` and `src/scoreEnvelope.ts`.
 
-**Peaks:** sample peak, true peak (4× oversampling, Kaiser sinc), clipped-sample count, crest factor against active RMS, DC per channel.
+**Peaks:** sample peak, true peak (4× oversampling, Kaiser sinc), clipped-sample count, crest factor against active RMS.
+
+**DC (version `2027-01-01.2`)**
+- `dc` is the raw mean per channel. It is always kept, unchanged.
+- `dcLineDb` is the 0 Hz bin of an unwindowed periodogram of the whole file, in dB over the median of its bins in (0, 20] Hz. A steady offset is a spectral line there. A mean produced by infrasonic programme sits inside that low continuum.
+- `subsonicPct` is the share of non-DC energy in (0, 20] Hz.
+- A file shorter than 150 ms has fewer than 3 such bins, so its line test is marked unsupported and the raw rule applies.
 
 **Spectrum:** centroid, 85 % and 99 % roll-off, and spectral-flux onsets per second. The onset count is a heuristic.
 
@@ -64,13 +78,45 @@ You need Python with NumPy and SciPy, plus `ffmpeg` and `ffprobe` on the path. O
 
 **Not modelled:** random pitch, per-call strength, ducking, quiet mode and the device's output chain.
 
+## Update after the approved repairs (2027-01-01)
+
+- **Hard starts: fixed.** All 7 now pass, and the census reports 0 hard starts. The cause was not the `audio/studio.py` cut. Every master in `.cache/audio-final/proc` starts at exactly 0.0, and the 96 kb/s MP3 encode pulled the attack onto the first decoded sample (pre-echo). The bank builder now re-encodes such one-shots from the unchanged master at 128 kb/s (`audio/build_bank.py`, `PRE_ECHO_EDGE_DB`). The evidence and the old and new hashes are in `docs/audio-repair.md`. Item 2 of the proposed polish below is superseded: fades on the master do not survive the encode.
+- **DC: now tested as a signal, not only as a mean.** The old rule flagged any |mean| > 0.001. The new rule still requires that, and a file stays a defect when any of these holds:
+  - its 0 Hz line is at least 10 dB over the 0–20 Hz continuum;
+  - the line test is unsupported (shorter than 150 ms);
+  - |mean| > 0.01, whatever the cause.
+
+  Otherwise it becomes the review note `mean from infrasonic content`, with its raw mean, line and subsonic share. Separately, a `subsonic energy` note lists files with more than 5 % of their non-DC energy below 20 Hz.
+
+  Measured on the 10 files that the old rule flagged:
+
+| File | Raw mean | 0 Hz line (dB) | Below 20 Hz (%) | Now |
+|---|---:|---:|---:|---|
+| music/frostveil (channel 1) | 0.00325 | 46.6 | 0.07 | DC offset |
+| hex-under-attack-2 | 0.00177 | 23.0 | 0.16 | DC offset |
+| hex-under-attack-1 | 0.00350 | 21.7 | 0.26 | DC offset |
+| dial-locks-1 | 0.00106 | −0.4 | 0.16 | infrasonic note |
+| camera-dive-0 | 0.00248 | −1.8 | 2.91 | infrasonic note |
+| camera-out-0 | −0.00114 | −2.1 | 0.91 | infrasonic note |
+| miss-2 | 0.00101 | −3.3 | 0.15 | infrasonic note |
+| rope-circle-0.wav | 0.00599 | −3.7 | 31.27 | infrasonic note + subsonic energy |
+| rope-circle-2.wav | 0.00340 | −5.2 | 10.01 | infrasonic note + subsonic energy |
+| camera-dive-1 | −0.00107 | −15.4 | 12.51 | infrasonic note + subsonic energy |
+
+  - There is a gap from −0.4 to 21.7 dB between the two groups, so the 10 dB threshold is not close to any current file.
+  - The check also found something the earlier reading missed: hex-under-attack-1 and -2 carry a real offset. Their bodies lean positive throughout. It is not infrasonic content.
+  - For a signal without a line, with roughly exponential periodogram bins, the odds of the 0 Hz bin exceeding 10× the median are about 2⁻¹⁰.
+  - Other `subsonic energy` notes: rope-circle-1 20.5 %, rope-breaks-0 13.8 %, hex-flips-0 9.5 %, camera-dive-2 7.9 %, wall-falls-2 7.6 %, and cloud-clears-0/1/2 5.1–5.7 %.
+  - Repairs are not applied here: Frostveil is with the music master owner, and the 9 bank candidates are in `docs/audio-repair.md`.
+- The defect table below is the original census, kept as measured. The current run reports `DC offset` 3 and `mono compatibility` 1 as defects. Its notes include `mean from infrasonic content` 7, `subsonic energy` 11 and `abrupt release` 4 (dial-turn-2 cleared).
+
 ## Evidence: defects (`--check` fails on these)
 
 | Severity | Rule | Files |
 |---|---|---|
 | major | Mono fold-down worse than −3 dB | `music/meridian.mp3`: fold-down −5.19 dB, correlation −0.401, 39.2 % of 20 ms frames in antiphase |
-| minor | \|DC\| > 0.001 | `rope-circle-0.wav` 0.00599, `hex-under-attack-1` 0.00350, `rope-circle-2.wav` 0.00340, `music/frostveil` 0.00325, `camera-dive-0` 0.00248, `hex-under-attack-2` 0.00177, `camera-out-0` 0.00114, `camera-dive-1` 0.00107, `dial-locks-1` 0.00106, `miss-2` 0.00101 |
-| minor | First sample within 30 dB of the peak (a step from silence) | `score-tick-0` −20.9 dB, `dial-turn-2` −24.8, `territory-ripple-1` −26.6, `dial-locks-2` −27.3, `button-2` −29.0, `score-tick-2` −29.2, `hand-raised-2` −29.8 |
+| minor (old rule; see Update) | \|DC\| > 0.001 | `rope-circle-0.wav` 0.00599, `hex-under-attack-1` 0.00350, `rope-circle-2.wav` 0.00340, `music/frostveil` 0.00325, `camera-dive-0` 0.00248, `hex-under-attack-2` 0.00177, `camera-out-0` 0.00114, `camera-dive-1` 0.00107, `dial-locks-1` 0.00106, `miss-2` 0.00101 |
+| minor, fixed since | First sample within 30 dB of the peak (a step from silence) | `score-tick-0` −20.9 dB, `dial-turn-2` −24.8, `territory-ripple-1` −26.6, `dial-locks-2` −27.3, `button-2` −29.0, `score-tick-2` −29.2, `hand-raised-2` −29.8 |
 
 Bank file names are short here; all of them are in `assets/audio/`.
 
@@ -111,21 +157,21 @@ Material cues are exempt from the late-start rule. `audio/<realm>.py` places the
   - `fields/petalreach-2`: crest 19.5 dB against 15.0.
   - `ridge-3-0` and `ridge-3-1`: true peak −14.4 and −13.95 against −10.0.
   - Music leads: 216 ms on `gate` and `garden-gate`, 162 ms on `petalreach`, against a median of 34 ms.
-- **Abrupt release** (the last 5 ms within 30 dB of active RMS while the last sample is low): `score-tick-1`, `hand-raised-0`, `hand-raised-1`, `dial-turn-2`, `stretching-2`.
+- **Abrupt release** (the last 5 ms within 30 dB of active RMS while the last sample is low): `score-tick-1`, `hand-raised-0`, `hand-raised-1`, `dial-turn-2`, `stretching-2`. dial-turn-2 cleared after its 128 kb/s re-encode.
 - **Loop steps inside the loop's own range:**
   - `land-line-0`: 6.38 dB step against an interior p95 of 5.45 dB.
   - `rope-circle-0.wav`: 11.2 against 11.76.
   - `rope-circle-2.wav`: 7.52 against 10.93.
 - **Near duplicates:** `ridge-0-0`/`ridge-0-1` (similarity 0.989) and `station-3-0`/`station-3-1` (0.990). Each pair is two takes of one material pose, so this is plausibly intended.
-- **Mixed formats in the bank:** 64 and 96 kb/s mp3, plus 16-bit WAV.
+- **Mixed formats in the bank:** 64, 96 and 128 kb/s mp3, plus 16-bit WAV.
 
 ## Proposed polish (not applied; needs a listen and production processing)
 
 1. **Meridian mono.** The negative correlation across the whole track points to a polarity-inverted or very wide layer. On a single phone speaker, the mix loses 5 dB and whatever sits in the side channel.
    - Check the stems for a flipped layer.
    - Otherwise narrow the low and mid side. The target is correlation ≥ 0 and fold-down better than −3 dB.
-2. **Fade-in on the 7 hard starts.** `audio/studio.py` `extract()` cuts at the threshold minus 134 samples and applies no fade-in. A 1–2 ms raised-cosine fade-in there fixes this and future renders.
-3. **DC.** Apply a 10–20 Hz high-pass before the encode, in the same studio edit and for the two `rope-circle` WAVs. After re-encoding, all 10 should read |DC| ≤ 0.001.
+2. **Hard starts: done differently.** The masters already rise from 0.0. The fault was MP3 pre-echo, and it is fixed in the bank builder's encode step (128 kb/s for the 7 affected one-shots), not by a fade.
+3. **DC.** Frostveil: a 5 Hz high-pass on the master before its render (recipe in `docs/audio-repair.md`). For the 9 bank files, a 10 Hz subsonic filter exists as a candidate only. On camera-dive and rope-circle its cost is larger than the defect: rope-circle-0 would exceed −1 dBTP.
 4. **Music LRA.** If Cloudbreak, Emberfall and Frostveil swell more than intended under play, gentle upward compression of their quiet passages would move their LRA towards the 5.5–8.2 LU of the rest. Whether the dynamics are intended is a creative call.
 5. **Music heads and tails.** Trim the 216 ms and 162 ms leads if the score should land on cue. Also check the 2.5 s tail of `garden-gate` against the 48 s rest in `src/score.ts`.
 6. **Take spread.** Level-match the `vault-opens` takes to within 3 dB, and the material takes if their differences are not performance.
@@ -137,7 +183,8 @@ Material cues are exempt from the late-start rule. `audio/<realm>.py` places the
 |---|---|
 | True peak | > −1 dBTP |
 | Clipping | any sample ≥ 32767/32768 |
-| DC | \|DC\| > 0.001 |
+| DC | \|mean\| > 0.001 and (0 Hz line ≥ 10 dB, or file < 150 ms, or \|mean\| > 0.01) |
+| Subsonic note | > 5 % of non-DC energy below 20 Hz |
 | One-shot lead | > 25 ms |
 | Hard edge | first or last sample within 30 dB of the peak |
 | Mono fold-down | < −3 dB |
@@ -148,6 +195,10 @@ Material cues are exempt from the late-start rule. `audio/<realm>.py` places the
 - Each rule is a named constant at the top of the tool.
 - Measurements are taken on decoded audio, so an mp3 decoder's padding and overs are included.
 - Onsets, noise floor and the near-duplicate fingerprint are heuristics. Use them to point at a file, not to sign it off.
+- **DC limit.** An offset smaller than strong infrasonic swings cannot be separated from them in a short file. Measured on synthetic cues with ±0.05 swings at 3–13 Hz:
+  - an offset of 0.004 is detected at 5 s (line 29.1 dB) but not at 0.3–1.5 s;
+  - an offset of 0.01 is detected from 0.53 s upward.
+  Such files are still listed as `mean from infrasonic content`, and a mean above 0.01 is always a defect. A clean offset of 0.003 reads 35–60 dB at 0.3–5 s.
 - The tests cover:
   - the published 48 kHz K-weighting coefficients;
   - the BS.1770 and EBU 3341 sine levels (−3.01 LUFS and −23.0 LUFS);
@@ -155,6 +206,7 @@ Material cues are exempt from the late-start rule. `audio/<realm>.py` places the
   - the EBU 3342 10 LU step case;
   - intersample peaks;
   - crest, DC, clipping, spectrum, onsets, floor and lead;
+  - the DC line rule: steady offsets (in one-shots, loops and one stereo channel), the short-file fallback, offsets under infrasonic programme, the hard cap, the infrasonic and subsonic notes, and the unchanged thresholds;
   - stereo correlation and fold-down;
   - seam, edge, duplicate and mono rules;
   - an end-to-end FFmpeg census of a small tree;

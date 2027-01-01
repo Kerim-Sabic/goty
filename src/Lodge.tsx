@@ -139,7 +139,10 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
       <T color={ready?ink:white} size={16} style={{textAlign:'left'}}>Outfit chest</T>
       <T color={ready?ink:'#BED0E7'} size={15} style={{textAlign:'left'}}>{chestNote}</T>
      </View>
-     <Pic name="icons/back" size={21} style={{transform:[{rotate:'180deg'}]}}/>
+     <View style={{...center,width:21,height:21}}>
+      <View style={{width:12,height:12,borderRadius:1.5,borderTopWidth:3,borderRightWidth:3,
+       borderColor:ready?ink:'#E2F2FF',transform:[{rotate:'45deg'}]}}/>
+     </View>
     </View>
    </Tap>:null}
    {wide?<Option icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>:<>
@@ -229,7 +232,8 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
  const n=playing&&(reduced||calm)?26:Math.min(26,Math.floor(t*27))
  const p=calm||reduced?1:Math.min(1,Math.max(0,(t*27-12)/9))
  const ease=1-(1-p)**3
- const item=(36+198*ease)*width/650
+ // Keep the feet at the lip of the chest as the outfit comes forward.
+ const item=(36+230*ease)*width/650
  useEffect(()=>{
    if(!playing)return
    if(reduced||calm){fx('level-up');return}
@@ -239,13 +243,13 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
  const chest=<View style={{width,height:width}}>
       {!playing||n===26?<Pic name={playing?'treasure/open':'treasure/closed'} size={width}/>:null}
       {!calm&&!reduced&&[0,1,2].map(page=><Frame key={page} name={'treasure/reveal-'+page} size={width} columns={3} rows={3} index={n%9} style={{position:'absolute',opacity:playing&&n<26&&Math.floor(n/9)===page?1:0}}/>)}
-      {prize&&n>=12&&<Pic name={heroPic(prize.role,prize.skin)} size={item} style={{position:'absolute',left:(318+22*ease)*width/650-item/2,top:(361-159*ease-19*Math.sin(Math.PI*p))*width/650-item/2}}/>}
+      {prize&&n>=12&&<Pic name={heroPic(prize.role,prize.skin)} size={item} style={{position:'absolute',left:(318+22*ease)*width/650-item/2,top:(361-175*ease-19*Math.sin(Math.PI*p))*width/650-item/2}}/>}
     </View>
  const name=<>
-  <T color={gold} title size={small?15:18}>{playing?'YOURS TO KEEP':'FREE REWARD'}</T>
-  <T color={white} title size={small?19:h<690?23:30}>{prize?outfits[prize.skin]+' '+cap(prize.role):save.opened<12?'Win a new outfit':'Collection complete'}</T>
+  <T color={playing?'#86F1D7':'#FFDA80'} title size={15} style={{letterSpacing:.6}}>{playing?'YOURS TO KEEP':'FREE REWARD'}</T>
+  <T color="#FFF9EB" title size={small?19:h<690?23:30}>{prize?outfits[prize.skin]+' '+cap(prize.role):save.opened<12?'Win a new outfit':'Collection complete'}</T>
  </>
- const note=<T color={white} size={small?15:18}>{playing?'Added to your wardrobe':prize?'This exact outfit is inside.':save.opened<12?'Play '+(3-save.rounds%3)+' more to unlock it.':'All twelve earned outfits are yours.'}</T>
+ const note=<T color="#DCEBFF" size={small?15:h<690?16:18}>{playing?'Added to your wardrobe':prize?'This exact outfit is inside.':save.opened<12?'Play '+(3-save.rounds%3)+' more to unlock it.':'All twelve earned outfits are yours.'}</T>
  const actions=<>
   {playing&&n===26&&save.opened===1&&save.rounds>=3&&!save.owned.includes('starter')&&<Tap testID="chest-try" face="blue" label="Try First Flight" style={{minHeight:small?44:50,marginHorizontal:wide?0:h<690?12:20}}
    onPress={()=>go('Try/starter')}>
@@ -263,14 +267,19 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
     set({opened,heroSkins});begin(prize)
   }}/>
  </>
+ // Anchor the window of bright sky to the art, even when the name wraps.
+ const shade='#091931BF'
  return <View style={{flex:1,backgroundColor:navy}}>
-  <SkyWorld world={4} flight={false}/><LinearGradient colors={['#0D203B44','#0D203B25',navy]} style={fill}/>
+  <SkyWorld world={4} flight={false}/><LinearGradient colors={['#0D203B44','#0D203B18',navy]} style={fill}/>
   {wide?<View style={{flex:1,flexDirection:'row'}}>
    <View style={{width:'47%'}}>
-    <View style={{...row,paddingHorizontal:5}}>
+    <View style={{...row,paddingHorizontal:5,backgroundColor:shade}}>
      <Back onPress={()=>go('Hero')}/><T title size={17} color={white} style={{flex:1}}>Outfit chest</T>
     </View>
-    <View style={{flex:1,...center}}>{chest}</View>
+    <View style={{flex:1,...center}}>
+     <LinearGradient colors={[shade,'#09193100']} style={{position:'absolute',top:0,width:'100%',height:'35%'}}/>
+     {chest}
+    </View>
    </View>
    <View style={{flex:1,backgroundColor:'#081B38CD',padding:small?6:12,gap:small?4:8}}>
     <ScrollView bounces={false} contentContainerStyle={{flexGrow:1,justifyContent:'center',gap:small?4:8}}>
@@ -280,13 +289,21 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
     {actions}
    </View>
   </View>:<>
-   <Titlebar label="Outfit chest" back={()=>go('Hero')}/>
-   <ScrollView contentContainerStyle={{...center,flexGrow:1,paddingHorizontal:8}}>
-    {name}
-    {chest}
-    {note}
+   <View style={{...row,paddingHorizontal:10,minHeight:h<690?52:64,backgroundColor:shade}}>
+    <Back onPress={()=>go('Hero')}/><T title color="#DCEBFF" size={w<355?18:21} style={{flex:1}}>Outfit chest</T>
+    <View style={{width:44}}/>
+   </View>
+   <ScrollView bounces={false} contentContainerStyle={{flexGrow:1}}>
+    <View style={{...center,backgroundColor:shade,paddingHorizontal:8,paddingTop:Math.max(4,(h-width-(h<690?285:340))*.5),gap:4}}>
+     {name}
+    </View>
+    <View style={center}>
+     <LinearGradient colors={[shade,'#09193100','#09193100',shade]} locations={[0,.36,.68,1]} style={fill}/>
+     {chest}
+    </View>
+    <View style={{...center,backgroundColor:shade,flexGrow:1,padding:8}}>{note}</View>
    </ScrollView>
-   {actions}
+   <View style={{backgroundColor:shade}}>{actions}</View>
   </>}
  </View>
 }

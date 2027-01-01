@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {Animated,View,Pressable,ScrollView,Platform,Linking} from 'react-native'
 import {translate} from './words'
 import type {Save} from '../packages/game-core/progress'
-import {T,Tap,CTA,spread,center,row,gold,useScreen} from './ui'
+import {T,Tap,CTA,spread,center,row,fill,gold,useScreen} from './ui'
 import {navy} from './Chrome'
 import {Titlebar,Option,type Hub} from './Lodge'
 import {Account} from './Account'
@@ -37,9 +37,9 @@ const consentCopy={
 // checked state, focus stop and accessibility announcement.
 type SettingProps={
  id:string,label:string,value:boolean,disabled?:boolean,hint?:string,
- change:(next:boolean)=>void,children?:React.ReactNode
+ silent?:boolean,change:(next:boolean)=>void,children?:React.ReactNode
 }
-function Setting({id,label,value,change,disabled=false,hint,children}:SettingProps){
+function Setting({id,label,value,change,disabled=false,silent=false,hint,children}:SettingProps){
  const {reduced,calm,tap}=useScreen(),still=reduced||calm
  const [focus,highlight]=useState(false)
  const slide=useRef<Animated.Value|null>(null)
@@ -51,9 +51,9 @@ function Setting({id,label,value,change,disabled=false,hint,children}:SettingPro
   motion.start()
   return ()=>motion.stop()
  },[offset,still,value])
- const toggle=()=>{if(!disabled){tap();change(!value)}}
+ const toggle=()=>{if(!disabled){if(!silent)tap('key-toggle');change(!value)}}
  // RN Web handles Enter on switches, but reserves Space for buttons.
- return <Pressable onKeyDown={event=>{
+ return <Pressable android_disableSound onKeyDown={event=>{
    if(Platform.OS==='web'&&event.nativeEvent.key===' '&&!event.defaultPrevented){
     event.preventDefault();if(!event.nativeEvent.repeat)toggle()
    }
@@ -68,10 +68,10 @@ function Setting({id,label,value,change,disabled=false,hint,children}:SettingPro
     <T verbatim color={ivory} size={17} style={{textAlign:'left'}}>{label}</T>
     {children}
    </View>
-   <View pointerEvents="none" style={{width:56,height:32,borderRadius:16,justifyContent:'center',backgroundColor:value?mint:'#516989'}}>
-    {value?<View style={{marginLeft:13,width:2,height:10,borderRadius:1,backgroundColor:'#142038'}}/>:
+   <View pointerEvents="none" style={{width:56,height:32,borderRadius:16,justifyContent:'center',backgroundColor:disabled?'#152741':value?mint:'#516989'}}>
+    {disabled?<View style={{...fill,borderRadius:16,borderWidth:1,borderStyle:'dashed',borderColor:'#AAC3DA'}}/>:value?<View style={{marginLeft:13,width:2,height:10,borderRadius:1,backgroundColor:'#142038'}}/>:
       <View style={{alignSelf:'flex-end',marginRight:9,width:10,height:10,borderRadius:5,borderWidth:2,borderColor:ivory}}/>}
-    <Animated.View style={{position:'absolute',left:4,width:24,height:24,borderRadius:12,backgroundColor:value?'#142038':ivory,
+    <Animated.View style={{position:'absolute',left:4,width:24,height:24,borderRadius:12,backgroundColor:disabled?'#91A7BD':value?'#142038':ivory,
       transform:[{translateX:still?(value?24:0):offset},{scale:pressed&&!still?.91:1}]}}/>
    </View>
   </>}
@@ -130,7 +130,7 @@ export function Settings({save,set,patchSettings,go,back,restore,manage,initialA
    }
  }
  const mapStyle=wide?{minHeight:44}:account?{margin:small?10:17}:{marginHorizontal:small?12:17,marginVertical:10}
- const mapAction=<CTA style={mapStyle} size={wide?17:small?21:24} label="Back to map" testID="back-map" onPress={()=>go('Map')}/>
+ const mapAction=<CTA feedback="back" style={mapStyle} size={wide?17:small?21:24} label="Back to map" testID="back-map" onPress={()=>go('Map')}/>
  return <View style={{flex:1,backgroundColor:account?navy:'#101E39'}}>
   <Titlebar label={account?manage?'Manage account':'Save your land':'Settings'} back={()=>account&&!initialAccount&&!manage?open(false):back()} tail={wide?mapAction:undefined}/>
   <ScrollView contentContainerStyle={{paddingHorizontal:small?12:17,paddingVertical:account&&!small?12:5,gap:10}} keyboardShouldPersistTaps="handled">
@@ -141,7 +141,7 @@ export function Settings({save,set,patchSettings,go,back,restore,manage,initialA
        {keys.map((k,i)=><React.Fragment key={k}>
        {i>0&&<View style={{height:1,marginHorizontal:13,backgroundColor:'#BDD1E91F'}}/>}
        <Setting
-        label={translate(save.locale,labels[k])} id={'toggle-'+k} value={save.settings[k]||k==='alerts'&&enabling}
+        silent={k==='sound'} label={translate(save.locale,labels[k])} id={'toggle-'+k} value={save.settings[k]||k==='alerts'&&enabling}
         disabled={k==='alerts'&&save.settings.calm} change={v=>change(k,v)}
         hint={k==='calm'?translate(save.locale,'No notifications, streaks or timers'):undefined}>
         {k==='calm'&&<T color={slate} size={15} style={{textAlign:'left'}}>No notifications, streaks or timers</T>}
@@ -156,7 +156,7 @@ export function Settings({save,set,patchSettings,go,back,restore,manage,initialA
      <Heading label={translate(save.locale,'Puzzle language')}/>
      <View style={{...spread,flexWrap:'wrap',rowGap:7}}>
       {(Object.keys(languages) as (keyof typeof languages)[]).map(k=>
-       <Tap key={k} verbatim label={languages[k]} selected={k===save.locale} face={k===save.locale?'blue':'slate'}
+       <Tap key={k} feedback="mode" quiet={k===save.locale} verbatim label={languages[k]} selected={k===save.locale} face={k===save.locale?'blue':'slate'}
         style={{...center,width:'49%',minHeight:48,paddingHorizontal:6}}
         onPress={()=>void chooseLanguage(k)}>
         <View style={{...row,gap:6}}>

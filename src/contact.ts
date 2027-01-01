@@ -1,5 +1,60 @@
 // Literal resources for Metro. Levels and source hashes live in audio/contact.json and audio/rail.json.
 export const contact:Record<string,number[]>={
+ 'key-soft':[
+  require('../assets/contact/key-soft-0.mp3'),
+  require('../assets/contact/key-soft-1.mp3'),
+  require('../assets/contact/key-soft-2.mp3')
+ ],
+ 'key-primary':[
+  require('../assets/contact/key-primary-0.mp3'),
+  require('../assets/contact/key-primary-1.mp3'),
+  require('../assets/contact/key-primary-2.mp3')
+ ],
+ 'key-card':[
+  require('../assets/contact/key-card-0.mp3'),
+  require('../assets/contact/key-card-1.mp3'),
+  require('../assets/contact/key-card-2.mp3')
+ ],
+ 'key-mode':[
+  require('../assets/contact/key-mode-0.mp3'),
+  require('../assets/contact/key-mode-1.mp3'),
+  require('../assets/contact/key-mode-2.mp3')
+ ],
+ 'key-info':[
+  require('../assets/contact/key-info-0.mp3'),
+  require('../assets/contact/key-info-1.mp3'),
+  require('../assets/contact/key-info-2.mp3')
+ ],
+ 'key-clasp':[
+  require('../assets/contact/key-clasp-0.mp3'),
+  require('../assets/contact/key-clasp-1.mp3'),
+  require('../assets/contact/key-clasp-2.mp3')
+ ],
+ 'key-plot':[
+  require('../assets/contact/key-plot-0.mp3'),
+  require('../assets/contact/key-plot-1.mp3'),
+  require('../assets/contact/key-plot-2.mp3')
+ ],
+ 'key-review':[
+  require('../assets/contact/key-review-0.mp3'),
+  require('../assets/contact/key-review-1.mp3'),
+  require('../assets/contact/key-review-2.mp3')
+ ],
+ 'key-dismiss':[
+  require('../assets/contact/key-dismiss-0.mp3'),
+  require('../assets/contact/key-dismiss-1.mp3'),
+  require('../assets/contact/key-dismiss-2.mp3')
+ ],
+ 'key-toggle':[
+  require('../assets/contact/key-toggle-0.mp3'),
+  require('../assets/contact/key-toggle-1.mp3'),
+  require('../assets/contact/key-toggle-2.mp3')
+ ],
+ 'key-social':[
+  require('../assets/contact/key-social-0.mp3'),
+  require('../assets/contact/key-social-1.mp3'),
+  require('../assets/contact/key-social-2.mp3')
+ ],
  'rope-knot':[
   require('../assets/contact/rope-knot-0.mp3'),
   require('../assets/contact/rope-knot-1.mp3'),
@@ -62,6 +117,17 @@ export const contact:Record<string,number[]>={
  ],
 }
 export const contactGain:Record<string,number>={
+ 'key-soft':0.45,
+ 'key-primary':0.53,
+ 'key-card':0.51,
+ 'key-mode':0.5,
+ 'key-info':0.49,
+ 'key-clasp':0.5,
+ 'key-plot':0.44,
+ 'key-review':0.49,
+ 'key-dismiss':0.47,
+ 'key-toggle':0.48,
+ 'key-social':0.5,
  'rope-knot':0.46,
  'rail-tick':0.20,
  'nav-map':0.57,

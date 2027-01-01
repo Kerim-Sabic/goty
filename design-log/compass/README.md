@@ -1,5 +1,7 @@
 # Compass · personal island
 
+[Watch the 52-second comparison with sound](controls.mp4). The same actions run in the earlier build and again from 25.9 s with the new controls. The normal and rapid navigation sequences start at 4.8 s and 8.3 s in the first take and at 30.7 s and 34.3 s in the second. Both use captured Chromium audio with [matched loudness](../../docs/audio-production.md). The source sessions are 8590 and 8599. Later changes to the shop and Season selector and to interrupted Lockpick dives are outside that recording.
+
 Two new guest visits at each size. Each player added a centimetre and locked the opening estimate. The scores, realm and progression agree. Idle poses vary. Left is the previous interface from 8588. Right is 8594 with the new counters, score switch and navigation.
 
 | English · 390 × 844 | Revised |

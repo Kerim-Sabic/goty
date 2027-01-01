@@ -2,9 +2,9 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2027-01-01 04:42:14 UTC · Wall time elapsed 16h 10m · Remaining 31h 50m
+Checkpoint 2027-01-01 05:17:18 UTC · Wall time elapsed 16h 45m · Remaining 31h 15m
 
-All eight games have new play or practice work on development. Verified pushes include `2aed7fd`, `eb85d23` and `d96108d`. [Contextual scores](docs/island-markers.md) expose all thresholds on demand. [Music fades](docs/score-envelope.md) were checked with blocked JavaScript. [January listening and budget](docs/audio-production.md) records 2,365 credits spent, no open reservations and three private theme studies. Only the lead may generate. The new limit of 1,000,000 additional credits is subject to the verified available balance and rights. No purchases or paid overages. The second navigation and acoustic comparison are in progress.
+All eight games have new play or practice work on development. Verified pushes include `2aed7fd`, `eb85d23` `d96108d` and `d5e026d`. [Contextual scores](docs/island-markers.md) expose all thresholds on demand. [Music fades](docs/score-envelope.md) were checked with blocked JavaScript. [January listening and budget](docs/audio-production.md) records 3,265 credits spent, no open reservations and four private theme studies. Only the lead may generate. The new limit of 1,000,000 additional credits is subject to the verified available balance and rights. No purchases or paid overages. [Watch the recorded comparison](design-log/compass/controls.mp4). All 281 shipped audio files passed the measured release checks, with listening notes to follow up. Character reactions, environment variation and the next native and web candidate remain in progress.
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 

@@ -9,12 +9,16 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import array
 import concurrent.futures
 import datetime as dt
+import hashlib
 import json
+import math
 import os
 import sys
 import time
+import wave
 from typing import Any
 
 # Ensure sibling modules import cleanly regardless of caller cwd.
@@ -49,6 +53,129 @@ def _oneshot_profile(sound_id: str) -> dict[str, Any]:
     if sound_id in _HERO_PAYOFF_IDS:
         return {"target_rms_dbfs": -16.0, "target_peak_dbfs": -1.8, "highpass_hz": 0, "preserve_opening": sound_id == "nobody"}
     return {"target_rms_dbfs": -18.0, "target_peak_dbfs": -2.8, "highpass_hz": 0, "preserve_opening": False}
+
+
+# MP3 pre-echo guard (docs/audio-repair.md). When a one-shot's attack sits inside the first
+# MP3 granule, a 96 kb/s encode can put the attack onto the first decoded sample: a step
+# from silence. If the decoded first sample is within 30 dB of the decoded peak, the same
+# master is encoded once more at 128 kb/s. The master itself is never altered.
+PRE_ECHO_EDGE_DB = -30.0
+PRE_ECHO_KBPS = 128
+
+
+def _first_sample_rel_peak_db(path: str) -> float:
+    from ffmpeg_ops import read_pcm_f32
+    pcm = read_pcm_f32(path)
+    peak = max((abs(v) for v in pcm), default=0.0)
+    if not pcm or peak <= 0:
+        return float("-inf")
+    return 20.0 * math.log10(max(abs(pcm[0]), 1e-12) / peak)
+
+
+def _encode_one_shot(proc_wav: str, out_path: str, bitrate: int) -> tuple[int, str | None]:
+    """Encode a one-shot MP3; returns (bitrate used, encode rule applied or None)."""
+    encode_delivery(proc_wav, out_path, "mp3", bitrate_kbps=bitrate)
+    if bitrate < PRE_ECHO_KBPS and _first_sample_rel_peak_db(out_path) > PRE_ECHO_EDGE_DB:
+        encode_delivery(proc_wav, out_path, "mp3", bitrate_kbps=PRE_ECHO_KBPS)
+        return PRE_ECHO_KBPS, f"pre-echo {bitrate}->{PRE_ECHO_KBPS} kb/s"
+    return bitrate, None
+
+
+# Approved offset removal (docs/audio-repair.md). Keyed by the SHA-256 of the exact studio
+# master (.cache/audio-final/proc after take levelling), so a rebuilt or reselected take is
+# never filtered by accident. A zero-phase 2nd-order Butterworth high-pass at 5 Hz removes the
+# steady offset; its correction fades in and out over 10 ms so the first and last samples stay
+# the master's. Everything above 20 Hz is unchanged to below -90 dB.
+OFFSET_FIX = {
+    "0af0d66834d52e4c3f08f1a68c51e417b028d3e016b2f23e1375504e34dec8e4": 5.0,  # hex-under-attack take 0 (variation 1)
+    "b11ad261edc7d91c4183af40005cc434cee50fcebe003d63350445de270e2a34": 5.0,  # hex-under-attack take 2 (variation 2)
+}
+OFFSET_TAPER_MS = 10.0
+
+
+def _sha256_file(path: str) -> str:
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def _highpass_biquad(fc: float, sr: int = SR) -> tuple[list[float], list[float]]:
+    """2nd-order Butterworth high-pass, bilinear transform with prewarping."""
+    k = math.tan(math.pi * fc / sr)
+    norm = 1.0 / (1.0 + math.sqrt(2.0) * k + k * k)
+    return [norm, -2.0 * norm, norm], [1.0, 2.0 * (k * k - 1.0) * norm, (1.0 - math.sqrt(2.0) * k + k * k) * norm]
+
+
+def _biquad(x: list[float], b: list[float], a: list[float]) -> list[float]:
+    z1 = z2 = 0.0
+    out = []
+    b0, b1, b2 = b
+    _, a1, a2 = a
+    for v in x:
+        y = b0 * v + z1
+        z1 = b1 * v - a1 * y + z2
+        z2 = b2 * v - a2 * y
+        out.append(y)
+    return out
+
+
+def _remove_offset(samples: list[float], fc: float, sr: int = SR) -> list[float]:
+    """Zero-phase high-pass (forward and backward, zero-padded by one second of silence),
+    applied as a correction that is tapered to zero over OFFSET_TAPER_MS at both ends."""
+    b, a = _highpass_biquad(fc, sr)
+    pad = [0.0] * sr
+    y = _biquad(pad + list(samples) + pad, b, a)
+    y = _biquad(y[::-1], b, a)[::-1][sr:sr + len(samples)]
+    n = len(samples)
+    k = min(n // 2, int(sr * OFFSET_TAPER_MS / 1000))
+    out = []
+    for i, (v, w) in enumerate(zip(samples, y)):
+        t = 1.0
+        if i < k:
+            t = math.sin(math.pi / 2 * i / k) ** 2
+        elif i >= n - k:
+            t = math.sin(math.pi / 2 * (n - 1 - i) / k) ** 2
+        out.append(v + (w - v) * t)
+    return out
+
+
+def _read_pcm16(path: str) -> list[float]:
+    with wave.open(path) as w:
+        if w.getnchannels() != 1 or w.getsampwidth() != 2:
+            raise ValueError(f"{path}: expected 16-bit mono PCM")
+        pcm = array.array("h", w.readframes(w.getnframes()))
+    if sys.byteorder != "little":
+        pcm.byteswap()
+    return [v / 32768.0 for v in pcm]
+
+
+def _write_pcm16(path: str, samples: list[float], sr: int = SR) -> None:
+    """Same full-scale convention as the studio masters (x * 32768), so gain is unchanged."""
+    pcm = array.array("h", (max(-32768, min(32767, int(round(v * 32768.0)))) for v in samples))
+    if sys.byteorder != "little":
+        pcm.byteswap()
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(pcm.tobytes())
+
+
+def _deliver_one_shot(proc_wav: str, out_path: str, bitrate: int, work_dir: str | None = None) -> tuple[int, str | None]:
+    """Approved offset removal (by master hash), then the one-shot MP3 encode with its
+    pre-echo guard. Returns (bitrate used, encode rules applied or None)."""
+    rules = []
+    src = proc_wav
+    hz = OFFSET_FIX.get(_sha256_file(proc_wav))
+    if hz:
+        name = os.path.basename(proc_wav)[:-4] + ".offset.wav"
+        src = os.path.join(work_dir or os.path.dirname(os.path.abspath(proc_wav)), name)
+        _write_pcm16(src, _remove_offset(_read_pcm16(proc_wav), hz))
+        rules.append(f"offset removal {hz:g} Hz")
+    used, rule = _encode_one_shot(src, out_path, bitrate)
+    if rule:
+        rules.append(rule)
+    return used, "; ".join(rules) or None
 
 
 def _loop_format_and_bitrate(sound_id: str, spec: dict[str, Any], short_loop_format: str) -> tuple[str, int]:
@@ -217,19 +344,25 @@ def _build_one_id(
     for var_idx, cand in enumerate(selected):
         filename = f"{sound_id}-{var_idx}.{codec}"
         out_path = os.path.join(args.out_dir, filename)
-        encode_delivery(cand["proc_wav"], out_path, codec, bitrate_kbps=bitrate)
+        used, rule = bitrate, None
+        if codec == "mp3" and not is_loop:
+            used, rule = _deliver_one_shot(cand["proc_wav"], out_path, bitrate)
+        else:
+            encode_delivery(cand["proc_wav"], out_path, codec, bitrate_kbps=bitrate)
         final_metrics = measure_audio(out_path, is_loop=is_loop)
         shipped.append({
             "variation": var_idx,
             "take_idx": cand["take_idx"],
             "file": filename,
             "codec": codec,
-            "bitrate_kbps": bitrate if codec == "mp3" else None,
+            "bitrate_kbps": used if codec == "mp3" else None,
             "bytes": os.path.getsize(out_path),
             "score": cand["score"],
             "loudness_mode": cand["proc_metrics"].get("loudness_mode"),
             "metrics": final_metrics,
         })
+        if rule:
+            shipped[-1]["encode_rule"] = rule
 
     return {
         "id": sound_id,

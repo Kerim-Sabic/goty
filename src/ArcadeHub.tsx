@@ -1,9 +1,10 @@
-import React,{useLayoutEffect,useRef,useState} from 'react'
-import {View,ScrollView} from 'react-native'
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {AppState,View,ScrollView} from 'react-native'
+import {varietyWeek} from './varietyWeek'
 import {LinearGradient} from 'expo-linear-gradient'
 import {ids,utcDate,type Mode,type GameId} from '../packages/game-core/common'
 import {gameRank,heroLevel,rankCosts,ranks} from '../packages/game-core/progress'
-import {T,Tap,CTA,Pic,IconFace,ArrowFace,ink,row,center,spread,fill,useScreen} from './ui'
+import {T,Tap,CTA,Segment,segmentPalette,Pic,IconFace,ArrowFace,ink,row,center,spread,fill,useScreen} from './ui'
 import {staffText} from './StaffCopy'
 import {precisionText} from './PrecisionCopy'
 import {ArcadeDisplay,gameProps,TerraceBase} from './ArcadeDisplay'
@@ -50,6 +51,16 @@ function GamePreview({game,world,edge}:{game:GameId,world:number,edge:(d:number)
 export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
  const [chosen,pick]=useState(initial)
  const [mode,select]=useState<Mode>('endless')
+ const [todayUTC,refreshDay]=useState(()=>Math.floor(Date.now()/86400000))
+ // Weeks switch at midnight UTC. Re-evaluate after suspension even when
+ // an idle tab slept through the timer.
+ useEffect(()=>{
+   const update=()=>refreshDay(Math.floor(Date.now()/86400000))
+   const timer=setTimeout(update,Math.max(0,(todayUTC+1)*86400000-Date.now()+50))
+   const sub=AppState.addEventListener('change',state=>{if(state==='active')update()})
+   return ()=>{clearTimeout(timer);sub.remove()}
+ },[todayUTC])
+ const tip=varietyWeek(save,chosen,mode,titles)
  const [alt,choose]=useState(false)
  const {w,h,large}=useScreen(),short=h<740,compact=h<670||h<745&&large
  const list=ids.filter(id=>!!games[id])
@@ -78,20 +89,20 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
  const used=status?(today?.state==='done'?today.score??-1:undefined):save.daily[utcDate()+'/'+chosen]
  const done=mode==='daily'&&used!==undefined
  const label=done?'Play endless':mode==='war'?'Find a hex':mode==='duel'?live?'Duel room':'Set a challenge':mode==='daily'?today?.state==='started'?'Resume daily':'Play today’s round':'Play endless'
- const settings=<Tap label="Settings" onPress={()=>go('Settings')} style={center}><IconFace><Pic name="icons/gear" size={30}/></IconFace></Tap>
- const events=<Tap label="Events" testID="play-events" onPress={()=>go('Events')}
+ const settings=<Tap feedback="inspect" label="Settings" onPress={()=>go('Settings')} style={center}><IconFace><Pic name="icons/gear" size={30}/></IconFace></Tap>
+ const events=<Tap feedback="collection" label="Events" testID="play-events" onPress={()=>go('Events')}
    style={wide?center:{...center,position:'absolute',top:h<730?3:12,right:58,width:44,height:44}}>
    <IconFace><Pic name="icons/banner" size={27}/></IconFace>
  </Tap>
- const edge=(d:number)=><Tap label={d<0?'Previous game':'Next game'} onPress={()=>navigate(d)} style={center}>
+ const edge=(d:number)=><Tap feedback="carousel" label={d<0?'Previous game':'Next game'} onPress={()=>navigate(d)} style={center}>
   <ArrowFace size={38} forward={d===1}/>
  </Tap>
  const start=()=>launch(chosen,done?'endless':mode,mode==='endless'&&alt?(chosen==='nobody'?'day':'four'):undefined)
- const launchButton=wide?<Tap raised face="gold" label={label} testID="launch" onPress={start}
+ const launchButton=wide?<Tap raised face="gold" label={label} feedback={mode==='duel'?'social':mode==='war'?'plot':'launch'} testID="launch" onPress={start}
    style={{...center,minHeight:h<260?46:56,paddingHorizontal:5}}>
    <T title size={mode==='daily'&&!done?15:19} color={ink}>{label}</T>
- </Tap>:<CTA label={label} size={smallLobby&&live?(mode==='daily'&&!done?17:21):24} testID="launch" onPress={start}/>
- const party=live&&friends?<Tap label="Play with friends" testID="play-room" onPress={()=>friends(chosen)}
+ </Tap>:<CTA label={label} size={smallLobby&&live?(mode==='daily'&&!done?17:21):24} feedback={mode==='duel'?'social':mode==='war'?'plot':'launch'} testID="launch" onPress={start}/>
+ const party=live&&friends?<Tap label="Play with friends" feedback="social" testID="play-room" onPress={()=>friends(chosen)}
   style={{...center,minHeight:wide?(h<260?44:56):smallLobby?64:48,paddingHorizontal:smallLobby?0:13,
     ...(smallLobby?{backgroundColor:blue,borderRadius:14,borderWidth:1,borderColor:glint}:{})}}>
   <View style={wide?{...center,width:60}:smallLobby?{...center,width:59,paddingVertical:5}:{...row,gap:6}}>
@@ -109,7 +120,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
  const picks=<ScrollView horizontal ref={strip} scrollEnabled={overflow} showsHorizontalScrollIndicator={false}
        testID="game-strip" style={{width:wide?railWidth:undefined,marginHorizontal:wide?0:-10,flexGrow:0,flexShrink:0,height:itemWidth+(wide?0:4)}}
        contentContainerStyle={{...row,flexGrow:1}}>
-       {list.map((id,i)=><Tap label={titles[id]} testID={'pick-'+id} selected={id===chosen} key={id} feedback="confirm" style={{width:itemWidth}}
+       {list.map((id,i)=><Tap label={tip?.game===id?tip.hint:titles[id]} verbatim={tip?.game===id} testID={'pick-'+id} selected={id===chosen} key={id} quiet={id===chosen&&!alt} feedback="game" style={{width:itemWidth}}
          onFocus={overflow?()=>{
            // Tab should reveal the full target without changing the chosen game or moving a pointer press.
            if(typeof document!=='undefined'&&document.activeElement?.matches(':focus-visible'))revealPick(i)
@@ -119,22 +130,14 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
            {id===chosen&&<View pointerEvents="none" style={{...fill,margin:2,borderRadius:13,
              backgroundColor:'#224459',borderWidth:1,borderColor:'#66E4CE66'}}/>}
            <Pic name={gameProps[id]} size={itemWidth*(id===chosen?.82:.7)} style={{opacity:id===chosen?1:.84}}/>
+           {tip?.game===id&&<View testID="variety-pip" pointerEvents="none" style={{position:'absolute',top:2,right:2,width:12,height:12,borderRadius:6,backgroundColor:accent,borderWidth:2,borderColor:navy}}/>}
            {id===chosen&&<View style={{position:'absolute',bottom:1,width:'42%',height:3,borderRadius:2,backgroundColor:accent}}/>}
          </View>
        </Tap>)}
      </ScrollView>
- const challenges=<View style={{...row,backgroundColor:well,borderRadius:15,marginHorizontal:wide?0:compact?-2:6}}>
-   {modes.map(k=>{
-     const active=mode===k
-     return <Tap key={k} label={cap(k)} testID={'mode-'+k} selected={active} onPress={()=>select(k)}
-       style={{...center,flex:k==='endless'?1.38:k==='daily'?1.15:k==='duel'?1:.8,borderRadius:13}}>
-       <View style={{...center,minHeight:44}}>
-         {active&&<View pointerEvents="none" style={{...fill,margin:3,borderRadius:12,backgroundColor:blue,
-           borderWidth:1,borderColor:glint}}/>}
-         <T title={active} color={active?accent:slate} size={15}>{cap(k)}</T>
-       </View>
-     </Tap>
-   })}
+ const challenges=<View style={{...row,backgroundColor:segmentPalette.track,borderRadius:15,marginHorizontal:wide?0:compact?-2:6}}>
+   {modes.map(k=><Segment key={k} label={cap(k)} testID={'mode-'+k} active={mode===k} onPress={()=>select(k)}
+     style={{flex:k==='endless'?1.38:k==='daily'?1.15:k==='duel'?1:.8}}/>)}
  </View>
  const discover={en:'Discovery',bs:'Otkriće',hr:'Otkriće',sr:'Откриће'}[save.locale]
  const roomy=(wide?Math.max(310,w*.49):w)>=(large?485:372)
@@ -161,7 +164,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
          <T verbatim size={compact?15:17} color={accent}>{precisionText(save.locale,'title')}</T>
          <T verbatim size={15} color={slate}>×3</T>
        </View>
-     </Tap>:mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap label="Switch variant" onPress={()=>choose(!alt)} style={center}>
+     </Tap>:mode==='endless'&&(chosen==='nobody'||chosen==='lockpick')?<Tap feedback="toggle" label="Switch variant" onPress={()=>choose(!alt)} style={center}>
        <T color={accent} size={compact?15:17}>{chosen==='nobody'?(alt?'Day stadium':'Night stadium'):(alt?'Four locks':'Single lock')}  ·  Switch</T>
      </Tap>:<View style={{...center,minHeight:compact?26:42}}>
       <T style={wide?{lineHeight:20}:undefined} testID="mode-description" color={done?accent:slate} size={15}>{done?(used<0?today?.state==='done'?'Daily ended':'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>
@@ -202,7 +205,8 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
      </View>
      <View style={{...center,gap:compact?2:5}}>
       <T title size={chosen==='nobody'?Math.min(35,w*(large?.078:.085)):compact?28:36} color={ivory} style={{textShadowColor:navy,textShadowRadius:5}}>{titles[chosen]}</T>
-      {!compact&&<T size={15} color={accent}>{gameRank(save.stats[chosen]?.xp??0)}   ·   Best {save.stats[chosen]?.best??'–'}</T>}
+      {!compact&&(tip?<T testID="variety-tip" verbatim size={15} color={accent}>{tip.label}</T>:
+        <T size={15} color={accent}>{gameRank(save.stats[chosen]?.xp??0)}   ·   Best {save.stats[chosen]?.best??'–'}</T>)}
        <T color={slate} size={compact?15:17} style={{paddingHorizontal:compact?0:11}}>{instruction}</T>
      </View>
      {picks}{challenges}{variant}
@@ -264,7 +268,7 @@ export function Results({save,go,result,again,share,unlocked=[]}:Hub&{unlocked?:
  const prizes=unlocked.map(world=>{
        const family=collections[world]
        const award={en:'4 outfits earned',bs:'4 nova odijela',hr:'4 nove odore',sr:'4 нове одоре'}[save.locale]
-       return <Tap key={world} testID={'outfit-earned-'+world} verbatim label={family.title+', '+award}
+       return <Tap key={world} feedback="collection" testID={'outfit-earned-'+world} verbatim label={family.title+', '+award}
          onPress={()=>go('Earned/'+world)} style={{width:tray?tile:'100%',maxWidth:398,backgroundColor:'#193250',
          borderWidth:1,borderColor:'#66E4CE52',borderRadius:14,minHeight:50,justifyContent:'center'}}>
          <View style={{...row,paddingHorizontal:6,gap:6}}>
@@ -299,7 +303,7 @@ export function Results({save,go,result,again,share,unlocked=[]}:Hub&{unlocked?:
  const actions=<View style={{paddingHorizontal:wide?0:17,paddingBottom:wide?2:short?4:14,gap:wide&&h<275?4:short?7:10}}>
     <View style={{...row,backgroundColor:blue,borderRadius:14,borderTopColor:glint,borderTopWidth:1}}>
      {found>0&&<>
-       <Tap label={translate(save.locale,'The Atlas')+' · +'+found} testID="result-atlas" onPress={()=>go('Atlas')} style={{...center,flex:1.24,borderRadius:12}}>
+       <Tap label={translate(save.locale,'The Atlas')+' · +'+found} feedback="collection" testID="result-atlas" onPress={()=>go('Atlas')} style={{...center,flex:1.24,borderRadius:12}}>
         <View style={{...row,gap:5}}>
          <Pic name="icons/map" size={compact?25:30}/>
          <T size={short?15:17} color={ivory}>The Atlas</T>
@@ -308,15 +312,15 @@ export function Results({save,go,result,again,share,unlocked=[]}:Hub&{unlocked?:
        </Tap>
        <View style={{width:1,height:20,backgroundColor:'#BDD1E940'}}/>
      </>}
-     <Tap label="Share" testID="share" onPress={share} style={{...center,flex:1,borderRadius:12}}>
+     <Tap label="Share" feedback="social" testID="share" onPress={share} style={{...center,flex:1,borderRadius:12}}>
        <T size={short?16:17} color={ivory}>{found>0?'Share':ticket.mode==='duel'?'Challenge a friend':'Share this round'}</T>
      </Tap>
     </View>
     <View style={{flexDirection:pair?'row':'column',gap:pair?4:wide?3:short?0:5}}>
-      {pair?<Tap raised testID="retry" face="gold" style={{...center,flex:1.57,minHeight:46}} label={retryLabel} onPress={again}>
+      {pair?<Tap raised feedback="launch" testID="retry" face="gold" style={{...center,flex:1.57,minHeight:46}} label={retryLabel} onPress={again}>
         <T title size={15} color={ink}>{retryLabel}</T>
-      </Tap>:<CTA style={wide?{minHeight:h<275?48:58}:undefined} size={wide?20:24} testID="retry" label={retryLabel} onPress={again}/>}
-      <Tap testID="result-return" label={backLabel} onPress={()=>go(ticket.visit?'Visit':pick?'Pick':'Map')} style={pair?{...center,flex:1}:center}>
+      </Tap>:<CTA style={wide?{minHeight:h<275?48:58}:undefined} size={wide?20:24} feedback="launch" testID="retry" label={retryLabel} onPress={again}/>}
+      <Tap feedback="back" testID="result-return" label={backLabel} onPress={()=>go(ticket.visit?'Visit':pick?'Pick':'Map')} style={pair?{...center,flex:1}:center}>
         <T size={pair?15:17} color={pick?accent:slate}>{backLabel}</T>
       </Tap>
     </View>

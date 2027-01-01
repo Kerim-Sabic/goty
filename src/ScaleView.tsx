@@ -421,7 +421,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
     </IconFace>
  </Tap>
  const smallReadout=side&&(tight||dock<340)
- const caption=smallReadout?{lineHeight:19}:undefined
+ const caption={...skyText,...(smallReadout?{lineHeight:19}:{})}
  const question=<View onLayout={e=>{if(!settling)layout.current.header=e.nativeEvent.layout.height}}
        style={side?{flex:1,...center,gap:2}:
          {...center,minHeight:settling?layout.current.header:0,paddingHorizontal:12,marginTop:compact?0:short?6:18,gap:3}}>
@@ -489,10 +489,12 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
        {practice&&images.phase==='ready'&&<Detail view={view} initial={frame(round.start)} reference={left.id} target={item.id} pad={pad}/>}
      </View>
      </InputArea>
-    <LinearGradient colors={['#101E3900','#101E39F8',panel]} locations={[0,.21,1]}
+    <LinearGradient colors={[side?'#101E3900':compact?'#101E39BD':'#101E395E','#101E39F8',panel]} locations={[0,.21,1]}
       onLayout={e=>{if(!settling)layout.current.footer=e.nativeEvent.layout.height}}
       style={side?{position:'absolute',top:0,right:0,bottom:0,width:dock,paddingHorizontal:10,paddingBottom:tight?3:10,gap:tight?1:4}:
         {minHeight:settling?layout.current.footer:0,paddingHorizontal:17,paddingTop:compact?5:14,marginTop:compact?-3:-15,paddingBottom:compact?8:short?14:24,gap:compact?2:short?5:12}}>
+      {!side&&<LinearGradient pointerEvents="none" colors={['#101E3900',compact?'#101E39BD':'#101E395E']}
+        style={{position:'absolute',top:-15,left:0,right:0,height:15}}/>}
       {side&&question}
       <View style={{...row,alignItems:'flex-end',marginHorizontal:3,gap:10}}>
        <View style={{flex:1,...center}}>
@@ -535,7 +537,7 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
          {adjust(1)}
       </View>
       {practice&&<View style={{...row,gap:8}}>
-        <Tap testID="size-fine" face={fine?'blue':'slate'} verbatim label={fineText} hint={fineHint} selected={fine} disabled={settling} onPress={toggleFine} style={{flex:1,minHeight:tight?44:46,...center}}>
+        <Tap feedback="toggle" testID="size-fine" face={fine?'blue':'slate'} verbatim label={fineText} hint={fineHint} selected={fine} disabled={settling} onPress={toggleFine} style={{flex:1,minHeight:tight?44:46,...center}}>
           <T verbatim color={fine&&!settling?aqua:ivory} size={16}>{fine?'✓ ':''}{fineText}</T>
         </Tap>
         <Tap testID="size-reset" face="slate" verbatim label={t('reset')} disabled={settling||guess===round.start} onPress={()=>nudge((round.start-value.value)/delta)} style={{flex:1,minHeight:tight?44:46,...center}}>

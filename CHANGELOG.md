@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2027-01-01 · Touch and sound
+
+- [Listen to the new controls](design-log/compass/controls.mp4). Cancellations, scrolling and disabled controls are quiet. Eleven short sound families and four destinations have three variations each. [Shop feedback](docs/shop-sound.md) checks the latest ownership and the exact product before acknowledging a grant.
+- [Meridian and Frostveil](docs/audio-profile.md) have revised stereo masters. The bank corrects seven hard starts and two offset warnings. All 281 audio resources passed the census. The [January ledger](audio/decisions.json) includes a fourth private instrumental trial.
+- [Nobody Said That](docs/crowd-stage.md) now shows how estimated hands relate to points. The [variety marker](docs/variety-week.md) suggests one missing game during active weeks without changing the selection.
+- [Compact captions and controls](docs/interface-contrast.md) are clearer over the scenery. The [chest reveal](docs/chest-light.md) stays in place, and Season, Play and Shop share one mint selection treatment.
+
 ## 2027-01-01 · Compass
 
 - [The island at three phone sizes](design-log/compass/README.md) shows labelled resources, new controls and four animated destinations. The dock keeps the same touch targets in short landscape. [The motion audit](docs/navigation-motion.md) includes interrupted selections and blocked art.

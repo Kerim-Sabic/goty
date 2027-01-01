@@ -924,7 +924,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      const patch=wearLook(save,id)
      if(!patch)return
      set(patch)
-     fx('pin-lands')
+     fx('key-clasp')
    }}/>
   if(page==='Expedition')return <Expedition save={save} book={save.bridge??newBook(save.locale)} go={go} begin={beginRoute} change={bridge=>set({bridge})} arrival={arrival}/>
   if(page==='Verify')return <View style={{flex:1,backgroundColor:navy}}>
@@ -1256,7 +1256,7 @@ function Fitting({state,product,close,pair}:{state:Journey,product:string,close:
      </View><View style={{width:44}}/>
    </View>
    <View style={{marginTop:'auto',paddingHorizontal:16,paddingBottom:small?10:20,gap:small?8:13}}>
-     <Tap label="Celebrate" testID="try-cheer" style={{...center,alignSelf:'center'}} onPress={()=>{again(n=>n+1);fx('good-hit')}}>
+     <Tap quiet label="Celebrate" testID="try-cheer" style={{...center,alignSelf:'center'}} onPress={()=>{again(n=>n+1);fx('good-hit')}}>
        <Character portrait custom={wornKeeper(look)?.art} key={product+skin+pose} role={role} skin={skin} width={size} cheer/>
      </Tap>
      <View style={{...row,padding:3,borderRadius:18,backgroundColor:navy,borderWidth:1.5,borderColor:'#7CABC5'}}>
@@ -1315,9 +1315,9 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
  return <View style={{flex:1}} testID="map"><Compass panel={split?w-mapWidth:undefined} name={realms[world].name} sky={<SkyWorld world={world} flight={!split}/>}
   heading={<WorldTitle world={world} set={setWorld} status={status}/>} phase="noon" tiles={tiles} size={side} banners={me.banners} scouts={me.scouts} coins={team.gold}
   land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':details} primary={atHome&&project?(built(traveller.bridge)===3?words('visit'):words('continue')):atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
-  select={p=>{choose(p.id);fx('button')}}
+  select={p=>{choose(p.id);fx('key-plot')}}
   content={<View style={{...fill,bottom:split?48:0,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(terrainHeight/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[],opacity:1}}>
-   <Island tiles={tiles} allScores={allScores} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}>
+   <Island tiles={tiles} allScores={allScores} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('key-plot')}}}>
     {traveller.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={replay&&(reduced||phase>395)?tiles[captured]:undefined}/>}
     {project&&<View testID="map-crossing" pointerEvents="none" style={{position:'absolute',left:tiles[7].x-side*.426,top:tiles[7].y-side*.486-(tiles[7].lift??0)}}>
      <PetalStage width={side*.852} progress={built(traveller.bridge)} compact finish={traveller.bridge!.finish}/>
@@ -1327,7 +1327,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
   </View>}>
   <View pointerEvents="box-none" style={{...row,alignSelf:'center',width:Math.min(510,(split?w-mapWidth:w)-12),gap:narrowActions||w<360?5:9}}>
    <MapScores allScores={allScores} toggleScores={toggleScores} compact={icons}/>
-   {!project&&<Tap face="slate" testID="first-lock" label="Lockpick" onPress={()=>pick(13)} style={center}>
+   {!project&&<Tap feedback="launch" face="slate" testID="first-lock" label="Lockpick" onPress={()=>pick(13)} style={center}>
      <View style={{...row,paddingHorizontal:icons?8:10,gap:5}}>
       <Mark name="vault" size={24}/>
       {!icons&&<T color={white} title size={16}>Lockpick</T>}

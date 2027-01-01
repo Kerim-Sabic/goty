@@ -8,7 +8,7 @@ import {monthlyOutfit} from '../packages/game-core/monthly'
 import {hasPass} from '../packages/game-core/achievements'
 import {cap,heroPic,type Hub} from './Lodge'
 import {Back,navy} from './Chrome'
-import {T,Pic,center,spread,row,white,gold,useScreen} from './ui'
+import {T,Pic,segmentPalette,center,spread,row,white,gold,useScreen} from './ui'
 import {art} from './art'
 import {track} from './analytics'
 import {billingPortal,prices,checkout,canBuy,storeMessage,purchasePending,refreshRights} from './checkout'
@@ -92,7 +92,7 @@ export function Store(props:Props){
  return <Storefront key={JSON.stringify([props.accountId,props.focus])} {...props}/>
 }
 function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}:Props){
- const {w,h,large}=useScreen(),small=h<700,narrow=w<360
+ const {w,h,large,tap}=useScreen(),small=h<700,narrow=w<360
  const {say,tr,title,name,term,renews,date}=words(save.locale)
  const now=useShopClock(),month=new Date(now).getUTCMonth(),season=seasonSku(now),bounds=seasonDates(now)
  const start=catalog.get(focus==='crew'?'plus-month':focus??'')
@@ -104,6 +104,10 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
  const [quotes,quote]=useState<{owner:string,season:string,rates:Record<string,string>}>()
  const [failed,fail]=useState(false),[retry,reload]=useState(0)
  const scroll=useRef<React.ComponentRef<typeof ScrollView>>(null),alive=useRef(false),working=useRef(false)
+ // The receipt can race a foreground entitlement refresh. The original
+ // closure may still describe an unowned item after the mirror has changed.
+ const latest=useRef(save)
+ useLayoutEffect(()=>{latest.current=save},[save])
  const saved=Array.isArray(save.wishlist)?save.wishlist:[]
  const list=collection(section,save,now)
  const product=list.find(p=>p.id===choice)??list[0]
@@ -211,9 +215,14 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
    const rights=intent==='check'?await refreshRights(accountId):
     await checkout(accountId,restoring?undefined:id,restoring?undefined:price,()=>alive.current)
    if(!alive.current)return
+   const wasOwned=ownedBy(latest.current,id)
+   const exact=rights.includes(pass?season:id)
    verified(rights)
-   const confirmed=ownedBy({...save,owned:rights},id)
-   if(confirmed&&!restoring&&style)wear()
+   const confirmed=ownedBy({...latest.current,owned:rights},id)
+   if(confirmed&&!restoring){
+     if(style)wear()
+     if(exact&&!wasOwned)tap('level-up')
+   }
    sayStatus(!confirmed&&purchasePending(accountId,id)?'':restoring?tr(restoreNotice(rights)):
      confirmed?'':tr('Store verification pending. Restore to check again.'))
   }catch(error){
@@ -255,7 +264,7 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
   else shortcut()
  }
  const labelSize=small||narrow?16:18
- const link=(key:string,label:string,press:()=>void)=><ShopButton id={key} label={label} onPress={press} disabled={busy} kind="link" style={{flex:1}}/>
+ const link=(key:string,label:string,press:()=>void)=><ShopButton feedback="review" id={key} label={label} onPress={press} disabled={busy} kind="link" style={{flex:1}}/>
  const body=(line:string,color=blue)=><T color={color} verbatim size={small?15:16}>{line}</T>
  const heading=(line:string)=><T title verbatim size={small?22:28} color={white}>{line}</T>
  const closeReview=()=>{confirm(undefined);sayStatus('');top()}
@@ -266,9 +275,9 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
  const header=<View style={{...spread,paddingHorizontal:10,paddingVertical:small?3:7,gap:5}}>
   <Back testID="shop-back" disabled={busy} onPress={back}/>
   <T title color={white} size={small?22:25} style={{flexShrink:1}}>{openReview?say('review'):section==='saved'?say('saved'):'Shop'}</T>
-  {openReview?<View style={{width:44}}/>:<ShopButton id="shop-saved" disabled={busy} selected={section==='saved'}
+  {openReview?<View style={{width:44}}/>:<ShopButton feedback="toggle" id="shop-saved" disabled={busy} selected={section==='saved'}
    label={say('saved')+' · '+unique(saved).length} kind="link" onPress={toggleSaved}>
-    <T verbatim color={gold} title size={18}>★ {unique(saved).length}</T>
+    <T verbatim color={section==='saved'?'#7DEBD4':'#DCEBFA'} title size={18}>★ {unique(saved).length}</T>
   </ShopButton>}
  </View>
  const receipt=(text:string)=><View accessibilityLiveRegion="polite" style={{paddingHorizontal:5,paddingBottom:4}}>
@@ -293,16 +302,16 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
    <View style={footer}>
     {plus&&<View style={{marginBottom:6}}>{body(renews(product),gold)}</View>}
     {!!notice&&receipt(notice)}
-    <ShopButton id="shop-confirm" kind="primary" label={tr('Buy')+' · '+price} disabled={busy} size={19} onPress={()=>void act('buy')}/>
-    <ShopButton style={{marginTop:5}} id="shop-cancel" label={say('cancel')} kind="link" disabled={busy} onPress={closeReview}/>
+    <ShopButton feedback="purchase" id="shop-confirm" kind="primary" label={tr('Buy')+' · '+price} disabled={busy} size={19} onPress={()=>void act('buy')}/>
+    <ShopButton feedback="cancel" style={{marginTop:5}} id="shop-cancel" label={say('cancel')} kind="link" disabled={busy} onPress={closeReview}/>
    </View>
   </View>
  }
  return <View style={{flex:1,backgroundColor:navy}} testID="storefront">
-  <LinearGradient colors={['#102441','#243E64','#091733']} style={{borderBottomColor:'#C7903D',borderBottomWidth:2}}>
+  <LinearGradient colors={['#102441','#172E4C','#0F203B']} style={{borderBottomColor:'#9BC4F432',borderBottomWidth:1}}>
    {header}
    {section!=='saved'&&<View style={{paddingHorizontal:compact?6:11,paddingBottom:compact?5:9,gap:compact?3:5}}>
-    {[sections.slice(0,3),sections.slice(3)].map(group=><View key={group[0]} style={{flexDirection:'row',gap:compact?3:5}}>
+    {[sections.slice(0,3),sections.slice(3)].map(group=><View key={group[0]} style={{flexDirection:'row',backgroundColor:segmentPalette.track,borderRadius:15}}>
      {group.map(k=><ShopButton id={'section-'+k} key={k} label={say(k)} kind="tab" disabled={busy}
        style={{flex:k==='kingdom'?1.37:k==='featured'?1.15:1}} size={narrow||large?15:17} selected={k===section} onPress={()=>choose(k)}/>)}
     </View>)}
@@ -321,9 +330,9 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
     {body(compact&&starter?say('all'):summary(product),gold)}
     {body(description(product),white)}
     <View style={{...row,gap:8}}>
-     <ShopButton id="shop-compare" style={{flex:1}} label={compare?say('close'):say('compare')} selected={compare} disabled={busy}
+     <ShopButton feedback="toggle" id="shop-compare" style={{flex:1}} label={compare?say('close'):say('compare')} selected={compare} disabled={busy}
       onPress={()=>{comparing(!compare);if(!compare&&cosmetic(product))track('cosmetic_previewed',{product:id});top()}}/>
-     <ShopButton id="shop-save" style={{flex:1}} label={wished?say('unstar'):say('wish')} selected={wished} disabled={busy} onPress={wish}>
+     <ShopButton feedback="toggle" id="shop-save" style={{flex:1}} label={wished?say('unstar'):say('wish')} selected={wished} disabled={busy} onPress={wish}>
       <T verbatim title size={16} color={wished?gold:white}>★ {wished?say('saved'):say('save')}</T>
      </ShopButton>
     </View>
@@ -355,7 +364,7 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
      const sub=has?tr(wearing(p,save)?'Equipped':'In your collection'):purchasePending(accountId,p.id)?tr('Store verification pending'):
       isPlan(p.id)?renews(p):summary(p)
      const cost=!has&&(p.id!=='dominion'||!dominionParts.some(piece=>save.owned.includes(piece)))&&!purchasePending(accountId,p.id)?rate(p.id):undefined
-     return <ShopButton key={p.id} id={'product-'+p.id} label={name(p)} hint={cost?sub+' · '+cost:sub} selected={selected} disabled={busy}
+     return <ShopButton feedback="shop" key={p.id} id={'product-'+p.id} label={name(p)} hint={cost?sub+' · '+cost:sub} selected={selected} disabled={busy}
        onPress={()=>choose(section,p)}>
       <View style={{...row,width:'100%',gap:8,paddingHorizontal:2}}>
        <Pic name={cover(p,save,month)} size={small?48:57}/>
@@ -378,6 +387,7 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
    {!!status&&receipt(status)}
    <View style={{...row,gap:narrow?4:8}}>
     {(main||extra)&&<ShopButton id={main?(!signed&&canBuy&&!owns&&!waiting?'shop-connect':'shop-action'):extraId}
+      feedback={owns&&style&&!active?'equip':!owns&&(waiting||price)?'review':'shop'}
       label={main??extra!} size={labelSize} kind="primary" disabled={busy} onPress={primary} style={{flex:2.25}}/>}
     {link('restore',tr('Restore'),()=>void act('restore'))}
    </View>

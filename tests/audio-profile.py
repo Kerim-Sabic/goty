@@ -183,6 +183,105 @@ class Review(unittest.TestCase):
         self.assertTrue(any(d["kind"] == "mono compatibility" and d["severity"] == "major" for d in defects))
 
 
+def seconds(s):
+    return np.arange(int(s * RATE)) / RATE
+
+
+def faded(x, ms=5):
+    k = int(RATE * ms / 1000)
+    e = np.ones(len(x))
+    e[:k], e[-k:] = np.linspace(0, 1, k), np.linspace(1, 0, k)
+    return x * (e if x.ndim == 1 else e[:, None])
+
+
+def infrasonic(s, a=.05):
+    """Oscillating 3-13 Hz programme: a whoosh-like swell whose truncated mean is not zero."""
+    t = seconds(s)
+    return a * (np.sin(2 * np.pi * 7 * t + .4) + .6 * np.sin(2 * np.pi * 13 * t + 1.1) + .4 * np.sin(2 * np.pi * 3.3 * t + 2.0))
+
+
+class DcOffset(unittest.TestCase):
+    """A steady offset is a 0 Hz spectral line; a mean made by infrasonic programme is not."""
+
+    def kinds(self, name, x, loop=False):
+        defects, notes, _, _ = Review.rows(self, [(name, x, loop, "bank", name)])
+        return {d["kind"]: d for d in defects}, {n["kind"]: n for n in notes}
+
+    def test_thresholds_are_not_loosened(self):
+        self.assertEqual((ap.DC_MAX, ap.TRUE_PEAK_MAX, ap.MONO_LOSS_MAX_DB, ap.EDGE_REL_DB, ap.CLIP),
+                         (0.001, -1.0, -3.0, -30.0, 32767 / 32768))
+        self.assertEqual((ap.DC_HARD, ap.DC_LINE_DB, ap.DC_LINE_MIN_BINS), (0.01, 10.0, 3))
+
+    def test_steady_offsets_are_still_defects(self):
+        for s in (.3, .53, 1.5, 5):
+            x = faded(tone(s, .3, 440) + .003)
+            d, _ = self.kinds(f"offset-{s}.wav", x)
+            self.assertIn("DC offset", d, s)
+            row, _ = row_of(x)
+            self.assertGreater(row["dcLineDb"][0], 30, s)
+            self.assertAlmostEqual(row["dc"][0], .003, delta=3e-4)
+
+    def test_offset_in_a_loop_and_in_one_stereo_channel(self):
+        d, _ = self.kinds("loop.wav", tone(1.5, .3, 1000) + .002, loop=True)
+        self.assertIn("DC offset", d)
+        x = faded(np.c_[tone(2, .3, 440), tone(2, .3, 660) - .004])
+        d, _ = self.kinds("stereo.wav", x)
+        self.assertIn("channel 1", d["DC offset"]["evidence"])
+
+    def test_short_file_keeps_the_raw_rule(self):
+        x = faded(tone(.1, .3, 880) + .003)
+        row, _ = row_of(x)
+        self.assertEqual(row["dcLineDb"], [None])
+        self.assertIn("dcLineDb", row["unsupported"])
+        d, _ = self.kinds("short.wav", x)
+        self.assertIn("DC offset", d)
+
+    def test_infrasonic_mean_is_a_review_note_with_raw_numbers(self):
+        x = faded(tone(1.5, .3, 440) + infrasonic(1.5))
+        row, _ = row_of(x)
+        self.assertGreater(abs(row["dc"][0]), ap.DC_MAX)           # the raw mean is kept as measured
+        self.assertLess(row["dcLineDb"][0], ap.DC_LINE_DB)
+        d, n = self.kinds("swell.wav", x)
+        self.assertNotIn("DC offset", d)
+        self.assertIn("mean from infrasonic content", n)
+
+    def test_offsets_under_infrasonic_programme(self):
+        # Detected once the offset stands out of the continuum; longer files resolve smaller offsets.
+        d, _ = self.kinds("a.wav", faded(tone(1.5, .3, 440) + infrasonic(1.5) + .01))
+        self.assertIn("DC offset", d)
+        d, _ = self.kinds("b.wav", faded(tone(5, .3, 440) + infrasonic(5) + .004))
+        self.assertIn("DC offset", d)
+        # A mean above DC_HARD is a defect whatever its cause.
+        x = faded(tone(.53, .3, 440) + infrasonic(.53, .5))
+        row, _ = row_of(x)
+        self.assertGreater(abs(row["dc"][0]), ap.DC_HARD)
+        self.assertLess(row["dcLineDb"][0], ap.DC_LINE_DB)
+        d, _ = self.kinds("c.wav", x)
+        self.assertIn("DC offset", d)
+
+    def test_enveloped_swell_regression(self):
+        # The former tests/audio-repair.py fixture: a 4 Hz swell plus an enveloped lift, 0.3 s.
+        # Mean 0.0017, 0 Hz line 7.7 dB: programme, not a steady offset.
+        n = int(.3 * RATE)
+        x = np.sin(np.linspace(0, np.pi, n)) ** 2 * (tone(.3, .3, 500) + tone(.3, .08, 4) + .02)
+        x[0] = x[-1] = 0
+        row, _ = row_of(x)
+        self.assertAlmostEqual(row["dc"][0], .00167, delta=5e-5)
+        self.assertAlmostEqual(row["dcLineDb"][0], 7.7, delta=.2)
+        d, n_ = self.kinds("fixture.wav", x)
+        self.assertNotIn("DC offset", d)
+        self.assertIn("mean from infrasonic content", n_)
+
+    def test_subsonic_energy_note(self):
+        x = faded(tone(1.5, .05, 440) + infrasonic(1.5, .1))
+        row, _ = row_of(x)
+        self.assertGreater(row["subsonicPct"][0], ap.SUBSONIC_NOTE_PCT)
+        _, n = self.kinds("rumble.wav", x)
+        self.assertIn("subsonic energy", n)
+        row, _ = row_of(faded(tone(1.5, .3, 440)))
+        self.assertLess(row["subsonicPct"][0], 0.01)
+
+
 class EndToEnd(unittest.TestCase):
     def test_census_through_ffmpeg_on_a_small_tree(self):
         tree = SCRATCH / "tree"

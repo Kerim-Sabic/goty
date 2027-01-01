@@ -1,5 +1,6 @@
 """Witlands contact effects. Synthesize locally, audition, then copy only the approved MP3s."""
 import argparse
+import foley
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -13,7 +14,7 @@ from scipy.signal import butter, resample_poly, sosfilt
 ROOT = Path(__file__).resolve().parents[1]
 BANK = ROOT / "assets/contact"
 MANIFEST = ROOT / "audio/contact.json"
-DESK = ROOT / ".cache/quality/amrudin/contact"
+DESK = ROOT / ".cache/quality/amrudin/foley"
 RATE = 48000
 
 # Frames in milliseconds, loudest 50 ms K-weighted RMS target, playback gain before user settings.
@@ -29,6 +30,17 @@ CUES = {
     "water-gate": ((243, 260, 232), -17.2, .43),
     "water-float": ((515, 555, 571), -17.9, .55),
     "rope-knot": ((143, 154, 139), -17.2, .46),
+    "key-soft": ((85, 90, 92), -18.8, 0.45),
+    "key-primary": ((132, 143, 136), -16.9, 0.53),
+    "key-card": ((113, 117, 122), -17.9, 0.51),
+    "key-mode": ((84, 86, 89), -18.6, 0.5),
+    "key-info": ((176, 187, 184), -18, 0.49),
+    "key-clasp": ((152, 153, 146), -17.4, 0.5),
+    "key-plot": ((95, 93, 98), -18.4, 0.44),
+    "key-review": ((148, 142, 151), -18.1, 0.49),
+    "key-dismiss": ((124, 120, 126), -18.6, 0.47),
+    "key-toggle": ((99, 104, 94), -18.1, 0.48),
+    "key-social": ((158, 169, 160), -18.3, 0.5),
 }
 # Same BS.1770 filters as tools/sound-audit.py at 48 kHz.
 K = [[1.53512485958697, -2.69169618940638, 1.19839281085285, 1, -1.69065929318241, .73248077421585],
@@ -213,7 +225,10 @@ def synth(name, i):
 
 def render(name, take, folder):
     path = folder/f"{name}-{take}.mp3"
-    x = synth(name, take)
+    lengths, target, _ = CUES[name]
+    x = np.zeros(lengths[take]*48) if name.startswith("key-") else synth(name, take)
+    if name in foley.LAYERS:
+        x = foley.render(name, take, x, k50, target)
     subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-f", "f32le", "-ar", str(RATE),
                     "-ac", "1", "-i", "-", "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "96k",
                     "-write_xing", "1", path], input=x.astype("<f4").tobytes(), check=True)

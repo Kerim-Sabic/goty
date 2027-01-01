@@ -9,6 +9,21 @@ type Patch={id:number,x:number,y:number,w:number,h:number,atlas:number[],rank:nu
 const crowd:{people:Patch[],order:number[]}=require('../assets/crowd/crowd.json')
 const sunny=crowd.order.map(id=>crowd.people.find(p=>p.id===id)!)
 const dark='#071830'
+const honey='#FFD15B',mint='#73EAD2'
+const scoring={
+ en:['Score','Average score'],bs:['Bodovi','Prosječni rezultat'],
+ hr:['Bodovi','Prosječni rezultat'],sr:['Поени','Просечан резултат']
+}
+
+// The gold portion follows the hands actually raised. Mint is the awarded
+// value from the start, so a partial count never implies a different score.
+function SplitBar({hands,shown}:{hands:number,shown:number}){
+ return <View testID="arena-split" pointerEvents="none" accessible={false} aria-hidden
+    style={{width:'100%',height:5,borderRadius:3,overflow:'hidden',backgroundColor:'#344460'}}>
+   <View style={{position:'absolute',left:0,height:5,width:`${Math.min(hands,shown)}%`,backgroundColor:honey}}/>
+   <View style={{position:'absolute',right:0,height:5,width:`${100-hands}%`,backgroundColor:mint}}/>
+ </View>
+}
 
 const words={
  en:{title:'Nobody Said That',back:'Back',calm:'Calm',hint:'Fewer hands, more points',info:'How the estimate works',estimate:'Estimate',zero:'Nobody!',timeout:'Time’s up',skip:'Passed',hand:'hand',hands:'hands'},
@@ -142,14 +157,14 @@ function Marquee({text,color,width,compact=false,room}:{text:string,color:string
 
 // A single reflection crosses the glass after the last hands go up.
 // Its own transform leaves the 100 crowd patches and marquee text untouched.
-function SignLight({size,mini=false}:{size:number,mini?:boolean}){
+function SignLight({size}:{size:number}){
  const shine=useRef(new Animated.Value(0)).current
  useEffect(()=>{
    const run=Animated.timing(shine,{toValue:1,duration:1190,delay:650,easing:Easing.inOut(Easing.quad),useNativeDriver:Platform.OS!=='web'})
    run.start()
    return ()=>run.stop()
  },[shine])
- return <View pointerEvents="none" style={{position:'absolute',top:(mini?.056:.152)*size,left:size*.19,width:size*.62,height:size*.174,overflow:'hidden',borderRadius:size*.012}}>
+ return <View pointerEvents="none" style={{position:'absolute',top:size*.152,left:size*.19,width:size*.62,height:size*.174,overflow:'hidden',borderRadius:size*.012}}>
   <Animated.View style={{position:'absolute',width:size*.34,height:size*.34,top:-size*.085,transform:[
     {translateX:shine.interpolate({inputRange:[0,1],outputRange:[-size*.43,size*.72]})},{rotate:'22deg'}
   ]}}>
@@ -188,24 +203,20 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
  const scene=Math.min(w,Math.max(0,(height-hintHeight)/1.218))
  const banner=noAnswer?copy[noAnswer]:reveal?(n?handText(shown,locale):copy.zero):question
  const badge=reveal?'+'+(noAnswer?0:100-n):calm?copy.calm:clock
- const clockView=<View style={{...center,minWidth:compact?68:83,borderRadius:13,borderColor:'#FFCA58',borderWidth:2,
-   paddingVertical:2,paddingHorizontal:10,backgroundColor:reveal&&!noAnswer?'#07644C':'#A21028',boxShadow:'0 3px 1px #391121'}}>
-   <T testID="arena-clock" title color={white} size={compact?17:20} style={{lineHeight:compact?22:25}}>{badge}</T>
+ const urgent=!reveal&&!calm&&/^0:0[0-5]$/.test(clock)
+ const clockView=<View style={{...center,minWidth:compact?68:83,borderRadius:12,borderWidth:1,
+   borderColor:urgent?'#FFB9A7':'#BDD1E955',paddingVertical:3,paddingHorizontal:9,
+   backgroundColor:urgent?'#90253A':reveal&&!noAnswer?mint:'#142943'}}>
+   <T testID="arena-clock" title color={reveal&&!noAnswer?ink:'#FFF9EB'} size={compact?17:20} style={{lineHeight:compact?22:25}}>{badge}</T>
  </View>
- // A short reveal keeps the lit sign beside the score. Crop the original
- // grandstand precisely around the bulbs so the image stays in proportion.
- const mini=compact&&reveal&&height>=190&&w>=300?Math.min(w-102,260):0
+ const bar=hands!==undefined&&!noAnswer?<SplitBar hands={hands} shown={reduced?n:shown}/>:null
  // Beside the clock the sign is as tall as its lines, and the stand below gives way.
- const asked=compact&&!mini?fitSign(banner,w-112,true,large):null
- const signHeight=mini?Math.ceil(mini*.291):asked?Math.max(50,asked.lines.length*Math.ceil(asked.font*1.2)+6):50
+ const asked=compact?fitSign(banner,w-112,true,large):null
+ const signHeight=asked?Math.max(50,asked.lines.length*Math.ceil(asked.font*1.2)+6):50
  const sign=compact?<View style={{...row,paddingHorizontal:10,gap:7,minHeight:signHeight}}>
-    {mini?<View style={{...center,width:mini,height:signHeight,overflow:'hidden',borderRadius:6}}>
-      <Pic name="grandstand/arena" size={mini} style={{position:'absolute',height:mini*1.5,top:-mini*.096}}/>
-      {hands===0&&<View style={{...fill,top:-mini*.096}}><Ovation clock={t} size={mini} still={reduced}/></View>}
-      {reveal&&!noAnswer&&!reduced&&!calm&&<SignLight size={mini} mini/>}
-      <Marquee text={banner} color={gold} width={mini*.62}/>
-    </View>:<View style={{flex:1}}><Marquee text={banner} color={reveal?gold:white} width={w-112} compact/></View>}
+    <View style={{flex:1}}><Marquee text={banner} color={reveal?honey:white} width={w-112} compact/></View>
     {clockView}
+    {bar&&<View style={{position:'absolute',left:14,right:14,bottom:0}}>{bar}</View>}
  </View>:null
  const infoButton=info&&<Tap label={copy.info} quiet testID="nobody-info" onPress={info} style={{...center,paddingHorizontal:6}}>
    <View style={{...row,gap:6}}>
@@ -228,8 +239,9 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
      {hands===0&&<Ovation clock={t} size={s} still={reduced}/>}
      {reveal&&!noAnswer&&!reduced&&!calm&&<SignLight size={s}/>}
      <Animated.View style={{position:'absolute',top:s*.148,left:s*.182,width:s*.636,height:s*.186,...center,transform:[{scale:hands===0?pulse:1}]}}>
-       <Marquee text={banner} color={reveal?gold:white} width={s*.62} room={s*.167}/>
+       <Marquee text={banner} color={reveal?honey:white} width={s*.62} room={s*.167}/>
      </Animated.View>
+     {bar&&<View style={{position:'absolute',top:s*.298,width:s*.52,alignSelf:'center'}}>{bar}</View>}
      <View style={{position:'absolute',top:s*.343,alignSelf:'center'}}>{clockView}</View>
     </>}
     {reveal&&n>0&&<People day={day} scene={s} hands={n} t={t}/>}
@@ -255,6 +267,7 @@ export function Arena({children,points,round,exit,active=true,...props}:ArenaPro
  const w=split?screen.w-panel:screen.w
  const reveal=props.hands!==undefined||!!props.noAnswer
  const copy=words[props.locale??'en']
+ const [scoreLabel,average]=scoring[props.locale??'en']
  const compact=height<500
  const header=compact?46:height<735?56:height<800?62:74
  const [footer,setFooter]=useState(0)
@@ -265,21 +278,26 @@ export function Arena({children,points,round,exit,active=true,...props}:ArenaPro
  const reserve=tight?106:large?114:108
  const limit=!split&&reveal?Math.max(108,height-header-reserve):undefined
  // A long answer needs the width usually occupied by the estimate link.
- const wideAnswer=(props.answer?.length??0)*(large?14:12)>w-158
+ // Before a response Nobody supplies its localized "no answer" fallback.
+ // It isn't on screen yet, so don't let its length displace the rules hint.
+ const wideAnswer=reveal&&(props.answer?.length??0)*(large?14:12)>w-158
  const headerInfo=!!props.info&&(split||stageHeight<165||!!props.feedback||wideAnswer)
  return <View testID="arena" style={{height,backgroundColor:dark,flexDirection:split?'row':'column'}}>
    <View style={{width:w,flex:1}}>
      <View style={{...spread,paddingTop:compact?0:4,paddingHorizontal:10,height:header}}>
        <Tap label={copy.back} testID="nobody-exit" onPress={exit} style={{...center,width:44,height:44}}><ArrowFace/></Tap>
        <View style={{...center,flex:1,paddingHorizontal:4}}>
-        {!compact&&(!headerInfo||w>=360)&&<T title color={white} lines={1} size={w<355&&large?16:w<360||large?18:22}>{copy.title}</T>}
-        <T testID="nobody-round" color={gold} lines={split?2:1} size={15}
+        {!compact&&(!headerInfo||w>=380)&&<T title color="#FFF9EB" lines={1} size={w<355&&large?16:w<360||large?18:22}>{copy.title}</T>}
+        <T testID="nobody-round" color="#BDD1E9" lines={split?2:1} size={15}
           style={split&&w<320?{fontSize:15,lineHeight:18}:undefined}>{split?round.replace('  ','\n'):round}</T>
        </View>
        {headerInfo&&<Tap quiet testID="nobody-info" label={copy.info} onPress={props.info} style={{...center,width:44,height:44}}>
          <IconFace size={38}><T title size={16} color={white} style={{fontSize:16,lineHeight:18}}>i</T></IconFace>
        </Tap>}
-       <View style={{...row,minWidth:48}}><Pic name="icons/medal" size={27}/><T testID="arena-score" title size={w<355?16:18} color={white}>{points}</T></View>
+       <View accessible accessibilityLabel={average+' · '+points} style={{...center,minWidth:large?64:56}}>
+         <T testID="arena-score-label" verbatim size={15} color="#BDD1E9" style={{lineHeight:large?21:18}}>{scoreLabel}</T>
+         <T testID="arena-score" title size={compact?17:20} color="#FFF9EB" style={{lineHeight:compact?22:large?27:24}}>{points}</T>
+       </View>
      </View>
      <View style={{flex:1,overflow:'hidden'}}>
        <Screen.Provider value={split?{...screen,w}:screen}>

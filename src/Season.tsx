@@ -7,7 +7,7 @@ import {hasPass,mayWear,kit,kindOf,wear,unwear,seasonXP} from '../packages/game-
 import {seasonDates,seasonDaysLeft,seasonSku} from '../packages/game-core/seasons'
 import type {World} from '../packages/game-core/world'
 import {Character,type Hub} from './Lodge'
-import {T,Tap,CTA,Pic,row,fill,white,gold,ink,useScreen} from './ui'
+import {T,Tap,CTA,Segment,segmentPalette,Pic,row,fill,white,gold,ink,useScreen} from './ui'
 import {fx} from './sound'
 import {translate} from './words'
 import {Back,navy} from './Chrome'
@@ -65,7 +65,7 @@ export function Season({save,set,go,world,sharedCrew,player='traveller',now:cloc
   const t=n<0?undefined:tiers[n-1]
   const can=mayWear(save,n),picked=n===id,wearing=on(n),reached=!!t&&xp>=t.xp
   const info=wearing?tr('Equipped'):can?tr('In your collection'):t?tr((t.free?'Free':'Pass')+' · '+t.xp+' XP'):''
-  return <Tap key={n} verbatim label={name(n)+', '+info} testID={'tier-'+n} selected={picked} onPress={()=>view(n)} style={{width:cell}}>
+  return <Tap key={n} verbatim label={name(n)+', '+info} feedback="inventory" quiet={picked} testID={'tier-'+n} selected={picked} onPress={()=>view(n)} style={{width:cell}}>
    <View style={{alignItems:'center',borderRadius:12,borderWidth:2,borderColor:picked?gold:wearing?mint:'#1D3D62',
     backgroundColor:picked?'#27507A':can?'#17395F':'#0F2746',paddingTop:3,paddingBottom:4,gap:1}}>
     <Pic name={pinArt(n)} size={cell-14} style={{opacity:can?1:reached?.72:.36}}/>
@@ -117,11 +117,9 @@ export function Season({save,set,go,world,sharedCrew,player='traveller',now:cloc
      {held}
     </View>}
    </View>}
-   <View style={{flexDirection:'row',gap:6,paddingHorizontal:12,marginTop:short?5:9,marginBottom:6}}>
-    {(['track','mastery','seasons'] as const).map(key=><Tap key={key} face={tab===key?'gold':'slate'} verbatim label={c.tabs[key]} selected={tab===key}
-      testID={'season-tab-'+key} onPress={()=>show(key)} style={{flexGrow:c.tabs[key].length,flexBasis:0,minHeight:46,paddingHorizontal:6}}>
-     <T verbatim title size={16} color={tab===key?ink:white}>{c.tabs[key]}</T>
-    </Tap>)}
+   <View style={{flexDirection:'row',borderRadius:15,marginHorizontal:12,marginTop:short?5:9,marginBottom:6,backgroundColor:segmentPalette.track}}>
+    {(['track','mastery','seasons'] as const).map(key=><Segment key={key} verbatim label={c.tabs[key]} active={tab===key}
+      testID={'season-tab-'+key} onPress={()=>show(key)} size={16} style={{flexGrow:c.tabs[key].length,flexBasis:0,minHeight:46}}/>)}
    </View>
    <ScrollView key={tab} testID="season-tiers" contentContainerStyle={{paddingHorizontal:12,paddingBottom:14,gap:8}}>
     {tab==='mastery'?<MasteryTab save={save} sharedCrew={sharedCrew} world={world} player={player} now={now} go={go}/>
@@ -163,7 +161,7 @@ export function Season({save,set,go,world,sharedCrew,player='traveller',now:cloc
       <T verbatim color={open?gold:'#C6DDF4'} size={15} style={left}>{state}</T>
      </View>
     </View>
-    <CTA testID="pin-reward" onPress={act} label={!open?shop?'Preview in shop':'Play a round':active?'Remove pin':'Wear pin'}/>
+    <CTA quiet={open} feedback={shop?'shop':'primary'} testID="pin-reward" onPress={act} label={!open?shop?'Preview in shop':'Play a round':active?'Remove pin':'Wear pin'}/>
    </View>}
    {tab==='mastery'&&<CTA testID="mastery-play" style={{marginHorizontal:14,marginVertical:short?8:14}} label="Play a round" onPress={()=>go('Play')}/>}
  </View>

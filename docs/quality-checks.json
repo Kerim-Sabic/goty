@@ -1011,5 +1011,35 @@
     "open_issues": "No physical audio or OS interruption evidence. Direct media uses elapsed time on the next callback.",
     "evidence": "tests/score-envelope-play.mjs; tests/score-envelope.test.mjs; tests/score-envelope-activation.mjs",
     "docs": "docs/score-envelope.md"
+  },
+  {
+    "id": "compass-rail",
+    "name": "Animated destination icons and readable inventory",
+    "git": "d5e026d",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "All 12 normal transitions reached nine poses. Fixed the landscape double-tap change of destination and prevented blank icons on a slow remount.",
+    "visual": "Viewed four Blender miniatures, English and Serbian inventory, short profile and six realm positions.",
+    "audio": "",
+    "performance": "Targets stayed fixed. A warm session requested one 87,458 byte sheet.",
+    "a11y": "Calm uses held poses. Fallback marks remain usable on asset failure.",
+    "open_issues": "Chromium frames and simulated input only. Device frame pacing still open.",
+    "evidence": "tests/navigation-motion.mjs; tests/terrace-grounding.mjs",
+    "docs": "docs/navigation-motion.md; docs/terrace-grounding.md"
+  },
+  {
+    "id": "endless-deals",
+    "name": "Fresher local Endless deals for Lasso and Perfect",
+    "git": "d5e026d",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "8,208 starts preserved all candidates. Standard adjacent overlaps decreased from 835 to 355 in Lasso and from 214 to 29 in Perfect.",
+    "visual": "Fresh local sessions and an interleaved Daily exercised in Chromium.",
+    "audio": "",
+    "performance": "",
+    "a11y": "",
+    "open_issues": "Scheduling ends with the session. Observed overlap counts cover the seeded batches only.",
+    "evidence": "tests/endless-spacing.mjs; tests/endless-spacing-play.mjs",
+    "docs": "docs/endless-spacing.md"
   }
 ]

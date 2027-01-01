@@ -78,7 +78,7 @@ function Stage({role,capital,select,moving,save}:{select:(pair:Choice)=>void,mov
  const pairSize=Math.floor(Math.min(w-button-17,h*(short?.384:.42),482))
  const chip=(option:Role|Capital,active:boolean,art:string,title:string,action:()=>void)=>{
   const wide=option==='sun'||option==='moon'
-  return <Tap key={option} label={title} testID={'dominion-'+option} selected={active} onPress={action}
+  return <Tap key={option} label={title} feedback="inventory" quiet={active} testID={'dominion-'+option} selected={active} onPress={action}
     style={wide?{flex:1}:{width:button,height:button}}>
    <LinearGradient colors={active?['#FFFAAF','#FFC121','#AE5203']:['#88AED4','#325177','#132542']}
     style={{borderRadius:wide?16:button/2,padding:active?3:1.5,flex:1,minHeight:button,...center}}>
@@ -140,7 +140,7 @@ function Compare({save,go,role,capital,pending}:{save:Save,go:Hub['go'],pending:
     {!have&&!pending&&<Pic name="icons/back" size={19} style={{transform:[{rotate:'180deg'}]}}/>}
    </View>
    if(have||pending)return <View key={p.id} testID={(have?'dominion-owned-':'dominion-pending-')+p.id}>{content}</View>
-   return <Tap key={p.id} label={[c.open,name,type].join(', ')} testID={'dominion-piece-'+p.id} onPress={()=>go('Shop/'+p.id)}>{content}</Tap>
+   return <Tap key={p.id} label={[c.open,name,type].join(', ')} feedback="shop" testID={'dominion-piece-'+p.id} onPress={()=>go('Shop/'+p.id)}>{content}</Tap>
   })}
  </View>
 }
@@ -172,9 +172,9 @@ export function Dominion({save,go,set,bundle,preview,initial}:Props){
  }
  return <View testID="dominion" style={{flex:1,backgroundColor:night}}>
   <View style={{...spread,paddingHorizontal:7,gap:5,paddingVertical:small?3:7}}>
-   <Tap testID="dominion-back" label="Back" style={{...center,width:44}} onPress={()=>go('Shop/featured')}><ArrowFace/></Tap>
+   <Tap feedback="back" testID="dominion-back" label="Back" style={{...center,width:44}} onPress={()=>go('Shop/featured')}><ArrowFace/></Tap>
    <T verbatim title color={white} size={Math.min(w/(large&&save.locale==='hr'?18:13),small?21:26)} style={{flex:1}}>{c.title}</T>
-   {comparing?<View style={{width:44}}/>:<Tap testID="dominion-motion" disabled={staticView} label={staticView?'Reduced motion':move} style={{...center,width:44}} onPress={()=>pause(p=>!p)}>
+   {comparing?<View style={{width:44}}/>:<Tap feedback="toggle" testID="dominion-motion" disabled={staticView} label={staticView?'Reduced motion':move} style={{...center,width:44}} onPress={()=>pause(p=>!p)}>
     <IconFace size={39}>
      {paused||staticView?<Pic name="icons/play" size={25}/>:<View style={{...row,gap:4}}>{[1,2].map(i=><View key={i} style={{backgroundColor:honey,height:15,width:4,borderRadius:1}}/>)}</View>}
     </IconFace>
@@ -201,12 +201,12 @@ export function Dominion({save,go,set,bundle,preview,initial}:Props){
    </View>
   </ScrollView>
   <View style={{...row,alignItems:'stretch',borderTopColor:'#23446D',borderTopWidth:1,backgroundColor:'#0C203E',paddingHorizontal:10,paddingVertical:small?5:11,gap:7}}>
-   <Tap face="slate" label={toggle} testID="dominion-compare" onPress={()=>compare(v=>!v)} style={{flex:1,justifyContent:'center'}}>
+   <Tap face="slate" label={toggle} feedback="toggle" testID="dominion-compare" onPress={()=>compare(v=>!v)} style={{flex:1,justifyContent:'center'}}>
     <View style={{...center,minHeight:small?51:56,padding:6}}>
      <T verbatim color={white} size={small?15:16} title>{toggle}</T>
     </View>
    </Tap>
-   {!partial&&<Tap face="blue" testID={complete?'dominion-equip':'dominion-bundle'} label={primary+(!complete&&price?' · '+price:'')} disabled={complete&&(!confirmed()||equipped)} onPress={action} style={{flex:1.14,justifyContent:'center'}}>
+   {!partial&&<Tap face="blue" feedback={complete?'equip':'review'} testID={complete?'dominion-equip':'dominion-bundle'} label={primary+(!complete&&price?' · '+price:'')} disabled={complete&&(!confirmed()||equipped)} onPress={action} style={{flex:1.14,justifyContent:'center'}}>
     <View style={{...center,minHeight:small?54:58,paddingTop:6,paddingBottom:9,paddingHorizontal:6}}>
      <T title verbatim color={white} size={small?15:16}>{primary}</T>
      {!complete&&price&&<T title verbatim color={honey} size={small?16:17}>{price}</T>}

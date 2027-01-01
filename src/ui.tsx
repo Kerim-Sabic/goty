@@ -6,6 +6,7 @@ import {translate} from './words'
 import type {Locale} from '../packages/game-core/common'
 import {Mark} from './Mark'
 import {art} from './art'
+import {actionSound,type ActionFeedback} from './actionFeedback'
 export const ink='#101A2B',gold='#FFC21A',white='#FFFFFF', well='#EEF3FA',coral='#FF5B4A',crimson='#C81E3A',mint='#17B890'
 export const colors=[coral,'#6C4DF6',mint,'#1369C4','#F28C28','#A4DE02','#FF4F9A','#00A6C7']
 export const row:ViewStyle={flexDirection:'row',alignItems:'center',justifyContent:'center'}
@@ -114,7 +115,7 @@ export function ArrowFace({forward=false,size=42}:{forward?:boolean,size?:number
  </IconFace>
 }
 type TapProps={face?:ButtonTone,onPress?:()=>void,onFocus?:()=>void,children:React.ReactNode,style?:ViewStyle,label:string,
- disabled?:boolean,testID?:string,quiet?:boolean,feedback?:'back'|'tab'|'confirm',selected?:boolean,raised?:boolean,hint?:string,verbatim?:boolean}
+ disabled?:boolean,testID?:string,quiet?:boolean,feedback?:ActionFeedback,selected?:boolean,raised?:boolean,hint?:string,verbatim?:boolean}
 const native=Platform.OS!=='web'
 export function Tap({face,onPress,onFocus,children,style,label,disabled=false,testID,quiet=false,feedback,selected,raised,hint,verbatim}:TapProps){
   const {tap,reduced,calm,locale,navigationLocale}=useScreen()
@@ -124,7 +125,6 @@ export function Tap({face,onPress,onFocus,children,style,label,disabled=false,te
   const still=reduced||calm
   const depth=feedback==='tab'?0:raised?2:1
   const press=()=>{
-    if(!quiet&&feedback!=='confirm')tap(feedback==='back'?'back':'button')
     if(!still&&depth)Animated.timing(shift,{toValue:depth,duration:raised?70:60,useNativeDriver:native}).start()
   }
   const release=()=>{
@@ -137,7 +137,12 @@ export function Tap({face,onPress,onFocus,children,style,label,disabled=false,te
   return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{disabled,selected}} android_disableSound
     {...(Platform.OS==='web'&&selected!=null?{'aria-pressed':selected}:{})}
     accessibilityHint={hint} accessibilityLabel={lang&&!verbatim?translate(lang,label):label} disabled={disabled}
-    onFocus={onFocus} onPressIn={press} onPressOut={release} onPress={()=>{if(!quiet&&feedback==='confirm')tap('button');onPress?.()}}
+    onFocus={onFocus} onPressIn={press} onPressOut={release} onPress={()=>{
+      if(!onPress||disabled)return
+      const sound=actionSound(feedback,raised)
+      if(!quiet&&sound)tap(sound)
+      onPress()
+    }}
     style={({pressed})=>({minHeight:44,minWidth:44,...(shaped?{...center,borderRadius:raised?20:14}:{}),
       opacity:disabled&&!raised?.66:pressed?(still?.74:raised?.97:.84):1,...style})}>
     {shaped&&<Animated.View pointerEvents="none" style={{...fill,transform:still?undefined:[
@@ -149,13 +154,32 @@ export function Tap({face,onPress,onFocus,children,style,label,disabled=false,te
      transform:disabled||still?undefined:[{translateY:shift}]}}>{children}</Animated.View>
   </Pressable>
 }
-export function CTA({label,accessibilityLabel,onPress,disabled,icon,style,testID,size=22,quiet}:{quiet?:boolean,label:string,accessibilityLabel?:string,onPress?:()=>void,disabled?:boolean,icon?:string,style?:ViewStyle,testID?:string,size?:number}){
-  return <Tap raised quiet={quiet} feedback={testID&&/^(shop-action|restore|dominion-bundle)$/.test(testID)?'confirm':undefined} label={accessibilityLabel??label} style={{minHeight:64,...style}} onPress={onPress} disabled={disabled} testID={testID}>
+export function CTA({label,accessibilityLabel,onPress,disabled,icon,style,testID,size=22,quiet,feedback}:{feedback?:ActionFeedback,quiet?:boolean,label:string,accessibilityLabel?:string,onPress?:()=>void,disabled?:boolean,icon?:string,style?:ViewStyle,testID?:string,size?:number}){
+  return <Tap raised quiet={quiet} feedback={feedback} label={accessibilityLabel??label} style={{minHeight:64,...style}} onPress={onPress} disabled={disabled} testID={testID}>
     <View style={{...row,paddingVertical:8,paddingHorizontal:24,gap:7,width:'100%'}}>
       {icon&&<Pic name={icon} size={31} style={disabled?{opacity:.65}:undefined}/>}
       <T title size={size} color={disabled?'#193049':ink} style={{flexShrink:1}}>{label}</T>
     </View>
   </Tap>
+}
+// A selected option is a position in a group. Reserve the raised gold
+// surface for the action that advances the player from that group.
+export const segmentPalette={track:'#0A172E',seat:'#233F58',accent:'#7DEBD4',text:'#CEDDF0',edge:'#A4F4ED35'} as const
+export function Segment({label,active,onPress,style,disabled,testID,size=15,verbatim=false}:{
+ label:string,active:boolean,onPress:()=>void,style?:ViewStyle,disabled?:boolean,testID?:string,size?:number,verbatim?:boolean
+}){
+ const p=segmentPalette
+ return <Tap label={label} verbatim={verbatim} testID={testID} feedback="mode" selected={active}
+   disabled={disabled} quiet={active} onPress={()=>{if(!active)onPress()}}
+   style={{...center,borderRadius:13,...style}}>
+   <View style={{...center,minHeight:44,paddingVertical:4}}>
+    {active&&<>
+     <View pointerEvents="none" style={{...fill,margin:3,borderRadius:11,backgroundColor:p.seat,borderWidth:1,borderColor:p.edge}}/>
+     <View pointerEvents="none" style={{position:'absolute',bottom:3,width:'35%',height:3,maxWidth:52,borderRadius:2,backgroundColor:p.accent}}/>
+    </>}
+    <T verbatim={verbatim} title={active} color={active?p.accent:p.text} size={size}>{label}</T>
+   </View>
+ </Tap>
 }
 export const skies={noon:['#2189DC','#77D7FD','#C7EDFF','#59B8EA'],dawn:['#4477B2','#EEA987','#FFEFC6','#78B5DA'],golden:['#3683B5','#FFB869','#FFF1C6','#EB9073'],night:['#07152F','#17407A','#266397','#183760']} as const
 export function Sky({phase='noon',breeze}:{phase?:keyof typeof skies,breeze?:Animated.Value}){

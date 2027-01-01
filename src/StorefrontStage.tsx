@@ -9,23 +9,28 @@ import {heroPic} from './Lodge'
 import {art} from './art'
 import {drift,realms} from './Realms'
 import {Frame,useTimeline} from './Motion'
-import {Pic,T,Tap,center,fill,gold,ink,row,useScreen,white} from './ui'
+import {Pic,T,Tap,Segment,center,fill,gold,ink,row,useScreen,white} from './ui'
 import {FounderFrame,FlightFlag} from './FirstFlight'
 import {words} from './StorefrontCopy'
 
+import type {ActionFeedback} from './actionFeedback'
+
 type PressProps={
+ feedback?:ActionFeedback,
  id:string,label:string,hint?:string,onPress:()=>void,children?:React.ReactNode,disabled?:boolean,
  selected?:boolean,style?:ViewStyle,kind?:'primary'|'tab'|'link'|'tile',size?:number
 }
-export function ShopButton({id,label,hint,onPress,children,disabled=false,selected,style,kind='tile',size=16}:PressProps){
+export function ShopButton({id,feedback,label,hint,onPress,children,disabled=false,selected,style,kind='tile',size=16}:PressProps){
  const primary=kind==='primary',link=kind==='link',tab=kind==='tab'
- const bright=primary||tab&&selected
- return <Tap label={label} verbatim hint={hint} testID={id} disabled={disabled} selected={selected} onPress={onPress}
-   raised={primary} face={bright?'gold':tab?'blue':link?'slate':selected?'blue':'slate'}
-   style={{minHeight:primary?54:tab?45:link?44:48,paddingHorizontal:primary?22:link||tab?5:10,
+ if(tab)return <Segment testID={id} label={label} verbatim size={size} active={!!selected} disabled={disabled}
+   style={{minHeight:45,...style}} onPress={onPress}/>
+ return <Tap label={label} verbatim hint={hint}
+   feedback={feedback??(primary?'primary':link?'secondary':'inspect')} testID={id} disabled={disabled} selected={selected} onPress={onPress}
+   raised={primary} face={primary?'gold':selected?'blue':'slate'}
+   style={{minHeight:primary?54:link?44:48,paddingHorizontal:primary?22:link?5:10,
      paddingVertical:primary?9:kind==='tile'?8:3,...style}}>
-   {children??<T verbatim title size={size} color={bright?ink:selected?gold:white}
-    style={{textShadowColor:bright?'#FFF0AC':'#000A22',textShadowOffset:{width:0,height:1}}}>{label}</T>}
+   {children??<T verbatim title size={size} color={primary?ink:selected?'#7DEBD4':white}
+    style={{textShadowColor:primary?'#FFF0AC':'#000A22',textShadowOffset:{width:0,height:1}}}>{label}</T>}
  </Tap>
 }
 export function cover(p:Product,s:Save,month:number){

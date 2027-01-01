@@ -88,7 +88,7 @@ function Stage({look,mode,height,play,locale,pick,panel}:{
      </>}
     </View>}
    </View>
-   return paired?<Tap key={x.id} verbatim label={x.name[locale]} selected={selected} testID={'petal-pair-'+x.index}
+   return paired?<Tap feedback="inventory" quiet={selected} key={x.id} verbatim label={x.name[locale]} selected={selected} testID={'petal-pair-'+x.index}
               style={{width:span,height}} onPress={()=>pick(x)}>{scene}</Tap>:<View key={x.id}>{scene}</View>
   })}
  </View>
@@ -153,7 +153,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
  const setView=(next:ViewMode)=>{view(next);play(0)}
  const pick=(x:Outfit)=>{show(x.index);play(0)}
  function tool(id:string,title:string,active:boolean|undefined,run:()=>void){
-  return <Tap key={id} testID={'petal-'+id} label={title} verbatim selected={active} feedback="confirm"
+  return <Tap key={id} testID={'petal-'+id} label={title} verbatim selected={active} feedback="toggle"
     quiet={id==='cheer'&&voice!==undefined} onPress={run}
     style={{...center,flex:wide&&id==='cheer' ? .74 : 1,minHeight:tools,borderRadius:13}}>
     <View style={{...center,minHeight:tools}}>
@@ -178,7 +178,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
      const mascot=looks[sets[world].mascot].pet
      return <Tap key={label} testID={id} label={label} selected={active}
        onPress={()=>{if(!active){setCollection(world);play(0)}}}
-       feedback="confirm" quiet={active} style={{...center,flex:1,height:44,borderRadius:13}}>
+       feedback="mode" quiet={active} style={{...center,flex:1,height:44,borderRadius:13}}>
        <View style={{...center,height:44}}>
          {active&&<View pointerEvents="none" style={{...fill,marginVertical:2,borderRadius:12,backgroundColor:selectedBlue,
            borderWidth:1,borderColor:'#66E4CE66'}}/>}
@@ -215,7 +215,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
       <View style={{...row,gap}}>
        {family.filter(x=>x.set===set).map(x=>{
         const active=x.id===look.id,wearing=x.id===worn
-        return <Tap testID={'petal-'+x.index} key={x.id} verbatim selected={active}
+        return <Tap feedback="inventory" quiet={active} testID={'petal-'+x.index} key={x.id} verbatim selected={active}
           label={[x.name[locale],c[x.role],x.companion[locale],wearing?c.worn:keep&&earned?c.earned:note].join(', ')}
           onPress={()=>pick(x)} style={{height:tile,flex:1,...center,borderRadius:13}}>
          <View pointerEvents="none" style={{...center,height:tile}}>
@@ -231,10 +231,10 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
     })
  const footer=<View onLayout={e=>measure(4,e.nativeEvent.layout.height)} style={{...center,minHeight:foot,paddingHorizontal:inset,flexDirection:showGoal?'row':'column'}}>
    {showGoal&&<T verbatim testID="wardrobe-goal" color={slate} size={15} style={{flex:1,lineHeight:20,marginHorizontal:3}}>{reward}</T>}
-   {wearable?<CTA testID="petal-equip" size={short?19:22} style={{width:'100%',minHeight:tight?44:short?54:64}}
+   {wearable?<CTA feedback="close" quiet={!on} testID="petal-equip" size={short?19:22} style={{width:'100%',minHeight:tight?44:short?54:64}}
     label={on?c.done:c.wear} accessibilityLabel={on?c.worn+'. '+c.done:c.wear+', '+look.name[locale]}
     onPress={()=>{if(on)back();else if(wearable)equip(look.id)}}/>:
-    <Tap testID="petal-return" verbatim label={c.close} onPress={back} face="slate"
+    <Tap feedback="close" testID="petal-return" verbatim label={c.close} onPress={back} face="slate"
      style={{width:showGoal?92:'100%',minHeight:tight?44:short?49:56}}><T verbatim size={showGoal?15:17} color={ivory}>{close}</T></Tap>}
   </View>
  if(wide)return <View testID="petal-wardrobe" style={{flex:1,flexDirection:'row',backgroundColor:navy}}>

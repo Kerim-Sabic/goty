@@ -2,6 +2,12 @@
 
 A map can carry a tune. A player estimating a size needs to hear the contact and read the number. Music fades as a puzzle starts. Answer, impact and territory events take precedence. Competing clicks and detents replace the previous instance. A purchase intent must never sound like a grant.
 
+## Contact and commitment
+
+Movement starts on contact. An accepted press selects its sound by [action](src/actionFeedback.ts). The camera owns the launch sound. Back releases the dive with a 9 ms time constant. In a receipt flow, success needs a newly verified exact product. The [control comparison](design-log/compass/controls.mp4) includes cancellation, muting, quick navigation and repeated choices.
+
+The [mastering check](docs/audio-profile.md) covers 281 files. Meridian uses a narrow phase adjustment for mono playback and Frostveil uses a 5 Hz high-pass. The [private January audition](docs/audio-production.md) is separate from the eight published project cues.
+
 ## The Garden Gate
 
 Eight original instrumental studies made with Sound were compared as listening copies at −22.0 to −22.1 LUFS. Garden Gate left a pocket of silence between a three-stroke wooden opening and a woodwind reply. Its first gesture stands on its own when the first drag cuts the phrase short. Skylight swelled too late and Paper Boats sustained over the answer. Parcel Post and Windbreak carried more pulse than the survey needed. Far Shore suited a larger occasion. Keeper’s Watch and Luminous Tide suggested quieter scenes. These are listening judgments, with no audience preference data.
@@ -16,7 +22,7 @@ The score uses six original instrumental Sound generations made for this project
 | --- | --- | ---: | ---: | ---: |
 | Cloudbreak | Felt piano and a high woodwind answer | 34.3 s | −21.1 | −7.5 |
 | Petalreach | Plucked strings, breath and wood | 31.6 s | −21.0 | −3.6 |
-| Meridian | Muted keys and clockwork accents | 30.0 s | −21.4 | −9.3 |
+| Meridian | Muted keys and clockwork accents | 30.0 s | −21.4 | −9.7 |
 | Emberfall | A low, broad string and horn phrase | 35.1 s | −21.6 | −11.2 |
 | Frostveil | A delicate upper voice above soft keys | 35.3 s | −21.8 | −6.4 |
 | Sunken Crown | Harp and low woodwind | 33.1 s | −21.5 | −6.8 |

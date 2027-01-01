@@ -78,6 +78,7 @@ API notes (see team board `"Sound direction • ElevenLabs & audio pipeline"`):
 4. **Baked `gainDb` convention (default):** Foreground cues target `-16 LUFS` (loops) / `-16..-21 dBFS RMS` (one-shots, tiered by role: UI ticks quieter, Siege/hero payoffs louder). Entries with `"gainDb": -18` (`sky`, `night`, `land-*` ambient beds) are baked **18 dB quieter** (~`-34 LUFS`). Pass `--ignore-gain-db` to apply `gainDb` purely at runtime.
 5. **Delivery formats:**
    - One-shots (33 IDs, 99 files): 48 kHz mono `.mp3` (`libmp3lame -b:a 96k`, encoded directly to real files so Xing/Info gapless headers are preserved).
+     A one-shot whose decoded first sample is within 30 dB of its decoded peak (MP3 pre-echo pulling the attack onto sample 0) is encoded again from the same master at `128k`. The manifest marks it with `encode_rule`. Currently this applies to 7 files (docs/audio-repair.md).
    - Tight gameplay loops `<= 2.0s` (`rope-circle`, `line-draws`, 6 files): 16-bit 48 kHz mono `.wav` for sample-exact gapless looping on iOS, Android, and Web Safari/Chrome. Override with `--short-loop-format mp3` if desired.
    - `siege-drums` (3 files): 8.0s 4-bar 120 BPM strictly nonmelodic war-drum loop, 48 kHz mono `.mp3` @ `96k`.
    - Ambient beds (`sky`, `night`, `land-*`, 30 files): 10.0s seamless offline loops, 48 kHz mono `.mp3` @ `64k`.

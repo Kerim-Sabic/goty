@@ -26,13 +26,17 @@ from scipy.signal import lfilter, resample_poly, stft
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / ".cache/quality/claude/audio-profile"
 AUDIO = ("mp3", "wav", "m4a", "aac", "ogg", "opus", "flac", "caf", "webm")
-VERSION = "2027-01-01.1"
+VERSION = "2027-01-01.2"
 EPS = 1e-12
 
 # Thresholds. Each defect rule cites one of these.
 TRUE_PEAK_MAX = -1.0          # dBTP; lossy decoders add overs above this
 CLIP = 32767 / 32768          # a decoded sample at or past full scale
 DC_MAX = 0.001                # linear mean, about -60 dBFS
+DC_HARD = 0.01                # a mean this large is a defect whatever its cause (-40 dBFS)
+DC_LINE_DB = 10.0             # 0 Hz bin this far above the median 0-20 Hz continuum: a steady offset
+DC_LINE_MIN_BINS = 3          # below this many bins in (0, 20] Hz the line test is unsupported
+SUBSONIC_NOTE_PCT = 5.0       # share of non-DC energy below 20 Hz worth a review note
 ONESHOT_LEAD_MAX_MS = 25.0    # silence before a one-shot reads as input lag
 EDGE_REL_DB = -30.0           # last/first 5 ms this close to the active RMS: a hard cut
 MONO_LOSS_MAX_DB = -3.0       # fold-down power change worse than this
@@ -280,6 +284,26 @@ def onsets(spec, rate, seconds):
     return count / seconds
 
 
+def dc_line(x, rate, fmax=20.0):
+    """Per channel: (0 Hz line over the median (0, fmax] Hz bin, in dB or None; % of non-DC energy in (0, fmax] Hz).
+
+    A steady offset is a spectral line at 0 Hz, far above the neighbouring bins. A file mean
+    that comes from infrasonic programme (a swell, a whoosh) sits inside a continuum of low
+    bins. Unwindowed periodogram over the whole file, bins at multiples of 1/duration."""
+    f = np.fft.rfftfreq(len(x), 1 / rate)
+    k = np.flatnonzero((f > 0) & (f <= fmax))
+    lines, shares = [], []
+    for c in range(x.shape[1]):
+        p = np.abs(np.fft.rfft(x[:, c])) ** 2
+        rest = float(p[1:].sum())
+        shares.append(r(100 * float(p[k].sum()) / rest, 3) if rest > 0 else None)
+        if len(k) < DC_LINE_MIN_BINS:
+            lines.append(None)
+        else:
+            lines.append(r(10 * math.log10(max(float(p[0]), EPS) / max(float(np.median(p[k])), EPS)), 1))
+    return lines, shares
+
+
 def frame_rms(mono, rate, ms=20):
     n = max(1, int(rate * ms / 1000))
     usable = len(mono) // n * n
@@ -347,7 +371,11 @@ def measure(rel, info, x, pcm_hash, loop, declared, root=ROOT):
     row["samplePeakDb"] = r(db(peak))
     row["truePeakDb"] = r(true_peak(x, loop)) if n else None
     row["clippedSamples"] = int(np.count_nonzero(np.abs(x) >= CLIP))
-    row["dc"] = [r(v, 6) for v in x.mean(axis=0)]
+    row["dc"] = [r(v, 6) for v in x.mean(axis=0)]  # raw per-channel mean, always kept
+    row["dcLineDb"], row["subsonicPct"] = dc_line(x, rate) if n else ([None] * ch, [None] * ch)
+    if any(v is None for v in row["dcLineDb"]):
+        un["dcLineDb"] = "fewer than %d bins in (0, 20] Hz (shorter than %.0f ms): the raw mean rule applies" % (
+            DC_LINE_MIN_BINS, 1000 * DC_LINE_MIN_BINS / 20)
     rms = math.sqrt(float(np.mean(x * x))) if n else 0.0
     row["rmsDb"] = r(db(rms))
     fr = frame_rms(mono, rate)
@@ -477,9 +505,29 @@ def review(rows, fingerprints, ctx):
                 "any decoded sample >= 32767/32768")
         if row["truePeakDb"] is not None and row["truePeakDb"] > TRUE_PEAK_MAX:
             add("true peak", f, f"{row['truePeakDb']} dBTP", f"> {TRUE_PEAK_MAX} dBTP")
-        worst_dc = max(abs(v) for v in row["dc"])
-        if worst_dc > DC_MAX:
-            add("DC offset", f, f"mean {worst_dc}", f"|mean| > {DC_MAX}")
+        # DC: the raw mean must exceed DC_MAX. It is a defect when it is a steady offset (a 0 Hz
+        # line), when the line test is unsupported, or when it exceeds DC_HARD. Otherwise the
+        # mean comes from infrasonic programme and is reported for review with its raw numbers.
+        offsets, infrasonic = [], []
+        for c, v in enumerate(row["dc"]):
+            if abs(v) <= DC_MAX:
+                continue
+            line = row["dcLineDb"][c]
+            (offsets if abs(v) > DC_HARD or line is None or line >= DC_LINE_DB else infrasonic).append(c)
+        if offsets:
+            c = max(offsets, key=lambda i: abs(row["dc"][i]))
+            line = row["dcLineDb"][c]
+            add("DC offset", f, f"mean {row['dc'][c]} (channel {c}), 0 Hz line "
+                + (f"{line} dB over the 0-20 Hz continuum" if line is not None else "test unsupported (file too short)"),
+                f"|mean| > {DC_MAX} and (0 Hz line >= {DC_LINE_DB} dB, line test unsupported, or |mean| > {DC_HARD})")
+        elif infrasonic:
+            c = max(infrasonic, key=lambda i: abs(row["dc"][i]))
+            add("mean from infrasonic content", f, f"mean {row['dc'][c]} (channel {c}), 0 Hz line only "
+                f"{row['dcLineDb'][c]} dB over the 0-20 Hz continuum, {row['subsonicPct'][c]} % of energy below 20 Hz",
+                f"|mean| > {DC_MAX} but no 0 Hz line (< {DC_LINE_DB} dB) and |mean| <= {DC_HARD}", "note")
+        sub = max((v for v in row["subsonicPct"] if v is not None), default=None)
+        if sub is not None and sub > SUBSONIC_NOTE_PCT:
+            add("subsonic energy", f, f"{sub} % of non-DC energy below 20 Hz", f"> {SUBSONIC_NOTE_PCT} %", "note")
         if row["monoFoldLossDb"] is not None and row["monoFoldLossDb"] < MONO_LOSS_MAX_DB:
             add("mono compatibility", f, f"fold-down {row['monoFoldLossDb']} dB, correlation {row['stereoCorrelation']}",
                 f"power change < {MONO_LOSS_MAX_DB} dB")
@@ -627,13 +675,14 @@ def census(root=ROOT, out=OUT, limit=None):
     cols = ["file", "fam", "cue", "take", "codec", "rate", "channels", "bitrate", "durationMs", "loop", "integratedLufs",
             "momentaryMaxLufs", "shortTermMaxLufs", "loudnessRangeLu", "k50Db", "runtimeGain", "effectiveLevel",
             "samplePeakDb", "truePeakDb", "clippedSamples", "crestDb", "centroidHz", "rolloff85Hz", "rolloff99Hz",
-            "onsetsPerSecond", "noiseFloorDb", "digitalSilencePct", "leadMs", "tailMs", "headRelDb", "endRelDb",
+            "onsetsPerSecond", "subsonicPct", "dcLineDb", "noiseFloorDb", "digitalSilencePct", "leadMs", "tailMs", "headRelDb", "endRelDb",
             "stereoCorrelation", "monoFoldLossDb", "sideToMidDb", "seamRatio", "seamLevelDb", "seamDipDb"]
     with open(out / "census.csv", "w", newline="", encoding="utf8") as fh:
         w = csv.writer(fh)
         w.writerow(cols + ["dc"])
         for row in rows:
-            w.writerow([row.get(c) for c in cols] + [";".join(str(v) for v in row["dc"])])
+            w.writerow([";".join(map(str, v)) if isinstance(v, list) else v for v in (row.get(c) for c in cols)]
+                     + [";".join(str(v) for v in row["dc"])])
     return result
 
 

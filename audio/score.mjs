@@ -79,7 +79,11 @@ const tracks=[
   "gain": 3
  }
 ]
-const root=process.argv[2],out=resolve(folder,'../assets/music')
+const root=process.argv[2]
+const staging=process.argv[3]==='--stage'
+const scratch=resolve(folder,'../.cache/score-work')
+const out=staging?join(scratch,'audition'):resolve(folder,'../assets/music')
+mkdirSync(scratch,{recursive:true})
 if(!root)throw Error('Pass the directory containing the original stereo WAV files.')
 mkdirSync(out,{recursive:true})
 const hash=path=>createHash('sha256').update(readFileSync(path)).digest('hex')
@@ -88,17 +92,26 @@ function ff(...args){
  if(r.status!==0)throw r.error??Error(r.stderr)
  return r.stderr
 }
+function preprocess(key,file) {
+ const path=join(scratch,key+'.wav')
+ const runner=process.env.PYTHON|| (process.platform==='win32'?'py':'python3')
+ const args=runner==='py'?['-3.12']:[]
+ const render=spawnSync(runner,[...args,'-B',join(folder,'score_dsp.py'),key,file,path],{encoding:'utf8'})
+ if(render.status!==0)throw render.error??Error(render.stderr)
+ return path
+}
 const manifest=[]
 for(const t of tracks){
  const file=join(root,t.take),path=join(out,t.key+'.mp3')
  const start=(t.length-(t.key==='frostveil'?3.2:1.1)).toFixed(2)
- const render=['-y','-i',file,'-af','volume='+t.gain+'dB,afade=t=in:d=0.035,afade=t=out:st='+start+':d='+(t.length-Number(start)-.06).toFixed(2),'-map_metadata','-1','-ar','48000','-codec:a','libmp3lame','-b:a','160k',path]
+ const treatment=t.key==='meridian'?'symmetric-phase-108':t.key==='frostveil'?'highpass-5hz':undefined
+ const render=['-y','-i',treatment?preprocess(t.key,file):file,'-af','volume='+t.gain+'dB,afade=t=in:d=0.035,afade=t=out:st='+start+':d='+(t.length-Number(start)-.06).toFixed(2),'-map_metadata','-1','-ar','48000','-codec:a','libmp3lame','-b:a','160k',path]
  ff(...render)
  const [meter]=ff('-i',path,'-af','ebur128=peak=true','-f','null','-').split('Summary:').slice(-1)
  const i=Number(meter.match(/I:\s+([-\d.]+) LUFS/)?.[1])
  const peak=Number(meter.match(/Peak:\s+([-\d.]+) dBFS/)?.[1])
  if(!(peak<=-2&&i>-23&&i< -19))throw Error(t.key+' measured '+i+' LUFS, '+peak+' dBTP')
- manifest.push({...t,sourceSha256:hash(file),sha256:hash(path),integratedLUFS:i,peakDBTP:peak})
+ manifest.push({...t,treatment,sourceSha256:hash(file),sha256:hash(path),integratedLUFS:i,peakDBTP:peak})
  console.log(t.key,i,peak)
 }
-writeFileSync(join(folder,'score.json'),JSON.stringify(manifest,null,2)+'\n')
+writeFileSync(join(staging?out:folder,'score.json'),JSON.stringify(manifest,null,2)+'\n')

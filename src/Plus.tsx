@@ -149,12 +149,13 @@ function Choice({id,label,selected,expanded,onPress,children}:{
  const {calm,reduced,tap}=useScreen()
  const [focus,highlight]=useState(false)
  const tab=selected!==undefined
+ const commit=()=>{if(!selected)tap(tab?'key-mode':'key-card');onPress()}
  return <Pressable accessibilityRole={tab?'tab':'button'} accessibilityState={tab?{selected}:{expanded}}
-  testID={id} accessibilityLabel={label} onPressIn={()=>tap()} onPress={onPress}
+  testID={id} accessibilityLabel={label} android_disableSound onPress={commit}
   onKeyDown={event=>{
    if(Platform.OS==='web'&&tab&&event.nativeEvent.key===' '&&!event.defaultPrevented){
     event.preventDefault()
-    if(!event.nativeEvent.repeat){tap();onPress()}
+    if(!event.nativeEvent.repeat)commit()
    }
   }}
   onFocus={()=>highlight(true)} onBlur={()=>highlight(false)} style={{flex:1,minHeight:48,minWidth:44}}>

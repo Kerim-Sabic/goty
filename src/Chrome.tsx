@@ -47,7 +47,7 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
     en:['Previous plot','Next plot'],bs:['Prethodno polje','Sljedeće polje'],
     hr:['Prethodno polje','Sljedeće polje'],sr:['Претходно поље','Следеће поље']
    }[lang][forward?1:0]
-   return <Tap testID={forward?'plotNext':'plotPrevious'} label={label} verbatim
+   return <Tap quiet testID={forward?'plotNext':'plotPrevious'} label={label} verbatim
     onPress={()=>select?.(tiles[index])} style={{...center,width:46,height:46}}>
      <ArrowFace forward={forward} size={38}/>
    </Tap>
@@ -74,7 +74,7 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
      <T title size={shallow?15:17} color={gold} style={shallow?{lineHeight:20}:undefined}>{target}</T>
     </View>
    </ScrollView>
-   <Tap raised label={primary??land} testID="attack" disabled={!painted} onPress={start} style={{minHeight:shallow?48:56}}>
+   <Tap raised label={primary??land} feedback={cycling?'launch':undefined} testID="attack" disabled={!painted} onPress={start} style={{minHeight:shallow?48:56}}>
     <View style={{...row,gap:4,width:'100%',paddingHorizontal:8}}>
      {actionIcon&&<Pic name={actionIcon} size={24}/>}
      <T title size={shallow?17:20} style={{flexShrink:1}}>{primary}</T>
@@ -84,7 +84,7 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
   </View>:<View pointerEvents={cycling?'box-none':'auto'} style={{marginTop:'auto'}}>
    {shallow?<View style={{...row,height:54,paddingHorizontal:5,gap:2}}>
      {painted&&cycle(false)}
-     <Tap raised label={primary??'Play'} testID="attack" disabled={!painted} onPress={start} style={{flex:1,height:52}}>
+     <Tap raised label={primary??'Play'} feedback={cycling?'launch':undefined} testID="attack" disabled={!painted} onPress={start} style={{flex:1,height:52}}>
        <View testID="map-status" accessibilityLiveRegion="polite" style={{...center,paddingHorizontal:10,width:'100%'}}>
          <View style={{...row,gap:3}}>
            <Pic name="ui/play" size={22}/>
@@ -103,7 +103,7 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
     </View>
     {cycling&&painted&&cycle(true)}
     </View>
-    <CTA disabled={!painted} size={panel?18:24} style={panel?{minHeight:54}:undefined} label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon={cycling?'ui/play':actionIcon} onPress={start} testID="attack"/>
+    <CTA disabled={!painted} size={panel?18:24} style={panel?{minHeight:54}:undefined} label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon={cycling?'ui/play':actionIcon} onPress={start} feedback={cycling?'launch':undefined} testID="attack"/>
    </LinearGradient>}
   </View>}
   {!fullRail&&<Tabs go={go} compact={shallow}/>}

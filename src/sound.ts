@@ -3,6 +3,7 @@ import {Asset} from 'expo-asset'
 import {createAudioPlayer,setAudioModeAsync,type AudioPlayer} from 'expo-audio'
 import * as haptics from 'expo-haptics'
 import {bank as effects} from './bank'
+import {pageContacts} from './actionFeedback'
 import {contact,contactGain} from './contact'
 import {pawMix} from './crossingMix'
 import {fieldSource} from './fieldScore'
@@ -176,7 +177,7 @@ export function prepareContacts(page:string){
   :page==='Market'||page==='Garden'?['water-step','water-gate','water-float']
   :page==='Lasso'?['rope-knot']
   :['Map','Hero','Play','Crew'].includes(page)?['nav-map','nav-play','nav-crew','nav-hero']:[]
- for(const key of groups){
+ for(const key of [...groups,...pageContacts(page)]){
    if(web&&ctx){
      for(const id of contact[key])if(!instant(id))void buffer(id).catch(()=>{})
    }else if(picked[key]===undefined){
@@ -230,12 +231,15 @@ function play(name:string,rate:number,loop=false,step?:number,strength=1){
  const paw=name==='pip-paw'&&step!==undefined?pawMix(step):undefined
  const base=cheers[name]?0.33:name==='rail-tick'&&since<=180?.14:paw?.level??levels[name]??(loop?.56:.87)
  const volume=base*(loop?ambienceGain:effectGain*strength)
- const slot=name.startsWith('nav-')?'navigation':name
- const repeat=!loop&&/^(rope-knot|rope-circle|line-draws|dial-turn|rail-tick|stretching|score-tick|button|territory-ripple|navigation|pip-paw|water-step)$/.test(slot)
+ const slot=name.startsWith('nav-')?'navigation':name.startsWith('key-')||name==='back'?'interface':name
+ const repeat=!loop&&/^(rope-knot|rope-circle|line-draws|dial-turn|rail-tick|stretching|score-tick|button|territory-ripple|camera-dive|navigation|interface|pip-paw|water-step)$/.test(slot)
  // A completed stroke cannot continue under the next result. The keyed
  // callback fades a live Web Audio voice and cancels a pending decode.
  if(name==='rope-tightens')keyed.get('rope-circle')?.()
  if(name==='great-hit')keyed.get('line-draws')?.()
+ if(name==='key-dismiss'||slot==='navigation')keyed.get('camera-dive')?.()
+ if(slot==='navigation')keyed.get('interface')?.()
+ if(slot==='interface')keyed.get('navigation')?.()
  if(repeat)keyed.get(slot)?.()
  if(!volume)return ()=>{}
  const index=picked[name]===undefined?(firstTake.get(name)??Math.floor(Math.random()*takes.length)):(picked[name]+1+Math.floor(Math.random()*(takes.length-1)))%takes.length
@@ -353,7 +357,12 @@ export function fx(name='button',rate=1,step?:number){
 // fire-and-forget effects keep the same gain, cooldown and haptics.
 export function playEffect(name:string,rate:number,strength:number,step?:number){
  if(!foreground)return
- if(name==='button'&&ctx?.state==='suspended')void ctx.resume().catch(()=>{})
+ if((name==='button'||name==='departure'||name.startsWith('key-'))&&ctx?.state==='suspended')void ctx.resume().catch(()=>{})
+ if(name==='departure'){
+   keyed.get('interface')?.()
+   if(buzz)impact('button')
+   return
+ }
  if(audible&&['score-lands','great-hit','object-lands','bridge-seat','hex-flips','level-up','pin-lands'].includes(name))lowerScore()
  const stop=play(name,contact[name]?1:rate*(.96+Math.random()*.08),false,step,strength)
  if(buzz)impact(name)
@@ -362,12 +371,12 @@ export function playEffect(name:string,rate:number,strength:number,step?:number)
 function impact(name:string){
  const now=performance.now()
  if(now-lastHaptic<55)return
- if(name.startsWith('nav-')){
+ if(name.startsWith('nav-')||['key-card','key-mode','key-toggle','key-plot'].includes(name)){
    lastHaptic=now
    if(!web)void haptics.selectionAsync().catch(()=>{})
    return
  }
- const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','bridge-seat','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','dial-turn','rope-knot','rail-tick','dial-locks','water-gate','water-float'].includes(name)?'Light':null
+ const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','bridge-seat','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','key-primary','key-review','key-clasp','key-social','dial-turn','rope-knot','rail-tick','dial-locks','water-gate','water-float'].includes(name)?'Light':null
  if(weight)lastHaptic=now
  if(name==='wall-falls'&&Platform.OS==='android')Vibration.vibrate(42)
  else if(weight)void haptics.impactAsync(haptics.ImpactFeedbackStyle[weight]).catch(()=>{})

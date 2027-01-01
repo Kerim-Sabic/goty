@@ -10,7 +10,7 @@
   "full_loop_duration": false,
   "sound_count": 46,
   "file_count": 138,
-  "total_bytes": 10059624,
+  "total_bytes": 10066440,
   "entries": [
     {
       "id": "back",
@@ -189,25 +189,26 @@
           "take_idx": 2,
           "file": "button-2.mp3",
           "codec": "mp3",
-          "bitrate_kbps": 96,
-          "bytes": 2349,
+          "bitrate_kbps": 128,
+          "bytes": 3117,
           "score": 0.8182,
           "loudness_mode": "static+alimiter",
           "metrics": {
             "samples": 6754,
             "duration_s": 0.140708,
-            "sample_peak": 0.635925,
-            "sample_peak_dbfs": -3.932,
-            "true_peak_dbtp": -3.9,
-            "rms_dbfs": -19.094,
-            "crest_db": 15.162,
+            "sample_peak": 0.631378,
+            "sample_peak_dbfs": -3.994,
+            "true_peak_dbtp": -4.0,
+            "rms_dbfs": -19.081,
+            "crest_db": 15.087,
             "lufs_i": -70.0,
-            "max_volume_db": -3.9,
+            "max_volume_db": -4.0,
             "mean_volume_db": -19.1,
             "clipped_samples": 0,
             "leading_silence_ms": 0.0,
-            "trailing_silence_ms": 5.042
-          }
+            "trailing_silence_ms": 5.062
+          },
+          "encode_rule": "pre-echo 96->128 kb/s"
         }
       ],
       "dropped": [
@@ -861,25 +862,26 @@
           "take_idx": 2,
           "file": "dial-locks-2.mp3",
           "codec": "mp3",
-          "bitrate_kbps": 96,
-          "bytes": 4365,
+          "bitrate_kbps": 128,
+          "bytes": 5805,
           "score": 0.6515,
           "loudness_mode": "static+alimiter",
           "metrics": {
             "samples": 14185,
             "duration_s": 0.295521,
-            "sample_peak": 0.408752,
-            "sample_peak_dbfs": -7.771,
-            "true_peak_dbtp": -7.0,
-            "rms_dbfs": -18.465,
-            "crest_db": 10.694,
+            "sample_peak": 0.392609,
+            "sample_peak_dbfs": -8.121,
+            "true_peak_dbtp": -7.9,
+            "rms_dbfs": -18.44,
+            "crest_db": 10.319,
             "lufs_i": -70.0,
-            "max_volume_db": -7.8,
-            "mean_volume_db": -18.5,
+            "max_volume_db": -8.1,
+            "mean_volume_db": -18.4,
             "clipped_samples": 0,
             "leading_silence_ms": 0.0,
             "trailing_silence_ms": 5.896
-          }
+          },
+          "encode_rule": "pre-echo 96->128 kb/s"
         }
       ],
       "dropped": [
@@ -1085,25 +1087,26 @@
           "take_idx": 1,
           "file": "dial-turn-2.mp3",
           "codec": "mp3",
-          "bitrate_kbps": 96,
-          "bytes": 2061,
+          "bitrate_kbps": 128,
+          "bytes": 2733,
           "score": 1.0189,
           "loudness_mode": "static+alimiter",
           "metrics": {
             "samples": 5547,
             "duration_s": 0.115562,
-            "sample_peak": 0.712677,
-            "sample_peak_dbfs": -2.942,
-            "true_peak_dbtp": -2.9,
-            "rms_dbfs": -22.042,
-            "crest_db": 19.1,
+            "sample_peak": 0.655243,
+            "sample_peak_dbfs": -3.672,
+            "true_peak_dbtp": -3.4,
+            "rms_dbfs": -21.898,
+            "crest_db": 18.226,
             "lufs_i": -70.0,
-            "max_volume_db": -2.9,
-            "mean_volume_db": -22.0,
+            "max_volume_db": -3.7,
+            "mean_volume_db": -21.9,
             "clipped_samples": 0,
             "leading_silence_ms": 0.0,
-            "trailing_silence_ms": 2.104
-          }
+            "trailing_silence_ms": 2.854
+          },
+          "encode_rule": "pre-echo 96->128 kb/s"
         }
       ],
       "dropped": [
@@ -1533,25 +1536,26 @@
           "take_idx": 1,
           "file": "hand-raised-2.mp3",
           "codec": "mp3",
-          "bitrate_kbps": 96,
-          "bytes": 2925,
+          "bitrate_kbps": 128,
+          "bytes": 3885,
           "score": 1.6035,
           "loudness_mode": "static+alimiter",
           "metrics": {
             "samples": 8076,
             "duration_s": 0.16825,
-            "sample_peak": 0.295013,
-            "sample_peak_dbfs": -10.603,
-            "true_peak_dbtp": -10.6,
-            "rms_dbfs": -22.793,
-            "crest_db": 12.19,
+            "sample_peak": 0.300873,
+            "sample_peak_dbfs": -10.432,
+            "true_peak_dbtp": -10.4,
+            "rms_dbfs": -22.812,
+            "crest_db": 12.38,
             "lufs_i": -70.0,
-            "max_volume_db": -10.6,
+            "max_volume_db": -10.4,
             "mean_volume_db": -22.8,
             "clipped_samples": 0,
-            "leading_silence_ms": 0.0,
-            "trailing_silence_ms": 2.375
-          }
+            "leading_silence_ms": 0.083,
+            "trailing_silence_ms": 4.229
+          },
+          "encode_rule": "pre-echo 96->128 kb/s"
         }
       ],
       "dropped": [
@@ -1739,18 +1743,19 @@
           "metrics": {
             "samples": 71587,
             "duration_s": 1.491396,
-            "sample_peak": 0.281952,
-            "sample_peak_dbfs": -10.996,
-            "true_peak_dbtp": -11.0,
-            "rms_dbfs": -18.445,
-            "crest_db": 7.448,
+            "sample_peak": 0.300049,
+            "sample_peak_dbfs": -10.456,
+            "true_peak_dbtp": -10.5,
+            "rms_dbfs": -18.459,
+            "crest_db": 8.003,
             "lufs_i": -18.5,
-            "max_volume_db": -11.0,
-            "mean_volume_db": -18.4,
+            "max_volume_db": -10.5,
+            "mean_volume_db": -18.5,
             "clipped_samples": 0,
-            "leading_silence_ms": 0.875,
-            "trailing_silence_ms": 7.479
-          }
+            "leading_silence_ms": 2.125,
+            "trailing_silence_ms": 7.5
+          },
+          "encode_rule": "offset removal 5 Hz"
         },
         {
           "variation": 2,
@@ -1764,18 +1769,19 @@
           "metrics": {
             "samples": 71680,
             "duration_s": 1.493333,
-            "sample_peak": 0.283325,
-            "sample_peak_dbfs": -10.954,
-            "true_peak_dbtp": -11.0,
-            "rms_dbfs": -18.445,
-            "crest_db": 7.491,
+            "sample_peak": 0.293732,
+            "sample_peak_dbfs": -10.641,
+            "true_peak_dbtp": -10.6,
+            "rms_dbfs": -18.453,
+            "crest_db": 7.812,
             "lufs_i": -18.3,
-            "max_volume_db": -11.0,
-            "mean_volume_db": -18.4,
+            "max_volume_db": -10.6,
+            "mean_volume_db": -18.5,
             "clipped_samples": 0,
             "leading_silence_ms": 1.708,
-            "trailing_silence_ms": 8.438
-          }
+            "trailing_silence_ms": 6.812
+          },
+          "encode_rule": "offset removal 5 Hz"
         }
       ],
       "dropped": [
@@ -4303,25 +4309,26 @@
           "take_idx": 1,
           "file": "score-tick-0.mp3",
           "codec": "mp3",
-          "bitrate_kbps": 96,
-          "bytes": 2061,
+          "bitrate_kbps": 128,
+          "bytes": 2733,
           "score": 0.3083,
           "loudness_mode": "static+alimiter",
           "metrics": {
             "samples": 4840,
             "duration_s": 0.100833,
-            "sample_peak": 0.530304,
-            "sample_peak_dbfs": -5.51,
-            "true_peak_dbtp": -5.3,
-            "rms_dbfs": -22.591,
-            "crest_db": 17.081,
+            "sample_peak": 0.503143,
+            "sample_peak_dbfs": -5.966,
+            "true_peak_dbtp": -6.0,
+            "rms_dbfs": -22.418,
+            "crest_db": 16.452,
             "lufs_i": -70.0,
-            "max_volume_db": -5.5,
-            "mean_volume_db": -22.6,
+            "max_volume_db": -6.0,
+            "mean_volume_db": -22.4,
             "clipped_samples": 0,
             "leading_silence_ms": 0.0,
-            "trailing_silence_ms": 1.75
-          }
+            "trailing_silence_ms": 3.125
+          },
+          "encode_rule": "pre-echo 96->128 kb/s"
         },
         {
           "variation": 1,
@@ -4353,25 +4360,26 @@
           "take_idx": 2,
           "file": "score-tick-2.mp3",
           "codec": "mp3",
-          "bitrate_kbps": 96,
-          "bytes": 1773,
+          "bitrate_kbps": 128,
+          "bytes": 2349,
           "score": 2.303,
           "loudness_mode": "static+alimiter",
           "metrics": {
             "samples": 4134,
             "duration_s": 0.086125,
-            "sample_peak": 0.750763,
-            "sample_peak_dbfs": -2.49,
-            "true_peak_dbtp": -2.5,
-            "rms_dbfs": -22.764,
-            "crest_db": 20.274,
+            "sample_peak": 0.722351,
+            "sample_peak_dbfs": -2.825,
+            "true_peak_dbtp": -2.1,
+            "rms_dbfs": -22.926,
+            "crest_db": 20.101,
             "lufs_i": -70.0,
-            "max_volume_db": -2.5,
-            "mean_volume_db": -22.8,
+            "max_volume_db": -2.8,
+            "mean_volume_db": -22.9,
             "clipped_samples": 0,
-            "leading_silence_ms": 0.0,
-            "trailing_silence_ms": 7.958
-          }
+            "leading_silence_ms": 0.021,
+            "trailing_silence_ms": 10.208
+          },
+          "encode_rule": "pre-echo 96->128 kb/s"
         }
       ],
       "dropped": [
@@ -4912,25 +4920,26 @@
           "take_idx": 1,
           "file": "territory-ripple-1.mp3",
           "codec": "mp3",
-          "bitrate_kbps": 96,
-          "bytes": 5229,
+          "bitrate_kbps": 128,
+          "bytes": 6957,
           "score": 0.3068,
           "loudness_mode": "static+alimiter",
           "metrics": {
             "samples": 17495,
             "duration_s": 0.364479,
-            "sample_peak": 0.485779,
-            "sample_peak_dbfs": -6.271,
-            "true_peak_dbtp": -6.1,
-            "rms_dbfs": -18.457,
-            "crest_db": 12.185,
+            "sample_peak": 0.50531,
+            "sample_peak_dbfs": -5.929,
+            "true_peak_dbtp": -5.9,
+            "rms_dbfs": -18.426,
+            "crest_db": 12.498,
             "lufs_i": -70.0,
-            "max_volume_db": -6.3,
-            "mean_volume_db": -18.5,
+            "max_volume_db": -5.9,
+            "mean_volume_db": -18.4,
             "clipped_samples": 0,
-            "leading_silence_ms": 0.0,
+            "leading_silence_ms": 0.125,
             "trailing_silence_ms": 5.708
-          }
+          },
+          "encode_rule": "pre-echo 96->128 kb/s"
         },
         {
           "variation": 2,

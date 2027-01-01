@@ -86,7 +86,7 @@ export function MapScores({allScores,toggleScores,compact}:{
  allScores:boolean,toggleScores:(v:boolean)=>void,compact?:boolean
 }){
  const label=wordsFor(useScreen().locale??'en')('scores')
- return <Tap testID="map-scores" label={label} verbatim selected={allScores}
+ return <Tap feedback="toggle" testID="map-scores" label={label} verbatim selected={allScores}
    face="slate" onPress={()=>toggleScores(!allScores)}
    style={{height:44,...(compact?{width:44}:{paddingHorizontal:10})}}>
    <View pointerEvents="none" style={center}>

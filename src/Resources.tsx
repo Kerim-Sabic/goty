@@ -27,7 +27,7 @@ export function Resources({banner,scout,gold,settings}:{banner:number,scout:numb
      const long=text.length>5
      return <React.Fragment key={k}>
       {!!i&&<View style={{width:1,height:21,backgroundColor:'#97B3D138'}}/>}
-      <Tap label={label+', '+text} verbatim testID={'resource-'+k} hint={names[k].description}
+      <Tap feedback="inspect" label={label+', '+text} verbatim testID={'resource-'+k} hint={names[k].description}
        onPress={()=>show(k)} style={{flex:1,height:barHeight,...center,borderRadius:14}}>
         <View style={{...row,gap:slim?3:5}}>
           <Mark name={k} size={long||slim||shallow?20:23}/>
@@ -43,7 +43,7 @@ export function Resources({banner,scout,gold,settings}:{banner:number,scout:numb
      </React.Fragment>
     })}
     </View>
-    <Tap label="Settings" style={{...center,width:44,height:44,borderRadius:15,backgroundColor:'#142A46F2',
+    <Tap feedback="inspect" label="Settings" style={{...center,width:44,height:44,borderRadius:15,backgroundColor:'#142A46F2',
       borderWidth:1,borderColor:'#B6DFFF36'}} onPress={settings}><Mark name="gear" size={25} style={{alignSelf:'center'}}/></Tap>
   </View>
   {open&&<Modal transparent visible statusBarTranslucent animationType="none" onRequestClose={close} onShow={()=>focus('resource-close')}>
@@ -57,7 +57,7 @@ export function Resources({banner,scout,gold,settings}:{banner:number,scout:numb
        <T title verbatim color="#FFF9EB" size={21} style={{textAlign:'left'}}>{names[open].name}</T>
        <T title verbatim color="#FFD271" size={18} style={{textAlign:'left'}}>{counters[open]}</T>
       </View>
-      <Tap testID="resource-close" label={dismiss} verbatim feedback="back" onPress={close}
+      <Tap testID="resource-close" label={dismiss} verbatim feedback="close" onPress={close}
         style={{...center,width:44,height:44,borderRadius:22,backgroundColor:'#294361'}}><Mark name="close" size={26} style={{alignSelf:'center'}}/></Tap>
      </View>
      <ScrollView bounces={false} style={{flexShrink:1,marginTop:shallow?8:16}}>

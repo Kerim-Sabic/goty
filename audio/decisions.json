@@ -1,9 +1,9 @@
 {
   "window": "2027-01-01",
   "cap": 1000000,
-  "spent": 2365,
+  "spent": 3265,
   "held": 0,
-  "unspentAuthorization": 997635,
+  "unspentAuthorization": 996735,
   "batches": [
     {
       "asset": "maple-key",
@@ -160,6 +160,23 @@
         4
       ],
       "decision": "First sounds like a hollow piece settling. Third has a rounder pop. Reject the thin click and the take with mouth noise."
+    },
+    {
+      "asset": "sunward",
+      "booked": "2027-01-01T05:02:00+00:00",
+      "section": "music",
+      "model": "eleven_music_v2_5",
+      "purpose": "Sunward",
+      "requested": 1,
+      "quote": 1650,
+      "reserved": 0,
+      "actual": 900,
+      "returned": 1,
+      "selected": [
+        1
+      ],
+      "rejected": [],
+      "decision": "Keep for private title trials. The opening breath and direct reed call establish a small scale. Guitar bridge at 21 s, answered horns and broad final return give it more lift than the winter and solo horn takes. Test a trimmed opening against tapping and speech-like cues."
     }
   ]
 }

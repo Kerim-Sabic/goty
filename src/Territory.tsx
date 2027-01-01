@@ -177,7 +177,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  }
  function focus(id:number){
    if(id===t.id&&!far)recenter()
-   select(id);zoom(false);setDetail('');fx('button')
+   select(id);zoom(false);setDetail('');fx('key-plot')
  }
  function pick(p:Plot){
    if(drag.value&&!far)return

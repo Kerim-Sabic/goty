@@ -42,10 +42,11 @@
     ],
     "take": "music-30s-9f8e1ac239e2.wav",
     "gain": 8.1,
+    "treatment": "symmetric-phase-108",
     "sourceSha256": "a9fce4b28c9ad720352998feb1ae147a9317763fce2b272dc6f1b8192d1a6a4c",
-    "sha256": "ab45baced35c950c8f0e488978556ed37be2944c7ad6cdb2dbf35cf52d592e0b",
+    "sha256": "b96206427e3c4fa264f10bc7cde7a469e1c8bb715648739ccb2eae01df9b5035",
     "integratedLUFS": -21.4,
-    "peakDBTP": -9.3
+    "peakDBTP": -9.7
   },
   {
     "key": "emberfall",
@@ -74,8 +75,9 @@
     ],
     "take": "music-35.3s-07e85a03eab2.wav",
     "gain": 22.5,
+    "treatment": "highpass-5hz",
     "sourceSha256": "568408af28782df2c0f260975a73cf5ca94ea5ac344d29c902952ef88617ee08",
-    "sha256": "be4dc3942730dfc356ed92f407ca64fd90363c9d662210a8a833f92a1783b209",
+    "sha256": "a84d93f8ee80e4381a4c0ce6efa99373c4d4659b5f664a13524f1a88ec07b020",
     "integratedLUFS": -21.8,
     "peakDBTP": -6.4
   },
