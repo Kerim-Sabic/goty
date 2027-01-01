@@ -33,6 +33,7 @@ import {Compass,Back,navy} from './Chrome'
 import {IslandMark,VaultMark} from './ResourceMark'
 import {Island,MapScores,FlightOnMap,focusFor,type Plot} from './Island'
 import {plotSuggestion} from './plotSuggestion'
+import {pairSuggestion} from './pairSuggestion'
 import {useTimeline,Tally,Frame} from './Motion'
 import {addFinish,forgetFinishes,nextFinish,ownsFinish,rememberFinish,removeFinish,type Unconfirmed} from './finishQueue'
 import {games,titles,parseTicket,replayVariant,resumeSubmission,PlaySession,type Ticket,type Finished} from './Arcade'
@@ -1411,7 +1412,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
  const side=split?Math.min(mapWidth*.34,(terrainHeight-15)/3.38):Math.max(56,Math.min(w*.343,(h-(short?294:349)-(large?22:0))/3.61))
  const base=useMemo(()=>islandPlots(world,mapWidth,terrainHeight*.5-(split?-3:h<800?19:5),side,best,preview,selection,me.crew,skin),[world,mapWidth,h,side,best,preview,selection,me.crew,skin,split])
  const tiles=base.slice()
- const tip=useMemo(()=>plotSuggestion(traveller,base),[base,traveller.started,traveller.stats,traveller.locale])
+ const tip=useMemo(()=>plotSuggestion(traveller,base)??pairSuggestion(traveller,base),[base,traveller.started,traveller.stats,traveller.locale])
  if(tip)tiles[tip.id]={...tiles[tip.id],suggestion:tip.hint}
  const words=wordsFor(traveller.locale)
  const project=world===1&&!!traveller.bridge

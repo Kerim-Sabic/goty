@@ -296,11 +296,15 @@ export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&
  const summary=result.captured?'Hex captured':result.plotBest?'New plot best':score===100?'Perfect':score>=80?'Great round':'Round complete'
  // The optional practice landing never replaces the committed coordinates.
  const miss=ticket.id==='touchdown'&&score===0?Math.round(greatCircleKm(result.moves,touchdownPlace(result.round))):undefined
- const headingText=plotWin?summary:miss==null?heading+' · '+summary:
+ // A personal target needs a strictly higher score. Other modes handle ties separately.
+ const tie=plotAction==='retry'&&ticket.target===score
+ const tieText={en:'Tie',bs:'Neriješeno',hr:'Neriješeno',sr:'Нерешено'}[save.locale]
+ const headingText=tie?tieText+' · '+translate(save.locale,'Beat '+score):
+   plotWin?summary:miss==null?heading+' · '+summary:
    translate(save.locale,heading)+' · '+translate(save.locale,miss+' km')
  const podium=<View style={center}>
     <View style={{maxWidth:'100%',paddingHorizontal:6,borderRadius:10,backgroundColor:'#0A152BD9'}}>
-     <T testID="result-verdict" verbatim={miss!=null} color={plotWin?accent:ivory} title size={short?16:19}>{headingText}</T>
+     <T testID="result-verdict" verbatim={tie||miss!=null} color={plotWin?accent:ivory} title size={short?16:19}>{headingText}</T>
     </View>
     <View style={sideBySide?{...row,gap:6}:center}>
     <View style={{width:size,height:size*.87,alignItems:'center'}}>
