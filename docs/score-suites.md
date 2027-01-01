@@ -8,11 +8,13 @@
 
 [The Watchmaker’s Minute](../assets/music/watchmaker.mp3) opens Meridian with a walking bass, a whistle and the answer of the bellows. The music stops short around 36 seconds. Celesta picks up the clock. Bowed strings carry the line through to a fuller tango at 64 seconds. A brief chirp closes the piece.
 
-All four pieces are original instrumental Sound generations. The score uses the supplied stereo masters. The game contains the final encodes only. It makes no generation requests. The shorter Petalreach, Meridian and Cloudbreak pieces remain in rotation.
+[The Potter’s Dragon](../assets/music/kilnsong.mp3) brings clay percussion, dulcimer and brass to Emberfall. The horn speaks almost alone at 39 seconds. Listen to the light bow strokes as the sound recedes at 55 seconds. The strings lead back to a dance. Two bright notes answer the potter at the close.
+
+All five pieces are original instrumental Sound generations. The score uses the supplied stereo masters. The game contains the final encodes only. It makes no generation requests. The shorter Petalreach, Meridian, Emberfall and Cloudbreak pieces remain in rotation.
 
 ## Timing and listening
 
-The island keeps one playback position across tabs. On a fresh load the first two round counts and later odd counts choose High Water in Petalreach, The Watchmaker’s Minute in Meridian and The Sky Post in Cloudbreak. An established player with an even number of completed rounds starts with the shorter cue. Reaching the end switches the next choice. Leaving the map, returning to it, muting or changing a setting doesn't advance the rotation. The 48-second rest belongs to the island. The social theme keeps an independent position and rest.
+The island keeps one playback position across tabs. On a fresh load the first two round counts and later odd counts choose High Water in Petalreach, The Watchmaker’s Minute in Meridian The Potter’s Dragon in Emberfall and The Sky Post in Cloudbreak. An established player with an even number of completed rounds starts with the shorter cue. Reaching the end switches the next choice. Leaving the map, returning to it, muting or changing a setting doesn't advance the rotation. The 48-second rest belongs to the island. The social theme keeps an independent position and rest.
 
 Run `node tests/suite-hold.mjs` with `GAME_URL` set to the exported loopback host, then add `--webkit`. Both use real elapsed time. On 8626 Chromium played 104.14 seconds, then left 48.031 seconds for the environment before starting the original Petalreach track. WebKit reported 104.208 seconds including media padding and a 48.088-second rest. No overlap was observed. The first probe read the ended event after the player had released its source, giving a blank duration. Capturing before the release fixes the measurement.
 
@@ -30,6 +32,12 @@ The first mix made the middle sound almost empty. Listening back at higher gain 
 
 Run the hold checks with `--meridian`. On 8644 Chromium reached the short answer after 48.019 seconds of rest and WebKit after 48.074. Their six-realm tours passed 57 and 56 checks. The controlled adapter starts with the short theme, visits Cloudbreak for 14 seconds during the rest, then interrupts and resumes the long track at 59.75 seconds. The checks also require a return to the shorter theme.
 
+### The Potter’s Dragon
+
+The two listening trials traded width against the clarity of the clay strikes in mono. A side multiplier of 0.685 kept the horn broad and the dulcimer clear. The first notes rise 9 dB, the strongest horn phrase drops 3.5 dB and the quiet string response rises by as much as 11 dB. Two independent renders matched at 2,272,365 bytes. The 113.55-second piece measures −21.6 LUFS, 9.5 LU range, −6.3 dBTP and −0.53 dB change in mono.
+
+Use `--emberfall` for the hold checks. On 8652 Chromium reported 113.55 seconds before the 48.032-second rest, WebKit 113.616 and 48.070. Both resumed with the original short piece. Six-realm tours passed 57 and 56 checks. In the [recorded playthrough](realm-listen.md) a clay drum sounds very close to the zoom contact, around 22 seconds of recorded play.
+
 ## Reproduction
 
 The [recipe](../audio/suites.py) identifies each private WAV by size and SHA-256. It trims room tails and removes subsonic energy, uses slow gain rides on phrases and shortens a silent gap ahead of the final bells. Two renders produced the same [release records](../audio/suites.json) and files.
@@ -40,4 +48,4 @@ python -B tests/suites.py
 node --no-warnings --test tests/score-envelope.test.mjs
 ```
 
-The first command needs all four private WAVs and a fresh output location. The other two run on the checked-in game with the normal QA prerequisites. The first two tracks measured −21.6 LUFS integrated. True peaks were −6.0 and −6.6 dBTP, and mono level changes were −0.44 and −0.46 dB. The combined download for those two tracks is 3,753,210 bytes. The media player streams the selected cue. The measurements cover encoded files, browser playback and a controlled native adapter. Phone speakers, native timing and final SDK audio interruptions still need hardware checks.
+The first command needs all five private WAVs and a fresh output location. The other two run on the checked-in game with the normal QA prerequisites. The first two tracks measured −21.6 LUFS integrated. True peaks were −6.0 and −6.6 dBTP, and mono level changes were −0.44 and −0.46 dB. The combined download for those two tracks is 3,753,210 bytes. The media player streams the selected cue. The measurements cover encoded files, browser playback and a controlled native adapter. Phone speakers, native timing and final SDK audio interruptions still need hardware checks.

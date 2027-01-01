@@ -13,8 +13,8 @@ class SuiteRelease(unittest.TestCase):
     def test_release(self):
         records = json.loads((ROOT / "audio/suites.json").read_text(encoding="utf-8"))
         runtime = (ROOT / "src/score.ts").read_text(encoding="utf-8")
-        self.assertEqual([r["key"] for r in records], ["highwater", "pocketbell", "skypost", "watchmaker"])
-        lengths = {"highwater": 104.14, "pocketbell": 83.4, "skypost": 120.56, "watchmaker": 124.35}
+        self.assertEqual([r["key"] for r in records], ["highwater", "pocketbell", "skypost", "watchmaker", "kilnsong"])
+        lengths = {"highwater": 104.14, "pocketbell": 83.4, "skypost": 120.56, "watchmaker": 124.35, "kilnsong": 113.55}
         for r in records:
             key = r["key"]
             with self.subTest(piece=key):
@@ -44,6 +44,18 @@ class SuiteRelease(unittest.TestCase):
         self.assertGreater(level(57, 63), 15 * level(46.5, 47.7))
         self.assertLess(level(57, 63), .20 * level(65, 72))
         self.assertGreater(level(122.1, 122.7), 10 * level(123.9, 124.35))
+
+    def test_kiln_dance(self):
+        x = suites.decode(ROOT / "assets/music/kilnsong.mp3")
+
+        def energy(a, b):
+            return float((x[suites.sample(a):suites.sample(b)] ** 2).mean())
+
+        # Two distinct resting places. The last quiet dulcimer pair should
+        # remain audible beyond the closing low horn.
+        self.assertLess(energy(56.8, 59.8), .1 * energy(61, 64))
+        self.assertLess(energy(68, 74), .5 * energy(77, 82))
+        self.assertGreater(energy(110, 111.5), 10 * energy(112.8, 113.55))
 
     def test_coda(self):
         # The edit lies in the breath before the bells. Protect both the

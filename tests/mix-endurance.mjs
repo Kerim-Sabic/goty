@@ -16,7 +16,7 @@ const worlds=['cloudbreak','petalreach','meridian','emberfall','frostveil','sunk
 // Recordings keep the real asset names. Only comparisons with fields use the realm:
 // Long pieces alternate with the original cue after a natural ending.
 // Pocketbell accompanies the social screens and belongs to no realm.
-const themes={...Object.fromEntries(worlds.map(w=>[w,w])),highwater:'petalreach',skypost:'cloudbreak',watchmaker:'meridian'}
+const themes={...Object.fromEntries(worlds.map(w=>[w,w])),highwater:'petalreach',skypost:'cloudbreak',watchmaker:'meridian',kilnsong:'emberfall'}
 const music=['pocketbell']
 const failed=[]
 // Field rules: takes 0-2 are /fields/<realm>-N, 3-4 are /places/<realm>-N. Entry after a

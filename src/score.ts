@@ -15,7 +15,8 @@ const tracks=[
 const overtures:Record<number,number>={
  0:require('../assets/music/skypost.mp3'),
  1:require('../assets/music/highwater.mp3'),
- 2:require('../assets/music/watchmaker.mp3')
+ 2:require('../assets/music/watchmaker.mp3'),
+ 3:require('../assets/music/kilnsong.mp3')
 }
 export const GARDEN_THEME=6,OPENING=7,FESTIVAL=8
 // Two arrangements share one island position and rest. Choose the initial

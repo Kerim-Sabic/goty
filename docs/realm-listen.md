@@ -22,3 +22,14 @@ On 8643 the rounded repeating notes give each tap predictable space. On 8644 the
 - At **103–107 s** the dive clears space for the two ruler nudges. The music channel was silent for both clicks, then resumed within 15 ms of its prior playhead on all observed returns. Onboarding remained the only saved round. No dropped recording blocks or media stall events in the four original runs or the extra mobile run.
 
 **Timing check.** Repeating 8644 with `--mobile --section=55.375` put the same hide click at music 70.157 s instead of 69.780 s. Its RMS held at −30.73 dBFS while the background fell from −23.29 to −38.34 dBFS. It now reads clearly on its own, also in mono. If refining this, audition a short, shallow music dip only for small controls at loud peaks. Leave the overall level and input timing alone.
+
+## Emberfall · The Potter’s Dragon
+
+```sh
+node --no-warnings tests/realm-listen.mjs 8651 emberfall emberfall
+node --no-warnings tests/realm-listen.mjs 8652 emberfall kilnsong 8651-1798790466301 --section=60
+```
+
+Keep the brass and clay rhythm. The Play card at music 22 s went from about 2 dB below the old background to 10 dB above. At **22.06–22.09 s in the new recordings**, zoom-in sounds like a double knock. A pot hit leads the click by roughly 70–90 ms. Both traces show one press and one response. Hear the same hollow rhythm with no input at **39–43 s**.
+
+The 53–76 s transition gives the camera taps room. During the 77–96 s dance, Previous at music 88.2 s nearly joins the beat. Hiding scores at 91.15 s is still audible in stereo and mono despite starting 2.0–2.3 dB below the background. I’d leave the level alone. Desktop and emulated touch each passed 39 timed actions, including 18 matched within 22 ms of 8651.

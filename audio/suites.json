@@ -50,5 +50,18 @@
     "foldDb": -0.549,
     "correlation": 0.764,
     "dc": 6e-07
+  },
+  {
+    "key": "kilnsong",
+    "title": "The Potter\u2019s Dragon",
+    "bytes": 2272365,
+    "sha256": "b6a479f9145c2daec38144d003cf8fc9cf370dea9d17294fd88f008f515e62e6",
+    "frames": 5450400,
+    "lufs": -21.6,
+    "rangeLU": 9.5,
+    "peakDbTP": -6.3,
+    "foldDb": -0.533,
+    "correlation": 0.782,
+    "dc": 8e-07
   }
 ]

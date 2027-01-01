@@ -6,10 +6,17 @@ import {chromium,webkit} from 'playwright'
 const host=process.env.GAME_URL
 assert.match(host??'',/^http:\/\/127\.0\.0\.1:\d+\/$/)
 const engine=process.argv.includes('--webkit')?webkit:chromium
-const [first,reply,duration,direction]=process.argv.includes('--cloudbreak')
- ?['skypost','cloudbreak',120.56,'previous-realm']
- :process.argv.includes('--meridian')?['watchmaker','meridian',124.35,'next-realm']
- :['highwater','petalreach',104.14]
+const suites={
+ petalreach:['highwater',104.14],
+ cloudbreak:['skypost',120.56,'previous-realm'],
+ meridian:['watchmaker',124.35,'next-realm'],
+ emberfall:['kilnsong',113.55,'next-realm','watchmaker']
+}
+const flags=process.argv.slice(2).filter(x=>x!=='--webkit')
+assert.ok(flags.length<=1,'Select one realm')
+const reply=flags.length?flags[0].slice(2):'petalreach'
+assert.ok(Object.hasOwn(suites,reply),'Unknown realm '+reply)
+const [first,duration,direction,...via]=suites[reply]
 const browser=await engine.launch()
 const out='.cache/quality/amrudin/arrivals/'+new URL(host).port+'-'+engine.name()+'-'+Date.now()
 await mkdir(out,{recursive:true})
@@ -45,9 +52,11 @@ try{
  await id('plot-7').waitFor({timeout:12000})
  const playing=name=>page.waitForFunction(name=>phrases.some(e=>e.event==='playing'&&e.name===name),name,{timeout:64000})
  await playing('highwater')
- if(direction){
+ if(direction)for(const island of [...via,first]){
    await id(direction).tap()
-   await playing(first)
+   await playing(island)
+   // Let the previous tail retire before the next manual realm change.
+   if(island!==first)await page.waitForTimeout(600)
  }
  // A navigation action within the island must keep the current melody.
  await id('tab-Hero').tap()
@@ -56,7 +65,7 @@ try{
  await playing(reply)
  const events=await page.evaluate(()=>phrases)
  const played=events.filter(e=>e.name!=='gate'&&e.event==='playing').map(e=>e.name)
- assert.deepEqual(played,direction?['highwater',first,reply]:[first,reply])
+ assert.deepEqual(played,direction?['highwater',...via,first,reply]:[first,reply])
  const cues=events.filter(e=>e.name===first||e.name===reply)
  // The first island can still be fading when the new one starts.
  assert(!events.some(e=>e.event==='error'))
