@@ -93,6 +93,7 @@ function Play({round,report,progress,variant,exit,finish}:Props){
  const {ids,locale,mode}=round
  const s=copy[locale]
  const [index,step]=useState(0),[result,reveal]=useState<NobodyResult|null>(null)
+ const [canAdvance,allowAdvance]=useState(false)
  const [text,change]=useState(''),[seconds,showClock]=useState(PROMPT_MS/1000)
  const [miss,reject]=useState(''),[flagged,mark]=useState(false),[info,about]=useState(false)
  const started=useRef(Date.now()),lost=useRef(0)
@@ -109,6 +110,7 @@ function Play({round,report,progress,variant,exit,finish}:Props){
    submitted.current=true
    answers.current.push({id,text:response,ms})
    scores.current.push(value.score)
+   allowAdvance(false)
    Keyboard.dismiss()
    about(false)
    reveal(value)
@@ -144,6 +146,13 @@ function Play({round,report,progress,variant,exit,finish}:Props){
    step(index+1);showClock(PROMPT_MS/1000);reveal(null)
    change('');reject('');mark(false);about(false)
  }
+ useEffect(()=>{
+   // Submit and Next share the same spot. A second contact from the
+   // submitting gesture must not dismiss the reveal or end the round.
+   if(!result)return
+   const unlock=setTimeout(()=>allowAdvance(true),260)
+   return ()=>clearTimeout(unlock)
+ },[result])
  useEffect(()=>{
    if(Platform.OS!=='web'||!result||info)return
    function continueOnEnter(e:KeyboardEvent){
@@ -200,7 +209,7 @@ function Play({round,report,progress,variant,exit,finish}:Props){
     dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
     announce={result?[answer,result.pick&&handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
     {result?<><Missed result={result} s={s} locale={locale}/>
-     <CTA label={index===ids.length-1?s.done:s.next} testID="nobody-next" onPress={next}/>
+     <CTA label={index===ids.length-1?s.done:s.next} testID="nobody-next" disabled={!canAdvance} onPress={next}/>
     </>:<AnswerEntry text={text} onText={change} onSubmit={submit} label={s.submit} placeholder={s.answer}
        skip={s.pass} onSkip={calm?pass:undefined}/>}
   </Arena>

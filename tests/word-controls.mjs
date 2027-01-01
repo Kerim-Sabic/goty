@@ -17,7 +17,8 @@ async function open(query,desktop=false,locale=desktop?'en':'sr'){
   isMobile:!desktop,hasTouch:!desktop,locale,reducedMotion:'reduce'})
  p.setDefaultTimeout(8000)
  p.on('pageerror',e=>errors.push(e.message.slice(0,135)))
- await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
+ // WebKit routes the app's own CanvasKit blob through Playwright too.
+ await p.route('**/*',r=>new URL(r.request().url()).origin+'/'===base?r.continue():r.abort())
  await p.addInitScript(({locale,desktop})=>localStorage.setItem('witlands.save.1',JSON.stringify({
   locale,reduced:true,large:!desktop,sound:false})),{locale,desktop})
  await p.goto(base+'?'+query,{waitUntil:'domcontentloaded'})

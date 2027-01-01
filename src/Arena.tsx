@@ -184,7 +184,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
  },[t,reduced,n,reveal,noAnswer])
 
  const compact=height<390
- const hintHeight=feedback?48:44
+ const hintHeight=feedback?48:reveal&&answer&&answer.length>20?large?72:60:44
  const scene=Math.min(w,Math.max(0,(height-hintHeight)/1.218))
  const banner=noAnswer?copy[noAnswer]:reveal?(n?handText(shown,locale):copy.zero):question
  const badge=reveal?'+'+(noAnswer?0:100-n):calm?copy.calm:clock
@@ -240,7 +240,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
     style={{position:'absolute',width:'100%',height:Math.min(available,95),bottom:-2}}/>
    {compact&&available<45?null:<View style={{position:'absolute',left:9,right:9,bottom:0,...row,gap:5}}>
      {feedback??(reveal?<><View accessible accessibilityLiveRegion="polite" aria-live="polite" style={{flex:1,paddingLeft:6}} accessibilityLabel={announce}>
-      {dispute??<T title testID="arena-answer" color={gold} size={answer&&answer.length>20?16:large?18:21} lines={2} style={{textAlign:'left'}}>{answer}</T>}
+      {dispute??<T title testID="arena-answer" color={gold} size={answer&&answer.length>20?16:large?18:21} lines={3} style={{textAlign:'left'}}>{answer}</T>}
      </View>{infoButton}</>:infoButton)}
    </View>}
   </View>
@@ -255,7 +255,9 @@ export function Arena({children,points,round,exit,active=true,...props}:ArenaPro
  const header=compact?46:height<735?56:height<800?62:74
  const [footer,setFooter]=useState(0)
  const stageHeight=Math.max(52,height-header-(footer||146))
- const headerInfo=!!props.info&&(stageHeight<165||!!props.feedback)
+ // A long answer needs the width usually occupied by the estimate link.
+ const wideAnswer=(props.answer?.length??0)*(large?14:12)>w-158
+ const headerInfo=!!props.info&&(stageHeight<165||!!props.feedback||wideAnswer)
  return <View testID="arena" style={{height,backgroundColor:dark}}>
    <View style={{...spread,paddingTop:compact?0:4,paddingHorizontal:10,height:header}}>
      <Tap label={copy.back} testID="nobody-exit" onPress={exit} style={{...center,width:44,height:44}}><ArrowFace/></Tap>
@@ -292,7 +294,8 @@ export function AnswerEntry({text,onText,onSubmit,label='Show hands',placeholder
      borderColor:focus?gold:'#E2B362',boxShadow:focus?'0 0 0 3px #379BEE':undefined,paddingHorizontal:tight?10:14}}>
     <TextInput value={text} testID="answer" accessibilityLabel={placeholder} placeholder={placeholder} onChangeText={onText}
      autoFocus={Platform.OS==='web'&&typeof window!=='undefined'&&!!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches}
-     onSubmitEditing={onSubmit} submitBehavior="submit" selectTextOnFocus onFocus={()=>focused(true)} onBlur={()=>focused(false)}
+     onSubmitEditing={onSubmit} submitBehavior="submit" blurOnSubmit={false}
+     selectTextOnFocus onFocus={()=>focused(true)} onBlur={()=>focused(false)}
      maxLength={64} returnKeyType="done" spellCheck={false} autoCorrect={false} autoComplete="off"
      placeholderTextColor="#516172" style={{minWidth:0,flex:1,fontFamily:'Onest',fontSize:large?(tight?18:23):20,color:ink,height:compact?44:49,paddingVertical:0,outlineWidth:0,outlineColor:'transparent'}}/>
    </View>
