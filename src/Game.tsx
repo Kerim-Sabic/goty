@@ -579,7 +579,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const wide=Platform.OS==='web'&&width>=550&&screen.h<530
  const sideControls=wide&&(page==='Round'||page==='RouteRound'||page==='Session'&&!!ticket&&
    ['lockpick','line','touchdown','nobody','top','perfect','lasso','scale'].includes(ticket.id))
- const split=sideControls||wide&&page==='Map'&&!j.territory
+ const split=sideControls||wide&&(page==='Map'&&!j.territory||page==='Play'||page==='Results'||page==='Verify')
  const w=split?Math.min(width,990):screen.w
  // Leave visual-viewport resizing to the text entry game. Other portrait
  // boards on a shallow window can scroll instead of hiding their controls.
@@ -912,22 +912,25 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
       <SkyWorld world={save.world} flight={false}/>
       <View style={{...fill,backgroundColor:'#081D3B83'}}/>
     </>}
-    <ScrollView contentContainerStyle={{...center,flexGrow:1,padding:14}}>
-      <View style={{...center,width:'100%',maxWidth:356,gap:14,borderRadius:25,paddingHorizontal:14,paddingVertical:20,
+    <ScrollView contentContainerStyle={{...center,flexGrow:1,padding:wide?6:14}}>
+      <View style={{...center,width:'100%',maxWidth:wide?720:356,gap:14,borderRadius:25,paddingHorizontal:14,paddingVertical:wide?8:20,
+        flexDirection:wide?'row':'column',
         ...(!waiting||recovering?{backgroundColor:'#0B203EF7',borderWidth:2,borderColor:'#4389A7'}:{})}}>
-        <View style={{...center,width:92,height:92}}>
-          <Pic name="icons/seal" size={92}/>
-          {retry&&<View style={{position:'absolute'}}><Pic name={gameProps[retry.ticket.id]} size={57}/></View>}
+        <View style={{...center,gap:wide?4:14,flex:wide?1:undefined}}>
+        <View style={{...center,width:wide?54:92,height:wide?54:92}}>
+          <Pic name="icons/seal" size={wide?54:92}/>
+          {retry&&<View style={{position:'absolute'}}><Pic name={gameProps[retry.ticket.id]} size={wide?34:57}/></View>}
         </View>
-        {(recovering||!waiting)&&retry&&<View testID={recovering?'recover-finish':undefined} style={{...center,gap:9}}>
+        {(recovering||!waiting)&&retry&&<View testID={recovering?'recover-finish':undefined} style={{...center,gap:wide?2:9}}>
           <T color="#97DBF6" size={15}>{retry.ticket.mode==='daily'?'Daily':retry.ticket.mode==='endless'?'Endless':retry.ticket.mode==='duel'?'Duel':'War'}</T>
           <T title size={22} color={gold}>{titles[retry.ticket.id]}</T>
-          {recovering&&<T size={17} color={white}>Retry to check your last round. Your answers stay the same.</T>}
+          {recovering&&!finishError?.ended&&<T size={wide?15:17} color={white}>Retry to check your last round. Your answers stay the same.</T>}
         </View>}
-        {(waiting||!recovering||finishError||!!net.problem)&&<T testID={finishError?.ended?'finish-ended':undefined} title size={20} color={white}>
+        {(waiting||!recovering||finishError||!!net.problem)&&<T testID={finishError?.ended?'finish-ended':undefined} title size={wide?17:20} color={white}>
           {waiting?'Checking round':finishError?.message||net.problem||'Connection interrupted'}
         </T>}
-        {!waiting&&retry&&<View style={{width:'100%',gap:7}}>
+        </View>
+        {!waiting&&retry&&<View style={{width:wide?172:'100%',gap:7}}>
           {!finishError?.ended&&<CTA label="Retry" size={21} testID="retry-finish" onPress={()=>void transact(()=>settle(retry))}/>}
           <Tap face="blue" testID="finish-later" style={{minHeight:48,...center}} label={recovering?'Later':'Back'} onPress={()=>{net.warn('');quit()}}>
             <T title size={18} color={white}>{recovering?'Later':'Back'}</T>

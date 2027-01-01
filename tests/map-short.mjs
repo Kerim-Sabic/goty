@@ -129,6 +129,7 @@ async function run(browser,locale,width,height){
       if(!box?.fits||!box.reachable){
         row.scrolls??=[]
         row.scrolls.push(k)
+        if(mode==='strict')check(false,'scroll needed for '+k)
         await id(k).evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}))
         await frames(5)
       }

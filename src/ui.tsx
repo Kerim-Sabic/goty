@@ -102,10 +102,10 @@ export function ArrowFace({forward=false,size=42}:{forward?:boolean,size?:number
   <Pic name="icons/back" size={size*.71} style={{transform:[{rotate:forward?'180deg':'0deg'}]}}/>
  </IconFace>
 }
-type TapProps={face?:ButtonTone,onPress?:()=>void,children:React.ReactNode,style?:ViewStyle,label:string,
+type TapProps={face?:ButtonTone,onPress?:()=>void,onFocus?:()=>void,children:React.ReactNode,style?:ViewStyle,label:string,
  disabled?:boolean,testID?:string,quiet?:boolean,feedback?:'back'|'tab'|'confirm',selected?:boolean,raised?:boolean,hint?:string,verbatim?:boolean}
 const native=Platform.OS!=='web'
-export function Tap({face,onPress,children,style,label,disabled=false,testID,quiet=false,feedback,selected,raised,hint,verbatim}:TapProps){
+export function Tap({face,onPress,onFocus,children,style,label,disabled=false,testID,quiet=false,feedback,selected,raised,hint,verbatim}:TapProps){
   const {tap,reduced,calm,locale,navigationLocale}=useScreen()
   const lang=locale??(label==='Back'?navigationLocale:undefined)
   const value=useRef<Animated.Value|null>(null)
@@ -126,7 +126,7 @@ export function Tap({face,onPress,children,style,label,disabled=false,testID,qui
   return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{disabled,selected}} android_disableSound
     {...(Platform.OS==='web'&&selected!=null?{'aria-pressed':selected}:{})}
     accessibilityHint={hint} accessibilityLabel={lang&&!verbatim?translate(lang,label):label} disabled={disabled}
-    onPressIn={press} onPressOut={release} onPress={()=>{if(!quiet&&feedback==='confirm')tap('button');onPress?.()}}
+    onFocus={onFocus} onPressIn={press} onPressOut={release} onPress={()=>{if(!quiet&&feedback==='confirm')tap('button');onPress?.()}}
     style={({pressed})=>({minHeight:44,minWidth:44,...(shaped?{...center,borderRadius:raised?19:12}:{}),
       opacity:disabled&&!raised?.66:pressed?(still?.74:raised?.97:.84):1,...style})}>
     {shaped&&<Animated.View pointerEvents="none" style={{...fill,transform:still?undefined:[

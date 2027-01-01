@@ -23,3 +23,5 @@ Each run writes JSON and viewport PNGs under the ignored quality scratch directo
 Both `--strict` and `--strict --languages` passed. The latter uses Croatian and Bosnian large text at 550×234, 640×280 and 704×320. Across the two runs Chromium and WebKit completed 24 new guest journeys. All 336 plot selections matched their intended building. Every journey switched islands and returned, reached seven saved comparisons, and showed zero vertical travel on the opening map. At 568×234 in Serbian large, the main action occupied x297–515 and y133–185. The War map shortcut and labelled dock remained visible.
 
 This isolates the island itself. The 8551 Results and Play screens still needed vertical travel to reach their return buttons. See [Results](results-short.md) and [Play](play-short.md) for the separate checks. No physical device was involved.
+
+The later regression also rejects any assisted scroll to Results or Play. This passed on 8553 in English and Serbian, then on 8554 with `--languages` for Bosnian and Croatian.
