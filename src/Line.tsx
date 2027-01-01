@@ -3,6 +3,7 @@ import { Platform, Text, View } from 'react-native'
 import { Canvas, Circle, CornerPathEffect, DashPathEffect, Line as SkiaLine, Path, RoundedRect } from '@shopify/react-native-skia'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 import { scheduleOnRN } from 'react-native-worklets'
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import type { Locale, Mode } from '../packages/game-core/common'
 import {
@@ -182,6 +183,27 @@ function formatClock(ms: number): string {
 }
 
 type Props = PlayProps<LineRound, LineMoves>
+
+// Only the contact mark expands. The stroke and chalk move to the accepted
+// cell immediately, including a cut or restore while a previous mark is fading.
+const ContactMark = React.memo(function ContactMark({ head, x, y, size, numbered, solved }: {
+  head: number; x: number; y: number; size: number; numbered: boolean; solved: boolean
+}) {
+  const age = useSharedValue(1)
+  useEffect(() => {
+    age.value = 0
+    age.value = withTiming(1, { duration: solved ? 320 : 165, easing: Easing.out(Easing.quad) })
+  }, [age, head, solved])
+  const motion = useAnimatedStyle(() => {
+    const t = age.value
+    const start = numbered ? .7 : .4
+    return { opacity: (1-t*t) * (solved ? 1 : .78), transform: [{ scale: start + (1-start)*t }] }
+  })
+  return <Animated.View pointerEvents="none" testID="line-pulse" style={[{
+    position:'absolute', left:x-size/2, top:y-size/2, width:size, height:size,
+    borderRadius:size/2, borderWidth:solved ? 3 : 2, borderColor:solved ? '#FFF4AD' : '#92F7DD',
+  }, motion]}/>
+})
 
 function LineBoard({ round, mode, locale, target, exit, finish, progress }: Props) {
   const { w, h, reduced, large, calm: shellCalm } = useScreen()
@@ -548,8 +570,9 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   const cellPad = Math.max(2, Math.round(cellSize * 0.065))
   const badgeSize = Math.round(Math.max(24, Math.min(46, cellSize * 0.62)))
   const badgeFont = Math.round(Math.max(15, Math.min(22, badgeSize * 0.54)))
-  const lineColor = solved ? gold : '#FFF8E7'
-  const lineGlow = solved ? 'rgba(255,194,26,0.34)' : 'rgba(255,248,231,0.22)'
+  const lineColor = solved ? gold : '#C5F4E8'
+  const lineGlow = solved ? 'rgba(255,194,26,0.42)' : 'rgba(86,225,193,0.18)'
+  const numbered = wpMap.has(head)
   const wallStroke = Math.max(5, Math.round(cellSize * 0.14))
 
   const nextNumber = Math.min(k, nextWpIdx + 1)
@@ -824,20 +847,24 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
                       strokeWidth={Math.max(2.5, cellSize * 0.065)}
                       strokeCap="round"
                       strokeJoin="round"
-                      color="rgba(255,255,255,0.88)"
+                      color={solved ? '#FFF5C1' : '#FFFEF5'}
                     >
                       <CornerPathEffect r={cellSize * 0.28} />
                     </Path>
                   </>
                 )}
 
-                {/* Active drawing head ring */}
-                <Circle
-                  cx={headCenter.x}
-                  cy={headCenter.y}
-                  r={Math.max(10, cellSize * 0.26)}
-                  color={solved ? 'rgba(255,194,26,0.45)' : 'rgba(255,248,231,0.3)'}
-                />
+                {/* The nib stays visible after release, even without motion. */}
+                {numbered ? (
+                  <Circle cx={headCenter.x} cy={headCenter.y} r={badgeSize/2+2}
+                    color={solved ? '#FFCE52' : '#58EDCA'} />
+                ) : (
+                  <>
+                    <Circle cx={headCenter.x} cy={headCenter.y} r={cellSize*.214} color="#092F38" />
+                    <Circle cx={headCenter.x} cy={headCenter.y} r={cellSize*.175} color="#FFFEF5" />
+                    <Circle cx={headCenter.x} cy={headCenter.y} r={cellSize*.112} color="#15BE96" />
+                  </>
+                )}
 
                 {/* Raised brass-timber walls between blocked squares */}
                 {round.walls.map(([a, b]) => {
@@ -876,6 +903,10 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
                   )
                 })}
               </Canvas>
+              {!reduced && !hideClock && path.length>1 && (
+                <ContactMark head={head} x={headCenter.x} y={headCenter.y} size={cellSize*(solved ? .99 : .91)}
+                  numbered={numbered} solved={solved} />
+              )}
 
               {/* Sculpted numbered waypoint discs */}
               <View pointerEvents="none" style={fill}>
@@ -950,7 +981,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
               opacity: chalkActive ? 0.98 : 0.88,
             }}
           >
-            <Pic name="games/chalk" size={chalkSize} />
+            <Pic name="games/chalk" size={chalkSize} style={{ opacity: chalkActive && numbered ? .28 : 1 }} />
           </View>
         </View>
       </View>

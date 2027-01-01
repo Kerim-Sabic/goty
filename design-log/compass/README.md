@@ -25,3 +25,9 @@ The four contact sheets run top to bottom. They sample actual frames at 320 px. 
 [Map unfolding](Map.png) · [Play spring](Play.png) · [Crew wave](Crew.png) · [Hero nod](Hero.png)
 
 [Grounding the island](../../docs/terrace-grounding.md) · [Rendering the miniatures](../../docs/compass-art.md)
+
+### Chalk and thread
+
+Chromium at 320 px during actual input. [One Line before](line-before.png) and [after](line-after.png) show how lifting the chalk over numbers keeps the next checkpoint legible. [Lasso before](thread-before.png) and [after](thread-after.png) catch the short closure around four words. Each wrap belongs to an individual tile so its position gives no hint about a solution.
+
+See [drawing and completion checks](../../docs/line-motion.md) and [the binding in motion](../../docs/lasso-motion.md).

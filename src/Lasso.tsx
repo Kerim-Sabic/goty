@@ -167,13 +167,23 @@ function Burst({at,d,size}:{at:readonly Point[],d:number,size:number}){
   }))}</>
 }
 
+// Three turns of waxed thread on the top strand, clear of the word.
+// Each loop has its own binding, even when the selected tiles are far apart.
+const Binding=memo(function Binding({u}:{u:number}){
+  return <View style={{width:18*u,height:14*u,borderRadius:4*u,backgroundColor:'#094849',
+    flexDirection:'row',gap:.8*u,transform:[{rotate:'7deg'}],boxShadow:'0 1px 2px #40220699'}}>
+    {[0,1,2].map(i=><LinearGradient key={i} colors={['#178785','#A6FFEC','#37CDB8','#087273','#0C4544']}
+      locations={[0,.19,.38,.74,1]} style={{flex:1,borderRadius:3*u}}/>)}
+  </View>
+})
+
 type TileProps={
   index:number,word:string,x:number,y:number,w:number,h:number,u:number,font:number,cyrillic:boolean,layout:string
   state:'free'|'roped'|'bundled',hot:boolean,pull:Point|null,shake:number,z:number,wait:number,motion:boolean,locked:boolean
-  label:string,onPress:(index:number)=>void
+  label:string,onPress:(index:number)=>void,calm:boolean
 }
 /** One word on the sand. It carries its own rope once it is caught, and flies to wherever the board puts it. */
-const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,hot,pull,shake,z,wait,motion,locked,label,onPress}:TileProps){
+const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,hot,pull,shake,z,wait,motion,locked,label,onPress,calm}:TileProps){
   // Keep the cap height on narrow phones. Only the longest words need a
   // slightly narrower setting, and the tile's hit target stays unchanged.
   const size=Math.max(15,font),condense=font/size
@@ -210,12 +220,16 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
         go(v.tight,pull?1:0,pull?TUG-30:120)]).start()
     }
     if(state!==before.state){
-      if(!motion){v.ring.setValue(state==='roped'?1:0);v.body.setValue(state==='bundled'?0:1)}
+      if(!motion){v.close.setValue(1);v.ring.setValue(state==='roped'?1:0);v.body.setValue(state==='bundled'?0:1)}
       else{
-        // The loop comes in wide and closes on the tile. At rest it is always its own size.
+        // Seat the loop before the hand-drawn strand fades out (170 ms).
         if(state==='roped'){
-          v.close.setValue(1.3)
-          Animated.parallel([go(v.ring,1,110),Animated.spring(v.close,{toValue:1,speed:26,bounciness:12,useNativeDriver:native})]).start()
+          if(calm){v.close.setValue(1);v.ring.setValue(1)}
+          else{
+            v.close.setValue(0)
+            go(v.ring,1,90,Easing.out(Easing.quad)).start()
+            go(v.close,1,210,Easing.linear).start()
+          }
         }else go(v.ring,0,90).start()
         go(v.body,state==='bundled'?0:1,170).start()
       }
@@ -239,8 +253,15 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
         </Animated.View>
         {/* While it closes in, the loop is cut at its resting size so it never reaches past the screen. */}
         <View pointerEvents="none" style={{position:'absolute',left:-reach,top:-reach,width:w+2*reach,height:h+2*reach,overflow:'hidden'}}>
-          <Animated.Image accessible={false} source={pictures.ring} resizeMode="stretch" fadeDuration={0} style={{width:w+2*reach,height:h+2*reach,
-            opacity:v.ring,transform:[{scale:Animated.multiply(v.close,v.tight.interpolate({inputRange:[0,1],outputRange:[1,.93]}))}]}}/>
+          <Animated.View style={{...fill,opacity:v.ring,transform:[{scale:Animated.multiply(
+            v.close.interpolate({inputRange:[0,.52,.8,1],outputRange:[1.06,.976,.996,1]}),
+            v.tight.interpolate({inputRange:[0,1],outputRange:[1,.93]}))}]}}>
+            <Image accessible={false} source={pictures.ring} resizeMode="stretch" fadeDuration={0} style={{width:w+2*reach,height:h+2*reach}}/>
+            {roped&&<Animated.View testID={'lasso-binding-'+index} style={{position:'absolute',left:reach+w*.57,top:0,
+              transform:[{translateX:v.close.interpolate({inputRange:[0,.52,.8,1],outputRange:[-w*.22,2*u,.4*u,0]})}]}}>
+              <Binding u={u}/>
+            </Animated.View>}
+          </Animated.View>
         </View>
         <View style={{...fill,...center,paddingTop:bundled?Math.max(h*.3,16):0,paddingBottom:bundled?h*.04:4}}>
           <Text allowFontScaling={false} numberOfLines={1} style={{fontFamily:cyrillic?'Black':'Bricolage',fontSize:size,lineHeight:size*1.22,letterSpacing:-size*.032,
@@ -714,7 +735,7 @@ function Play({round,mode,locale,exit,finish,target,progress,startedAt,workshop}
         const spot=spots[i],state=spot.row>=0?'bundled':picked.includes(i)?'roped':'free'
         return <Tile key={i} index={i} word={word} x={spot.x} y={spot.y} w={tw} h={th} u={u} font={spot.row>=0&&side?Math.min(font(word),th*.39):font(word)} cyrillic={cyrillic} layout={layout}
           state={state} hot={hot.includes(i)} pull={tug[i]} shake={shakes[i]} z={spot.row>=0?(phase==='pulling'&&spot.row===rows.length-1?3:1):state==='roped'?3:2}
-          wait={i*(round.mode==='endless'?5:14)} motion={motion} locked={phase!=='play'} label={word+(state==='roped'?', '+c.roped:'')} onPress={press}/>
+          wait={i*(round.mode==='endless'?5:14)} motion={motion} calm={calm} locked={phase!=='play'} label={word+(state==='roped'?', '+c.roped:'')} onPress={press}/>
       })}
       {rows.map((g,r)=><Bundle key={'rope'+g} layer="rope" x={ox} y={oy+r*(th+gapY)} w={bw} h={th} u={u} name={round.groups[g].name} hue={hues[g%hues.length]}
         wait={170} motion={motion} cheer={cheer?1+r*80:0} label={round.groups[g].name+': '+round.groups[g].members.map(i=>round.words[i]).join(', ')}/>)}
