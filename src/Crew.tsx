@@ -10,9 +10,9 @@ import {Emblem} from './Plus'
 import {translate} from './words'
 import {Pin} from './Pin'
 import {titles} from './Arcade'
-import {Pic,Tap,T,CTA,IconFace,useScreen,spread,center,fill,row,gold,white} from './ui'
+import {Pic,Tap,T,CTA,IconFace,ink,useScreen,spread,center,fill,row,gold,white} from './ui'
 import {SkyWorld,realms} from './Realms'
-import {navy,Tabs} from './Chrome'
+import {navy,Tabs,Back} from './Chrome'
 import {Titlebar,Option,cap,type Hub} from './Lodge'
 import {useTimeline,Frame} from './Motion'
 import {fx} from './sound'
@@ -25,11 +25,11 @@ const copy=['Attack','Defend','Scout','Build','Thanks','Good game']
 const benefits=['Preview nearby targets','Reach across two friendly hexes','Add 3 defense in a land','Earn 20% more gold','Cross water','Cuts daily border defense loss from 6 to 4']
 const marks=[1,13,0,9,3,6]
 function Choice({label,id,active,pick,board=false}:{label:string,id?:string,active:boolean,pick:()=>void,board?:boolean}){
- const {large,w}=useScreen()
+ const {large,w,h}=useScreen(),wide=w>=550&&h<530
  return <Tap label={label} testID={id} selected={active} face={active?'blue':'slate'}
-   style={{width:'49%',minHeight:49,paddingHorizontal:8,paddingVertical:7}} onPress={pick}>
-   <T title size={w<370||large?16:18} color={white}>{label}</T>
-   {active&&<Pic name={board?'icons/map':'icons/banner'} size={23} style={{position:'absolute',left:-14,top:-13}}/>}
+   style={{width:'49%',minHeight:wide?44:49,paddingHorizontal:wide?4:8,paddingVertical:wide?1:7}} onPress={pick}>
+   <T title size={wide?15:w<370||large?16:18} color={white}>{label}</T>
+   {active&&<Pic name={board?'icons/map':'icons/banner'} size={23} style={{position:'absolute',left:wide?-5:-14,top:wide?-4:-13}}/>}
  </Tap>
 }
 export function Reaction({id,large=false}:{id:number,large?:boolean}){
@@ -48,7 +48,7 @@ function when(at:number){
 export function Crew({save,go,state:w,online,update,join,capital=false,looks,captures}:CrewProps){
  const {w:width,h,large}=useScreen()
  const narrow=width<370||large
- const compact=h<710
+ const compact=h<710,wide=width>=550&&h<530,tight=wide&&h<280
  const {sheet,inspect}=useLookSheet(save.locale,go)
  const me=w.players[local],team=w.crews[me.crew],live=!!online?.active,solo=!live&&save.crew==null
  const [picked,pick]=useState(0),[preview,setPreview]=useState<Building>('watchtower')
@@ -90,36 +90,24 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
   }
   send(n=>n+1);show(index>=6?index-6:null)
  }
- return <View style={{backgroundColor:navy,flex:1}}>
-  <SkyWorld world={save.world} flight={false}/>
-  <LinearGradient style={fill} colors={['#0A1B3342',compact?'#0D203BCD':'#0D203B22',navy,navy]} locations={[0,.12,.38,1]}/>
-  <Titlebar label={text} back={()=>go(capital?'Crew':'Map')}/>
-  <ScrollView contentContainerStyle={{paddingHorizontal:compact?14:18,paddingBottom:15,gap:compact?6:10}} testID="crew-content">
-   <View style={compact?{...row,gap:7}:center}>
-    <View>
-     <Pic name={capital?'realm/'+marks[number]:'realm/'+realms[save.world].page*8} size={compact?(capital?68:84):Math.min(h*.265,width*.58)}/>
-     {!capital&&<View style={{position:'absolute',bottom:0,left:0}}><Emblem save={save} size={compact?30:61}/></View>}
-     <Pin save={save} size={compact?34:62}/>
+ const campaign=<Option label={solo?'Solo campaign':'Crew territory'} tone={solo?'slate':'blue'} icon="icons/map" tid="campaign" note={w.tiles.length+' hexes · '+team.visible.length+' explored'} action={()=>go('War')}/>
+ const boardSize=<View style={{...spread,alignItems:'stretch'}}>
+     {[true,false].map(s=><Choice key={String(s)} board id={'board-'+(s?91:169)} label={(s?'91':'169')+' hexes'} active={small===s} pick={()=>{pick(0);changeSize(s)}}/>)}
     </View>
-    <View style={compact?{flex:1}:undefined}>
-     <T title color={white} size={compact?20:29}>{capital?cap(preview):solo?'Pick a banner':w.landmark}</T>
-     <T color={gold} size={compact?15:17}>{capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':solo?'Local crew practice · solo map kept':team.members.length+' / '+w.limit+(live?' members':' members · local practice')}</T>
-    </View>
-   </View>
-   {live&&!capital&&<View testID="crew-members" style={{...row,flexWrap:'wrap',gap:6}}>
-    {team.members.map((name,i)=>{
-     const own=name===local,look=looks?.[name]??(own?lookOf(save):fallbackLook(i))
-     const who=own?translate(save.locale,'You'):lookText(save.locale,'mate')
-     return <Face key={name} look={look} size={50} who={who} locale={save.locale} id={'crew-face-'+i} active={own} press={()=>inspect(look,who,!own)}/>
-    })}
-   </View>}
-   {capital?<><View style={{...spread,flexWrap:'wrap',rowGap:8,alignItems:'stretch'}}>
-     {buildings.map((k,i)=><Tap key={k} testID={'building-'+k} label={k} selected={preview===k} onPress={()=>{if(k!==preview)explain('');setPreview(k)}} style={{width:'32%'}}>
-       <IconFace size={compact?57:68} active={k===preview}><Pic name={'realm/'+marks[i]} size={compact?47:55}/></IconFace>
-       <T title size={15} color={k===preview?gold:white}>{cap(k)}</T>
-     </Tap>)}
-    </View>
-    <T size={compact?16:18} color={white}>{benefits[number]}</T>
+ const enlist=tight?<Tap raised testID="join" label={joinLabel} style={{minHeight:46,paddingHorizontal:16}} onPress={()=>join(picked,small)}>
+   <T title verbatim size={15} color={ink} style={{lineHeight:19}}>{translate(save.locale,joinLabel).replace(' · ','\n')}</T>
+  </Tap>:<CTA testID="join" size={wide||narrow?19:23} accessibilityLabel={joinLabel}
+   label={!wide&&narrow?translate(save.locale,joinLabel).replace(' · ','\n'):joinLabel} onPress={()=>join(picked,small)}/>
+ const offer=<>
+    <CTA size={tight?16:narrow?18:23} style={{minHeight:tight?46:compact?54:64}} label={owned?'Built':full?'All slots full':(costs[preview]>team.gold?'Costs ':'Build · ')+costs[preview]+' gold'} disabled={owned||full||costs[preview]>team.gold} onPress={construct}/>
+    {live&&buildNotice!==''&&<Tap testID="build-notice" verbatim
+      label={translate(save.locale,buildNotice)+' · '+translate(save.locale,'Dismiss')}
+      style={{...center,minHeight:44,paddingVertical:6,paddingHorizontal:9,borderWidth:1,borderRadius:12,borderColor:gold,backgroundColor:navy}} onPress={()=>explain('')}>
+      <View accessibilityLiveRegion="polite"><T verbatim color={gold} size={16}>{translate(save.locale,buildNotice)}  ×</T></View>
+    </Tap>}
+ </>
+ const description=<>
+    <T size={wide?15:compact?16:18} color={white}>{benefits[number]}</T>
     {preview==='wall'&&(team.wall?<T color={gold} title>{titles[team.wall]}</T>:
      <Tap face="blue" label="Select region" hint={translate(save.locale,titles[region])}
        onPress={()=>chooseRegion(ids[(ids.indexOf(region)+1)%ids.length])} style={{minHeight:52,paddingHorizontal:12,paddingVertical:7}}>
@@ -128,30 +116,79 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
        <Pic name="icons/back" size={22} style={{transform:[{rotate:'180deg'}]}}/>
       </View>
      </Tap>)}
-    <T size={16} color={gold}>{team.buildings.length} / 3 built   {team.buildings.map(cap).join(' · ')}</T>
-    {full&&fairButton}
-    <CTA size={narrow?18:23} style={{minHeight:compact?54:64}} label={owned?'Built':full?'All slots full':(costs[preview]>team.gold?'Costs ':'Build · ')+costs[preview]+' gold'} disabled={owned||full||costs[preview]>team.gold} onPress={construct}/>
-    {live&&buildNotice!==''&&<Tap testID="build-notice" verbatim
-      label={translate(save.locale,buildNotice)+' · '+translate(save.locale,'Dismiss')}
-      style={{...center,minHeight:44,paddingVertical:6,paddingHorizontal:9,borderWidth:1,borderRadius:12,borderColor:gold,backgroundColor:navy}} onPress={()=>explain('')}>
-      <View accessibilityLiveRegion="polite"><T verbatim color={gold} size={16}>{translate(save.locale,buildNotice)}  ×</T></View>
-    </Tap>}
-    {!full&&fairButton}
-   </>:<>
-    {online&&!live&&small&&(compact?<Tap testID="crew-live" face="blue" label={invite} style={{paddingHorizontal:12,paddingVertical:9,minHeight:60}} onPress={()=>online.enter(picked)}>
+ </>
+ const sharedEntry=online&&!live&&small&&(compact?<Tap testID="crew-live" face="blue" label={invite} style={{paddingHorizontal:12,paddingVertical:9,minHeight:60}} onPress={()=>online.enter(picked)}>
      <T title color={white} size={17}>{invite}</T>
      <T color="#D9EFFF" size={15}>{online.localTest?'Local multiplayer':'Online'}</T>
-    </Tap>:<Option tid="crew-live" tone="blue" label={invite} note={online.localTest?'Local multiplayer':'Online'} icon="icons/crew" action={()=>online.enter(picked)}/>)}
+    </Tap>:<Option tid="crew-live" tone="blue" label={invite} note={online.localTest?'Local multiplayer':'Online'} icon="icons/crew" action={()=>online.enter(picked)}/>)
+ const summary=capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':solo?'Local crew practice · solo map kept':team.members.length+' / '+w.limit+(live?' members':' members · local practice')
+ const slots=<T size={16} color={gold}>{team.buildings.length} / 3 built   {team.buildings.map(cap).join(' · ')}</T>
+ const symbol=capital?'realm/'+marks[number]:'realm/'+realms[save.world].page*8
+ return <View style={{backgroundColor:navy,flex:1}}>
+  <SkyWorld world={save.world} flight={false}/>
+  <LinearGradient style={fill} colors={['#0A1B3342',compact?'#0D203BCD':'#0D203B22',navy,navy]} locations={[0,.12,.38,1]}/>
+ {!wide&&<Titlebar label={text} back={()=>go(capital?'Crew':'Map')}/>}
+ <View style={{flex:1,flexDirection:wide?'row':'column'}}>
+  {wide&&<ScrollView style={{width:'46%',flexGrow:0,flexShrink:0,backgroundColor:'#071A35A8'}}
+    contentContainerStyle={{flexGrow:1,justifyContent:'space-around',gap:2,paddingHorizontal:7,paddingBottom:2}}>
+   <View style={{...spread,gap:3}}>
+    <Back onPress={()=>go(capital?'Crew':'Map')}/>
+    <T title color={white} size={tight?16:20} style={{flex:1}}>{capital?cap(preview):solo&&!tight?'Pick a banner':text}</T>
+    <View>
+     <Pic name={symbol} size={tight?42:h<350?62:82}/>
+     {!capital&&<View style={{position:'absolute',bottom:0,left:0}}><Emblem save={save} size={25}/></View>}
+     <Pin save={save} size={26}/>
+    </View>
+   </View>
+   <T size={tight?15:17} style={tight?{lineHeight:20}:undefined} color={gold}>{summary}</T>
+   {capital?<>{description}{offer}</>:solo?<>{boardSize}{enlist}</>:<>
+    {!tight&&<T title color={white} size={20}>{w.landmark}</T>}
+    {campaign}
+   </>}
+  </ScrollView>}
+  <ScrollView style={wide?{flex:1}:undefined} contentContainerStyle={{paddingHorizontal:wide?8:compact?14:18,paddingTop:wide?4:0,paddingBottom:wide?6:15,gap:wide?5:compact?6:10,...(wide&&capital?{flexGrow:1,justifyContent:'space-evenly'}:{})}} testID="crew-content">
+  {!wide&&<View style={compact?{...row,gap:7}:center}>
+    <View>
+     <Pic name={symbol} size={compact?(capital?68:84):Math.min(h*.265,width*.58)}/>
+     {!capital&&<View style={{position:'absolute',bottom:0,left:0}}><Emblem save={save} size={compact?30:61}/></View>}
+     <Pin save={save} size={compact?34:62}/>
+    </View>
+    <View style={compact?{flex:1}:undefined}>
+     <T title color={white} size={compact?20:29}>{capital?cap(preview):solo?'Pick a banner':w.landmark}</T>
+     <T color={gold} size={compact?15:17}>{summary}</T>
+    </View>
+   </View>}
+   {live&&!capital&&<View testID="crew-members" style={{...row,flexWrap:'wrap',gap:6}}>
+    {team.members.map((name,i)=>{
+     const own=name===local,look=looks?.[name]??(own?lookOf(save):fallbackLook(i))
+     const who=own?translate(save.locale,'You'):lookText(save.locale,'mate')
+     return <Face key={name} look={look} size={50} who={who} locale={save.locale} id={'crew-face-'+i} active={own} press={()=>inspect(look,who,!own)}/>
+    })}
+   </View>}
+   {capital?<><View style={{...spread,flexWrap:'wrap',rowGap:wide?3:8,alignItems:'stretch'}}>
+     {buildings.map((k,i)=><Tap key={k} testID={'building-'+k} label={k} selected={preview===k} onPress={()=>{if(k!==preview)explain('');setPreview(k)}} style={{width:'32%'}}>
+       <IconFace size={tight?36:compact?57:68} active={k===preview}><Pic name={'realm/'+marks[i]} size={tight?31:compact?47:55}/></IconFace>
+       <T title size={15} color={k===preview?gold:white}>{cap(k)}</T>
+     </Tap>)}
+    </View>
+    {!wide&&description}
+    {full&&fairButton}
+    {!wide&&slots}
+    {!wide&&offer}
+    {!full&&fairButton}
+    {wide&&slots}
+ </>:<>
+    {!wide&&sharedEntry}
     {live&&<Option tid="crew-offline" label="Return to personal map" note="Keep both maps" action={online!.exit}/>}
     {solo&&<>
-    <View style={{...spread,alignItems:'stretch'}}>
-     {[true,false].map(s=><Choice key={String(s)} board id={'board-'+(s?91:169)} label={(s?'91':'169')+' hexes'} active={small===s} pick={()=>{pick(0);changeSize(s)}}/>)}
-    </View>
-    <View style={{...spread,flexWrap:'wrap',rowGap:6,alignItems:'stretch'}}>
-     {crewNames.slice(0,small?4:6).map((name,i)=><Choice key={name} label={name} active={picked===i} pick={()=>pick(i)}/>)}
-    </View><CTA testID="join" size={narrow?19:23} accessibilityLabel={joinLabel}
-      label={narrow?translate(save.locale,joinLabel).replace(' · ','\n'):joinLabel} onPress={()=>join(picked,small)}/></>}
-    <Option label={solo?'Solo campaign':'Crew territory'} tone={solo?'slate':'blue'} icon="icons/map" tid="campaign" note={w.tiles.length+' hexes · '+team.visible.length+' explored'} action={()=>go('War')}/>
+     {!wide&&boardSize}
+     <View style={{...spread,flexWrap:'wrap',rowGap:wide?3:6,alignItems:'stretch'}}>
+      {crewNames.slice(0,small?4:6).map((name,i)=><Choice key={name} label={name} active={picked===i} pick={()=>pick(i)}/>)}
+     </View>
+     {!wide&&enlist}
+    </>}
+    {wide&&sharedEntry}
+    {(!wide||solo)&&campaign}
     <Option label="Build at the capital" tid="capital" icon="realm/0" note={team.gold+' gold · '+team.buildings.length+' / 3 slots'} action={()=>go('Capital')}/>
     <Option label="Siege" icon="siege/heavy" note={war?'Saturday flag battle':'Catapult practice · 1v1 or 5v5'} action={()=>go('Siege')}/>
     <Option label="Golden hex" icon="icons/crown" note={'#'+w.golden+' · held '+Math.floor(w.hold[team.id]/60000)+' minutes today'} action={()=>go('Golden')}/>
@@ -190,7 +227,8 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
     {!live&&!solo&&<Option label="Return to solo" note="Keep both maps" action={()=>join(null)}/>}
    </>}
   </ScrollView>
-  {sheet}
-  <Tabs reselect={capital} current="Crew" go={go}/>
+ </View>
+ {sheet}
+ <Tabs compact={wide} reselect={capital} current="Crew" go={go}/>
  </View>
 }
