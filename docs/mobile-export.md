@@ -35,6 +35,33 @@ python3 -B tools/mobile-archive.py .cache/phone-a .cache/phone-b .cache/unsigned
 
 The helper checks the two export directories against their reports, checks their contents against each other, then rereads every archived member. The check option also verifies the accompanying SHA-256 file. Compression can vary across zlib versions. The separate native check still needs to compare the exports against the source tree. Matching archives alone cannot establish that a program compiles in a native app.
 
+## Fitted islands and the practice rooms · ecffdd6 · 1 January 2027
+
+The [clean checkout](https://github.com/Kerim-Sabic/goty/commit/ecffdd62739e0efd2bb12d52fe8e89675e861c6d) passed 956 tests with local PostgreSQL and no skips. All three offline installs passed TypeScript. Both generated iOS projects rejected fourteen deliberate changes each. Both phone projects declared en, bs, hr and sr. The privacy review found 13 manifests among 34 local podspecs. The [Android component checks](android-components.md) passed 32 cases. The [notice tests](native-notice-review.md) passed all seven against fresh maps and the cached billing library.
+
+| Independent comparison | Files | Bytes | Aggregate SHA-256 |
+| --- | ---: | ---: | --- |
+| Full LF checkout and extracted standard source kit | 886 | 95,880,430 | `52e01c6f3d0b57225a1a29ece5b16eb6ffdcb91c9111c3d4c423d1005e86004a` |
+| Two iOS exports from the Apple kit | 885 | 87,348,493 | `4fe5e667eb1e48651eca702c10ea5f2c39dc75c06b7467854f216575d9422f3d` |
+| Shared media | 883 | 79,421,360 | `b32fa037fc57cf9523365453cb877429291102c045cf2aa24a338350b8acb84c` |
+
+The archive check compared the mobile ZIPs with their two source directories and receipts. Three runs produced the same web ZIP. Portable delivery passed all 729 comparisons against the raw export. The Windows launcher opened all fourteen plots after the opening win.
+
+The extracted package retained the guest after the switch from `b761e19`. All eight return journeys, 32 interrupted finishes, 24 map recoveries, 18 opening cases, 48 Last volley reviews and seven practice returns passed. The browser checks included 160 Shop views, 64 Season views, 16 podium cases, 18 deck runs and 120 practice-row alignment checks. These runs tested the guest and the in-memory host.
+
+At 8 Mbps with 150 ms latency, a cold Chromium visit reached the first playable screen in 4,953 ms and all fourteen plots in 6,415 ms. The opening gesture started one music stream with one request. A WebKit run reached playback 87 ms after the tap. The strict [pencil](stroke-exit.md) and [music switch](music-switch.md) probes passed on the ZIP. The latter recorded 1,225,728 frames at 48 kHz without gaps. These timings describe individual browser runs.
+
+| Local file | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Witlands-source-ecffdd6.zip | 84,366,297 | `8f0f68f4890db5b66a6a7156b136c751cb5e5710622094c7058fed3fedca1a8e` |
+| Witlands-iOS-source-ecffdd6.zip | 84,366,414 | `bdaa53e8e84c029e7b4ec1bac3749bd83c888f0eb41e61624c54f6001b83e122` |
+| Witlands-mobile-ecffdd6.zip | 85,633,796 | `a1e7cb3d808698b57a1b2432e271990776dcc61a15636e763fad55ee55db738a` |
+| Witlands-iOS-ecffdd6.zip | 82,170,821 | `3a19e4909247beae4e9654afe74381ca7eb2e872450ec9eec207d27d342a77ed` |
+| Witlands-playtest.zip | 83,183,698 | `c27a873e5fdd9f0916c5d823d8325f60431e4a1c4814e073feefd654fd54ec38` |
+| witlands-ecffdd6.bundle | 342,197,850 | `e7e13644ed4485564605e6a879cee1f53297166398818e14d03e6f2aa06be591` |
+
+The phone ZIPs contain build inputs. Signing, the final Android manifest, actual Pods and SDK privacy aggregation, device playback and credentialed integrations remain open. No credentials are embedded in these builds.
+
 ## Six island arrangements and siege rehearsal · b761e19 · 1 January 2027
 
 The [clean checkout](https://github.com/Kerim-Sabic/goty/commit/b761e19ecfa9eb1e8cf0eb918481e48a5b328f5a) passed all 922 tests with the exported mobile directory and a local PostgreSQL fixture. The clean checkout and both extracted kits passed TypeScript. Both generated iOS projects passed the original configuration checks and rejected nine deliberate changes each. Each privacy review found 13 bundled manifests among 34 local podspecs. PurchasesHybridCommon still needs resolution by CocoaPods. Android prebuild uses a template debug key. Neither platform has a signed binary.

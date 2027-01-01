@@ -2016,5 +2016,50 @@
     "open_issues": "One WebKit screenshot run skipped a sample. An uninterrupted trace caught every pose.",
     "evidence": "tests/paw-tap.py",
     "docs": "docs/paw-tap.md"
+  },
+  {
+    "id": "candidate-ecffdd6",
+    "name": "Fitted stages and practice rooms",
+    "git": "ecffdd6",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "956 tests passed with PostgreSQL. Three identical playtest ZIPs and reproduced unsigned exports with 883 shared media files.",
+    "visual": "All 18 deck runs, 160 Shop and 64 Season views on the ZIP.",
+    "audio": "The opening used one stream. Strict music switch and stroke exits passed.",
+    "performance": "Cold ready 4953 ms and all 14 plots at 6415 ms on one 8 Mbps run.",
+    "a11y": "The extracted game passed all 120 practice-row checks and map keyboard return.",
+    "open_issues": "Native linking, signing, physical devices, hosted accounts and store sandbox remain open.",
+    "evidence": "tools/mobile-export.mjs; tests/return-play.mjs; tests/play-controls.mjs",
+    "docs": "docs/mobile-export.md"
+  },
+  {
+    "id": "companion-film",
+    "name": "Six small friendships",
+    "git": "c959be1",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "300 action frames and 24 cue poses checked after encoding",
+    "visual": "Six realm pairs at 1920 × 1080, 30 fps",
+    "audio": "Each take aligned at zero measured sample lag. The unencoded stereo mix peaked at −9.7 dBTP.",
+    "performance": "24 seconds.",
+    "a11y": "",
+    "open_issues": "A rendered film cannot show live frame drops or phone latency.",
+    "evidence": "tools/companions.py; tools/companions-mix.py",
+    "docs": "design-log/compass/README.md"
+  },
+  {
+    "id": "guess-mine",
+    "name": "Guess mine on a shared phone",
+    "git": "ba470ff",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "3,352 localized originals, ten eligible results and twenty handovers. The complete guest save stayed unchanged.",
+    "visual": "Letter, reveal and handover reviewed across compact and full layouts.",
+    "audio": "",
+    "performance": "No network handover or second reward.",
+    "a11y": "Keyboard focus and held Enter passed in Chromium and WebKit after a reproduced disclosure on 8702.",
+    "open_issues": "A trusted person still needs to hold the phone. Native accessibility remains untested.",
+    "evidence": "tests/nobody-friend.test.mjs; tests/nobody-friend-play.mjs; tests/secret-letter.py",
+    "docs": "docs/nobody-friend.md"
   }
 ]

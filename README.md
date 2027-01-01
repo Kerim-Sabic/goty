@@ -26,6 +26,10 @@ The local host binds to loopback. Use a second browser profile for a second seat
 
 To make a portable test build, run `python tools/pack.py .cache/preview` with Python 3.12. Extract `dist/Witlands-playtest.zip` and follow [the playtest guide](store/PLAY.md). The extracted server needs Node 24 and no dependency installation. Run `python -B tests/portable.py .cache/preview` to verify two identical builds, a standalone host and refusal of fixture inputs. [Studio V2](docs/studio/README.md) reproduces the historical ruler experiment. The [live review register](docs/quality-register.md) builds an offline, editable checklist from the current Git revision. The [population simulator](docs/cohort-lab.md) separates game rules from hypothetical play and spending.
 
+## Play with a friend on one phone
+
+In a local Endless round of Nobody Said That, finish with an accepted answer. On Results, choose **Guess mine**, select a plausible second answer and pass the sealed letter. Your friend sees just two names and the question. A guess reveals both estimates. The original score stands. [Handover and keyboard checks](docs/nobody-friend.md) cover the private screens and their return to Results.
+
 ## Petalreach
 
 Open [the survey](http://127.0.0.1:8150/?expedition=survey) to measure the canal between two brass posts. Any estimate lets Pip cross. Route water through the garden, open the market and pick a free Canal Keeper. The [comparison route](http://127.0.0.1:8150/?expedition=1) offers the same four outfits after three measurements. The default opening remains available at the root. Both routes use the same personal island. [First map frame and night lighting](design-log/atmosphere/README.md) · [Offline replay checks](docs/retry-timing.md).

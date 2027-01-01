@@ -47,6 +47,8 @@ Of 311,575,202 source bytes, the standard kit admitted 70,493,629 across 1,243 f
 
 ## Measured on 1 January 2027
 
+The [ecffdd6 checks](mobile-export.md#fitted-islands-and-the-practice-rooms--ecffdd6--1-january-2027) cover a 1,281-file source kit. The included files total 87,663,569 bytes out of 344,637,551 tracked bytes. Both standard kit builds produced the same ZIP. The Apple variant retained 1,278 inputs unchanged. The separate installs reproduced the media and respective Hermes programs.
+
 A clean checkout of `776b3bd` produced 1,224 kit files. One of 1,764 literal local references was missing, the new calibration file `art/benchmarks/discovery/sizes.json`. The corrected policy admits this file while excluding the Blender sources alongside it. Both ignore readers agree and all six kit tests pass against the corrected policy.
 
 At `051dfc4` the standard source ZIP contained 1,163 files, 69,497,272 bytes unpacked out of 280,568,106 tracked bytes. Two builds produced 66,481,377 bytes each with SHA-256 `68b2f7c66e2b485a77b109dd2992b95df6783931fe4024c3fd173cfbacffa340`. The unmodified packages produced the same [816-file mobile payload](mobile-export.md#flight-and-quiz-recovery--1-january-2027). The [separate iOS source](ios-kit.md) changed only the two npm manifests and in-app notices.

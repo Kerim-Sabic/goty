@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2027-01-01 · Guess mine
+
+- Pick a decoy after a local Endless round of Nobody Said That. The friend sees two answers with no score or typed input. A held Enter after Done keeps the private answer closed. [Exercise the handover](docs/nobody-friend.md).
+- [Six small friendships](design-log/compass/README.md) brings six characters and their companions together with the original contacts and a stereo island soundscape.
+- [Playtest ecffdd6](docs/mobile-export.md) passed a clean test run and guest upgrade. This checkpoint precedes Guess mine.
+
 ## 2027-01-01 · Follow a flight or place the missing card
 
 - In Play, choose Touchdown or Top That in Endless for [Next flight](docs/next-flight.md) and [Find the gap](docs/top-gap.md). Both let you try again and leave the original result alone. Touchdown shows the actual first distance even after a better practice landing.

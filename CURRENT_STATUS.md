@@ -1,5 +1,11 @@
 # Witlands playtest status
 
+## 1 January 2027 · Playtest ecffdd6
+
+The [verified build](https://github.com/Kerim-Sabic/goty/commit/ecffdd62739e0efd2bb12d52fe8e89675e861c6d) includes both new practice rooms, the moving companions and the amber buttons. The clean checkout passed 956 tests with no skips. The extracted game passed the guest upgrade, interrupted rounds, map recovery, keyboard returns and listening checks. [Archive results](docs/mobile-export.md) include both mobile variants and the Windows package. The phone files are unsigned build inputs. Linking, signing, physical devices and store sandboxes remain open.
+
+On development, [Guess mine](docs/nobody-friend.md) turns a finished local Nobody round into a two-person guessing game. Ten eligible rounds supported twenty handovers in English, Bosnian, Croatian and Serbian. Chromium and WebKit retained the full guest save. [Six small friendships](design-log/compass/README.md) collects the six wardrobe performances into one film.
+
 ## 1 January 2027 · Tactile controls and Play on development
 
 The [amber buttons](docs/button-finish.md) sink on contact and release on cancellation. Try switching between games on the [six island decks](docs/realm-decks.md), watch [Pip nudge the ball](docs/paw-tap.md), then turn Music off mid-phrase. [Listen to the switch test](docs/music-switch.md) for the difference between a deliberate stop and leaving the app. On the personal map, a [second plot](docs/pair-suggestion.md) offers a new goal after Ridge and Winter.
