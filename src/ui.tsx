@@ -119,6 +119,8 @@ type TapProps={nativeID?:string,face?:ButtonTone,onPress?:()=>void,onFocus?:()=>
 const native=Platform.OS!=='web'
 export function Tap({nativeID,face,onPress,onFocus,children,style,label,disabled=false,testID,quiet=false,feedback,selected,raised,hint,verbatim}:TapProps){
   const {tap,reduced,calm,locale,navigationLocale}=useScreen()
+  // React Native Web forwards aria-describedby but drops accessibilityHint.
+  const hintId=React.useId()
   const lang=locale??(label==='Back'?navigationLocale:undefined)
   const value=useRef<Animated.Value|null>(null)
   const shift=value.current??(value.current=new Animated.Value(0))
@@ -136,6 +138,7 @@ export function Tap({nativeID,face,onPress,onFocus,children,style,label,disabled
   // lip on compression and keep the bottom edge fixed.
   return <Pressable nativeID={nativeID} testID={testID} accessibilityRole="button" accessibilityState={{disabled,selected}} android_disableSound
     {...(Platform.OS==='web'&&selected!=null?{'aria-pressed':selected}:{})}
+    {...(!native&&hint?{'aria-describedby':hintId}:{})}
     accessibilityHint={hint} accessibilityLabel={lang&&!verbatim?translate(lang,label):label} disabled={disabled}
     onFocus={onFocus} onPressIn={press} onPressOut={release} onPress={()=>{
       if(!onPress||disabled)return
@@ -152,6 +155,7 @@ export function Tap({nativeID,face,onPress,onFocus,children,style,label,disabled
     </Animated.View>}
     <Animated.View style={{alignSelf:'stretch',...(shaped?{...center,paddingBottom:raised?3:1}:{}),
      transform:disabled||still?undefined:[{translateY:shift}]}}>{children}</Animated.View>
+    {!native&&!!hint&&<span id={hintId} hidden>{hint}</span>}
   </Pressable>
 }
 export function CTA({label,accessibilityLabel,onPress,disabled,icon,style,testID,size=22,quiet,feedback}:{feedback?:ActionFeedback,quiet?:boolean,label:string,accessibilityLabel?:string,onPress?:()=>void,disabled?:boolean,icon?:string,style?:ViewStyle,testID?:string,size?:number}){

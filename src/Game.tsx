@@ -17,6 +17,7 @@ import {ScaleView} from './ScaleView'
 import {wardrobeWorld,type Family} from '../packages/game-core/realmWardrobe'
 import {addSection,built,newBook,routeRound,routeSeed,stepOf,keepersEarned,wornKeeper,wearLook,earnedCollections,awardedCollections} from '../packages/game-core/expedition'
 import {wordsFor} from './bridgeCopy'
+import {bridgeGuide} from './bridgeGuide'
 import {Expedition} from './Expedition'
 import {crossing,crossingToken} from '../packages/game-core/crossing'
 import {CrossingInvite,CrossingArrival,localCrossings,type CrossingChallenge} from './CrossingInvite'
@@ -1354,6 +1355,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
    landmarkView(world,2*anchor.x/mapWidth-1,2*anchor.y/terrainHeight-1,1,established)
  },[world,anchor.x,anchor.y,mapWidth,terrainHeight,established])
  const offer=world===1&&!project&&score!=null
+ const guide=bridgeGuide(traveller,offer?'survey':'hub')
  const actionWidth=(split?w-mapWidth:w)-12
  const icons=actionWidth<(large?480:424)||offer
  // Timing comes from the same list as the visual ripple. A new owner should
@@ -1384,7 +1386,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
  const details=atHome?(score==null?'Best '+best:replay?'Grove captured  ·  '+score:'Score '+score):preview[selection]>goals[selection]?'Best '+preview[selection]:'Beat '+tiles[selection].score
  return <View style={{flex:1}} testID="map"><Compass panel={split?w-mapWidth:undefined} name={realms[world].name} sky={<SkyWorld world={world} flight={!split}/>}
   heading={<WorldTitle world={world} set={setWorld} status={status}/>} phase="noon" tiles={tiles} size={side} banners={me.banners} scouts={me.scouts} coins={team.gold}
-  land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':tip?.id===selection?tip.details:details} primary={atHome&&project?(built(traveller.bridge)===3?words('visit'):words('continue')):atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
+  land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':tip?.id===selection?tip.details:details} primary={atHome&&project?guide.label:atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
   select={p=>{choose(p.id);fx('key-plot')}}
   content={<View style={{...fill,bottom:split?48:0,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(terrainHeight/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[],opacity:1}}>
    <Island tiles={tiles} allScores={allScores} grovePhase={world===1&&!project?(replay&&captured===7?phase:1150):undefined} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('key-plot')}}}>
@@ -1404,7 +1406,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
       {!icons&&<T color={white} title size={16}>Lockpick</T>}
      </View>
    </Tap>}
-   {offer&&<Tap testID="map-canal" label={words('pipBridge')} verbatim hint={words('measure')} onPress={()=>{
+   {offer&&<Tap testID="map-canal" label={words('pipBridge')} verbatim hint={guide.label} onPress={()=>{
      track('crossing_chosen',{game:'scale',mode:'practice'});go('Survey')
    }} style={{...center,paddingHorizontal:icons?6:11}}>
      <View pointerEvents="none" style={{...fill,left:icons?-4:-8,right:icons?-4:-8,top:-5,bottom:-5,backgroundColor:'#214A60',borderRadius:17}}/>
@@ -1413,9 +1415,9 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
       <T color="#A4FFEE" title verbatim size={narrowActions||w<360?15:16}>{words('pipBridge')}</T>
      </View>
    </Tap>}
-   {score==null&&world===1&&<Tap testID="map-expedition" label={words(built(traveller.bridge)===3?'visit':'title')} onPress={()=>go('Expedition')} style={{...center,paddingHorizontal:10}}>
+   {score==null&&world===1&&<Tap testID="map-expedition" verbatim label={(project?words('bridge')+' '+built(traveller.bridge)+'/3':words('title'))+' · '+guide.label} onPress={()=>go('Expedition')} style={{...center,paddingHorizontal:10}}>
     <View pointerEvents="none" style={{...fill,left:-7,right:-7,top:-6,bottom:-6,backgroundColor:'#214A60',borderRadius:17}}/>
-    <T verbatim title color="#DDF9FF" size={15}>{words('bridge')}{project?' '+built(traveller.bridge)+'/3':''}</T></Tap>}
+    <T verbatim title color="#DDF9FF" size={15}>{project&&!atHome?guide.compact:words('bridge')+(project?' '+built(traveller.bridge)+'/3':'')}</T></Tap>}
    {score!=null&&<Tap label="Share" testID="share-win" onPress={()=>go('Share')} style={center}>
      <View style={{...row,paddingHorizontal:10,gap:5}}>
       <Pic name="ui/share" size={23}/>

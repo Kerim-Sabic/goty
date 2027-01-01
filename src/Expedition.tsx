@@ -3,7 +3,8 @@ import {View,Animated,Platform,ScrollView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {petalLooks} from '../packages/game-core/petalLooks'
 import type {Ornament} from '../packages/game-core/garden'
-import {built,stepOf,wornKeeper,keepersEarned,sectionResult,type BridgeBook} from '../packages/game-core/expedition'
+import {bridgeGuide} from './bridgeGuide'
+import {built,stepOf,sectionResult,type BridgeBook} from '../packages/game-core/expedition'
 import {nextPrize,type Save} from '../packages/game-core/progress'
 import {PetalStage} from './PetalStage'
 import {Back,navy} from './Chrome'
@@ -48,10 +49,10 @@ export function Expedition({save,book,go,begin,change,arrival}:Props){
    const end=setTimeout(()=>roll(false),ready?3280:1120)
    return ()=>{move.stop();clearTimeout(end)}
  },[animate,reduced,calm])
- const choose=!!book.flower&&keepersEarned(book)&&!wornKeeper(save)
+ const guide=bridgeGuide({...save,bridge:book})
+ const choose=guide.next==='chooseLook'
  const displayKeepers=choose&&!inspect&&space!==undefined&&space-width*.68>92
  const training=step===0?'start':step===1?'next':'last'
- const next=book.last?(!book.water?'garden':!book.flower?'festival':choose?'chooseLook':'edit'):step===3?'measure':training
  function advance(){
   if(inspect)open(false)
   else if(choose)go('PetalWardrobe')
@@ -129,7 +130,7 @@ export function Expedition({save,book,go,begin,change,arrival}:Props){
       <T title size={short?17:21} verbatim color={white}>{step===1?'Pip  →  TV':'TV  →  '+(l==='en'?'Fridge':l==='hr'?'Hladnjak':l==='sr'?'Фрижидер':'Frižider')}</T>
     </View>}
    </>}
-   <CTA testID="route-next" label={inspect?t('done'):t(next)} size={short?20:24} onPress={advance}/>
+   <CTA testID="route-next" label={inspect?t('done'):guide.label} size={short?20:24} onPress={advance}/>
    {!inspect&&ready&&<View style={{...row,gap:6}}>
      <Tap testID={choose?'route-edit':'route-outfits'} label={t(choose?'edit':'wardrobe')} face="blue" style={{flex:1,paddingHorizontal:9}} onPress={()=>go(choose?'Market':'PetalWardrobe')}>
       <T verbatim title size={16} color={white}>{t(choose?'edit':'wardrobe')}</T>
