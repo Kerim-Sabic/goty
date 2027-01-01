@@ -67,3 +67,27 @@ The [earlier wardrobe](pending-before.png) briefly lost its actor when the perfo
 The folded pennant, telescope and stamped coin sit together along the island horizon. Each guide opens with a larger version of its symbol. The strip shares one rim. Colored lines below each resource looked too much like progress meters.
 
 On the [return to the island](plot-suggestion.png), the selected plot keeps its number. Follow the mint mark to try another game toward Ridge Post. A [third visit](third-round.png) can count toward Winter Survey. The suggested game changes with the collection. No selection, grant or automatic launch comes from the marker.
+
+### First light and the Play screen
+
+[First frame](sunrise.png) · [Retry in landscape](sunrise-retry.png) · [Play at 320](play-vault.png) · [Lockpick](lock-score.png) · [Perfect](perfect-score.png)
+
+The [bridge sunrise](../../docs/opening-handoff.md) stays with Pip until both objects can be seen. The Play row keeps a fixed position as the rules change. In Lockpick the number beside the current try is its potential value. In Perfect the marks beside each test contribute to the running average.
+
+### Two keeps and a last shot
+
+[Watchtower](tower.png) · [Scout credit](crew-scout.png) · [Choose a shot](volley.png) · [Shield](shield.png) · [Rewind](rewind.png)
+
+The [Watchtower](../../docs/watchtower.md) lets a local crew compare available defenses through the fog. In [Last volley](../../docs/last-volley.md) select Heavy twice on the third board. The first shot strikes a shield and the second runs out of time. Rewind and try Light followed by Heavy. With correct answers the same ten seats finish 29–28 instead of 29–32.
+
+### An earned outfit
+
+[Season reward](prize.png) · [Copper Mouse](copper-mouse.png) · [Catch me on a phone](catch.png) · [Larger pose](catch-large.png)
+
+The mouse unfolds its lift to meet the keeper's fist. The salamander lands on the potter's mitt before hopping back to the pot. Both actors hold their shared gesture in reduced motion.
+
+### When the connection drops
+
+[Saved covered](shop-blocked.png) · [Shop with the signal on Back](shop-offline.png) · [Failed launch on Play](play-offline.png)
+
+The first image shows the earlier interruption on WebKit. The current Chromium views show the [connection indicator](../../docs/connection-status.md) over the rim of the Back button and a failed online action explained between Play's arrows. Neither steals a separate touch target.

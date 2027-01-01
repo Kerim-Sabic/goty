@@ -1,5 +1,13 @@
 # Development changelog
 
+## 2027-01-01 · Rewind the siege
+
+- Crew → Siege → [Last volley](docs/last-volley.md) opens three short battles. The player can compare the previous plan with the latest one and see which shots were blocked or late. The [Watchtower](docs/watchtower.md) now sorts eligible fog previews while preserving visible targets.
+- [Season](docs/season-track.md) and [Shop](docs/shop-layout.md) keep the selected art and action together in compact landscape. Losing the connection leaves Back, Settings, Saved and the game picker available. A [lost result](docs/pending-interruption.md) keeps its original receipt.
+- The [Play selector](docs/play-controls.md) stays still across game changes. [Lockpick and Perfect](docs/number-strip.md) distinguish points on offer from a running score. The [bridge guide](docs/bridge-guide.md) and [wardrobe](docs/earned-destination.md) agree about the next activity.
+- [Copper Mouse](docs/lift-keeper.md) rides a lift to the keeper's fist. The [salamander](docs/clay-turner.md) jumps onto a potter's mitt. Late images can no longer displace the selected actor.
+- [The four remaining long pieces](docs/score-suites.md) alternate with their shorter answers after a natural rest. The [zoom switch](docs/zoom-contact.md) has a separate sound from the clay drum.
+
 ## 2027-01-01 · A clearer path across the island
 
 - The [resource strip](docs/resource-strip.md) brings Settings and the three balances together. See [compact and large views](design-log/compass/README.md#balances-and-the-next-island-game).

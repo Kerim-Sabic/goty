@@ -1,5 +1,13 @@
 # Witlands playtest status
 
+## 1 January 2027 · The last volley and the pearl locksmith
+
+[Rewind the final seconds of a siege](docs/last-volley.md) from Crew → Siege. Try a different plan against the same nine bots. No timer runs while you solve. [The Watchtower](docs/watchtower.md) compares previews in local practice. [Crew balances](docs/crew-wallet.md) show where the scout goes.
+
+[All six islands](docs/score-suites.md) now have a longer arrival and a shorter answer. The release inventory covers 300 files, including fifteen music recordings. [See the new wardrobe exchanges and the compact controls](design-log/compass/README.md#an-earned-outfit). [The offline signal](docs/connection-status.md) leaves the screen title and actions accessible during an interruption.
+
+The latest browser checks cover local journeys, interrupted requests and guest previews. Native playback, physical touch response and signed distribution remain open.
+
 ## 1 January 2027 · Arrival, island controls and guidance
 
 [The portable host](docs/portable-wire.md) serves the same decoded game with less transfer on a first visit. At 8 Mbps and 150 ms, the median time to the first playable pair fell from 5.79 to 4.86 seconds in three matched Chromium pairs.
