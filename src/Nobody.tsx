@@ -20,6 +20,7 @@ import {Arena,AnswerEntry,handText} from './Arena'
 import {center,CTA,fill,gold,Pic,row,spread,T,Tap,useScreen,white} from './ui'
 
 import {playEffect} from './sound'
+import {playAnswer} from './answerCue'
 import {allowsEncore} from '../packages/game-core/nobodyEncore'
 import {NobodyEncore,encoreCopy,DiscoveryRun,findThree} from './NobodyEncore'
 
@@ -135,7 +136,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
  const label=rareCopy(locale),stage=showCopy[locale]
  const three=newRules&&round.variant==='field-3'&&mode==='endless'&&ids.length===1&&!progress&&target===undefined
  const trials=useRef<NobodyTry[]>([])
- const [reviewing,review]=useState(false)
+ const [reviewing,review]=useState<false|'bank'|'compare'>(false)
  const [duplicate,repeat]=useState(false)
  const [beat,canBeat]=useState(false)
  const s=newRules?{...copy[locale],try:label.try,about:stage.titleInfo,base:stage.basis,estimate:stage.idea,
@@ -191,7 +192,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    const run=weighTries(round,trials.current)
    if(!run)return
    submitted.current=true
-   offered.current=null;propose(null);allowAdvance(false);review(true);canBeat(false)
+   offered.current=null;propose(null);allowAdvance(false);review('bank');canBeat(false)
    Keyboard.dismiss();about(false);noteMatched(false);reveal(run.result)
  }
  function push(){
@@ -308,6 +309,9 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
 
  useEffect(()=>{
    if(!result)return
+   // Only a new reveal can play. Opening the comparison leaves the
+   // current response alone. Banking after a timeout has no new answer.
+   if(newRules)return playAnswer(result,reviewing==='bank',calm||reduced,playEffect)
    // The crowd belongs to this answer. Next may lead straight into a
    // private handover before the stadium recording has finished.
    if(!result.pick)return playEffect('miss',1,1)
@@ -361,7 +365,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
       result={result} matched={matched&&(!result?.tried||qid===result.tried.at(-1)?.qid)} three={three}
       tries={trials.current.length} bank={banked??undefined} reviewing={reviewing} canBeat={beat}
       canAdvance={canAdvance} higher={result?.pick?panel.picks.filter(x=>x.hands<result.pick!.hands).length:0}
-      exit={exit} info={()=>{Keyboard.dismiss();about(true)}} compare={()=>review(true)}
+      exit={exit} info={()=>{Keyboard.dismiss();about(true)}} compare={()=>review('compare')}
       beat={push} keep={bank} finish={next} nextLabel={index===ids.length-1?s.done:s.next}
       extra={optional?()=>open(true):undefined} extraLabel={findThree(locale)}
       text={text} edit={edit} submit={submit} placeholder={s.answer} choosing={!!offer} pass={pass}

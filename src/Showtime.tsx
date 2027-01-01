@@ -4,6 +4,7 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {useArenaHeight} from './Arena'
 import {center,fill,Pic,row,spread,T,Tap,useScreen,white} from './ui'
 import {rarity} from './rareCopy'
+import {answerMoment} from './answerCue'
 import {showCopy} from './showCopy'
 import type {Locale} from '../packages/game-core/common'
 import type {NobodyResult,NobodyPick} from '../packages/game-core/nobody'
@@ -16,7 +17,7 @@ const native=Platform.OS!=='web'
 type Props={
  locale:Locale,id:string,question:string,mode:string,index:number,total:number,seconds:number,points:number,
  result:NobodyResult|null,matched:boolean,bank?:NobodyPick,tries:number,three:boolean,
- reviewing:boolean,canBeat:boolean,canAdvance:boolean,higher:number,exit:()=>void,info:()=>void,compare:()=>void,
+ reviewing:false|'bank'|'compare',canBeat:boolean,canAdvance:boolean,higher:number,exit:()=>void,info:()=>void,compare:()=>void,
  beat:()=>void,keep:()=>void,finish:()=>void,nextLabel:string,extra?:()=>void,extraLabel:string,
  text:string,edit:(v:string)=>void,submit:()=>void,placeholder:string,choosing:boolean,pass:()=>void,
  feedback?:React.ReactNode,dispute?:React.ReactNode,note?:string,field?:{note:Record<Locale,string>,source:string}
@@ -117,9 +118,10 @@ function Score({p,tight}:{p:Props,tight:boolean}){
    <T testID="arena-answer" title color={ivory} size={25} verbatim>{calm?s.skip:s.time}</T>
    {p.dispute}
  </View>
- const recent=r.tried&&r.tried.length>1
+ const banked=p.reviewing==='bank'
+ const recent=r.tried&&(r.tried.length>1||banked)
  const accent=r.score>=81?brass:aqua
- const lastBest=last?.qid===pick.qid
+ const lastBest=!banked&&last?.qid===pick.qid
  const size=tight?60:large?78:88
  return <View style={{gap:tight?4:10}} accessibilityLiveRegion="polite" aria-live="polite">
   <View style={{...row,gap:tight?12:16}}>
@@ -142,7 +144,7 @@ function Score({p,tight}:{p:Props,tight:boolean}){
      backgroundColor:i*5<r.score?(i>15?brass:aqua):'#3A385D'}}/>)}
   </View>
   {recent&&<View style={{gap:3}}>
-    <T verbatim testID="rare-change" color={lastBest?brass:mist} size={16} title>{lastBest?s.gain:last?.hands===pick.hands?s.tie:s.lost}</T>
+    <T verbatim testID="rare-change" color={lastBest?brass:mist} size={16} title>{lastBest?s.gain:!banked&&last?.hands===pick.hands?s.tie:s.lost}</T>
     {r.tried!.map((x,i)=><View key={x.qid} style={{...spread,gap:6}}>
       <T verbatim color={x.qid===pick.qid?aqua:mist} size={15} style={{flex:1,textAlign:'left'}}>{i+1+'   '+x.name}</T>
       <T title color={x.qid===pick.qid?aqua:ivory} size={16}>{100-x.hands}</T>
@@ -188,11 +190,12 @@ export function Showtime(p:Props){
  const revealed=!!p.result
  const header=tight?46:compact?52:62
  const pad=size<360?15:size>500?28:22
- const wantsReview=revealed&&(!p.canBeat||p.reviewing)
+ const wantsReview=revealed&&(!p.canBeat||!!p.reviewing)
  const reserved=revealed?wantsReview?545:p.tries>1?477:413:(compact?large?446:408:508)+(p.bank?60:0)+(p.feedback?25:0)
  const hero=landscape?Math.min(height-header-(p.bank?116:86),size*.56):Math.max(0,Math.min(w*.563,height-reserved))
  const revealScore=p.result?.score??0
- const mood=revealed&&revealScore>=81?'ovation':cue||p.feedback||revealed?'think':'host'
+ const moment=p.result&&answerMoment(p.result,p.reviewing==='bank')
+ const mood=moment==='rare'||moment==='exceptional'?'ovation':cue||p.feedback||revealed?'think':'host'
  const showMore=p.canBeat&&!p.reviewing
  const urgent=!calm&&p.seconds<=5
  const clock=calm?'∞':'0:'+String(p.seconds).padStart(2,'0')

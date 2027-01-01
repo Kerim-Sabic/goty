@@ -104,6 +104,8 @@ for (const name of selected.length?selected:Object.keys(engines)){
      await page.fill('#word','air fryer')
      await press('Enter')
      assert.equal(await page.textContent('#status strong'),'Air fryer')
+     assert.equal(await page.getAttribute('#scene','data-mood'),'ovation')
+     assert.match(await page.textContent('#status output'),/100 − 46 = 54/)
      reset='#play:has(#status strong) #next';ready='#word'
     }else{
      assert.equal(id,'perfect')

@@ -10,13 +10,16 @@ const [folder,shots]=process.argv.slice(2)
 if(!folder)throw Error('Pass the built playable directory')
 const url=pathToFileURL(resolve(folder,'discovery.html')).href
 if(shots)await mkdir(shots,{recursive:true})
-const base={mode:'endless',difficulty:'easy',variant:'field-2'}
+const base={mode:'endless',difficulty:'easy',variant:'field-3'}
 const rounds=new Map()
-for(let i=0;i<512;i++){
+for(const i of [96,37,...Array.from({length:512},(_,n)=>n)]){
  const id=discoveryIds({...base,seed:i,locale:'en'})[0]
  if(!rounds.has(id))rounds.set(id,i)
 }
 assert.equal(rounds.size,37)
+assert.deepEqual([...rounds.keys()].slice(0,2),['kitchen','instruments'])
+const opening=dealDiscovery({...base,locale:'en',seed:96})
+assert.deepEqual(['spoon','air fryer','dzezva'].map(x=>discoveryResult(opening,0,x).score),[32,54,84])
 const errors=[],sizes=[]
 const profiles=[['en',320,568,'air fryer','Qanun'],['bs',568,250,'dzezva','Šupeljka'],
  ['hr',390,844,'žlica','Lira'],['sr',640,320,'кувало','Шупељка']]
@@ -33,7 +36,8 @@ for(const engine of [chromium,webkit]){
    page.on('console',e=>{if(e.type()==='error')errors.push(tag+' '+e.text().slice(0,180))})
    page.on('request',r=>{if(r.url()!==url&&!r.url().startsWith('data:'))errors.push('request '+r.url().slice(0,100))})
    const id=s=>page.locator('#'+s)
-   const enter=async v=>{await id('word').fill(v);await id('check').tap()}
+   const mood=async expected=>assert.equal(await id('scene').getAttribute('data-mood'),expected)
+   const enter=async v=>{await id('word').fill(v);await mood('think');await id('check').tap()}
    const shot=async name=>{
     await page.evaluate(async()=>{await Promise.all(document.getAnimations().filter(a=>a.effect?.target?.tagName==='BUTTON').map(a=>a.finished.catch(()=>{})))})
     const box=await page.evaluate(()=>{
@@ -58,12 +62,31 @@ for(const engine of [chromium,webkit]){
     await page.waitForTimeout(locale==='en'?610:100)
     const ink=await page.locator('canvas').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(b=>b>50))
     assert(ink)
+    await mood('ovation')
+    assert.equal(await page.locator('#scene .ovation').evaluate(e=>getComputedStyle(e).opacity),'1')
+    const filled=await id('meter').evaluate(c=>{
+     const data=c.getContext('2d').getImageData(0,7,c.width,1).data
+     let n=0
+     for(let i=0;i<data.length;i+=4)if(data[i+1]>155)n++
+     return n
+    })
+    assert(Math.abs(filled-result.score*7.2)<6,tag+' score fill '+filled)
    }
    try{
     await page.goto(url)
     await id('language').selectOption(locale)
     await page.evaluate(()=>document.fonts.ready)
-    await page.locator('#scene img').evaluate(e=>e.decode())
+    const poses=await page.locator('#scene img').evaluateAll(async images=>{
+      await Promise.all(images.map(im=>im.decode()))
+      return images.map(im=>[im.className,im.src.startsWith('data:image/webp'),im.naturalWidth>0])
+    })
+    assert.deepEqual(poses,['host','think','ovation'].map(k=>[k,true,true]))
+    await mood('host')
+    assert.equal(await id('word').getAttribute('maxlength'),'64')
+    assert.equal(await id('word').getAttribute('aria-describedby'),'question')
+    assert.equal(await id('status').getAttribute('aria-live'),'polite')
+    assert.equal(await page.locator('html').getAttribute('lang'),locale)
+    assert.equal(await id('scene').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(11, 12, 36)')
     await shot('in')
     for(const word of ['spook','plane']){
      await enter(word)
@@ -87,12 +110,17 @@ for(const engine of [chromium,webkit]){
     await verify(96,picks[0].name)
     assert(!/\d/.test(await id('word').getAttribute('placeholder')))
     await shot('best')
-    await id('word').fill(picks.at(-1).name)
+    // The lowest-scoring HR name can already be the first answer.
+    const initial=discoveryResult(kitchen,0,utensil).pick.qid
+    const lower=[...picks].reverse().find(p=>p.qid!==initial&&100-p.hands<ceiling)
+    assert(lower)
+    await id('word').fill(lower.name)
     await id('word').press('Enter')
     assert((await id('streak').innerText()).includes(ceiling+' / 100'))
-    assert.equal(await id('status').locator('strong').textContent(),picks.at(-1).name)
+    assert.equal(await id('status').locator('strong').textContent(),lower.name)
     assert(!/\d/.test(await id('word').getAttribute('placeholder')))
     await id('next').tap()
+    await mood('host')
     await enter(locale==='sr'?'бисерница':'bisernica')
     assert(await id('accept').isVisible())
     await shot('confirm')

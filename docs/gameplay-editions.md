@@ -32,13 +32,17 @@ The rarity estimate combines editorial familiarity, locale-specific evidence whe
 
 [Regional answers](discovery-field.md) are available in fresh Endless rounds. The `field-1` variant adds 87 prompt memberships, including 37 local mountains and rivers. It accepts kuvalo, hvataljka, pomorandža and reviewed variants. A narrowly defined instrument can count under its parent after confirmation. Lowercase chemical symbols that also read as ordinary words require confirmation.
 
-The shared schedule retains 3,645 memberships per language. The first regional set has 3,732. The second set has 3,757, including the new instrument terms. Current Endless has 3,840 with the third set. It includes regional workshop, garden and food terms. A shared surname can lead to a choice of two full names before a score is recorded. There are 37 Easy Endless prompts instead of 12. The five-year check found no same-day family or answer overlap. A 2,000-round unranked simulation per locale avoided the prior 20 prompts. All 66 Daily prompts appear by day 18. The six additional medium and hard questions cover SI units, amino acids, dances, gemstones, chess openings and art movements. Family reuse within seven days fell from 62.8% to 53.1%. [The simulation](current-runway.md) separates topic frequency, identical content and solutions. It cannot tell us how often people want to play.
+The shared schedule retains 3,645 memberships per language. The first regional set has 3,732. The second set has 3,757, including the new instrument terms. Current Endless has 3,858 with the third set. It includes regional workshop, garden and food terms. A shared surname can lead to a choice of two full names before a score is recorded. There are 37 Easy Endless prompts instead of 12. The five-year check found no same-day family or answer overlap. A 2,000-round unranked simulation per locale avoided the prior 20 prompts. All 66 Daily prompts appear by day 18. The six additional medium and hard questions cover SI units, amino acids, dances, gemstones, chess openings and art movements. Family reuse within seven days fell from 62.8% to 53.1%. [The simulation](current-runway.md) separates topic frequency, identical content and solutions. It cannot tell us how often people want to play.
+
+### Best of three
+
+In current Endless, Pip offers two clues per question. Each distinct answer gets a chance to beat the best so far. A weaker guess or an expired follow-up leaves that best intact. **Finish & compare** ends the attempts and shows five other possibilities. The [regional guide](discovery-field.md) walks through scoring and replay.
 
 ### Find three
 
-A successful Endless player can keep the question and look for three answers beyond the original choice and the five examples. The estimate to beat updates after each discovery. If nothing remaining can improve the best, the goal switches to finding another valid answer. All three steps use the first panel’s evidence, without extra points or a timer. Aliases and inflections share an identity.
+A successful Endless player can keep the question and look for three answers beyond the answers already tried and the five examples. The estimate to beat updates after each discovery. If nothing remaining can improve the best, the goal switches to finding another valid answer. All three steps use the first panel’s evidence, without extra points or a timer. Aliases and inflections share an identity.
 
-A local guest can open **Find three** from the reveal. Connected players get the same challenge on Results after the server has settled the first answer. This avoids running down a server clock while someone tries an unusual idea. Closing and reopening retains the trail until leaving. The extra ideas stay on the device for this round only.
+A local guest can open **Find three** from the reveal. Connected players get the same challenge on Results after the server has settled the round. This avoids running down a server clock while someone tries an unusual idea. Closing and reopening retains the trail until leaving. The extra ideas stay on the device for this round only.
 
 ## Instinct
 
