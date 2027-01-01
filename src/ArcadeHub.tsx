@@ -1,6 +1,7 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {AppState,View,ScrollView} from 'react-native'
 import {varietyWeek} from './varietyWeek'
+import {greatCircleKm,touchdownPlace} from '../packages/game-core/touchdown'
 import {LinearGradient} from 'expo-linear-gradient'
 import {ids,utcDate,type Mode,type GameId} from '../packages/game-core/common'
 import {gameRank,heroLevel,rankCosts,ranks} from '../packages/game-core/progress'
@@ -163,6 +164,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  </View>
  const opening={en:'First move',bs:'Prvi potez',hr:'Prvi potez',sr:'Први потез'}[save.locale]
  const lockCount=alt?'Four locks':'Single lock'
+ const flight={en:'Next flight · Practice',bs:'Sljedeći let · Vježba',hr:'Sljedeći let · Vježba',sr:'Следећи лет · Вежба'}[save.locale]
  const workshop={en:'Workshop · Practice',bs:'Radionica · Vježba',hr:'Radionica · Vježba',sr:'Радионица · Вежба'}[save.locale]
  const discover={en:'Discovery',bs:'Otkriće',hr:'Otkriće',sr:'Откриће'}[save.locale]
  const roomy=(wide?Math.max(310,w*.49):w)>=(large?485:372)
@@ -183,7 +185,10 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
           <T verbatim size={compact?15:16} color={accent}>{discover}</T>{roomy&&<More/>}
         </View>
      </Tap>
-    </View>:mode==='endless'&&chosen==='lasso'?<Tap nativeID="practice-LassoWorkshop" testID="workshop-start" label={workshop} verbatim feedback="review"
+    </View>:mode==='endless'&&chosen==='touchdown'?<Tap nativeID="practice-NextFlight" testID="flight-entry" label={flight} verbatim feedback="review"
+       onPress={()=>practice('NextFlight')} style={{...practiceStrip,gap:6,minHeight:44}}>
+       <T verbatim size={compact?15:17} color={accent}>{flight}</T><More/>
+     </Tap>:mode==='endless'&&chosen==='lasso'?<Tap nativeID="practice-LassoWorkshop" testID="workshop-start" label={workshop} verbatim feedback="review"
        onPress={()=>practice('LassoWorkshop')} style={{...practiceStrip,gap:6,minHeight:44}}>
        <T verbatim size={compact?15:17} color={accent}>{workshop}</T><More/>
      </Tap>:mode==='endless'&&chosen==='perfect'?<Tap label={precisionText(save.locale,'title')} verbatim
@@ -281,12 +286,15 @@ export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&
  const usable=h-(tray?58:0)
  const size=inlineAwards?Math.min(116,w-198):pair?Math.min(w-panel-166,usable-94):wide?Math.round(Math.min(w-panel-20,(usable-(large?154:148))/.78)):
    Math.round(Math.min(w*.83,Math.max(rewardHeight?96:130,(h-(compact?400:435)-(large?22:0)-rewardHeight)/.96)))
- const heading=ticket.archive?ticket.day:ticket.target!=null?(score>ticket.target?'Beat '+ticket.target:'Target '+ticket.target):ticket.challenge?'Challenge':cap(ticket.mode)
+ const heading=ticket.archive&&ticket.day?ticket.day:ticket.target!=null?(score>ticket.target?'Beat '+ticket.target:'Target '+ticket.target):ticket.challenge?'Challenge':cap(ticket.mode)
  const plotWin=result.captured||result.plotBest
- const summary=result.captured?'Hex captured':result.plotBest?'New plot best':score===100?'Perfect':score>=80?'Great round':score>0?'Round complete':'The wind changed'
- const headingText=plotWin?summary:heading+' · '+summary
+ const summary=result.captured?'Hex captured':result.plotBest?'New plot best':score===100?'Perfect':score>=80?'Great round':'Round complete'
+ // The optional practice landing never replaces the committed coordinates.
+ const miss=ticket.id==='touchdown'&&score===0?Math.round(greatCircleKm(result.moves,touchdownPlace(result.round))):undefined
+ const headingText=plotWin?summary:miss==null?heading+' · '+summary:
+   translate(save.locale,heading)+' · '+translate(save.locale,miss+' km')
  const podium=<View style={center}>
-    <T color={plotWin?accent:ivory} title size={short?16:19} style={{textShadowColor:ink,textShadowRadius:4,textShadowOffset:{width:0,height:1}}}>{headingText}</T>
+    <T testID="result-verdict" verbatim={miss!=null} color={plotWin?accent:ivory} title size={short?16:19} style={{textShadowColor:ink,textShadowRadius:4,textShadowOffset:{width:0,height:1}}}>{headingText}</T>
     <View style={sideBySide?{...row,gap:6}:center}>
     <View style={{width:size,height:size*.87,alignItems:'center'}}>
       <TerraceBase world={save.world} size={size}/>

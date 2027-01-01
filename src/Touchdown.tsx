@@ -90,7 +90,7 @@ function screenPoint(lens:Lens,p:Point) {
   return {x:lens.x+v.x*lens.r,y:lens.y+v.y*lens.r}
 }
 
-function Earth({map,overview,lens,route,destination,landing}:{
+export function Earth({map,overview,lens,route,destination,landing}:{
   map:SkImage; overview:SkImage; lens:Lens; route:number; destination:Point; landing:Point|null
 }) {
   const {camera,x,y,r} = lens
