@@ -153,7 +153,7 @@ export async function dominionQuote(owner:string,locale:string){
  return withStore(owner,async rc=>compareDominion((await offers(rc)).map(o=>o.product),locale))
 }
 
-// RevenueCat 12.5.2 exposes string codes. A store problem can follow a
+// Both supported RevenueCat adapters use string codes. A store problem can follow a
 // charge. Do not turn an uncertain outcome into a second payment prompt.
 function outcome(error:unknown){
  const e=error as {userCancelled?:boolean,code?:string|number}

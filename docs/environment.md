@@ -55,4 +55,6 @@ Only expose these eligible products after sandbox testing. The other cards are d
 
 ## Signed handset work
 
+Use the [iOS CocoaPods source kit](ios-kit.md) for the iOS build and the original [mobile source kit](mobile-kit.md) for Android. Their purchase SDK pins and notices differ.
+
 Confirm identifiers in `app.json` before linking the EAS project. Run `node tools/mobile-export.mjs --out .cache/mobile` to test bundling locally. The custom video module and purchases need native compilation. With signing and build authorization, use the internal `preview` profile in [eas.json](../eas.json) for tester builds. It targets an [Android APK](https://docs.expo.dev/build-reference/apk/) and iOS internal distribution. Record physical-device results in the [release checklist](../NEEDED.md) before any submission.

@@ -1,0 +1,83 @@
+{
+  "npm": {
+    "@revenuecat/purchases-js": {
+      "from": "1.84.2",
+      "to": {
+        "version": "1.78.1",
+        "resolved": "https://registry.npmjs.org/@revenuecat/purchases-js/-/purchases-js-1.78.1.tgz",
+        "integrity": "sha512-ezNgnA3Y2lng21o3eDl3bpEdxQePC7ecvxXXoztMqBDj47UPaU0CoB8u2wBo8Vt2iJMGW6aFkXBjjkCG0jI4Ow==",
+        "license": "MIT"
+      }
+    },
+    "@revenuecat/purchases-js-hybrid-mappings": {
+      "from": "22.4.0",
+      "to": {
+        "version": "20.16.0",
+        "resolved": "https://registry.npmjs.org/@revenuecat/purchases-js-hybrid-mappings/-/purchases-js-hybrid-mappings-20.16.0.tgz",
+        "integrity": "sha512-j0gd0c+1WNAXMs1Gjy1X0kwBupKcc9tJfub9wkvJuOcq3iFqsm7KJQt2/5rcAl6qA720/4HUSUhG/bA8LPVweA==",
+        "license": "MIT",
+        "dependencies": {
+          "@revenuecat/purchases-js": "1.78.1"
+        }
+      }
+    },
+    "@revenuecat/purchases-typescript-internal": {
+      "from": "22.4.0",
+      "to": {
+        "version": "20.16.0",
+        "resolved": "https://registry.npmjs.org/@revenuecat/purchases-typescript-internal/-/purchases-typescript-internal-20.16.0.tgz",
+        "integrity": "sha512-9j5Hkz5dUQOmngs1ADO67alR2j9pO3DwEgtcAwtuo6tSMCOquQaXve3IiM4eQgT2vAjOHzh9NdhLDfAuaL0/Pw==",
+        "license": "MIT"
+      }
+    },
+    "react-native-purchases": {
+      "from": "12.5.2",
+      "to": {
+        "version": "11.1.1",
+        "resolved": "https://registry.npmjs.org/react-native-purchases/-/react-native-purchases-11.1.1.tgz",
+        "integrity": "sha512-+FS5azrkK+54AqybEsf0o2ncKq3HfRPde3nJi9LSdcYrTCQ7jV9lhIH0nPg2uvnBax4nkMnJC7QkGSBGGbefFQ==",
+        "license": "MIT",
+        "workspaces": [
+          "examples/purchaseTesterTypescript",
+          "react-native-purchases-admob",
+          "react-native-purchases-store-galaxy",
+          "react-native-purchases-ui",
+          "e2e-tests/MaestroTestApp"
+        ],
+        "dependencies": {
+          "@revenuecat/purchases-js-hybrid-mappings": "20.16.0",
+          "@revenuecat/purchases-typescript-internal": "20.16.0"
+        },
+        "peerDependencies": {
+          "react": ">= 16.6.3",
+          "react-native": ">= 0.80.0",
+          "react-native-web": "*"
+        },
+        "peerDependenciesMeta": {
+          "react-native-web": {
+            "optional": true
+          }
+        }
+      }
+    }
+  },
+  "pods": {
+    "PurchasesHybridCommon": {
+      "version": "20.16.0",
+      "repo": "purchases-hybrid-common",
+      "commit": "f4f28f44d12e5d7b3d673bf5f2cb8e331323e986",
+      "spec": "7743509eceeb169f3c09bd424a83fb452a4e0bae000dbcd3d0db662c4420e980",
+      "privacy": "86676ccabdb5115b8907bfe0e1912fd5e2e8edf2716838b7bc890be63eda9282",
+      "license": "77e57f8a31eb21899940135b8f3acba2b0fc1825cc07db66e7b63b2f936f35ff"
+    },
+    "RevenueCat": {
+      "version": "5.105.0",
+      "repo": "purchases-ios",
+      "commit": "351a5a8d3105398993d33a6e2794392973f63fbd",
+      "spec": "c15e247af4c529b0f4db8aa99e6fd7cae208277174f78668d749396c50484b6f",
+      "privacy": "76c876c73bf37d63b2944d0491e4d9a43d420de78b66512fcca27a484ae92e79",
+      "license": "9f0832999aa913fb2d4a94179839573467a2b79b43f6417ebaab93003506f1a2"
+    }
+  },
+  "adapterLicense": "b175672dbc142198bae1daa4bdef4893103d75c111a949f1e33d6493d67658bf"
+}

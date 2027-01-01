@@ -1,5 +1,7 @@
 # Mobile source kit
 
+For a CocoaPods iOS build use the [separate iOS kit](ios-kit.md). The standard ZIP retains the Android purchase and billing versions. Its iOS Hermes export checks JavaScript bundling only.
+
 The ZIP contains the game source, native module, media, notices, dependency lock and offline verification tools for Android and iOS. A separate [mobile export](mobile-export.md) supplies the two Hermes bundles and their shared media. Building an installable app still requires the platform toolchains and signing.
 
 ## Repeat from a clean commit
