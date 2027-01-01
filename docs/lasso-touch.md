@@ -41,3 +41,11 @@ node --no-warnings tests/lasso-touch.mjs --strict --reduced
 - All eight replays agreed with the saved score of 100. The 48 ordinary DOM responses ranged from 3.9 to 22 ms. [Review the original browser frames](../design-log/lasso-input/README.md).
 
 The test releases real browser pointer capture by script. It does not simulate a system call or actual device rotation. The native responder still needs a device test.
+
+## Short landscape on 1 January 2027
+
+Set `GAME_URL` to the target loopback export. Run `node tests/lasso-short.mjs --before` on the old layout or `node tests/lasso-short.mjs --strict` on the candidate. Evidence goes to `.cache/quality/amrudin/lasso-short/<port>/`.
+
+On 8542 the initial view exposed only four complete tiles in Serbian at 568 × 234 and Croatian at 550 × 234, eight in English at 568 × 320, and twelve in Bosnian at 844 × 390. Pull was outside the window every time. Chromium and WebKit agreed.
+
+On 8544 the controls sit beside the same sand surface. All 16 tiles, status and controls fit each large-text window. The smallest opening tile measured 74.36 × 45.5 CSS px. Each run tapped the bottom corner and dropped the selection, tried a near miss, then solved all four groups. All eight scores matched the core at 95. The Croatian round used the untimed variant and continued manually. Absolute screen taps checked the actual hit targets without scrolling. The separate portrait gesture suite passed in both engines with motion on (8543) and reduced (8544).

@@ -241,7 +241,7 @@ const Tile=memo(function Tile({index,word,x,y,w,h,u,font,cyrillic,layout,state,h
           <Animated.Image accessible={false} source={pictures.ring} resizeMode="stretch" fadeDuration={0} style={{width:w+2*reach,height:h+2*reach,
             opacity:v.ring,transform:[{scale:Animated.multiply(v.close,v.tight.interpolate({inputRange:[0,1],outputRange:[1,.93]}))}]}}/>
         </View>
-        <View style={{...fill,...center,paddingTop:bundled?h*.3:0,paddingBottom:bundled?h*.04:4}}>
+        <View style={{...fill,...center,paddingTop:bundled?Math.max(h*.3,16):0,paddingBottom:bundled?h*.04:4}}>
           <Text allowFontScaling={false} numberOfLines={1} style={{fontFamily:cyrillic?'Black':'Bricolage',fontSize:size,lineHeight:size*1.22,letterSpacing:-size*.032,
             width:w/condense,maxWidth:w/condense,transform:[{scaleX:condense}],
             color:ink,textAlign:'center',includeFontPadding:false}}>{word}</Text>
@@ -278,9 +278,9 @@ function Bundle({layer,x,y,w,h,u,name,hue,wait,motion,cheer,label}:{
     <Image accessible={false} source={pictures.band} resizeMode="stretch" fadeDuration={0} style={{position:'absolute',left:-reach,top:-reach,width:w+2*reach,height:h+2*reach}}/>
     <Animated.View style={{...fill,borderRadius:radius,backgroundColor:white,opacity:glow}}/>
     {/* The group's name hangs on the rope like a tag. */}
-    <View style={{position:'absolute',left:0,right:0,top:-5*u,alignItems:'center'}}>
+    <View style={{position:'absolute',left:0,right:0,top:h<56?-8:-5*u,alignItems:'center'}}>
       <View style={{justifyContent:'center',minHeight:22,paddingHorizontal:11,borderRadius:12,backgroundColor:navy,borderWidth:1.5,borderColor:'#FCF4D1'}}>
-        <T title size={15} color={gold} lines={1} style={{lineHeight:large?22:19}}>{name}</T>
+        <T title size={15} color={gold} lines={1} style={{lineHeight:large&&h>=56?22:19}}>{name}</T>
       </View>
     </View>
   </Animated.View>
@@ -319,7 +319,7 @@ function Worth({round,view,born,frozen,tick,label}:{round:LassoRound,view:LassoV
   </View>
 }
 /** Speed points still on offer: all of them while the bar is green, then they run out with it. */
-function Speed({born,frozen,lost,label}:{born:number,frozen:number|null,lost:boolean,label:(n:number)=>string}){
+function Speed({born,frozen,lost,label,bar=150}:{bar?:number,born:number,frozen:number|null,lost:boolean,label:(n:number)=>string}){
   const at=useClock(born,frozen,true)
   // A round that ran out of rope earns no speed points.
   const bonus=lost?0:lassoSpeed(at),left=lost?0:Math.max(0,Math.min(1,(LASSO_SLOW_MS-at)/LASSO_SLOW_MS))
@@ -331,8 +331,8 @@ function Speed({born,frozen,lost,label}:{born:number,frozen:number|null,lost:boo
         <View style={{position:'absolute',left:9.1,top:3.4,width:1.8,height:6.8,borderRadius:1,backgroundColor:'#FFF6D8'}}/>
       </View>
     </View>
-    <View style={{width:150,height:8,borderRadius:4,backgroundColor:'#1B3355',overflow:'hidden'}}>
-      <View style={{width:left*150,height:8,borderRadius:4,backgroundColor:at<=LASSO_FAST_MS?mint:gold}}/>
+    <View style={{width:bar,height:8,borderRadius:4,backgroundColor:'#1B3355',overflow:'hidden'}}>
+      <View style={{width:left*bar,height:8,borderRadius:4,backgroundColor:at<=LASSO_FAST_MS?mint:gold}}/>
     </View>
     <View style={{minWidth:30}}><T title size={15} color={white} style={{lineHeight:19}}>{'+'+bonus}</T></View>
   </View>
@@ -356,8 +356,11 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
   const [cheer,setCheer]=useState(false)
   // The clock reading the round ends with, set the moment the last pull is made.
   const [frozen,setFrozen]=useState<number|null>(null)
+  // Keep the same sand node across rotation so the input listeners survive.
+  const side=!native&&w>=550&&h<530
+  const dock=side?Math.max(224,Math.min(300,Math.round(w*.39))):0
   const top=short?48:56
-  const [stage,setStage]=useState({w,h:h-top-(clock?28:0)-(short?132:148)-(large?8:0)})
+  const [stage,setStage]=useState({w:w-dock,h:side?h:h-top-(clock?28:0)-(short?132:148)-(large?8:0)})
   const born=useRef(startedAt??Date.now()).current
   const timers=useRef<ReturnType<typeof setTimeout>[]>([]),ended=useRef(0)
   const rope=useRef<RopeHandle>(null),sand=useRef<React.ComponentRef<typeof View>>(null),origin=useRef({x:0,y:0})
@@ -369,7 +372,7 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
   // The board: bundles fill the top rows, the loose words keep their order below them.
   const rows=[...view.bundled,...shown]
   // The rope round an outer tile reaches 8 units past it and must still end inside the screen.
-  const bw=Math.min((stage.w-1)/(1+2*UNIT.reach/(4*UNIT.w+3*UNIT.gap)),620),tw=bw/(4+3*UNIT.gap/UNIT.w),u=tw/UNIT.w,gapX=UNIT.gap*u
+  const bw=Math.min((stage.w-1)/(1+2*UNIT.reach/(4*UNIT.w+3*UNIT.gap)),side?Math.min(620,(stage.h-52)*2.25):620),tw=bw/(4+3*UNIT.gap/UNIT.w),u=tw/UNIT.w,gapX=UNIT.gap*u
   const th=Math.max(40,Math.min(tw*UNIT.h/UNIT.w,(stage.h-52)/4))
   const gapY=Math.max(8,Math.min(22*u,(stage.h-4*th-36)/3))
   const ox=(stage.w-bw)/2,oy=Math.max(10,(stage.h-4*th-3*gapY)/2)
@@ -640,10 +643,12 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
 
   return <View testID="lasso" style={{flex:1,backgroundColor:'#E7C88F',overflow:'hidden'}}>
     <Image accessible={false} source={pictures.sand} resizeMode="cover" fadeDuration={0} style={[fill,{width:'100%',height:'100%'}]}/>
-    <View style={{...spread,paddingTop:short?2:8,paddingHorizontal:8,minHeight:top}}>
+    {side&&<LinearGradient pointerEvents="none" colors={['#294665',navy,ink]} style={{position:'absolute',right:0,top:0,bottom:0,width:dock}}/>}
+    <View style={side?{position:'absolute',right:0,top:4,width:dock,gap:5}:undefined}>
+    <View style={{...spread,paddingTop:short?2:8,paddingHorizontal:side?6:8,minHeight:top}}>
       <Back onPress={exit}/>
       <View accessible accessibilityLabel={c.title+'. '+c.ropes(view.ropes)} testID="lasso-ropes"
-        style={{...row,gap:8,backgroundColor:navy,paddingHorizontal:12,paddingVertical:4,borderRadius:13,borderWidth:1.5,borderColor:'#FCF4D1'}}>
+        style={{...(side?center:row),gap:side?0:8,backgroundColor:navy,paddingHorizontal:side?4:12,paddingVertical:4,borderRadius:13,borderWidth:1.5,borderColor:'#FCF4D1'}}>
         <T title color={gold} size={15} style={{letterSpacing:1.2}}>{c.title}</T>
         <View style={{...row,gap:1}}>
           {Array.from({length:LASSO_ROPES},(_,i)=><Life key={i} spent={i>=view.ropes} motion={motion}/>)}
@@ -655,15 +660,18 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
         </View>
         :<Worth round={round} view={view} born={born} frozen={frozen} tick={clock} label={c.worth}/>}
     </View>
-    {target!==undefined&&<View style={{...row,alignSelf:'center',gap:4,marginTop:-2,marginBottom:2,paddingHorizontal:9,borderRadius:10,backgroundColor:navy}}>
+    <View style={side?{...row,gap:3,paddingHorizontal:4}:undefined}>
+    {target!==undefined&&<View style={{...row,alignSelf:'center',gap:4,marginTop:side?0:-2,marginBottom:side?0:2,paddingHorizontal:side?4:9,borderRadius:10,backgroundColor:navy}}>
       <Pic name="icons/banner" size={18}/><T title color={white} size={15}>{c.goal(target)}</T>
     </View>}
-    {clock&&<Speed born={born} frozen={frozen} lost={view.over&&!view.solved} label={c.speed}/>}
-    {calm&&round.timed&&!view.over&&<T testID="lasso-speed-rule" title size={15} color={navy}>
+    {clock&&<Speed bar={side?dock-(target===undefined?112:196):150} born={born} frozen={frozen} lost={view.over&&!view.solved} label={c.speed}/>}
+    {calm&&round.timed&&!view.over&&<T testID="lasso-speed-rule" title size={15} style={{flexShrink:1}} color={side?white:navy}>
       {({en:'Speed bonus up to 20 points',bs:'Za brzinu do 20 bodova',hr:'Za brzinu do 20 bodova',sr:'За брзину до 20 поена'})[locale]}
     </T>}
+    </View>
+    </View>
 
-    <View ref={sand} testID="lasso-sand" {...(webPointers?{}:pan.panHandlers)} style={{flex:1,...(native?null:{touchAction:'none',userSelect:'none'} as object)}} onLayout={event=>{
+    <View ref={sand} testID="lasso-sand" {...(webPointers?{}:pan.panHandlers)} style={{flex:1,marginRight:dock,...(native?null:{touchAction:'none',userSelect:'none'} as object)}} onLayout={event=>{
       const {width,height}=event.nativeEvent.layout
       if(Math.abs(width-stage.w)>1||Math.abs(height-stage.h)>1){
         strokeEnd(false)
@@ -675,7 +683,7 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
         wait={170} motion={motion} cheer={0}/>)}
       {round.words.map((word,i)=>{
         const spot=spots[i],state=spot.row>=0?'bundled':picked.includes(i)?'roped':'free'
-        return <Tile key={i} index={i} word={word} x={spot.x} y={spot.y} w={tw} h={th} u={u} font={font(word)} cyrillic={cyrillic} layout={layout}
+        return <Tile key={i} index={i} word={word} x={spot.x} y={spot.y} w={tw} h={th} u={u} font={spot.row>=0&&side?Math.min(font(word),th*.39):font(word)} cyrillic={cyrillic} layout={layout}
           state={state} hot={hot.includes(i)} pull={tug[i]} shake={shakes[i]} z={spot.row>=0?(phase==='pulling'&&spot.row===rows.length-1?3:1):state==='roped'?3:2}
           wait={i*(round.mode==='endless'?5:14)} motion={motion} locked={phase!=='play'} label={word+(state==='roped'?', '+c.roped:'')} onPress={press}/>
       })}
@@ -689,22 +697,22 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
       </View>
     </View>
 
-    <LinearGradient colors={['#0D203B00','#0D203BF2',ink]} locations={[0,.24,1]} style={{paddingHorizontal:8,paddingTop:16,paddingBottom:short?8:14,gap:6}}>
-      <View aria-live="polite" style={{minHeight:large?48:40,justifyContent:'center',paddingHorizontal:6}}>
-        <T size={15} color={good?gold:white} lines={2} testID="lasso-status">{status}</T>
+    <LinearGradient colors={['#0D203B00','#0D203BF2',ink]} locations={[0,.24,1]} style={side?{position:'absolute',right:0,bottom:0,width:dock,top:calm&&round.timed?112:88,justifyContent:'center',paddingBottom:6,gap:5}:{paddingHorizontal:8,paddingTop:16,paddingBottom:short?8:14,gap:6}}>
+      <View aria-live="polite" style={{minHeight:large?48:40,justifyContent:'center',paddingHorizontal:6,flexGrow:side?1:0}}>
+        <T size={15} color={good?gold:white} lines={side?3:2} testID="lasso-status">{status}</T>
       </View>
-      <View style={{...row,gap:8,minHeight:66,width:Math.min(w-16,560),alignSelf:'center'}}>
+      <View style={{...row,gap:side?4:8,minHeight:side?54:66,width:side?dock-12:Math.min(w-16,560),alignSelf:'center'}}>
         {phase==='done'?<>
           <View accessible accessibilityLabel={c.scored(score)} style={{...row,gap:6,paddingHorizontal:6}}>
-            <Pic name="icons/medal" size={38}/>
-            <T title size={40} color={gold} testID="lasso-score" style={{lineHeight:46}}>{score}</T>
+            <Pic name="icons/medal" size={side?26:38}/>
+            <T title size={side?28:40} color={gold} testID="lasso-score" style={{lineHeight:side?42:46}}>{score}</T>
           </View>
-          {!auto&&<CTA label={c.next} testID="lasso-continue" onPress={leave} style={{flex:1}}/>}
+          {!auto&&<CTA label={c.next} testID="lasso-continue" onPress={leave} size={side?16:24} style={{flex:1,minHeight:side?54:64}}/>}
         </>:<>
-          <CTA label={c.pull} icon="games/rope" testID="lasso-pull" disabled={picked.length!==4||phase!=='play'} onPress={pull} style={{flex:1}}/>
+          <CTA label={c.pull} size={side?17:24} icon={side&&dock<275?undefined:'games/rope'} testID="lasso-pull" disabled={picked.length!==4||phase!=='play'} onPress={pull} style={{flex:1,minHeight:side?54:64}}/>
           <Tap face="blue" quiet testID="lasso-drop" label={c.drop} onPress={drop}
             disabled={!picked.length||phase!=='play'}
-            style={{minWidth:96,minHeight:64,paddingHorizontal:12}}>
+            style={{minWidth:side?78:96,minHeight:side?54:64,paddingHorizontal:side?8:12}}>
             <T title size={17} color={white} lines={1}>{c.drop}</T>
           </Tap>
         </>}
