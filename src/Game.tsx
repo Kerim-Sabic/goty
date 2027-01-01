@@ -585,8 +585,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  // boards on a shallow window can scroll instead of hiding their controls.
  const compact=Platform.OS==='web'&&screen.h<530&&!(page==='Session'&&ticket?.id==='nobody')
  // Keep each supported board beside its controls down to 234 CSS pixels.
- const splitMin=sideControls?234:320
- const h=compact?(split?Math.max(splitMin,screen.h):568):screen.h
+ const h=compact?(split?Math.max(234,screen.h):568):screen.h
  const mapLarge=settings.large||screen.large
  const firstPuzzle=!save.rounds&&intro&&(page==='Round'||page==='RouteRound'&&round.piece===0)
  // Warm the grove during Pip's first turn. Start the terrain before the
@@ -1246,7 +1245,8 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
  const me=state.players[local],team=state.crews[me.crew]
  const captured=useRef(selection).current
  const split=w>=550&&h<530
- const mapWidth=split?w-Math.max(294,Math.round(w*.49)):w
+ const mapWidth=split?w-Math.max(324,Math.round(w*.49)):w
+ const narrowActions=split&&w-mapWidth<388
  const side=split?Math.min(mapWidth*.34,(h-22)/3.38):Math.max(56,Math.min(w*.343,(h-(short?294:349)-(large?22:0))/3.61))
  const base=useMemo(()=>islandPlots(world,mapWidth,h*.5-(split?-6:h<800?19:5),side,best,preview,selection,me.crew,skin),[world,mapWidth,h,side,best,preview,selection,me.crew,skin,split])
  const tiles=base.slice()
@@ -1298,17 +1298,17 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
    {offer?<Tap face="blue" testID="first-lock" label="Lockpick" onPress={()=>pick(13)} style={{width:48}}><Pic name="games/locked" size={31}/></Tap>:world===1&&project?<Tap face={allScores?'gold':'slate'} selected={allScores} testID="map-scores" label={words('scores')} onPress={()=>toggleScores(!allScores)} style={{paddingHorizontal:9}}><T verbatim title size={15} color={allScores?ink:white}>{words('scores')}</T></Tap>:<Tap face="blue" label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,paddingHorizontal:10,gap:4}}>{!split&&w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>}
    {offer&&<Tap testID="map-canal" label={words('pipBridge')} verbatim hint={words('measure')} face="blue" onPress={()=>{
      track('crossing_chosen',{game:'scale',mode:'practice'});go('Survey')
-   }} style={{paddingHorizontal:9}}>
+   }} style={{paddingHorizontal:narrowActions?6:9}}>
      <View style={{...row,gap:3}}>
       {w>=360&&!split&&<PetalStage width={50} compact finish="jade" progress={3}/>}
-      <T color="#A4FFEE" title verbatim size={w<360?15:16}>{words('pipBridge')}</T>
+      <T color="#A4FFEE" title verbatim size={narrowActions||w<360?15:16}>{words('pipBridge')}</T>
      </View>
    </Tap>}
    {score==null&&world===1&&<Tap face="blue" testID="map-expedition" label={words(built(traveller.bridge)===3?'visit':'title')} onPress={()=>go('Expedition')} style={{paddingHorizontal:10}}><T verbatim title color={white} size={15}>{words('bridge')}{project?' '+built(traveller.bridge)+'/3':''}</T></Tap>}
-   {score!=null&&<Tap face="blue" label="Share" testID="share-win" onPress={()=>go('Share')} style={center}><View style={{...center,paddingHorizontal:12}}><T color={white} title size={16}>Share</T></View></Tap>}
+   {score!=null&&<Tap face="blue" label="Share" testID="share-win" onPress={()=>go('Share')} style={center}><View style={{...center,paddingHorizontal:narrowActions?8:12}}><T color={white} title size={narrowActions?15:16}>Share</T></View></Tap>}
    <Tap face="blue" testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
     <View style={{...row,paddingHorizontal:10,gap:4}}>
-     {(offer||!split&&w>=360)&&<Pic name="icons/map" size={offer?30:25}/>}{(!offer||w>=500)&&<T title color={white} size={16}>War map</T>}
+     {(narrowActions||offer||!split&&w>=360)&&<Pic name="icons/map" size={offer?30:25}/>}{!narrowActions&&(!offer||w>=500)&&<T title color={white} size={16}>War map</T>}
     </View>
    </Tap></View>
   </Compass></View>

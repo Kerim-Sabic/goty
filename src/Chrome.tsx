@@ -36,6 +36,7 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
  // direct picks precise and offer a second route using the same selection.
  const current=select&&tiles.length===14?tiles.findIndex(tile=>tile.active):-1
  const cycling=current>=0
+ const shallow=!!panel&&cycling&&h<318
  const lang=screen.locale??'en'
  function cycle(forward:boolean){
    const index=(current+(forward?1:-1)+tiles.length)%tiles.length
@@ -59,7 +60,7 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
   </MapReady.Provider>
   <Screen.Provider value={panel?{...screen,w:panel}:screen}>
   <View style={panel?{height:h,width:panel,alignSelf:'flex-end',backgroundColor:'#071830DE'}:{flex:1}} pointerEvents="box-none">
-  <View style={{...spread,paddingHorizontal:w<340?9:18,paddingTop:short?4:14}}>
+  <View style={{...spread,paddingHorizontal:w<340?9:18,paddingTop:shallow?0:short?4:14}}>
    {badge(banners,'banner')}{badge(scouts,'scout')}{badge(coins,'gold')}
    <Tap label="Settings" style={center} onPress={()=>go?.('Settings')}><IconFace><Pic name="icons/gear" size={30}/></IconFace></Tap>
   </View>
@@ -70,7 +71,19 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
   </View>}
   {children}
   <View pointerEvents={cycling?'box-none':'auto'} style={{marginTop:'auto'}}>
-   <LinearGradient pointerEvents={cycling?'box-none':'auto'} colors={[night?'#0D203B00':'#0D203B00',navy]} style={{paddingTop:cycling&&short?1:9,paddingHorizontal:20,paddingBottom:short?5:15}}>
+   {shallow?<View style={{...row,height:54,paddingHorizontal:5,gap:2}}>
+     {painted&&cycle(false)}
+     <Tap raised label={primary??'Play'} testID="attack" disabled={!painted} onPress={start} style={{flex:1,height:52}}>
+       <View testID="map-status" accessibilityLiveRegion="polite" style={{...center,paddingHorizontal:10,width:'100%'}}>
+         <View style={{...row,gap:3}}>
+           <Pic name="icons/banner" size={20}/>
+           <T title lines={1} size={16} style={{flexShrink:1,lineHeight:21}}>{primary==='Play '+land?land:primary??land}</T>
+         </View>
+         <T title lines={1} color="#52330A" size={15} style={{lineHeight:19}}>{target??('Beat '+score)}</T>
+       </View>
+     </Tap>
+     {painted&&cycle(true)}
+   </View>:<LinearGradient pointerEvents={cycling?'box-none':'auto'} colors={[night?'#0D203B00':'#0D203B00',navy]} style={{paddingTop:cycling&&short?1:9,paddingHorizontal:20,paddingBottom:short?5:15}}>
     <View style={cycling?{...row,alignSelf:'center',width:Math.min(w-14,460),minHeight:46,marginBottom:4,gap:4}:undefined}>
     {cycling&&painted&&cycle(false)}
     <View testID="map-status" accessibilityLiveRegion={cycling?'polite':undefined} style={{...row,flexDirection:stacked?'column':'row',alignSelf:'center',backgroundColor:ink,borderRadius:14,paddingHorizontal:compact?11:16,paddingVertical:6,marginBottom:cycling?0:7,gap:stacked?1:9,...(cycling?{flex:1,paddingVertical:2,minHeight:42,justifyContent:'center',flexDirection:'column',gap:0}:null)}}>
@@ -79,9 +92,9 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
     </View>
     {cycling&&painted&&cycle(true)}
     </View>
-    <CTA disabled={!painted} label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon="icons/banner" onPress={start} testID="attack"/>
-   </LinearGradient>
-   <Tabs go={go}/>
+    <CTA disabled={!painted} size={panel?18:24} style={panel?{minHeight:54}:undefined} label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon="icons/banner" onPress={start} testID="attack"/>
+   </LinearGradient>}
+   <Tabs go={go} compact={shallow}/>
   </View>
   </View>
   </Screen.Provider>

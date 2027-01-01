@@ -2,7 +2,7 @@ import React,{useEffect,useRef} from 'react'
 import {View,Animated,Easing,Platform} from 'react-native'
 import {useScreen,Pic,T,Tap,ink,fill,white,center} from './ui'
 
-export type TabsProps={current?:string,reselect?:boolean,go?:(page:string)=>void}
+export type TabsProps={compact?:boolean,current?:string,reselect?:boolean,go?:(page:string)=>void}
 const sections=['Map','Play','Crew','Hero'] as const
 const web=Platform.OS==='web'
 function Icon({name,active,size,lift}:{name:string,active:boolean,size:number,lift:number}){
@@ -20,13 +20,13 @@ function Icon({name,active,size,lift}:{name:string,active:boolean,size:number,li
    <Pic name={'controls/dock-'+name.toLowerCase()} size={size}/>
  </Animated.View>
 }
-export function Tabs({current='Map',go,reselect=false}:TabsProps){
+export function Tabs({current='Map',go,reselect=false,compact=false}:TabsProps){
  const {h,w,large,tap}=useScreen(),short=h<740,small=w<355
- const iconArea=short?32:41
- const line=large?24:20
- const bottom=short?5:8
+ const iconArea=compact?22:short?32:41
+ const line=compact?20:large?24:20
+ const bottom=compact?2:short?5:8
  // The entire seat is a touch target. The title and the rail never move.
- const height=iconArea+line+bottom+(short?7:8)
+ const height=iconArea+line+bottom+(compact?4:short?7:8)
  return <View testID="navigation" style={{height,width:'100%',flexDirection:'row',backgroundColor:'#0B1E35'}}>
    <View pointerEvents="none" style={fill}><Pic name="controls/dock-pier" size={w} style={{height}} fit="stretch"/></View>
    {sections.map(tab=>{
@@ -36,7 +36,7 @@ export function Tabs({current='Map',go,reselect=false}:TabsProps){
       <View pointerEvents="none" style={{...center,height,paddingBottom:bottom,justifyContent:'flex-end'}}>
        {active&&<Pic name="controls/dock-lantern" size={w/4} style={{position:'absolute',height,bottom:0}} fit="stretch"/>}
        <View style={{...center,width:w/4,height:iconArea}}>
-        <Icon name={tab} active={active} size={(short?32:42)+(active?2:0)} lift={2}/>
+        <Icon name={tab} active={active} size={(compact?22:short?32:42)+(active?2:0)} lift={2}/>
        </View>
        <T title size={small?15:16} color={active?'#FFE179':white} style={{lineHeight:line,textShadowColor:ink,textShadowOffset:{width:0,height:1.4},textShadowRadius:2}}>{tab}</T>
       </View>
