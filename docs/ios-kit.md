@@ -35,6 +35,17 @@ For a separate local digest check, save the published podspecs and privacy manif
 
 Run `python3 -B tools/ios-kit.py --evidence <directory>` at the repository root. The two privacy files matched the hashes of the newer pair. Reconcile linked purchase history with the app's own data disclosures. The SDK declaration alone cannot settle the app-level question.
 
+## Verified with 051dfc4
+
+The Android activity plugin was present in both source kits. Of 1,163 entries, 1,160 stayed identical between the two. The Apple kit installed offline, passed TypeScript and generated a project that passed nine adverse checks. Thirteen of the 34 inspected local inputs supplied privacy bundles. No remote pod was installed.
+
+Two exports matched across 815 files and 69,283,467 bytes. The iOS program used 7,602,888 bytes. The [archive helper](mobile-export.md#reproduce-an-unsigned-zip) verified the ZIP against both export directories.
+
+| ZIP | Bytes | SHA-256 |
+| --- | ---: | --- |
+| iOS source | 66,481,494 | `0c8540fde50cedca1901bd3df83e5e3caec56fd1d2f4095ed5e4fd63de84eee0` |
+| iOS export | 64,310,104 | `f3bcfe7e139154d9258bc6abbb8dc7a43a17c6d3d67817164c9c23c1dab760f2` |
+
 ## Verified with be531b0
 
 Run from a [full checkout at d32606a](https://github.com/Kerim-Sabic/goty/tree/d32606a) to reproduce this earlier pair. The test needs that checkout’s package files, verifier and notice sources together. Newer source kits include the Android activity plugin and the current kit verifier checks for that file.

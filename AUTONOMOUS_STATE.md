@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2027-01-01 00:59:06 UTC · Wall time elapsed 12h 27m · Remaining 35h 33m
+Checkpoint 2027-01-01 01:08:01 UTC · Wall time elapsed 12h 36m · Remaining 35h 24m
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,11 +16,11 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-GitHub main, the complete history bundle and the verified 902-file playtest match `be531b0`. A clean checkout passed 761 tests with PostgreSQL and the mobile exports. A [smaller source kit](docs/mobile-kit.md) reproduced the two Hermes executables, metadata and 813 media files. The extracted build passed 42 One Line rounds, 16 compact Lockpick cases, four Lasso and eight returning guest cases, including a swap from `a97cad5`. The review register has 1,276 rows. Resolve the iOS purchases SDK build path before signing. Physical devices, hosted services, live payment tests and submission remain open.
+GitHub main, the complete history bundle and the verified 902-file playtest match `051dfc4`. A clean checkout passed 764 tests with PostgreSQL and the mobile exports. The compact source kit reproduced 816 files and the iOS-specific source reproduced 815. [Archive checks](docs/mobile-export.md) verified each member. The extracted package passed 32 interrupted rounds, eight guest returns including a swap from `be531b0`, 18 map recovery cases, 24 landscape flights, four timed Perfect rounds and eight quiz sessions. The review register has 1,276 rows. Native linking, signing, physical devices, hosted services and live payment tests remain open.
 
 ## Current development checks
 
-- `ebdc131` on GitHub passed the [quiz checks](docs/quiz-input.md). WebKit needed a same-origin filter for the local renderer blob. [Touchdown](docs/touchdown-touch.md) now keeps Drop and Zoom beside the globe on short windows and [recovers missing imagery](docs/touchdown-loading.md). Build and test a fresh checkout before advancing main.
+- `ebdc131` on GitHub passed the [quiz checks](docs/quiz-input.md). WebKit needed a same-origin filter for the local renderer blob. [Touchdown](docs/touchdown-touch.md) now keeps Drop and Zoom beside the globe on short windows and [recovers missing imagery](docs/touchdown-loading.md). The fixes passed again on the extracted package.
 - The [iOS kit](docs/ios-kit.md) for `be531b0` passed a clean offline install, TypeScript, prebuild inspection, 815-file repeat export and independent source review. The current Android [activity plugin](docs/checkout-safety.md) retains the invitation filter in the generated manifest. Check packaged copies, merged native output and behavior on device separately.
 
 - [One Line](docs/line-touch.md) passed 42 scored rounds including two after par on 8522 and 8523. [Lasso taps and stroke feedback](docs/puzzle-mix.md) stayed below full scale in the revised browser capture. [Clip file privacy](docs/ios-privacy.md) now has its own bundle. The source kit prebuild retained the module manifest. Verify the purchase SDK against the selected native build system. The signed package and physical controls remain open.

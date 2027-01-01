@@ -23,6 +23,22 @@ The helper uses the installed Expo CLI with external maps, a process-local cache
 
 Run `node --test tests/mobile-export.test.mjs` with `MOBILE_EXPORT_DIR` set to a finished export for the additional scan. The optional `--platform ios` and `--platform android` flags restrict the export. No signing or installation takes place. Inspect the final signed applications separately, including their native libraries and notices.
 
+## Reproduce an unsigned ZIP
+
+Run the [archive helper](../tools/mobile-archive.py) from the full checkout with Python 3.12. Give each export its own folder and the adjacent report of the same name as shown above. For Apple, use both outputs from the separate [iOS source kit](ios-kit.md) instead. The command requires a new output name. It stores only the programs, metadata and media. Keep the reports and source maps out of the archive.
+
+```sh
+python3 -B tests/mobile-archive.py
+python3 -B tools/mobile-archive.py .cache/phone-a .cache/phone-b .cache/unsigned.zip
+python3 -B tools/mobile-archive.py .cache/phone-a .cache/phone-b .cache/unsigned.zip --check
+```
+
+The helper checks the two export directories against their reports, checks their contents against each other, then rereads every archived member. The check option also verifies the accompanying SHA-256 file. Compression can vary across zlib versions. The separate native check still needs to compare the exports against the source tree. Matching archives alone cannot establish that a program compiles in a native app.
+
+## Flight and quiz recovery · 1 January 2027
+
+The clean checkout and the standard source kit at `051dfc4` gave identical exports. The 816 files occupied 77,539,838 bytes. That includes 813 shared media files (61,627,844 bytes), Android Hermes (8,145,296), iOS Hermes (7,661,268) and metadata (105,430). Both scans reported zero flagged paths. The ZIP measured 67,623,472 bytes with SHA-256 `1bf81ba71cb9bbb2407159728f0594dc3c55b38c3d061e6a0ee83aa94d91356c`. All 764 tests passed with local PostgreSQL and MOBILE_EXPORT_DIR. Use the dedicated Apple kit for the CocoaPods project.
+
 ## One Line and puzzle sound · 1 January 2027
 
 The full checkout and [source kit](mobile-kit.md) at `be531b0` produced the same 816 files and 77,529,150 bytes. The aggregate SHA-256 was `27f448892cc5e63486709f1c7a7543bcecff1154722a3b22e9db8e5670fc9520`. Android bytecode measured 8,139,924 bytes and iOS 7,655,952. All 813 media files matched at 61,627,844 bytes. The scan found no private path markers. The clean run passed 761 tests including PostgreSQL. Exporting Hermes does not install native dependencies or exercise in-app purchases.

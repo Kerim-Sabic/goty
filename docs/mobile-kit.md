@@ -30,6 +30,8 @@ The offline packer compares the index with the commit, refuses extra eligible wo
 
 ## Measured on 1 January 2027
 
+At `051dfc4` the standard source ZIP contained 1,163 files, 69,497,272 bytes unpacked out of 280,568,106 tracked bytes. Two builds produced 66,481,377 bytes each with SHA-256 `68b2f7c66e2b485a77b109dd2992b95df6783931fe4024c3fd173cfbacffa340`. The unmodified packages produced the same [816-file mobile payload](mobile-export.md#flight-and-quiz-recovery--1-january-2027). The [separate iOS source](ios-kit.md) changed only the two npm manifests and in-app notices.
+
 Two ZIPs from `7aff359` matched byte for byte. Five test cases passed. A later uncommitted change to the game correctly stopped a third package attempt.
 
 | Input | Bytes |

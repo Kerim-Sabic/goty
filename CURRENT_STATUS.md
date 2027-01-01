@@ -2,7 +2,7 @@
 
 ## 1 January 2027 · Petalreach integration
 
-[Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `be531b0`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
+[Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `051dfc4`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
 
 Use the [local playtest instructions](README.md#play-on-this-computer), then open [The Broken Bridge](http://127.0.0.1:8150/?expedition=1) or [the unranked survey](http://127.0.0.1:8150/?expedition=survey). A clean launch without a parameter keeps the original opening. The relative-drag study uses `?expedition=relative`.
 
@@ -25,13 +25,13 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | Lockpick input | Verified in the extracted playtest | [Two-thumb corrections](design-log/lockpick-input/README.md) with Chromium at 320 and 390. WebKit and Chromium passed large text in four languages at 568 × 234. Native checks remain open. |
 | Lasso input | Verified in the extracted playtest | [Fingertip and bundle comparison](design-log/lasso-input/README.md) and [eight browser journeys](docs/lasso-touch.md). All 24 early targets stayed put. Verify native touch on device. |
 | One Line | Verified in the extracted playtest | [Two gestures and rotation](design-log/line-input/README.md) fixed. [32 small-window rounds](docs/line-touch.md) passed in four languages. Two real-time scores after par matched. |
-| Touchdown | Verified in web exports | [Partial map and recovery](docs/touchdown-loading.md) passed 18 scenarios. [Controls](docs/touchdown-touch.md) passed 24 short landscape cases and four portrait profiles. |
-| Nobody and Top That | Verified in web exports | [Eight guest quiz rounds](docs/quiz-input.md) matched core replay. Nobody preserved the first retry key and reveal, including the full Serbian county name. |
+| Touchdown | Verified in the extracted playtest | [Partial map and recovery](docs/touchdown-loading.md) passed 18 scenarios. [Controls](docs/touchdown-touch.md) passed 24 short landscape cases and four portrait profiles. |
+| Nobody and Top That | Verified in the extracted playtest | [Eight guest quiz rounds](docs/quiz-input.md) matched core replay. Nobody preserved the first retry key and reveal, including the full Serbian county name. |
 | Native purchase adapters | Source and generated projects | [Separate iOS source](docs/ios-kit.md) can target CocoaPods without changing Android Billing. [Android external return](docs/checkout-safety.md) now uses singleTop. Install, linking, device invitations and sandbox checks remain open. |
 | Puzzle audio | Verified in the extracted playtest | [Before and after](docs/puzzle-mix.md) on Lasso and One Line, plus WebKit playback events. Native listening remains open. |
 | iOS clip privacy | Source and prebuild | [13 local manifest bundles](docs/ios-privacy.md) including the clip cache. Inspect the final linked app and the remaining dependencies. |
 | Mobile export privacy | Reproduced in a clean checkout | The [mobile export](docs/mobile-export.md) puts maps in a private directory, rejects known developer paths and compares complete outputs. All 816 paths and contents matched on two runs. Check signed binaries independently. |
-| Native source kit | Clean kit and full checkout matched | [Offline reproduction](docs/mobile-kit.md) excluded 210,938,745 bytes from the source and reproduced all 816 export files. Both platform prebuilds passed inspection. Signing remains open. |
+| Native source kit | Clean kit and full checkout matched | [Offline reproduction](docs/mobile-kit.md) excluded 211,070,834 bytes from the source and reproduced all 816 export files. Both platform prebuilds passed inspection. Signing remains open. |
 | Six collections | Verified in the extracted playtest | [48 looks and companions](design-log/realm-wardrobe/README.md), 24 earnable and 24 preview. [Results and shared identity](design-log/earned-outfits/README.md). |
 | Metre Challenge | Optional solo practice | [Play and review](docs/staff-journey.md). Five estimates, 21 specimens. Ranked rules unchanged. |
 | Three comparisons, map, material choice | Functionally verified on web | Chromium and WebKit. A miss advances construction. Reload after the first lock keeps one step. Check one-handed use on phones. |
@@ -55,6 +55,6 @@ Use the [local playtest instructions](README.md#play-on-this-computer), then ope
 | Credits | Web verified in the extracted playtest, Android additions verified in bytecode | [Interactive credits](design-log/credits/README.md) work offline after launch. [Bundle checks](docs/native-notice-review.md) found 57 web, 66 iOS and 65 Android packages. Android also includes [seven upstream library notices](docs/native-upstream.md) and 63 billing entries. Check the final signed apps. |
 | Navigation and skies | Visually inspected on web | [Pier](design-log/navigation/README.md) chosen from five working designs. [Four phases across six realms](design-log/navigation/skies.png). [Controls](docs/interface-gate.md) and [web performance](docs/navigation-cost.md) checked. [Terrain timeout and return](design-log/returning/README.md) recovered with the saved score. Handset safe areas remain open. |
 | Music, effects and vibration | Browser playback verified | [Eight music files](AUDIO_DIRECTION.md), 138 original bank files, 36 contacts, 48 wardrobe sounds and 18 field sounds. The 581-frame crossing recording reached −10.2 dBTP. The [decoded audio cache](docs/mix-retention.md) retained 40% fewer bytes in a six-collection tour. Failed initial requests and WebKit loop recovery verified. Test physical output and native interruptions. |
-| Clean install | Verified on Windows | A clean checkout of `be531b0` passed 761 tests including PostgreSQL and the actual mobile export. The extracted archive passed guest recovery, One Line, Lasso, Lockpick and sound checks. Three builds of the web ZIP reproduced SHA-256 `d317a462c16c027fa148e0f66a74a1fff49fb51de44ebfcc2a228477315172a1`. |
+| Clean install | Verified on Windows | A clean checkout of `051dfc4` passed 764 tests with PostgreSQL and the actual mobile export. The extracted archive passed 32 interrupted rounds, eight guest return cases, Touchdown, Perfect, Nobody and Top That. Three builds reproduced SHA-256 `dc0e6af7540a2786dd587eceaff163342fd3df1e12eb170b7d19f664d2562504`. |
 
 There are no retention, player preference or revenue findings from these checks. Timing, device, audio and editorial reviews remain open.

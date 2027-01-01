@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2027-01-01 · Verified playtest 051dfc4
+
+- Verified the 902-file playtest ZIP, 764 tests with PostgreSQL, 32 interrupted rounds and eight guest returns. Both browsers passed the flight, quiz and precision checks in the extracted package. The [archive helper](docs/mobile-export.md#reproduce-an-unsigned-zip) verified both mobile exports for this revision and be531b0. Neither is an installable app.
+
 ## 2027-01-01 · Flight, precision and mobile inputs
 
 - [Nobody Said That](docs/quiz-input.md) keeps focus on a rejected Enter and protects the answer from a consecutive Submit tap. Full-width feedback now fits longer replies. Top That passed the same browser and language profiles.
