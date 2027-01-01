@@ -1,0 +1,74 @@
+{
+  "survey": {
+    "en": "How wide|is the gap?",
+    "bs": "Koliki je|razmak?",
+    "hr": "Koliki je|razmak?",
+    "sr": "Колики је|размак?"
+  },
+  "globe": {
+    "en": "Where would|you land?",
+    "bs": "Gdje ćeš|sletjeti?",
+    "hr": "Gdje ćeš|sletjeti?",
+    "sr": "Где ћеш|слетети?"
+  },
+  "bloom": {
+    "en": "A win on|the map",
+    "bs": "Pobjeda|na mapi",
+    "hr": "Pobjeda|na karti",
+    "sr": "Победа|на мапи"
+  },
+  "siege": {
+    "en": "Fire or|defend?",
+    "bs": "Napad ili|odbrana?",
+    "hr": "Napad ili|obrana?",
+    "sr": "Напад или|одбрана?"
+  },
+  "arena": {
+    "en": "Think of a|rare answer",
+    "bs": "Koji odgovor|je rijedak?",
+    "hr": "Koji je odgovor|rijedak?",
+    "sr": "Који одговор|је редак?"
+  },
+  "fridge": {
+    "en": "How tall is|the fridge?",
+    "bs": "Koliko je visok|frižider?",
+    "hr": "Koliko je visok|hladnjak?",
+    "sr": "Колико је висок|фрижидер?"
+  },
+  "lock": {
+    "en": "Five letters,|one lock",
+    "bs": "Pet slova,|jedna brava",
+    "hr": "Pet slova,|jedna brava",
+    "sr": "Пет слова,|једна брава"
+  },
+  "treasure": {
+    "en": "Inside the|outfit chest",
+    "bs": "Šta je u|škrinji?",
+    "hr": "Što je u|škrinji?",
+    "sr": "Шта је у|ковчегу?"
+  },
+  "meridian": {
+    "en": "Meet the|brass cricket",
+    "bs": "Upoznaj|zrikavca",
+    "hr": "Upoznaj|zrikavca",
+    "sr": "Упознај|зрикавца"
+  },
+  "crossing": {
+    "en": "A bridge|for Pip",
+    "bs": "Most|za Pipa",
+    "hr": "Most|za Pipa",
+    "sr": "Мост|за Пипа"
+  },
+  "world": {
+    "en": "The floating|island",
+    "bs": "Lebdeće|ostrvo",
+    "hr": "Lebdeći|otok",
+    "sr": "Лебдеће|острво"
+  },
+  "character": {
+    "en": "Is Pip taller|than a ball?",
+    "bs": "Je li Pip viši|od lopte?",
+    "hr": "Je li Pip viši|od lopte?",
+    "sr": "Да ли је Пип|виши од лопте?"
+  }
+}

@@ -50,14 +50,20 @@ export function inspect(png,{width,height,dpr}){
   return {pixels,bytes:png.length,sha256:createHash('sha256').update(png).digest('hex')}
 }
 
-async function capture(browser,dir,origin,{name,lang}){
+export async function capture(browser,dir,origin,{name,lang}){
+  assert(/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(origin)&&Number(new URL(origin).port||80)<=65535)
+  assert(Object.hasOwn(devices,name)&&Object.hasOwn(languages,lang))
   const profile=devices[name],{width,height,dpr}=profile
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:dpr,
     isMobile:true,hasTouch:true,locale:languages[lang],timezoneId:'UTC',serviceWorkers:'block'})
   const errors=[],files=[]
   try{
     await context.route('**/*',route=>{
-      if(local(route.request().url(),origin))return route.continue()
+      const req=route.request(),url=req.url()
+      if(local(url,origin)){
+        if(new URL(url).pathname==='/_play')return route.abort()
+        if(req.method()==='GET')return route.continue()
+      }
       errors.push('blocked external request')
       return route.abort()
     })
@@ -70,6 +76,13 @@ async function capture(browser,dir,origin,{name,lang}){
     const id=t=>page.getByTestId(t),tap=t=>id(t).tap()
     await mkdir(resolve(dir,name,lang),{recursive:true})
     async function shot(...anchors){
+      // The offline fixture rejects the play endpoint. Dismiss the real
+      // notice through its own control, never retouch a captured frame.
+      const notice=id('network-notice').first()
+      if(await notice.isVisible()){
+        await notice.tap()
+        await notice.waitFor({state:'hidden'})
+      }
       for(const key of anchors){
         await id(key).waitFor()
         const r=await id(key).boundingBox()
@@ -82,7 +95,9 @@ async function capture(browser,dir,origin,{name,lang}){
         await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
         if(document.documentElement.scrollWidth>innerWidth)throw Error('Horizontal overflow')
       })
+      assert(!await notice.isVisible(),'Offline banner before capture')
       const png=await page.screenshot({type:'png',scale:'device'})
+      assert(!await notice.isVisible(),'Offline banner during capture')
       const file=[name,lang,scenes[files.length]+'.png'].join('/')
       files.push({file,...inspect(png,profile)})
       await writeFile(resolve(dir,file),png,{flag:'wx'})
