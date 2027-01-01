@@ -1,0 +1,1629 @@
+[
+  {
+    "id": "mercury",
+    "topic": "space",
+    "name": {
+      "en": "Mercury",
+      "bs": "Merkur",
+      "hr": "Merkur",
+      "sr": "Меркур"
+    },
+    "aliases": [
+      "Mercurius"
+    ],
+    "lines": {
+      "en": [
+        "My year is the shortest.",
+        "My grey face is full of craters.",
+        "I orbit closest to the Sun."
+      ],
+      "bs": [
+        "Moja godina je najkraća.",
+        "Sivo lice mi je puno kratera.",
+        "Najbliži sam Suncu."
+      ],
+      "hr": [
+        "Moja godina je najkraća.",
+        "Sivo mi je lice puno kratera.",
+        "Najbliži sam Suncu."
+      ],
+      "sr": [
+        "Моја година је најкраћа.",
+        "Сиво лице ми је пуно кратера.",
+        "Најближи сам Сунцу."
+      ]
+    },
+    "why": {
+      "en": "One lap takes just 88 Earth days.",
+      "bs": "Obiđem Sunce za samo 88 zemaljskih dana.",
+      "hr": "Obiđem Sunce za samo 88 zemaljskih dana.",
+      "sr": "Обиђем Сунце за само 88 земаљских дана."
+    },
+    "sources": [
+      "https://science.nasa.gov/mercury/facts/"
+    ]
+  },
+  {
+    "id": "venus",
+    "topic": "space",
+    "name": {
+      "en": "Venus",
+      "bs": "Venera",
+      "hr": "Venera",
+      "sr": "Венера"
+    },
+    "aliases": [
+      "Danica",
+      "Večernjača"
+    ],
+    "lines": {
+      "en": [
+        "The Sun rises in my west.",
+        "I’m the hottest planet.",
+        "I shine as the Morning Star."
+      ],
+      "bs": [
+        "Sunce mi izlazi na zapadu.",
+        "Najtoplija sam planeta.",
+        "Zovu me i zvijezda Danica."
+      ],
+      "hr": [
+        "Sunce mi izlazi na zapadu.",
+        "Najtopliji sam planet.",
+        "Zovu me i zvijezda Danica."
+      ],
+      "sr": [
+        "Сунце ми излази на западу.",
+        "Најтоплија сам планета.",
+        "Зову ме и звезда Даница."
+      ]
+    },
+    "why": {
+      "en": "I spin backwards. My clouds hide a scorching surface.",
+      "bs": "Vrtim se unazad. Ispod oblaka je nesnosno vruće.",
+      "hr": "Vrtim se unatrag. Ispod oblaka je nesnosno vruće.",
+      "sr": "Вртим се уназад. Испод облака је несносно вруће."
+    },
+    "sources": [
+      "https://science.nasa.gov/venus/venus-facts/"
+    ]
+  },
+  {
+    "id": "mars",
+    "topic": "space",
+    "name": {
+      "en": "Mars",
+      "bs": "Mars",
+      "hr": "Mars",
+      "sr": "Марс"
+    },
+    "aliases": [
+      "Red Planet",
+      "Crveni planet",
+      "Crvena planeta"
+    ],
+    "lines": {
+      "en": [
+        "Both my moons look like potatoes.",
+        "I have a volcano called Olympus Mons.",
+        "Rust gives me my red colour."
+      ],
+      "bs": [
+        "Oba moja mjeseca liče na krompire.",
+        "Na meni je vulkan Olimp.",
+        "Rđa mi daje crvenu boju."
+      ],
+      "hr": [
+        "Oba moja mjeseca nalikuju krumpirima.",
+        "Na meni je vulkan Olimp.",
+        "Hrđa mi daje crvenu boju."
+      ],
+      "sr": [
+        "Оба моја месеца личе на кромпире.",
+        "На мени је вулкан Олимп.",
+        "Рђа ми даје црвену боју."
+      ]
+    },
+    "why": {
+      "en": "Iron in the dust oxidised, just like a rusty nail.",
+      "bs": "Željezo u prašini je oksidiralo, kao na starom ekseru.",
+      "hr": "Željezo u prašini oksidiralo je kao na starom čavlu.",
+      "sr": "Гвожђе у прашини је оксидирало, као на старом ексеру."
+    },
+    "sources": [
+      "https://science.nasa.gov/mars/facts/"
+    ]
+  },
+  {
+    "id": "jupiter",
+    "topic": "space",
+    "name": {
+      "en": "Jupiter",
+      "bs": "Jupiter",
+      "hr": "Jupiter",
+      "sr": "Јупитер"
+    },
+    "aliases": [
+      "Jove"
+    ],
+    "lines": {
+      "en": [
+        "I spin fastest of all the planets.",
+        "A giant red storm is my signature.",
+        "I’m the largest planet."
+      ],
+      "bs": [
+        "Najbrže se vrtim oko svoje osi.",
+        "Prepoznat ćeš me po crvenoj oluji.",
+        "Najveća sam planeta."
+      ],
+      "hr": [
+        "Najbrže se vrtim oko svoje osi.",
+        "Prepoznat ćeš me po crvenoj oluji.",
+        "Najveći sam planet."
+      ],
+      "sr": [
+        "Најбрже се вртим око своје осе.",
+        "Препознаћеш ме по црвеној олуји.",
+        "Највећа сам планета."
+      ]
+    },
+    "why": {
+      "en": "One full spin takes just under ten hours.",
+      "bs": "Okrenem se za manje od deset sati.",
+      "hr": "Okrenem se za manje od deset sati.",
+      "sr": "Окренем се за мање од десет сати."
+    },
+    "sources": [
+      "https://science.nasa.gov/jupiter/jupiter-facts/"
+    ]
+  },
+  {
+    "id": "saturn",
+    "topic": "space",
+    "name": {
+      "en": "Saturn",
+      "bs": "Saturn",
+      "hr": "Saturn",
+      "sr": "Сатурн"
+    },
+    "aliases": [
+      "Saturnus"
+    ],
+    "lines": {
+      "en": [
+        "A hexagon circles my north pole.",
+        "Titan is my largest moon.",
+        "I wear wide, icy rings."
+      ],
+      "bs": [
+        "Oko mog sjevernog pola je šestougao.",
+        "Titan je moj najveći mjesec.",
+        "Nosim široke prstenove od leda."
+      ],
+      "hr": [
+        "Oko mog sjevernog pola je šesterokut.",
+        "Titan je moj najveći mjesec.",
+        "Nosim široke prstenove od leda."
+      ],
+      "sr": [
+        "Око мог северног пола је шестоугао.",
+        "Титан је мој највећи месец.",
+        "Носим широке прстенове од леда."
+      ]
+    },
+    "why": {
+      "en": "That six-sided shape is a jet stream in the clouds.",
+      "bs": "Šestougao ocrtava snažna zračna struja u oblacima.",
+      "hr": "Šesterokut ocrtava snažna zračna struja u oblacima.",
+      "sr": "Шестоугао оцртава снажна ваздушна струја у облацима."
+    },
+    "sources": [
+      "https://science.nasa.gov/saturn/facts/"
+    ]
+  },
+  {
+    "id": "neptune",
+    "topic": "space",
+    "name": {
+      "en": "Neptune",
+      "bs": "Neptun",
+      "hr": "Neptun",
+      "sr": "Нептун"
+    },
+    "aliases": [
+      "Neptunus"
+    ],
+    "lines": {
+      "en": [
+        "Maths gave away my hiding place.",
+        "My winds break the sound barrier.",
+        "I’m the most distant planet."
+      ],
+      "bs": [
+        "Matematika je odala gdje se krijem.",
+        "Moji vjetrovi probijaju zvučni zid.",
+        "Najdalja sam planeta od Sunca."
+      ],
+      "hr": [
+        "Matematika je odala gdje se krijem.",
+        "Moji vjetrovi probijaju zvučni zid.",
+        "Najudaljeniji sam planet od Sunca."
+      ],
+      "sr": [
+        "Математика је одала где се кријем.",
+        "Моји ветрови пробијају звучни зид.",
+        "Најдаља сам планета од Сунца."
+      ]
+    },
+    "why": {
+      "en": "A wobble in Uranus’s orbit gave my gravity away.",
+      "bs": "Odao me utjecaj moje gravitacije na putanju Urana.",
+      "hr": "Otkrio me utjecaj moje gravitacije na Uranovu putanju.",
+      "sr": "Одао ме утицај моје гравитације на путању Урана."
+    },
+    "sources": [
+      "https://science.nasa.gov/neptune/neptune-facts/",
+      "https://science.nasa.gov/neptune/"
+    ]
+  },
+  {
+    "id": "sar",
+    "topic": "cities",
+    "name": {
+      "en": "Sarajevo",
+      "bs": "Sarajevo",
+      "hr": "Sarajevo",
+      "sr": "Сарајево"
+    },
+    "aliases": [
+      "Sarajewo"
+    ],
+    "lines": {
+      "en": [
+        "My winter guests raced for gold.",
+        "The Miljacka runs through me.",
+        "I’m the capital of Bosnia and Herzegovina."
+      ],
+      "bs": [
+        "Zimi su se kod mene borili za zlato.",
+        "Kroz mene teče Miljacka.",
+        "Ja sam glavni grad BiH."
+      ],
+      "hr": [
+        "Zimi su se kod mene borili za zlato.",
+        "Kroz mene teče Miljacka.",
+        "Ja sam glavni grad BiH."
+      ],
+      "sr": [
+        "Зими су се код мене борили за злато.",
+        "Кроз мене тече Миљацка.",
+        "Главни сам град Босне и Херцеговине."
+      ]
+    },
+    "why": {
+      "en": "The Winter Olympics came here in 1984.",
+      "bs": "Ovdje su 1984. održane Zimske olimpijske igre.",
+      "hr": "Ovdje su 1984. održane Zimske olimpijske igre.",
+      "sr": "Овде су 1984. одржане Зимске олимпијске игре."
+    },
+    "sources": [
+      "https://www.visitsarajevo.ba/olympics-sarajevo/",
+      "https://www.visitsarajevo.ba/explore/plan-your-trip/getting-around/"
+    ]
+  },
+  {
+    "id": "mos",
+    "topic": "cities",
+    "name": {
+      "en": "Mostar",
+      "bs": "Mostar",
+      "hr": "Mostar",
+      "sr": "Мостар"
+    },
+    "aliases": [
+      "Mostar na Neretvi"
+    ],
+    "lines": {
+      "en": [
+        "My famous arch had to be built twice.",
+        "It spans the Neretva.",
+        "Find the Old Bridge in Herzegovina."
+      ],
+      "bs": [
+        "Moj slavni luk gradili su dvaput.",
+        "Premošćuje Neretvu.",
+        "Potraži Stari most u Hercegovini."
+      ],
+      "hr": [
+        "Moj slavni luk gradili su dvaput.",
+        "Nadvisuje Neretvu.",
+        "Potraži Stari most u Hercegovini."
+      ],
+      "sr": [
+        "Мој славни лук градили су двапут.",
+        "Премошћава Неретву.",
+        "Потражи Стари мост у Херцеговини."
+      ]
+    },
+    "why": {
+      "en": "The rebuilt bridge reopened in 2004.",
+      "bs": "Obnovljeni most otvoren je 2004. godine.",
+      "hr": "Obnovljeni most otvoren je 2004. godine.",
+      "sr": "Обновљени мост отворен је 2004. године."
+    },
+    "sources": [
+      "https://whc.unesco.org/en/list/946/",
+      "https://whc.unesco.org/en/story-mostar-bridge/"
+    ]
+  },
+  {
+    "id": "dub",
+    "topic": "cities",
+    "name": {
+      "en": "Dubrovnik",
+      "bs": "Dubrovnik",
+      "hr": "Dubrovnik",
+      "sr": "Дубровник"
+    },
+    "aliases": [
+      "Ragusa"
+    ],
+    "lines": {
+      "en": [
+        "I once ruled a maritime republic.",
+        "Enter my walls through Pile Gate.",
+        "Walk down Stradun in old Ragusa."
+      ],
+      "bs": [
+        "Bio sam središte pomorske republike.",
+        "Uđi kroz Vrata od Pila.",
+        "Prošetaj Stradunom u staroj Ragusi."
+      ],
+      "hr": [
+        "Bio sam središte pomorske republike.",
+        "Uđi kroz Vrata od Pila.",
+        "Prošetaj Stradunom u staroj Ragusi."
+      ],
+      "sr": [
+        "Био сам центар поморске републике.",
+        "Уђи кроз Врата од Пила.",
+        "Прошетај Страдуном у старој Рагузи."
+      ]
+    },
+    "why": {
+      "en": "The Pile and Ploče gates face opposite ends of town.",
+      "bs": "Pile i Ploče su ulazi na suprotnim krajevima grada.",
+      "hr": "Pile i Ploče ulazi su na suprotnim krajevima grada.",
+      "sr": "Пиле и Плоче су улази на супротним крајевима града."
+    },
+    "sources": [
+      "https://visitvrgorac.croatia.hr/en-gb/unesco/dubrovnik-old-town",
+      "https://tzdubrovnik.hr/lang/13/user_files/novak/Dubrovnik_riviera_info_english.pdf#page=16"
+    ]
+  },
+  {
+    "id": "spl",
+    "topic": "cities",
+    "name": {
+      "en": "Split",
+      "bs": "Split",
+      "hr": "Split",
+      "sr": "Сплит"
+    },
+    "aliases": [
+      "Spalato"
+    ],
+    "lines": {
+      "en": [
+        "A Roman emperor’s home became my heart.",
+        "Its cellars lie beneath my streets.",
+        "Diocletian built here in Dalmatia."
+      ],
+      "bs": [
+        "Dom rimskog cara postao je moje srce.",
+        "Ispod mojih ulica su podrumi palače.",
+        "Tu je Dioklecijan gradio u Dalmaciji."
+      ],
+      "hr": [
+        "Dom rimskog cara postao je moje srce.",
+        "Pod mojim su ulicama podrumi palače.",
+        "Tu je Dioklecijan gradio u Dalmaciji."
+      ],
+      "sr": [
+        "Дом римског цара постао је моје срце.",
+        "Испод мојих улица су подруми палате.",
+        "Ту је Диоклецијан градио у Далмацији."
+      ]
+    },
+    "why": {
+      "en": "The cellars echo the layout of the rooms above.",
+      "bs": "Raspored podruma prati raspored carskih odaja.",
+      "hr": "Raspored podruma prati raspored carskih odaja.",
+      "sr": "Распоред подрума прати распоред царских одаја."
+    },
+    "sources": [
+      "https://visitsplit.com/en/528/diocletian-palace",
+      "https://visitsplit.com/index.php/en/529/the-cellars"
+    ]
+  },
+  {
+    "id": "kot",
+    "topic": "cities",
+    "name": {
+      "en": "Kotor",
+      "bs": "Kotor",
+      "hr": "Kotor",
+      "sr": "Котор"
+    },
+    "aliases": [
+      "Cattaro"
+    ],
+    "lines": {
+      "en": [
+        "My cats are said to bring good luck.",
+        "My walls climb towards San Giovanni.",
+        "I share my name with a bay in Montenegro."
+      ],
+      "bs": [
+        "Kažu da moje mačke donose sreću.",
+        "Zidine mi se penju do Svetog Ivana.",
+        "Po meni se zove zaliv u Crnoj Gori."
+      ],
+      "hr": [
+        "Kažu da moje mačke donose sreću.",
+        "Zidine mi se penju do Svetog Ivana.",
+        "Po meni se zove zaljev u Crnoj Gori."
+      ],
+      "sr": [
+        "Кажу да моје мачке доносе срећу.",
+        "Зидине ми се пењу до Светог Ивана.",
+        "По мени се зове залив у Црној Гори."
+      ]
+    },
+    "why": {
+      "en": "The climb from the old town leads to a fortress.",
+      "bs": "Uspon iz starog grada vodi do tvrđave.",
+      "hr": "Uspon iz starog grada vodi do tvrđave.",
+      "sr": "Успон из старог града води до тврђаве."
+    },
+    "sources": [
+      "https://www.montenegro.travel/en/plan-your-stay-in-montenegro/useful-tips-and-facts/news/welcome-to-kotor-montenegro-s-medieval-town-that-s-a-cat-lover-s-dream-2023-04-21",
+      "https://www.montenegro.travel/en/explore-montenegro/culture-and-tours/fortresses",
+      "https://www.montenegro.travel/uploads/2_BUSINESS/content/MEGAJAHTE_ENG.pdf#page=8"
+    ]
+  },
+  {
+    "id": "ohr",
+    "topic": "cities",
+    "name": {
+      "en": "Ohrid",
+      "bs": "Ohrid",
+      "hr": "Ohrid",
+      "sr": "Охрид"
+    },
+    "aliases": [
+      "Ohrid town"
+    ],
+    "lines": {
+      "en": [
+        "Samuel’s fortress crowns my hill.",
+        "Kaneo church looks out over the water.",
+        "I share a name with a Macedonian lake."
+      ],
+      "bs": [
+        "Na mom brdu stoji Samuilova tvrđava.",
+        "Crkva na Kaneu gleda na vodu.",
+        "Dijelim ime s jezerom u Sjevernoj Makedoniji."
+      ],
+      "hr": [
+        "Na mom brdu stoji Samuilova tvrđava.",
+        "Crkva na Kaneu gleda na vodu.",
+        "Dijelim ime s jezerom u Sjevernoj Makedoniji."
+      ],
+      "sr": [
+        "На мом брду стоји Самуилова тврђава.",
+        "Црква на Канеу гледа на воду.",
+        "Делим име с језером у Северној Македонији."
+      ]
+    },
+    "why": {
+      "en": "St John at Kaneo stands on a lakeside cliff.",
+      "bs": "Sveti Jovan na Kaneu je na stijeni iznad jezera.",
+      "hr": "Sveti Ivan na Kaneu je na stijeni iznad jezera.",
+      "sr": "Свети Јован на Канеу је на стени изнад језера."
+    },
+    "sources": [
+      "https://macedonia-timeless.com/eng/things_to_do/senses/touch/culture_andhistory/churches/st_johnkaneo/",
+      "https://macedonia-timeless.com/bug/dejnosti-bg/turi/gradskituri/ohrid/ohrid_citytours/1_dayohridjerusalemofthebalkans/",
+      "https://macedonia-timeless.com/sol/cities_and_regions/cities/ohrid/"
+    ]
+  },
+  {
+    "id": "giraffe",
+    "topic": "wild",
+    "name": {
+      "en": "Giraffe",
+      "bs": "Žirafa",
+      "hr": "Žirafa",
+      "sr": "Жирафа"
+    },
+    "aliases": [
+      "Giraffa"
+    ],
+    "lines": {
+      "en": [
+        "A dark tongue snakes past thorns.",
+        "I eat leaves high above the savanna.",
+        "No land animal stands taller."
+      ],
+      "bs": [
+        "Tamnim jezikom zaobilazim trnje.",
+        "Brstim lišće visoko iznad savane.",
+        "Najviša sam kopnena životinja."
+      ],
+      "hr": [
+        "Tamnim jezikom zaobilazim trnje.",
+        "Brstim lišće visoko iznad savane.",
+        "Najviša sam kopnena životinja."
+      ],
+      "sr": [
+        "Тамним језиком заобилазим трње.",
+        "Брстим лишће високо изнад саване.",
+        "Највиша сам копнена животиња."
+      ]
+    },
+    "why": {
+      "en": "My long neck has seven bones, just like yours.",
+      "bs": "Moj dugi vrat ima sedam pršljenova, kao i tvoj.",
+      "hr": "Moj dugi vrat ima sedam kralježaka, kao i tvoj.",
+      "sr": "Мој дуги врат има седам пршљенова, као и твој."
+    },
+    "sources": [
+      "https://animals.sandiegozoo.org/animals/giraffe"
+    ]
+  },
+  {
+    "id": "elephant",
+    "topic": "wild",
+    "name": {
+      "en": "Elephant",
+      "bs": "Slon",
+      "hr": "Slon",
+      "sr": "Слон"
+    },
+    "aliases": [
+      "Slonovi"
+    ],
+    "lines": {
+      "en": [
+        "I can smell and grab with the same tool.",
+        "My big ears help me cool down.",
+        "I shower with my trunk."
+      ],
+      "bs": [
+        "Isti mi organ služi za njuh i hvatanje.",
+        "Velike uši mi pomažu da se rashladim.",
+        "Tuširam se surlom."
+      ],
+      "hr": [
+        "Isti mi organ služi za njuh i hvatanje.",
+        "Velike uši mi pomažu da se rashladim.",
+        "Tuširam se surlom."
+      ],
+      "sr": [
+        "Истим органом њушим и хватам.",
+        "Велике уши ми помажу да се расхладим.",
+        "Туширам се сурлом."
+      ]
+    },
+    "why": {
+      "en": "I draw water into my trunk and spray it into my mouth.",
+      "bs": "Surlom usisam vodu pa je špricnem u usta.",
+      "hr": "Surlom usisam vodu pa je štrcnem u usta.",
+      "sr": "Сурлом усисам воду па је штрцнем у уста."
+    },
+    "sources": [
+      "https://animals.sandiegozoo.org/animals/elephant"
+    ]
+  },
+  {
+    "id": "cheetah",
+    "topic": "wild",
+    "name": {
+      "en": "Cheetah",
+      "bs": "Gepard",
+      "hr": "Gepard",
+      "sr": "Гепард"
+    },
+    "aliases": [
+      "Acinonyx jubatus"
+    ],
+    "lines": {
+      "en": [
+        "Black streaks run from my eyes to my mouth.",
+        "My spotted coat blurs in a sprint.",
+        "I’m the fastest animal on land."
+      ],
+      "bs": [
+        "Crne pruge mi sežu od očiju do usta.",
+        "U sprintu mi se pjege stapaju.",
+        "Najbrža sam životinja na kopnu."
+      ],
+      "hr": [
+        "Crne pruge mi sežu od očiju do usta.",
+        "U trku mi se pjege stapaju.",
+        "Najbrža sam životinja na kopnu."
+      ],
+      "sr": [
+        "Црне пруге ми сежу од очију до уста.",
+        "У спринту ми се пеге стапају.",
+        "Најбржа сам животиња на копну."
+      ]
+    },
+    "why": {
+      "en": "My long tail helps me turn at speed.",
+      "bs": "Dug rep mi pomaže da skrenem i pri velikoj brzini.",
+      "hr": "Dug rep mi pomaže da skrenem i pri velikoj brzini.",
+      "sr": "Дуг реп ми помаже да скренем и при великој брзини."
+    },
+    "sources": [
+      "https://animals.sandiegozoo.org/animals/cheetah"
+    ]
+  },
+  {
+    "id": "panda",
+    "topic": "wild",
+    "name": {
+      "en": "Giant panda",
+      "bs": "Velika panda",
+      "hr": "Velika panda",
+      "sr": "Велика панда"
+    },
+    "aliases": [
+      "Panda",
+      "Ailuropoda melanoleuca"
+    ],
+    "lines": {
+      "en": [
+        "A wrist bone doubles as my thumb.",
+        "I wear black patches around my eyes.",
+        "I feast on bamboo in China."
+      ],
+      "bs": [
+        "Kost u zglobu služi mi kao palac.",
+        "Oko očiju imam crne mrlje.",
+        "U Kini se gostim bambusom."
+      ],
+      "hr": [
+        "Kost u zglobu služi mi kao palac.",
+        "Oko očiju imam crne mrlje.",
+        "U Kini se gostim bambusom."
+      ],
+      "sr": [
+        "Кост у зглобу служи ми као палац.",
+        "Око очију имам црне мрље.",
+        "У Кини се гостим бамбусом."
+      ]
+    },
+    "why": {
+      "en": "My extra grip helps me hold a stem while I chew.",
+      "bs": "Tim dodatnim palcem držim stabljiku dok žvačem.",
+      "hr": "Tim dodatnim palcem pridržavam stabljiku dok žvačem.",
+      "sr": "Тим додатним палцем држим стабљику док жвачем."
+    },
+    "sources": [
+      "https://animals.sandiegozoo.org/animals/giant-panda"
+    ]
+  },
+  {
+    "id": "polar",
+    "topic": "wild",
+    "name": {
+      "en": "Polar bear",
+      "bs": "Polarni medvjed",
+      "hr": "Polarni medvjed",
+      "sr": "Поларни медвед"
+    },
+    "aliases": [
+      "Ursus maritimus",
+      "White bear"
+    ],
+    "lines": {
+      "en": [
+        "My pale coat has clear, hollow hairs.",
+        "I hunt seals on sea ice.",
+        "I’m the great white bear of the Arctic."
+      ],
+      "bs": [
+        "Dlake su mi prozirne i šuplje.",
+        "Na morskom ledu lovim tuljane.",
+        "Bijeli sam medvjed s Arktika."
+      ],
+      "hr": [
+        "Dlake su mi prozirne i šuplje.",
+        "Na morskom ledu lovim tuljane.",
+        "Bijeli sam medvjed s Arktika."
+      ],
+      "sr": [
+        "Длаке су ми провидне и шупље.",
+        "На морском леду ловим фоке.",
+        "Бели сам медвед са Арктика."
+      ]
+    },
+    "why": {
+      "en": "The hairs scatter light, so the coat looks white.",
+      "bs": "Dlake raspršuju svjetlost pa krzno izgleda bijelo.",
+      "hr": "Dlake raspršuju svjetlost pa krzno izgleda bijelo.",
+      "sr": "Длаке расипају светлост па крзно изгледа бело."
+    },
+    "sources": [
+      "https://animals.sandiegozoo.org/animals/polar-bear"
+    ]
+  },
+  {
+    "id": "koala",
+    "topic": "wild",
+    "name": {
+      "en": "Koala",
+      "bs": "Koala",
+      "hr": "Koala",
+      "sr": "Коала"
+    },
+    "aliases": [
+      "Phascolarctos cinereus"
+    ],
+    "lines": {
+      "en": [
+        "My baby starts life in a pouch.",
+        "I nap in Australian treetops.",
+        "Eucalyptus leaves are my staple."
+      ],
+      "bs": [
+        "Moje mladunče raste u tobolcu.",
+        "Drijemam u krošnjama Australije.",
+        "Najčešće jedem lišće eukaliptusa."
+      ],
+      "hr": [
+        "Moje mladunče raste u tobolcu.",
+        "Drijemam u krošnjama Australije.",
+        "Najčešće jedem lišće eukaliptusa."
+      ],
+      "sr": [
+        "Моје младунче расте у тоболцу.",
+        "Дремам у крошњама Аустралије.",
+        "Најчешће једем лишће еукалиптуса."
+      ]
+    },
+    "why": {
+      "en": "My diet gives me little energy, so I rest a lot.",
+      "bs": "Iz hrane dobijam malo energije pa se puno odmaram.",
+      "hr": "Hrana mi daje malo energije pa se puno odmaram.",
+      "sr": "Из хране добијам мало енергије па се пуно одмарам."
+    },
+    "sources": [
+      "https://animals.sandiegozoo.org/animals/koala"
+    ]
+  },
+  {
+    "id": "flute",
+    "topic": "music",
+    "name": {
+      "en": "Flute",
+      "bs": "Flauta",
+      "hr": "Flauta",
+      "sr": "Флаута"
+    },
+    "aliases": [
+      "Concert flute",
+      "Poprečna flauta"
+    ],
+    "lines": {
+      "en": [
+        "My player blows across a hole.",
+        "I point sideways as you play.",
+        "I’m a silver-looking woodwind."
+      ],
+      "bs": [
+        "Svirač puše preko otvora.",
+        "Dok sviraš, držiš me postrance.",
+        "Srebrna sam, a ubrajaju me u drvene puhače."
+      ],
+      "hr": [
+        "Svirač puše preko otvora.",
+        "Dok sviraš, držiš me postrance.",
+        "Srebrna sam, a ubrajaju me u drvene puhače."
+      ],
+      "sr": [
+        "Свирач дува преко отвора.",
+        "Док свираш, држиш ме постранце.",
+        "Сребрна сам, а спадам у дрвене дуваче."
+      ]
+    },
+    "why": {
+      "en": "Air meets a sharp edge, much like blowing over a bottle.",
+      "bs": "Zrak udara o rub kao kad pušeš preko grla boce.",
+      "hr": "Zrak udara o rub kao kad pušeš preko grla boce.",
+      "sr": "Ваздух удара о ивицу као кад дуваш преко грла боце."
+    },
+    "sources": [
+      "https://philharmonia.co.uk/resources/instruments/flute/",
+      "https://www.yamaha.com/en/musical_instrument_guide/flute/mechanism/mechanism002.html"
+    ]
+  },
+  {
+    "id": "violin",
+    "topic": "music",
+    "name": {
+      "en": "Violin",
+      "bs": "Violina",
+      "hr": "Violina",
+      "sr": "Виолина"
+    },
+    "aliases": [
+      "Fiddle"
+    ],
+    "lines": {
+      "en": [
+        "Two little f’s let sound escape.",
+        "Four strings run over my bridge.",
+        "My player tucks me under the chin."
+      ],
+      "bs": [
+        "Zvuk mi izlazi kroz dva mala slova f.",
+        "Četiri žice prelaze preko mog mostića.",
+        "Svirač me pridržava bradom."
+      ],
+      "hr": [
+        "Zvuk mi izlazi kroz dva mala slova f.",
+        "Četiri žice prelaze preko mog mostića.",
+        "Svirač me pridržava bradom."
+      ],
+      "sr": [
+        "Звук излази кроз два вијугава отвора.",
+        "Четири жице прелазе преко мог мостића.",
+        "Свирач ме придржава брадом."
+      ]
+    },
+    "why": {
+      "en": "The bridge carries the strings’ vibrations to the wood.",
+      "bs": "Mostić prenosi titraje žica na drvo.",
+      "hr": "Kobilica prenosi titraje žica na drvo.",
+      "sr": "Кобилица преноси вибрације жица на дрво."
+    },
+    "sources": [
+      "https://philharmonia.co.uk/resources/instruments/violin/",
+      "https://www.yamaha.com/en/musical_instrument_guide/violin/play/",
+      "https://www.yamaha.com/en/musical_instrument_guide/violin/mechanism/mechanism002.html"
+    ]
+  },
+  {
+    "id": "trumpet",
+    "topic": "music",
+    "name": {
+      "en": "Trumpet",
+      "bs": "Truba",
+      "hr": "Truba",
+      "sr": "Труба"
+    },
+    "aliases": [
+      "Orchestral trumpet",
+      "Trompette"
+    ],
+    "lines": {
+      "en": [
+        "A buzz of the lips starts my sound.",
+        "Three valves reroute the air.",
+        "My brass tube opens into a bell."
+      ],
+      "bs": [
+        "Zvuk mi pokreće treperenje usana.",
+        "Tri ventila preusmjeravaju zrak.",
+        "Moja mjedena cijev širi se u zvono."
+      ],
+      "hr": [
+        "Zvuk mi pokreće treperenje usana.",
+        "Tri ventila preusmjeravaju zrak.",
+        "Moja mjedena cijev širi se u zvono."
+      ],
+      "sr": [
+        "Звук ми покреће треперење усана.",
+        "Три вентила преусмеравају ваздух.",
+        "Моја месингана цев шири се у звоно."
+      ]
+    },
+    "why": {
+      "en": "A valve lengthens the air path and lowers the pitch.",
+      "bs": "Ventil produži put zraka pa ton postane dublji.",
+      "hr": "Ventil produlji put zraka pa je ton dublji.",
+      "sr": "Вентил продужи пут ваздуха па тон постане дубљи."
+    },
+    "sources": [
+      "https://philharmonia.co.uk/resources/instruments/trumpet/",
+      "https://www.yamaha.com/en/musical_instrument_guide/trumpet/mechanism/mechanism002.html",
+      "https://www.yamaha.com/en/musical_instrument_guide/trumpet/play/"
+    ]
+  },
+  {
+    "id": "harp",
+    "topic": "music",
+    "name": {
+      "en": "Harp",
+      "bs": "Harfa",
+      "hr": "Harfa",
+      "sr": "Харфа"
+    },
+    "aliases": [
+      "Concert harp",
+      "Pedal harp"
+    ],
+    "lines": {
+      "en": [
+        "Seven pedals sit at my feet.",
+        "Fingers sweep across 47 strings.",
+        "My strings fill a tall triangle."
+      ],
+      "bs": [
+        "U podnožju imam sedam pedala.",
+        "Prsti prelijeću preko 47 žica.",
+        "Žice mi ispunjavaju visok trougao."
+      ],
+      "hr": [
+        "U podnožju imam sedam pedala.",
+        "Prsti prelijeću preko 47 žica.",
+        "Žice mi ispunjavaju visok trokut."
+      ],
+      "sr": [
+        "У подножју имам седам педала.",
+        "Прсти прелећу преко 47 жица.",
+        "Жице ми испуњавају висок троугао."
+      ]
+    },
+    "why": {
+      "en": "Each pedal changes a whole family of notes at once.",
+      "bs": "Jedna pedala mijenja isti ton u svim oktavama.",
+      "hr": "Jedna pedala mijenja isti ton u svim oktavama.",
+      "sr": "Једна педала мења исти тон у свим октавама."
+    },
+    "sources": [
+      "https://philharmonia.co.uk/resources/instruments/harp/"
+    ]
+  },
+  {
+    "id": "piano",
+    "topic": "music",
+    "name": {
+      "en": "Piano",
+      "bs": "Klavir",
+      "hr": "Klavir",
+      "sr": "Клавир"
+    },
+    "aliases": [
+      "Pianoforte",
+      "Grand piano"
+    ],
+    "lines": {
+      "en": [
+        "Tiny hammers do my heavy lifting.",
+        "They strike strings hidden inside.",
+        "Black and white keys set them moving."
+      ],
+      "bs": [
+        "U meni rade mali čekići.",
+        "Udaraju po žicama skrivenim unutra.",
+        "Pokreću ih crne i bijele tipke."
+      ],
+      "hr": [
+        "U meni rade mali čekići.",
+        "Udaraju po žicama skrivenim unutra.",
+        "Pokreću ih crne i bijele tipke."
+      ],
+      "sr": [
+        "У мени раде мали чекићи.",
+        "Ударају по жицама скривеним унутра.",
+        "Покрећу их црне и беле дирке."
+      ]
+    },
+    "why": {
+      "en": "The hammer bounces back so the string can ring.",
+      "bs": "Čekić odskoči da bi žica mogla vibrirati.",
+      "hr": "Čekić odskoči kako bi žica slobodno titrala.",
+      "sr": "Чекић одскочи да би жица слободно вибрирала."
+    },
+    "sources": [
+      "https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism002.html",
+      "https://philharmonia.co.uk/resources/instruments/keyboards/"
+    ]
+  },
+  {
+    "id": "clarinet",
+    "topic": "music",
+    "name": {
+      "en": "Clarinet",
+      "bs": "Klarinet",
+      "hr": "Klarinet",
+      "sr": "Кларинет"
+    },
+    "aliases": [
+      "Klarinette"
+    ],
+    "lines": {
+      "en": [
+        "One thin reed gives me a voice.",
+        "It vibrates against my mouthpiece.",
+        "Silver keys run down my black body."
+      ],
+      "bs": [
+        "Glas mi daje jedan tanki jezičak.",
+        "Treperi na mom usniku.",
+        "Srebrne klapne krase mi crno tijelo."
+      ],
+      "hr": [
+        "Glas mi daje jedan tanki jezičac.",
+        "Treperi na mom usniku.",
+        "Srebrne klapne krase mi crno tijelo."
+      ],
+      "sr": [
+        "Глас ми даје један танки језичак.",
+        "Трепери на мом уснику.",
+        "Сребрне клапне красе ми црно тело."
+      ]
+    },
+    "why": {
+      "en": "The reed opens and closes the air gap very quickly.",
+      "bs": "Jezičak brzo otvara i zatvara prolaz za zrak.",
+      "hr": "Jezičac brzo otvara i zatvara prolaz za zrak.",
+      "sr": "Језичак брзо отвара и затвара пролаз за ваздух."
+    },
+    "sources": [
+      "https://philharmonia.co.uk/resources/instruments/clarinet/",
+      "https://www.yamaha.com/en/musical_instrument_guide/clarinet/mechanism/mechanism004.html",
+      "https://hub.yamaha.com/winds/wood/five-things-you-never-knew-about-the-clarinet/"
+    ]
+  },
+  {
+    "id": "eft",
+    "topic": "history",
+    "name": {
+      "en": "Eiffel Tower",
+      "bs": "Eiffelov toranj",
+      "hr": "Eiffelov toranj",
+      "sr": "Ајфелов торањ"
+    },
+    "aliases": [
+      "Tour Eiffel",
+      "Ajfelov toranj"
+    ],
+    "lines": {
+      "en": [
+        "A world fair gave me my start.",
+        "I stand on four iron legs.",
+        "I rose over Paris in 1889."
+      ],
+      "bs": [
+        "Nastao sam za Svjetsku izložbu.",
+        "Stojim na četiri željezne noge.",
+        "Izrastao sam nad Parizom 1889. godine."
+      ],
+      "hr": [
+        "Nastao sam za Svjetsku izložbu.",
+        "Stojim na četiri željezne noge.",
+        "Izrastao sam nad Parizom 1889. godine."
+      ],
+      "sr": [
+        "Настао сам за Светску изложбу.",
+        "Стојим на четири гвоздене ноге.",
+        "Израстао сам над Паризом 1889. године."
+      ]
+    },
+    "why": {
+      "en": "Over 18,000 iron parts make up the tower.",
+      "bs": "Toranj čini više od 18 hiljada željeznih dijelova.",
+      "hr": "Toranj čini više od 18 tisuća željeznih dijelova.",
+      "sr": "Торањ чини више од 18 хиљада гвоздених делова."
+    },
+    "sources": [
+      "https://www.toureiffel.paris/en/the-monument/key-figures"
+    ]
+  },
+  {
+    "id": "giz",
+    "topic": "history",
+    "name": {
+      "en": "Great Pyramid",
+      "bs": "Keopsova piramida",
+      "hr": "Keopsova piramida",
+      "sr": "Кеопсова пирамида"
+    },
+    "aliases": [
+      "Great Pyramid of Giza",
+      "Khufu’s pyramid"
+    ],
+    "lines": {
+      "en": [
+        "I once wore a smooth limestone coat.",
+        "A pharaoh named Khufu had me built.",
+        "I’m the tallest pyramid at Giza."
+      ],
+      "bs": [
+        "Nekad me prekrivao gladak krečnjak.",
+        "Građena sam za faraona Kufua.",
+        "Najviša sam piramida u Gizi."
+      ],
+      "hr": [
+        "Nekoć me prekrivao gladak vapnenac.",
+        "Građena sam za faraona Kufua.",
+        "Najviša sam piramida u Gizi."
+      ],
+      "sr": [
+        "Некад ме прекривао гладак кречњак.",
+        "Грађена сам за фараона Куфуа.",
+        "Највиша сам пирамида у Гизи."
+      ]
+    },
+    "why": {
+      "en": "Most of the smooth casing is gone, leaving steps.",
+      "bs": "Bez glatke obloge vide se stepenice od kamena.",
+      "hr": "Bez glatke obloge vide se kamene stube.",
+      "sr": "Без глатке облоге виде се степенице од камена."
+    },
+    "sources": [
+      "https://egymonuments.gov.eg/monuments/the-great-pyramid/"
+    ]
+  },
+  {
+    "id": "col",
+    "topic": "history",
+    "name": {
+      "en": "Colosseum",
+      "bs": "Koloseum",
+      "hr": "Koloseum",
+      "sr": "Колосеум"
+    },
+    "aliases": [
+      "Flavian Amphitheatre",
+      "Colosseo"
+    ],
+    "lines": {
+      "en": [
+        "Crowds came here for staged hunts.",
+        "My oval arena held gladiator fights.",
+        "I’m Rome’s great amphitheatre."
+      ],
+      "bs": [
+        "Publika je ovdje gledala lov na životinje.",
+        "U mojoj areni borili su se gladijatori.",
+        "Ja sam veliki rimski amfiteatar."
+      ],
+      "hr": [
+        "Ovdje je publika gledala lov na životinje.",
+        "U mojoj areni borili su se gladijatori.",
+        "Ja sam veliki rimski amfiteatar."
+      ],
+      "sr": [
+        "Публика је овде гледала лов на животиње.",
+        "У мојој арени борили су се гладијатори.",
+        "Ја сам велики римски амфитеатар."
+      ]
+    },
+    "why": {
+      "en": "My older name comes from the Flavian dynasty.",
+      "bs": "Zovu me i Flavijev amfiteatar po carskoj dinastiji.",
+      "hr": "Zovu me i Flavijev amfiteatar po carskoj dinastiji.",
+      "sr": "Зову ме и Флавијев амфитеатар по царској династији."
+    },
+    "sources": [
+      "https://colosseo.it/en/area/the-colosseum/"
+    ]
+  },
+  {
+    "id": "wal",
+    "topic": "history",
+    "name": {
+      "en": "Great Wall",
+      "bs": "Kineski zid",
+      "hr": "Kineski zid",
+      "sr": "Кинески зид"
+    },
+    "aliases": [
+      "Great Wall of China",
+      "Changcheng"
+    ],
+    "lines": {
+      "en": [
+        "I guarded an empire’s northern frontier.",
+        "My towers follow mountain ridges.",
+        "I wind across northern China."
+      ],
+      "bs": [
+        "Čuvao sam sjevernu granicu carstva.",
+        "Moje kule prate planinske grebene.",
+        "Vijugam sjeverom Kine."
+      ],
+      "hr": [
+        "Čuvao sam sjevernu granicu carstva.",
+        "Moje kule prate planinske grebene.",
+        "Vijugam sjeverom Kine."
+      ],
+      "sr": [
+        "Чувао сам северну границу царства.",
+        "Моје куле прате планинске гребене.",
+        "Вијугам севером Кине."
+      ]
+    },
+    "why": {
+      "en": "Many rulers built separate sections over centuries.",
+      "bs": "Razni vladari su stoljećima gradili moje dijelove.",
+      "hr": "Razni su vladari stoljećima gradili moje dijelove.",
+      "sr": "Разни владари су вековима градили моје делове."
+    },
+    "sources": [
+      "https://whc.unesco.org/pg.cfm?CID=31&ID_SITE=438&l=EN"
+    ]
+  },
+  {
+    "id": "taj",
+    "topic": "history",
+    "name": {
+      "en": "Taj Mahal",
+      "bs": "Tadž Mahal",
+      "hr": "Tadž Mahal",
+      "sr": "Таџ Махал"
+    },
+    "aliases": [
+      "Tadj Mahal",
+      "Taj Mahal of Agra"
+    ],
+    "lines": {
+      "en": [
+        "An emperor built me in memory of his wife.",
+        "My white dome overlooks a garden.",
+        "I’m a marble tomb in Agra, India."
+      ],
+      "bs": [
+        "Car me podigao u spomen na suprugu.",
+        "Moja bijela kupola gleda na vrt.",
+        "Mramorna sam grobnica u indijskoj Agri."
+      ],
+      "hr": [
+        "Car me podigao u spomen na suprugu.",
+        "Moja bijela kupola gleda na vrt.",
+        "Mramorna sam grobnica u indijskoj Agri."
+      ],
+      "sr": [
+        "Цар ме подигао у спомен на супругу.",
+        "Моја бела купола гледа на врт.",
+        "Мермерна сам гробница у индијској Агри."
+      ]
+    },
+    "why": {
+      "en": "Mumtaz Mahal is buried beside the Yamuna.",
+      "bs": "Mumtaz Mahal počiva uz rijeku Jamunu.",
+      "hr": "Mumtaz Mahal počiva uz rijeku Jamunu.",
+      "sr": "Мумтаз Махал почива уз реку Јамуну."
+    },
+    "sources": [
+      "https://whc.unesco.org/en/list/252"
+    ]
+  },
+  {
+    "id": "pis",
+    "topic": "history",
+    "name": {
+      "en": "Leaning Tower",
+      "bs": "Kosi toranj",
+      "hr": "Kosi toranj",
+      "sr": "Коси торањ"
+    },
+    "aliases": [
+      "Leaning Tower of Pisa",
+      "Torre pendente"
+    ],
+    "lines": {
+      "en": [
+        "Soft soil changed my silhouette.",
+        "Seven bells hang at my top.",
+        "I lean to one side in Pisa."
+      ],
+      "bs": [
+        "Meko tlo promijenilo mi je obris.",
+        "Na vrhu mi visi sedam zvona.",
+        "Naginjem se u stranu u Pizi."
+      ],
+      "hr": [
+        "Meko tlo promijenilo mi je obris.",
+        "Na vrhu mi visi sedam zvona.",
+        "U Pisi se naginjem na jednu stranu."
+      ],
+      "sr": [
+        "Меко тло ми је променило обрис.",
+        "На врху ми виси седам звона.",
+        "Нагињем се у страну у Пизи."
+      ]
+    },
+    "why": {
+      "en": "It’s the bell tower of the cathedral next door.",
+      "bs": "Zapravo sam zvonik obližnje katedrale.",
+      "hr": "Zapravo sam zvonik obližnje katedrale.",
+      "sr": "Заправо сам звоник оближње катедрале."
+    },
+    "sources": [
+      "https://www.turismo.pisa.it/en/culture/detail/Piazza-del-Duomo-La-torre-pendente"
+    ]
+  },
+  {
+    "id": "mon",
+    "topic": "art",
+    "name": {
+      "en": "Mona Lisa",
+      "bs": "Mona Lisa",
+      "hr": "Mona Lisa",
+      "sr": "Мона Лиза"
+    },
+    "aliases": [
+      "La Gioconda",
+      "La Joconde",
+      "Đokonda"
+    ],
+    "lines": {
+      "en": [
+        "Folded hands rest below a winding road.",
+        "The sitter’s smile seems to shift.",
+        "Leonardo painted this Louvre portrait."
+      ],
+      "bs": [
+        "Iznad sklopljenih ruku vijuga put.",
+        "Osmijeh žene kao da se mijenja.",
+        "Leonardov portret čuva se u Louvreu."
+      ],
+      "hr": [
+        "Iznad prekriženih ruku vijuga cesta.",
+        "Ženin osmijeh kao da se mijenja.",
+        "Leonardov portret čuva se u Louvreu."
+      ],
+      "sr": [
+        "Изнад прекрштених руку вијуга пут.",
+        "Осмех жене као да се мења.",
+        "Леонардов портрет чува се у Лувру."
+      ]
+    },
+    "why": {
+      "en": "La Gioconda comes from her husband’s surname.",
+      "bs": "Drugo ime, La Gioconda, dolazi od muževog prezimena.",
+      "hr": "Drugo ime, La Gioconda, dolazi od muževa prezimena.",
+      "sr": "По презимену њеног мужа зову је и Ђоконда."
+    },
+    "sources": [
+      "https://www.louvre.fr/en/explore/visitor-trails/beyonce-and-jay-z-s-louvre-highlights/the-mona-lisa",
+      "https://www.louvre.fr/en/explore/the-palace/from-the-mona-lisa-to-the-wedding-feast-at-cana"
+    ]
+  },
+  {
+    "id": "star",
+    "topic": "art",
+    "name": {
+      "en": "Starry Night",
+      "bs": "Zvjezdana noć",
+      "hr": "Zvjezdana noć",
+      "sr": "Звездана ноћ"
+    },
+    "aliases": [
+      "The Starry Night",
+      "De sterrennacht"
+    ],
+    "lines": {
+      "en": [
+        "A cypress rises like a dark flame.",
+        "The village sleeps under swirling blue.",
+        "Van Gogh painted this sky of stars."
+      ],
+      "bs": [
+        "Čempres se diže kao taman plamen.",
+        "Selo spava pod plavim vrtlozima.",
+        "Van Gogh je naslikao ovo zvjezdano nebo."
+      ],
+      "hr": [
+        "Čempres se diže kao taman plamen.",
+        "Selo spava pod modrim vrtlozima.",
+        "Van Gogh je naslikao ovo zvjezdano nebo."
+      ],
+      "sr": [
+        "Чемпрес се диже као таман пламен.",
+        "Село спава под плавим вртлозима.",
+        "Ван Гог је насликао ово звездано небо."
+      ]
+    },
+    "why": {
+      "en": "One bright point near the cypress is Venus.",
+      "bs": "Sjajna tačka kraj čempresa je Venera.",
+      "hr": "Sjajna točka uz čempres je Venera.",
+      "sr": "Сјајна тачка крај чемпреса је Венера."
+    },
+    "sources": [
+      "https://www.moma.org/collection/works/79802"
+    ]
+  },
+  {
+    "id": "girl",
+    "topic": "art",
+    "name": {
+      "en": "Girl with a Pearl Earring",
+      "bs": "Djevojka s biserom",
+      "hr": "Djevojka s biserom",
+      "sr": "Девојка с бисером"
+    },
+    "aliases": [
+      "Meisje met de parel",
+      "Djevojka s bisernom naušnicom",
+      "Девојка с бисерном минђушом"
+    ],
+    "lines": {
+      "en": [
+        "A head turns beneath a blue and gold turban.",
+        "Light catches her parted lips.",
+        "Vermeer painted a gleam by her cheek."
+      ],
+      "bs": [
+        "Glavu obavija plavožuti turban.",
+        "Svjetlost pada na poluotvorene usne.",
+        "Vermeer je naslikao sjaj uz njen obraz."
+      ],
+      "hr": [
+        "Glavu obavija plavožuti turban.",
+        "Svjetlost pada na poluotvorene usne.",
+        "Vermeer je naslikao sjaj uz njezin obraz."
+      ],
+      "sr": [
+        "Главу обавија плавожути турбан.",
+        "Светлост пада на полуотворене усне.",
+        "Вермер је насликао сјај уз њен образ."
+      ]
+    },
+    "why": {
+      "en": "A few touches of paint make the pearl shine.",
+      "bs": "Tek nekoliko poteza kistom daje biseru sjaj.",
+      "hr": "Tek nekoliko poteza kistom daje biseru sjaj.",
+      "sr": "Тек неколико потеза четкицом даје бисеру сјај."
+    },
+    "sources": [
+      "https://www.mauritshuis.nl/en/our-collection/artworks/670-girl-with-a-pearl-earring"
+    ]
+  },
+  {
+    "id": "wave",
+    "topic": "art",
+    "name": {
+      "en": "The Great Wave",
+      "bs": "Veliki val",
+      "hr": "Veliki val",
+      "sr": "Велики талас"
+    },
+    "aliases": [
+      "The Great Wave off Kanagawa",
+      "Under the Wave off Kanagawa",
+      "Veliki val kod Kanagawe"
+    ],
+    "lines": {
+      "en": [
+        "A mountain looks tiny behind three boats.",
+        "White foam curls like claws.",
+        "Hokusai’s sea towers over Mount Fuji."
+      ],
+      "bs": [
+        "Planina izgleda sićušno iza tri čamca.",
+        "Bijela pjena liči na kandže.",
+        "Hokusaijevo more nadvija se nad Fudži."
+      ],
+      "hr": [
+        "Planina izgleda sićušno iza tri čamca.",
+        "Bijela se pjena savija poput kandži.",
+        "Hokusaijevo more nadvija se nad Fuji."
+      ],
+      "sr": [
+        "Планина изгледа сићушно иза три чамца.",
+        "Бела пена личи на канџе.",
+        "Хокусајево море надвија се над Фуџи."
+      ]
+    },
+    "why": {
+      "en": "The distant peak almost looks like another wave.",
+      "bs": "Daleki vrh izgleda kao još jedan val.",
+      "hr": "Daleki vrh izgleda kao još jedan val.",
+      "sr": "Далеки врх изгледа као још један талас."
+    },
+    "sources": [
+      "https://www.metmuseum.org/art/collection/search/56353"
+    ]
+  },
+  {
+    "id": "ven",
+    "topic": "art",
+    "name": {
+      "en": "Birth of Venus",
+      "bs": "Rođenje Venere",
+      "hr": "Rođenje Venere",
+      "sr": "Рођење Венере"
+    },
+    "aliases": [
+      "The Birth of Venus",
+      "Nascita di Venere"
+    ],
+    "lines": {
+      "en": [
+        "Roses fly in on a gust of wind.",
+        "Someone waits with a cloak on shore.",
+        "Botticelli’s goddess rides a shell."
+      ],
+      "bs": [
+        "Nalet vjetra donosi ruže.",
+        "Na obali neko čeka s plaštom.",
+        "Botticellijeva božica plovi na školjci."
+      ],
+      "hr": [
+        "Nalet vjetra donosi ruže.",
+        "Na obali netko čeka s plaštem.",
+        "Botticellijeva božica plovi na školjci."
+      ],
+      "sr": [
+        "Налет ветра доноси руже.",
+        "На обали неко чека с плаштом.",
+        "Ботичелијева богиња плови на шкољци."
+      ]
+    },
+    "why": {
+      "en": "The scene shows her arrival on land after her birth.",
+      "bs": "Vidimo njen dolazak na obalu nakon rođenja.",
+      "hr": "Vidimo njezin dolazak na obalu nakon rođenja.",
+      "sr": "Видимо њен долазак на обалу после рођења."
+    },
+    "sources": [
+      "https://www.uffizi.it/en/artworks/birth-of-venus"
+    ]
+  },
+  {
+    "id": "scream",
+    "topic": "art",
+    "name": {
+      "en": "The Scream",
+      "bs": "Krik",
+      "hr": "Krik",
+      "sr": "Крик"
+    },
+    "aliases": [
+      "Skrik",
+      "Der Schrei",
+      "Vrisak"
+    ],
+    "lines": {
+      "en": [
+        "Two figures walk on under a blood-red sky.",
+        "Hands press against a pale face.",
+        "Munch painted a mouth wide open."
+      ],
+      "bs": [
+        "Dvije prilike hodaju pod krvavocrvenim nebom.",
+        "Dlanovi pritišću blijedo lice.",
+        "Munch je naslikao širom otvorena usta."
+      ],
+      "hr": [
+        "Dvije prilike hodaju pod krvavocrvenim nebom.",
+        "Dlanovi pritišću blijedo lice.",
+        "Munch je naslikao širom otvorena usta."
+      ],
+      "sr": [
+        "Две фигуре ходају под крвавоцрвеним небом.",
+        "Дланови притискају бледо лице.",
+        "Мунк је насликао широм отворена уста."
+      ]
+    },
+    "why": {
+      "en": "Even the sky seems to echo the curve of the face.",
+      "bs": "Čak i nebo prati obrise lica.",
+      "hr": "Čak i nebo prati obrise lica.",
+      "sr": "Чак и небо прати обрисе лица."
+    },
+    "sources": [
+      "https://www.nasjonalmuseet.no/en/collection/object/NG.M.00939"
+    ]
+  }
+]

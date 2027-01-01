@@ -13,7 +13,9 @@ import {
 import {LASSO_RECEIPT, isLassoBoard, lassoBoard, matchesLassoBoard} from '../packages/game-core/lassoReceipt.ts'
 import {WIRE, type Capture, type DailyGame, type Duel, type Fault, type Feed, type Finish, type Match, type Me, type Realm, type Reply, type Report, type Seat, type Ticket} from './contract.ts'
 import {lookResolver, type Looks} from './looks.ts'
-import {deal, pluginOf, registry as standard, type Registry} from './registry.ts'
+import {answersOf, deal, dealsEdition, floorOf, offeredEdition, pluginOf, registry as standard, type Registry} from './registry.ts'
+import {COUNT_PREFIX, EDITION_GAME, NO_EDITIONS, clientSupportsEdition, editionOn, editionSchedule, overlapsNobodyDaily, parseClientEditions,
+  type EditionSchedule, type PlayEdition} from '../packages/game-core/playEdition.ts'
 import {OFF, clientSupports, parseClientRevs, scaleSchedule, stampScale, type IssueInput, type ScaleSchedule} from '../packages/game-core/scaleRevision.ts'
 import {DAILY_REV_GAME, NO_DAILY_REVS, dailyClientSupports, dailyRevisionOn, dailyRevsOf, dailySchedule, knownDailyRev, parseClientDailyRevs,
   type DailySchedule} from '../packages/game-core/dailyRevision.ts'
@@ -59,6 +61,8 @@ type DuelData = {
   createdAt: number, expiresAt: number, startAt: number | null, seats: DuelSeat[], over: boolean
   /** To Scale rules stamped at creation. Absent: legacy, forever. */
   scaleRev?: string
+  /** Gameplay edition stamped at creation. Absent: legacy, forever. */
+  edition?: string
 }
 type SiegeData = {
   size: 1 | 5, status: 'lobby' | 'live' | 'done', queue: string, createdAt: number, startAt: number | null
@@ -201,6 +205,7 @@ function duelView(id: string, d: DuelData, user: string, looks?: Looks): Duel {
     ...(looks?.has(s.user) ? {look: looks.get(s.user)!} : {})})
   return {id, code: d.code, game: d.game, difficulty: d.difficulty, ...(d.variant ? {variant: d.variant} : {}), sync: d.sync,
     ...(d.scaleRev ? {scaleRev: d.scaleRev as Duel['scaleRev']} : {}),
+    ...(d.edition ? {edition: d.edition as Duel['edition']} : {}),
     state: decided(d) ? 'done' : d.seats.length < 2 ? 'open' : d.sync && d.startAt === null ? 'ready' : 'live',
     startAt: d.startAt, expiresAt: d.expiresAt, seat, me: show(d.seats[seat], true), rival: rival ? show(rival, false) : null, winner: winner(d)}
 }
@@ -239,6 +244,8 @@ export type EngineOptions = {
   scaleSchedule?: ScaleSchedule
   /** When Daily revisions apply (dailyRevision.ts). The host reads it with readDailySchedule(env). Default: off. */
   dailySchedule?: DailySchedule
+  /** When gameplay editions apply to Daily, War and raids (playEdition.ts). The host reads it with readEditionSchedule(env). Default: off. */
+  editionSchedule?: EditionSchedule
 }
 
 export function createEngine(o: EngineOptions) {
@@ -251,7 +258,10 @@ export function createEngine(o: EngineOptions) {
     return s.reason === 'upgrade' ? refuse('upgrade', {need: 'scale:' + s.need}) : refuse('rule', {reason: 'The size ladder is not played against others'})
   }
   /** A stamped round or duel goes only to a client that declared support for its stamp. */
-  const handOver = (stamped: {scaleRev?: string, dailyRev?: string, lassoBoard?: string}, ask: any) => {
+  const handOver = (stamped: {game: GameId, scaleRev?: string, dailyRev?: string, lassoBoard?: string, edition?: string}, ask: any) => {
+    // A stamp this host no longer deals is never handed out, and never quietly replaced by legacy.
+    if (stamped.edition !== undefined && !dealsEdition(registry[stamped.game], stamped.game, stamped.edition)) refuse('game', {reason: 'Edition unavailable'})
+    if (!clientSupportsEdition(parseClientEditions(ask?.supports?.editions), stamped.edition)) refuse('upgrade', {need: 'edition:' + stamped.edition})
     if (stamped.lassoBoard !== undefined && (!isLassoBoard(stamped.lassoBoard) || ask?.supports?.lasso !== LASSO_RECEIPT)) {
       refuse('upgrade', {need: 'lasso:' + LASSO_RECEIPT})
     }
@@ -273,8 +283,29 @@ export function createEngine(o: EngineOptions) {
     if (!dailyClientSupports(parseClientDailyRevs(ask?.supports?.daily), rev)) refuse('upgrade', {need: 'daily:' + rev})
     return {dailyRev: rev}
   }
+  // Gameplay editions. Casual kinds follow the registry and the client; ranked kinds only the configured schedule.
+  const editionDays = o.editionSchedule ? editionSchedule(o.editionSchedule) : NO_EDITIONS
+  if (overlapsNobodyDaily(editionDays, days)) throw new RangeError('edition schedule overlaps the Nobody Daily revision')
+  const rankedEditions: EditionSchedule = Object.freeze(editionDays.filter(e =>
+    dealsEdition(registry[EDITION_GAME[e.edition]], EDITION_GAME[e.edition], e.edition)))
+  if (rankedEditions.length < editionDays.length) o.onError?.(new Error('Edition scheduled that the registry cannot deal: ' +
+    editionDays.filter(e => !rankedEditions.includes(e)).map(e => e.edition + '@' + e.from + '/' + e.until).join(',')))
+  /** Endless and duels: the edition for a client that can play it, legacy for one that cannot. Never a refusal. */
+  const casualEdition = (game: GameId, variant: string | null, ask: any): {edition?: PlayEdition} => {
+    const entry = registry[game], edition = offeredEdition(entry, game)
+    if (!edition || variant !== null && !entry?.editionVariants?.test(variant)) return {}
+    return clientSupportsEdition(parseClientEditions(ask?.supports?.editions), edition) ? {edition} : {}
+  }
+  /** Daily (by board day), War and raids (by day of issue): the scheduled edition, refused before anything is written. */
+  const rankedEdition = (game: GameId, day: string, ask: any): {edition?: PlayEdition} => {
+    const edition = editionOn(editionDays, game, day)
+    if (!edition) return {}
+    if (!dealsEdition(registry[game], game, edition)) refuse('game', {reason: 'Edition unavailable'})
+    if (!clientSupportsEdition(parseClientEditions(ask?.supports?.editions), edition)) refuse('upgrade', {need: 'edition:' + edition})
+    return {edition}
+  }
   /** What the registry deals and replays a ticket from: its own stamps and, for a Daily, its board day. */
-  const dealOf = (t: TicketRow) => ({...t, day: t.kind === 'daily' ? t.day : null, dailyRev: t.dailyRev ?? null})
+  const dealOf = (t: TicketRow) => ({...t, day: t.kind === 'daily' ? t.day : null, dailyRev: t.dailyRev ?? null, edition: t.edition ?? null})
   const id = (n: number) => Array.from({length: n}, () => alphabet[Math.floor(random() * alphabet.length)]).join('')
   const seed32 = () => Math.floor(random() * 4294967296) >>> 0
 
@@ -322,9 +353,9 @@ export function createEngine(o: EngineOptions) {
   }
 
   // ---------------------------------------------------------------- rounds
-  function variantOf(game: GameId, mode: Mode, v: unknown): string | null {
+  function variantOf(game: GameId, mode: Mode, v: unknown, ask: unknown): string | null {
     if (v === undefined || v === null) return null
-    if (typeof v !== 'string' || !registry[game]?.variants?.test(v)) bad()
+    if (typeof v !== 'string' || (!registry[game]?.variants?.test(v) && !casualEdition(game, v, ask).edition)) bad()
     return v === 'calm' && mode !== 'endless' ? null : v     // untimed play is never ranked
   }
   function row(ask: any, user: string, kind: TicketRow['kind'], game: GameId, mode: Mode, seed: number, difficulty: Difficulty,
@@ -339,13 +370,20 @@ export function createEngine(o: EngineOptions) {
     }
     return ticket
   }
-  /** Frozen counts of earlier accepted answers, the same for everyone dealt with this cutoff. */
-  async function snapshotFor(locale: Locale, cutoffMs: number): Promise<NobodySnapshot> {
+  /** Frozen counts of earlier accepted answers, the same for everyone dealt with this cutoff. An edition counts only
+   * its own answers, stored under its prefix and checked against its own roster; legacy never sees them. */
+  async function snapshotFor(locale: Locale, cutoffMs: number, edition?: string): Promise<NobodySnapshot> {
     const raw = await store.counts(locale, cutoffMs), day = utcDate(cutoffMs)
+    const prefix = edition === undefined ? undefined : COUNT_PREFIX[edition as PlayEdition]
+    if (edition !== undefined && (!prefix || !dealsEdition(registry.nobody, 'nobody', edition) || !registry.nobody?.editionRoster))
+      throw new RangeError('unknown_edition')
     const counts: Record<string, Record<string, number>> = {}
-    for (const [prompt, tally] of Object.entries(raw)) {
-      let roster: Set<string>
-      try { roster = new Set(reviewedRoster(prompt, locale, day).map(a => a.qid)) } catch { continue }
+    for (const [key, tally] of Object.entries(raw)) {
+      let roster: Set<string>, prompt = key
+      const own = Object.values(COUNT_PREFIX).some(p => key.startsWith(p!))
+      if (prefix ? !key.startsWith(prefix) : own) continue
+      if (prefix) prompt = key.slice(prefix.length)
+      try { roster = new Set((prefix ? registry.nobody!.editionRoster!(prompt) : reviewedRoster(prompt, locale, day)).map(a => a.qid)) } catch { continue }
       const kept = Object.entries(tally).filter(([qid, n]) => roster.has(qid) && Number.isSafeInteger(n) && n > 0)
       if (kept.length) counts[prompt] = Object.fromEntries(kept)
     }
@@ -354,14 +392,15 @@ export function createEngine(o: EngineOptions) {
   async function ticketFor(t: TicketRow): Promise<Ticket> {
     const entry = registry[t.game]
     let snapshot: NobodySnapshot | undefined
-    if (entry?.snapshot && t.cutoffMs !== null) snapshot = (deal(entry, dealOf(t), await snapshotFor(t.locale, t.cutoffMs)) as NobodyRound).snapshot
+    if (entry?.snapshot && t.cutoffMs !== null) snapshot = (deal(entry, dealOf(t), await snapshotFor(t.locale, t.cutoffMs, t.edition)) as NobodyRound).snapshot
     return {key: t.key, kind: t.kind, id: t.game, mode: t.mode, seed: t.seed, difficulty: t.difficulty, locale: t.locale,
       ...(t.variant ? {variant: t.variant} : {}), ...(typeof t.meta?.target === 'number' ? {target: t.meta.target} : {}),
       ...(typeof t.meta?.hex === 'number' ? {hex: t.meta.hex} : {}), ...(t.kind === 'duel' && t.ref ? {duel: t.ref} : {}),
       ...(t.kind === 'daily' ? {day: t.day} : {}), issuedAt: t.issuedAt, expiresAt: t.expiresAt, ...(snapshot ? {snapshot} : {}),
       ...(t.lassoBoard !== undefined ? {lassoBoard: t.lassoBoard} : {}),
       ...(t.scaleRev ? {scaleRev: t.scaleRev as Ticket['scaleRev']} : {}),
-      ...(t.dailyRev !== undefined ? {dailyRev: t.dailyRev as Ticket['dailyRev']} : {})}
+      ...(t.dailyRev !== undefined ? {dailyRev: t.dailyRev as Ticket['dailyRev']} : {}),
+      ...(t.edition !== undefined ? {edition: t.edition as Ticket['edition']} : {})}
   }
   async function start(user: string, ask: any) {
     const game = oneOf(ask.game, ids), mode = oneOf(ask.mode, ['daily', 'endless'] as const), locale = oneOf(ask.locale, locales)
@@ -369,8 +408,13 @@ export function createEngine(o: EngineOptions) {
     const at = now()
     if (mode === 'endless') {
       const level = ask.difficulty === undefined ? 'easy' : oneOf(ask.difficulty, levels)
-      const variant = variantOf(game, mode, ask.variant)
-      const t = row(ask, user, 'endless', game, mode, seed32(), level, locale, variant, at, stamp({game, kind: 'endless', issuedAt: at, variant}, ask))
+      const variant = variantOf(game, mode, ask.variant, ask)
+      const edition = casualEdition(game, variant, ask)
+      const revision = stamp({game, kind: 'endless', issuedAt: at, variant}, ask)
+      const space = (edition.edition || revision.scaleRev === 'sight-1') && registry[game]?.spaceEndless
+      const seed = seed32()
+      const t = row(ask, user, 'endless', game, mode, space ? space(seed, level, locale, ask.recent, variant) : seed, level, locale, variant, at,
+        {...revision, ...edition})
       if (await store.commit({issue: [t]}) !== 'ok') refuse('conflict')
       return {ticket: await ticketFor(t)}
     }
@@ -386,7 +430,7 @@ export function createEngine(o: EngineOptions) {
         return {ticket: await ticketFor(dealt)}
       }
       const t = row(ask, user, 'daily', game, mode, dailySeed(game, day), 'medium', locale, null, at,
-        {...stamp({game, kind: 'daily', day, issuedAt: at}, ask), ...stampDaily(game, day, ask)})
+        {...stamp({game, kind: 'daily', day, issuedAt: at}, ask), ...stampDaily(game, day, ask), ...rankedEdition(game, day, ask)})
       const done = await store.commit({issue: [t]})
       if (done === 'ok') return {ticket: await ticketFor(t)}
       if (done !== 'daily_used') refuse('conflict')
@@ -452,8 +496,10 @@ export function createEngine(o: EngineOptions) {
         if (at > t.expiresAt) throw new Late(t)
         // Time is the server's: from the instant the round was dealt to the receipt of these moves.
         const elapsedMs = at - t.issuedAt
-        if (elapsedMs < 0 || elapsedMs < (entry.floor?.(moves) ?? 0)) refuse('too_fast')
-        const snapshot = entry.snapshot && t.cutoffMs !== null ? await snapshotFor(t.locale, t.cutoffMs) : undefined
+        // An edition stamp this registry does not deal throws before any rule reads the moves: a 500, logged, never scored.
+        if (t.edition !== undefined && !dealsEdition(entry, t.game, t.edition)) throw new RangeError('unknown_edition')
+        if (elapsedMs < 0 || elapsedMs < floorOf(entry, dealOf(t), moves)) refuse('too_fast')
+        const snapshot = entry.snapshot && t.cutoffMs !== null ? await snapshotFor(t.locale, t.cutoffMs, t.edition) : undefined
         // The ticket's own stamped rules, forever. A stamp this build does not know throws here: a 500, logged, never scored.
         // The same for a Daily stamp: a stamp this registry does not declare throws, never scored under other rules.
         if (t.dailyRev !== undefined && !dealsDaily(t.game, t.dailyRev)) throw new RangeError('unknown_revision')
@@ -469,8 +515,8 @@ export function createEngine(o: EngineOptions) {
         if (score === -1) refuse('invalid_moves')
         if (!Number.isInteger(score) || score < 0 || score > 100) refuse('server')
         const out: Finish = {score, elapsedMs}, kept: Record<string, unknown> = {}
-        const said = entry.answers?.(input.round, moves) ?? []
-        if (said.length) tx.batch.answers = said.map(a => ({user, locale: t.locale, prompt: a.prompt, qid: a.qid, at}))
+        const said = answersOf(entry, issued, input.round, moves), prefix = t.edition === undefined ? '' : COUNT_PREFIX[t.edition as PlayEdition] ?? ''
+        if (said.length) tx.batch.answers = said.map(a => ({user, locale: t.locale, prompt: prefix + a.prompt, qid: a.qid, at}))
         const {doc: pdoc, data: player} = await playerOf(user)
         let next = player.war === key ? {...player, war: null} : player     // only this round is closed, not a newer one
         const rdoc = player.realm ? await store.doc('realm', player.realm) : null
@@ -532,16 +578,31 @@ export function createEngine(o: EngineOptions) {
   }
 
   // ---------------------------------------------------------------- reports
-  const shown = (r: ReportRow, today: string): Report => ({id: r.id, prompt: r.prompt, locale: r.locale, text: r.text, day: r.day,
-    status: matchNobody(r.prompt, r.text, r.locale, today) ? 'accepted' : 'pending'})
+  /** The edition's matcher, when this host deals it. */
+  const discovery = () => dealsEdition(registry.nobody, 'nobody', 'discovery-1') && registry.nobody?.editionMatch && registry.nobody.editionRoster
+    ? {match: registry.nobody.editionMatch, roster: registry.nobody.editionRoster} : null
+  const D1 = COUNT_PREFIX['discovery-1']!
+  function shown(r: ReportRow, today: string): Report {
+    if (!r.prompt.startsWith(D1)) return {id: r.id, prompt: r.prompt, locale: r.locale, text: r.text, day: r.day,
+      status: matchNobody(r.prompt, r.text, r.locale, today) ? 'accepted' : 'pending'}
+    const prompt = r.prompt.slice(D1.length), d = discovery()
+    let hit = false
+    try { hit = !!d?.match(prompt, r.text, r.locale) } catch { /* an edition prompt this host no longer knows stays pending */ }
+    return {id: r.id, prompt, locale: r.locale, text: r.text, day: r.day, status: hit ? 'accepted' : 'pending', edition: 'discovery-1'}
+  }
   /** "My answer should count." Collected for the editors, who rule on a finished day the next day. */
   async function report(user: string, ask: any) {
-    const prompt = str(ask.prompt, 64), locale = oneOf(ask.locale, locales), at = now(), day = utcDate(at)
+    const base = str(ask.prompt, 64), locale = oneOf(ask.locale, locales), at = now(), day = utcDate(at)
     const text = typeof ask.text === 'string' ? ask.text.trim() : bad()
-    try { reviewedRoster(prompt, locale, day) } catch { bad() }
+    const edition = ask.edition === undefined ? undefined : ask.edition === 'discovery-1' ? 'discovery-1' : bad()
+    const d = edition ? discovery() : null
+    if (edition && !d) refuse('game', {reason: 'Edition unavailable'})
+    try { d ? d.roster(base) : reviewedRoster(base, locale, day) } catch { bad() }
     const folded = foldNobody(text)
     if (!folded || text.length > MAX_ANSWER || UNSAFE_TEXT.test(text)) bad()
-    if (matchNobody(prompt, text, locale, day)) refuse('rule', {reason: 'Already accepted'})
+    if (d ? d.match(base, text, locale) : matchNobody(base, text, locale, day)) refuse('rule', {reason: 'Already accepted'})
+    // Edition reports are kept under the edition's prompt key, so a legacy prompt of the same name never shares them.
+    const prompt = d ? D1 + base : base
     const mine = await store.reports(user)
     const same = mine.find(r => r.prompt === prompt && r.locale === locale && r.folded === folded)
     if (same) return {report: shown(same, day)}
@@ -641,11 +702,11 @@ export function createEngine(o: EngineOptions) {
             const issued = rule(() => attackTicket(w, user, hex, w.now))
             const target = inspectHex(w, w.players[user].crew, hex).score
             t = row(ask, user, kind, issued.game, 'war', issued.seed, issued.difficulty, locale, null, at,
-              {ref: rdoc.id, meta: {hex, issued, target}, ...stamp({game: issued.game, kind, issuedAt: at}, ask)})
+              {ref: rdoc.id, meta: {hex, issued, target}, ...stamp({game: issued.game, kind, issuedAt: at}, ask), ...rankedEdition(issued.game, utcDate(at), ask)})
           } else {
             rule(() => raid(w, user, hex, 0, w.now))      // refuses unless this is a scouted, standing ruin
             t = row(ask, user, kind, w.tiles[hex].game, 'war', seed32(), 'hard', locale, null, at,
-              {ref: rdoc.id, meta: {hex, target: BOSS}, ...stamp({game: w.tiles[hex].game, kind, issuedAt: at}, ask)})
+              {ref: rdoc.id, meta: {hex, target: BOSS}, ...stamp({game: w.tiles[hex].game, kind, issuedAt: at}, ask), ...rankedEdition(w.tiles[hex].game, utcDate(at), ask)})
           }
           if (!registry[t.game]) return refuse('game')
           tx.batch.issue = [t]
@@ -700,7 +761,7 @@ export function createEngine(o: EngineOptions) {
     const attempt = ask.attempt === undefined ? undefined : str(ask.attempt, 64)
     if (attempt && !/^[a-zA-Z0-9_-]{12,64}$/.test(attempt)) return bad()
     if (!registry[game]) refuse('game')
-    const level = ask.difficulty === undefined ? 'medium' : oneOf(ask.difficulty, levels), variant = variantOf(game, 'duel', ask.variant)
+    const level = ask.difficulty === undefined ? 'medium' : oneOf(ask.difficulty, levels), variant = variantOf(game, 'duel', ask.variant, ask)
     return atomically(async tx => {
       const at = now(), {doc: pdoc, data: player} = await playerOf(user), live: string[] = []
       for (const did of player.duels) {
@@ -721,7 +782,7 @@ export function createEngine(o: EngineOptions) {
         ...(attempt ? {attempt} : {}),
         cutoff: registry[game]?.snapshot ? Date.parse(utcDate(at)) : null, createdAt: at,
         // Stamped once, here. Seats joining or starting later keep it whatever the schedule says by then.
-        ...stamp({game, kind: 'duel', issuedAt: at, createdAt: at, variant}, ask),
+        ...stamp({game, kind: 'duel', issuedAt: at, createdAt: at, variant}, ask), ...casualEdition(game, variant, ask),
         expiresAt: at + (sync ? DUEL_SYNC_MS : DUEL_OPEN_MS), startAt: null, seats: [seatFor(user, locale)], over: false}
       const did = id(12)
       tx.put('duel', did, d, 'code:' + code, null)
@@ -776,7 +837,8 @@ export function createEngine(o: EngineOptions) {
       handOver(d, ask)
       const locale = ask.locale === undefined ? seat.locale : oneOf(ask.locale, locales), rival = d.seats.find(s => s.user !== user)
       const t = row(ask, user, 'duel', d.game, 'duel', d.seed, d.difficulty, locale, d.variant, d.sync ? d.startAt! : at,
-        {ref: ddoc.id, cutoffMs: d.cutoff, meta: !d.sync && rival?.done ? {target: rival.score} : null, ...(d.scaleRev ? {scaleRev: d.scaleRev} : {})})
+        {ref: ddoc.id, cutoffMs: d.cutoff, meta: !d.sync && rival?.done ? {target: rival.score} : null, ...(d.scaleRev ? {scaleRev: d.scaleRev} : {}),
+          ...(d.edition ? {edition: d.edition} : {})})
       const next = {...d, seats: d.seats.map(s => s.user === user ? {...s, locale, key: t.key, due: t.expiresAt} : s)}
       tx.batch.issue = [t]
       tx.put('duel', ddoc.id, next, ddoc.tag, ddoc)
@@ -991,6 +1053,7 @@ export function createEngine(o: EngineOptions) {
   }
 
   // ---------------------------------------------------------------- session
+  const casualOffer: PlayEdition[] = ids.flatMap(g => { const e = offeredEdition(registry[g], g); return e ? [e] : [] })
   async function hello(user: string) {
     const at = now(), {data: player} = await playerOf(user), duels: string[] = []
     const match = player.siege ? await store.doc('siege', player.siege) : null
@@ -1013,6 +1076,8 @@ export function createEngine(o: EngineOptions) {
     return {user, day: utcDate(at), realm: player.realm, siege: seated ? match!.id : null, duels, feed: await store.feedHead(user), wire: WIRE,
       ...(schedule.length ? {scaleSchedule:schedule} : {}),
       ...(offered.length ? {dailySchedule: offered} : {}),
+      ...(casualOffer.length ? {editions: casualOffer} : {}),
+      ...(rankedEditions.length ? {editionSchedule: rankedEditions} : {}),
       ...(verdict ? {siegeResult: verdict} : {}),
       ...(war ? {war} : {})}
   }

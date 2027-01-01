@@ -1,7 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {Image,Platform,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
-import {CLUE_SET,CLUE_VALUES,dealClue,playClue,type ClueAction} from '../packages/game-core/cluefall'
+import {CLUE_SET,CLUE_VALUES,dealClue,playClue,type ClueAction,type ClueDeck} from '../packages/game-core/cluefall'
+import {knowledgeLabel,knowledgeTopic} from '../packages/game-core/clueKnowledge'
 import type {Locale} from '../packages/game-core/common'
 import {chain} from '../packages/game-core/scale'
 import {translate} from './words'
@@ -16,9 +17,18 @@ const terms={
  sr:{name:'Трагови',more:'Нови траг',last:'Одабери слику',next:'Нова загонетка',again:'Нов сет',points:'бод.',right:'Тачно',wrong:'Твој избор'}
 }
 const amber='#FFDC7C',jade='#72F5D7'
-type Props={seed:number,locale:Locale,onExit:()=>void}
+const decks={
+ en:{pictures:'Pics',knowledge:'Quiz',pick:'Pick an answer',answer:'Answer',miss:'Miss',rule:'Each extra clue costs 30 points. A miss scores zero.'},
+ bs:{pictures:'Slike',knowledge:'Kviz',pick:'Odaberi odgovor',answer:'Odgovor',miss:'Netačno',rule:'Novi trag košta 30 bodova. Greška donosi nulu.'},
+ hr:{pictures:'Slike',knowledge:'Kviz',pick:'Odaberi odgovor',answer:'Odgovor',miss:'Netočno',rule:'Novi trag košta 30 bodova. Pogreška donosi nulu.'},
+ sr:{pictures:'Слике',knowledge:'Квиз',pick:'Одабери одговор',answer:'Одговор',miss:'Нетачно',rule:'Нови траг кошта 30 бодова. Грешка доноси нулу.'}
+}
+type Props={seed:number,locale:Locale,onExit:()=>void,initialDeck?:ClueDeck}
 
-export function Cluefall({seed,locale,onExit}:Props){
+export function Cluefall(props:Props){
+ return <Session key={props.seed+'-'+props.initialDeck} {...props}/>
+}
+function Session({seed,locale,onExit,initialDeck='pictures'}:Props){
  const {w,h,large,tap}=useScreen()
  const t=terms[locale],split=w>=550&&h<530
  const width=split?w:Math.min(w,520),height=Math.min(h,920)
@@ -34,29 +44,40 @@ export function Cluefall({seed,locale,onExit}:Props){
  const twoLines=tileW<(large?242:209)
  const labelH=(twoLines?2:1)*Math.ceil(labelSize*(large?1.47:1.28))
  const size=Math.floor(Math.min(tileW-18,tileH-labelH-16,172))
- const [turn,setTurn]=useState(()=>dealClue(seed))
- const current=useRef(turn),changed=useRef(0)
+ const [session,setSession]=useState(()=>({active:initialDeck,pictures:dealClue(seed),knowledge:dealClue(seed,0,0,'knowledge')}))
+ const current=useRef(session),changed=useRef(0)
+ const turn=session[session.active],quiz=session.active==='knowledge',d=decks[locale]
+ function switchTo(active:ClueDeck){
+   if(current.current!==session||active===session.active)return
+   current.current={...session,active}
+   changed.current=0
+   tap('key-card')
+   setSession(current.current)
+ }
  const done=turn.pick!==undefined,number=turn.index%CLUE_SET+1
  const {card,step}=turn
- const word=(id:string)=>translate(locale,chain.find(o=>o.id===id)!.name)
+ const showRule=quiz&&!split&&boardH>=280
+ const smallCopy=tight||quiz&&copy<150
+ const optionH=showRule?tileH-(52+gap)/2:tileH
+ const word=(id:string)=>quiz?knowledgeLabel(id,locale):translate(locale,chain.find(o=>o.id===id)!.name)
  // Reject stale callbacks before they can cross a turn boundary. The two
  // actions sharing the bottom control also ignore a second physical tap.
  function act(action:ClueAction,press=false){
-   if(current.current!==turn)return
+   if(current.current!==session)return
    if(press&&action.type!=='answer'&&Date.now()<changed.current)return
    const next=playClue(turn,action)
    if(next===turn)return
-   current.current=next
+   current.current={...session,[session.active]:next}
    changed.current=press&&action.type!=='answer'?Date.now()+240:0
    tap(action.type==='answer'?next.score?'good-hit':'key-card':action.type==='more'?'key-review':'key-primary')
-   setTurn(next)
+   setSession(current.current)
  }
  useEffect(()=>{
    if(Platform.OS!=='web')return
    const key=(e:KeyboardEvent)=>{
      if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
      const k=e.key.toLowerCase()
-     if(k==='enter'&&e.target instanceof Element&&e.target.closest('[role="button"],button')){
+     if(k==='enter'&&e.target instanceof Element&&e.target.closest('[role="button"]:not([aria-disabled="true"]),button:not(:disabled)')){
        if(e.repeat)e.preventDefault()
        return
      }
@@ -73,24 +94,32 @@ export function Cluefall({seed,locale,onExit}:Props){
  })
  const title=<View style={{...spread,height:header,width:rail}}>
    <Back testID="clue-back" onPress={onExit}/>
-   <View style={{...row,gap:6}}>
-     {(!split||rail>340)&&<T verbatim title size={tight?19:24} color={white}>{t.name}</T>}
-     <T title size={16} color="#C8E9FF">{number}/{CLUE_SET}</T>
+   <View style={{...row,backgroundColor:'#0C2046',borderRadius:15}}>
+     {(['pictures','knowledge'] as const).map(deck=>{
+       const selected=deck===session.active
+       return <Tap key={deck} quiet verbatim selected={selected} testID={'clue-'+deck} label={t.name+' · '+d[deck]}
+         onPress={()=>switchTo(deck)} style={{...center,height:44,width:Math.min(102,(rail-138)/2),borderRadius:15,backgroundColor:selected?jade:'transparent'}}>
+         <T verbatim title size={rail<300?15:17} color={selected?ink:white}>{d[deck]}</T>
+       </Tap>
+     })}
    </View>
-   <View style={{...row,backgroundColor:'#0C2046',borderRadius:18,paddingHorizontal:10,height:34}}>
-     <T title size={16} color={amber} testID="clue-total">{turn.total} / {CLUE_SET*100}</T>
+   <View style={{...row,backgroundColor:'#0C2046',borderRadius:18,paddingHorizontal:6,height:34}}>
+     <T title size={15} color={amber} testID="clue-total">{turn.total}/{CLUE_SET*100}</T>
    </View>
  </View>
  const prompt=<View accessibilityLiveRegion="polite" style={{...center,width:rail,height:copy,paddingHorizontal:tight?7:14,
     borderRadius:tight?18:24,borderWidth:1,borderColor:'#74EBE363',backgroundColor:'#0A2042DD',gap:tight?4:9}}>
    <View style={{...row,gap:8}}>
-     {done?<T verbatim title size={15} style={{flexShrink:1}} color={turn.score?jade:amber}>{word(card.answer)}</T>:
+     <T title size={15} color="#C8E9FF">{number}/{CLUE_SET}</T>
+     {done?<T verbatim title size={15} style={{flexShrink:1}} color={turn.score?jade:amber}>{quiz?(turn.score?t.right:d.miss):word(card.answer)}</T>:
+      quiz?<T verbatim title size={15} style={{flexShrink:1}} color={jade}>{knowledgeTopic(card.answer,locale)}</T>:
       <View style={{...row,gap:7}}>{CLUE_VALUES.map((v,i)=><View key={v} style={{height:9,width:9,transform:[{rotate:'45deg'}],
         backgroundColor:i<=step?amber:'#36537B',borderWidth:1,borderColor:i<=step?'#FFF2BE':'#86A5CD',borderRadius:2}}/>)}</View>}
      <T verbatim title size={tight?17:20} color={amber} testID="clue-value">{turn.score??CLUE_VALUES[step]} {t.points}</T>
    </View>
-   <View testID="clue-line">{!done?<T verbatim size={tight?large?17:20:24} title color={white}>{card.lines[locale][step]}</T>:
-    <T testID="clue-why" verbatim size={tight?15:18} color={white}>{card.why[locale]}</T>}</View>
+   <View testID="clue-line" accessibilityLabel={quiz&&done?d.answer+' · '+word(card.answer)+'. '+card.why[locale]:undefined}>
+    {!done?<T verbatim size={smallCopy?large?17:20:24} title color={white}>{card.lines[locale][step]}</T>:
+    <T testID="clue-why" verbatim size={smallCopy?15:18} color={white}>{card.why[locale]}</T>}</View>
  </View>
  const panel=<View style={{width:boardW,height:boardH,gap}}>
    {[0,2].map(start=><View key={start} style={{...row,gap}}>
@@ -99,30 +128,35 @@ export function Cluefall({seed,locale,onExit}:Props){
      const marker=correct?'✓':wrong?'×':String(start+i+1)
      const name=word(id),rank=correct?t.right:wrong?t.wrong:marker
      const color=correct?'#07584A':wrong?'#86374C':ink
-     return <Tap key={id} testID={'clue-option-'+(start+i)} quiet verbatim label={rank+' · '+name} disabled={done}
+     return <Tap key={turn.index+'-'+id} testID={'clue-option-'+(start+i)} quiet verbatim label={rank+' · '+name} disabled={done}
        onPress={()=>act({type:'answer',id},true)}
-       style={{...center,width:tileW,height:tileH,borderRadius:tight?17:23,backgroundColor:correct?'#069C89':wrong?'#A94F60':'#659BBD',
+       style={{...center,width:tileW,height:optionH,borderRadius:tight?17:23,backgroundColor:correct?'#069C89':wrong?'#A94F60':'#659BBD',
         paddingBottom:4,...(done?{opacity:correct||wrong?1:.62}:{})}}>
        <LinearGradient colors={correct?['#EAFFF4','#92F2D9']:wrong?['#FFF1E5','#FFD3CC']:['#FCFDFF','#CFE8FD']}
-         style={{...center,borderRadius:tight?16:22,width:tileW,height:tileH-4,borderColor:correct?'#4CFFCF':white,borderWidth:1.4}}>
-         <Pic size={size} name={'scale/'+id}/>
-         <View style={{...center,position:'absolute',top:5,left:5,width:24,height:24,borderRadius:12,backgroundColor:correct||wrong?color:'#E1EFFA'}}>
+         style={{...center,borderRadius:tight?16:22,width:tileW,height:optionH-4,borderColor:correct?'#4CFFCF':white,borderWidth:1.4}}>
+         {!quiz&&<Pic size={size} name={'scale/'+id}/>}
+         <View style={{...center,...(quiz?{marginBottom:4}:{position:'absolute' as const,top:5,left:5}),width:24,height:24,borderRadius:12,backgroundColor:correct||wrong?color:'#E1EFFA'}}>
            <T title size={16} color={correct||wrong?white:'#3B6080'}>{marker}</T>
          </View>
-         <View style={{...center,width:tileW-10,height:labelH}}>
-           <T verbatim title size={labelSize} color={color}>{name}</T>
+         <View style={{...center,width:tileW-10,height:quiz?undefined:labelH}}>
+           <T verbatim title size={quiz&&optionH>160?20:labelSize} color={color}>{name}</T>
          </View>
        </LinearGradient>
      </Tap>
     })}
    </View>)}
+   {showRule&&<View style={{...center,width:boardW,height:52}}>
+     <T testID="clue-tip" verbatim size={15} color={done?jade:white}>
+       {done?d.answer+' · '+word(card.answer):d.rule}
+     </T>
+   </View>}
  </View>
- const cta=done?number===CLUE_SET?t.again:t.next:step===2?t.last:t.more+'  ·  '+CLUE_VALUES[step+1]+' '+t.points
+ const cta=done?number===CLUE_SET?t.again:t.next:step===2?quiz?d.pick:t.last:t.more+'  −30  →  '+CLUE_VALUES[step+1]+' '+t.points
  const button=!done&&step===2?<View style={{...center,width:rail,height:foot}}>
    <T verbatim title size={18} color={white}>{cta}</T>
- </View>:<Tap testID={done?'clue-next':'clue-more'} verbatim quiet raised={done} face={done?undefined:'slate'} label={cta}
+ </View>:<Tap key={session.active+'-'+turn.index+'-'+String(done)} testID={done?'clue-next':'clue-more'} verbatim quiet raised={done} face={done?undefined:'slate'} label={cta} hint={done?undefined:d.rule}
    onPress={()=>act({type:done?'next':'more'},true)} style={{width:rail,height:foot}}>
-   <T verbatim title size={tight?17:20} color={done?ink:white}>{cta}</T>
+   <T verbatim title size={rail<300?15:tight?17:20} color={done?ink:white}>{cta}</T>
  </Tap>
  return <View style={{...center,flex:1,backgroundColor:'#0B1D3D'}}>
    <Image accessible={false} fadeDuration={0} source={horizonSource(2,'noon')} style={{...fill,width:w,height:h}}/>

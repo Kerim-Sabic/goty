@@ -1,3 +1,4 @@
+import {knownEdition,type PlayEdition} from './playEdition.ts'
 import {type GameId, type Locale,type Mode,utcDate,points} from './common.ts'
 import {rememberEvicted} from './eventMemory.ts'
 
@@ -10,10 +11,13 @@ export {roles,type Role}
 export const outfits=['Cloudbreak','Emberfall','Frostveil','Sunken Crown','Celestial']
 export const prizeNames=['Emberfall','Frostveil','Sunken Crown']
 export type Stat={count:number,best:number,xp:number,total:number}
-export type Entry={scaleRev?:'sight-1',dailyRev?:'almanac-1',game:GameId,seed:number,mode:Mode,day:string,score:number,ms:number}
+export type Entry={difficulty?:import('./common.ts').Difficulty,locale?:Locale,variant?:string,skills?:import('./instinct.ts').TrialScore[],edition?:PlayEdition,scaleRev?:'sight-1',dailyRev?:'almanac-1',game:GameId,seed:number,mode:Mode,day:string,score:number,ms:number}
 export const blank:Stat={count:0,best:0,xp:0,total:0}
 export type Card={id:string,name:string,art?:string,description?:string}
 export type Save={
+ favourites?:GameId[],
+ instinctPractice?:import('./practiceBook.ts').PracticeBook,
+ editionDays?:Record<string,PlayEdition>
  bridge?:import('./expedition.ts').BridgeBook
  // A free private look. Never mirrored into the paid or public inventory.
  ridgeOutfit?:string
@@ -55,10 +59,12 @@ export function readSettings(raw?:Partial<Save['settings']>):Save['settings']{
  return settings
 }
 /** Opens a Daily on the device. Pass the revision the board is dealt with, so an interrupted start keeps it. */
-export function consumeDaily(s:Save,game:GameId,day=utcDate(),dailyRev?:'almanac-1'):Save{
+export function consumeDaily(s:Save,game:GameId,day=utcDate(),dailyRev?:'almanac-1',edition?:PlayEdition,scaleRev?:'sight-1'):Save{
  const key=day+'/'+game
  if(key in s.daily)throw Error('Daily used')
  const next={...s,daily:{...s.daily,[key]:-1}}
+ if(game==='scale'&&scaleRev==='sight-1')return {...next,scaleDays:{...s.scaleDays,[day]:scaleRev}}
+ if(knownEdition(game,edition))return {...next,editionDays:{...s.editionDays,[key]:edition}}
  return game==='nobody'&&dailyRev==='almanac-1'?recordNobodyDay(next,day,dailyRev):next
 }
 /** The first recorded revision of a day is kept. */
@@ -107,6 +113,7 @@ export function reward(s:Save,entry:Entry,cards:Card[]=[]):Save{
   const key=day+'/'+game
   if(s.daily[key]!==-1)throw Error('Daily not open')
   next.daily={...s.daily,[key]:score}
+  if(knownEdition(game,entry.edition)&&!s.editionDays?.[day+'/'+game])next.editionDays={...s.editionDays,[day+'/'+game]:entry.edition}
   if(game==='scale'&&entry.scaleRev==='sight-1')next.scaleDays={...s.scaleDays,[day]:entry.scaleRev}
   if(game==='nobody'&&entry.dailyRev==='almanac-1'&&s.nobodyDays?.[day]===undefined)next.nobodyDays={...s.nobodyDays,[day]:entry.dailyRev}
   if(!s.settings.calm&&s.lastDaily!==day){

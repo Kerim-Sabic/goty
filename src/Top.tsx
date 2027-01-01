@@ -1,8 +1,9 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {Animated,Image,Modal,Platform,Pressable,ScrollView,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
-import {topMark,topName,topScope,topTurns,topValue,type TopMoves,type TopRound,type TopSide,type TopTurn} from '../packages/game-core/top'
+import {topMark,topName,topScope,topTurns,topValue,type TopFact,type TopMoves,type TopRound,type TopSide,type TopTurn} from '../packages/game-core/top'
 import {topInsight} from '../packages/game-core/topInsight'
+import {compareInsight,compareName,compareSource,compareTurns,compareValue,isCompareRound,type CompareTurn} from '../packages/game-core/compareEdition'
 import {useRoundCues} from './roundCues'
 import type {Locale} from '../packages/game-core/common'
 import type {PlayProps} from './play'
@@ -52,7 +53,18 @@ const sources={
  views:'Wikimedia Pageviews · Wikidata'
 }
 
-function About({round,close}:{round:TopRound,close:()=>void}){
+const editionWords={
+ en:{rules:'Five topics, two picks each. The winner stays for a closer pair. Then both sides change. Each hit earns 10 points. Your first miss ends the run.',
+   fresh:'Pick one. Winner stays once.',closer:'Closer pair',change:'New topic',again:'Same winner?',order:'Earliest first',wins:'Winner'},
+ bs:{rules:'Pet tema, po dva para. Pobjednik ostaje za drugi par s manjom razlikom. Zatim se mijenjaju obje strane. Pogodak nosi 10 bodova. Prva greška završava igru.',
+   fresh:'Pobjednik ostaje još jednom.',closer:'Drugi par',change:'Nova tema',again:'Isti pobjednik?',order:'Od najranijeg',wins:'Pobjednik'},
+ hr:{rules:'Pet tema, po dva para. Pobjednik ostaje za drugi par s manjom razlikom. Zatim se mijenjaju obje strane. Pogodak donosi 10 bodova. Prva pogreška završava igru.',
+   fresh:'Pobjednik ostaje još jednom.',closer:'Drugi par',change:'Nova tema',again:'Isti pobjednik?',order:'Od najranijeg',wins:'Pobjednik'},
+ sr:{rules:'Пет тема, по два пара. Победник остаје за други пар с мањом разликом. Затим се мењају обе стране. Погодак доноси 10 поена. Прва грешка завршава игру.',
+   fresh:'Победник остаје још једном.',closer:'Други пар',change:'Нова тема',again:'Исти победник?',order:'Од најранијег',wins:'Победник'},
+}
+
+function About({round,current,close}:{round:TopRound,current?:CompareTurn,close:()=>void}){
  const {locale,kind}=round
  const {h}=useScreen(),copy=words[locale]
  return <Modal transparent visible onRequestClose={close} animationType="none">
@@ -61,10 +73,11 @@ function About({round,close}:{round:TopRound,close:()=>void}){
        <ScrollView contentContainerStyle={{...center,gap:12,paddingBottom:16}}>
          <Pic name="games/scales" size={Math.min(140,h*.16)}/>
          <T title size={26} color={gold}>{copy.info}</T>
-         <T color={white}>{copy.rules}</T>
-         <T size={16} title color={gold}>{topScope[kind][locale]}</T>
-         {kind==='views'&&<T size={16} color={white}>{copy.pages}</T>}
-         <T size={15} color="#C6E5FF">{sources[kind]}</T>
+         <T verbatim color={white}>{current?editionWords[locale].rules:copy.rules}</T>
+         <T verbatim size={16} title color={gold}>{current?current.panel.scope[locale]:topScope[kind][locale]}</T>
+         {current?<T verbatim size={16} color={white}>{current.panel.detail[locale]}</T>:
+           kind==='views'&&<T size={16} color={white}>{copy.pages}</T>}
+         <T verbatim testID="top-source" size={15} color="#C6E5FF">{current?compareSource(current.panel):sources[kind]}</T>
        </ScrollView>
        <CTA testID="top-close" label={copy.close} onPress={close}/>
      </View>
@@ -121,6 +134,53 @@ function Balance({size,locale,turn,reveal,tilt,choose}:{
  </View>
 }
 
+// Calendar stops show order, never a ratio of years. A closer rematch
+// completes the three-event timeline with the previous, now familiar card.
+function timeline(turn:CompareTurn,prior?:TopTurn){
+ const facts:TopFact[]=[...turn.pair]
+ if(turn.carry!==null&&prior)facts.push(prior.pair[prior.winner===0?1:0])
+ return facts.sort((a,b)=>a.value-b.value)
+}
+
+function Lesson({turn,prior,locale,stageW,stageH,text}:{
+ turn:CompareTurn,prior?:TopTurn,locale:Locale,stageW:number,stageH:number,text:string
+}){
+ const {large}=useScreen()
+ const width=Math.min(348,stageW-14)
+ const compact=stageH<216
+ const size=compact?15:large?18:16
+ const peak=turn.panel.unit==='g'?100:turn.pair[turn.winner].value
+ const time=turn.panel.unit==='year'
+ const valueW=Math.min(width*.41,110)
+ return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+   style={{position:'absolute',bottom:compact?1:stageH<280?5:12,width,height:compact?44:56,
+     backgroundColor:'#0C203A',borderRadius:15,borderWidth:1,borderColor:'#36577C',...row,paddingHorizontal:8}}>
+   {time?<View testID="top-insight" style={{...row,flex:1}}>
+     {timeline(turn,prior).map((f,i)=><React.Fragment key={f.qid}>
+       {i>0&&<T verbatim color={gold} size={15} style={{fontSize:size}}>→</T>}
+       <View testID={'top-date-'+i} style={{...center,flex:1}}>
+         <T verbatim title color={i===0?mint:slate} size={15} style={{fontSize:15,lineHeight:18}}>{topMark(f,locale)}</T>
+         <T verbatim title color={i===0?mint:white} size={size} style={{fontSize:size,lineHeight:size+3}}>{String(f.value)}</T>
+       </View>
+     </React.Fragment>)}
+   </View>:<>
+     <View testID="top-ruler" style={{flex:1,gap:compact?0:2}}>
+       {sides.map(s=>{
+         const f=turn.pair[s],color=s===turn.winner?mint:slate
+         return <View key={s} style={{...row,gap:5}}>
+           <T verbatim title color={color} size={15} style={{width:28,fontSize:15,lineHeight:19}}>{topMark(f,locale)}</T>
+           <View style={{flex:1,height:8,backgroundColor:'#294565',borderRadius:4}}>
+             <View testID={'top-bar-'+s} style={{width:`${100*f.value/peak}%`,height:8,borderRadius:4,backgroundColor:color}}/>
+           </View>
+         </View>
+       })}
+     </View>
+     <T verbatim title testID="top-insight" size={size} color={mint}
+       style={{width:valueW,fontSize:Math.min(size+2,(valueW-8)/(.65*text.length))}}>{text}</T>
+   </>}
+ </View>
+}
+
 function Play({round,exit,finish,progress,target}:Props){
  const {w,h,large}=useScreen()
  const cues=useRoundCues()
@@ -132,8 +192,12 @@ function Play({round,exit,finish,progress,target}:Props){
  const revealedAt=useRef(0)
  const pending=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
  React.useLayoutEffect(()=>()=>clearTimeout(pending.current),[])
- const turns=useMemo(()=>topTurns(round),[round])
+ const turns=useMemo<(TopTurn|CompareTurn)[]>(()=>isCompareRound(round)?compareTurns(round):topTurns(round),[round])
  const turn=turns[index],reveal=picks.length>index
+ const current='panel' in turn?turn:undefined
+ const stageCopy=editionWords[locale]
+ const prior=turns[index-1]
+ const carry=current?current.carry:prior?.winner??null
  const correct=reveal&&turn.winner===picks[index]
  const end=reveal&&(!correct||index===9)
  const points=(index+Number(correct))*10
@@ -190,22 +254,31 @@ function Play({round,exit,finish,progress,target}:Props){
  const header=split?56:(small?148:h<766?164:181)+(large?16:0)
  const stageH=Math.max(0,h-header-(split?22:controls))
  const size=Math.max(0,Math.min(stageW-4,(stageH-(split?4:10))/1.16))
- const info=topScope[kind][locale]
- const showScope=info.length*(large?9:7.7)>w-2*margin-27?info.replace(' · ','\n'):info
+ const info=current?current.panel.scope[locale]:topScope[kind][locale]
+ const question=current?current.panel.question[locale]:copy[kind]
+ const showScope=info.length*(large?(current?9.8:9):7.7)>w-2*margin-27?info.replace(' · ','\n'):info
  const bg=Math.max(stageW,Math.min(1.63*stageW,h*.94))
  const skyY=header+stageH*.45-bg*.395
  const fade=header+stageH*.28
- const questionSize=split?(w<650?19:22):(small||narrow)?(copy[kind].length>22?21:23):copy[kind].length>25?24:29
- const insight=reveal?topInsight(kind,turn,locale):null
- const difference=reveal||index===0?turn.gap:turns[index-1].gap
+ const questionSize=split?(w<650?19:22):(small||narrow)?(question.length>22?21:23):question.length>(current?19:25)?24:29
+ const insight=reveal?(current?compareInsight(current,locale):topInsight(kind,turn,locale)):null
+ const difference=reveal||carry===null?turn.gap:prior.gap
  const unit=kind==='birth'?({en:' yr',bs:' god.',hr:' god.',sr:' год.'})[locale]:''
- const diff=(topValue(kind,difference)+unit).replaceAll(' ','\u00A0')
- const gapLabel=reveal&&kind==='views'?{en:'Views',bs:'Pregledi',hr:'Pregledi',sr:'Прегледи'}[locale]:copy.gap
- const amount=reveal&&kind==='views'?'+'+diff:diff
+ const formatted=(n:number)=>current?compareValue(current.panel,n,locale):topValue(kind,n)
+ const nameOf=(f:TopFact)=>current?compareName(f,locale):topName(f,locale)
+ const diff=(current?compareValue(current.panel,difference,locale,true):topValue(kind,difference)+unit).replaceAll(' ','\u00A0')
+ const views=!current&&reveal&&kind==='views'
+ const gapLabel=views?{en:'Views',bs:'Pregledi',hr:'Pregledi',sr:'Прегледи'}[locale]:copy.gap
+ const amount=views?'+'+diff:current&&!reveal?diff.replace('≈',''):diff
  const splitGap=(gapLabel.length+3+amount.length)*(large?9.6:8.3)>cardW
  const gapText=gapLabel+(reveal?(splitGap?'\n':' · '):' < ')+amount
- const tip=target!==undefined?copy.target+' '+target:copy.tip
- const action=end?copy.result:copy.next
+ const tip=target!==undefined?copy.target+' '+target:current?(carry===null?stageCopy.fresh:stageCopy.again):copy.tip
+ const action=end?copy.result:current?(carry===null?stageCopy.closer:stageCopy.change):copy.next
+ const runnerUp=turn.pair[turn.winner===0?1:0]
+ const spokenLesson=current&&reveal?(current.panel.unit==='year'?
+   [stageCopy.order,...timeline(current,prior).map(f=>nameOf(f)+' '+f.value)].join(', '):
+   [nameOf(runnerUp),formatted(runnerUp.value),insight?.text].join(' · ')):insight?.text
+ const spokenWinner=(current?stageCopy.wins+' · ':'')+nameOf(turn.pair[turn.winner])
  const back=<Tap testID="top-back" label={copy.back} onPress={exit} style={{width:68,justifyContent:'center',marginLeft:-5}}><ArrowFace/></Tap>
  const score=<View style={{...center,width:68}}>
          <T verbatim size={15} color={slate} style={{lineHeight:20}}>{{en:'Score',bs:'Bodovi',hr:'Bodovi',sr:'Поени'}[locale]}</T>
@@ -213,12 +286,12 @@ function Play({round,exit,finish,progress,target}:Props){
        </View>
  const meter=<View style={{...row,gap:9,height:small?21:28}}>
        <View style={{...row,flex:1,gap:4}}>
-         {turns.map((t,i)=><View key={i} style={{height:8,flex:1,borderRadius:4,
+         {turns.map((t,i)=><View key={i} style={{height:8,flex:1,borderRadius:4,marginLeft:current&&i>0&&i%2===0?5:0,
            backgroundColor:i<picks.length?(picks[i]===t.winner?mint:'#FF9789'):i===index?'#FFF1BA':'#36577C'}}/>)}
        </View>
        <T title size={16} color={gold}>{(index+1)+' / 10'}</T>
      </View>
- const prompt=<T testID="top-question" title color={white} size={questionSize} lines={2} style={{fontSize:questionSize*(large?1.09:1),lineHeight:Math.round(questionSize*(large?1.26:1.15)),textShadowColor:navy,textShadowRadius:4,textShadowOffset:{width:0,height:2}}}>{copy[kind]}</T>
+ const prompt=<T testID="top-question" verbatim title color={white} size={questionSize} lines={2} style={{fontSize:questionSize*(large?1.09:1),lineHeight:Math.round(questionSize*(large?1.26:1.15)),textShadowColor:navy,textShadowRadius:4,textShadowOffset:{width:0,height:2}}}>{question}</T>
  return <View style={{flex:1,backgroundColor:navy,overflow:'hidden'}}>
    <View pointerEvents="none" style={{...fill,width:stageW,overflow:'hidden'}}>
      <Pic name="realm/sky/meridian" size={bg} style={{position:'absolute',height:bg*2.164,top:skyY,left:split?(stageW-bg)*.5:w*.5-bg*.31}}/>
@@ -227,12 +300,12 @@ function Play({round,exit,finish,progress,target}:Props){
    </View>
    {split?<View style={{...spread,height:header,paddingHorizontal:12,backgroundColor:navy}}>
      {back}
-     <Tap testID="top-info" label={copy[kind]+' · '+info+' · '+copy.info} onPress={()=>show(true)}
+     <Tap testID="top-info" verbatim label={question+' · '+info+' · '+copy.info} onPress={()=>show(true)}
        style={{flex:1,justifyContent:'center',alignSelf:'stretch'}}>
        <View style={{...row,gap:8}}>
          <View style={{...center,flexShrink:1}}>
            {prompt}
-           <T testID="top-scope" size={15} color={slate} style={{lineHeight:21}}>{info}</T>
+           <T verbatim testID="top-scope" size={15} color={slate} style={{lineHeight:21}}>{info}</T>
          </View>
          <IconFace size={30}><T title color={white} size={15}>i</T></IconFace>
        </View>
@@ -247,9 +320,9 @@ function Play({round,exit,finish,progress,target}:Props){
      {meter}
      <View style={{...center,flex:1,paddingTop:small?2:9}}>
        {prompt}
-       <Tap label={copy.info+' · '+info} testID="top-info" onPress={()=>show(true)} style={{...center,alignSelf:'stretch'}}>
+       <Tap label={copy.info+' · '+info} verbatim testID="top-info" onPress={()=>show(true)} style={{...center,alignSelf:'stretch'}}>
          <View style={{...row,gap:7}}>
-           <T testID="top-scope" size={15} color={slate} style={{flexShrink:1,lineHeight:large?20:18}}>{showScope}</T>
+           <T verbatim testID="top-scope" size={15} color={slate} style={{flexShrink:1,lineHeight:large?20:18}}>{showScope}</T>
            <IconFace size={small?26:28}>
              <T title color={white} size={15} style={{fontSize:15,lineHeight:17}}>i</T>
            </IconFace>
@@ -261,26 +334,27 @@ function Play({round,exit,finish,progress,target}:Props){
    {split&&<View style={{paddingHorizontal:10,backgroundColor:navy,height:22}}>{meter}</View>}
    <View style={{...center,height:stageH,overflow:'hidden'}}>
      <View style={{height:size*1.14}}>
-       <Balance turn={turn} tilt={insight?.tilt??0} reveal={reveal} locale={locale} size={size} choose={choose}/>
+       <Balance key={current?.topic} turn={turn} tilt={insight?.tilt??0} reveal={reveal} locale={locale} size={size} choose={choose}/>
      </View>
-     {insight&&<View pointerEvents="none" style={{position:'absolute',bottom:split?2:small?6:16,...center,
+     {insight&&(current?<Lesson turn={current} prior={prior} locale={locale} stageW={stageW} stageH={stageH} text={insight.text}/>:
+     <View pointerEvents="none" style={{position:'absolute',bottom:split?2:small?6:16,...center,
        backgroundColor:'#101E39FA',borderRadius:16,maxWidth:stageW-8,paddingHorizontal:10,paddingVertical:5}}>
        <T testID="top-insight" verbatim title size={split||small?15:18} color={mint}
          style={{fontSize:Math.min((split||small?15:18)*(large?1.16:1),(stageW-28)/(.59*insight.text.length))}}>{insight.text}</T>
-     </View>}
+     </View>)}
    </View>
    </View>
    <View style={{height:controls,paddingHorizontal:margin,gap,
      ...(split?{position:'absolute',right:0,top:header+(h-header-controls)/2,width:panel}:null)}}>
      <View style={{...row,gap:10,alignItems:'stretch'}}>
        {sides.map(side=>{
-         const fact=turn.pair[side],name=topName(fact,locale)
+         const fact=turn.pair[side],name=nameOf(fact)
          // Permit a syllable break in the one 16-letter Cyrillic word on
          // narrow cards. Keep the spoken name and the Atlas unmodified.
          const display=cardW<173?name.replace('Централноафричка','Централно\u00ADафричка'):name
-         const known=reveal||(index>0&&turns[index-1].winner===side)
+         const known=reveal||carry===side
          const won=reveal&&turn.winner===side
-         const value=topValue(kind,fact.value)
+         const value=formatted(fact.value)
          const label=name+(known?' · '+value:'')
          const size=name.length>21?16:name.length>15?18:name.length>10?20:24
          const longest=Math.max(...name.split(' ').map(n=>n.length))
@@ -306,22 +380,22 @@ function Play({round,exit,finish,progress,target}:Props){
      </View>
      {reveal?<View style={{...spread,gap:10}}>
        <View style={{flex:1,...center}} accessible accessibilityLiveRegion="polite"
-         accessibilityLabel={[(correct?copy.right+' +10':copy.wrong),topName(turn.pair[turn.winner],locale),topValue(kind,turn.pair[turn.winner].value),gapText,insight?.text].join('. ')}>
+         accessibilityLabel={[(correct?copy.right+' +10':copy.wrong),spokenWinner,formatted(turn.pair[turn.winner].value),gapText,spokenLesson].join('. ')}>
          <T testID="top-feedback" verbatim title size={narrow?17:20} style={{lineHeight:23}} color={correct?'#62F6BF':'#FF9789'}>{correct?copy.right+' +10':copy.wrong}</T>
          <T verbatim testID="top-gap" size={15} color={slate} style={{lineHeight:19}}>{gapText}</T>
        </View>
-       <Tap quiet face="gold" testID="top-next" label={action} onPress={next} style={{width:cardW,minHeight:58,paddingHorizontal:12}}>
+       <Tap quiet verbatim face="gold" testID="top-next" label={action} onPress={next} style={{width:cardW,minHeight:58,paddingHorizontal:12}}>
          <T title verbatim color={ink} lines={1} style={{fontSize:Math.min(large?24:22,(cardW-26)/(action.length*.62))}}>{action}</T>
        </Tap>
      </View>:<View style={{...center,height:62,gap:3}}>
-       <T title color={ivory} size={narrow?18:20}>{tip}</T>
-       {index>0&&<T color={white} size={16}>{gapText}</T>}
+       <T verbatim title color={ivory} size={narrow?18:20}>{tip}</T>
+       {carry!==null&&<T verbatim color={white} size={16}>{gapText}</T>}
      </View>}
    </View>
-   {about&&<About round={round} close={()=>show(false)}/>}
+   {about&&<About round={round} current={current} close={()=>show(false)}/>}
  </View>
 }
 
 export function Top(props:Props){
- return <Play key={[props.round.seed,props.round.mode,props.round.difficulty,props.round.locale].join('/')} {...props}/>
+ return <Play key={[props.round.version,props.round.seed,props.round.mode,props.round.difficulty,props.round.locale].join('/')} {...props}/>
 }

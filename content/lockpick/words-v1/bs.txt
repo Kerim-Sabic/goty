@@ -1,0 +1,92 @@
+# Lockpick words-1, Bosnian (bs). Ijekavian standard, Latin script. lj, nj and dž are one dial each.
+# Original curation for Witlands words-1, 2027-01-01. Not copied from any word list.
+# Reference checks: none online; authored from general knowledge of standard Bosnian usage.
+# Native review pending before release. Sections come from a draft placed by dial count.
+
+[answer5]
+burek ćevap somun kahva čorba sarma ajvar gulaš halva lokum
+kolač torta šećer biber kifla mrkva kupus tikva šljiva višnja
+limun badem hurma kakao sirup kečap sudžuk ćufte dolma pilav
+mango šipak kokos sezam cimet celer ječam heljda džezva ibrik
+kazan sofra šerpa tanjir lonac flaša tegla mačka krava kokoš
+patka guska jelen ptica vrana golub labud galeb pčela zmija
+šaran štuka dabar vidra tigar zebra lasta čaplja kobra bizon
+panda koala ždral fazan ćurka štene prase mazga hrčak skuša
+losos sunce zemlja vatra oblak magla oluja talas potok obala
+plaža kamen trava grana hrast bukva breza javor palma gljiva
+behar lišće glina blato pepeo iskra komet izvor vrelo kanjon
+jesen jutro večer vrata ormar lampa tavan bašta kamin kvaka
+fioka tepih ćilim slika korpa kofer brava lokot bunar česma
+klupa lopta kocka lutka balon čekić ekser cigla dugme sahat
+sapun četka češalj konac ranac pegla metla kanta vedro lanac
+ekran paket vreća točak šator udica torba kaput jakna šešir
+čizma suknja pamuk svila papir pismo knjiga kreda tabla marka
+kruna pehar zvono bubanj truba frula harfa radio avion čamac
+jedro veslo sidro mreža škola pošta banka hotel muzej toranj
+dućan hamam cesta ulica sokak bazen tunel zamak kiosk kvart
+majka tetka rođak momak princ junak vitez pekar kuhar ljekar
+zubar pilot vozač ribar lovac kovač pisac čuvar igrač seljak
+zidar klaun crven zelen bijel veseo topao bogat šaren lijep
+velik malen visok nizak širok mekan kiseo gorak svjež mokar
+dobar miran žedan zdrav težak lagan tanak oštar jasan taman
+drven dubok nježan divan petak minut ritam slovo priča bajka
+odmor izlet oblik ljubav sreća snaga pamet tajna šifra ideja
+merak biser rubin safir zlato novac jezik glava sport tenis
+strah
+
+[answer4]
+tava čaša šolja hljeb grah riža supa pita keks voće
+žito dunja dinja kivi jaje kora sova roda orao soko
+koza ovca žaba mrav buba pauk foka tuna srna lama
+deva slon kuna tvor pile tele janje zora kiša nebo
+duga rosa mraz grom otok more brdo šuma polje ljeto
+zima ruža lala lipa jela vrba slap bara munja kuća
+soba krov stol brod auto mapa vaza boca kesa igla
+kapa kaiš ključ ćebe krpa sito mlin kolo vuna park
+most grad selo kula luka kino beba baka djed brat
+otac drug gost vila zmaj kralj mlad star plav tvrd
+slan čist drag gust skup boja ples igra broj šala
+nada ruka noga kosa srce lice prst koža
+
+[guess5]
+vrsta grupa pravo zakon narod misao briga vlast kazna firma
+naime kakav takav zašto danas sutra jučer kasno često nikad
+ovdje nešto ništa svaki jedan dvije sedam devet deset drugi
+treći zadnji mnogo dosta skoro odmah lahko dobro tačno možda
+jedva iznad ispod pored prema preko desno nazad prije dakle
+nekad njegov jesti imati znati stati zvati brati prati učiti
+spati sjati tkati slati stvar život posao način stanje lakat
+mozak pluća podne ponoć mutan ravan prljav tužan čudan stran
+debeo kasni stari
+
+[guess4]
+tema plan sila čiji tamo gdje kada zato ipak samo
+šest osam prvi malo više manje brzo loše kroz vani
+gore dolje opet sada onda tada zbog radi iako nego
+kako neki svud kamo onaj ovaj tvoj svoj sama sami
+piti biti dati čuti vući peći reći moći doći šiti
+naći sići poći list cvat kraj glas usta duša vrat
+leđa grlo kost pola slab spor uzak vruć rani mali
+
+[proper]
+bosna tuzla bihać drina sava igman amir amra emir edin
+lejla alma adna kenan haris dino dina selma emina mirza
+tarik
+
+[offensive]
+pička kurac jebem govno sranje kurva drolja peder debil idiot
+stoka prdac sisa seks droga pivo vino
+
+[inflected]
+čemu kome kojim svega nama vama njima meni tebi sebi
+ovim onim ljudi knjige kuće ribe ruže mačke krave ptice
+djeca braća pišem čitam idem jedem pijem radim igram hodam
+trčim vidim čujem vode sunca mora grada sela škole ključa
+kruha hljeba ruku nogu
+
+[regional]
+jaran raja ćale stara keva haver šurla baja fino ćejf
+bašča
+
+[challenging]
+belaj kavga kuluk zulum akšam sabah amidža dajdža

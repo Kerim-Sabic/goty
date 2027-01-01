@@ -1,11 +1,14 @@
 import {seedFor,shuffle} from './common.ts'
 import {clueCards,type ClueCard} from './clueCards.ts'
+import {knowledgeDraw} from './clueKnowledge.ts'
 
 // A private, untimed practice session. No ranked GameId, receipts or save fields.
 export const CLUE_VALUES=[100,70,40] as const
 export const CLUE_SET=3
 export type ClueStep=0|1|2
+export type ClueDeck='pictures'|'knowledge'
 export type ClueTurn=Readonly<{
+ deck?:'knowledge',
  seed:number,index:number,card:ClueCard,options:readonly string[],step:ClueStep,
  pick?:string,score?:number,total:number
 }>
@@ -50,10 +53,12 @@ function assignments(seed:number,book:number){
 function order(seed:number,cycle:number){
  return shuffle(clueCards,seedFor('cluefall-1',seed,cycle))
 }
-export function dealClue(seed:number,index=0,total=0):ClueTurn{
+export function dealClue(seed:number,index=0,total=0,deck:ClueDeck='pictures'):ClueTurn{
  if(!Number.isSafeInteger(seed)||seed<0||seed>0xffffffff||
     !Number.isSafeInteger(index)||index<0||!Number.isInteger(total)||
     total<0||total>100*(index%CLUE_SET))throw new RangeError('Invalid practice position')
+ if(deck==='knowledge')return {seed,index,total,step:0,deck,...knowledgeDraw(seed,index)}
+ if(deck!=='pictures')throw new RangeError('Unknown clue deck')
  const size=clueCards.length,cycle=Math.floor(index/size)
  const cards=order(seed,cycle)
  if(cycle&&cards[0]===order(seed,cycle-1)[size-1])[cards[0],cards[1]]=[cards[1],cards[0]]
@@ -69,7 +74,7 @@ export function playClue(turn:ClueTurn,action:ClueAction):ClueTurn{
  if(turn.pick!==undefined){
   if(action.type!=='next')return turn
   const next=turn.index+1
-  return dealClue(turn.seed,next,next%CLUE_SET===0?0:turn.total)
+  return dealClue(turn.seed,next,next%CLUE_SET===0?0:turn.total,turn.deck)
  }
  if(action.type==='more'&&turn.step<2)return {...turn,step:turn.step===0?1:2}
  if(action.type!=='answer'||!turn.options.includes(action.id))return turn

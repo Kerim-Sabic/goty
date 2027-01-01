@@ -1,9 +1,11 @@
+import {playableEdition} from '../packages/game-core/currentPlay.ts'
 // A short device-only journal of unconfirmed server tickets. Never store
 // auth tokens, player IDs, scores, purchases, generated boards or raw free text.
 import {ids,seedFor} from '../packages/game-core/common.ts'
 import {isLassoBoard,lassoBoard} from '../packages/game-core/lassoReceipt.ts'
 import {playableDaily} from '../packages/game-core/dailyRevision.ts'
-import {nobodyResult,type NobodyMoves} from '../packages/game-core/nobody.ts'
+import {sessionResult as nobodyResult} from '../packages/game-core/answerSession.ts'
+import {type NobodyMoves} from '../packages/game-core/nobody.ts'
 import type {Finished,Ticket} from './Arcade'
 
 type IssuedTicket=Ticket&{key:string,kind:NonNullable<Ticket['kind']>}
@@ -17,7 +19,7 @@ function validTicket(t:Ticket):t is IssuedTicket{
    !['en','bs','hr','sr'].includes(t.locale)||!['easy','medium','hard'].includes(t.difficulty)||
    !Number.isSafeInteger(t.seed)||t.challenge||t.archive||t.visit||t.incompatible||
    t.lassoBoard!==undefined&&(t.id!=='lasso'||!isLassoBoard(t.lassoBoard))||
-   t.scaleRev!==undefined&&(t.id!=='scale'||t.scaleRev!=='sight-1')||!playableDaily(t))return false
+   t.scaleRev!==undefined&&(t.id!=='scale'||t.scaleRev!=='sight-1')||!playableDaily(t)||!playableEdition(t))return false
  if(t.kind==='daily'||t.kind==='endless')return t.mode===t.kind&&t.target===undefined&&
    t.duel===undefined&&t.hex===undefined&&(t.kind==='daily'?typeof t.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(t.day):t.day===undefined)
  // A late retry may recover a verdict the host already recorded. Do not

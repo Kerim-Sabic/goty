@@ -13,6 +13,7 @@ import type {Building, Phrase, World} from '../packages/game-core/world.ts'
 // Public looks (op look.set and the look fields below) are optional on both sides, so the number stays.
 // To Scale revisions (supports, scaleRev, 'upgrade') are optional too: an old client sends no supports and
 // is refused only while a revision is scheduled. Daily revisions (supports.daily, dailyRev, dailySchedule) likewise.
+// Gameplay editions (supports.editions, edition, editions, editionSchedule) likewise: without supports a client gets legacy.
 export const WIRE = 2
 
 /** The hero and outfit a player lets others see: {role, skin} and nothing else. A missing look means the
@@ -49,11 +50,17 @@ export type Ticket = {
   /** Daily rules this Daily was stamped with at issue, from the UTC day of its board. Absent: legacy. Deal it
    * by this stamp alone, never by today's schedule. A stamp the client does not know must not be played. */
   dailyRev?: import('../packages/game-core/dailyRevision.ts').DailyRev
+  /** Gameplay edition this round was stamped with at issue (a duel round: at the duel's creation). Absent: legacy.
+   * Deal and draw it by this stamp alone (packages/game-core/playEdition.ts). A stamp the client does not know must not
+   * be played. Never together with dailyRev or scaleRev. */
+  edition?: import('../packages/game-core/playEdition.ts').PlayEdition
 }
 
 /** What a client build can play, sent on any ask. Capabilities only: the server alone picks the rules.
  * A To Scale ticket or duel stamped with a revision missing here is refused with 'upgrade'. */
-export type Supports = {supports?: {scale?: string[], daily?: string[], lasso?: string}}
+export type Supports = {supports?: {scale?: string[], daily?: string[], lasso?: string,
+  /** Gameplay editions this build deals and draws: CLIENT_EDITIONS from playEdition.ts. */
+  editions?: string[]}}
 
 export type Me = {id: string, crew: number, banners: number, scouts: number}
 /** A capture as everybody in the realm may see it: the hex, the crew that took it, and what its captor wore
@@ -74,6 +81,9 @@ export type Duel = {
   id: string, code: string, game: GameId, difficulty: Difficulty, variant?: string, sync: boolean
   /** To Scale rules stamped when the duel was created. Absent: legacy. Every seat's ticket carries the same. */
   scaleRev?: 'sight-1'
+  /** Gameplay edition stamped when the duel was created. Absent: legacy. Every seat's ticket carries the same;
+   * a client that cannot play it is refused 'upgrade' on join, ready and start. */
+  edition?: import('../packages/game-core/playEdition.ts').PlayEdition
   state: 'open' | 'ready' | 'live' | 'done'
   /** Synchronous duels only: both rounds are timed from this server instant. */
   startAt: number | null
@@ -107,16 +117,19 @@ export type Match = {
 }
 
 export type Feed = {id: number, at: number, type: 'war' | 'duel' | 'siege' | 'report', data: Record<string, unknown>}
-export type Report = {id: string, prompt: string, locale: Locale, text: string, day: string, status: 'pending' | 'accepted'}
+export type Report = {id: string, prompt: string, locale: Locale, text: string, day: string, status: 'pending' | 'accepted',
+  /** Set for a report about an edition's prompt. Absent: the legacy prompt. */
+  edition?: import('../packages/game-core/playEdition.ts').PlayEdition}
 export type DailyGame = {state: 'open' | 'started' | 'done', score?: number}
 
 export type Ask = Supports & (
   | {op: 'hello'}
   | {op: 'sync', after: number}
   | {op: 'daily.status'}
-  | {op: 'round.start', game: GameId, mode: 'daily' | 'endless', locale: Locale, difficulty?: Difficulty, variant?: string}
+  | {op: 'round.start', recent?: string[], game: GameId, mode: 'daily' | 'endless', locale: Locale, difficulty?: Difficulty, variant?: string}
   | {op: 'round.finish', key: string, moves: unknown, as?: string}
-  | {op: 'round.report', prompt: string, text: string, locale: Locale}
+  /** edition: the report is about a prompt of that edition (only 'discovery-1'), judged by its own matcher. */
+  | {op: 'round.report', prompt: string, text: string, locale: Locale, edition?: import('../packages/game-core/playEdition.ts').PlayEdition}
   | {op: 'reports.mine'}
   | {op: 'war.join', crew?: number, as?: string}
   | {op: 'war.state', v?: number, day?: string, hour?: number, as?: string}
@@ -157,6 +170,10 @@ export type Answers = {
     scaleSchedule?: import('../packages/game-core/scaleRevision.ts').ScaleSchedule
     /** Daily revisions this host deals, when they apply (until is exclusive). Absent while none is scheduled. */
     dailySchedule?: import('../packages/game-core/dailyRevision.ts').DailySchedule
+    /** Editions this host deals in new Endless rounds and duels for a client that declared them. Absent while none. */
+    editions?: import('../packages/game-core/playEdition.ts').PlayEdition[]
+    /** When editions apply to Daily, War and raids (until is exclusive), only those this host deals. Absent while none. */
+    editionSchedule?: import('../packages/game-core/playEdition.ts').EditionSchedule
     user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number
     /** A completed seat for up to a day, until siege.leave or the next match. */
     siegeResult?: string
@@ -213,7 +230,7 @@ export const errors = [
   'duel',          // unknown, full or finished duel
   'match',         // unknown match, or not seated in it
   'limit',         // daily report allowance used
-  'upgrade',       // this build cannot play the rules this round needs, see need (for example 'scale:sight-1' or 'daily:almanac-1')
+  'upgrade',       // this build cannot play the rules this round needs, see need (for example 'scale:sight-1', 'daily:almanac-1' or 'edition:words-1')
 ] as const
 export type Fault = typeof errors[number]
 

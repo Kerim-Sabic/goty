@@ -1,3 +1,4 @@
+import {readPracticeBook} from './practiceBook.ts'
 import {validBook,wornKeeper} from './expedition.ts'
 import {roles,readSettings,atlasCards,type Save} from './progress.ts'
 import {ids} from './common.ts'
@@ -86,6 +87,7 @@ export function publicBackup<T extends Copy>(j:T):T{
  const choice=chosen(j.save),save={...mirrorRights({...j.save,...choice},[]),...choice}
  const copy={...j,save:{...save,settings:{...readSettings(save.settings),alerts:false}}}
  // Event memory travels with the history it completes, in the sanitized shape only.
+ if(save.instinctPractice!==undefined)copy.save.instinctPractice=readPracticeBook(save.instinctPractice)
  const eventMemory=readEventMemory(save)
  if(eventMemory)copy.save.eventMemory=eventMemory
  else Reflect.deleteProperty(copy.save,'eventMemory')

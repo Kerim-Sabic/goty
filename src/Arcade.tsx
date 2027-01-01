@@ -1,3 +1,13 @@
+import {compareEdition} from '../packages/game-core/compareEdition'
+import {linkEdition} from '../packages/game-core/linkEdition'
+import {wordEdition} from '../packages/game-core/wordEdition'
+import {canCoachLine} from '../packages/game-core/lineCoach'
+import {atlasRegions,atlasEdition} from '../packages/game-core/atlasEdition'
+import {instinct} from '../packages/game-core/instinct'
+import {Instinct} from './Instinct'
+import {playableEdition} from '../packages/game-core/currentPlay'
+import {editionParam,type PlayEdition} from '../packages/game-core/playEdition'
+import {dealDiscovery,discovery} from '../packages/game-core/rare'
 import React,{useEffect,useRef,useState} from 'react'
 import {Image,Platform,View} from 'react-native'
 import {Asset} from 'expo-asset'
@@ -31,7 +41,7 @@ import {art} from './art'
 import {translate} from './words'
 
 export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
-export type Ticket={lassoBoard?:string,issuedAt?:number,expiresAt?:number,incompatible?:boolean,dailyRev?:'almanac-1',scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
+export type Ticket={edition?:PlayEdition,lassoBoard?:string,issuedAt?:number,expiresAt?:number,incompatible?:boolean,dailyRev?:'almanac-1',scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  touchdown:{game:touchdown,Screen:Touchdown},
@@ -56,6 +66,15 @@ export function parseTicket(query:URLSearchParams):Ticket|undefined{
   mode:value('mode',['daily','endless','duel','war'],'endless'),
   locale:value('locale',['en','bs','hr','sr'],'en'),
   variant:query.get('variant')||undefined,challenge:true}
+ if(query.has('edition')){
+    const edition=editionParam(id,query.get('edition'))
+    const t={...parsed,edition}
+    if(!edition||['edition','game','seed','mode','locale','difficulty'].some(k=>query.getAll(k).length!==1)||
+       query.has('dailyRev')||query.has('scaleRev')||query.getAll('day').length>1||query.getAll('variant').length>1||
+       query.get('seed')!==String(seed)||t.mode!==query.get('mode')||t.locale!==query.get('locale')||
+       t.difficulty!==query.get('difficulty')||!playableEdition(t))return {...parsed,incompatible:true}
+    return t
+ }
  if(!query.has('dailyRev'))return parsed
  const stamped={...parsed,dailyRev:'almanac-1' as const}
  const keys=['game','seed','day','mode','difficulty','dailyRev']
@@ -69,19 +88,33 @@ export function parseTicket(query:URLSearchParams):Ticket|undefined{
 export function replayVariant(id:GameId,variant?:string){
  if(!variant)return
  if(id==='nobody'&&variant==='day'||id==='lockpick'&&variant==='four')return variant
+ if(id==='touchdown'&&atlasRegions.some(x=>x===variant))return variant
  if(id==='line'&&/^(5x5|6x6|7x7)$/.test(variant))return variant
  if(variant==='calm'&&['line','lasso','perfect'].includes(id))return variant
+}
+function revisedGame(t:Ticket):Plugin<any,any>|undefined{
+ if(t.edition==='links-1')return linkEdition
+ if(t.edition==='compare-1')return compareEdition
+ if(t.edition==='words-1')return wordEdition
+ if(t.edition==='atlas-1')return atlasEdition
+ if(t.edition==='instinct-1')return instinct
+ if(t.edition==='discovery-1')return discovery
 }
 export function generateRound(ticket:Ticket){
  const {id,seed,difficulty,locale,mode,variant}=ticket
  if(ticket.lassoBoard!==undefined&&(id!=='lasso'||!isLassoBoard(ticket.lassoBoard)))return
- if(!playableDaily(ticket))return
+ if(!playableDaily(ticket)||!playableEdition(ticket)||ticket.incompatible)return
+ if(ticket.edition==='compare-1')return compareEdition.generate(seed,difficulty,locale,mode)
+ if(ticket.edition==='words-1')return wordEdition.generate(seed,difficulty,locale,mode,variant,ticket.day)
+ if(ticket.edition==='atlas-1')return atlasEdition.generate(seed,difficulty,locale,mode,variant)
+ if(ticket.edition==='instinct-1')return instinct.generate(seed,difficulty,locale,mode,variant)
+ if(ticket.edition==='discovery-1')return dealDiscovery(ticket,ticket.snapshot)
  if(ticket.scaleRev!=null)return dealScale(ticket)
  if(usesScalePractice(ticket))return scalePractice.generate(seed,difficulty,locale,mode)
  if(id==='scale'&&variant&&/^step-[0-6]$/.test(variant))return newComparison(+variant.slice(-1),seed,difficulty,mode)
  if(id==='nobody')return dealNobody(ticket,ticket.snapshot)
  if(id==='lasso'){
-   const round=lasso.generate(seed,difficulty,locale,mode,variant)
+   const round=(ticket.edition==='links-1'?linkEdition:lasso).generate(seed,difficulty,locale,mode,variant)
    return ticket.lassoBoard===undefined||ticket.lassoBoard===lassoBoard(round)?round:undefined
  }
  if(id==='line')return line.generate(seed,difficulty,locale,mode,variant)
@@ -95,7 +128,7 @@ export function resumeSubmission({ticket,moves,elapsedMs}:import('./finishQueue'
  try{
    const round=generateRound(ticket)
    if(ticket.id==='lasso'&&(!round||!matchesLassoBoard(round,ticket.lassoBoard,(moves as {board?:unknown})?.board)))return
-   const game=ticket.scaleRev==='sight-1'?sightScale:games[ticket.id]!.game
+   const game=revisedGame(ticket)??(ticket.scaleRev==='sight-1'?sightScale:games[ticket.id]!.game)
    if(round&&game.validate({round,moves,elapsedMs}))return {ticket,moves,elapsedMs,round,score:0}
  }catch{}
 }
@@ -131,13 +164,13 @@ function warmReplay(id:GameId){
 export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(count:number)=>void,ticket:Ticket,exit:()=>void,complete:(result:Finished)=>void,report?:(prompt:string,text:string)=>void}){
  const [started]=useState(Date.now)
  useEffect(()=>{
-  if(ticket.mode==='endless'&&!ticket.archive&&!ticket.visit)return warmReplay(ticket.id)
+  if(!ticket.edition&&ticket.mode==='endless'&&!ticket.archive&&!ticket.visit)return warmReplay(ticket.id)
  },[ticket.mode,ticket.archive,ticket.visit,ticket.id])
  const [round]=useState(()=>{
    if(ticket.incompatible||!resolveScale(ticket).ok)return
    try{return generateRound(ticket)}catch(error){
      // Refuse a damaged or incompatible calendar snapshot before play.
-     if(ticket.dailyRev||ticket.lassoBoard)return
+     if(ticket.edition||ticket.dailyRev||ticket.lassoBoard)return
      throw error
    }
  })
@@ -145,8 +178,8 @@ export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(c
  const {game:legacy,Screen:original}=games[ticket.id]!
  const sight=ticket.id==='scale'&&ticket.scaleRev==='sight-1'
  const practice=sight||usesScalePractice(ticket)
- const Screen=practice?SightScale:original
- const game=sight?sightScale:practice?scalePractice:legacy
+ const Screen=ticket.edition==='instinct-1'?Instinct:practice?SightScale:original
+ const game=revisedGame(ticket)??(sight?sightScale:practice?scalePractice:legacy)
  const [error,fail]=useState(false)
  function finish(moves:any){
   if(locked.current)return
@@ -165,5 +198,5 @@ export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(c
  const localEncore=ticket.id==='nobody'&&ticket.mode==='endless'&&ticket.key===undefined&&
    !ticket.challenge&&!ticket.visit&&!ticket.archive&&!ticket.kind&&!ticket.duel&&ticket.target===undefined&&
    ticket.hex===undefined&&!ticket.snapshot&&ticket.issuedAt===undefined&&ticket.expiresAt===undefined
- return <Screen {...ticket} {...(ticket.id==='nobody'?{localEncore}:{})} round={round} startedAt={started} finish={finish} progress={progress} report={report} exit={exit}/>
+ return <Screen {...ticket} {...(ticket.id==='line'?{localCoach:canCoachLine(ticket)}:{})} {...(ticket.id==='nobody'?{localEncore}:{})} round={round} startedAt={started} finish={finish} progress={progress} report={report} exit={exit}/>
 }

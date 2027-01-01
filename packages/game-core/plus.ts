@@ -1,3 +1,4 @@
+import {editionSchedule,editionOn,knownEdition,type EditionSchedule} from './playEdition.ts'
 import {revisionOn,OFF,type ScaleSchedule} from './scaleRevision.ts'
 import {NO_DAILY_REVS,dailyRevisionOn,dailySchedule as checkedDaily,knownDailyRev,type DailySchedule} from './dailyRevision.ts'
 import {dailySeed,ids,utcDate,type GameId} from './common.ts'
@@ -23,7 +24,7 @@ export function archiveMonth(save:Save,offset=0,now=Date.now()){
 }
 
 /** Preserve Daily generation. Callers must bypass Daily consumption and settlement. */
-export function archiveRound(save:Save,game:GameId,day:string,now=Date.now(),schedule:ScaleSchedule=OFF,dailySchedule:DailySchedule=NO_DAILY_REVS){
+export function archiveRound(save:Save,game:GameId,day:string,now=Date.now(),schedule:ScaleSchedule=OFF,dailySchedule:DailySchedule=NO_DAILY_REVS,editions:EditionSchedule=[]){
   if(!hasPlus(save)||!ids.includes(game)||typeof day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(day))return
   const stamp=Date.parse(day+'T00:00:00Z')
   if(!Number.isFinite(stamp)||utcDate(stamp)!==day||stamp<launch||!(stamp+dayMs<=now&&Number.isFinite(now)))return
@@ -35,7 +36,12 @@ export function archiveRound(save:Save,game:GameId,day:string,now=Date.now(),sch
   const recorded=game==='nobody'?save.nobodyDays?.[day]:undefined
   if(recorded!==undefined&&!knownDailyRev(recorded))return
   const dailyRev=game!=='nobody'?undefined:recorded??(save.daily?.[day+'/nobody']==null?dailyRevisionOn(hostSchedule(dailySchedule),game,day):undefined)
-  return {...(rev?{scaleRev:rev}:{}),...(dailyRev?{dailyRev}:{}),id:game,day,mode:'daily',difficulty:'medium',seed:dailySeed(game,day),locale:save.locale,archive:true,unranked:true} as const
+  let edition=save.editionDays?.[day+'/'+game]
+  if(edition===undefined&&!dailyRev&&save.daily?.[day+'/'+game]==null){
+   try{edition=editionOn(editionSchedule(editions),game,day)}catch{ /* unknown host configuration */ }
+  }
+  if(edition!==undefined&&(!knownEdition(game,edition)||dailyRev||rev))return
+  return {...(edition?{edition}:{}),...(rev?{scaleRev:rev}:{}),...(dailyRev?{dailyRev}:{}),id:game,day,mode:'daily',difficulty:'medium',seed:dailySeed(game,day),locale:save.locale,archive:true,unranked:true} as const
 }
 
 /** A schedule from the host is data: anything malformed counts as none. */

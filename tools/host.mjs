@@ -7,6 +7,8 @@ import {randomUUID} from 'node:crypto'
 import {coding,encoded,staticPolicy,fileTag,notModified} from './webTransfer.mjs'
 import {resolve,sep,extname} from 'node:path'
 import {readDailySchedule} from '../packages/game-core/dailyRevision.ts'
+import {readEditionSchedule} from '../packages/game-core/playEdition.ts'
+import {localSchedule} from '../packages/game-core/currentPlay.ts'
 import {readScaleSchedule} from '../packages/game-core/scaleRevision.ts'
 import {createRooms} from '../server/rooms.ts'
 import {createCrossings} from '../server/crossing.ts'
@@ -17,8 +19,11 @@ const root=await realpath(resolve(process.argv[2]||'dist'))
 const auto=process.argv[3]==='auto'
 let port=auto?8150:Number(process.argv[3]||8150)
 if(!Number.isSafeInteger(port)||port<1024||port>65535)throw Error('Invalid port')
-const scaleSchedule=readScaleSchedule(process.env)
-const local=createLocal({scaleSchedule,dailySchedule:readDailySchedule(process.env)}),rooms=createRooms({looks:local.looks,scaleSchedule}),gifts=createGifts({local}),crossings=createCrossings({local})
+const scaleSchedule=readScaleSchedule({SCALE_REV_SCHEDULE:process.env.SCALE_REV_SCHEDULE??'sight-1@2027-01-01'})
+const dailySchedule=readDailySchedule(process.env)
+const editionSchedule=process.env.PLAY_EDITION_SCHEDULE!==undefined?readEditionSchedule(process.env):
+  localSchedule.filter(e=>e.edition!=='discovery-1'||!dailySchedule.length)
+const local=createLocal({scaleSchedule,dailySchedule,editionSchedule}),rooms=createRooms({looks:local.looks,scaleSchedule}),gifts=createGifts({local}),crossings=createCrossings({local})
 let origin='http://127.0.0.1:'+port
 const types={'.webp':'image/webp','.ico':'image/x-icon','.html':'text/html;charset=UTF-8','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.wasm':'application/wasm','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2'}
 let cookie='witlands_play_'+port

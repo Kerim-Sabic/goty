@@ -1,8 +1,12 @@
+import {compareCards,isCompareRound} from '../packages/game-core/compareEdition'
+import {atlasCards as destinationCards,isAtlasRound} from '../packages/game-core/atlasEdition'
+import {instinctScores} from '../packages/game-core/instinct'
 import {createWorld,joinCrew,advance,nextSeason,attackTicket,finishRound,settleAttack,scout,raid,type World} from '../packages/game-core/world'
 import {settleSeason} from '../packages/game-core/achievements'
 import {opponents,tickPractice} from '../packages/game-core/practice'
 import {seedFor,utcDate,type GameId} from '../packages/game-core/common'
-import {nobodyResult,type NobodyMoves} from '../packages/game-core/nobody'
+import {sessionResult as nobodyResult} from '../packages/game-core/answerSession.ts'
+import {type NobodyMoves} from '../packages/game-core/nobody'
 import {touchdownCards} from '../packages/game-core/touchdown'
 import {topCards} from '../packages/game-core/top'
 import {lassoView,type LassoRound} from '../packages/game-core/lasso'
@@ -52,8 +56,8 @@ export function loadJourney(){
  })
 }
 export function discoveries({ticket,round,moves}:Finished):Card[]{
- if(ticket.id==='touchdown')return touchdownCards(round,moves)
- if(ticket.id==='top')return topCards(round,moves)
+ if(ticket.id==='touchdown')return isAtlasRound(round)?destinationCards(round,moves):touchdownCards(round,moves)
+ if(ticket.id==='top')return isCompareRound(round)?compareCards(round,moves):topCards(round,moves)
  if(ticket.id==='lasso'){
    const r=round as LassoRound
    return (lassoView(r,moves.pulls)?.bundled??[]).map(i=>{
@@ -77,7 +81,9 @@ export type Pending={kind:'boss'|'attack',id:number,issued?:ReturnType<typeof at
 export function conclude(j:Journey,r:Finished,pending?:Pending,day=utcDate(),now=Date.now()){
  const {ticket,score}=r
  const mode=ticket.challenge?'duel':ticket.mode
- const save=reward(j.save,{game:ticket.id,score,mode,seed:ticket.seed,ms:r.elapsedMs,day},discoveries(r))
+ const save=reward(j.save,{game:ticket.id,score,mode,seed:ticket.seed,ms:r.elapsedMs,day,
+   ...(ticket.edition==='instinct-1'?{skills:instinctScores(r.round,r.moves)}:{}),
+   ...(ticket.edition?{edition:ticket.edition,difficulty:ticket.difficulty,locale:ticket.locale,...(ticket.variant?{variant:ticket.variant}:{})}:{}),...(ticket.scaleRev?{scaleRev:ticket.scaleRev}:{})},discoveries(r))
  let w=current(worldOf(j),now),message='',taken=false
  w=finishRound(w,local,w.now)
  if(pending){
@@ -100,5 +106,5 @@ export function dispute(ticket:Ticket,prompt:string,text:string){
  if(ticket.id!=='nobody')return
  const key='witlands.disputes.1'
  const queue=JSON.parse(localStorage.getItem(key)??'[]')
- localStorage.setItem(key,JSON.stringify([...queue.slice(-499),{prompt,text,locale:ticket.locale,time:Date.now()}]))
+ localStorage.setItem(key,JSON.stringify([...queue.slice(-499),{prompt,text,locale:ticket.locale,time:Date.now(),...(ticket.edition?{edition:ticket.edition}:{})}]))
 }

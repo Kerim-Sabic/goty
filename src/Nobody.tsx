@@ -1,9 +1,14 @@
+import highlights from '../content/nobody/discovery/highlights.json'
+import notes from '../content/nobody/discovery/windows.json'
 import React,{useEffect,useRef,useState} from 'react'
 import {Keyboard,Modal,Platform,Pressable,ScrollView,View} from 'react-native'
 
-import {nobodyPanel,nobodyResult,PRIOR_WEIGHT,PROMPT_MS,type NobodyMove,type NobodyMoves,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
+import {DISCOVERY,decide,discoveryRoster} from '../packages/game-core/rare'
+import {rareCopy,rarity} from './rareCopy'
+import {sessionPanel as nobodyPanel,sessionResult as nobodyResult,sessionOffer} from '../packages/game-core/answerSession'
+import {PRIOR_WEIGHT,PROMPT_MS,type NobodyMove,type NobodyMoves,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
 import type {PlayProps} from './play'
-import {resolveNobody,type NobodySuggestion} from '../packages/game-core/nobodyForms'
+import {type NobodySuggestion} from '../packages/game-core/nobodyForms'
 import {Arena,AnswerEntry,handText} from './Arena'
 import {center,CTA,fill,gold,Pic,row,spread,T,Tap,useScreen,white} from './ui'
 
@@ -89,9 +94,11 @@ function About({strings:s,sample,cutoff,clock,close}:{strings:Strings,sample:num
  </Modal>
 }
 
-function Missed({result,s,locale}:{result:NobodyResult,s:Strings,locale:NobodyRound['locale']}){
+function Missed({result,s,locale,tier,note,field}:{field?:Pick<typeof notes[number],'source'|'note'>,tier?:string,note?:string,result:NobodyResult,s:Strings,locale:NobodyRound['locale']}){
  const {w,h,large}=useScreen()
  const compact=h<735,short=h<440
+ const [expanded,show]=useState(false)
+ const read={en:'Field note',bs:'Bilješka',hr:'Bilješka',sr:'Белешка'}[locale]
  return <ScrollView testID="nobody-missed" style={{flexGrow:0,flexShrink:1}} keyboardShouldPersistTaps="handled">
    <View style={{...spread,paddingHorizontal:7,paddingBottom:4}}>
     <T size={compact?16:18} title color={white}>{s.missed}</T>
@@ -100,6 +107,23 @@ function Missed({result,s,locale}:{result:NobodyResult,s:Strings,locale:NobodyRo
      <Pic name="icons/hand" size={20}/>
     </View>
    </View>
+   {tier&&result.pick&&<View testID="discovery-tier" style={{...row,borderRadius:10,backgroundColor:'#12465A',gap:7,paddingVertical:3}}>
+     <Pic name="icons/map" size={21}/>
+     <T verbatim title color={gold} size={16}>{tier}</T>
+     <T verbatim color={white} size={15}>100 − {result.pick.hands} = {result.score}</T>
+   </View>}
+   {!!note&&<T verbatim color="#D6F5FD" size={15}>{note}</T>}
+   {field&&field.note[locale]!==note&&<Tap label={read} verbatim testID="discovery-note" onPress={()=>show(!expanded)}
+    style={{backgroundColor:'#173555',borderRadius:8,paddingHorizontal:10,marginVertical:3,minHeight:44,justifyContent:'center'}}>
+    <View style={{...spread}}>
+     <T verbatim color="#88F4D0" size={15}>{read}</T>
+     <T verbatim color="#88F4D0" size={18}>{expanded?'−':'+'}</T>
+    </View>
+    {expanded&&<View style={{gap:5,paddingBottom:6}}>
+      <T verbatim color={white} size={16} testID="discovery-fact" style={{textAlign:'left'}}>{field.note[locale]}</T>
+      <T verbatim color="#BBD7F2" size={13} style={{textAlign:'left'}}>{field.source.split('/')[2]}</T>
+    </View>}
+   </Tap>}
    {result.missed.map(({qid,name,hands},i)=>
     <View accessible accessibilityLabel={name+', '+s.estimateLabel+' '+handText(hands,locale)} key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:short?5:9,gap:short?7:14,borderRadius:7,
      minHeight:compact?20:23,backgroundColor:i%2===0?'#112E50':'transparent'}}>
@@ -119,7 +143,10 @@ function Advance({label,disabled,onPress}:{label:string,disabled:boolean,onPress
 function Play({round,report,progress,variant,exit,finish,localEncore,target,mode:ticketMode}:Props){
  const {tap,calm,reduced}=useScreen()
  const {ids,locale,mode}=round
- const s=copy[locale]
+ const newRules=round.version===DISCOVERY
+ const label=rareCopy(locale)
+ const s=newRules?{...copy[locale],try:label.try,base:label.basis,estimate:label.idea,
+   weight:label.weight,rules:label.rules,missed:label.more}:copy[locale]
  const [index,step]=useState(0),[result,reveal]=useState<NobodyResult|null>(null)
  const [canAdvance,allowAdvance]=useState(false)
  const optional=ticketMode==='endless'&&target===undefined&&!progress&&allowsEncore(round,localEncore)
@@ -161,7 +188,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    const ms=spent()
    if(!calm&&remaining()<=0){pass();return}
    if(offered.current)return
-   const seen=resolveNobody(id,value,locale,round.day)
+   const seen=sessionOffer(round,index,value)
    if(seen.kind==='form'||seen.kind==='choose'){
      // Ask before committing. The clock keeps running; the reply commits a list name.
      offered.current=seen.options;propose(seen.options);tap('button')
@@ -175,7 +202,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    offered.current=null;propose(null)
    reject(value);change('');mark(false);sent.current=false
    if(!calm){
-     lost.current+=MISS_MS
+     if(!newRules)lost.current+=MISS_MS
      if(remaining()<=0){pass();return}
      showClock(Math.ceil(remaining()/1000))
    }
@@ -289,7 +316,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
      :[choice(offer[0],s.yes,s.yesLabel(offer[0].name),'yes',true),choice(offer[0],s.no,s.noLabel,'no',false)]}
  </View>:undefined
  const feedback=ask??(!!miss&&!result?<View accessibilityLiveRegion="polite" aria-live="polite" style={{...row,gap:7,flex:1}}>
-   <T testID="nobody-retry-hint" color="#FFC5B7" size={15} lines={3} style={{flexShrink:1}}>{flagged?s.flagged:s.try+(calm?'':w<355||w>=550?'\n−2s':' −2s')}</T>
+   <T testID="nobody-retry-hint" color="#FFC5B7" size={15} lines={3} style={{flexShrink:1}}>{flagged?s.flagged:newRules&&decide(id,miss,locale).kind==='ambiguous'?label.ambiguous:s.try+(calm||newRules?'':w<355||w>=550?'\n−2s':' −2s')}</T>
    {flag}
  </View>:undefined)
  const answer=result?.pick?(result.corrected||matched?s.corrected+' · ':'')+result.pick.name:s.miss
@@ -299,8 +326,10 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
     noAnswer={result&&!result.pick?(calm?'skip':'timeout'):undefined}
     clock={time(seconds)} question={panel.question} feedback={feedback} answer={answer}
     dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
-    announce={result?[answer,result.pick&&s.estimateLabel+' '+handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
-    {result?<><Missed result={result} s={s} locale={locale}/>
+    announce={result?[answer,newRules&&result.pick&&rarity(locale,result.score),result.pick&&s.estimateLabel+' '+handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
+    {result?<><Missed key={id} result={result} s={s} locale={locale} field={newRules?highlights.find(n=>n.qid===result.pick?.qid)??notes.find(n=>n.id===id):undefined}
+      tier={newRules&&result.pick?rarity(locale,result.score):undefined}
+      note={newRules&&result.pick?discoveryRoster(id).find(x=>x.qid===result.pick?.qid)?.note?.[locale]:undefined}/>
      {optional?<View style={{...row,gap:7}}>
        <Tap face="blue" verbatim label={encoreCopy[locale].title} testID="encore-open" disabled={!canAdvance} onPress={()=>open(true)} style={{flex:1,minHeight:48}}>
         <T verbatim title size={16} color={white}>{encoreCopy[locale].title}</T>

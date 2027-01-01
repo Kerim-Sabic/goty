@@ -1,0 +1,93 @@
+# Lockpick words-1, Croatian (hr). Ijekavian standard, Latin script. lj, nj and dž are one dial each.
+# Original curation for Witlands words-1, 2027-01-01. Not copied from any word list.
+# Reference checks: none online; authored from general knowledge of standard Croatian usage.
+# Native review pending before release. Sections come from a draft placed by dial count.
+
+[answer5]
+ćevap burek sarma ajvar gulaš halva lokum kolač torta šećer
+papar kifla mrkva kupus tikva šljiva višnja limun badem hurma
+kakao sirup kečap pilav mango šipak kokos sezam cimet celer
+ječam heljda lonac tegla žlica tanjur pršut šunka vrhnje rižot
+perec obrok kopar menta cikla kotao orada mačka krava kokoš
+patka guska jelen ptica vrana golub labud galeb pčela zmija
+šaran štuka dabar vidra tigar zebra lasta čaplja kobra bizon
+panda koala ždral fazan štene prase mazga hrčak skuša losos
+lignja dagnja vepar sokol svinja sunce zemlja vatra oblak magla
+oluja potok obala plaža kamen trava grana hrast bukva breza
+javor palma gljiva lišće glina blato pepeo iskra komet izvor
+vrelo kanjon jesen jutro večer uvala zaljev špilja lovor vrata
+ormar lampa tavan kamin kvaka tepih slika kofer brava lokot
+bunar klupa lopta kocka lutka balon čekić čavao vijak cigla
+sapun četka češalj konac metla kanta vedro lanac ekran paket
+vreća kotač šator udica torba kaput jakna šešir čizma suknja
+pamuk svila papir pismo knjiga kreda ploča marka kruna pehar
+zvono bubanj truba frula harfa radio avion čamac jedro veslo
+sidro mreža barka hlače remen tipka zasun žezlo rukav pojas
+karta škola pošta banka hotel muzej toranj dućan cesta ulica
+bazen tunel kiosk kvart vrtić majka tetka rođak momak princ
+junak vitez pekar kuhar zubar pilot vozač ribar lovac kovač
+pisac čuvar igrač seljak zidar klaun sudac crven zelen bijel
+veseo topao bogat šaren lijep velik malen visok nizak širok
+mekan kiseo gorak svjež mokar dobar miran žedan zdrav težak
+lagan tanak oštar jasan taman dubok nježan divan petak ritam
+slovo priča bajka odmor izlet oblik ljubav sreća snaga pamet
+tajna šifra ideja utrka biser rubin safir zlato novac jezik
+glava sport tenis strah riječ
+
+[answer4]
+kava kruh juha tava čaša riža grah pita keks voće
+žito dunja dinja kivi jaje kora sova roda orao koza
+ovca žaba mrav buba pauk foka tuna srna lama deva
+slon kuna tvor pile tele janje riba zora kiša nebo
+duga rosa mraz grom otok more brdo šuma polje ljeto
+zima ruža lala lipa jela vrba slap bara munja zrak
+gumb kuća soba krov stol brod auto vaza boca igla
+kapa ključ deka krpa sito mlin kolo vuna vlak park
+most grad selo kula luka kino beba baka djed brat
+otac gost vila zmaj kralj teta mlad star plav tvrd
+slan čist drag gust skup ples igra broj šala nada
+ruka noga kosa srce lice prst koža
+
+[guess5]
+zašto danas sutra jučer kasno često nikad ovdje nešto ništa
+svaki jedan dvije sedam devet deset drugi treći zadnji mnogo
+dosta skoro odmah dobro točno možda jedva iznad ispod pored
+prema preko desno nazad prije dakle nekad jesti imati znati
+stati zvati brati prati učiti spati slati stvar život posao
+način stanje lakat mozak pluća podne ponoć vrsta grupa pravo
+zakon narod misao briga vlast kazna firma naime kakav takav
+uopće istok zapad
+
+[guess4]
+lako tamo gdje kada zato ipak samo šest osam prvi
+malo više manje brzo loše kroz vani gore dolje opet
+sada onda tada zbog radi iako nego kako neki kamo
+onaj ovaj tvoj svoj piti biti dati čuti vući peći
+reći moći doći šiti naći poći list kraj glas usta
+vrat leđa grlo kost pola slab spor uzak vruć mali
+tema plan sila
+
+[proper]
+split zadar pula hvar brač istra drava sava ivan marko
+petar maja nina tomo ante mate jure mario ivana marta
+petra josip
+
+[offensive]
+pička pizda kurac jebem govno sranje kurva drolja peder debil
+idiot stoka prdac sisa seks droga pivo vino šupak
+
+[inflected]
+knjige kuće ribe ruže mačke krave ptice djeca braća pišem
+čitam idem jedem pijem radim igram hodam trčim vidim čujem
+vode sunca mora grada sela škole ključa kruha ruku nogu
+ljudi nama vama meni tebi sebi svega kome čemu
+
+[regional]
+fioka korpa pegla ranac točak dugme kaiš šolja ćebe flaša
+šerpa tanjir hljeb kahva čorba supa sahat ćilim bašta česma
+ekser tabla ljekar ćurka sokak merak behar somun sudžuk ćufte
+dolma ibrik sofra džezva minut kušin pjat bokun teća šalša
+fala biber
+
+[challenging]
+sukno gumno prelo ralo jaram inoča

@@ -10,6 +10,7 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.121.0'
 import {corsHeaders} from 'npm:@supabase/supabase-js@2.121.0/cors'
 import {readDailySchedule} from '../../../packages/game-core/dailyRevision.ts'
+import {readEditionSchedule} from '../../../packages/game-core/playEdition.ts'
 import {readScaleSchedule} from '../../../packages/game-core/scaleRevision.ts'
 import {createEngine} from '../../../server/engine.ts'
 import {createHandler} from '../../../server/http.ts'
@@ -28,6 +29,7 @@ function secret() {
 
 const admin = createClient(env('SUPABASE_URL'), secret(), {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false}})
 const engine = createEngine({
+  editionSchedule: readEditionSchedule({PLAY_EDITION_SCHEDULE: env('PLAY_EDITION_SCHEDULE')}),
   scaleSchedule: readScaleSchedule({SCALE_REV_SCHEDULE: env('SCALE_REV_SCHEDULE')}),
   // Unset: off. Nothing here schedules a Daily revision.
   dailySchedule: readDailySchedule({DAILY_REV_SCHEDULE: env('DAILY_REV_SCHEDULE')}),

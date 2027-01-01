@@ -1,3 +1,6 @@
+import {ArcadeChoices} from './ArcadeChoices'
+import {atlasPlace,isAtlasRound} from '../packages/game-core/atlasEdition'
+import {instinctRule,SkillReview} from './Instinct'
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {AppState,View,ScrollView,Platform} from 'react-native'
 import {groveWords} from './groveCopy'
@@ -6,7 +9,7 @@ import {PETALS} from '../packages/game-core/grove'
 import {varietyWeek} from './varietyWeek'
 import {greatCircleKm,touchdownPlace} from '../packages/game-core/touchdown'
 import {LinearGradient} from 'expo-linear-gradient'
-import {ids,utcDate,type Mode,type GameId} from '../packages/game-core/common'
+import {ids,utcDate,type Mode,type GameId,type Difficulty} from '../packages/game-core/common'
 import {gameRank,heroLevel,rankCosts,ranks} from '../packages/game-core/progress'
 import {T,Tap,CTA,Segment,segmentPalette,Pic,IconFace,ArrowFace,ink,row,center,spread,fill,useScreen} from './ui'
 import {staffText} from './StaffCopy'
@@ -23,7 +26,7 @@ import {Character,Titlebar,cap,type Hub} from './Lodge'
 import {collections,type Family} from '../packages/game-core/realmWardrobe'
 import {wornKeeper} from '../packages/game-core/expedition'
 import {games,titles,type Finished} from './Arcade'
-export type Launch=(game:GameId,mode:Mode,variant?:string)=>void
+export type Launch=(game:GameId,mode:Mode,variant?:string,level?:Difficulty)=>void
 const rule:Record<GameId,string>={
   scale:'Resize the object on the right to match the one beside it.',
   nobody:'Name an answer that hardly anyone else would think of.',
@@ -71,8 +74,9 @@ function GamePreview({game,world,edge,portrait,interruption}:{game:GameId,world:
  </View>
 }
 
-export function Play({save,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt,interruption}:Hub&{interruption?:React.ReactNode,practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
+export function Play({save,set,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt,interruption}:Hub&{interruption?:React.ReactNode,practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
  const [chosen,pick]=useState(initial)
+ const [catalogue,browse]=useState(false)
  const [mode,select]=useState<Mode>('endless')
  const [todayUTC,refreshDay]=useState(()=>Math.floor(Date.now()/86400000))
  // Weeks switch at midnight UTC. Re-evaluate after suspension even when
@@ -115,9 +119,16 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  const used=status?(today?.state==='done'?today.score??-1:undefined):save.daily[utcDate()+'/'+chosen]
  const done=mode==='daily'&&used!==undefined
  const label=done?'Play endless':mode==='war'?'Find a hex':mode==='duel'?live?'Duel room':'Set a challenge':mode==='daily'?today?.state==='started'?'Resume daily':'Play today’s round':'Play endless'
+ if(catalogue)return <ArcadeChoices game={chosen} save={save} set={set} launch={launch} practice={practice} close={()=>browse(false)}/>
+ const options=<Tap testID="play-options" label={translate(save.locale,'Play')+' · '+({en:'All games',bs:'Sve igre',hr:'Sve igre',sr:'Све игре'}[save.locale])} verbatim onPress={()=>browse(true)} style={{minHeight:44,...center}}>
+   <View style={{...row,gap:10}}>
+    <T title color={ivory} size={wide?18:23} style={{textShadowColor:ink,textShadowRadius:5}}>{wide?chosen==='perfect'?'Instinct':titles[chosen]:'Play'}</T>
+    <View style={{width:10,height:10,transform:[{rotate:'45deg'}],borderBottomWidth:3,borderRightWidth:3,borderColor:accent,marginTop:-4}}/>
+   </View>
+ </Tap>
  const settings=<Tap feedback="inspect" label="Settings" onPress={()=>go('Settings')} style={center}><IconFace><Pic name="icons/gear" size={30}/></IconFace></Tap>
  const events=<Tap feedback="collection" label="Events" testID="play-events" onPress={()=>go('Events')}
-   style={wide?center:{...center,position:'absolute',top:h<730?3:12,right:58,width:44,height:44}}>
+   style={{...center,width:44,height:44}}>
    <IconFace><Pic name="icons/banner" size={27}/></IconFace>
  </Tap>
  const edge=(d:number)=><Tap feedback="carousel" label={d<0?'Previous game':'Next game'} onPress={()=>navigate(d)} style={center}>
@@ -142,13 +153,13 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  const recovery=resume&&<Tap testID="resume-finish" face="blue" label="Check last round" onPress={resume} style={{...center,minHeight:48}}>
        <T color={accent} size={17}>Check last round</T>
      </Tap>
- const instruction=mode==='endless'&&chosen==='lockpick'&&alt?'Open four locks in nine turns.':rule[chosen]
+ const instruction=chosen==='perfect'?instinctRule(save.locale,mode==='daily'&&!done||mode==='war'):mode==='endless'&&chosen==='lockpick'&&alt?'Open four locks in nine turns.':rule[chosen]
  // Keep one- and two-line instructions on a shared baseline across the picker.
  const lineHeight=wide?h<280?19:23:compact?large?22:19:large?25:21
  const picks=<ScrollView horizontal ref={strip} scrollEnabled={overflow} showsHorizontalScrollIndicator={false}
        testID="game-strip" style={{width:wide?railWidth:undefined,marginHorizontal:wide?0:-10,flexGrow:0,flexShrink:0,height:itemWidth+(wide?0:4)}}
        contentContainerStyle={{...row,flexGrow:1}}>
-       {list.map((id,i)=><Tap label={tip?.game===id?tip.hint:titles[id]} verbatim={tip?.game===id} testID={'pick-'+id} selected={id===chosen} key={id} quiet={id===chosen&&!alt} feedback="game" style={{width:itemWidth}}
+       {list.map((id,i)=><Tap label={tip?.game===id?tip.hint:id==='perfect'?'Instinct':titles[id]} verbatim={tip?.game===id} testID={'pick-'+id} selected={id===chosen} key={id} quiet={id===chosen&&!alt} feedback="game" style={{width:itemWidth}}
          onFocus={overflow?()=>{
            // Tab should reveal the full target without changing the chosen game or moving a pointer press.
            if(typeof document!=='undefined'&&document.activeElement?.matches(':focus-visible'))revealPick(i)
@@ -193,12 +204,16 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
           <T verbatim size={compact?15:16} color={accent}>{discover}</T>{roomy&&<More/>}
         </View>
      </Tap>
-    </View>:mode==='endless'&&chosen==='top'?<Tap nativeID="practice-TopGap" testID="gap-entry" label={gap} verbatim feedback="review"
-       onPress={()=>practice('TopGap')} style={{...practiceStrip,gap:6,minHeight:44}}>
+    </View>:mode==='endless'&&chosen==='top'?<View style={practiceStrip}>
+       <Tap testID="cluefall-entry" label="Cluefall" onPress={()=>practice('Cluefall')} style={{flex:1,minHeight:44,...center}}>
+         <T title verbatim size={15} color={accent}>Cluefall</T>
+       </Tap><View style={{height:17,width:1,backgroundColor:glint}}/>
+       <Tap nativeID="practice-TopGap" testID="gap-entry" label={gap} verbatim feedback="review"
+       onPress={()=>practice('TopGap')} style={{...practiceStrip,flex:1.7,gap:6,minHeight:44}}>
        <View style={{...row,gap:7,minHeight:44,justifyContent:'center'}}>
-         <T verbatim size={compact?15:17} color={accent}>{gap}</T><More/>
+         <T verbatim size={15} style={{flexShrink:1}} color={accent}>{gap}</T>
        </View>
-     </Tap>:mode==='endless'&&chosen==='touchdown'?<Tap nativeID="practice-NextFlight" testID="flight-entry" label={flight} verbatim feedback="review"
+     </Tap></View>:mode==='endless'&&chosen==='touchdown'?<Tap nativeID="practice-NextFlight" testID="flight-entry" label={flight} verbatim feedback="review"
        onPress={()=>practice('NextFlight')} style={{...practiceStrip,gap:6,minHeight:44}}>
        <View style={{...row,gap:7,minHeight:44,justifyContent:'center'}}>
          <T verbatim size={compact?15:17} color={accent}>{flight}</T><More/>
@@ -208,14 +223,17 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
        <View style={{...row,gap:7,minHeight:44,justifyContent:'center'}}>
          <T verbatim size={compact?15:17} color={accent}>{workshop}</T><More/>
        </View>
-     </Tap>:mode==='endless'&&chosen==='perfect'?<Tap label={precisionText(save.locale,'title')} verbatim
-       nativeID="practice-PrecisionPractice" testID="precision-entry" onPress={()=>practice('PrecisionPractice')} style={{...practiceStrip,minHeight:44}}>
+     </Tap>:mode==='endless'&&chosen==='perfect'?<View style={practiceStrip}>
+     <Tap nativeID="practice-Instinct" testID="instinct-entry" label="Instinct" verbatim onPress={()=>practice('Instinct')} style={{...row,flex:1.1,minHeight:44,gap:6}}>
+      <View style={{...row,gap:5,justifyContent:'center'}}><T title verbatim size={16} color={accent}>Instinct</T><T verbatim size={14} color={ivory}>×12</T></View>
+     </Tap>
+     <View style={{height:17,width:1,backgroundColor:glint}}/>
+     <Tap label={precisionText(save.locale,'title')} verbatim
+       nativeID="practice-PrecisionPractice" testID="precision-entry" onPress={()=>practice('PrecisionPractice')} style={{...practiceStrip,flex:1.4,minHeight:44}}>
        <View style={{...row,gap:7,minHeight:44,justifyContent:'center'}}>
-         <Miniature game="line" size={30}/>
-         <T verbatim size={compact?15:17} color={accent}>{precisionText(save.locale,'title')}</T>
-         <T verbatim size={15} color={slate}>×3</T><More/>
+         <T verbatim size={14} color={accent} style={{flexShrink:1}}>{precisionText(save.locale,'title')}</T>
        </View>
-     </Tap>:mode==='endless'&&chosen==='lockpick'?<View style={practiceStrip}>
+     </Tap></View>:mode==='endless'&&chosen==='lockpick'?<View style={practiceStrip}>
        <Tap feedback="toggle" label="Switch variant" hint={translate(save.locale,lockCount)} onPress={()=>choose(!alt)}
             style={{...center,flex:1.24,minHeight:44}}>
          <View style={{...row,gap:5}}>
@@ -246,7 +264,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
      </View>
      <View style={{flex:1,flexDirection:'row'}}>
        <View style={{flex:1,justifyContent:'space-evenly',paddingHorizontal:4,paddingVertical:3}}>
-         <T testID="play-title" title size={w<630?18:23} color={ivory} style={{textShadowColor:ink,textShadowRadius:5}}>{titles[chosen]}</T>
+         <View testID="play-title">{options}</View>
          {resume?recovery:<GamePreview game={chosen} world={save.world} interruption={interruption} edge={edge}/>}
          {resume&&interruption?interruption:<View style={{...center,minHeight:lineHeight*(w<655&&large?3:2)}}><T testID="play-rule" color={ivory} size={h<280?15:17} style={{lineHeight,textShadowColor:ink,textShadowRadius:4}}>{instruction}</T></View>}
        </View>
@@ -262,13 +280,15 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
    <SkyWorld world={save.world} flight={false}/>
    <LinearGradient colors={['#101E39AA','#101E390A','#101E39EA',navy]} locations={[0,.17,compact?.33:.405,.525]} style={fill}/>
    <View>
-    <Titlebar label="Play" backDisabled={protectBack} back={()=>go('Map')} tail={settings}/>{events}
+    <View style={{...spread,paddingHorizontal:10,paddingTop:h<730?3:12,paddingBottom:7}}>
+     <Back disabled={protectBack} onPress={()=>go('Map')}/>{options}<View style={{...row,gap:4}}>{events}{settings}</View>
+    </View>
    </View>
    <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:10,gap:compact?1:short?3:6,paddingBottom:5}}>
      {recovery}
      <GamePreview game={chosen} world={save.world} interruption={interruption} edge={edge} portrait={w}/>
      <View style={{...center,gap:compact?2:5}}>
-      <T testID="play-title" title size={chosen==='nobody'?Math.min(35,w*(large?.078:.085)):compact?28:36} color={ivory} style={{lineHeight:compact?large?40:35:large?51:44,textShadowColor:navy,textShadowRadius:5}}>{titles[chosen]}</T>
+      <T testID="play-title" title size={chosen==='nobody'?Math.min(35,w*(large?.078:.085)):compact?28:36} color={ivory} style={{lineHeight:compact?large?40:35:large?51:44,textShadowColor:navy,textShadowRadius:5}}>{chosen==='perfect'?'Instinct':titles[chosen]}</T>
       {!compact&&(tip?<T testID="variety-tip" verbatim size={15} color={accent}>{tip.label}</T>:
         <T size={15} color={accent}>{gameRank(save.stats[chosen]?.xp??0)}   ·   Best {save.stats[chosen]?.best??'–'}</T>)}
        <View style={{...center,minHeight:lineHeight*2}}>
@@ -285,8 +305,9 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  </View>
 }
 
-export function Results({save,go,result,again,share,friend,plotAction,unlocked=[]}:Hub&{friend?:FriendOwner,plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{petals?:number,plotBest?:boolean,scoutMap?:string},again:()=>void,share:()=>void}){
+export function Results({save,go,result,again,share,train,friend,plotAction,unlocked=[]}:Hub&{train?:(kind:import('../packages/game-core/instinct').Instrument)=>void,friend?:FriendOwner,plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{petals?:number,plotBest?:boolean,scoutMap?:string},again:()=>void,share:()=>void}){
  const {h,w,large}=useScreen(),{ticket,score}=result
+ const [recap,closeRecap]=useState(true)
  const [visit,setVisit]=useState<'active'|'returned'>()
  const restore=useRef(false)
  useLayoutEffect(()=>{
@@ -304,6 +325,8 @@ export function Results({save,go,result,again,share,friend,plotAction,unlocked=[
    window.addEventListener('keydown',held,true)
    return ()=>window.removeEventListener('keydown',held,true)
  },[visit])
+ if(recap&&ticket.edition==='instinct-1'&&train&&result.round?.trials&&!ticket.archive&&!ticket.visit)return <SkillReview
+   round={result.round} moves={result.moves} score={score} history={save.history} again={again} share={share} train={train} onContinue={()=>closeRecap(false)}/>
  // Replace the complete result, including all spoken labels, during handover.
  if(friend&&visit==='active')return <GuessMine owner={friend} close={()=>setVisit('returned')}/>
  const challenge=friend&&friendCopy[friend.locale]
@@ -331,7 +354,7 @@ export function Results({save,go,result,again,share,friend,plotAction,unlocked=[
  const plotWin=result.captured||result.plotBest
  const summary=result.captured?'Hex captured':result.plotBest?'New plot best':score===100?'Perfect':score>=80?'Great round':'Round complete'
  // The optional practice landing never replaces the committed coordinates.
- const miss=ticket.id==='touchdown'&&score===0?Math.round(greatCircleKm(result.moves,touchdownPlace(result.round))):undefined
+ const miss=ticket.id==='touchdown'&&score===0?Math.round(greatCircleKm(result.moves,isAtlasRound(result.round)?atlasPlace(result.round):touchdownPlace(result.round))):undefined
  // A personal target needs a strictly higher score. Other modes handle ties separately.
  const tie=plotAction==='retry'&&ticket.target===score
  const tieText={en:'Tie',bs:'Neriješeno',hr:'Neriješeno',sr:'Нерешено'}[save.locale]
@@ -452,7 +475,7 @@ export function Results({save,go,result,again,share,friend,plotAction,unlocked=[
      <View style={{flex:1,paddingHorizontal:6}}>
        <View style={{...row,gap:4}}>
          <Back onPress={()=>go(ticket.visit?'Visit':'Play')}/>
-         <T title color={ivory} size={w<630?18:23} style={{flex:1,paddingRight:12,textShadowColor:ink,textShadowRadius:6}}>{titles[ticket.id]}</T>
+         <T title color={ivory} size={w<630?18:23} style={{flex:1,paddingRight:12,textShadowColor:ink,textShadowRadius:6}}>{ticket.edition==='instinct-1'?'Instinct':titles[ticket.id]}</T>
        </View>
        <View style={{...center,flex:1}}>{podium}</View>
      </View>
@@ -469,7 +492,7 @@ export function Results({save,go,result,again,share,friend,plotAction,unlocked=[
  return <View testID="results" style={{flex:1,backgroundColor:navy}}>
   <SkyWorld world={save.world} flight={false}/>
   <LinearGradient colors={['#101E39B8','#101E3919','#101E39E8',navy]} locations={[0,.25,.49,.635]} style={fill}/>
-  <Titlebar label={titles[ticket.id]} back={()=>go(ticket.visit?'Visit':'Play')}/>
+  <Titlebar label={ticket.edition==='instinct-1'?'Instinct':titles[ticket.id]} back={()=>go(ticket.visit?'Visit':'Play')}/>
   <ScrollView contentContainerStyle={{flexGrow:1,paddingHorizontal:16,paddingBottom:4,gap:compact?2:6,justifyContent:'space-evenly'}}>
    {podium}{details}
   </ScrollView>

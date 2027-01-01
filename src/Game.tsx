@@ -1,6 +1,14 @@
+import {nextMeasure,recentMeasures} from '../packages/game-core/scaleVisits'
+import {returnHints,pickReturnSeed} from '../packages/game-core/returnDeals'
+import {ScaleSequence} from './ScaleSequence'
+import {wordEdition,spacedWord} from '../packages/game-core/wordEdition'
+import {instinctScores,instruments,type Instrument} from '../packages/game-core/instinct'
+import {InstinctStudio} from './Instinct'
+import {freshEdition,localSchedule,localScaleSchedule} from '../packages/game-core/currentPlay'
+import {spacedDiscovery,discoveryIds} from '../packages/game-core/rare'
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {Animated,View,ScrollView,AccessibilityInfo,AppState,BackHandler,Platform} from 'react-native'
-import {dailySeed,seedFor,utcDate,ids,type GameId,type Mode} from '../packages/game-core/common'
+import {dailySeed,seedFor,utcDate,ids,type GameId,type Mode,type Difficulty} from '../packages/game-core/common'
 import * as Linking from 'expo-linking'
 import {createEndlessSpacing} from '../packages/game-core/endlessSpacing'
 import {goals,takeIsland,frontierScore} from '../packages/game-core/achievements'
@@ -100,10 +108,15 @@ const saveNotices:Record<SaveNotice,string>={
  newer:'Newer save found. Update Witlands to keep saving.',
  blocked:'Storage unavailable. Session only.'
 }
+function localRules(game:GameId):Pick<Ticket,'edition'|'scaleRev'>{
+ const edition=freshEdition(game)
+ return edition?{edition}:game==='scale'?{scaleRev:'sight-1'}:{}
+}
 function shareChallengeLink(ticket:Ticket){
  const base=Platform.OS==='web'?window.location.origin+window.location.pathname:process.env.EXPO_PUBLIC_WEB_URL||'witlands://play'
  const q=new URLSearchParams({game:ticket.id,mode:ticket.mode,locale:ticket.locale,difficulty:ticket.difficulty,seed:String(ticket.seed)})
  if(ticket.variant)q.set('variant',ticket.variant)
+ if(ticket.edition)q.set('edition',ticket.edition)
  // Shared copies are always private attempts. A room or Daily key never leaves the device.
  if(usesScalePractice(ticket)||ticket.scaleRev==='sight-1'){
    q.set('mode','endless')
@@ -189,6 +202,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    go(save.started||save.bridge?'Map':'Round')
  }
  const [direct]=useState(()=>url.get('expedition'))
+ const extraSeed=useRef(0)
  const [clues]=useState(()=>{
    if(url.get('lab')!=='cluefall'||url.has('game')||direct!==null||
       !['127.0.0.1','localhost','[::1]'].includes(window.location.hostname))return
@@ -218,7 +232,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const activeBattle=!!(review&&net.hello?.siege)
  const [giftCode,gift]=useState<string|undefined>(()=>url.get('gift')?.slice(0,36))
  const [groupCode,group]=useState<string|undefined>(()=>url.get('room')?.slice(0,16))
- const [page,setPage]=useState(url.get('account')==='delete'?'Manage':arrivalToken?'CanalArrival':island?'Visit':giftCode?'Gifts':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':clues?'Cluefall':direct==='survey'?'Survey':welcome?save.bridge?'Expedition':'RouteRound':save.started||save.bridge?'Map':'Round')
+ const directSkill=instruments.find(k=>k===url.get('instinct'))
+ const [skill,study]=useState<Instrument|undefined>(directSkill)
+ const [page,setPage]=useState(url.get('account')==='delete'?'Manage':arrivalToken?'CanalArrival':island?'Visit':giftCode?'Gifts':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':directSkill?'Instinct':clues?'Cluefall':direct==='survey'?'Survey':welcome?save.bridge?'Expedition':'RouteRound':save.started||save.bridge?'Map':'Round')
  const [intro,first]=useState(!save.started)
  const [round,setRound]=useState<ScaleRound>(()=>scale.generate(0,'easy'))
  const [nonce,rerun]=useState(0)
@@ -393,6 +409,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const active=Platform.OS==='web'?document.activeElement:null
    tabFocus.current=active?.getAttribute('data-testid')==='tab-'+where||
      where==='Map'&&active?.matches('[data-testid="result-return"]:focus-visible')?where:undefined
+   if(where==='ScaleSequence'||where==='Cluefall'){
+     extraSeed.current=Math.floor(Math.random()*0x100000000)
+     pick(where==='Cluefall'?'top':'scale')
+   }
    if(where==='TopGap'){
      gapSeed.current=Math.floor(Math.random()*0x100000000)
      pick('top')
@@ -412,7 +432,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      firstLock.current=practiceDecks.opening(save.locale)
      pick('lockpick')
    }
-   if(where==='PrecisionPractice'){
+   if(where==='Instinct'||where==='PrecisionPractice'){
      pick('perfect')
    }
    if(where==='Survey'){
@@ -488,7 +508,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(page==='PetalWardrobe'){go(petalOrigin.current);return true}
      if(page==='LastVolley'){setPage('Siege');return true}
      if(page==='CanalArrival'){closeCanal();return true}
-     if(page==='StaffTrial'||page==='PrecisionPractice'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'){go('Play');return true}
+     if(page==='ScaleSequence'||page==='Cluefall'&&!clues||page==='StaffTrial'||page==='Instinct'||page==='PrecisionPractice'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'){go('Play');return true}
      if(page==='Survey'){leaveSurvey();return true}
      if(page==='Market'){go('Garden');return true}
      if(page==='RouteRound'||page==='Garden'){go('Expedition');return true}
@@ -651,7 +671,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(!entry||!j.unconfirmed?.some(row=>row.ticket.key===key&&ownsFinish(row,owner)))return j
      const s=t.mode==='daily'?{...j.save,daily:{...j.save.daily,[day+'/'+t.id]:-1}}:j.save
      const newSave=reward(s,{game:t.id,score,ms:elapsedMs,mode:t.mode,day,seed:t.seed,...(t.scaleRev?{scaleRev:t.scaleRev}:{}),
-       ...(t.dailyRev?{dailyRev:t.dailyRev}:{})},cards)
+       ...(t.edition==='instinct-1'?{skills:instinctScores(checked.round,checked.moves)}:{}),
+       ...(t.dailyRev?{dailyRev:t.dailyRev}:{}),...(t.edition?{edition:t.edition,difficulty:t.difficulty,locale:t.locale,...(t.variant?{variant:t.variant}:{})}:{})},cards)
      if(daily&&!newSave.settings.calm)newSave.streak=daily.streak
      const w=current(worldOf(j))
      return putWorld({...j,lastSettlement:key,unconfirmed,save:newSave,territory:war||raid?true:j.territory},finishRound(w,local,w.now))
@@ -696,7 +717,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const phase=useDayPhase()
  const width=availableWidth??screen.w
  const wide=Platform.OS==='web'&&width>=550&&screen.h<530
- const sideControls=wide&&(page==='Cluefall'||page==='LastVolley'||page==='Round'||page==='RouteRound'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='Session'&&!!ticket&&
+ const sideControls=wide&&(page==='Instinct'||page==='Cluefall'||page==='ScaleSequence'||page==='LastVolley'||page==='Round'||page==='RouteRound'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='Session'&&!!ticket&&
    ['lockpick','line','touchdown','nobody','top','perfect','lasso','scale'].includes(ticket.id))
  const split=sideControls||wide&&(page==='Map'||page==='Play'||page==='Results'||page==='Verify'||
    page==='Crew'||page==='Capital'||page==='Hero'||page==='Treasure'||page==='PetalWardrobe'||page==='Settings'||page==='Pass'||page==='Shop'||page.startsWith('Shop/'))
@@ -761,7 +782,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    }
  },[])
  useEffect(()=>{
-   const bed=page==='Round'||page==='RouteRound'||page==='Survey'||page==='StaffTrial'||page==='Discovery'?'land-scale':page==='NextFlight'?'land-touchdown':page==='TopGap'?'land-top':page==='LassoWorkshop'?'land-lasso':page==='LockpickStudy'?'land-lockpick':page==='PrecisionPractice'?'land-perfect':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:phase==='night'?'night':'sky'
+   const bed=page==='Round'||page==='RouteRound'||page==='Survey'||page==='StaffTrial'||page==='ScaleSequence'||page==='Discovery'?'land-scale':page==='NextFlight'?'land-touchdown':page==='TopGap'?'land-top':page==='LassoWorkshop'?'land-lasso':page==='LockpickStudy'?'land-lockpick':page==='Instinct'||page==='PrecisionPractice'?'land-perfect':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:phase==='night'?'night':'sky'
    if(!['LiveSiege','SiegeMatch'].includes(page))ambient(bed)
    const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld({...j,save:mirrorRights(j.save,j.save.owned)},current(worldOf(j))))}
    const b=AppState.addEventListener('change',s=>{
@@ -788,7 +809,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    choosePlot(plot)
    origin.current=from
    const target=frontierScore(plot,j.preview)
-   session({id,mode:'endless',difficulty:'easy',locale:save.locale,seed:seedFor(Date.now(),plot),target},undefined,plot)
+   session({id,mode:'endless',difficulty:'easy',locale:save.locale,seed:seedFor(Date.now(),plot),target,
+     ...localRules(id)},undefined,plot)
  }
  function session(t:Ticket,p?:Pending,plot?:number){
     if(t.key){
@@ -827,13 +849,18 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const listen=Linking.addEventListener('url',e=>open(e.url))
    return ()=>{mounted=false;listen.remove()}
  },[])
- function launch(id:GameId,mode:Mode,variant?:string,fresh=false){
+ function launch(id:GameId,mode:Mode,variant?:string,fresh=false,level:Difficulty='easy'){
    if(mode==='war'){go('War');prefer(id);return}
    variant=mode==='endless'?replayVariant(id,variant):undefined
    if(settings.calm&&['line','perfect','lasso'].includes(id)&&mode==='endless')variant='calm'
    // A prior hello can outlive the connection. Never spend the transport
    // deadline waiting for an unranked practice round while offline.
    const offline=Platform.OS==='web'&&typeof navigator!=='undefined'&&navigator.onLine===false
+   const recent=id==='scale'&&mode==='endless'&&!variant?recentMeasures(save.history):
+     id==='nobody'&&mode==='endless'?save.history.filter(h=>h.mode==='endless'&&h.game===id&&h.edition==='discovery-1')
+     .slice(0,20).map(h=>discoveryIds({seed:h.seed,difficulty:h.difficulty??'easy',locale:save.locale,mode:'endless'})[0]):
+     id==='lockpick'&&mode==='endless'&&!variant?save.history.filter(h=>h.mode==='endless'&&h.edition==='words-1'&&h.game===id&&h.locale===save.locale&&!h.variant)
+     .slice(0,20).map(h=>wordEdition.generate(h.seed,h.difficulty??'easy',save.locale).secrets[0]).reverse():mode==='endless'?returnHints(id,save.locale,save.history):undefined
    if(net.hello&&(mode!=='endless'||net.connected&&!offline)){
      const sameDaily=mode==='daily'&&waitingFor(t=>t.kind==='daily'&&t.id===id)
      if(sameDaily){reviewFinish(sameDaily);return}
@@ -841,20 +868,22 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(mode==='duel'){pick(id);selectRoom(undefined);inviteTo(undefined);setPage('Duels');return}
      const appearance=id==='nobody'?variant:undefined
      void transact(async()=>{
-       const {ticket:t}=await net.request({op:'round.start',game:id,mode,locale:save.locale,difficulty:mode==='daily'?'medium':'easy',variant:id==='nobody'?undefined:variant})
+       const {ticket:t}=await net.request({op:'round.start',game:id,mode,...(recent?.length?{recent}:{}),locale:save.locale,difficulty:mode==='daily'?'medium':level,variant:id==='nobody'?undefined:variant})
        session(appearance?{...t,variant:appearance}:t)
        if(mode==='daily')void net.daily().catch(()=>{})
      })
      return
    }
    const day=utcDate()
+   const edition=freshEdition(id,mode==='daily'?day:undefined)
    if(mode==='daily'){
      if(save.daily[day+'/'+id]!=null)return
-     set(consumeDaily(save,id,day))
+     set(consumeDaily(save,id,day,undefined,edition,id==='scale'&&!variant?'sight-1':undefined))
    }
    const seed=mode==='daily'?dailySeed(id,day):seedFor(Date.now(),nonce,id)
-   const localTicket:Ticket={id,mode,variant,locale:save.locale,day:mode==='daily'?day:undefined,difficulty:mode==='endless'?'easy':'medium',
-    seed:fresh&&mode==='endless'?spaceEndless(id,save.locale,seed,variant):seed}
+   const localTicket:Ticket={id,mode,variant,...(edition?{edition}:id==='scale'&&!variant?{scaleRev:'sight-1' as const}:{}),locale:save.locale,day:mode==='daily'?day:undefined,difficulty:mode==='endless'?level:'medium',
+    seed:recent&&id==='scale'?nextMeasure(seed,level,save.locale,recent):
+     recent&&id==='lockpick'?spacedWord(seed,level,save.locale,recent).seed:recent&&id==='nobody'?spacedDiscovery(seed,level,save.locale,recent):recent&&edition?pickReturnSeed(id,seed,level,save.locale,recent,variant):!edition&&fresh&&mode==='endless'?spaceEndless(id,save.locale,seed,variant):seed}
    comparisonSource.current=(id==='top'||id==='nobody')&&mode==='endless'&&(fresh||page==='Results')?localTicket:undefined
    session(localTicket)
  }
@@ -878,7 +907,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      update(w);announce('Territory changed');focus(undefined);setPage('Map');return
    }
    const issued=kind==='attack'?attackTicket(w,local,id,w.now):undefined
-   session({id:w.tiles[id].game,seed:issued?.seed??seedFor(w.now,id),difficulty:issued?'medium':'hard',locale:save.locale,mode:'war',hex:id,target:issued?(inspectHex(w,w.players[local].crew,id).score??undefined):65},{id,kind,issued})
+   session({id:w.tiles[id].game,...localRules(w.tiles[id].game),seed:issued?.seed??seedFor(w.now,id),difficulty:issued?'medium':'hard',locale:save.locale,mode:'war',hex:id,target:issued?(inspectHex(w,w.players[local].crew,id).score??undefined):65},{id,kind,issued})
  }
  // Use the map at settlement, even if another tab changed local campaigns.
  function scoutMap(journey:Journey){
@@ -906,7 +935,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const p=pending.current,id=marker.current,day=utcDate(started.current),at=Date.now()
    const eligible=r.ticket===comparisonSource.current&&id==null&&!p
    comparisonSource.current=undefined
-   if(eligible&&r.ticket.id==='top')lastPair.current=r.score<100?{round:r.round,picks:r.moves.picks.slice()}:undefined
+   if(eligible&&r.ticket.id==='top')lastPair.current=r.ticket.edition!=='compare-1'&&r.score<100?{round:r.round,picks:r.moves.picks.slice()}:undefined
    const {before,outcome:end}=recordLocal(base=>{
      const active=worldOf(base)
      const sameMap=active.season===world.season&&active.seed===world.seed&&base.save.crew===save.crew
@@ -1090,20 +1119,20 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='Rooms'&&owner)return <Rooms key={owner+'/'+(groupCode??'')} owner={owner} {...hub} initial={initial} code={groupCode}/>
   if(page==='Duels'||page==='Rooms')return net.hello&&owner?<Duels key={owner} {...hub} game={initial} net={net} duel={room} code={invite}
     resume={duelFinish?()=>reviewFinish(duelFinish):undefined} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Connect')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
-  if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
+  if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale,...(ticket.edition?{edition:ticket.edition}:{})}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
   if(page==='Results'&&result){
     const {ticket:t,plot}=result
     // Other targeted rounds (links, crew attacks, visits) have no personal
     // plot. A score of 100 can never be beaten under the strict > rule.
     const retry=plot!=null&&!result.captured&&!result.plotBest&&frontierScore(plot,j.preview)<100
     const offer=handover.current
-    return <Results {...hub} result={result} friend={offer&&offer.ticket===t&&offer.user===net.user?offer.deal:undefined} unlocked={awardedCollections(result.priorCollections,save)}
+    return <Results {...hub} result={result} train={kind=>{study(kind);go('Instinct')}} friend={offer&&offer.ticket===t&&offer.user===net.user?offer.deal:undefined} unlocked={awardedCollections(result.priorCollections,save)}
       plotAction={plot==null?undefined:retry?'retry':'endless'}
       again={()=>{
         if(retry)return playPlot(plot,t.id)
         if(t.visit)return session(t)
         if(t.archive)return go('Plus')
-        launch(t.id,'endless',t.variant)
+        launch(t.id,'endless',t.variant,false,t.mode==='endless'?t.difficulty:'easy')
       }} share={()=>go('Share')}/>
   }
   if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={shareChallengeLink(result.ticket)} world={save.world} hero={wornKeeper(save)?.art??heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
@@ -1148,8 +1177,14 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    </View>
    </ScrollView>
   </View>
+  if(page==='Instinct')return <InstinctStudio locale={directSkill&&/^(bs|en|hr|sr)$/.test(url.get('locale')??'')?url.get('locale') as typeof save.locale:save.locale}
+    book={save.instinctPractice} keep={instinctPractice=>set({instinctPractice})}
+    history={save.history} initial={skill} seed={skill&&directSkill&&url.has('seed')?Number(url.get('seed'))>>>0:undefined}
+    back={()=>{study(undefined);go('Play')}}/>
   if(page==='PrecisionPractice')return <PrecisionPractice keyboard={practiceKeyboard} locale={save.locale} back={()=>go('Play')}/>
   if(page==='StaffTrial')return <StaffTrial locale={save.locale} back={()=>go('Play')}/>
+  if(page==='ScaleSequence')return <ScaleSequence seed={extraSeed.current} locale={save.locale} onExit={()=>go('Play')}/>
+  if(page==='Cluefall'&&!clues)return <Cluefall initialDeck="knowledge" seed={extraSeed.current} locale={save.locale} onExit={()=>go('Play')}/>
   if(page==='Cluefall'&&clues)return <Cluefall {...clues} locale={clues.locale??save.locale} onExit={()=>{
     try{window.history.replaceState(null,'',window.location.pathname)}catch{}
     go(save.started||save.bridge?'Map':'Round')
@@ -1164,7 +1199,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='LassoWorkshop')return <LassoWorkshop seed={workshopSeed.current} draw={practiceDecks.workshop} onExit={()=>go('Play')}/>
   if(page==='Discovery')return <Discovery seed={discoverySeed.current} onExit={()=>go('Play')}/>
   if(page==='Play')return <Play {...hub} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
-      initialAlt={returnPractice.current?.alt} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v)=>launch(id,mode,v,true)}/>
+      initialAlt={returnPractice.current?.alt} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v,difficulty)=>launch(id,mode,v,true,difficulty)}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>
   if(page==='Treasure')return <Treasure {...hub} firstRole={firstChest.current} play={id=>launch(id,'endless',undefined,true)}/>
@@ -1220,7 +1255,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     return ids
   }:undefined}/>
   if(page==='Plus')return <Plus {...hub} lastReplay={replayOwner.current===net.user&&result?.ticket.archive&&result.ticket.day?{game:result.ticket.id,day:result.ticket.day,score:result.score,ms:result.elapsedMs}:undefined} archive={(id,day)=>{
-    const t=archiveRound(save,id,day,Date.now(),net.hello?.scaleSchedule,net.hello?.dailySchedule)
+    const t=archiveRound(save,id,day,Date.now(),net.hello?net.hello.scaleSchedule:localScaleSchedule,net.hello?.dailySchedule,net.hello?net.hello.editionSchedule:localSchedule)
     if(t&&games[id])session(t)
   }}/>
   if(page==='Pass')return <Season {...hub} world={seasonBoard??world} player={local} sharedCrew={seasonBoard?.players[local].crew}/>
@@ -1320,7 +1355,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  // A dealt round can continue during a lost heartbeat. Its clock and
  // controls stay exposed. Verify handles any unfinished submission.
  const deferInterruption=net.problem==='Connection interrupted'&&(
-   page==='Session'||page==='Cluefall'||page==='LastVolley'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='StaffTrial'||page==='PrecisionPractice'||
+   page==='Session'||page==='Cluefall'||page==='ScaleSequence'||page==='LastVolley'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='StaffTrial'||page==='Instinct'||page==='PrecisionPractice'||
    page==='Round'||page==='RouteRound'||page==='Survey'&&!challenge||page==='Garden'||page==='Market')
 
  // Keep the gauges, map selection, arrows and main action exposed while a

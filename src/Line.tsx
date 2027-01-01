@@ -3,7 +3,7 @@ import { Platform, Text, View } from 'react-native'
 import { Canvas, Circle, CornerPathEffect, DashPathEffect, Line as SkiaLine, Path, RoundedRect } from '@shopify/react-native-skia'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 import { scheduleOnRN } from 'react-native-worklets'
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import type { Locale, Mode } from '../packages/game-core/common'
 import {
@@ -21,11 +21,11 @@ import {
   canRestore,
   ghostTrail,
   restoreAfterClear,
-  restoreAfterStroke,
   trackStroke,
   type LineRestore,
   type LineStroke,
 } from '../packages/game-core/lineTrail'
+import { lineAdvice, strokeCells, strokeRecovery, type GridPoint, type LineAdvice } from '../packages/game-core/lineCoach'
 import type { PlayProps } from './play'
 import { Back, navy } from './Chrome'
 import { fx } from './sound'
@@ -183,35 +183,46 @@ function formatClock(ms: number): string {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-type Props = PlayProps<LineRound, LineMoves>
+type Props = PlayProps<LineRound, LineMoves> & { localCoach?:boolean }
+
+const GUIDE = {
+  en: { hint:'Hint', rewind:'Rewind', fill:'Fill every square', cut:'Go back', try:'Try undoing a turn', move:'Try', stuck:'No way through' },
+  bs: { hint:'Pomoć', rewind:'Vrati', fill:'Popuni sva polja', cut:'Vrati se', try:'Poništi korak', move:'Probaj', stuck:'Nema prolaza' },
+  hr: { hint:'Pomoć', rewind:'Vrati', fill:'Popuni sva polja', cut:'Vrati se', try:'Poništi korak', move:'Pokušaj', stuck:'Nema prolaza' },
+  sr: { hint:'Помоћ', rewind:'Врати', fill:'Попуни сва поља', cut:'Врати се', try:'Поништи корак', move:'Пробај', stuck:'Нема пролаза' },
+}
 
 // Only the contact mark expands. The stroke and chalk move to the accepted
 // cell immediately, including a cut or restore while a previous mark is fading.
-const ContactMark = React.memo(function ContactMark({ head, x, y, size, numbered, solved }: {
-  head: number; x: number; y: number; size: number; numbered: boolean; solved: boolean
+const ContactMark = React.memo(function ContactMark({ head, x, y, size, numbered, solved, delay }: {
+  head: number; x: number; y: number; size: number; numbered: boolean; solved: boolean; delay?:number
 }) {
   const age = useSharedValue(1)
   useEffect(() => {
-    age.value = 0
-    age.value = withTiming(1, { duration: solved ? 320 : 165, easing: Easing.out(Easing.quad) })
-  }, [age, head, solved])
+    age.value = delay===undefined ? 0 : -1
+    const pulse = withTiming(1, { duration: solved ? (delay===undefined ? 320 : 185) : 165, easing: Easing.out(Easing.quad) })
+    age.value = delay===undefined ? pulse : withDelay(delay,pulse)
+  }, [age, head, solved, delay])
   const motion = useAnimatedStyle(() => {
-    const t = age.value
+    const t = Math.max(0,age.value)
     const start = numbered ? .7 : .4
-    return { opacity: (1-t*t) * (solved ? 1 : .78), transform: [{ scale: start + (1-start)*t }] }
+    return { opacity: age.value<0 ? 0 : (1-t*t) * (solved ? 1 : .78), transform: [{ scale: start + (1-start)*t }] }
   })
-  return <Animated.View pointerEvents="none" testID="line-pulse" style={[{
+  return <Animated.View pointerEvents="none" testID={delay===undefined?'line-pulse':'line-echo-'+head} style={[{
     position:'absolute', left:x-size/2, top:y-size/2, width:size, height:size,
     borderRadius:size/2, borderWidth:solved ? 3 : 2, borderColor:solved ? '#FFF4AD' : '#92F7DD',
   }, motion]}/>
 })
 
-function LineBoard({ round, mode, locale, target, exit, finish, progress }: Props) {
+function LineBoard({ round, mode, locale, target, exit, finish, progress, localCoach }: Props) {
   const { w, h, reduced, large, calm: shellCalm } = useScreen()
   const pencil = useStrokeCue()
   const isCalm = round.calm
   const hideClock = shellCalm || isCalm
   const c = COPY[locale] ?? COPY.en
+  const guide = GUIDE[locale]
+  const coach = localCoach===true && mode==='endless' && round.mode==='endless' && target===undefined && !progress
+  const [advice, advise] = useState<LineAdvice|null>(null)
   const compact = h < 755
   const tight = w < 360
   const total = round.rows * round.cols
@@ -250,6 +261,8 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   const visitedSet = useMemo(() => new Set(path), [path])
   const nextWpIdx = useMemo(() => nextWaypointIndex(round, path), [round, path])
   const head = path[path.length - 1] ?? round.waypoints[0]
+  const rewind = coach && advice ? path.length-advice.keep : 0
+  const marked = coach && advice ? (rewind ? path[advice.keep-1] : advice.next) : undefined
   const earlyEnd = head === endCell && path.length < total
   const restorable = !solved && canRestore(restore, path) ? restore : null
 
@@ -301,6 +314,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     if (solvedRef.current) return
     if (res.action === 'noop') return
 
+    advise(null)
     if (res.action === 'blocked') {
       pencil.cancel()
       const now = performance.now()
@@ -315,6 +329,8 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
         setHint(c.wallHint)
       } else if (res.blockedReason === 'order') {
         setHint(c.orderHint(curNext))
+      } else {
+        setHint(guide.stuck)
       }
       setHintTone('warn')
       return
@@ -383,6 +399,9 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
   const boardRef = useRef<React.ComponentRef<typeof View>>(null)
   const activeStroke = useRef(false)
+  const sample = useRef<GridPoint|null>(null)
+  const release = useRef<GridPoint|null>(null)
+  const gridRef = useRef<React.ComponentRef<typeof View>>(null)
   function handlePointer(x: number, y: number, isBegin: boolean) {
     if (solvedRef.current) return
     if (isBegin) {
@@ -390,28 +409,35 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
       strokeRef.current = beginStroke(pathRef.current)
     }
     if (!activeStroke.current) return
-    const pad = cellSize * 0.35
-    if (x < -pad || y < gridTopOffset - pad || x > innerSize + pad || y > gridTopOffset + gridHeight + pad) {
-      return
-    }
-    const col = Math.max(0, Math.min(round.cols - 1, Math.floor(x / cellSize)))
-    const r = Math.max(0, Math.min(round.rows - 1, Math.floor((y - gridTopOffset) / cellSize)))
-    const cell = r * round.cols + col
+    const point = { x:x/cellSize, y:(y-gridTopOffset)/cellSize }
     if (isBegin) setDragging(true)
-    const res = extendPathToCell(round, pathRef.current, cell)
-    applyResult(res)
+    const cells = strokeCells(round,pathRef.current[pathRef.current.length-1],isBegin ? null : sample.current,point)
+    sample.current=point
+    for (const cell of cells) {
+      const res=extendPathToCell(round,pathRef.current,cell)
+      applyResult(res)
+      if (res.action==='blocked' || solvedRef.current) break
+    }
+  }
+
+  function finalize(canceled:boolean,x:number,y:number) {
+    const end=Platform.OS==='web' ? release.current : {x,y}
+    release.current=null
+    if (!canceled && end && activeStroke.current) handlePointer(end.x,end.y,false)
+    handleEnd(canceled)
   }
 
   function handleEnd(interrupted: boolean | Event = true) {
     if (interrupted) pencil.cancel()
     else pencil.lift()
     activeStroke.current=false
+    sample.current=null
+    release.current=null
     setDragging(false)
     const stroke = strokeRef.current
     strokeRef.current = null
     if (!stroke || solvedRef.current) return
-    // A slip onto an earlier square cuts 3 or more. Offer the line back once.
-    const offer = restoreAfterStroke(stroke, pathRef.current)
+    const offer = strokeRecovery(stroke, pathRef.current, !!interrupted)
     if (offer) {
       offerRestore(offer)
       setHint(c.cutHint(offer.restored))
@@ -432,9 +458,34 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     // The handler is scoped to this board so buttons and page scroll keep
     // their ordinary touch behaviour.
     const draw = (e: TouchEvent) => { if (e.cancelable) e.preventDefault() }
+    // Capture the actual lift before the gesture library drops its pointer.
+    let pointer:number|undefined
+    const up = (e:PointerEvent) => {
+      const grid=gridRef.current as unknown as HTMLElement|null
+      if (!grid || e.pointerId!==pointer) return
+      pointer=undefined
+      const b=grid.getBoundingClientRect()
+      release.current={x:e.clientX-b.left,y:e.clientY-b.top}
+    }
+    const down = (e:PointerEvent) => {
+      release.current=null
+      if (pointer!==undefined && activeStroke.current) handleEnd()
+      pointer=e.isPrimary && board?.contains(e.target as Node) ? e.pointerId : undefined
+    }
+    const cancel = (e:PointerEvent) => {
+      if (e.pointerId!==pointer) return
+      pointer=undefined
+      if (activeStroke.current) handleEnd()
+    }
+    window.addEventListener('pointerup',up,true)
+    window.addEventListener('pointerdown',down,true)
+    window.addEventListener('pointercancel',cancel,true)
     board?.addEventListener('touchmove', draw, { passive: false })
     window.addEventListener('resize', handleEnd)
     return () => {
+      window.removeEventListener('pointerup',up,true)
+      window.removeEventListener('pointerdown',down,true)
+      window.removeEventListener('pointercancel',cancel,true)
       board?.removeEventListener('touchmove', draw)
       window.removeEventListener('resize', handleEnd)
     }
@@ -442,6 +493,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
   function handleUndo() {
     if (solvedRef.current) return
+    advise(null)
     const offer = restoreRef.current
     if (canRestore(offer, pathRef.current)) {
       // Undo after a cut undoes the cut: the same squares, in the same order.
@@ -480,6 +532,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
   function handleClear() {
     if (solvedRef.current || pathRef.current.length <= 1) return
+    advise(null)
     const before = pathRef.current
     pencil.cancel()
     const next = clearPath(round)
@@ -494,17 +547,36 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     setHintTone('normal')
   }
 
+  function coachStep() {
+    if (!coach || solvedRef.current || activeStroke.current || pathRef.current!==path) return
+    if (rewind && advice) {
+      const cut=path.slice(0,advice.keep)
+      applyResult({action:'backtrack',path:cut,removed:path.slice(advice.keep),added:[]})
+      offerRestore(restoreAfterClear(path,cut,1))
+      return
+    }
+    const result=lineAdvice(round,path)
+    advise(result)
+    setHintTone(result && result.keep===path.length ? 'normal' : 'warn')
+    if (!result) return setHint(guide.try)
+    if (result.keep<path.length) return setHint(guide.cut+' · '+(path.length-result.keep))
+    const delta=result.next-head
+    setHint(guide.move+' · '+(delta===1?c.right:delta===-1?c.left:delta>0?c.down:c.up))
+  }
+
   const pan = usePanGesture({
     minDistance: 0,
     maxPointers: 1,
     onBegin: (e) => {
+      if (e.numberOfPointers>1) return
       scheduleOnRN(handlePointer, e.x, e.y, true)
     },
     onUpdate: (e) => {
-      scheduleOnRN(handlePointer, e.x, e.y, false)
+      if (e.numberOfPointers>1) scheduleOnRN(handleEnd,true)
+      else scheduleOnRN(handlePointer, e.x, e.y, false)
     },
     onFinalize: (e) => {
-      scheduleOnRN(handleEnd, e.canceled)
+      scheduleOnRN(finalize, e.canceled, e.x, e.y)
     },
   })
 
@@ -515,7 +587,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   useLayoutEffect(() => {
     if (Platform.OS !== 'web') return
     const onKey = (e: KeyboardEvent) => {
-      if (solvedRef.current || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
+      if (solvedRef.current || activeStroke.current || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       const key = e.key
@@ -569,7 +641,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
   const headCenter = centerOf(head)
   const chalkSize = Math.round(Math.max(48, Math.min(82, cellSize * 1.18)))
-  const chalkActive = dragging && !reduced && !solved
+  const chalkActive = dragging && !reduced && !hideClock && !solved
   const chalkLeft = chalkActive
     ? innerOffset + headCenter.x - chalkSize * CHALK_TIP_X
     : boardSize - chalkSize * 0.78
@@ -755,6 +827,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
           <GestureDetector gesture={pan} touchAction="none">
             <View
+              ref={gridRef}
               collapsable={false}
               style={{
                 position: 'absolute',
@@ -919,6 +992,18 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
                   numbered={numbered} solved={solved} />
               )}
 
+              {/* A short echo runs back from the closing disc to the first. */}
+              {solved && !reduced && !hideClock && round.waypoints.slice(0,-1).map((cell,i)=>
+                <ContactMark key={cell} head={cell} {...centerOf(cell)} size={cellSize*.99}
+                  numbered solved delay={Math.round(152*(k-1-i)/(k-1))}/>
+              )}
+              {marked!==undefined && !solved && (
+                <View pointerEvents="none" testID="line-guide" style={{
+                  position:'absolute',left:centerOf(marked).x-cellSize*.47,top:centerOf(marked).y-cellSize*.47,
+                  width:cellSize*.94,height:cellSize*.94,borderRadius:cellSize*.25,
+                  borderWidth:3,borderColor:rewind?'#FFA994':'#8FFFE4',backgroundColor:rewind?'#F9614926':'#62FEDC29',
+                }}/>
+              )}
               {/* Sculpted numbered waypoint discs */}
               <View pointerEvents="none" style={fill}>
                 {round.waypoints.map((cell, idx) => {
@@ -1008,15 +1093,24 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
           gap: compact ? 6 : 8,
         }}
       >
-        <View testID="line-hint" style={{ alignSelf: 'center', minHeight: 22, ...center }}>
+        <View style={{...row,gap:6,minHeight:coach?44:22}}>
+        <View testID="line-hint" accessibilityLiveRegion="polite" style={{ flex:1, ...center }}>
           <T
+            verbatim
             title={hintTone === 'done'}
             size={large ? 16 : 15}
             color={hintTone === 'done' ? gold : hintTone === 'warn' ? '#FFC2B3' : '#CFE6FF'}
-            lines={split ? 2 : 1}
+            lines={split || coach ? 2 : 1}
+            style={coach && large ? {fontSize:16,lineHeight:20} : undefined}
           >
-            {hint}
+            {hint===c.startHint(k) ? guide.fill+' · 1 → '+k : hint}
           </T>
+        </View>
+
+        {coach && !solved && <Tap testID="line-coach" verbatim face="slate" label={rewind?guide.rewind+' '+rewind:guide.hint}
+          disabled={dragging} onPress={coachStep} style={{...center,height:44,minWidth:78,paddingHorizontal:8}}>
+          <T title verbatim size={15} color={rewind?'#FFD1AA':mint}>{rewind?guide.rewind:guide.hint}</T>
+        </Tap>}
         </View>
 
         <View style={stack ? { gap: 8 } : { ...spread, gap: 10 }}>

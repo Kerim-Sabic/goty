@@ -1,5 +1,6 @@
 ﻿import {seedFor,shuffle,type Locale,type RoundInput} from './common.ts'
-import {nobody,nobodyPanel,nobodyResult,type NobodyMoves,type NobodyPick,type NobodyRound} from './nobody.ts'
+import {sessionPanel as nobodyPanel,sessionResult as nobodyResult,judge} from './answerSession.ts'
+import {type NobodyMoves,type NobodyPick,type NobodyRound} from './nobody.ts'
 
 type Side=0|1
 export type FriendGuess=Readonly<{question:string,names:readonly [string,string]}>
@@ -73,7 +74,7 @@ export function startFriend(result:Settlement,seed:number):FriendOwner|undefined
     result.plot!==undefined||result.captured||result.plotBest)return
   if(t.seed!==r.seed||t.locale!==r.locale||t.mode!==r.mode||t.difficulty!==r.difficulty||
     r.snapshot!==undefined||r.day!==undefined&&(typeof r.day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(r.day))||
-    !nobody.validate(result))return
+    !judge(r).validate(result))return
   const first=nobodyResult(r,0,moves.answers[0].text)
   if(!first?.pick||first.score!==score)return
   const {question,picks}=nobodyPanel(r,0)

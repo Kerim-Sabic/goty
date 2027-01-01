@@ -4,6 +4,12 @@ Play a puzzle, claim a piece of a floating island and help a crew hold the front
 
 [![Petalreach, the first realm](design-log/summit-realms/Petalreach.png)](design-log/launch/README.md)
 
+## Try the rebuilt arcade
+
+Choose **Nobody Said That** for a rare-answer round, or **Instinct** for five daily judgments. Open the Play options to practise an individual instrument, change difficulty, explore a region or try Cluefall. Your first score on a solo board stays in its recent history.
+
+[Play modes and verification](docs/gameplay-editions.md) · [Daily coverage](docs/current-runway.md) · [How we picked the mechanics](docs/gameplay-decisions.md)
+
 ## Play on this computer
 
 Use Node.js 24. From the repository root, run the commands below. The install step prepares CanvasKit for Skia. Leave the host running and open [Witlands](http://127.0.0.1:8150/).

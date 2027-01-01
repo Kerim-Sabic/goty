@@ -8,6 +8,7 @@ import {
   type TouchdownMoves as Point, type TouchdownRound,
 } from '../packages/game-core/touchdown'
 import {ArrowFace, CTA, IconFace, Pic, T, Tap, center, fill, gold, ink, row, spread, useScreen, white } from './ui'
+import { atlasBearing, atlasLesson, atlasPlace, isAtlasRound } from '../packages/game-core/atlasEdition'
 import { ghostPosition, landingChange, landingLesson, type LandingLesson } from '../packages/game-core/landingLesson'
 import type { PlayProps } from './play'
 import { useGlobeImages } from './globeTextures'
@@ -165,6 +166,8 @@ function DropMarker({ lens, landing, target, fall, reveal, route, sway }: {
   </>
 }
 
+const promptLabel = (locale:Locale,bearing:string) =>
+  ({en:'TARGET',bs:'CILJ',hr:'CILJ',sr:'ЦИЉ'}[locale])+(bearing?'  '+bearing:'')
 const format = (n:number,locale:Locale) => n.toFixed(1).replace('.',locale==='en'?'.':',')
 const ease = (t:number) => 1-Math.pow(1-clamp(t,0,1),3)
 type Drag = {x:number;y:number;dist:number;multi:boolean;moved:boolean;start:Camera}
@@ -177,7 +180,7 @@ function fingers(e:GestureResponderEvent) {
 
 type FlightProps = PlayProps<TouchdownRound,Point> & {archive?:boolean;visit?:boolean}
 export function Touchdown(props:FlightProps) {
-  return <Flight key={[props.round.seed,props.round.qid].join('/')} {...props}/>
+  return <Flight key={[props.round.seed,props.round.qid,isAtlasRound(props.round)?'atlas-1':''].join('/')} {...props}/>
 }
 
 function Flight({ round, locale, exit, finish, target, mode, archive, visit }:FlightProps) {
@@ -187,7 +190,9 @@ function Flight({ round, locale, exit, finish, target, mode, archive, visit }:Fl
   const panel = split ? clamp(Math.round(width*.46),298,410) : width
   const w = split ? width-panel : width
   const c = copy[locale], tiny = h < 655, compact = h<750
-  const dest = touchdownPlace(round)
+  const atlas = isAtlasRound(round) ? atlasPlace(round) : null
+  const dest = atlas ?? touchdownPlace(round)
+  const prompt = atlas ? {en:'FIND',bs:'PRONAĐI',hr:'PRONAĐI',sr:'ПРОНАЂИ'}[locale] : c.city
   const {map,overview,failed,retry} = useGlobeImages()
   const ready = !!map
   const [phase,setPhase] = useState<Phase>('aim')
@@ -205,13 +210,13 @@ function Flight({ round, locale, exit, finish, target, mode, archive, visit }:Fl
   const [practice,rehearse] = useState(false)
   const trial = practice ? lesson : null
   const offer = useMemo(()=>landing && !lesson && mode==='endless' && target===undefined && !archive && !visit
-    ? landingLesson(round,landing) : null,[landing,lesson,round,mode,target,archive,visit])
+    ? (atlas ? atlasLesson(round,landing) : landingLesson(round,landing)) : null,[landing,lesson,round,mode,target,archive,visit,atlas])
 
   const footer = split ? clamp(Math.round(h*.54),141,196) : tiny ? 149 : compact ? 172 : 201
   const canvasH = split ? h : h-footer, titleH = split ? Math.min(h-footer,145) : tiny ? 107 : compact ? 122 : 151
   const top = split ? 0 : titleH
   const r0 = Math.min(.453*w,(canvasH-top)*.455,280)
-  const x = w/2, y = (canvasH+top)/2
+  const x = w/2
   const km = landing ? greatCircleKm(landing,dest) : 0
   const reveal = done ? reduced ? 1 : ease(ms/560) : 0
   const route = done ? reduced ? 1 : ease((ms-475)/425) : 0
@@ -219,9 +224,15 @@ function Flight({ round, locale, exit, finish, target, mode, archive, visit }:Fl
   const framing = done ? clamp(.69/Math.max(.001,Math.sin(km/(2*EARTH_KM))),1,MAX_ZOOM) : camera.zoom
   const zoom = camera.zoom+(framing-camera.zoom)*reveal
   const view = landing ? along(landing,dest,.5*reveal) : camera
-  const lens = {camera:{...view,zoom},x,y,r:r0*zoom}
+  // The far hemisphere can put a polar flag on the rim. Reserve its mast
+  // above the globe as the camera pulls out, keeping both pins in frame.
+  const inset = atlas ? reveal*Math.max(0,((tiny?49:61)-((canvasH-top)/2-r0))/2) : 0
+  const y = (canvasH+top)/2+inset
+  const lens = {camera:{...view,zoom},x,y,r:(r0-inset)*zoom}
   const winner = touchdownPoints(km)
   const visible = done && route>=.999
+  const discovery = visible && atlas ? atlas.discovery[locale] : ''
+  const bearing = discovery && landing && km>=.5 ? atlasBearing(landing,dest,locale) : ''
   const unit = locale==='sr'?' км':' km'
   const ghost = trial && !done ? ghostPosition(camera,trial.first) : null
   const change = trial && visible ? landingChange(trial,km) : 0
@@ -332,7 +343,9 @@ function Flight({ round, locale, exit, finish, target, mode, archive, visit }:Fl
     const dx = pageX-g.x, dy = pageY-g.y
     if (!g.moved && Math.hypot(dx,dy)<4) return
     g.moved = true
-    const gain = (dropping ? .62 : 1) / (DEG*r0*g.start.zoom)
+    // Fine nudges at high zoom, with continuous travel into a normal spin.
+    const precision = atlas && g.start.zoom>=4 ? 1-Math.min(.75,12/Math.max(1,Math.hypot(dx,dy))) : 1
+    const gain = precision * (dropping ? .62 : 1) / (DEG*r0*g.start.zoom)
     move({...g.start,lat:g.start.lat+dy*gain,lon:g.start.lon-dx*gain/Math.max(.24,Math.cos(g.start.lat*DEG))})
   }
   function endDrag(e:GestureResponderEvent) {
@@ -342,7 +355,7 @@ function Flight({ round, locale, exit, finish, target, mode, archive, visit }:Fl
     // A short correction may deliver just the two endpoints on mobile.
     // Preserve the same movement threshold and steering gain as a drag.
     const lift=e.nativeEvent.changedTouches?.[0]??e.nativeEvent
-    if (!g.moved && Number.isFinite(lift.pageX) && Number.isFinite(lift.pageY)) pan(g,lift.pageX,lift.pageY)
+    if ((atlas || !g.moved) && Number.isFinite(lift.pageX) && Number.isFinite(lift.pageY)) pan(g,lift.pageX,lift.pageY)
     if (g.moved) return
     const r = r0*g.start.zoom
     const spot = unproject(g.start,(g.x-offset.current.x-x)/r,(g.y-offset.current.y-y)/r)
@@ -361,7 +374,7 @@ function Flight({ round, locale, exit, finish, target, mode, archive, visit }:Fl
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       const cur = live.current
-      const delta = (e.shiftKey ? 1 : 6) / cur.zoom
+      const delta = (e.shiftKey ? (atlas ? .1 : 1) : 6) / cur.zoom
       if (e.key === 'ArrowUp') { e.preventDefault(); moveRef.current({...cur,lat:cur.lat+delta}) }
       else if (e.key === 'ArrowDown') { e.preventDefault(); moveRef.current({...cur,lat:cur.lat-delta}) }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); moveRef.current({...cur,lon:cur.lon-delta}) }
@@ -383,7 +396,7 @@ function Flight({ round, locale, exit, finish, target, mode, archive, visit }:Fl
       window.removeEventListener('resize', interrupt)
       window.removeEventListener('keydown', onKey)
     }
-  },[ready,done])
+  },[ready,done,atlas])
 
   const zoomButton = (by:1|-1) => <Tap testID={by>0 ? 'zoom-in' : 'zoom-out'}
     label={c.zoom+(by>0?' +':' −')} onPress={()=>move({...live.current,zoom:live.current.zoom*Math.pow(1.6,by)})}
@@ -398,17 +411,22 @@ function Flight({ round, locale, exit, finish, target, mode, archive, visit }:Fl
       <Tap testID="touchdown-back" label={trial?c.back+' · '+c.first:c.back} onPress={back} style={{...center,position:abs,left:7,width:45,height:44}}>
         <ArrowFace/>
       </Tap>
-      {trial ? <T verbatim testID="landing-memory" title color="#77EAD6" size={short?15:18}>{c.memory}</T>
-        : short ? <T title color={gold} size={15} style={{letterSpacing:1.3}}>{c.city}</T>
+      {discovery ? <T verbatim testID="atlas-bearing" title size={16} color="#77EAD6">{promptLabel(locale,bearing)}</T>
+        : trial ? <T verbatim testID="landing-memory" title color="#77EAD6" size={short?15:18}>{c.memory}</T>
+        : short ? <T title color={gold} size={15} style={{letterSpacing:1.3}}>{prompt}</T>
         : <T title size={tiny && large && target!==undefined ? 17 : tiny || (large && target!==undefined) ? 19 : 23} color={white} style={{transform:[{skewX:'-8deg'}]}}>{locale==='sr'?'ТАЧДАУН':'TOUCHDOWN'}</T>}
       {target!==undefined && <View style={{position:abs,right:10,...row}}>
         <Pic name="icons/medal" size={21}/><T title size={15} color={gold}>{target}</T>
       </View>}
     </View>
-    <View style={{...center,flex:1,maxHeight:split ? 75 : undefined,paddingBottom:short ? 8 : 0}} pointerEvents="none">
-      {!short && <T title color={gold} size={15} style={{letterSpacing:1.65}}>{c.city}</T>}
-      <T title testID="touchdown-city" size={nameSize} lines={1} color={white}
+    <View style={{...center,flex:1,maxHeight:split ? 75 : undefined,paddingBottom:short && !discovery ? 8 : 0}} pointerEvents="none">
+      {!short && !discovery && <T title color={gold} size={15} style={{letterSpacing:1.65}}>{prompt}</T>}
+      <T verbatim={!!atlas} title testID="touchdown-city" size={discovery && short ? Math.min(18,nameSize) : nameSize} lines={1} color={white}
         style={{textShadowColor:'#0A2549',textShadowOffset:{width:0,height:2},textShadowRadius:3}}>{place}</T>
+      {!!discovery && <View accessibilityLiveRegion="polite" style={{maxWidth:panel-8}}>
+        <T verbatim testID="atlas-discovery" color={gold} lines={1} size={15}
+          style={{letterSpacing:-.3}}>{discovery}</T>
+      </View>}
     </View>
   </View>
   const earth = useMemo(()=>map && overview ? <Earth map={map} overview={overview} lens={lens} route={route} destination={dest} landing={landing}/> : null,
@@ -447,7 +465,7 @@ function Flight({ round, locale, exit, finish, target, mode, archive, visit }:Fl
         accessibilityLabel={ready ? c.steer+' · '+place : undefined} accessibilityValue={ready ? {text:coords} : undefined}
         accessibilityActions={(['north','south','west','east'] as const).map(name=>({name,label:c[name]}))}
         onAccessibilityAction={e=>{
-          const a = e.nativeEvent.actionName, cur=live.current, delta=6/cur.zoom
+          const a = e.nativeEvent.actionName, cur=live.current, delta=(atlas && cur.zoom>=4 ? .6 : 6)/cur.zoom
           move({...cur,lat:cur.lat+(a==='north'?delta:a==='south'?-delta:0),
             lon:cur.lon+(a==='west'?-delta:a==='east'?delta:0)})
         }}

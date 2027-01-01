@@ -1,3 +1,4 @@
+import {readyEditions} from '../packages/game-core/currentPlay'
 import {LASSO_RECEIPT} from '../packages/game-core/lassoReceipt'
 import {Platform,AppState} from 'react-native'
 import {useEffect,useRef,useState,useCallback} from 'react'
@@ -72,7 +73,7 @@ export function useService(){
     const supported=body.op==='round.start'||body.op==='war.attack'||body.op==='war.raid'||body.op.startsWith('duel.')
     // Fetch rejection text differs by browser and is not a localized game
     // error. Preserve rule errors in a successful response below.
-    const result=await withDeadline(call(supported?{...body,supports:{scale:[...CLIENT_SCALE_REVS],...(body.op!=='round.start'||body.game==='lasso'?{lasso:LASSO_RECEIPT}:{}),...(body.op==='round.start'&&body.game==='nobody'&&body.mode==='daily'?{daily:[...CLIENT_DAILY_REVS]}:{})}}:body))
+    const result=await withDeadline(call(supported?{...body,supports:{editions:[...readyEditions],scale:[...CLIENT_SCALE_REVS],...(body.op!=='round.start'||body.game==='lasso'?{lasso:LASSO_RECEIPT}:{}),...(body.op==='round.start'&&body.game==='nobody'&&body.mode==='daily'?{daily:[...CLIENT_DAILY_REVS]}:{})}}:body))
       .catch(()=>{throw Error(id===generation.current?'Connection interrupted':'Account changed')})
     if(id!==generation.current)throw Error('Account changed')
     if(!result.ok)throw new RuleError(result)

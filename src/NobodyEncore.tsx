@@ -1,6 +1,7 @@
 ﻿import React,{useEffect,useState} from 'react'
 import {Keyboard,KeyboardAvoidingView,Modal,Platform,ScrollView,TextInput,View} from 'react-native'
-import {MAX_ANSWER,nobodyPanel,type NobodyPick,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
+import {sessionPanel as nobodyPanel} from '../packages/game-core/answerSession'
+import {MAX_ANSWER,type NobodyPick,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
 import {checkEncore,shownAnswers} from '../packages/game-core/nobodyEncore'
 import {handText} from './Arena'
 import {center,gold,row,spread,T,Tap,useScreen,white} from './ui'
