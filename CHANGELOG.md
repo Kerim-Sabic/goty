@@ -2,6 +2,9 @@
 
 ## 2027-01-01 · Flight, precision and mobile inputs
 
+- [Nobody Said That](docs/quiz-input.md) keeps focus on a rejected Enter and protects the answer from a consecutive Submit tap. Full-width feedback now fits longer replies. Top That passed the same browser and language profiles.
+- [Short landscape flights](docs/touchdown-touch.md#short-landscape-windows) put the controls beside the globe. All 24 zoom, landing and geometry checks passed at large text.
+
 - [Touchdown](docs/touchdown-touch.md) keeps the intended location through a second contact and rotation. [Map recovery](docs/touchdown-loading.md) lets either texture support aiming and offers retry after a complete failure. [Perfect](docs/perfect-gesture.md) now ends the active adjustment if the screen changes under the finger.
 - The [iOS build kit](docs/ios-kit.md) separates the CocoaPods-compatible purchase SDK from the Android dependency set. [Android activity generation](docs/checkout-safety.md) uses singleTop for returns from external approval. Both still need native build and device checks.
 
