@@ -23,6 +23,15 @@ The helper uses the installed Expo CLI with external maps, a process-local cache
 
 Run `node --test tests/mobile-export.test.mjs` with `MOBILE_EXPORT_DIR` set to a finished export for the additional scan. The optional `--platform ios` and `--platform android` flags restrict the export. No signing or installation takes place. Inspect the final signed applications separately, including their native libraries and notices.
 
+## One Line and puzzle sound · 1 January 2027
+
+The full checkout and [source kit](mobile-kit.md) at `be531b0` produced the same 816 files and 77,529,150 bytes. The aggregate SHA-256 was `27f448892cc5e63486709f1c7a7543bcecff1154722a3b22e9db8e5670fc9520`. Android bytecode measured 8,139,924 bytes and iOS 7,655,952. All 813 media files matched at 61,627,844 bytes. The scan found no private path markers. The clean run passed 761 tests including PostgreSQL. Exporting Hermes does not install native dependencies or exercise in-app purchases.
+
+| Preserved input | ZIP bytes | SHA-256 |
+| --- | ---: | --- |
+| Exported payload | 67,618,222 | `6c8ca1349b761ac9503ad718ee3f1343aa3eeb8f69004dfb9e3b23fa4a1a77d4` |
+| Native source kit | 66,477,296 | `2ab494262a8756f3f5761bdbc6ce0ebccb7a91a496cf49e2ffccda66a4cfc3ab` |
+
 ## Rebuild with the source kit · 1 January 2027
 
 For `a97cad5` the full checkout and [separate kit](mobile-kit.md) produced the same 813 files. The combined payload measured 77,517,799 bytes. Its aggregate SHA-256 was `dec3836e358c640ffad1e7ad64a93abcca9c586d55d36133db7d0d4cf510709a`. The two Hermes programs measured 8,138,212 bytes for Android and 7,654,032 for iOS. All media matched at 61,620,509 bytes. Each ZIP member was read back and matched to the second run.

@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2027-01-01 00:01:29 UTC · Wall time elapsed 11h 29m · Remaining 36h 31m
+Checkpoint 2027-01-01 00:13:04 UTC · Wall time elapsed 11h 41m · Remaining 36h 19m
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -16,11 +16,11 @@ Wall time includes any interruptions. It does not measure active work. The local
 
 ## Latest verified checkpoint
 
-GitHub main, the complete history bundle and the verified 899-file playtest match `a97cad5`. A clean checkout passed 761 tests with PostgreSQL and the mobile exports. A [smaller source kit](docs/mobile-kit.md) reproduced the two Hermes executables, metadata and 810 media files. The extracted build passed 24 Lockpick, eight Lasso, 16 competing tab, six storage-pressure, six late-reply, eight interrupted and returning guest, and eight offline credits cases. The review register has 1,273 rows. Signing, physical devices, hosted services, live payment tests and submission remain open.
+GitHub main, the complete history bundle and the verified 902-file playtest match `be531b0`. A clean checkout passed 761 tests with PostgreSQL and the mobile exports. A [smaller source kit](docs/mobile-kit.md) reproduced the two Hermes executables, metadata and 813 media files. The extracted build passed 42 One Line rounds, 16 compact Lockpick cases, four Lasso and eight returning guest cases, including a swap from `a97cad5`. The review register has 1,276 rows. Resolve the iOS purchases SDK build path before signing. Physical devices, hosted services, live payment tests and submission remain open.
 
 ## Current development checks
 
-- [One Line](docs/line-touch.md) passed 42 scored rounds including two after par on 8522. [Lasso taps and stroke feedback](docs/puzzle-mix.md) stayed below full scale in the revised browser capture. [Clip file privacy](docs/ios-privacy.md) now has its own bundle. Verify all three in the next clean candidate. The signed package and physical controls remain open.
+- [One Line](docs/line-touch.md) passed 42 scored rounds including two after par on 8522 and 8523. [Lasso taps and stroke feedback](docs/puzzle-mix.md) stayed below full scale in the revised browser capture. [Clip file privacy](docs/ios-privacy.md) now has its own bundle. The source kit prebuild retained the module manifest. Verify the purchase SDK against the selected native build system. The signed package and physical controls remain open.
 
 - [Lockpick controls](design-log/lockpick-input/README.md) passed eight standard and sixteen short-window profiles. The overlapping thumb tests use Chromium. The archive also passed [eight Lasso profiles](docs/lasso-touch.md). Verify both on phones.
 - [Late round replies](docs/tab-late-reply.md) reproduced an obsolete retry prompt on the stable package. Build 8510 passed six late cases, sixteen concurrent tab journeys and six storage-pressure scenarios. The extracted archive passed these again at port 8517.

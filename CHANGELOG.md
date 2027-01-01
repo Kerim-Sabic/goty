@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2027-01-01 · Verified playtest be531b0
+
+- Verified three identical 902-file playtest ZIPs, two matching [mobile payloads](docs/mobile-export.md) and 761 tests on a clean checkout. The extracted package passed 42 One Line rounds, 16 compact Lockpick and four Lasso sessions, the puzzle audio checks, the wardrobe sound tour and eight returning guest cases. Signing and store checks are outstanding.
+
 ## 2027-01-01 · One Line and puzzle sound
 
 - [Undo, Clear and rotation](design-log/line-input/README.md) now preserve intentional moves. The board and controls fit side by side on short, wide web screens. Thirty-two large-text touch rounds and two after-par runs matched the core.
