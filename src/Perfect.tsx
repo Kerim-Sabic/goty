@@ -33,6 +33,7 @@ import {
   white,
 } from './ui'
 import { canonicalCut, onSlate, sliceOffset } from '../packages/game-core/slicePresentation'
+import { perfectLesson, type Pigment } from '../packages/game-core/perfectLesson'
 import type { Locale } from '../packages/game-core/common'
 import {
   STOPWATCH_TARGET_MS,
@@ -698,7 +699,14 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
     }
   }
 
-  const footerFeedback = currentEval
+  // Only the committed practice move can produce a lesson. Keep its mark
+  // separate from the temporary preview and avoid competing slider advice.
+  const committed = moves[step]
+  const lesson = useMemo(() => practice && currentTest.kind === 'color' &&
+    committed?.kind === 'color' && currentEval && currentEval.score < 100
+      ? perfectLesson(currentTest.target,committed.guess) : null,
+    [practice,currentTest,committed,currentEval])
+  const footerFeedback = lesson ? lessonCopy[locale].instruction : currentEval
     ? practice ? practiceFeedback(currentEval, locale) : feedbackText(currentEval, c)
     : statusLine || (practice && currentTest.kind === 'circle' ? precisionText(locale,'ring') : c.hints[currentTest.kind])
 
@@ -931,6 +939,8 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
             key={`color-${step}`}
             test={currentTest}
             compact={split}
+            lesson={lesson}
+            locale={locale}
             maxH={stageBox.h - 8}
             difficulty={difficulty}
             calm={effectiveCalm}
@@ -2021,8 +2031,17 @@ function PigmentSlider({
   )
 }
 
+const lessonCopy = {
+  en: {instruction:'Try one change. Your mark stays.',try:'Try', preview:'Preview', error:'Color error', reset:'Show my mix'},
+  bs: {instruction:'Probaj promjenu. Ocjena ostaje.',try:'Probaj', preview:'Proba', error:'Greška boje', reset:'Prikaži moju boju'},
+  hr: {instruction:'Probaj promjenu. Ocjena ostaje.',try:'Probaj', preview:'Proba', error:'Pogreška boje', reset:'Prikaži moju boju'},
+  sr: {instruction:'Пробај промену. Оцена остаје.',try:'Пробај', preview:'Проба', error:'Грешка боје', reset:'Прикажи моју боју'},
+}
+
 function ColorCraft({
   test,
+  lesson,
+  locale,
   compact,
   maxH,
   difficulty,
@@ -2035,6 +2054,8 @@ function ColorCraft({
   onCommit,
 }: {
   test: ColorTest
+  lesson: ReturnType<typeof perfectLesson>
+  locale: Locale
   compact: boolean
   maxH: number
   difficulty: PerfectRound['difficulty']
@@ -2049,6 +2070,15 @@ function ColorCraft({
   const [phase, setPhase] = useState<'memorize' | 'match' | 'done'>(evaluation ? 'done' : 'memorize')
   const [guess, setGuess] = useState<HslColor>({ ...test.start })
   const [memFrac, setMemFrac] = useState(1)
+  // Private practice only. The original mix, mark and retry stay untouched.
+  const [preview,setPreview] = useState<Pigment|null>(null)
+  const selected = lesson?.options.find(x => x.axis === preview)
+  const labels = {h:c.hue,s:c.sat,l:c.light}
+  const words = lessonCopy[locale]
+  const signed = (n:number) => n < 0 ? '−'+Math.abs(n) : n > 0 ? '+'+n : '0'
+  const amount = (axis:Pigment,step:number) => signed(step)+(axis==='h'?'°':'')
+  const message = selected ? words.error+' '+signed(selected.change)+'%'
+    : lesson ? words.try+' '+labels[lesson.best.axis]+' '+amount(lesson.best.axis,lesson.best.step) : ''
 
   const guessRef = useRef(guess)
   guessRef.current = guess
@@ -2191,7 +2221,7 @@ function ColorCraft({
               style={{
                 flex: 1,
                 height: '100%',
-                backgroundColor: hslCss(guess),
+                backgroundColor: hslCss(selected?.mix ?? guess),
                 ...center,
               }}
             >
@@ -2207,13 +2237,34 @@ function ColorCraft({
                   }}
                 >
                   <T title size={15} color={gold}>
-                    {c.yoursChip}
+                    {selected ? words.preview : c.yoursChip}
                   </T>
                 </View>
               )}
             </View>
           </View>
 
+          {lesson && (
+            <View testID="perfect-lesson" style={{backgroundColor:navy,borderRadius:15,padding:6,gap:5}}>
+              <View accessibilityLiveRegion="polite" aria-live="polite">
+                <T verbatim testID="lesson-change" color={white} size={15} lines={1}>{message}</T>
+              </View>
+              <View style={{...row,gap:5}}>
+                {lesson.options.map(({axis,step}) => {
+                  const active = axis === preview
+                  const text = amount(axis,step)
+                  return <Tap key={axis} verbatim quiet testID={'lesson-'+axis} selected={active} disabled={!step}
+                    label={labels[axis]+' '+text+', '+(active ? message+', '+words.reset : words.preview)}
+                    onPress={() => setPreview(active ? null : axis)}
+                    style={{flex:1,...center,borderRadius:10,minHeight:52,
+                      backgroundColor:active ? mint : '#294565',borderWidth:1,borderColor:active ? white : '#7792AB'}}>
+                    <T verbatim size={14} lines={1} color={active ? ink : white}>{labels[axis]}</T>
+                    <T verbatim title size={15} lines={1} color={active ? ink : gold}>{text}</T>
+                  </Tap>
+                })}
+              </View>
+            </View>
+          )}
           {!evaluation && (
             <View style={{ width: cardW, gap: 4, backgroundColor: '#EEF5F8F5', borderRadius: 13, padding: 5 }}>
               <PigmentSlider

@@ -6,7 +6,8 @@ import {Back,navy} from './Chrome'
 import {art} from './art'
 import {fx} from './sound'
 import {Mark as InterfaceMark} from './Mark'
-import {CastingFace,CTA,IconFace,Pic,Sky,T,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
+import {CastingFace,CTA,Tap,IconFace,Pic,Sky,T,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
+import {canReviewClues,clueRow} from '../packages/game-core/lockpickClues'
 import type {Locale} from '../packages/game-core/common'
 import {LOCKPICK_DIALS,lockpickGlyph,lockpickJoin,lockpickKey,lockpickKeys,lockpickLetters,lockpickRefusal,lockpickView,
   type LockpickMoves,type LockpickRound,type LockpickView,type Mark} from '../packages/game-core/lockpick'
@@ -215,6 +216,7 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
   const own=Platform.OS!=='android'
   const free=()=>{hand.held=false}
   return <Pressable testID={'key-'+letter} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} focusable={false}
+    {...(!native?{dataSet:{dialLetter:'true'}}:{})}
     onTouchStart={own?()=>{if(disabled)return;hand.touched=Date.now();land()}:undefined}
     onTouchEnd={own?lift:free} onTouchCancel={own?lift:free}
     onPressIn={()=>{if(own?Date.now()-hand.touched>900:!hand.held){hand.held=true;land()}}}
@@ -276,7 +278,14 @@ function useSecondThumb(action:(()=>void)|undefined){
   return button
 }
 
-function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound,LockpickMoves>){
+const clues={
+  en:{loose:'Still loose',history:'Review tries',extra:'extra copy',previous:'Previous try',close:'Close review'},
+  bs:{loose:'Još zvecka',history:'Pregled pokušaja',extra:'višak',previous:'Prethodni pokušaj',close:'Zatvori pregled'},
+  hr:{loose:'Još zvecka',history:'Pregled pokušaja',extra:'višak',previous:'Prethodni pokušaj',close:'Zatvori pregled'},
+  sr:{loose:'Још звецка',history:'Преглед покушаја',extra:'вишак',previous:'Претходни покушај',close:'Затвори преглед'}
+}
+
+function Play({round,mode,locale,exit,finish,target,progress}:PlayProps<LockpickRound,LockpickMoves>){
   const {w:frame,h,reduced,calm,large,tap}=useScreen()
   const still=reduced||calm
   const eraseShift=useRef(new Animated.Value(0)).current
@@ -300,6 +309,14 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
   const view=useMemo(()=>lockpickView(round,guesses)!,[round,guesses])
   const before=useMemo(()=>lockpickView(round,guesses.slice(0,-1))!,[round,guesses])
   const last=guesses.at(-1)
+  const [review,setReview]=useState(0)
+  const recap=mode==='endless'&&canReviewClues(round,target)&&!!last&&(phase==='typing'||phase==='reading')
+  const clue=clues[locale]??clues.en
+  const history=useMemo(()=>{
+    if(!recap||!review)return null
+    const lock=lockpickView(round,guesses.slice(0,review))!.locks[0]
+    return clueRow(guesses[review-1],lock)
+  },[recap,review,round,guesses])
   useEffect(()=>()=>timers.current.forEach(clearTimeout),[])
 
   // With one lock, a locked dial is part of every later word and cannot be typed over.
@@ -308,7 +325,6 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
   const typed=phase==='typing'?entry:Array<string|null>(LOCKPICK_DIALS).fill(null)
   const next=slots.find(i=>typed[i]===null)
   const full=phase==='typing'&&next===undefined
-  const guess=()=>[0,1,2,3,4].map(i=>fixed(i)??entry[i]!)
 
   function faces(n:number):Face[]{
     const lock=view.locks[n],old=before.locks[n]
@@ -325,10 +341,17 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
   const labels=(n:number,list:Face[])=>list.map((face,i)=>(four?c.lock(n+1)+', ':'')+c.dial(i+1)+': '+
     (face.letter?lockpickGlyph(face.letter)+(face.state==='idle'?'':', '+c.marks[face.state]):c.marks.empty))
 
+  // Multiple touch events or a whole hardware-keyboard string may arrive before React renders.
+  function edit(now:(string|null)[]){
+    controls.current.last=now
+    controls.current.phase='typing'
+    setEntry(now)
+    setPhase('typing')
+  }
   function press(letter:string,joined=false){
-    if(phase==='turning'||phase==='done')return
-    const fresh=phase==='reading'
-    const now=fresh?Array<string|null>(LOCKPICK_DIALS).fill(null):[...entry]
+    const active=controls.current
+    if(active.phase==='turning'||active.phase==='done')return
+    const now=[...active.last]
     if(joined){
       const at=slots.filter(i=>now[i]!==null).at(-1)
       if(at===undefined)return
@@ -339,19 +362,19 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
       now[at]=letter
     }
     fx('dial-turn',joined?1.08:1)
-    setEntry(now)
-    if(fresh)setPhase('typing')
+    edit(now)
   }
   function erase(){
-    if(phase!=='typing')return
-    const at=slots.filter(i=>entry[i]!==null).at(-1)
+    if(controls.current.phase!=='typing')return
+    const current=controls.current.last
+    const at=slots.filter(i=>current[i]!==null).at(-1)
     if(at===undefined)return
     fx('dial-turn',.8)
-    setEntry(entry.with(at,null))
+    edit(current.with(at,null))
   }
   function submit(){
-    if(!full)return
-    const tried=guess()
+    if(controls.current.phase!=='typing')return
+    const tried=controls.current.last.map((x,i)=>fixed(i)??x!)
     if(lockpickRefusal(round,guesses,tried))return
     const all=[...guesses,tried],after=lockpickView(round,all)!
     // The loudest thing that happens on each dial, over all locks.
@@ -370,6 +393,8 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
       }else if(after.over){setPhase('done');fx('miss')}
       else setPhase('reading')
     }
+    controls.current.phase='turning'
+    setReview(0)
     setGuesses(all)
     setEntry(Array(LOCKPICK_DIALS).fill(null))
     setPhase('turning')
@@ -394,6 +419,7 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
 
   const canErase=phase==='typing'&&slots.some(i=>entry[i]!==null)
   const eraseButton=useSecondThumb(canErase?erase:undefined)
+  const reviewButton=useRef<React.ComponentRef<typeof Pressable>>(null)
   const tryButton=useSecondThumb(full?()=>{tap('button');submit()}:undefined)
   const leave=()=>finish({guesses:guesses.map(g=>[...g])})
   const controls=useRef({press,erase,submit,leave,last:entry,slots,phase,locale})
@@ -417,17 +443,30 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
   }
   useLayoutEffect(()=>{
     if(native||typeof window==='undefined')return
+    let pointerKey:Element|null=null
+    const pointer=(event:PointerEvent)=>{
+      pointerKey=event.target instanceof Element?event.target.closest('[data-dial-letter]'):null
+    }
     const down=(event:KeyboardEvent)=>{
+      if(event.key==='Tab')pointerKey=null
       if(event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return
       // A button reached with Tab keeps its own Enter and Space.
       const held=document.activeElement as HTMLElement|null
-      if((event.key==='Enter'||event.key===' ')&&held&&held!==document.body&&held.tabIndex>=0)return
+      if((event.key==='Enter'||event.key===' ')&&held&&held!==document.body&&held.tabIndex>=0&&
+        !(event.key==='Enter'&&held===pointerKey))return
       if(event.repeat&&event.key!=='Backspace'&&(event.key==='Enter'||event.key.length===1)){event.preventDefault();return}
       // Stop a letter key that was clicked before from also taking the same Enter.
-      if(key(event.key)){event.preventDefault();event.stopPropagation()}
+      if(key(event.key)){
+        if(held&&Object.is(held,reviewButton.current))held.blur()
+        event.preventDefault();event.stopPropagation()
+      }
     }
+    window.addEventListener('pointerdown',pointer,true)
     window.addEventListener('keydown',down,true)
-    return ()=>window.removeEventListener('keydown',down,true)
+    return ()=>{
+      window.removeEventListener('pointerdown',pointer,true)
+      window.removeEventListener('keydown',down,true)
+    }
   },[])
 
   // Four locks show the word being typed beside the status. Until the first letter the hint has
@@ -441,7 +480,11 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
     hr:'Pet slova. Zlatno ostaje, ljubičasto seli.',
     sr:'Пет слова. Златно остаје, љубичасто се помера.'
   }[locale]??c.hint):c.hint
-  const status=phase==='done'?(view.solved?c.open:four?c.lost:c.was(word(lockpickLetters(round.secrets[0],locale)))):
+  const loose=recap?view.locks[0].loose:[]
+  const status=history?c.tryOf(review,guesses.length)+'. '+history.cells.map(({letter,extra,mark},i)=>
+    c.dial(i+1)+' '+lockpickGlyph(letter)+' '+(extra?clue.extra:c.marks[mark])).join(', '):
+    loose.length?clue.loose+' · '+loose.map(lockpickGlyph).join(' '):
+    phase==='done'?(view.solved?c.open:four?c.lost:c.was(word(lockpickLetters(round.secrets[0],locale)))):
     phase==='typing'&&!guesses.length?(!four?hint:blank?low?first(c.hintFour):c.hintFour:w<380?' ':first(c.hintFour)):
     phase==='turning'?' ':(()=>{
       const fresh=view.count-before.count,loose=view.locks.reduce((sum,lock)=>sum+(lock.opened||!lock.marks?0:lock.marks.filter(m=>m==='rattle').length),0)
@@ -540,9 +583,26 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
             <T title size={typed[i]&&lockpickGlyph(typed[i]!).length>1?15:19} color={ink} style={{lineHeight:24}}>{typed[i]?lockpickGlyph(typed[i]!):''}</T>
           </View>)}
         </View>}
-        <View aria-live="polite" style={{flexShrink:1}}>
+        {recap?<Pressable ref={reviewButton} testID="lockpick-review" accessibilityRole="button"
+          accessibilityLabel={status+'. '+(review===1?clue.close:review?clue.previous:clue.history)} accessibilityLiveRegion="polite"
+          onPress={()=>setReview(n=>n===0?guesses.length:n-1)}
+          style={({pressed})=>({...row,minHeight:44,gap:8,opacity:pressed?.78:1,flexShrink:1})}>
+          {history?<View testID="lockpick-status" style={{...row,gap:4}}>
+            <T title size={15} color={white}>{review+'/'+guesses.length}</T>
+            {history.cells.map(({letter,mark,extra},i)=><View key={i} style={{...center,width:32,height:32,
+              borderRadius:mark==='rattle'?16:7,backgroundColor:mark==='lock'?gold:mark==='rattle'?violet:'#314760',
+              borderWidth:1,borderColor:mark==='rattle'?'#CFC2FF':mark==='lock'?'#FFF0B2':'#607895'}}>
+              <T title verbatim size={letter.length>1?13:16} color={mark==='lock'?ink:white}
+                style={extra?{textDecorationLine:'line-through'}:undefined}>{lockpickGlyph(letter)}</T>
+            </View>)}
+          </View>:<T verbatim size={15} lines={2} color={loose.length?'#E3D8FF':white} testID="lockpick-status"
+            style={{flexShrink:1}}>{status}</T>}
+          <View style={{...center,width:36,height:32,borderRadius:12,backgroundColor:'#263E61',borderColor:'#829ABB',borderWidth:1}}>
+            <Text style={{color:white,fontSize:21,lineHeight:26}}>{review===1?'×':'↶'}</Text>
+          </View>
+        </Pressable>:<View aria-live="polite" style={{flexShrink:1}}>
           <T size={15} color={phase==='done'&&view.solved?gold:white} lines={low?2:3} testID="lockpick-status" style={{textAlign:boxes?'left':'center',...(low?{lineHeight:22}:{})}}>{status}</T>
-        </View>
+        </View>}
       </View>
       {phase==='done'?<View style={{gap:short?8:12,minHeight:low?0:3*keyH+2*gap+(short?6:8)+64,justifyContent:'center',paddingHorizontal:10}}>
         {four&&!view.solved&&<T title size={19} color={white} lines={2}>{round.secrets.filter((_,n)=>!view.locks[n].opened).map(secret=>word(lockpickLetters(secret,locale))).join(' · ')}</T>}
@@ -567,7 +627,9 @@ function Play({round,locale,exit,finish,target,progress}:PlayProps<LockpickRound
         </View>
         <View style={{...row,gap:8,width:board}}>
           <View ref={tryButton} style={{flex:1}}>
-            <CTA label={c.go} testID="lockpick-try" disabled={!full} onPress={submit} style={low?{minHeight:48}:undefined} size={low?19:24}/>
+            <Tap raised verbatim label={c.go} testID="lockpick-try" disabled={!full} onPress={submit} style={{minHeight:low?48:64}}>
+              <T title verbatim size={low?19:24} color={full?ink:'#081528'}>{c.go}</T>
+            </Tap>
           </View>
           <Pressable ref={eraseButton} testID="lockpick-erase" accessibilityRole="button" accessibilityLabel={c.erase} focusable={false} onPress={erase}
             disabled={!canErase}
@@ -602,7 +664,7 @@ function Hardware({onKey}:{onKey:(value:string)=>boolean}){
     onSubmitEditing={()=>{onKey('Enter')}} onChangeText={text=>{
       const letters=text.replace(/​/g,'')
       if(!text.length)onKey('Backspace')
-      for(const letter of letters)onKey(letter)
+      for(const letter of letters.normalize('NFC'))onKey(letter)
     }} style={{position:'absolute',left:-20,top:0,width:1,height:1,opacity:0}}/>
 }
 

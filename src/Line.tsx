@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react'
 import { Platform, Text, View } from 'react-native'
-import { Canvas, Circle, CornerPathEffect, Line as SkiaLine, Path, RoundedRect } from '@shopify/react-native-skia'
+import { Canvas, Circle, CornerPathEffect, DashPathEffect, Line as SkiaLine, Path, RoundedRect } from '@shopify/react-native-skia'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 import { scheduleOnRN } from 'react-native-worklets'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -15,6 +15,16 @@ import {
   type LineMoves,
   type LineRound,
 } from '../packages/game-core/line'
+import {
+  beginStroke,
+  canRestore,
+  ghostTrail,
+  restoreAfterClear,
+  restoreAfterStroke,
+  trackStroke,
+  type LineRestore,
+  type LineStroke,
+} from '../packages/game-core/lineTrail'
 import type { PlayProps } from './play'
 import { Back, navy } from './Chrome'
 import { fx } from './sound'
@@ -47,6 +57,10 @@ type Copy = {
   boardLabel: (filled: number, total: number, next: number) => string
   undoLabel: string
   clearLabel: string
+  restore: (n: number) => string
+  restoreLabel: (n: number) => string
+  cutHint: (n: number) => string
+  clearedHint: string
 }
 
 const COPY: Record<Locale, Copy> = {
@@ -72,6 +86,10 @@ const COPY: Record<Locale, Copy> = {
     boardLabel: (filled, total, next) => `One Line board, ${filled} of ${total} squares filled, next number ${next}`,
     undoLabel: 'Undo last step',
     clearLabel: 'Clear line back to 1',
+    restore: (n) => `Restore ${n}`,
+    restoreLabel: (n) => `Restore ${n} cut squares`,
+    cutHint: (n) => `Cut ${n} · tap Restore`,
+    clearedHint: 'Cleared · tap Restore',
   },
   bs: {
     title: 'Jedna linija',
@@ -95,6 +113,10 @@ const COPY: Record<Locale, Copy> = {
     boardLabel: (filled, total, next) => `Tabla Jedna linija, ${filled} od ${total} polja, sljedeći broj ${next}`,
     undoLabel: 'Poništi zadnji korak',
     clearLabel: 'Obriši liniju na 1',
+    restore: (n) => `Vrati ${n}`,
+    restoreLabel: (n) => `Vrati odsječeni dio (${n})`,
+    cutHint: (n) => `Odsječeno ${n} · Vrati ih`,
+    clearedHint: 'Obrisano · Vrati liniju',
   },
   hr: {
     title: 'Jedna crta',
@@ -118,6 +140,10 @@ const COPY: Record<Locale, Copy> = {
     boardLabel: (filled, total, next) => `Ploča Jedna crta, ${filled} od ${total} polja, sljedeći broj ${next}`,
     undoLabel: 'Poništi zadnji korak',
     clearLabel: 'Očisti crtu na 1',
+    restore: (n) => `Vrati ${n}`,
+    restoreLabel: (n) => `Vrati odrezani dio (${n})`,
+    cutHint: (n) => `Odrezano ${n} · Vrati ih`,
+    clearedHint: 'Očišćeno · Vrati crtu',
   },
   sr: {
     title: 'Једна линија',
@@ -141,6 +167,10 @@ const COPY: Record<Locale, Copy> = {
     boardLabel: (filled, total, next) => `Табла Једна линија, ${filled} од ${total} поља, следећи број ${next}`,
     undoLabel: 'Поништи последњи корак',
     clearLabel: 'Обриши линију на 1',
+    restore: (n) => `Врати ${n}`,
+    restoreLabel: (n) => `Врати одсечени део (${n})`,
+    cutHint: (n) => `Одсечено ${n} · Врати их`,
+    clearedHint: 'Обрисано · Врати линију',
   },
 }
 
@@ -171,6 +201,8 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   const [hintTone, setHintTone] = useState<'normal' | 'warn' | 'done'>('normal')
   const [elapsedMs, setElapsedMs] = useState(0)
   const [stageH, setStageH] = useState(() => Math.max(260, h - (compact ? 210 : 246)))
+  // The player's own line from before a cut of 3+ squares or a Clear.
+  const [restore, setRestore] = useState<LineRestore | null>(null)
 
   const pathRef = useRef<number[]>(path)
   const solvedRef = useRef(false)
@@ -180,6 +212,8 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   const lastDrawSfxRef = useRef(0)
   const lastMissSfxRef = useRef(0)
   const lastWpRef = useRef(1)
+  const strokeRef = useRef<LineStroke | null>(null)
+  const restoreRef = useRef<LineRestore | null>(null)
   const finishRef = useRef(finish)
   finishRef.current = finish
 
@@ -193,6 +227,12 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   const nextWpIdx = useMemo(() => nextWaypointIndex(round, path), [round, path])
   const head = path[path.length - 1] ?? round.waypoints[0]
   const earlyEnd = head === endCell && path.length < total
+  const restorable = !solved && canRestore(restore, path) ? restore : null
+
+  function offerRestore(next: LineRestore | null) {
+    restoreRef.current = next
+    setRestore(next)
+  }
 
   useEffect(() => {
     return () => {
@@ -257,6 +297,8 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
     pathRef.current = res.path
     setPath(res.path)
+    if (strokeRef.current) strokeRef.current = trackStroke(strokeRef.current, res.path)
+    if (restoreRef.current) offerRestore(null)
 
     const wpCount = nextWaypointIndex(round, res.path)
     if (wpCount !== lastWpRef.current) {
@@ -315,7 +357,10 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   const activeStroke = useRef(false)
   function handlePointer(x: number, y: number, isBegin: boolean) {
     if (solvedRef.current) return
-    if (isBegin) activeStroke.current=true
+    if (isBegin) {
+      activeStroke.current = true
+      strokeRef.current = beginStroke(pathRef.current)
+    }
     if (!activeStroke.current) return
     const pad = cellSize * 0.35
     if (x < -pad || y < gridTopOffset - pad || x > innerSize + pad || y > gridTopOffset + gridHeight + pad) {
@@ -332,6 +377,16 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   function handleEnd() {
     activeStroke.current=false
     setDragging(false)
+    const stroke = strokeRef.current
+    strokeRef.current = null
+    if (!stroke || solvedRef.current) return
+    // A slip onto an earlier square cuts 3 or more. Offer the line back once.
+    const offer = restoreAfterStroke(stroke, pathRef.current)
+    if (offer) {
+      offerRestore(offer)
+      setHint(c.cutHint(offer.restored))
+      setHintTone('warn')
+    }
   }
 
   // Keep every filled cell. A pointer from the old grid cannot backtrack
@@ -356,10 +411,33 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   }, [])
 
   function handleUndo() {
-    if (solvedRef.current || pathRef.current.length <= 1) return
+    if (solvedRef.current) return
+    const offer = restoreRef.current
+    if (canRestore(offer, pathRef.current)) {
+      // Undo after a cut undoes the cut: the same squares, in the same order.
+      const next = [...offer.line]
+      pathRef.current = next
+      setPath(next)
+      offerRestore(null)
+      const wpCount = nextWaypointIndex(round, next)
+      lastWpRef.current = wpCount
+      progress?.(wpCount)
+      fx('line-draws', 1.04)
+      const newHead = next[next.length - 1]
+      if (newHead === endCell && next.length < total) {
+        setHint(c.leftHint(total - next.length))
+        setHintTone('warn')
+      } else {
+        setHint(c.nextHint(Math.min(k, wpCount + 1)))
+        setHintTone('normal')
+      }
+      return
+    }
+    if (pathRef.current.length <= 1) return
     const next = undoStep(round, pathRef.current)
     pathRef.current = next
     setPath(next)
+    if (restoreRef.current) offerRestore(null)
     const wpCount = nextWaypointIndex(round, next)
     lastWpRef.current = wpCount
     progress?.(wpCount)
@@ -370,13 +448,16 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
   function handleClear() {
     if (solvedRef.current || pathRef.current.length <= 1) return
+    const before = pathRef.current
     const next = clearPath(round)
     pathRef.current = next
     setPath(next)
     lastWpRef.current = 1
     progress?.(1)
     fx('back', 0.9)
-    setHint(c.startHint(k))
+    const offer = restoreAfterClear(before, next)
+    offerRestore(offer)
+    setHint(offer ? c.clearedHint : c.startHint(k))
     setHintTone('normal')
   }
 
@@ -442,6 +523,16 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     }
     return parts.join(' ')
   }, [path, cellSize, gridTopOffset, round.cols])
+
+  const ghostD = useMemo(() => {
+    if (!restorable) return ''
+    return ghostTrail(restorable)
+      .map((cell, i) => {
+        const p = centerOf(cell)
+        return `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`
+      })
+      .join(' ')
+  }, [restorable, cellSize, gridTopOffset, round.cols])
 
   const headCenter = centerOf(head)
   const chalkSize = Math.round(Math.max(48, Math.min(82, cellSize * 1.18)))
@@ -611,7 +702,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
             { name: 'down', label: c.down },
             { name: 'left', label: c.left },
             { name: 'right', label: c.right },
-            { name: 'undo', label: c.undoLabel },
+            { name: 'undo', label: restorable ? c.restoreLabel(restorable.restored) : c.undoLabel },
             { name: 'clear', label: c.clearLabel },
           ]}
           onAccessibilityAction={(e) => {
@@ -679,6 +770,20 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
                     </React.Fragment>
                   )
                 })}
+
+                {/* Faint dashed trace of the line Undo would bring back */}
+                {ghostD !== '' && (
+                  <Path
+                    path={ghostD}
+                    style="stroke"
+                    strokeWidth={Math.max(4, cellSize * 0.12)}
+                    strokeCap="round"
+                    strokeJoin="round"
+                    color="rgba(255,248,231,0.46)"
+                  >
+                    <DashPathEffect intervals={[Math.max(5, cellSize * 0.16), Math.max(5, cellSize * 0.15)]} />
+                  </Path>
+                )}
 
                 {/* Continuous chalk stroke with rounded corners */}
                 {pathD !== '' && (
@@ -876,10 +981,10 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
           <Tap
             face="blue"
             quiet
-            label={c.undoLabel}
+            label={restorable ? c.restoreLabel(restorable.restored) : c.undoLabel}
             testID="line-undo"
             onPress={handleUndo}
-            disabled={solved || path.length <= 1}
+            disabled={solved || (path.length <= 1 && !restorable)}
             style={{
               flex: stack ? undefined : 1,
               minHeight: compact ? 48 : 52,
@@ -893,7 +998,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
               lines={1}
               style={tight && large ? { fontSize: 15.5 } : undefined}
             >
-              {c.undo}
+              {restorable ? c.restore(restorable.restored) : c.undo}
             </T>
           </Tap>
 

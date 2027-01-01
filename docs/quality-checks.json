@@ -936,5 +936,20 @@
     "open_issues": "Earlier mobile exports were excluded from delivery. The probe checks known path patterns in the export. Signed binaries require inspection.",
     "evidence": "tests/mobile-export.test.mjs",
     "docs": "docs/mobile-export.md"
+  },
+  {
+    "id": "arrival-counters",
+    "name": "Camera-independent recovery and island resources",
+    "git": "b9b25fb",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Both browsers reached the first Retry centre in all 24 interrupted sheet requests. Twelve guest profiles opened each counter without changing progress.",
+    "visual": "Reviewed 320 and 390 px counters, modal and destination captures.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Guide closes by Escape with restored focus.",
+    "open_issues": "Short labels on compact screens, no hardware run.",
+    "evidence": "tests/surfaces.mjs; tests/territory-recovery.mjs",
+    "docs": "docs/territory-recovery.md"
   }
 ]

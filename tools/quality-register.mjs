@@ -142,7 +142,7 @@ export async function buildLive({root = ROOT} = {}) {
   const checks = JSON.parse(sources.get('docs/quality-checks.json')??readFileSync(join(root,'docs/quality-checks.json'),'utf8'))
   for (const check of checks) {
     const details = Object.fromEntries(REVIEW.map(c=>[c,check[c] || NOT_STARTED]))
-    rows.push({...check,...details, key:'check:'+check.id, kind:'Check', source:'31 Dec 2026 · Recorded observation',
+    rows.push({...check,...details, key:'check:'+check.id, kind:'Check', source:(check.date??'31 Dec 2026')+' · Recorded observation',
       implemented:'Recorded on '+check.git, notes:''})
   }
   return {head, rows: rows.map(r => COLUMNS.map(c => r[c] ?? ''))}

@@ -1,5 +1,14 @@
 # Development changelog
 
+## 2027-01-01 · Reconsider a move
+
+- [One Line](docs/line-trail.md) draws the cut part of your route as a dashed trail. Restore recovers it after an accidental cut of three squares or more, including Clear.
+- [Lockpick](docs/lockpick-clues.md) keeps loose letters and lets you recheck previous attempts in single-lock Endless. A touchscreen letter followed by physical Enter now submits.
+- [Lasso](docs/lasso-learn.md) can recall a near miss in private Endless. You decide which word to replace.
+- [Perfect](docs/perfect-lesson.md) lets you preview color changes after committing a practice answer. [Top That](docs/top-insight.md) shows relative size or chronological order and tilts its balance with the margin.
+
+The five changes retain the original replay rules and scores.
+
 ## 2027-01-01 · Island interface
 
 - [Before and after](design-log/interface/README.md) for the new action surfaces, controls, resource explanations, ruler, Play, Hero, Crew and Settings. Updated wardrobe previews distinguish the worn crown from selection.

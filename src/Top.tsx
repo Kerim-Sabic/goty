@@ -2,13 +2,14 @@ import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {Animated,Image,Modal,Platform,Pressable,ScrollView,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {topMark,topName,topScope,topTurns,topValue,type TopMoves,type TopRound,type TopSide,type TopTurn} from '../packages/game-core/top'
+import {topInsight} from '../packages/game-core/topInsight'
 import {useRoundCues} from './roundCues'
 import type {Locale} from '../packages/game-core/common'
 import type {PlayProps} from './play'
-import {ArrowFace,CastingFace,CTA,IconFace,Pic,T,Tap,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
+import {ArrowFace,CTA,IconFace,Pic,T,Tap,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
 
 type Props=PlayProps<TopRound,TopMoves>
-const navy='#081B34'
+const navy='#101E39',mint='#66E4CE',ivory='#FFF9EB',slate='#BDD1E9'
 const sides=[0,1] as const
 const words={
  en:{
@@ -73,12 +74,12 @@ function About({round,close}:{round:TopRound,close:()=>void}){
 
 const bowls=[require('../assets/top/left.webp'),require('../assets/top/right.webp')]
 const native=Platform.OS!=='web'
-function Balance({size,locale,turn,reveal,choose}:{
- size:number,locale:Locale,turn:TopTurn,reveal:boolean,choose:(s:TopSide)=>void
+function Balance({size,locale,turn,reveal,tilt,choose}:{
+ size:number,locale:Locale,turn:TopTurn,reveal:boolean,tilt:number,choose:(s:TopSide)=>void
 }){
  const {calm,reduced}=useScreen()
  const angle=useRef(new Animated.Value(0)).current
- const target=reveal?(turn.winner===0?-11:11):0
+ const target=reveal?(turn.winner===0?-tilt:tilt):0
  useEffect(()=>{
    if(calm||reduced){angle.setValue(target);return}
    const swing=Animated.spring(angle,{toValue:target,mass:1,damping:target?13:19,stiffness:target?207:276,
@@ -88,7 +89,6 @@ function Balance({size,locale,turn,reveal,choose}:{
  },[angle,target,reduced,calm])
  const rotate=angle.interpolate({inputRange:[-15,15],outputRange:['-15deg','15deg']})
  const hang=angle.interpolate({inputRange:[-15,15],outputRange:['15deg','-15deg']})
- const crownScale=angle.interpolate({inputRange:[-14,-11,-4,4,11,14],outputRange:[1.17,1,0,0,1,1.17],extrapolate:'clamp'})
  // The four registered render passes share an orthographic frame of 5.12 units.
  // Nest the pans on their hanger pins. Counter-rotate to keep the chains plumb.
  const u=size/5.12,pivot=1.384*u,pin=.112*u
@@ -102,14 +102,17 @@ function Balance({size,locale,turn,reveal,choose}:{
        const dx=(s===0?-1:1)*1.602*u
        const symbol=topMark(turn.pair[s],locale)
        const y=pivot-pin+.155*u
+       const won=reveal&&turn.winner===s
+       // The enamel stops just inside the existing brass lip at 0.59 units.
+       const radius=.59*u
        return <Animated.View key={s} pointerEvents="none" style={{...plane,left:dx,top:pin,transform:[{rotate:hang}]}}>
          <Image accessible={false} source={bowls[s]} fadeDuration={0} style={{...plane,left:-dx,top:pivot-pin}}/>
-         <View style={{...center,position:'absolute',width:u*1.3,height:u*.9,left:size/2-u*.65,top:y+size/2-u*.45}}>
-           <T title color={white} style={{fontSize:u*(symbol.length>2?.33:.45),textShadowColor:'#07162AA8',textShadowRadius:2,textShadowOffset:{height:2,width:0}}}>{symbol}</T>
-         </View>
-         {reveal&&turn.winner===s&&<Animated.View style={{position:'absolute',left:size/2-u*.345,top:y+size/2-1.17*u,transform:[{scale:crownScale}]}}>
-           <Pic name="icons/crown" size={u*.69}/>
-         </Animated.View>}
+         <LinearGradient colors={won?['#B6F9E6',mint,'#2AA89E']:['#486687','#233859','#12253F']}
+           start={{x:.24,y:0}} end={{x:.7,y:1}} locations={[0,.46,1]}
+           style={{...center,position:'absolute',width:radius*2,height:radius*2,left:size/2-radius,top:y+size/2-radius,
+             borderRadius:radius,overflow:'hidden'}}>
+           <T title verbatim color={won?ink:ivory} style={{fontSize:u*(symbol.length>2?.37:.49)}}>{symbol}</T>
+         </LinearGradient>
        </Animated.View>
      })}
    </Animated.View>
@@ -193,21 +196,25 @@ function Play({round,exit,finish,progress,target}:Props){
  const skyY=header+stageH*.45-bg*.395
  const fade=header+stageH*.28
  const questionSize=split?(w<650?19:22):(small||narrow)?(copy[kind].length>22?21:23):copy[kind].length>25?24:29
+ const insight=reveal?topInsight(kind,turn,locale):null
  const difference=reveal||index===0?turn.gap:turns[index-1].gap
  const unit=kind==='birth'?({en:' yr',bs:' god.',hr:' god.',sr:' год.'})[locale]:''
- const diff=(topValue(kind,difference).replace('≈','')+unit).replaceAll(' ','\u00A0')
- const splitGap=(copy.gap.length+3+diff.length)*(large?9.6:8.3)>cardW
- const gapText=copy.gap+(reveal?(splitGap?'\n':' · '):' < ')+diff
+ const diff=(topValue(kind,difference)+unit).replaceAll(' ','\u00A0')
+ const gapLabel=reveal&&kind==='views'?{en:'Views',bs:'Pregledi',hr:'Pregledi',sr:'Прегледи'}[locale]:copy.gap
+ const amount=reveal&&kind==='views'?'+'+diff:diff
+ const splitGap=(gapLabel.length+3+amount.length)*(large?9.6:8.3)>cardW
+ const gapText=gapLabel+(reveal?(splitGap?'\n':' · '):' < ')+amount
  const tip=target!==undefined?copy.target+' '+target:copy.tip
  const action=end?copy.result:copy.next
- const back=<Tap testID="top-back" label={copy.back} onPress={exit} style={{width:60,justifyContent:'center',marginLeft:-5}}><ArrowFace/></Tap>
- const score=<View style={{...row,width:60,justifyContent:'flex-end',gap:3}}>
-         <Pic name="icons/medal" size={24}/><T title testID="top-score" size={20} color={white}>{points}</T>
+ const back=<Tap testID="top-back" label={copy.back} onPress={exit} style={{width:68,justifyContent:'center',marginLeft:-5}}><ArrowFace/></Tap>
+ const score=<View style={{...center,width:68}}>
+         <T verbatim size={15} color={slate} style={{lineHeight:20}}>{{en:'Score',bs:'Bodovi',hr:'Bodovi',sr:'Поени'}[locale]}</T>
+         <T title testID="top-score" size={20} style={{lineHeight:24}} color={ivory}>{points}</T>
        </View>
  const meter=<View style={{...row,gap:9,height:small?21:28}}>
        <View style={{...row,flex:1,gap:4}}>
          {turns.map((t,i)=><View key={i} style={{height:8,flex:1,borderRadius:4,
-           backgroundColor:i<picks.length?(picks[i]===t.winner?gold:'#FA4756'):i===index?'#FFF1BA':'#36577C'}}/>)}
+           backgroundColor:i<picks.length?(picks[i]===t.winner?mint:'#FF9789'):i===index?'#FFF1BA':'#36577C'}}/>)}
        </View>
        <T title size={16} color={gold}>{(index+1)+' / 10'}</T>
      </View>
@@ -225,7 +232,7 @@ function Play({round,exit,finish,progress,target}:Props){
        <View style={{...row,gap:8}}>
          <View style={{...center,flexShrink:1}}>
            {prompt}
-           <T testID="top-scope" size={15} color="#FFF3CC" style={{lineHeight:21}}>{info}</T>
+           <T testID="top-scope" size={15} color={slate} style={{lineHeight:21}}>{info}</T>
          </View>
          <IconFace size={30}><T title color={white} size={15}>i</T></IconFace>
        </View>
@@ -242,7 +249,7 @@ function Play({round,exit,finish,progress,target}:Props){
        {prompt}
        <Tap label={copy.info+' · '+info} testID="top-info" onPress={()=>show(true)} style={{...center,alignSelf:'stretch'}}>
          <View style={{...row,gap:7}}>
-           <T testID="top-scope" size={15} color="#FFF3CC" style={{flexShrink:1,lineHeight:large?20:18}}>{showScope}</T>
+           <T testID="top-scope" size={15} color={slate} style={{flexShrink:1,lineHeight:large?20:18}}>{showScope}</T>
            <IconFace size={small?26:28}>
              <T title color={white} size={15} style={{fontSize:15,lineHeight:17}}>i</T>
            </IconFace>
@@ -254,8 +261,13 @@ function Play({round,exit,finish,progress,target}:Props){
    {split&&<View style={{paddingHorizontal:10,backgroundColor:navy,height:22}}>{meter}</View>}
    <View style={{...center,height:stageH,overflow:'hidden'}}>
      <View style={{height:size*1.14}}>
-       <Balance turn={turn} reveal={reveal} locale={locale} size={size} choose={choose}/>
+       <Balance turn={turn} tilt={insight?.tilt??0} reveal={reveal} locale={locale} size={size} choose={choose}/>
      </View>
+     {insight&&<View pointerEvents="none" style={{position:'absolute',bottom:split?2:small?6:16,...center,
+       backgroundColor:'#101E39FA',borderRadius:16,maxWidth:stageW-8,paddingHorizontal:10,paddingVertical:5}}>
+       <T testID="top-insight" verbatim title size={split||small?15:18} color={mint}
+         style={{fontSize:Math.min((split||small?15:18)*(large?1.16:1),(stageW-28)/(.59*insight.text.length))}}>{insight.text}</T>
+     </View>}
    </View>
    </View>
    <View style={{height:controls,paddingHorizontal:margin,gap,
@@ -275,38 +287,34 @@ function Play({round,exit,finish,progress,target}:Props){
          const maxName=cardH>=118?28:name.length>21?16.5:name.length>15?18:24
          const px=Math.max(15,Math.min(size*(large?1.16:1),(cardW-18)/(longest*.64),maxName))
          const valueSize=Math.min((narrow?17:20)*(large?1.16:1),(cardW-20)/(value.length*.572))
-         const mutedBg=side===0?'#3B1726':'#122745'
-         const inner=<View style={{...center,gap:3,paddingHorizontal:6}}>
-           <T color={white} title testID={'top-name-'+side} size={px} style={{fontSize:px,lineHeight:Math.ceil(px*1.17),textShadowColor:'#091F47A3',textShadowRadius:2,textShadowOffset:{width:0,height:2}}}>{display}</T>
-           {known&&<T color={won?'#FFF1A0':white} title testID={'top-value-'+side} size={valueSize} style={{fontSize:valueSize,lineHeight:Math.ceil(valueSize*1.19),letterSpacing:0}}>{value}</T>}
+         const inner=<View style={{...center,gap:4,paddingHorizontal:6,width:'100%'}}>
+           <T color={ivory} title verbatim testID={'top-name-'+side} size={px} style={{fontSize:px,lineHeight:Math.ceil(px*1.17)}}>{display}</T>
+           {known&&<T verbatim color={won?mint:slate} testID={'top-value-'+side} size={valueSize} style={{fontSize:valueSize,lineHeight:Math.ceil(valueSize*1.19),letterSpacing:0}}>{value}</T>}
          </View>
          if(reveal){
-           return <View key={side} style={{width:cardW,height:cardH,borderRadius:18,overflow:'hidden',
-             borderWidth:won?3:1.5,borderColor:won?gold:side===0?'#7E3A4D':'#3B5E86',
-             backgroundColor:won?(side===0?'#A71732':'#134E9B'):mutedBg,
-             opacity:won?1:.76,...center,boxShadow:won?'0 0 14px #FFC21A55':undefined}}>
+           return <View key={side} style={{width:cardW,height:cardH,borderRadius:14,...center,
+             backgroundColor:won?'#153E49':'#1A2D49'}}>
              {inner}
+             {won&&<View style={{...fill,borderWidth:2,borderRadius:14,borderColor:mint}}/>}
            </View>
          }
-         return <Tap quiet key={side} label={label} testID={side===0?'top-left':'top-right'} style={{width:cardW}} onPress={()=>choose(side)}>
-           <View style={{...center,height:cardH,paddingBottom:5}}>
-             <CastingFace name={side===0?'answer-ruby':'answer-ocean'}/>
-             {inner}
-           </View>
+         return <Tap quiet key={side} verbatim face="blue" label={label} testID={side===0?'top-left':'top-right'}
+           style={{width:cardW,height:cardH}} onPress={()=>choose(side)}>
+           {inner}
          </Tap>
        })}
      </View>
      {reveal?<View style={{...spread,gap:10}}>
        <View style={{flex:1,...center}} accessible accessibilityLiveRegion="polite"
-         accessibilityLabel={[(correct?copy.right+' +10':copy.wrong),topName(turn.pair[turn.winner],locale),topValue(kind,turn.pair[turn.winner].value),gapText].join('. ')}>
-         <T testID="top-feedback" title size={narrow?17:20} style={{lineHeight:23}} color={correct?'#62F6BF':'#FF9789'}>{correct?copy.right+' +10':copy.wrong}</T>
-         <T size={15} color={white} style={{lineHeight:19}}>{gapText}</T>
+         accessibilityLabel={[(correct?copy.right+' +10':copy.wrong),topName(turn.pair[turn.winner],locale),topValue(kind,turn.pair[turn.winner].value),gapText,insight?.text].join('. ')}>
+         <T testID="top-feedback" verbatim title size={narrow?17:20} style={{lineHeight:23}} color={correct?'#62F6BF':'#FF9789'}>{correct?copy.right+' +10':copy.wrong}</T>
+         <T verbatim testID="top-gap" size={15} color={slate} style={{lineHeight:19}}>{gapText}</T>
        </View>
        <Tap quiet face="gold" testID="top-next" label={action} onPress={next} style={{width:cardW,minHeight:58,paddingHorizontal:12}}>
-         <T title color={ink} lines={1} style={{fontSize:Math.min(large?24:22,(cardW-26)/(action.length*.62))}}>{action}</T>
+         <T title verbatim color={ink} lines={1} style={{fontSize:Math.min(large?24:22,(cardW-26)/(action.length*.62))}}>{action}</T>
        </Tap>
      </View>:<View style={{...center,height:62,gap:3}}>
-       <T title color="#FFDB7A" size={narrow?18:20}>{tip}</T>
+       <T title color={ivory} size={narrow?18:20}>{tip}</T>
        {index>0&&<T color={white} size={16}>{gapText}</T>}
      </View>}
    </View>

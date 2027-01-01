@@ -6,6 +6,7 @@ import {Back,navy} from './Chrome'
 import {art} from './art'
 import {fx,prepareContacts} from './sound'
 import {CastingFace,CTA,Pic,T,Tap,center,fill,gold,ink,mint,row,spread,useScreen,white} from './ui'
+import {lassoRecall} from '../packages/game-core/lassoLearn'
 import type {Locale} from '../packages/game-core/common'
 import {LASSO_FAST_MS,LASSO_ROPES,LASSO_SLOW_MS,lassoNear,lassoRefusal,lassoScore,lassoSpeed,lassoView,
   type LassoMoves,type LassoRound,type LassoView} from '../packages/game-core/lasso'
@@ -339,7 +340,13 @@ function Speed({born,frozen,lost,label,bar=150}:{bar?:number,born:number,frozen:
 }
 
 type Note={kind:'none'|'four'|'repeat'|'wrong'|'near'|'right'|'won'|'lost',name?:string}
-function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<LassoRound,LassoMoves>){
+const recovery={
+  en:{recall:'Recall',label:'Recall the last available near miss',swap:'Tap a roped word to replace it.'},
+  bs:{recall:'Vrati',label:'Vrati zadnji dostupni pokušaj s tri pogotka',swap:'Odaberi uhvaćenu riječ za zamjenu.'},
+  hr:{recall:'Vrati',label:'Vrati zadnji dostupni pokušaj s tri pogotka',swap:'Odaberi uhvaćenu riječ za zamjenu.'},
+  sr:{recall:'Врати',label:'Врати последњи доступан покушај са три поготка',swap:'Изабери ухваћену реч за замену.'},
+}
+function Play({round,mode,locale,exit,finish,target,progress,startedAt}:PlayProps<LassoRound,LassoMoves>){
   const {w,h,reduced,large,calm}=useScreen()
   const c=copy[locale]??copy.en,short=h<750,motion=!reduced,cyrillic=locale==='sr'
   const clock=round.timed&&!calm
@@ -365,6 +372,19 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
   const timers=useRef<ReturnType<typeof setTimeout>[]>([]),ended=useRef(0)
   const rope=useRef<RopeHandle>(null),sand=useRef<React.ComponentRef<typeof View>>(null),origin=useRef({x:0,y:0})
   const view=useMemo(()=>lassoView(round,pulls)!,[round,pulls])
+  const action=recovery[locale]??recovery.en
+  const recall=useMemo(()=>mode==='endless'?lassoRecall(round,pulls,target):null,[mode,round,pulls,target])
+  const offer=phase==='play'&&!picked.length&&!!recall
+  // A restored set is a draft, never a submission. Enter on a roped tile
+  // must release that word instead of submitting the old four again.
+  const revising=!!recall&&picked.length===4&&recall.every(i=>picked.includes(i))
+  const ready=picked.length===4&&!revising
+  function restore(){
+    if(!offer||!recall)return
+    setPicked([...recall])
+    setNote(null)
+    fx('rope-knot')
+  }
   useEffect(()=>{prepareContacts('Lasso')},[])
   useEffect(()=>()=>timers.current.forEach(clearTimeout),[])
   const later=(run:()=>void,ms:number)=>{timers.current.push(setTimeout(run,ms))}
@@ -446,7 +466,7 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
     later(done,520+open.length*430+220)
   }
   function pull(){
-    if(phase!=='play'||picked.length!==4)return
+    if(phase!=='play'||!ready)return
     const refusal=lassoRefusal(round,pulls,picked)
     if(refusal==='repeat'){setNote({kind:'repeat'});bump(picked);fx('back');return}
     if(refusal)return
@@ -632,9 +652,9 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
     }
   },[])
   const picked4=useRef(false)
-  picked4.current=picked.length===4
+  picked4.current=ready
 
-  const status=note?.kind==='won'?c.won:note?.kind==='lost'?c.lost:note?.kind==='right'?c.right(note.name??''):note?.kind==='wrong'?c.wrong:
+  const status=revising?action.swap:note?.kind==='won'?c.won:note?.kind==='lost'?c.lost:note?.kind==='right'?c.right(note.name??''):note?.kind==='wrong'?c.wrong:
     note?.kind==='near'?c.near:note?.kind==='repeat'?c.repeat:note?.kind==='four'?c.four:note?.kind==='none'?c.none:
     picked.length?c.count(picked.length):c.hint
   useEffect(()=>{if(Platform.OS==='ios'&&status.trim())AccessibilityInfo.announceForAccessibility(status)},[status])
@@ -709,11 +729,12 @@ function Play({round,locale,exit,finish,target,progress,startedAt}:PlayProps<Las
           </View>
           {!auto&&<CTA label={c.next} testID="lasso-continue" onPress={leave} size={side?16:24} style={{flex:1,minHeight:side?54:64}}/>}
         </>:<>
-          <CTA label={c.pull} size={side?17:24} icon={side&&dock<275?undefined:'games/rope'} testID="lasso-pull" disabled={picked.length!==4||phase!=='play'} onPress={pull} style={{flex:1,minHeight:side?54:64}}/>
-          <Tap face="blue" quiet testID="lasso-drop" label={c.drop} onPress={drop}
-            disabled={!picked.length||phase!=='play'}
+          <CTA label={c.pull} size={side?17:24} icon={side&&dock<275?undefined:'games/rope'} testID="lasso-pull" disabled={!ready||phase!=='play'} onPress={pull} style={{flex:1,minHeight:side?54:64}}/>
+          <Tap face={offer?'gold':'blue'} quiet verbatim testID={offer?'lasso-recall':'lasso-drop'}
+            label={offer?action.label:c.drop} onPress={offer?restore:drop}
+            disabled={!offer&&(!picked.length||phase!=='play')}
             style={{minWidth:side?78:96,minHeight:side?54:64,paddingHorizontal:side?8:12}}>
-            <T title size={17} color={white} lines={1}>{c.drop}</T>
+            <T verbatim title size={side&&offer?15:17} color={offer?ink:white} lines={1}>{offer?action.recall:c.drop}</T>
           </Tap>
         </>}
       </View>
