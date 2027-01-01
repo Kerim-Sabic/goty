@@ -1,5 +1,5 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {AppState,View,ScrollView} from 'react-native'
+import {AppState,View,ScrollView,Platform} from 'react-native'
 import {varietyWeek} from './varietyWeek'
 import {greatCircleKm,touchdownPlace} from '../packages/game-core/touchdown'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -13,6 +13,8 @@ import {Pin} from './Pin'
 import {Back,Tabs} from './Chrome'
 import {SkyWorld} from './Realms'
 import {NewFriends,RoundScore} from './Podium'
+import {GuessMine,friendCopy} from './GuessMine'
+import type {FriendOwner} from '../packages/game-core/nobodyFriend'
 import {translate} from './words'
 import {Character,Titlebar,cap,type Hub} from './Lodge'
 import {collections,type Family} from '../packages/game-core/realmWardrobe'
@@ -280,8 +282,28 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  </View>
 }
 
-export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&{plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{plotBest?:boolean,scoutMap?:string},again:()=>void,share:()=>void}){
+export function Results({save,go,result,again,share,friend,plotAction,unlocked=[]}:Hub&{friend?:FriendOwner,plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{plotBest?:boolean,scoutMap?:string},again:()=>void,share:()=>void}){
  const {h,w,large}=useScreen(),{ticket,score}=result
+ const [visit,setVisit]=useState<'active'|'returned'>()
+ const restore=useRef(false)
+ useLayoutEffect(()=>{
+   if(visit!=='returned'||Platform.OS!=='web')return
+   const button=document.querySelector<HTMLElement>('[data-testid="friend-entry"]')
+   if(restore.current)button?.focus({preventScroll:true})
+   restore.current=false
+   // A held return key must not expose the owner's hand a second time.
+   const held=(e:KeyboardEvent)=>{
+     if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target===button){
+       e.preventDefault()
+       e.stopPropagation()
+     }
+   }
+   window.addEventListener('keydown',held,true)
+   return ()=>window.removeEventListener('keydown',held,true)
+ },[visit])
+ // Replace the complete result, including all spoken labels, during handover.
+ if(friend&&visit==='active')return <GuessMine owner={friend} close={()=>setVisit('returned')}/>
+ const challenge=friend&&friendCopy[friend.locale]
  const record=save.stats[ticket.id],xp=record?.xp??0
  const rank=gameRank(xp),i=ranks.indexOf(rank)
  const next=rankCosts[i+1],ratio=next?(xp-rankCosts[i])/(next-rankCosts[i]):1
@@ -329,7 +351,7 @@ export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&
       {!!unlocked.length&&<NewFriends size={size} awards={unlocked}/>}
     </View>
     <View style={{marginTop:sideBySide?0:-size*.088}}>
-     <RoundScore score={score} beside={sideBySide} quiet={ticket.id==='scale'} size={sideBySide?28:wide&&h<275?32:compact?37:short?45:53}/>
+     <RoundScore score={score} beside={sideBySide} quiet={ticket.id==='scale'||visit==='returned'} size={sideBySide?28:wide&&h<275?32:compact?37:short?45:53}/>
     </View>
     </View>
    </View>
@@ -377,17 +399,28 @@ export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&
  const actions=<View style={{paddingHorizontal:wide?0:17,paddingBottom:wide?2:short?4:14,gap:wide&&h<275?4:short?7:10}}>
     <View style={{...row,backgroundColor:blue,borderRadius:14,borderTopColor:glint,borderTopWidth:1}}>
      {found>0&&<>
-       <Tap label={translate(save.locale,'The Atlas')+' · +'+found} feedback="collection" testID="result-atlas" onPress={()=>go('Atlas')} style={{...center,flex:1.24,borderRadius:12}}>
+       <Tap label={translate(save.locale,'The Atlas')+' · +'+found} feedback="collection" testID="result-atlas" onPress={()=>go('Atlas')} style={{...center,flex:challenge?.85:1.24,borderRadius:12}}>
         <View style={{...row,gap:5}}>
          <Pic name="icons/map" size={compact?25:30}/>
-         <T size={short?15:17} color={ivory}>The Atlas</T>
+         {!challenge&&<T size={short?15:17} color={ivory}>The Atlas</T>}
          <T title size={short?16:18} color={accent}>+{found}</T>
         </View>
        </Tap>
        <View style={{width:1,height:20,backgroundColor:'#BDD1E940'}}/>
      </>}
+     {challenge&&<>
+       <Tap testID="friend-entry" feedback="social" label={challenge.entry} hint={challenge.hint} verbatim
+         style={{...center,flex:1.76,minHeight:46,paddingHorizontal:4,borderRadius:12,backgroundColor:'#164761'}}
+         onPress={()=>{
+           restore.current=Platform.OS==='web'&&!!document.activeElement?.matches(':focus-visible')
+           setVisit('active')
+         }}>
+         <T verbatim title size={compact?15:17} color={accent}>{challenge.entry}</T>
+       </Tap>
+       <View style={{width:1,height:20,backgroundColor:'#BDD1E940'}}/>
+     </>}
      <Tap label="Share" feedback="social" testID="share" onPress={share} style={{...center,flex:1,borderRadius:12}}>
-       <T size={short?16:17} color={ivory}>{found>0?'Share':ticket.mode==='duel'?'Challenge a friend':'Share this round'}</T>
+       <T size={short?16:17} color={ivory}>{found>0||challenge?'Share':ticket.mode==='duel'?'Challenge a friend':'Share this round'}</T>
      </Tap>
     </View>
     <View style={{flexDirection:pair?'row':'column',gap:pair?4:wide?3:short?0:5}}>

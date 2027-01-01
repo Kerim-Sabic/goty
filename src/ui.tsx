@@ -81,10 +81,11 @@ export function CastingFace({name}:{name:Casting}){
     borderColor:answer?'#FFFFFF41':'#FFFFFF4D',borderWidth:1}}/>
  </View>
 }
-export type ButtonTone='gold'|'blue'|'slate'|'danger'|'disabled'
+export type ButtonTone='ivory'|'gold'|'blue'|'slate'|'danger'|'disabled'
 // The fixed wall carries the shadow. Only the face and label travel on touch.
 // A solid undercoat is visible even before the gradient receives its layout.
 const finishes={
+ ivory:{light:'#FFFDF7',mid:'#FFF5DA',base:'#FFEDC8',low:'#F8DCAC',edge:'#B98651',line:'#FFFCF4'},
  gold:{light:'#FFE588',mid:'#FFD45B',base:'#FFC448',low:'#FFBF40',edge:'#B65911',line:'#FFF6C7'},
  blue:{light:'#3C587A',mid:'#294467',base:'#223857',low:'#1C3455',edge:'#0D1D35',line:'#92CAF078'},
  slate:{light:'#304B6A',mid:'#243C5C',base:'#1C304B',low:'#192F4D',edge:'#0D1F37',line:'#A2CEED5E'},

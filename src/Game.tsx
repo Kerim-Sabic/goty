@@ -49,6 +49,7 @@ import {LockpickStudy} from './LockpickStudy'
 import {NextFlight} from './NextFlight'
 import {TopGap} from './TopGap'
 import type {GapPrior} from '../packages/game-core/topGap'
+import {startFriend,type FriendOwner} from '../packages/game-core/nobodyFriend'
 import {PrecisionPractice} from './PrecisionPractice'
 import {Play,Results} from './ArcadeHub'
 import {TerraceClock,gameProps} from './ArcadeDisplay'
@@ -304,9 +305,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const gapSeed=useRef(0)
  // Only the exact ticket created below for an ordinary local game can
  // contribute a comparison. Neither linked seeds nor remote tickets qualify.
- const gapSource=useRef<Ticket|undefined>(undefined)
+ const comparisonSource=useRef<Ticket|undefined>(undefined)
+ const handover=useRef<{ticket:Ticket,user:typeof net.user,deal:FriendOwner}|undefined>(undefined)
  const lastPair=useRef<GapPrior|undefined>(undefined)
- useLayoutEffect(()=>{gapSource.current=undefined;lastPair.current=undefined},[net.user])
+ useLayoutEffect(()=>{comparisonSource.current=undefined;lastPair.current=undefined;handover.current=undefined},[net.user])
  const flightSeed=useRef(0)
  const discoverySeed=useRef(0)
  const workshopSeed=useRef(0)
@@ -829,7 +831,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const seed=mode==='daily'?dailySeed(id,day):seedFor(Date.now(),nonce,id)
    const localTicket:Ticket={id,mode,variant,locale:save.locale,day:mode==='daily'?day:undefined,difficulty:mode==='endless'?'easy':'medium',
     seed:fresh&&mode==='endless'?spaceEndless(id,save.locale,seed,variant):seed}
-   gapSource.current=id==='top'&&mode==='endless'&&(fresh||page==='Results')?localTicket:undefined
+   comparisonSource.current=(id==='top'||id==='nobody')&&mode==='endless'&&(fresh||page==='Results')?localTicket:undefined
    session(localTicket)
  }
  function battle(id:number,kind:'attack'|'boss'|'practice',from?:Focus){
@@ -878,10 +880,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    if(r.ticket.archive&&replayOwner.current!==net.user){go('Play');return}
    if(r.ticket.archive||r.ticket.visit){showResult(r);setPage('Results');return}
    const p=pending.current,id=marker.current,day=utcDate(started.current),at=Date.now()
-   if(r.ticket===gapSource.current&&id==null&&!p){
-     lastPair.current=r.score<100?{round:r.round,picks:r.moves.picks.slice()}:undefined
-     gapSource.current=undefined
-   }
+   const eligible=r.ticket===comparisonSource.current&&id==null&&!p
+   comparisonSource.current=undefined
+   if(eligible&&r.ticket.id==='top')lastPair.current=r.score<100?{round:r.round,picks:r.moves.picks.slice()}:undefined
    const {before,outcome:end}=recordLocal(base=>{
      const active=worldOf(base)
      const sameMap=active.season===world.season&&active.seed===world.seed&&base.save.crew===save.crew
@@ -898,6 +899,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      claimed.current=id
      r={...r,captured:true}
    }
+   // The friend deal is ephemeral and only created after local settlement.
+   // No additional move or reward travels through conclude or the saved journey.
+   const deal=eligible&&r.ticket.id==='nobody'?startFriend(r,Math.floor(Math.random()*0x100000000)):undefined
+   handover.current=deal?{ticket:r.ticket,user:net.user,deal}:undefined
    marker.current=undefined
    showResult({...r,plot:id,plotBest,scoutMap:scoutMap(end.journey),priorCollections:earnedCollections(before.save),newCards:end.journey.save.atlas.length-before.save.atlas.length})
    if(p){
@@ -1067,7 +1072,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     // Other targeted rounds (links, crew attacks, visits) have no personal
     // plot. A score of 100 can never be beaten under the strict > rule.
     const retry=plot!=null&&!result.captured&&!result.plotBest&&frontierScore(plot,j.preview)<100
-    return <Results {...hub} result={result} unlocked={awardedCollections(result.priorCollections,save)}
+    const offer=handover.current
+    return <Results {...hub} result={result} friend={offer&&offer.ticket===t&&offer.user===net.user?offer.deal:undefined} unlocked={awardedCollections(result.priorCollections,save)}
       plotAction={plot==null?undefined:retry?'retry':'endless'}
       again={()=>{
         if(retry)return playPlot(plot,t.id)
@@ -1166,7 +1172,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      const result=editJourney(change)
      if(!result.ok){showWarning(result.issue);saveJourney(change)}
     }} restore={copy=>{
-    gapSource.current=undefined;lastPair.current=undefined
+    comparisonSource.current=undefined;lastPair.current=undefined;handover.current=undefined
     priorChoice.current=undefined
     // A restore changes campaign progress. It cannot import a finish key
     // or discard an unresolved confirmation on this device.

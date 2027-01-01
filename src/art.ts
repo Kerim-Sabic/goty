@@ -160,6 +160,7 @@ export const art:Record<string,number> = {
   'games/rattle': require('../assets/games/rattle.webp'),
   'games/rope': require('../assets/games/rope.webp'),
   'games/scales': require('../assets/games/scales.webp'),
+  'games/secret': require('../assets/games/secret.webp'),
   'games/slate': require('../assets/games/slate.webp'),
   'games/stopwatch': require('../assets/games/stopwatch.webp'),
   'games/vault': require('../assets/games/vault.webp'),

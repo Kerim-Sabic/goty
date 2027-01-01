@@ -147,3 +147,9 @@ The Weather Scribe sizes up a frog, an otter copies the Lockmaster and a mouse r
 From the repository root run `python -B tools/companions.py .cache/companions` with a fresh output directory, Pillow, NumPy, FFmpeg and ffprobe. The [film recipe](../../tools/companions.py) checks the audio take hashes and verifies the decoded 720-frame film. It matched all 300 action frames to their expected poses and all 24 cues to their intended frames. The closest match for each decoded performance was zero samples from its scheduled start at 48 kHz. This checks the file, excluding playback latency.
 
 The [stereo mix](../../tools/companions-mix.py) keeps the six original character sounds at unity. The first half of `friends-AB.wav` plays them alone. The second adds soft arrivals, air, water, machinery, coals and snow. Listen for the last landing at 21 seconds. The decoded picture is 1920 × 1080 at 30 frames per second.
+
+## One phone and a bluff
+
+After a local Endless win or accepted answer in Nobody Said That, tap **Guess mine**. Choose a bluff and pass the phone when the envelope appears. A friend can now pick the answer they think was yours. Look at the [actual estimates](friend-reveal.png) together. The [handover test](../../docs/nobody-friend.md) checks that this leaves the first result intact.
+
+[Choose](friend-choose.png) · [Pass the phone](friend-pass.png) · [Guess](friend-guess.png) · [Compare](friend-reveal.png) · [Small landscape](friend-compact.png)
