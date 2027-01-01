@@ -248,7 +248,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  </View>
 }
 
-export function Results({save,go,result,again,share,unlocked=[]}:Hub&{unlocked?:Family[],result:Finished,again:()=>void,share:()=>void}){
+export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&{plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished,again:()=>void,share:()=>void}){
  const {h,w,large}=useScreen(),{ticket,score}=result
  const record=save.stats[ticket.id],xp=record?.xp??0
  const rank=gameRank(xp),i=ranks.indexOf(rank)
@@ -327,7 +327,7 @@ export function Results({save,go,result,again,share,unlocked=[]}:Hub&{unlocked?:
    {!tray&&prizes}
      {ticket.id==='nobody'&&ticket.challenge&&<T size={15} color={slate}>This challenge uses estimated hands.</T>}
    </View>
- const retryLabel=ticket.archive?'Witlands Plus':ticket.mode==='daily'?'Play endless':'Play again'
+ const retryLabel=plotAction==='retry'?'Retry plot':ticket.archive?'Witlands Plus':plotAction==='endless'||ticket.mode==='daily'?'Play endless':'Play again'
  const backLabel=ticket.visit?'Back to island':pick?'Pick a hero':'Back to map'
  const actions=<View style={{paddingHorizontal:wide?0:17,paddingBottom:wide?2:short?4:14,gap:wide&&h<275?4:short?7:10}}>
     <View style={{...row,backgroundColor:blue,borderRadius:14,borderTopColor:glint,borderTopWidth:1}}>

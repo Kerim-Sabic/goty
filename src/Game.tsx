@@ -139,7 +139,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [osReduced,reduce]=useState(false)
  const [ticket,enter]=useState<Ticket|undefined>(()=>parseTicket(new URLSearchParams(Platform.OS==='web'?window.location.search:'')))
  const [returnTo,returnAfterSharing]=useState('Results')
- const [result,showResult]=useState<Finished&{priorCollections?:Family[]}>()
+ const [result,showResult]=useState<Finished&{priorCollections?:Family[],plot?:number}>()
  const url=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
  const [arrivalToken,acceptLink]=useState(()=>crossingToken(url.get('crossing')))
  const [challenge,playCanal]=useState<CrossingChallenge>()
@@ -713,7 +713,14 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    saveJourney(putWorld(v,current(worldOf(v))))
    setPage('Map');fx('level-up')
  }
- function session(t:Ticket,p?:Pending){
+ // Keep personal plot identity here, outside the public ticket and its links.
+ function playPlot(plot:number,id:GameId,from?:Focus){
+   choosePlot(plot)
+   origin.current=from
+   const target=frontierScore(plot,j.preview)
+   session({id,mode:'endless',difficulty:'easy',locale:save.locale,seed:seedFor(Date.now(),plot),target},undefined,plot)
+ }
+ function session(t:Ticket,p?:Pending,plot?:number){
     if(t.key){
       const saved=waitingFor(item=>item.key===t.key)
       if(saved){reviewFinish(saved,true);return}
@@ -722,7 +729,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     recover(false)
     if(t.archive)replayOwner.current=net.user
     if(!t.archive&&!t.visit)trackStart(t.id,t.mode)
-    pending.current=p;started.current=Date.now()
+    marker.current=plot;pending.current=p;started.current=Date.now()
     first(false);runCapture(false);fx('camera-dive')
     enter(t);pick(t.id);rerun(n=>n+1);setPage('Session')
  }
@@ -834,7 +841,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      r={...r,captured:true}
    }
    marker.current=undefined
-   showResult({...r,priorCollections:earnedCollections(before.save),newCards:end.journey.save.atlas.length-before.save.atlas.length})
+   showResult({...r,plot:id,priorCollections:earnedCollections(before.save),newCards:end.journey.save.atlas.length-before.save.atlas.length})
    if(p){
     pending.current=undefined;announce(end.message+' · '+r.score);focus(p.id);runCapture(end.taken)
     fx(end.taken?'camera-out':'miss');setPage('Map')
@@ -997,7 +1004,20 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='Duels'||page==='Rooms')return net.hello&&owner?<Duels key={owner} {...hub} game={initial} net={net} duel={room} code={invite}
     resume={duelFinish?()=>reviewFinish(duelFinish):undefined} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Connect')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
   if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
-  if(page==='Results'&&result)return <Results {...hub} result={result} unlocked={awardedCollections(result.priorCollections,save)} again={()=>result.ticket.visit?session(result.ticket):result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
+  if(page==='Results'&&result){
+    const {ticket:t,plot}=result
+    // Other targeted rounds (links, crew attacks, visits) have no personal
+    // plot. A score of 100 can never be beaten under the strict > rule.
+    const retry=plot!=null&&!result.captured&&frontierScore(plot,j.preview)<100
+    return <Results {...hub} result={result} unlocked={awardedCollections(result.priorCollections,save)}
+      plotAction={plot==null?undefined:retry?'retry':'endless'}
+      again={()=>{
+        if(retry)return playPlot(plot,t.id)
+        if(t.visit)return session(t)
+        if(t.archive)return go('Plus')
+        launch(t.id,'endless',t.variant)
+      }} share={()=>go('Share')}/>
+  }
   if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={shareChallengeLink(result.ticket)} world={save.world} hero={wornKeeper(save)?.art??heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
   if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView
      onLock={()=>{
@@ -1187,7 +1207,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      net.update(await net.request({op:'war.scout',hex:id,as:local}));fx('cloud-clears')
   }):undefined} update={update} share={notice&&result?()=>go('Share'):undefined} start={battle} victory={replay} highlight={target} preference={preference} notice={notice}/>
   return <FirstMap {...props} allScores={allScores} toggleScores={toggleScores} traveller={save} selection={selectedPlot} choose={choosePlot} best={save.started?(save.stats.scale?.best??0):0} score={score} replay={replay} start={()=>start(round.piece===0?1:0)} preview={j.preview}
-    play={(n,id,from)=>{choosePlot(n);origin.current=from;marker.current=n;session({id,mode:'endless',difficulty:'easy',locale:save.locale,seed:seedFor(Date.now(),n),target:frontierScore(n,j.preview)})}}/>
+    play={playPlot}/>
  }
  const scroller=useRef<React.ComponentRef<typeof View>>(null)
  // A dealt round can continue during a lost heartbeat. Its clock and
