@@ -1,0 +1,666 @@
+[
+  {
+    "id": "opera_voices",
+    "tier": "easy",
+    "topic": "culture",
+    "family": "singing",
+    "question": {
+      "en": "Name a main opera voice type in the seven-part system.",
+      "bs": "Navedi jedan od sedam osnovnih opernih glasova.",
+      "hr": "Navedi jedan od sedam osnovnih opernih glasova.",
+      "sr": "Наведи један од седам основних оперских гласова."
+    },
+    "sources": [
+      "https://www.operaphila.org/your-visit/opera-101/",
+      "https://enciklopedija.hr/clanak/alt",
+      "https://www.enciklopedija.hr/clanak/mezzosopran"
+    ],
+    "answers": [
+      {
+        "qid": "Q30903",
+        "en": "Soprano",
+        "bs": "Sopran",
+        "hr": "Sopran",
+        "sr": "Сопран"
+      },
+      {
+        "qid": "Q186506",
+        "en": "Mezzo-soprano",
+        "bs": "Mecosopran",
+        "hr": "Mezzosopran",
+        "sr": "Мецосопран",
+        "aliases": [
+          "Mezzo",
+          "Meco",
+          "Mecosoprano"
+        ]
+      },
+      {
+        "qid": "Q37137",
+        "en": "Contralto",
+        "bs": "Kontraalt",
+        "hr": "Alt",
+        "sr": "Контраалт",
+        "aliases": [
+          "Alto",
+          "Kontralt",
+          "Kontralto"
+        ]
+      },
+      {
+        "qid": "Q223166",
+        "en": "Countertenor",
+        "bs": "Kontratenor",
+        "hr": "Kontratenor",
+        "sr": "Контратенор"
+      },
+      {
+        "qid": "Q27914",
+        "en": "Tenor",
+        "bs": "Tenor",
+        "hr": "Tenor",
+        "sr": "Тенор"
+      },
+      {
+        "qid": "Q31687",
+        "en": "Baritone",
+        "bs": "Bariton",
+        "hr": "Bariton",
+        "sr": "Баритон",
+        "aliases": [
+          "Barytone"
+        ]
+      },
+      {
+        "qid": "Q27911",
+        "en": "Bass",
+        "bs": "Bas",
+        "hr": "Bas",
+        "sr": "Бас"
+      }
+    ]
+  },
+  {
+    "id": "living_bears",
+    "tier": "easy",
+    "topic": "nature",
+    "family": "bears",
+    "question": {
+      "en": "Name one of the eight living bear species.",
+      "bs": "Navedi jednu od osam današnjih vrsta medvjeda.",
+      "hr": "Navedi jednu od osam današnjih vrsta medvjeda.",
+      "sr": "Наведи једну од осам данашњих врста медведа."
+    },
+    "sources": [
+      "https://www.bearbiology.org/the-eight-bear-species/"
+    ],
+    "answers": [
+      {
+        "qid": "Q33602",
+        "en": "Giant panda",
+        "bs": "Velika panda",
+        "hr": "Veliki panda",
+        "sr": "Џиновска панда",
+        "aliases": [
+          "Panda",
+          "Giant panda bear",
+          "Panda bear",
+          "Ailuropoda melanoleuca"
+        ]
+      },
+      {
+        "qid": "Q144923",
+        "en": "Sun bear",
+        "bs": "Sunčev medvjed",
+        "hr": "Sunčev medvjed",
+        "sr": "Сунчани медвед",
+        "aliases": [
+          "Sunčani medvjed",
+          "Malayan sun bear",
+          "Malajski medvjed",
+          "Malajski medved",
+          "Helarctos malayanus"
+        ]
+      },
+      {
+        "qid": "Q145016",
+        "en": "Sloth bear",
+        "bs": "Usnati medvjed",
+        "hr": "Usnati medvjed",
+        "sr": "Уснати медвед",
+        "aliases": [
+          "Melursus ursinus",
+          "Medvjed usnaš",
+          "Medved usnaš",
+          "Medvjed ljenjivac",
+          "Medved lenjivac"
+        ]
+      },
+      {
+        "qid": "Q137641",
+        "en": "Spectacled bear",
+        "bs": "Medvjed naočar",
+        "hr": "Medvjed naočar",
+        "sr": "Медвед наочар",
+        "aliases": [
+          "Andean bear",
+          "Andski medvjed",
+          "Andski medved",
+          "Tremarctos ornatus"
+        ]
+      },
+      {
+        "qid": "Q122783",
+        "en": "American black bear",
+        "bs": "Američki crni medvjed",
+        "hr": "Američki crni medvjed",
+        "sr": "Амерички црни медвед",
+        "aliases": [
+          "Baribal",
+          "Ursus americanus"
+        ]
+      },
+      {
+        "qid": "Q36341",
+        "en": "Brown bear",
+        "bs": "Mrki medvjed",
+        "hr": "Smeđi medvjed",
+        "sr": "Мрки медвед",
+        "aliases": [
+          "Smeđi medved",
+          "Ursus arctos",
+          "Grizzly",
+          "Grizzly bear",
+          "Grizli",
+          "Kodiak bear"
+        ]
+      },
+      {
+        "qid": "Q33609",
+        "en": "Polar bear",
+        "bs": "Polarni medvjed",
+        "hr": "Polarni medvjed",
+        "sr": "Поларни медвед",
+        "aliases": [
+          "Bijeli medvjed",
+          "Beli medved",
+          "White bear",
+          "Ursus maritimus"
+        ]
+      },
+      {
+        "qid": "Q124410",
+        "en": "Asian black bear",
+        "bs": "Azijski crni medvjed",
+        "hr": "Azijski crni medvjed",
+        "sr": "Азијски црни медвед",
+        "aliases": [
+          "Asiatic black bear",
+          "Moon bear",
+          "Mjesečev medvjed",
+          "Mesečev medved",
+          "Himalajski medvjed",
+          "Himalajski medved",
+          "Ursus thibetanus"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "china_tea",
+    "tier": "easy",
+    "topic": "everyday",
+    "family": "tea",
+    "question": {
+      "en": "Name a basic Chinese tea category on UNESCO’s list of six.",
+      "bs": "Navedi jednu od šest vrsta kineskog čaja s UNESCO-ove liste.",
+      "hr": "Navedi jednu od šest vrsta kineskog čaja s UNESCO-ova popisa.",
+      "sr": "Наведи једну од шест врста кинеског чаја с листе Унеска."
+    },
+    "sources": [
+      "https://ich.unesco.org/RL/traditional-tea-processing-techniques-and-associated-social-practices-in-china-01884"
+    ],
+    "answers": [
+      {
+        "qid": "Q484083",
+        "en": "Green tea",
+        "bs": "Zeleni čaj",
+        "hr": "Zeleni čaj",
+        "sr": "Зелени чај",
+        "aliases": [
+          "Green",
+          "Zeleni",
+          "Lü cha"
+        ]
+      },
+      {
+        "qid": "Q824529",
+        "en": "Yellow tea",
+        "bs": "Žuti čaj",
+        "hr": "Žuti čaj",
+        "sr": "Жути чај",
+        "aliases": [
+          "Yellow",
+          "Žuti",
+          "Huang cha"
+        ]
+      },
+      {
+        "qid": "Q2542583",
+        "en": "Dark tea",
+        "bs": "Tamni čaj",
+        "hr": "Tamni čaj",
+        "sr": "Тамни чај",
+        "aliases": [
+          "Dark",
+          "Tamni",
+          "Fermented tea",
+          "Post-fermented tea",
+          "Fermentirani čaj",
+          "Postfermentirani čaj",
+          "Fermentisani čaj",
+          "Postfermentisani čaj",
+          "Hei cha"
+        ]
+      },
+      {
+        "qid": "Q238306",
+        "en": "White tea",
+        "bs": "Bijeli čaj",
+        "hr": "Bijeli čaj",
+        "sr": "Бели чај",
+        "aliases": [
+          "White",
+          "Bijeli",
+          "Beli",
+          "Bai cha"
+        ]
+      },
+      {
+        "qid": "Q231587",
+        "en": "Oolong",
+        "bs": "Oolong",
+        "hr": "Oolong",
+        "sr": "Улонг",
+        "aliases": [
+          "Oolong tea",
+          "Oolong čaj",
+          "Ulong čaj",
+          "Wu long",
+          "Wu long cha",
+          "Qing cha"
+        ]
+      },
+      {
+        "qid": "Q203415",
+        "en": "Black tea",
+        "bs": "Crni čaj",
+        "hr": "Crni čaj",
+        "sr": "Црни чај",
+        "aliases": [
+          "Black",
+          "Crni",
+          "Hong cha"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "capital_sins",
+    "tier": "easy",
+    "topic": "culture",
+    "family": "vices",
+    "question": {
+      "en": "Name one of the seven deadly sins in Catholic tradition.",
+      "bs": "Navedi jedan od sedam glavnih grijeha u katoličkoj tradiciji.",
+      "hr": "Navedi jedan od sedam glavnih grijeha u katoličkoj tradiciji.",
+      "sr": "Наведи један од седам главних грехова у католичкој традицији."
+    },
+    "sources": [
+      "https://www.vatican.va/content/catechism/en/part_three/section_one/chapter_one/article_8/v_the_proliferation_of_sin.html"
+    ],
+    "answers": [
+      {
+        "qid": "Q735766",
+        "en": "Pride",
+        "bs": "Oholost",
+        "hr": "Oholost",
+        "sr": "Гордост",
+        "aliases": [
+          "Ponos",
+          "Superbia",
+          "Hubris",
+          "Haughtiness",
+          "Arrogance",
+          "Bahatost"
+        ]
+      },
+      {
+        "qid": "Q12819497",
+        "en": "Greed",
+        "bs": "Pohlepa",
+        "hr": "Pohlepa",
+        "sr": "Похлепа",
+        "aliases": [
+          "Avarice",
+          "Lakomost",
+          "Škrtost",
+          "Srebroljublje",
+          "Avaritia"
+        ]
+      },
+      {
+        "qid": "Q188739",
+        "en": "Envy",
+        "bs": "Zavist",
+        "hr": "Zavist",
+        "sr": "Завист",
+        "aliases": [
+          "Invidia"
+        ]
+      },
+      {
+        "qid": "Q79871",
+        "en": "Wrath",
+        "bs": "Gnjev",
+        "hr": "Srdžba",
+        "sr": "Гнев",
+        "aliases": [
+          "Anger",
+          "Ljutnja",
+          "Bijes",
+          "Bes",
+          "Ira"
+        ]
+      },
+      {
+        "qid": "Q6498477",
+        "en": "Lust",
+        "bs": "Požuda",
+        "hr": "Bludnost",
+        "sr": "Пожуда",
+        "aliases": [
+          "Blud",
+          "Pohota",
+          "Razvrat",
+          "Luxuria"
+        ]
+      },
+      {
+        "qid": "Q181022",
+        "en": "Gluttony",
+        "bs": "Proždrljivost",
+        "hr": "Neumjerenost u jelu i piću",
+        "sr": "Прождрљивост",
+        "aliases": [
+          "Neumerenost u jelu i piću",
+          "Neumjerenost",
+          "Neumerenost",
+          "Gula",
+          "Črevougodije"
+        ]
+      },
+      {
+        "qid": "Q7541428",
+        "en": "Sloth",
+        "bs": "Lijenost",
+        "hr": "Lijenost",
+        "sr": "Лењост",
+        "aliases": [
+          "Acedia",
+          "Laziness",
+          "Ljenost",
+          "Lenost"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sea_turtles",
+    "tier": "medium",
+    "topic": "nature",
+    "family": "sea_turtles",
+    "question": {
+      "en": "Name one of the seven living species of sea turtle.",
+      "bs": "Navedi jednu od sedam današnjih vrsta morskih kornjača.",
+      "hr": "Navedi jednu od sedam današnjih vrsta morskih kornjača.",
+      "sr": "Наведи једну од седам данашњих врста морских корњача."
+    },
+    "sources": [
+      "https://www.worldwildlife.org/resources/facts/infographic-sea-turtles/",
+      "https://www.enciklopedija.hr/clanak/karetna-zelva",
+      "https://www.prva.rs/zivot/zanimljivosti/19628/samo-jedna-od-1000-dozivi-odraslo-doba-10-fascinantnih-cinjenica-o-morskim-kornjacama/vest"
+    ],
+    "answers": [
+      {
+        "qid": "Q120043",
+        "en": "Leatherback",
+        "bs": "Kožasta kornjača",
+        "hr": "Sedmopruga usminjača",
+        "sr": "Кожаста корњача",
+        "aliases": [
+          "Leatherback sea turtle",
+          "Leatherback turtle",
+          "Dermochelys coriacea",
+          "Kožasta morska kornjača",
+          "Kožnata kornjača",
+          "Kožasta želva",
+          "Usminjača",
+          "Sedmopruga želva"
+        ]
+      },
+      {
+        "qid": "Q192095",
+        "en": "Loggerhead",
+        "bs": "Glavata želva",
+        "hr": "Glavata želva",
+        "sr": "Главата желва",
+        "aliases": [
+          "Loggerhead sea turtle",
+          "Loggerhead turtle",
+          "Caretta caretta",
+          "Glavata kornjača",
+          "Glavata morska kornjača"
+        ]
+      },
+      {
+        "qid": "Q199458",
+        "en": "Green sea turtle",
+        "bs": "Zelena morska kornjača",
+        "hr": "Golema želva",
+        "sr": "Зелена морска корњача",
+        "aliases": [
+          "Green turtle",
+          "Chelonia mydas",
+          "Zelena kornjača",
+          "Zelena želva"
+        ]
+      },
+      {
+        "qid": "Q203538",
+        "en": "Hawksbill",
+        "bs": "Karetna želva",
+        "hr": "Karetna želva",
+        "sr": "Карет",
+        "aliases": [
+          "Hawksbill turtle",
+          "Hawksbill sea turtle",
+          "Eretmochelys imbricata",
+          "Karetka",
+          "Bisa",
+          "Karetna kornjača"
+        ]
+      },
+      {
+        "qid": "Q301089",
+        "en": "Kemp’s ridley",
+        "bs": "Kempova kornjača",
+        "hr": "Kempova kornjača",
+        "sr": "Кемпова корњача",
+        "aliases": [
+          "Kemp's ridley turtle",
+          "Kemp's ridley sea turtle",
+          "Kemp ridley",
+          "Lepidochelys kempii",
+          "Kempova želva",
+          "Kempova morska kornjača",
+          "Kempova ridli kornjača"
+        ]
+      },
+      {
+        "qid": "Q282385",
+        "en": "Olive ridley",
+        "bs": "Maslinasta kornjača",
+        "hr": "Maslinasta kornjača",
+        "sr": "Маслинаста корњача",
+        "aliases": [
+          "Olive ridley turtle",
+          "Olive ridley sea turtle",
+          "Lepidochelys olivacea",
+          "Maslinasta želva",
+          "Maslinasta morska kornjača",
+          "Maslinasta ridli kornjača"
+        ]
+      },
+      {
+        "qid": "Q372997",
+        "en": "Flatback",
+        "bs": "Pljosnata kornjača",
+        "hr": "Plosnata kornjača",
+        "sr": "Пљосната корњача",
+        "aliases": [
+          "Flatback turtle",
+          "Flatback sea turtle",
+          "Australian flatback",
+          "Australian flatback turtle",
+          "Natator depressus",
+          "Plosnata želva",
+          "Pljosnata želva",
+          "Pljosnata morska kornjača",
+          "Plosnata morska kornjača",
+          "Ravnoleđa kornjača"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "osi_layers",
+    "tier": "hard",
+    "topic": "science",
+    "family": "networking",
+    "question": {
+      "en": "Name one of the seven layers of the OSI network model.",
+      "bs": "Navedi jedan od sedam slojeva mrežnog modela OSI.",
+      "hr": "Navedi jedan od sedam slojeva mrežnog modela OSI.",
+      "sr": "Наведи један од седам слојева мрежног модела ОСИ."
+    },
+    "sources": [
+      "https://www.ibm.com/think/topics/osi-model"
+    ],
+    "answers": [
+      {
+        "qid": "Q192727",
+        "en": "Physical",
+        "bs": "Fizički sloj",
+        "hr": "Fizički sloj",
+        "sr": "Физички слој",
+        "aliases": [
+          "Physical layer",
+          "Fizički"
+        ]
+      },
+      {
+        "qid": "Q194134",
+        "en": "Data link",
+        "bs": "Sloj podatkovne veze",
+        "hr": "Podatkovni sloj",
+        "sr": "Слој везе",
+        "aliases": [
+          "Data link layer",
+          "Sloj veze podataka",
+          "Sloj linka podataka",
+          "Podatkovni",
+          "Sloj povezivanja",
+          "Sloj veze za podatke",
+          "Sloj podatkovnog povezivanja",
+          "Sloj podataka"
+        ]
+      },
+      {
+        "qid": "Q208074",
+        "en": "Network",
+        "bs": "Mrežni sloj",
+        "hr": "Mrežni sloj",
+        "sr": "Мрежни слој",
+        "aliases": [
+          "Network layer",
+          "Mrežni",
+          "Sloj mreže"
+        ]
+      },
+      {
+        "qid": "Q209372",
+        "en": "Transport",
+        "bs": "Transportni sloj",
+        "hr": "Prijenosni sloj",
+        "sr": "Транспортни слој",
+        "aliases": [
+          "Transport layer",
+          "Transportni",
+          "Prijenosni",
+          "Prenosni sloj",
+          "Prenosni",
+          "Sloj transporta",
+          "Sloj transportovanja"
+        ]
+      },
+      {
+        "qid": "Q216292",
+        "en": "Session",
+        "bs": "Sloj sesije",
+        "hr": "Sloj sjednice",
+        "sr": "Слој сесије",
+        "aliases": [
+          "Session layer",
+          "Sesija",
+          "Sjednica",
+          "Sesijski sloj",
+          "Sjednički sloj",
+          "Sloj seanse"
+        ]
+      },
+      {
+        "qid": "Q215121",
+        "en": "Presentation",
+        "bs": "Prezentacijski sloj",
+        "hr": "Predodžbeni sloj",
+        "sr": "Слој презентације",
+        "aliases": [
+          "Presentation layer",
+          "Sloj prikaza",
+          "Prezentacioni sloj",
+          "Prezentacijski",
+          "Prezentacioni",
+          "Prezentacija",
+          "Predodžbeni"
+        ]
+      },
+      {
+        "qid": "Q189768",
+        "en": "Application",
+        "bs": "Aplikacijski sloj",
+        "hr": "Aplikacijski sloj",
+        "sr": "Апликативни слој",
+        "aliases": [
+          "Application layer",
+          "Sloj aplikacije",
+          "Aplikacijski",
+          "Aplikativni",
+          "Aplikacioni",
+          "Aplikacioni sloj",
+          "Aplikacija"
+        ]
+      }
+    ]
+  }
+]
