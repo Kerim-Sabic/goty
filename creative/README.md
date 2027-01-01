@@ -4,6 +4,8 @@ B01 is a private English campaign film. Follow Pip from a broken cedar bridge to
 
 [Character guide](art-bible/README.md) · [Script](scripts/brand.md) · [Storyboards](storyboards/brand.md) · [Camera sources](animatics/) · [Gameplay sources](gameplay/) · [Original sound direction](music/direction.md)
 
+[Five individual films](shorts.md) · [Six offline playable previews](playable/README.md) · [Icon studies](identity/README.md)
+
 ## Local delivery
 
 In the Witlands project folder open `outputs/brand/your-mind-builds-worlds-01`. Large media and source takes stay there or in the local production cache. Git contains the editing software, production notes and small reference art.
@@ -53,6 +55,6 @@ For a camera rebuild use the take names in [assemble.py](editing-projects/assemb
 
 In the January 1 pass the twenty delivery files covered 14,976 frames. Each file passed a complete decode, constant 24 fps timestamps, nonblank picture check, source mapping and AAC alignment to the PCM mix. Decoded loudness ranged from −17.3 to −17.2 LUFS, peak at most −2.1 dBTP. No sample lag was measured at the tested transient. The Windows English OCR pass recognized both title lines in all twenty exports, ignoring punctuation. Checks across 2,072 pose records found at least two planted paws during the crossing and less than 0.001 mm gap in the key-contact model.
 
-The 6, 15 and 60 second W and V edits completed 18 local Chromium runs at 1×, ½× and ¼× with zero reported drops. Slow playback uses a 360-pixel viewport. The player is muted, with separate audio analysis. The remaining playback tests are tracked separately. The Fair terms are small at phone width in landscape. Review portrait for fine text. Validate commercial rights, device playback and placement-specific safe zones before circulation. These films have no distribution approval or store submission.
+All 20 files completed 60 local Chromium runs at 1×, ½× and ¼×. The verified runs logged no dropped frames or playback stalls after startup. Slow playback uses a 360-pixel viewport. The player is muted, with separate audio analysis. The Fair terms are small at phone width in landscape. Review portrait for fine text. Validate commercial rights, device playback and placement-specific safe zones before circulation. These films have no distribution approval or store submission.
 
 The 20-file checker uses the delivery sound folder and a separate directory from each [playback run](quality-control/play.mjs). Pass `--poses` on the original render machine and `--strict` to require all 60 runs. Use the Windows [OCR script](quality-control/read-sign.ps1) with the MP4 folder and a fresh evidence directory. [inspect.py](quality-control/inspect.py) checks the reports against the actual exported files.

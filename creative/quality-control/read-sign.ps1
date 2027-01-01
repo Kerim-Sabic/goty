@@ -33,11 +33,11 @@ function Read-WitlandsSign([string]$Path) {
     } finally { $bitmap.Dispose() }
   } finally { $stream.Dispose() }
 }
-$files=Get-ChildItem -LiteralPath $Folder -File -Filter 'B01-*.mp4'
+$files=Get-ChildItem -LiteralPath $Folder -File -Filter 'B??-*.mp4'
 if(-not $files){throw 'No films found.'}
 $dest=(New-Item -ItemType Directory -Path $Evidence).FullName
 $rows=foreach($file in $files){
-  if ($file.BaseName -notmatch '^B01-(6|15|30|45|60)-(W|V|S|F)$'){continue}
+  if ($file.BaseName -notmatch '^B\d\d-(6|15|30|45|60)-(W|V|S|F)$'){continue}
   $at=[int]$Matches[1]*24-20
   $gate=$Matches[2]
   $label=Join-Path $dest ($file.BaseName+'.png')
@@ -48,6 +48,7 @@ $rows=foreach($file in $files){
   $letters=($seen.ToUpperInvariant() -replace '[^A-Z]','')
   [pscustomobject]@{file=$file.Name;frame=$at;text=$seen;letters_match=$letters -eq 'WITLANDSYOURMINDBUILDSWORLDS'}
 }
+if(-not $rows){throw "No recognized exports."}
 $rows|ConvertTo-Json|Set-Content -Encoding utf8 (Join-Path $dest 'ocr.json')
 $rows|Format-Table -AutoSize
 if($rows|Where-Object {-not $_.letters_match}){throw 'Review glyphs in decoded PNGs.'}

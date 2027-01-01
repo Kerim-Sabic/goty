@@ -19,6 +19,8 @@ LABELS = {
     'light':('Lantern chimes','Zvuk lampiona','Zvuk lampiona','Звук лампиона'),
     'cloth':('Silk rustles','Šuštanje svile','Šuštanje svile','Шуштање свиле'),
     'key':('Key turns and latches','Ključ se okrene i klikne','Ključ se okrene i klikne','Кључ се окреће и кликне'),
+    'silk':('Parachute opens','Šum padobrana','Šum padobrana','Шум падобрана'),
+    'land':('Pin lands','Igla pada na kartu','Igla pada na kartu','Игла пада на карту'),
     'end':('Music fades','Muzika se stišava','Glazba se stišava','Музика се стишава'),
 }
 CUES = {
@@ -41,10 +43,20 @@ def stamp(frame):
     return f'00:00:{ms//1000:02d}.{ms%1000:03d}'
 
 
-def build(output):
+STORIES = {
+    'B02':[(0,48,'music'),(50,88,'prop'),(142,168,'silk'),(169,198,'land'),(313,359,'end')],
+    'B03':[(0,48,'music'),(83,126,'sketch'),(150,183,'sketch'),(186,222,'points'),(240,282,'key'),(318,359,'end')],
+    'B04':[(0,48,'music'),(85,132,'ruler'),(167,203,'span'),(204,240,'pads'),(310,359,'end')],
+    'B05':[(0,48,'music'),(96,136,'points'),(178,214,'river'),(240,282,'key'),(312,359,'end')],
+    'B06':[(0,48,'music'),(98,142,'light'),(203,247,'cloth'),(302,359,'end')],
+}
+
+
+def build(output,stories=False):
     output.mkdir(parents=True,exist_ok=False)
     count=0
-    for seconds,cues in CUES.items():
+    jobs=[(name,15,cues) for name,cues in STORIES.items()] if stories else [('B01',n,c) for n,c in CUES.items()]
+    for name,seconds,cues in jobs:
         for idx,locale in enumerate(('en','bs','hr','sr')):
             parts=['WEBVTT']
             end=-1
@@ -54,7 +66,7 @@ def build(output):
                     raise ValueError((locale,key))
                 parts.append(f'{stamp(start)} --> {stamp(stop)}\n{label}')
                 end=stop
-            dest=output/f'B01-{seconds}.{locale}.vtt'
+            dest=output/f'{name}-{seconds}.{locale}.vtt'
             with dest.open('x',encoding='utf8',newline='\n') as f:
                 f.write('\n\n'.join(parts)+'\n')
             actual=sp.check_output(['ffprobe','-v','error','-count_packets','-select_streams','s:0',
@@ -68,4 +80,6 @@ def build(output):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out',type=Path)
-    build(parser.parse_args().out)
+    parser.add_argument('--stories',action='store_true')
+    args=parser.parse_args()
+    build(args.out,args.stories)

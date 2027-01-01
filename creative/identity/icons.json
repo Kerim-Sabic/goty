@@ -1,0 +1,36 @@
+{
+  "date": "2027-01-01",
+  "tool": "ChatGPT image generation",
+  "transparent_background": false,
+  "assets": [
+    {
+      "file": "concepts.png",
+      "references": [
+        "creative/characters/pip.webp"
+      ],
+      "prompt": "Purpose: A professional square app icon exploration board for the original puzzle and world-building game WITLANDS. The reference sheet is our own original game character Pip, only a subject and color reference. Do not reproduce any of the sheet's layout, text, numbering or tiles. Make a single 4 column by 3 row board, twelve full bleed square color illustrated icons on an exact equal grid with a hairline navy gutter. No words or letters, captions, badges, watermark, numerals, UI, beveled app frames or logos. Each a different graphic idea and silhouette rather than simple color variations. Each should read as a painted miniature for a premium mobile game at 48 px. Gorgeous bold warm upper-left directional light, cool teal shadow, controlled rim, smooth painted toy-like 3D planes, distinct readable shapes, maximal clarity, no noisy texture. Keep the focal object far enough from corners to survive a rounded-square mask.\nUse the reference faithfully wherever Pip appears: ginger tabby with three dark forehead stripes, triangular pink-inner ears, huge chartreuse-green eyes with small glossy pupils, cream double-lobed muzzle, tiny coral pink nose, three cheek dots, joyful mouth, white socks, orange striped tail with cream tip, no clothes.\nRow 1 from left to right: Pip mid-realization and a tiny gold four-point glint floating over its pink nose against peacock blue. A winged brass compass with a coral needle over deep green. A cherry tree island with one square waterfall over a sea of clouds at dawn. A luminous gold path drawn through four sky-blue tile steps ending in a tiny red pencil.\nRow 2: Pip's white paw pressing the centre of a large amber star mechanism, bright cobalt background. A turquoise airship with an enormous clock dial, golden rails and a short red pennant against peach mist. Pip leaning over a small brass globe, curious. A vermilion gold-trimmed koi paper lantern with flowing white tail on dark blue.\nRow 3: A golden bridge curves over a tiny bright stream between two emerald hills, dramatic overhead view. A purple and gold combination vault turning to reveal an emerald star, oblique view. Pip with one eye peering through a single round brass magnifying lens. An open blue book sprouting a little cream tower and a single luminous star. Distinct polished hero objects, focus and expression. Make the board 4:3 landscape."
+    },
+    {
+      "file": "pip.png",
+      "references": [
+        "creative/characters/pip.webp",
+        "concepts.png"
+      ],
+      "prompt": "Design ONE finished, full bleed 1024×1024 square mobile launcher icon for original WITLANDS. Use first reference (approved Pip) to match identity; use only the lower row column 3 magnifying lens idea in the second reference as a springboard. A joyful, curious, very close portrait, magenta-pink inner ears safe and separate from top edge, rich warm orange short plush tabby Pip with three clear forehead stripes, clean white muzzle, pink angular nose, small smile, one eye winking and a single emerald and lime iris huge and round, its pupil slightly magnified by a chunky circular polished gold and enamel optical lens centred in front of it. Paw with cream mitten toes holding the short handle in bottom left corner. Glint of a tiny four-point star on upper left of lens, no text. Short three-quarter portrait fills 90% of square, shoulders bleed through bottom. All important details comfortably within a circular crop. Brilliant clear teal at upper left into deep peacock blue, subtly luminous behind the ears. Extremely clear visual hierarchy and strong iconic shape readable at 32 pixels. Tangible warm 3D materials in the visual world of the references, clean sculpted forms, natural bright warm key and cool bounced skylight, gorgeous small bevels, no fur strands or visual noise. Full bleed square, no borders, no rounding of corners, no lettering, no collage, no extraneous anatomy."
+    },
+    {
+      "file": "koi.png",
+      "references": [
+        "concepts.png"
+      ],
+      "prompt": "One square painted and sculpted 3D game launcher icon for WITLANDS. Take just the flying koi silk lantern motif from row 2, col 4 of the supplied contact sheet. A smiling, lively, curved vermilion and tangerine ornamental carp lantern in a dynamic rising diagonal toward the upper left, scalloped gold seams, big dark glossy navy and gold round eye reflecting a small white four-point glint, cream translucent golden fins and a warm luminous coral centre, beautifully billowing forked tail visibly attached and sweeping down the right. An elegant bright teal tassel on a tiny brass ball hanging from its chin. No cord above, no hooks or floating pieces. Background rich midnight indigo radiating brighter blue behind the fish, two tiny golden fireflies drifting upward. Evocative of the Lantern Fair. Clean uncluttered silhouette, 3/4 angle, high contrast, luminous warm highlights in finely crafted silk, one focal point readable at 32 pixels. Face and fins entirely in frame even under rounded masks. Fill 86% of frame. No letters, no mark or border, square 1:1 1024×1024 full-bleed to all sides, one image only. No other icons."
+    },
+    {
+      "file": "petalreach.png",
+      "references": [
+        "concepts.png"
+      ],
+      "prompt": "A single finished premium 3D launcher icon for WITLANDS, square edge-to-edge. Use only the third image in first row of the reference board, combining the pink tree from it with one arched cedar and gold bridge from the first image of last row. Design a charming miniature, floating garden island with a proud gnarled cherry tree and glowing sherbet-pink canopy behind one honey gold arched footbridge. Distinct turquoise stream from behind the tree, UNDER the bridge, then small vivid luminous waterfall down the middle of a single faceted indigo rock. Show a little soft sky around the island on each side, billowing clouds in bottom corners framing the waterfall, a pale peach dawn on horizon blending into rich periwinkle at the top. Tiny brass posts on the bridge and a curled tree trunk silhouette. Warm light from upper left, cool shadows. An unusually bold, compact, coherent and simple almost toy-like silhouette at 32px, four large clearly separated colour shapes. Handmade miniature feel. No houses or characters or sun disc. Square, clean unrounded corners with full bleed, seamless edge-to-edge backdrop. No typography, no text, no icon frame, no reference grid."
+    }
+  ]
+}

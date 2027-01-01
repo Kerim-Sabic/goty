@@ -1,0 +1,253 @@
+{
+  "B02": {
+    "cue": "pin15",
+    "sha256": "d29c39b3c1cf49ab19629c5fb3b203b0df499a1d3d850b7ca625ad5812f6cc4a",
+    "settings": {
+      "seconds": 15,
+      "caption": {
+        "description": "Where is Hanoi? An airborne miniature scored as a lilting wind quintet with a breath of brushed strings. A little uncertain about the landing, curious, open-hearted and lightly comic. An entirely original, through-composed instrumental short film score in the Witlands chamber palette. Natural acoustic stereo with warm detail, expressive live phrasing, no voices, drums, sound effects or environmental recordings.",
+        "genres": [
+          "chamber music",
+          "film score"
+        ],
+        "instruments": [
+          "flute",
+          "clarinet",
+          "bassoon",
+          "strings"
+        ],
+        "keywords": [
+          "tender",
+          "playful",
+          "curious"
+        ]
+      },
+      "sections": [
+        {
+          "start": 0,
+          "end": 3.9,
+          "description": "Fluid lilting flute over a slow swelling cushion of strings. A clarinet picks up the contour like a propeller catching the breeze."
+        },
+        {
+          "start": 3.9,
+          "end": 6,
+          "description": "A held note, very soft, poised in mid-air."
+        },
+        {
+          "start": 6,
+          "end": 9,
+          "description": "Sparse staccato clarinet and bassoon, leaving an open space as the question lands."
+        },
+        {
+          "start": 9,
+          "end": 11,
+          "description": "A surprising questioning turn from the bassoon, unresolved."
+        },
+        {
+          "start": 11,
+          "end": 15,
+          "description": "Unison of warm winds and strings, a compact bright reply. Arrive with a full second for the natural room to fade."
+        }
+      ]
+    }
+  },
+  "B03": {
+    "cue": "path15",
+    "sha256": "95ef206d1de68e02128fd6dbb91f00ac62a58909f9b2b85a740ea3e7dcef1ebc",
+    "settings": {
+      "seconds": 15,
+      "caption": {
+        "description": "Can you get to six? A nimble musical puzzle where the clarinet asks a question and the other players try to finish it. The pulse is in soft off-beat pizzicato, never a ticking clock. An entirely original, through-composed instrumental short film score in the Witlands chamber palette. Natural acoustic stereo with warm detail, expressive live phrasing, no voices, drums, sound effects or environmental recordings.",
+        "genres": [
+          "chamber music",
+          "film score"
+        ],
+        "instruments": [
+          "clarinet",
+          "cello",
+          "viola",
+          "celesta"
+        ],
+        "keywords": [
+          "tender",
+          "playful",
+          "curious"
+        ]
+      },
+      "sections": [
+        {
+          "start": 0,
+          "end": 2,
+          "description": "Short falling clarinet call in an empty space."
+        },
+        {
+          "start": 2,
+          "end": 6,
+          "description": "Viola and cello gently pluck in alternation. Leave plenty of air around each note."
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "description": "Hold a single high harmonic under a pause as the puzzle turns a corner."
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "description": "A delighted ascending clarinet answer. Warm, small and personal."
+        },
+        {
+          "start": 10,
+          "end": 15,
+          "description": "Strings switch to singing, rounded bows and the celesta doubles the three-note cadence. Decay in the final second."
+        }
+      ]
+    }
+  },
+  "B04": {
+    "cue": "span15",
+    "sha256": "08fa321eebb3e28a72a2d79079cf68df19cdb86a8c1b428243b2652c0f92e168",
+    "settings": {
+      "seconds": 15,
+      "caption": {
+        "description": "How wide is the canal? A gentle Brazilian-inflected chamber waltz for nylon guitar and woodwinds. Tiny steps over a newly built cedar bridge. An entirely original, through-composed instrumental short film score in the Witlands chamber palette. Natural acoustic stereo with warm detail, expressive live phrasing, no voices, drums, sound effects or environmental recordings.",
+        "genres": [
+          "chamber music",
+          "film score"
+        ],
+        "instruments": [
+          "classical guitar",
+          "clarinet",
+          "flute",
+          "cello"
+        ],
+        "keywords": [
+          "tender",
+          "playful",
+          "curious"
+        ]
+      },
+      "sections": [
+        {
+          "start": 0,
+          "end": 3.3,
+          "description": "Solo lilting nylon guitar with a warm wooden tone, inside a small room."
+        },
+        {
+          "start": 3.3,
+          "end": 7.2,
+          "description": "Spare airy flute phrase rises with the measurement, stops and waits."
+        },
+        {
+          "start": 7.2,
+          "end": 12,
+          "description": "Cello bass walks softly under the guitar as the clarinet crosses from left to right, dancing in three."
+        },
+        {
+          "start": 12,
+          "end": 15,
+          "description": "Flute and clarinet answer together, close on warm resonating strings with air at the end."
+        }
+      ]
+    }
+  },
+  "B05": {
+    "cue": "paw15",
+    "sha256": "db9074564a18dd31bd0c71a3dc586c3a2b8b7ec9bb6776a745bad798d2bb1206",
+    "settings": {
+      "seconds": 15,
+      "caption": {
+        "description": "A football for a ruler. A tiny proud cat discovers its own height. Cheerful, delicate, quietly mischievous chamber score. An entirely original, through-composed instrumental short film score in the Witlands chamber palette. Natural acoustic stereo with warm detail, expressive live phrasing, no voices, drums, sound effects or environmental recordings.",
+        "genres": [
+          "chamber music",
+          "film score"
+        ],
+        "instruments": [
+          "bass clarinet",
+          "violin",
+          "harp",
+          "marimba"
+        ],
+        "keywords": [
+          "tender",
+          "playful",
+          "curious"
+        ]
+      },
+      "sections": [
+        {
+          "start": 0,
+          "end": 1.5,
+          "description": "A light rising pizzicato flourish followed by an expectant breath."
+        },
+        {
+          "start": 1.5,
+          "end": 4.5,
+          "description": "Bass clarinet asks a short question. Thin harp glissando upward. Leave an opening for the answer."
+        },
+        {
+          "start": 4.5,
+          "end": 9.6,
+          "description": "A single bright marimba run with the violin then a soaring tender phrase, the cat stands tall."
+        },
+        {
+          "start": 9.6,
+          "end": 11.7,
+          "description": "Pull back almost to silence under a held harmonic."
+        },
+        {
+          "start": 11.7,
+          "end": 15,
+          "description": "The opening pitch gesture returns as a fully harmonized answer in the strings with harp. Leave room for the final chord to ring out."
+        }
+      ]
+    }
+  },
+  "B06": {
+    "cue": "lamp15",
+    "sha256": "6f8039efd68dac67ac3fce657b00ddeb6f487c8cf3bf7a4e53a3d32ee32c0a70",
+    "settings": {
+      "seconds": 15,
+      "caption": {
+        "description": "One more lantern. A joyful call and response across a canal. Rich gentle harmonies and human bowing, intimate and magical. An entirely original, through-composed instrumental short film score in the Witlands chamber palette. Natural acoustic stereo with warm detail, expressive live phrasing, no voices, drums, sound effects or environmental recordings.",
+        "genres": [
+          "chamber music",
+          "film score"
+        ],
+        "instruments": [
+          "clarinet",
+          "viola",
+          "cello",
+          "harp",
+          "flute"
+        ],
+        "keywords": [
+          "tender",
+          "playful",
+          "curious"
+        ]
+      },
+      "sections": [
+        {
+          "start": 0,
+          "end": 4,
+          "description": "Sparse solo clarinet asks a short question, then silence."
+        },
+        {
+          "start": 4,
+          "end": 7,
+          "description": "Harp catches the last note and one light flute answers over viola."
+        },
+        {
+          "start": 7,
+          "end": 12,
+          "description": "Warm string quartet swells and expands with a dancing high woodwind line as the city comes into view."
+        },
+        {
+          "start": 12,
+          "end": 15,
+          "description": "The voices settle into a lilting three-note agreement with a second to decay."
+        }
+      ]
+    }
+  }
+}
