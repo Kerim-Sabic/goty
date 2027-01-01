@@ -65,8 +65,7 @@ function Solo({name,size,loop}:{name:string,size:number,loop?:string}){
   </View>
  </View>
 }
-function Squadron({save,size}:{save:Save,size:number}){
- const {w}=useScreen()
+function Squadron({save,size,w}:{save:Save,size:number,w:number}){
  const [left,near,right]=roles.filter(r=>r!==save.role)
  // The frame belongs to the selected hero alone. The rest of the party and
  // the pennant sit behind it, clear of the portrait and the frame's crest.
@@ -92,12 +91,13 @@ function Badges({size}:{size:number}){
  </Animated.View>
 }
 
-type StageProps={save:Save,p:Product,compare:boolean,month:number}
-export function Stage({save,p,compare,month}:StageProps){
- const {w,h}=useScreen(),{say,name}=words(save.locale)
+type StageProps={save:Save,p:Product,compare:boolean,month:number,panel?:number}
+export function Stage({save,p,compare,month,panel}:StageProps){
+ const {w:screen,h}=useScreen(),{say,name}=words(save.locale),w=panel??screen
  const plus=p.id.startsWith('plus-'),capital=p.id.startsWith('capital-'),starter=p.id==='starter'
- const scale=Math.floor(Math.min(w*.54,h*(h<630?.193:h<700?.222:.29),260))
- const side=Math.min(scale*(h<700?.69:.78),w*.435),now=cover(p,save,month)
+ const scale=Math.floor(Math.min(w*.54,panel?Math.max(78,h-147):h*(h<630?.193:h<700?.222:.29),260))
+ const side=Math.min(scale*(h<700?.69:.78),w*.435,panel?Math.max(48,h-193):Infinity),now=cover(p,save,month)
+ const badges=compare&&p.id==='season'&&panel&&h<320
  const sky=starter?'meridian':p.id==='capital-sun'?'emberfall':plus?'petalreach':'frostveil'
  // The home island's capital is the first tile on the current realm's page.
  const island='realm/'+((realms[save.world]?.page??0)*8)
@@ -105,7 +105,15 @@ export function Stage({save,p,compare,month}:StageProps){
  return <View testID="shop-stage" style={{...center,minHeight:scale+10,overflow:'hidden'}}>
    <Pic name={'realm/sky/'+sky} fit="cover" size={w} style={{position:'absolute',top:starter?-Math.round(w*.113):0,height:Math.round(w*1.25)}}/>
    <LinearGradient colors={starter?['#0D203B88','#0D203B35','#0D203B44','#0D203B']:['#0D203B55','#0D203B00','#0D203B00','#0D203B']} locations={[0,.27,.62,1]} style={fill}/>
-   {compare?<View style={{...row,width:w,paddingHorizontal:8,gap:8,paddingVertical:6,alignItems:'flex-start'}}>
+   {badges?<View style={{width:w,paddingHorizontal:7,gap:3}}>
+    {[false,true].map(paid=><View key={String(paid)} style={{...row,paddingHorizontal:6,borderRadius:12,backgroundColor:'#091F3ADF',gap:8}}>
+      <Pic name={paid?'regalia/35':'regalia/4'} size={43}/>
+      <View style={{flex:1}}>
+        <T color={white} size={15} style={{textAlign:'left'}}>{paid?'Season Pass':'Free'}</T>
+        <T title verbatim color={paid?gold:'#82ECDC'} size={15} style={{textAlign:'left'}}>{paid?say('morePins'):say('freePins')}</T>
+      </View>
+    </View>)}
+   </View>:compare?<View style={{...row,width:w,paddingHorizontal:8,gap:8,paddingVertical:panel?1:6,alignItems:'flex-start'}}>
     {[false,true].map(offered=>{
      const pin=p.id==='season',item=pin?(offered?'regalia/35':'regalia/4'):offered?now:left
      const caption=pin?offered?say('morePins'):say('freePins'):offered?name(p):capital?say('map'):say('current')
@@ -113,16 +121,16 @@ export function Stage({save,p,compare,month}:StageProps){
       {pin?<Pic name={item} size={side}/>:item.startsWith('first-flight/')?<View style={{...center,width:side,height:side}}>
         <Portrait name={item} size={side*.76}/><View style={{position:'absolute'}}><FounderFrame size={side}/></View>
        </View>:<Solo name={item} size={side} loop={offered?p.id==='dominion'?item+'-loop':p.animation:undefined}/>}
-      <View style={{...center,paddingHorizontal:6,paddingVertical:3,borderRadius:9,backgroundColor:'#091F3AE6'}}>
+      <View style={{...center,paddingHorizontal:panel?3:6,paddingVertical:panel?1:3,borderRadius:9,backgroundColor:'#091F3AE6'}}>
        <T title verbatim size={15} color={offered?gold:white}>{caption}</T>
        {pin&&<T color={white} size={15}>{offered?'Season Pass':'Free'}</T>}
       </View>
      </View>
     })}
    </View>:p.id==='dominion'?<View style={{...row,width:w,height:scale+10}}>
-    <View style={{position:'absolute',left:w*.02,top:scale*.06}}><Portrait name="celestial/sun" size={w*.355} loop="celestial/sun-loop"/></View>
-    <View style={{position:'absolute',right:w*.02,top:scale*.06}}><Portrait name="celestial/moon" size={w*.355} loop="celestial/moon-loop"/></View>
+    <View style={{position:'absolute',left:w*.02,top:scale*.06}}><Portrait name="celestial/sun" size={Math.min(w*.355,scale)} loop="celestial/sun-loop"/></View>
+    <View style={{position:'absolute',right:w*.02,top:scale*.06}}><Portrait name="celestial/moon" size={Math.min(w*.355,scale)} loop="celestial/moon-loop"/></View>
     <Portrait name={now} size={scale} loop={now+'-loop'}/>
-   </View>:starter?<Squadron save={save} size={Math.min(scale,w*.49)}/>:p.id==='season'?<Badges size={scale}/>:<Solo name={now} loop={p.animation} size={scale}/>}
+   </View>:starter?<Squadron save={save} w={w} size={Math.min(scale,w*.49)}/>:p.id==='season'?<Badges size={scale}/>:<Solo name={now} loop={p.animation} size={scale}/>}
  </View>
 }
