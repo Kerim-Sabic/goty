@@ -1,6 +1,7 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Platform,Pressable,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
+import {along,type TouchdownMoves} from '../packages/game-core/touchdown'
 import {startFlight,reviewFlight,nextFlight,retryFlight,type FlightChoice,type FlightReview} from '../packages/game-core/nextFlight'
 import type {Locale} from '../packages/game-core/common'
 import cities from '../content/touchdown/places.json'
@@ -42,6 +43,8 @@ export function NextFlight({seed,locale,origin,onExit}:{seed:number,locale:Local
  const [leg,setLeg]=useState(()=>startFlight(seed,locale,cities.find(x=>x.qid===origin)?.qid))
  const [review,setReview]=useState<FlightReview|null>(null)
  const [route,line]=useState(0)
+ const [departure,lift]=useState<TouchdownMoves|null>(null)
+ const [crossing,move]=useState(0)
  const sounded=useRef<FlightReview|null>(null)
  const committed=useRef(false),guard=useRef(0),returnTo=useRef('')
  const still=calm||reduced
@@ -55,9 +58,11 @@ export function NextFlight({seed,locale,origin,onExit}:{seed:number,locale:Local
  const radius=Math.floor(Math.min(x-13,y-10,285))
  const dot=Math.round(Math.max(19,Math.min(34,radius*.223)))
  const ready=!!map&&!!overview
+ const travelling=!!departure&&!still
+ const camera=departure&&travelling?along(departure,leg.origin,crossing):leg.origin
  const keyboard=()=>Platform.OS==='web'&&!!document.activeElement?.matches(':focus-visible')
  function choose(i:FlightChoice,focus=keyboard()){
-   if(!ready||committed.current||performance.now()<guard.current)return
+   if(!ready||travelling||committed.current||performance.now()<guard.current)return
    committed.current=true
    guard.current=performance.now()+290
    const answer=reviewFlight(leg,i)
@@ -72,15 +77,32 @@ export function NextFlight({seed,locale,origin,onExit}:{seed:number,locale:Local
    if(keyboard())returnTo.current='flight-a'
    guard.current=performance.now()+200
    committed.current=false
+   if(next&&!repeat&&!still){lift(leg.origin);move(0)}
    setLeg(next??startFlight(++current.current,locale))
    setReview(null)
    line(0)
  }
  useLayoutEffect(()=>{
-   if(Platform.OS!=='web'||!returnTo.current)return
+   if(Platform.OS!=='web'||travelling||!returnTo.current)return
    document.querySelector<HTMLElement>('[data-testid="'+returnTo.current+'"]')?.focus({preventScroll:true})
    returnTo.current=''
- },[review])
+ },[review,travelling])
+ useEffect(()=>{
+   if(!departure)return
+   if(still){lift(null);return}
+   // Rotate along the same great circle as the marked route. Pull away
+   // slightly over the middle of the crossing, then settle at the new city.
+   const start=performance.now()
+   let id=0
+   const step=()=>{
+     const t=Math.max(0,Math.min(1,(performance.now()-start)/510))
+     if(t===1){lift(null);return}
+     move(t*t*(3-2*t))
+     id=requestAnimationFrame(step)
+   }
+   id=requestAnimationFrame(step)
+   return ()=>cancelAnimationFrame(id)
+ },[departure,still])
  useEffect(()=>{
    if(!review||still||sounded.current===review)return
    const start=performance.now()
@@ -104,7 +126,7 @@ export function NextFlight({seed,locale,origin,onExit}:{seed:number,locale:Local
      const k=e.key.toLowerCase()
      if(k==='escape'){e.preventDefault();if(!e.repeat){tap('key-dismiss');onExit()};return}
      const i=/^[aа1]$/.test(k)?0:/^[bб2]$/.test(k)?1:null
-     if(i==null||review||!ready)return
+     if(i==null||review||!ready||travelling)return
      e.preventDefault()
      if(!e.repeat)choose(i,true)
    }
@@ -129,12 +151,12 @@ export function NextFlight({seed,locale,origin,onExit}:{seed:number,locale:Local
    <LinearGradient colors={['#0a1a34','#13335a','#0b1c35']} style={fill}/>
    <StarField width={size} height={stage}/>
    {map&&overview&&<>
-     <Earth map={map} overview={overview} lens={{x,y,r:radius,camera:{...leg.origin,zoom:1}}}
-       route={review?(still?1:route):0} landing={review?leg.origin:null}
+     <Earth map={map} overview={overview} lens={{x,y,r:radius*(travelling?1-.085*Math.sin(Math.PI*crossing):1),camera:{...camera,zoom:1}}}
+       route={travelling?1:review?(still?1:route):0} landing={travelling?departure:review?leg.origin:null}
        destination={review?review.landings[review.correct]:leg.origin}/>
      <View testID="flight-start" pointerEvents="none" style={{position:'absolute',left:x-7,top:y-7,
        width:14,height:14,borderRadius:7,borderWidth:3,borderColor:ink,backgroundColor:white}}/>
-     {both.map(i=>{
+     {!travelling&&both.map(i=>{
        const p=pins[i]
        const dx=axis==='x'?(i?inset:-inset):0,dy=axis==='y'?(i?inset:-inset):0
        return <Pressable key={i} testID={'flight-pin-'+keys[i]} disabled={!!review} accessible={false}
@@ -177,7 +199,7 @@ export function NextFlight({seed,locale,origin,onExit}:{seed:number,locale:Local
    <T verbatim size={small?15:18} color={pale}>{c.pick}</T>
    <View style={{...row,gap:12,width:'100%',maxWidth:385}}>
     {both.map(i=><Tap quiet key={i} testID={'flight-'+keys[i]} verbatim label={letters[i]+' · '+leg.target}
-       disabled={!ready} face="slate" style={{flex:1,height:small?52:63}} onPress={()=>choose(i)}>
+       disabled={!ready||travelling} face="slate" style={{flex:1,height:small?52:63}} onPress={()=>choose(i)}>
        <View style={{...row,gap:8}}>
          <Wing/>
          {badge(i,small?36:41)}

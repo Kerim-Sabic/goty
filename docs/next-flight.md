@@ -34,3 +34,9 @@ The full run also enters practice before earning a city, commits with Enter and 
 On 8677 the full run passed eight guests. Ten ordinary results retained zero and the original distance. Chromium English collected Paris then Lisbon and started in Lisbon. WebKit English received Cape Town twice. The full trips lasted 3/3/2/3 legs in Chromium and 3/1/3/3 in WebKit (en/sr/hr/bs). All 42 reviews matched both destination rows and retained the globe bounds. Both shorter routes had exhausted valid pairs. The Serbian guest rotated on a question and review, the Croatian guest on both first-leg reviews. Saved journeys matched after every reviewed choice and exit. Keyboard coverage includes Enter, A/B, 1/2 and Escape, with touch coverage on pin A and button B. This does not measure native assistive technology or network play.
 
 One earlier 8676 WebKit Croatian run applied only part of a rapid unfocused arrow sequence immediately after loading. The first distance still matched the actual movement. The final run focuses a globe control before steering, and logged no missed moves. The cause of the earlier discrepancy remains unverified.
+
+### Travel between cities
+
+On Fly on, the globe turns for 510 ms along the great circle just reviewed. The view pulls back up to 8.5 percent and settles over the intended destination, even if the previous choice was wrong. Choice buttons and shortcuts wait for arrival. A keyboard player recovers focus on A. Retry keeps the same view. Calm and reduced motion skip the crossing.
+
+The animated export on 8678 passed all eight journeys again. A second capture on 8679 sampled 390×844 EN, 320×568 SR, 568×234 BS and 1280×800 HR. Pins left the scene during the turn and returned with enabled controls 516–527 ms later. All four views fit before, during review and at the next question. These are browser observations.
