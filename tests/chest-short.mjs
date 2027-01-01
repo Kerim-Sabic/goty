@@ -8,8 +8,8 @@ import {collect,nextPrize} from '../packages/game-core/progress.ts'
 const base=process.env.GAME_URL??'http://127.0.0.1:8568/'
 assert(/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(base))
 const root=new URL(base),mode=process.argv[2]?.slice(2)
-assert(['before','strict','still'].includes(mode))
-const still=mode==='still'
+assert(process.argv.length===3&&['before','strict','still','interrupted'].includes(mode),'Choose one of --before, --strict, --still, --interrupted')
+const still=mode==='still',interrupted=mode==='interrupted'
 const dir='.cache/quality/nabke/chest-short/'+root.port+'-'+mode+'-'+Date.now()
 console.log(dir)
 await mkdir(dir,{recursive:true})
@@ -74,7 +74,7 @@ function watch(){
 async function run(browser,locale){
  const sr=locale==='sr',viewport=sr?{width:568,height:234}:{width:844,height:390}
  const tag=browser.browserType().name()+'-'+locale
- const row={tag,viewport,views:{},issues:[],taps:[],connected:false,starts:0,finishes:0}
+ const row={tag,viewport,sheets:[],views:{},issues:[],taps:[],connected:false,starts:0,finishes:0}
  const ctx=await browser.newContext({viewport,hasTouch:true,isMobile:true,locale:sr?'sr-RS':'en-US',
    reducedMotion:still?'reduce':'no-preference',colorScheme:sr?'dark':'light',serviceWorkers:'block'})
  const p=await ctx.newPage()
@@ -139,7 +139,18 @@ async function run(browser,locale){
  await ctx.route('**/*',async r=>{
    const req=r.request(),u=new URL(req.url())
    if(u.origin!==root.origin)return r.abort()
-   if(req.method()==='GET')return r.continue()
+   if(req.method()==='GET'){
+     const sheet=u.pathname.match(/\/treasure\/reveal-(\d)\./)
+     if(sheet){
+       row.sheets.push(Number(sheet[1]))
+       if(interrupted&&sheet[1]==='1'){
+         if(sr)return r.fulfill({status:503,body:''})
+         // Let the first page decode. Hold the middle one far past the fallback.
+         await new Promise(done=>setTimeout(done,1700))
+       }
+     }
+     return r.continue()
+   }
    if(u.pathname!=='/_play'||req.method()!=='POST'){row.forbidden=true;return r.abort()}
    const {op,game,mode}=req.postDataJSON()
    if(op==='round.start'&&game==='scale'&&mode==='endless')row.starts++
@@ -235,8 +246,13 @@ async function run(browser,locale){
      await final(key+'-held')
      const sample=row[key]=await p.evaluate(()=>window.chestSample)
      assert.equal(sample.at(-1)?.step,26)
-     if(still){
+     if(still||interrupted){
        assert.deepEqual(sample.map(s=>s.step),[26])
+       if(still)assert.deepEqual(row.sheets,[])
+       if(interrupted){
+         assert.ok(row.sheets.includes(1)&&!row.sheets.includes(2))
+         assert.ok(sample.at(-1).ms<1300,'stalled art held the reward')
+       }
      }else{
        assert.ok([0,1,2].every(page=>sample.some(s=>s.loaded&&s.step<26&&Math.floor(s.step/9)===page)))
        if(num===2)assert.ok(sample.some(s=>s.w===320&&s.step<26),'rotation during opening')

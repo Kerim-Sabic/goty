@@ -2,10 +2,10 @@ import React,{useEffect,useState} from 'react'
 import {View,type ViewStyle} from 'react-native'
 import {Pic,T,useScreen,white,gold} from './ui'
 import {fx} from './sound'
-export function Frame({name,size,index,columns=4,rows=3,ratio=1,style}:{name:string,size:number,index:number,columns?:number,rows?:number,ratio?:number,style?:ViewStyle}){
+export function Frame({name,size,index,columns=4,rows=3,ratio=1,style,onLoad}:{onLoad?:()=>void,name:string,size:number,index:number,columns?:number,rows?:number,ratio?:number,style?:ViewStyle}){
  const x=index%columns,y=Math.floor(index/columns)
  return <View pointerEvents="none" style={{width:size,height:size*ratio,overflow:'hidden',...style}}>
-  <Pic name={name} size={columns*size} style={{height:rows*size*ratio,position:'absolute',top:-y*ratio*size,left:-x*size}} fit="stretch"/>
+  <Pic name={name} onLoad={onLoad} size={columns*size} style={{height:rows*size*ratio,position:'absolute',top:-y*ratio*size,left:-x*size}} fit="stretch"/>
  </View>
 }
 export function useTimeline(length:number,active=true,loop=false,fps=60){

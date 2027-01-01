@@ -18,5 +18,13 @@
   "walnut-stop": {
     "1": "a209a5564e79af2bccbf953fb70ddb95cdcd9cc393b090035c7c370d26d938da",
     "3": "049bc61143d59639b759827f2d2dc108b7986566a7c0171655266b771ded626a"
+  },
+  "letter-caught": {
+    "4": "484a1f833dbd8090e9e4daba7bd4f05d9815d384a28051630804748137cadb5b"
+  },
+  "letter-slip": {
+    "1": "bca3d2c811091ba8f02b93b8d55ffec9dd43592d43bf476ff088ec2c072eb731",
+    "2": "86f65f9b4edb5f32ec7ec2a0ddaa755bc5af34b692fb0c169856ce96ba8fda8c",
+    "4": "759c511d3c07eed93f34441a2b88848ef2eb212a0ebb91a800fafc9db6d64a2c"
   }
 }

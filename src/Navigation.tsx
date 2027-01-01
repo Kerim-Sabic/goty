@@ -83,6 +83,9 @@ export function Tabs({current='Map',go,reselect=false,compact=false}:TabsProps){
  const line=compact?20:large?24:20
  const bottom=compact?2:short?5:8
  const height=compact?48:iconArea+line+bottom+(short?7:8)
+ const inset=compact?2:4
+ const corners={borderTopLeftRadius:compact?10:14,borderTopRightRadius:compact?10:14,
+   borderBottomLeftRadius:compact?0:14,borderBottomRightRadius:compact?0:14}
  const index=Math.max(0,sections.findIndex(t=>t===current))
  // This value is owned by Game. A replacement page inherits the moving
  // indicator's current position, even halfway through an interrupted jump.
@@ -96,12 +99,19 @@ export function Tabs({current='Map',go,reselect=false,compact=false}:TabsProps){
    return ()=>run.stop()
  },[index,cursor,still])
  return <View testID="navigation" style={{height,width:'100%',flexDirection:'row',backgroundColor:'#0B192F'}}>
-  <LinearGradient pointerEvents="none" colors={['#172E49','#0D2038','#0B192F']} style={{position:'absolute',width:'100%',height}}/>
-  <View pointerEvents="none" style={{position:'absolute',top:0,width:'100%',height:1,backgroundColor:'#ACCBE63A'}}/>
+  <LinearGradient pointerEvents="none" colors={['#284463','#1B324F','#112741']} locations={[0,.42,1]} style={{position:'absolute',width:'100%',height}}/>
+  <View pointerEvents="none" style={{position:'absolute',top:0,width:'100%',height:1,backgroundColor:'#D5F0FF4A'}}/>
+  {!compact&&<View pointerEvents="none" style={{position:'absolute',bottom:0,width:'100%',height:2,backgroundColor:'#07182D77'}}/>}
+  {[1,2,3].map(i=><LinearGradient key={i} pointerEvents="none" colors={['#BBDEF300','#BBDEF34D','#BBDEF300']}
+    style={{position:'absolute',left:i*w/4-1,top:height*.23,height:height*.54,width:1}}/>)}
   <Animated.View pointerEvents="none" testID="nav-beacon" style={{position:'absolute',left:0,top:0,height,width:w/4,
     alignItems:'center',transform:[{translateX:still?index*w/4:x}]}}>
-    <LinearGradient colors={['#76E6CB30','#76E6CB09','#76E6CB00']} style={{width:'91%',height,borderTopLeftRadius:12,borderTopRightRadius:12}}/>
-    <View style={{position:'absolute',top:0,height:3,width:'44%',maxWidth:60,backgroundColor:'#79F4D6',borderRadius:2}}/>
+    {!compact&&<View style={{position:'absolute',left:4,right:4,top:inset+1,bottom:2,...corners,backgroundColor:'#04152A99'}}/>}
+    <LinearGradient colors={['#276664','#164853','#103945']} locations={[0,.49,1]}
+      style={{position:'absolute',left:compact?5:4,right:compact?5:4,top:inset,bottom:compact?0:4,...corners,
+       borderColor:'#68E9D33A',borderWidth:compact?0:1,borderTopWidth:1,borderTopColor:'#B2FFF59E',
+       borderBottomWidth:compact?0:2,borderBottomColor:'#072738'}}/>
+    <View style={{position:'absolute',top:inset,height:2,width:'35%',maxWidth:60,backgroundColor:'#79F4D6',borderRadius:2}}/>
   </Animated.View>
   {sections.map((tab,i)=>{
     const active=current===tab

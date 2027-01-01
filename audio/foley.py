@@ -15,6 +15,9 @@ RATE = 48000
 # For every variant, choose a different physical contact within the selected takes.
 # Tuple members are take, attack landmark (ms), edge bandwidth (Hz).
 CUTS = {
+    "card": ("letter-slip", [(1, 5251, 3450), (2, 784, 3420), (4, 1630, 3020)]),
+    "slip": ("letter-slip", [(1, 538, 3710), (1, 444, 3590), (4, 1442, 3620)]),
+    "palm": ("letter-caught", [(4, 1026, 2680), (4, 1026, 2250), (4, 1026, 3060)]),
     "key": ("maple-key", [(3, 89, 4750), (1, 821, 4950), (3, 487, 4080)]),
     "china": ("enamel-seat", [(1, 64, 3950), (3, 47, 4240), (1, 1819, 3600)]),
     "cover": ("folio-fold", [(4, 853, 3750), (2, 205, 3230), (4, 937, 3540)]),
@@ -24,6 +27,8 @@ CUTS = {
 # Each row adds a few selected physical layers to the original resonator.
 # Anchor time (ms), weight at equal K50, tail damping (ms), source variation.
 LAYERS = {
+    "key-catch": (0, [("palm", 10, .38, 16, 0), ("card", 28, .73, 46, 0), ("peg", 16, .57, 49, 1)]),
+    "key-slip": (0, [("slip", 45, .46, 43, 0), ("coat", 16, .18, 19, 1), ("peg", 10, .66, 29, 1)]),
     "nav-map": (.76, [("peg", 10, .42, 35, 1), ("cover", 50, .47, 68, 0)]),
     "nav-play": (.81, [("key", 6, .31, 20, 0), ("peg", 15, .46, 36, 0)]),
     "nav-crew": (.85, [("peg", 8, .52, 34, 1), ("china", 68, .41, 40, 0)]),
@@ -60,7 +65,7 @@ def layer(kind, variant, landmark, until, length):
     # Start just before the impact. Preserve more of the moving paper than
     # the isolated switch transients. Tail length follows the new material.
     ms = np.arange(length)/48
-    lead = max(0, landmark - (60 if kind == "cover" else 17))
+    lead = max(0, landmark - (60 if kind in {"cover", "slip"} else 17))
     start = (peak - landmark)*48
     if not 0 <= peak*48 < len(raw):
         raise ValueError((kind, take, peak))

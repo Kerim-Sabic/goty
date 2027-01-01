@@ -35,7 +35,7 @@ function controlUrl(source:number){
   if(!url){url=Asset.fromModule(source).uri;controlUrls.set(source,url)}
   return url
 }
-export function Pic({name,size=36,style,fit='contain'}:{name:string,size?:number,style?:ViewStyle,fit?:'contain'|'cover'|'stretch'}){
+export function Pic({name,size=36,style,fit='contain',onLoad}:{name:string,onLoad?:()=>void,size?:number,style?:ViewStyle,fit?:'contain'|'cover'|'stretch'}){
   if(name==='icons/scout'||name==='icons/banner'||name==='icons/gold'){
    return <Mark name={name==='icons/scout'?'scout':name==='icons/banner'?'banner':'gold'} size={size} style={style}/>
  }
@@ -55,7 +55,7 @@ export function Pic({name,size=36,style,fit='contain'}:{name:string,size?:number
         style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:fit==='stretch'?'fill':fit,pointerEvents:'none'}}/>
     </View>
   }
-  return <Image accessible={false} source={art[name]} resizeMode={fit} fadeDuration={0} style={{width:size,height:size,...style} as any}/>
+  return <Image accessible={false} source={art[name]} onLoad={onLoad} resizeMode={fit} fadeDuration={0} style={{width:size,height:size,...style} as any}/>
 }
 // The key light is shared across the keyboard, rope tiles, siege stones
 // and comparison cards. Their own gesture handlers still drive the travel.

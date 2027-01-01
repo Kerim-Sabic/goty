@@ -10,6 +10,16 @@ export const contact:Record<string,number[]>={
   require('../assets/contact/key-primary-1.mp3'),
   require('../assets/contact/key-primary-2.mp3')
  ],
+ 'key-catch':[
+  require('../assets/contact/key-catch-0.mp3'),
+  require('../assets/contact/key-catch-1.mp3'),
+  require('../assets/contact/key-catch-2.mp3')
+ ],
+ 'key-slip':[
+  require('../assets/contact/key-slip-0.mp3'),
+  require('../assets/contact/key-slip-1.mp3'),
+  require('../assets/contact/key-slip-2.mp3')
+ ],
  'key-card':[
   require('../assets/contact/key-card-0.mp3'),
   require('../assets/contact/key-card-1.mp3'),
@@ -120,6 +130,8 @@ export const contactGain:Record<string,number>={
  'key-soft':0.45,
  'key-primary':0.53,
  'key-card':0.51,
+ 'key-catch':0.51,
+ 'key-slip':0.51,
  'key-mode':0.5,
  'key-info':0.49,
  'key-clasp':0.5,

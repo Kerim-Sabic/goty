@@ -417,7 +417,7 @@ export function playEffect(name:string,rate:number,strength:number,step?:number)
 function impact(name:string){
  const now=performance.now()
  if(now-lastHaptic<55)return
- if(name.startsWith('nav-')||['key-card','key-mode','key-toggle','key-plot'].includes(name)){
+ if(name.startsWith('nav-')||['key-card','key-catch','key-slip','key-mode','key-toggle','key-plot'].includes(name)){
    lastHaptic=now
    if(!web)void haptics.selectionAsync().catch(()=>{})
    return

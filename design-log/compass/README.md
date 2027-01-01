@@ -153,3 +153,11 @@ The [stereo mix](../../tools/companions-mix.py) keeps the six original character
 After a local Endless win or accepted answer in Nobody Said That, tap **Guess mine**. Choose a bluff and pass the phone when the envelope appears. A friend can now pick the answer they think was yours. Look at the [actual estimates](friend-reveal.png) together. The [handover test](../../docs/nobody-friend.md) checks that this leaves the first result intact.
 
 [Choose](friend-choose.png) · [Pass the phone](friend-pass.png) · [Guess](friend-guess.png) · [Compare](friend-reveal.png) · [Small landscape](friend-compact.png)
+
+## Picking a free outfit
+
+Play three local rounds. Open Hero and select a different portrait. The gold chest shows the real offer. Equipping an eligible hero redirects the next prize. These captures show the instruction before scrolling.
+
+[English](chest-en.png) · [Croatian](chest-hr.png) · [Serbian](chest-sr.png) · [Bosnian landscape](chest-bs.png) · [Claim checks](../../docs/chest-choice.md)
+
+[Delayed navigation artwork](dock-delay.png) shows the selection moving between destinations in WebKit with the compact bottom edge left flush. [Measured dock](../../docs/dock-finish.md) · [Cold Hero and interrupted reveal](../../docs/hero-loading.md) · [Two paper sounds](../../docs/letter-sound.md)

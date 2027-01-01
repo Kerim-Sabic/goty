@@ -1,9 +1,9 @@
 {
   "window": "2027-01-01",
   "cap": 1000000,
-  "spent": 3877,
+  "spent": 4013,
   "held": 0,
-  "unspentAuthorization": 996123,
+  "unspentAuthorization": 995987,
   "batches": [
     {
       "asset": "maple-key",
@@ -365,6 +365,48 @@
         4
       ],
       "decision": "One has three readable ripples, with a final impact trimmed. Three lightens the axle without a second knock. Two is tiny and blunt. Four sounds like scissors."
+    },
+    {
+      "asset": "letter-caught",
+      "booked": "2027-01-01T11:56:21+00:00",
+      "section": "interface",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Folded letter caught in a palm",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        4
+      ],
+      "rejected": [
+        1,
+        2,
+        3
+      ],
+      "decision": "Take four has one useful paper snap at 1026 ms after the whistle. Use only the isolated snap in studies. The other takes are pitched squeals."
+    },
+    {
+      "asset": "letter-slip",
+      "booked": "2027-01-01T11:57:54+00:00",
+      "section": "interface",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Index card sliding off a stack",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        1,
+        2,
+        4
+      ],
+      "rejected": [
+        3
+      ],
+      "decision": "Keep the short flicks and the end catch of one, the single fingertip stop of two and the final release of four. Third has too much rasp."
     }
   ]
 }

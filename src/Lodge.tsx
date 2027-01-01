@@ -60,9 +60,9 @@ export function Option({label,action,note,icon,tid,disabled,tone='slate'}:{label
    </View>
  </Tap>
 }
-function CollectionLink({label,icon,note,tid,action,ready=false}:{label:string,icon:string,note:string,tid:string,action:()=>void,ready?:boolean}){
+function CollectionLink({label,icon,note,hint,tid,action,ready=false}:{label:string,icon:string,note:string,hint?:string,tid:string,action:()=>void,ready?:boolean}){
  const {h}=useScreen(),small=h<690
- return <Tap face={ready?'gold':'slate'} label={label} testID={tid} onPress={action} style={{flex:1,justifyContent:'flex-start'}}>
+ return <Tap face={ready?'gold':'slate'} label={label} hint={hint} testID={tid} onPress={action} style={{flex:1,justifyContent:'flex-start'}}>
    <View style={{...center,width:'100%',paddingHorizontal:8,paddingVertical:small?7:10,gap:1}}>
      <Pic name={icon} size={small?35:40}/>
      <T color={ready?ink:white} size={small?16:17}>{label}</T>
@@ -86,7 +86,7 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
   hold(false)
   wear(prev=>heroSelection(save,keeper,role,looks,prev).step(by))
  }
- const ready=!!nextPrize(save),pin=worn(save)
+ const prize=nextPrize(save),ready=!!prize,pin=worn(save)
  const count=3-save.rounds%3
  const remaining=translate(save.locale,count+(count===1?' round':' rounds'))
  const until=save.locale==='en'?remaining+' left':(save.locale==='sr'?'Још ':'Još ')+remaining
@@ -128,11 +128,34 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
  const select=(picking||!equipped)&&<CTA size={wide?17:compact&&large?20:24} style={wide?{minHeight:46}:undefined} label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>
  const wardrobeName=({en:'Island wardrobe',bs:'Otočka garderoba',hr:'Otočni ormar',sr:'Острвска гардероба'})[save.locale]
  const wardrobeArt=keeper?.art??(save.bridge?"petalreach/0":"cloudbreak-wear/0")
- const chestNote=ready?'Ready to open':save.opened===12?'Collection complete':until
+ // A portrait is just a preview. Only the equipped role influences a free
+ // chest. Ask the same selector about the hypothetical switch, including
+ // its fallback when the selected role already owns the current outfit.
+ const possible=prize&&!picking&&role!==save.role?nextPrize({...save,role}):undefined
+ const alternate=possible&&possible.role!==prize?.role&&possible.role===role?possible:undefined
+ const chestNote=prize?outfits[prize.skin]+' '+cap(prize.role):save.opened===12?'Collection complete':until
+ const target=alternate?translate(save.locale,outfits[alternate.skin]+' '+cap(alternate.role)):undefined
+ const choiceHint=target&&(save.locale==='en'?'Want '+target+'? Equip Cloudbreak first.':
+   save.locale==='sr'?'Желиш '+target+'? Изабери Cloudbreak па „Примени“.':
+   'Želiš '+target+'? Odaberi Cloudbreak pa „Primijeni“.')
+ const chestHint=[ready?translate(save.locale,'Ready to open'):null,translate(save.locale,chestNote),choiceHint].filter(Boolean).join('. ')
+ const instruction=choiceHint&&<View accessibilityLiveRegion="polite" style={{paddingHorizontal:4,paddingVertical:wide?0:1}}>
+   <T testID="chest-choice" verbatim size={15} color="#A6F5E4" style={{lineHeight:large?20:18}}>{choiceHint}</T>
+ </View>
+ const rowChest=compact||ready&&h<820
  const discoveries=save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')
+ const wideChest=wide&&<Tap face={ready?'gold':'blue'} label="Outfit chest" hint={chestHint} testID="chest" onPress={()=>go('Treasure')}>
+   <View style={{...row,width:'100%',gap:4,paddingHorizontal:9,paddingTop:1,paddingBottom:2}}>
+    <Pic name="treasure/closed" size={34}/>
+    <View style={{flex:1}}>
+     <T title size={16} color={ready?ink:white} style={{lineHeight:21}}>Outfit chest</T>
+     <T color={ready?ink:'#E2F2FF'} size={15} style={{lineHeight:20}}>{chestNote}</T>
+    </View>
+   </View>
+  </Tap>
  const links=<>
-   {compact&&!wide?<Tap face={ready?'gold':'slate'} label="Outfit chest" hint={translate(save.locale,chestNote)}
-    testID="chest" style={{minHeight:52,marginVertical:3}} onPress={()=>go('Treasure')}>
+   {rowChest&&!wide?<Tap face={ready?'gold':'slate'} label="Outfit chest" hint={chestHint}
+    testID="chest" style={{minHeight:52,marginVertical:ready?1:3}} onPress={()=>go('Treasure')}>
     <View style={{...row,width:'100%',gap:8,paddingHorizontal:14,paddingVertical:6}}>
      <Pic name="treasure/closed" size={37}/>
      <View style={{flex:1}}>
@@ -146,12 +169,13 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
     </View>
    </Tap>:null}
    {wide?<Option icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>:<>
-    {!compact&&<View style={{flexDirection:'row',gap:10,marginTop:14,marginBottom:7}}>
-     <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={chestNote} action={()=>go('Treasure')}/>
+    {!rowChest&&<View style={{flexDirection:'row',gap:10,marginTop:14,marginBottom:7}}>
+     <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={chestNote} hint={chestHint} action={()=>go('Treasure')}/>
      <CollectionLink icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>
     </View>}
+    {instruction}
     <Option icon={wardrobeArt} label={wardrobeName} note={keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>
-     {compact&&<Option icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>}
+     {rowChest&&<Option icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>}
    </>}
    <Option icon="icons/medal" label="My ranks" note={save.rounds+(save.rounds===1?' round played':' rounds played')} action={()=>go('Ranks')}/>
    <Option icon="icons/crown" label="Season rewards" note={pin?.title} action={()=>go('Pass')}/>
@@ -169,24 +193,19 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
      <View style={{...spread,flex:1}}>{previous}{model}{next}</View>
      {detail}
     </View>
-    <ScrollView style={{flex:1,backgroundColor:'#081B38B8'}} contentContainerStyle={{paddingTop:4,paddingHorizontal:6,paddingBottom:12,gap:3}}>
-     {level}
+    <ScrollView style={{flex:1,backgroundColor:'#081B38B8'}} contentContainerStyle={{paddingTop:ready?1:4,paddingHorizontal:6,paddingBottom:12,gap:ready?1:3}}>
+     {!ready&&level}
      {portraits}
      {select}
+     {ready&&wideChest}
+     {instruction}
+     {ready&&level}
      <Tap face="blue" label={wardrobeName} testID="hero-keepers" onPress={()=>go('PetalWardrobe')}>
       <View style={{...row,width:'100%',gap:4,paddingHorizontal:9}}>
        <Pic name={wardrobeArt} size={36}/><T title size={16} color={white} style={{flex:1}}>{wardrobeName}</T>
       </View>
      </Tap>
-     <Tap face={ready?'gold':'blue'} label="Outfit chest" hint={translate(save.locale,chestNote)} testID="chest" onPress={()=>go('Treasure')}>
-      <View style={{...row,width:'100%',gap:4,paddingHorizontal:9,paddingTop:2,paddingBottom:4}}>
-       <Pic name="treasure/closed" size={36}/>
-       <View style={{flex:1}}>
-        <T title size={16} color={ready?ink:white} style={{lineHeight:21}}>Outfit chest</T>
-        <T color={ready?ink:'#E2F2FF'} size={15} style={{lineHeight:20}}>{chestNote}</T>
-       </View>
-      </View>
-     </Tap>
+     {!ready&&wideChest}
      {links}
     </ScrollView>
    </View>:<>
@@ -201,7 +220,7 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
      <T color={white} title size={compact?20:large?24:31} style={{textShadowColor:ink,textShadowOffset:{width:0,height:2},textShadowRadius:5}}>{cap(role)}</T>
      {portraits}
     </View>
-    {!picking&&<View style={{...spread,marginVertical:compact?4:7}}>
+    {!picking&&<View style={{...spread,marginVertical:compact&&ready?2:compact?4:7}}>
      {previous}
      {detail}
      {next}
@@ -218,7 +237,19 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
  const [claimed,begin]=useState<ReturnType<typeof nextPrize>>(()=>firstRole&&save.opened===1&&save.heroSkins.includes(firstRole+'-1')?{role:firstRole,skin:1}:undefined)
  const prize=claimed??nextPrize(save),playing=!!claimed
  const once=useRef(false)
- const t=useTimeline(1125,playing,false,60)
+ // Load one sheet at a time, only in an earned chest. A fitting return
+ // already owns the prize. It must never replay the reveal or its sounds.
+ const [loaded,advance]=useState(0)
+ const [expired,expire]=useState(false)
+ const motion=!!prize&&!firstRole&&!calm&&!reduced&&!expired
+ const waiting=playing&&motion&&loaded<3
+ useEffect(()=>{
+   if(!waiting)return
+   const timer=setTimeout(()=>expire(true),320)
+   return ()=>clearTimeout(timer)
+ },[waiting])
+ const opening=playing&&motion&&loaded===3
+ const t=useTimeline(1125,opening,false,60)
  const wide=w>=550&&h<530,small=wide&&h<300
  const width=wide?Math.min(w*.46,370,h-48):Math.min(w*.97,350,h*.456)
  // With motion off the reveal is immediate. Don't let a second tap on
@@ -229,20 +260,23 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
    const timer=setTimeout(()=>protect(false),380)
    return ()=>clearTimeout(timer)
  },[guard])
- const n=playing&&(reduced||calm)?26:Math.min(26,Math.floor(t*27))
- const p=calm||reduced?1:Math.min(1,Math.max(0,(t*27-12)/9))
+ const n=playing&&!motion?26:Math.min(26,Math.floor(t*27))
+ const p=!motion?1:Math.min(1,Math.max(0,(t*27-12)/9))
  const ease=1-(1-p)**3
  // Keep the feet at the lip of the chest as the outfit comes forward.
  const item=(36+230*ease)*width/650
  useEffect(()=>{
-   if(!playing)return
-   if(reduced||calm){fx('level-up');return}
+   if(!playing||waiting||firstRole)return
+   if(!opening){fx('level-up');return}
    const timers=[setTimeout(()=>fx('dial-turn'),250),setTimeout(()=>fx('dial-locks'),416),setTimeout(()=>fx('good-hit'),666)]
    return ()=>timers.forEach(clearTimeout)
- },[playing])
+ },[playing,waiting,opening,firstRole])
  const chest=<View style={{width,height:width}}>
-      {!playing||n===26?<Pic name={playing?'treasure/open':'treasure/closed'} size={width}/>:null}
-      {!calm&&!reduced&&[0,1,2].map(page=><Frame key={page} name={'treasure/reveal-'+page} size={width} columns={3} rows={3} index={n%9} style={{position:'absolute',opacity:playing&&n<26&&Math.floor(n/9)===page?1:0}}/>)}
+      {(!playing||waiting||n===26)&&<Pic name={n===26?'treasure/open':'treasure/closed'} size={width}/>}
+      {motion&&n<26&&[0,1,2].map(page=>page<=loaded&&
+        <Frame key={page} name={'treasure/reveal-'+page} size={width} columns={3} rows={3} index={n%9}
+          onLoad={()=>advance(prev=>Math.max(prev,page+1))}
+          style={{position:'absolute',opacity:opening&&Math.floor(n/9)===page?1:0}}/>)}
       {prize&&n>=12&&<Pic name={heroPic(prize.role,prize.skin)} size={item} style={{position:'absolute',left:(318+22*ease)*width/650-item/2,top:(361-175*ease-19*Math.sin(Math.PI*p))*width/650-item/2}}/>}
     </View>
  const name=<>
@@ -262,7 +296,7 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
     const {opened,heroSkins}=collect(save)
     if(opened===1)track('first_chest_opened')
     once.current=true
-    if(calm||reduced)protect(true)
+    protect(true)
     // Only patch chest fields. A concurrent update may have changed other rewards.
     set({opened,heroSkins});begin(prize)
   }}/>

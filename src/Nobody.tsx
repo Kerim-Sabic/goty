@@ -7,6 +7,7 @@ import {resolveNobody,type NobodySuggestion} from '../packages/game-core/nobodyF
 import {Arena,AnswerEntry,handText} from './Arena'
 import {center,CTA,fill,gold,Pic,row,spread,T,Tap,useScreen,white} from './ui'
 
+import {playEffect} from './sound'
 import {allowsEncore} from '../packages/game-core/nobodyEncore'
 import {NobodyEncore,encoreCopy} from './NobodyEncore'
 
@@ -255,11 +256,16 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
 
  useEffect(()=>{
    if(!result)return
-   if(!result.pick){tap('miss');return}
+   // The crowd belongs to this answer. Next may lead straight into a
+   // private handover before the stadium recording has finished.
+   if(!result.pick)return playEffect('miss',1,1)
    const n=result.pick.hands
-   tap(!n?'nobody':n>=12?'many-hands':'hand-raised')
-   const cue=setTimeout(()=>tap(!n?'great-hit':'score-lands'),reduced?80:!n?460:Math.min(740,280+28*n))
-   return ()=>clearTimeout(cue)
+   const crowd=playEffect(!n?'nobody':n>=12?'many-hands':'hand-raised',1,1)
+   let accent:ReturnType<typeof playEffect>
+   const cue=setTimeout(()=>{
+     accent=playEffect(!n?'great-hit':'score-lands',1,1)
+   },reduced?80:!n?460:Math.min(740,280+28*n))
+   return ()=>{clearTimeout(cue);crowd?.();accent?.()}
  },[result])
 
  const dispute=()=>{

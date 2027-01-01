@@ -5,7 +5,7 @@ import {collections,type Family} from '../packages/game-core/realmWardrobe'
 import {T,fill,row,useScreen} from './ui'
 import {art} from './art'
 import {useTimeline} from './Motion'
-import {fx} from './sound'
+import {playEffect} from './sound'
 
 // The verdict, personal best and score all describe the same finished round.
 // Move the reflection across the enamel instead of counting up through false scores.
@@ -14,7 +14,7 @@ export function RoundScore({score,size,beside,quiet}:{score:number,size:number,b
  const active=score>0&&!quiet
  const t=useTimeline(600,active&&!calm,false,30)
  const settled=calm||reduced||t>=1
- useEffect(()=>{if(active&&settled)fx('score-lands')},[active,settled])
+ useEffect(()=>{if(active&&settled)return playEffect('score-lands',1,1)},[active,settled])
  const radius=beside?14:17
  return <View style={{borderRadius:radius,backgroundColor:'#060F21',paddingBottom:3,marginBottom:-3}}>
    <View style={{...row,gap:beside?4:6,paddingHorizontal:beside?8:15,paddingVertical:1,

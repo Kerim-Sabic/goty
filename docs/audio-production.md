@@ -38,3 +38,9 @@ The [music terms](https://elevenlabs.io/music-terms) distinguish individual use,
 Twelve edits add two recorded gestures per realm, 301,212 bytes for all twelve. To check the shipped set run `python -B audio/places.py`. Given the private sources, use `--render <new-listening-folder>` to rebuild without changing the release. [The catalogue](../audio/places.json) records hashes and measurements. Each master was trimmed, filtered, placed against low air, treated with early reflections and checked after encoding. Emberfall uses brief filtered noise grains to extend the charcoal after the air dies away.
 
 The first matched [map run](field-scene.md) made the boat and ridge sound too similar. A ninth environmental session reserved 220 credits and returned four soft-cloth takes for an actual debit of 68. The first gave a short flutter after removing the late impact. The third added a sweep over the axle. Combined spend reached **3,877** credits with no open holds. The earlier private music studies remain excluded.
+
+## Guess mine
+
+Two original paper sessions each reserved 220 credits, returned four takes and debited 68. Four takes supplied the paper for six [reveal edits](letter-sound.md). Neither anonymous choice plays its reveal sound while held. A catch identifies a match, a slipping fold identifies the bluff. The existing ready and seal sounds stay unchanged. The updated catalogue contains 72 control edits across 24 cues. A new build reproduced all six and preserved the 66 earlier files.
+
+The January ledger reached **4,013 credits** with no open reservations. The December session remains on its original ledger. This is cumulative usage under the January authorization. The four private music studies remain outside the release. The [public decisions](../audio/decisions.json) contain the editorial selections.

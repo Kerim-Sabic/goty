@@ -2,7 +2,7 @@ import {wornKeeper} from '../packages/game-core/expedition'
 import {Asset} from 'expo-asset'
 import {Image} from 'react-native'
 import {art} from './art'
-import {roles,type Save} from '../packages/game-core/progress'
+import {nextPrize,roles,type Save} from '../packages/game-core/progress'
 import {outfitAsset} from '../packages/game-core/monthly'
 import {realms} from './Realms'
 import specimens from '../art/benchmarks/sizes.json'
@@ -36,8 +36,11 @@ export function prepareArt(save:Save,screen:string){
  if(screen==='Expedition')return preload(['scale/tv','scale/fridge'])
  if(screen==='Map'||screen==='Pass'||screen==='Results')
    return preload([outfit,'icons/crown','realm/sky/'+sky,'realm/flight/'+sky])
- if(screen==='Hero')preload([...hero,'treasure/open',
-   ...(save.settings.reduced||save.settings.calm?[]:['treasure/reveal-0','treasure/reveal-1','treasure/reveal-2'])])
+ if(screen==='Hero')return preload(hero)
+ if(screen==='Treasure'){
+   const prize=nextPrize(save)
+   if(prize)preload(['treasure/open',outfitAsset(prize.role,prize.skin)])
+ }
 }
 
 function preload(names:string[]){

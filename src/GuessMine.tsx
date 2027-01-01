@@ -6,6 +6,7 @@ import type {Locale} from '../packages/game-core/common'
 import {Back} from './Chrome'
 import {T,Tap,Pic,useScreen,fill,ink,center,row,white} from './ui'
 import {handText} from './Arena'
+import {prepareContacts} from './sound'
 import {useTimeline} from './Motion'
 
 const bs={
@@ -81,6 +82,8 @@ export function GuessMine({owner,close}:{owner:FriendOwner,close:()=>void}){
  const layout={locale,wide,short}
  const [step,go]=useState<ViewStep>({page:'owner'})
  const {page}=step
+ // Prepare both paper sounds together before the phone changes hands.
+ useEffect(()=>{prepareContacts('GuessMine')},[])
  // The last touch and any repeating Enter belong to the outgoing player.
  const until=useRef(0)
  useLayoutEffect(()=>{
@@ -102,7 +105,7 @@ export function GuessMine({owner,close}:{owner:FriendOwner,close:()=>void}){
      if(turn)move({page:'pass',turn},'key-clasp')
    }else if(step.page==='guess'){
      const review=step.turn.reveal(i)
-     if(review)move({page:'review',review},'key-card')
+     if(review)move({page:'review',review},review.chosen===review.original?'key-catch':'key-slip')
    }
  }
  useEffect(()=>{

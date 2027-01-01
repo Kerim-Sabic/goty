@@ -29,6 +29,7 @@ export function pageContacts(page:string):readonly string[]{
     case 'Settings':return ['key-toggle','key-mode','key-dismiss']
     case 'PetalWardrobe':case 'Treasure':return ['key-card','key-mode','key-toggle','key-clasp']
     case 'Shop':case 'Dominion':return ['key-info','key-review','key-mode','key-dismiss']
+    case 'GuessMine':return ['key-clasp','key-primary','key-catch','key-slip']
     case 'Results':return ['key-info','key-social','key-soft']
     case 'War':case 'Capital':return ['key-plot','key-info','key-primary']
     default:return []

@@ -653,6 +653,106 @@
         }
       ]
     },
+    "key-catch": {
+      "level": 0.51,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -14.121,
+      "stress80TruePeakDb": -14.119,
+      "takes": [
+        {
+          "file": "key-catch-0.mp3",
+          "bytes": 2349,
+          "sha256": "23d630099489af9e9453c60e53de2bbc6f16e0cbd5e02342417b8d8a0b421f13",
+          "samples": 6288,
+          "ms": 131.0,
+          "onsetMs": 4.688,
+          "peakDb": -8.292,
+          "truePeakDb": -8.272,
+          "k50Db": -18.377,
+          "rmsDb": -23.925,
+          "dc": 5.258e-05,
+          "edgeDb": -55.484
+        },
+        {
+          "file": "key-catch-1.mp3",
+          "bytes": 2349,
+          "sha256": "01316dab248d8ad41ff657f8286dc9079fe9a59b0bb2c8bf0356a6e7db7af7d3",
+          "samples": 6672,
+          "ms": 139.0,
+          "onsetMs": 4.604,
+          "peakDb": -8.407,
+          "truePeakDb": -8.399,
+          "k50Db": -18.315,
+          "rmsDb": -23.252,
+          "dc": -5.562e-05,
+          "edgeDb": -73.468
+        },
+        {
+          "file": "key-catch-2.mp3",
+          "bytes": 2349,
+          "sha256": "9d5bb6fc58fd3a208f158ba5890463bb62a94958f188c78973b4336c9d9c124d",
+          "samples": 6384,
+          "ms": 133.0,
+          "onsetMs": 4.667,
+          "peakDb": -10.155,
+          "truePeakDb": -10.154,
+          "k50Db": -18.345,
+          "rmsDb": -23.906,
+          "dc": -8.267e-05,
+          "edgeDb": -63.534
+        }
+      ]
+    },
+    "key-slip": {
+      "level": 0.51,
+      "trainGapMs": 105,
+      "trainTruePeakDb": -12.17,
+      "stress80TruePeakDb": -11.643,
+      "takes": [
+        {
+          "file": "key-slip-0.mp3",
+          "bytes": 2637,
+          "sha256": "8f4496a3e6d0154be85a77577869d94078b6920f5572cd46b13ee2a5564b5a60",
+          "samples": 7536,
+          "ms": 157.0,
+          "onsetMs": 1.958,
+          "peakDb": -7.247,
+          "truePeakDb": -7.242,
+          "k50Db": -18.441,
+          "rmsDb": -23.714,
+          "dc": -8.339e-05,
+          "edgeDb": -56.596
+        },
+        {
+          "file": "key-slip-1.mp3",
+          "bytes": 2637,
+          "sha256": "f00a8b0d4c0d844e398626d30c0acd6cd0e07bdc5ef7058b6fe3825dfe6b5088",
+          "samples": 7872,
+          "ms": 164.0,
+          "onsetMs": 4.854,
+          "peakDb": -6.303,
+          "truePeakDb": -6.302,
+          "k50Db": -18.45,
+          "rmsDb": -23.961,
+          "dc": 4.164e-05,
+          "edgeDb": -64.62
+        },
+        {
+          "file": "key-slip-2.mp3",
+          "bytes": 2637,
+          "sha256": "7e0ae4dc8c58337d72fbf0453bba6131627b16ff08b73c4308ff28f489a5189b",
+          "samples": 7680,
+          "ms": 160.0,
+          "onsetMs": 1.062,
+          "peakDb": -8.323,
+          "truePeakDb": -8.322,
+          "k50Db": -18.396,
+          "rmsDb": -23.819,
+          "dc": -9.458e-05,
+          "edgeDb": -55.992
+        }
+      ]
+    },
     "key-card": {
       "level": 0.51,
       "trainGapMs": 105,
@@ -1104,7 +1204,7 @@
       ]
     }
   },
-  "bytes": 185274,
+  "bytes": 200232,
   "tabs95TruePeakDb": -9.684,
   "walkTruePeakDb": -13.289,
   "overlapTruePeakDb": -9.127

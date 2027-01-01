@@ -7,7 +7,7 @@ import {chromium, firefox, webkit} from 'playwright'
 const dir = new URL('../assets/contact/', import.meta.url)
 const manifest = JSON.parse(await readFile(new URL('../audio/contact.json', import.meta.url),'utf8'))
 const names = ['nav-map','nav-play','nav-crew','nav-hero','pip-paw','pip-curious','bridge-seat','water-step','water-gate','water-float','rope-knot',
- 'key-soft','key-primary','key-card','key-mode','key-info','key-clasp','key-plot','key-review','key-dismiss','key-toggle','key-social']
+ 'key-soft','key-primary','key-card','key-catch','key-slip','key-mode','key-info','key-clasp','key-plot','key-review','key-dismiss','key-toggle','key-social']
 assert.deepEqual(Object.keys(manifest.effects).sort(), [...names].sort())
 assert.deepEqual([manifest.rate,manifest.channels,manifest.kbps], [48000,1,96])
 const files = []
