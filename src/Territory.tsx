@@ -15,6 +15,15 @@ import {Island,FlightOnMap,focusFor,crewColors,symbols,type Plot} from './Island
 import {useTimeline} from './Motion'
 import {Compass,navy} from './Chrome'
 import {fx,landmarkView} from './sound'
+import {towerPreviews} from './watchtower'
+import {translate} from './words'
+
+const towerText={
+ en:['Compare','Next preview','Show preview'],
+ bs:['Uporedi','Sljedeći pregled','Prikaži pregled'],
+ hr:['Usporedi','Sljedeći pregled','Prikaži pregled'],
+ sr:['Упореди','Следећи преглед','Прикажи преглед']
+}
 
 export type MapActions={
  status?:React.ReactNode,
@@ -39,9 +48,17 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  const short=h<740,me=w.players[local],c=w.crews[me.crew]
  const [detail,setDetail]=useState(notice)
  const [far,zoom]=useState(false)
- const next=useMemo(()=>nextHex(w,local),[w])
+ const frontier=useMemo(()=>nextHex(w,local),[w])
  const candidate=useMemo(()=>preference?w.tiles.find(t=>inspectHex(w,c.id,t.id).game===preference&&canAttack(w,local,t.id)):undefined,[w,c.id,preference])
  const open=unfinished&&w.tiles[unfinished.hex]?unfinished:undefined
+ // The tower can compare only the previews already granted by inspectHex.
+ // Keep a known target, a live board and an outstanding ticket on the usual path.
+ const previews=useMemo(()=>{
+   if(liveScout||open||frontier===null||c.visible.includes(frontier))return []
+   const choices=towerPreviews(w,local)
+   return choices.some(x=>x.id===frontier)?choices:[]
+ },[w,!!liveScout,!!open,frontier,c.visible])
+ const next=previews[0]?.id??frontier
  const [selected,select]=useState(highlight??open?.hex??candidate?.id??next??c.capital)
  const t=w.tiles[selected]??w.tiles[c.capital]
  const known=inspectHex(w,c.id,t.id)
@@ -248,6 +265,22 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  const shortcut=(label:string,onPress:()=>void,id:string)=><Tap label={label} face="blue" feedback={id==='overview'?'toggle':undefined} onPress={onPress} testID={id} style={split?{...center,flexShrink:1,minWidth:56}:center}>
   <View style={{paddingHorizontal:split?7:11}}><T title color={white} size={15}>{label}</T></View>
  </Tap>
+ const index=previews.findIndex(x=>x.id===t.id)
+ const count=previews.length
+ const offer=previews[count?(index+1)%count:0]
+ const locale=screen.locale??'en'
+ const [compare,cycle,show]=towerText[locale]
+ const position=index<0?compare:(index+1)+'/'+count
+ const tower=offer&&<Tap face="blue" testID="frontier" quiet verbatim onPress={()=>focus(offer.id)}
+   label={translate(locale,'Watchtower')+' · '+position}
+   hint={[(count>1&&index>=0?cycle:show),translate(locale,titles[offer.game]),translate(locale,'Beat '+offer.score)].join(' · ')}
+   style={{...center,flexShrink:1,minWidth:70,borderWidth:1,borderColor:'#52C7B6'}}>
+   <View style={{...row,paddingHorizontal:split?5:8,gap:4}}>
+     <Pic name="realm/1" size={short?23:27}/>
+     <T testID="tower-position" verbatim title size={short?14:15} color="#8DF6DF" style={{flexShrink:1}}>{position}</T>
+     {count>1&&index>=0&&<T verbatim size={18} title color={white}>›</T>}
+   </View>
+ </Tap>
  const name=t.water&&known.visible?'Water':t.id===w.golden&&!known.game?'Golden hex':title
  const selectedPlot=plots[t.id]
  const team=selectedPlot.owner
@@ -268,7 +301,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
       share&&detail?shortcut('Share',share,'share-war'):
       roadHere?shortcut('Earn a scout',()=>go('Play'),'earn-scout'):
       showCloud&&atk&&(canPlay||liveScout)?shortcut('Road attack',()=>fly(t.id,'attack'),'road-attack'):
-      shortcut(next===null?'Capital':'Frontier',()=>focus(next??c.capital),'frontier')}
+      tower??shortcut(next===null?'Capital':'Frontier',()=>focus(next??c.capital),'frontier')}
      {shortcut('Home',()=>go('Islands'),'islands')}
     </View></>}
    actionIcon={far?undefined:resume?'ui/play':roadHere?'icons/banner':showCloud?'icons/scout':
