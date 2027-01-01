@@ -1,0 +1,206 @@
+{
+  "media": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "start_time": "0.000000",
+        "duration": "24.000000",
+        "nb_frames": "720"
+      },
+      {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "start_time": "0.000000",
+        "duration": "24.000000",
+        "nb_frames": "1126"
+      }
+    ]
+  },
+  "offsetSamples": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "columns": [
+    "file",
+    "startMs",
+    "cue",
+    "absoluteMs",
+    "pose"
+  ],
+  "marks": [
+    [
+      "ridge-1-0.mp3",
+      3600,
+      "gauge",
+      3809,
+      1
+    ],
+    [
+      "ridge-1-0.mp3",
+      3600,
+      "frog",
+      4368,
+      5
+    ],
+    [
+      "ridge-1-0.mp3",
+      3600,
+      "drop",
+      4650,
+      7
+    ],
+    [
+      "ridge-1-0.mp3",
+      3600,
+      "splash",
+      4943,
+      9
+    ],
+    [
+      "keeper-3-0.mp3",
+      6600,
+      "key",
+      6942,
+      2
+    ],
+    [
+      "keeper-3-0.mp3",
+      6600,
+      "push",
+      7082,
+      3
+    ],
+    [
+      "keeper-3-0.mp3",
+      6600,
+      "otter",
+      7499,
+      6
+    ],
+    [
+      "keeper-3-0.mp3",
+      6600,
+      "paws",
+      8056,
+      10
+    ],
+    [
+      "station-3-0.mp3",
+      9600,
+      "pulley",
+      9945,
+      2
+    ],
+    [
+      "station-3-0.mp3",
+      9600,
+      "mouse",
+      10223,
+      4
+    ],
+    [
+      "station-3-0.mp3",
+      9600,
+      "lift",
+      10366,
+      5
+    ],
+    [
+      "station-3-0.mp3",
+      9600,
+      "lower",
+      11059,
+      10
+    ],
+    [
+      "kiln-3-0.mp3",
+      12600,
+      "mitt",
+      12803,
+      1
+    ],
+    [
+      "kiln-3-0.mp3",
+      12600,
+      "wobble",
+      13221,
+      4
+    ],
+    [
+      "kiln-3-0.mp3",
+      12600,
+      "correct",
+      13638,
+      7
+    ],
+    [
+      "kiln-3-0.mp3",
+      12600,
+      "set",
+      14056,
+      10
+    ],
+    [
+      "winter-0-0.mp3",
+      15600,
+      "fringe",
+      15803,
+      1
+    ],
+    [
+      "winter-0-0.mp3",
+      15600,
+      "floe",
+      16221,
+      4
+    ],
+    [
+      "winter-0-0.mp3",
+      15600,
+      "seal",
+      16360,
+      5
+    ],
+    [
+      "winter-0-0.mp3",
+      15600,
+      "towel",
+      16777,
+      8
+    ],
+    [
+      "harbor-0-0.mp3",
+      18600,
+      "buoy",
+      18803,
+      1
+    ],
+    [
+      "harbor-0-0.mp3",
+      18600,
+      "balance",
+      19221,
+      4
+    ],
+    [
+      "harbor-0-0.mp3",
+      18600,
+      "wings",
+      19499,
+      6
+    ],
+    [
+      "harbor-0-0.mp3",
+      18600,
+      "head dip",
+      19917,
+      9
+    ]
+  ]
+}

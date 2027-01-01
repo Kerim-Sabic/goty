@@ -137,3 +137,13 @@ The two wardrobe captures show the single intentional pause in reduced motion. T
 The seven-second silent study shows the old still on the left and the new cat on the right. On Play, wait a moment on To Scale. Pip tests the ball, watches where it stops and looks up. The [16-frame take](../../docs/paw-tap.md) plays once. Reduced motion loads just the final still. The last two images on the lower row of the pose sheet show a held pose and the older artwork used when the new poster fails.
 
 Open Top That to watch the enamel cup rock the beam. Switch to One Line to see the chalk draw through the three numbers. The [stage](../../docs/play-props.md) stays in the chosen realm while the foreground changes.
+
+## Six small friendships
+
+[Eight scene stills](companions.jpg) · [Animation samples](companions-beats.jpg) · [Cue marks](companions-alignment.json)
+
+The Weather Scribe sizes up a frog, an otter copies the Lockmaster and a mouse rides a lift. The salamander catches a mitt, the seal tugs a towel and the sandpiper returns a salute. This 24-second edit uses the game’s original twelve-pose wardrobe exchanges against their illustrated backdrops. The framing, titles and stereo ambience were made for the film. The piece is a showcase of the art and sound. Use the [wardrobe](../../docs/wardrobe-transition.md) to inspect game loading and interaction separately.
+
+From the repository root run `python -B tools/companions.py .cache/companions` with a fresh output directory, Pillow, NumPy, FFmpeg and ffprobe. The [film recipe](../../tools/companions.py) checks the audio take hashes and verifies the decoded 720-frame film. It matched all 300 action frames to their expected poses and all 24 cues to their intended frames. The closest match for each decoded performance was zero samples from its scheduled start at 48 kHz. This checks the file, excluding playback latency.
+
+The [stereo mix](../../tools/companions-mix.py) keeps the six original character sounds at unity. The first half of `friends-AB.wav` plays them alone. The second adds soft arrivals, air, water, machinery, coals and snow. Listen for the last landing at 21 seconds. The decoded picture is 1920 × 1080 at 30 frames per second.
