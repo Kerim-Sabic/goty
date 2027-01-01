@@ -49,6 +49,11 @@ function Pose({look,size,play,pet,started}:{
 }){
  const {calm,reduced}=useScreen()
  const name=pet?look.pet:look.art
+ // A decode already in flight can finish even after its Image unmounts.
+ // Only the current seat request can replace the portrait or start its sound.
+ const requested=useRef({name,play})
+ React.useLayoutEffect(()=>{requested.current={name,play}},[name,play])
+ const current=()=>requested.current.name===name&&requested.current.play===play
  const [loaded,display]=useState<string>()
  const [failed,unavailable]=useState<string>()
  const [show,perform]=useState(0)
@@ -61,7 +66,8 @@ function Pose({look,size,play,pet,started}:{
     return <View key={key} style={{...fill,...center,opacity:visible||key!==loaded?0:1}}>
       <CostumePose art={key} size={size}>
        <Image accessible={false} fadeDuration={0} source={art[key]} resizeMode="contain"
-         onLoad={()=>{display(key);unavailable(undefined)}} onError={()=>unavailable(key)}
+         onLoad={()=>{if(requested.current.name===key){display(key);unavailable(undefined)}}}
+         onError={()=>{if(requested.current.name===key)unavailable(key)}}
          style={{width:w,height:w,marginTop:size-w}}/>
       </CostumePose>
     </View>
@@ -72,7 +78,7 @@ function Pose({look,size,play,pet,started}:{
   {play>0&&!pet&&art[look.cheer]&&<View key={play} style={{...fill,opacity:visible?1:0}}>
     <CostumePose art={look.art} size={size}>
       <Performance name={look.cheer} size={size} still={calm||reduced} visible={visible}
-        ready={()=>{perform(play);started?.(play)}} finish={()=>perform(0)}/>
+        ready={()=>{if(current()){perform(play);started?.(play)}}} finish={()=>perform(n=>n===play?0:n)}/>
     </CostumePose>
   </View>}
  </View>

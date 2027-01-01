@@ -181,6 +181,15 @@ async function run(browser,width,height,mode,lag){
   assert(Math.abs(other-idle)>60&&Math.abs(held-idle)>25,label+' missing visible change')
   assert.deepEqual(errors,[])
   results.push(record)
+ }catch(error){
+  const state=await page.evaluate(()=>({
+   samples:window.observed,
+   buttons:[...document.querySelectorAll('[role=button]')].map(e=>[e.dataset.testid,e.getAttribute('aria-pressed')])
+  })).catch(()=>null)
+  console.error(label,requests,errors,state?.samples?.slice(-5))
+  await writeFile(dir+'/failure.json',JSON.stringify({requests,errors,state},null,1))
+  await page.screenshot({path:dir+'/failure.png'}).catch(()=>{})
+  throw error
  }finally{
   for(const g of Object.values(gates))g.open()
   await page.close()
