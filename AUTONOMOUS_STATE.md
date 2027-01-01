@@ -2,7 +2,7 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2026-12-31 23:38:13 UTC · Wall time elapsed 11h 06m · Remaining 36h 54m
+Checkpoint 2027-01-01 00:01:29 UTC · Wall time elapsed 11h 29m · Remaining 36h 31m
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 
@@ -20,7 +20,7 @@ GitHub main, the complete history bundle and the verified 899-file playtest matc
 
 ## Current development checks
 
-- The platform prebuilds from the kit passed source and template checks. Review iOS privacy manifests and final native dependencies separately.
+- [One Line](docs/line-touch.md) passed 42 scored rounds including two after par on 8522. [Lasso taps and stroke feedback](docs/puzzle-mix.md) stayed below full scale in the revised browser capture. [Clip file privacy](docs/ios-privacy.md) now has its own bundle. Verify all three in the next clean candidate. The signed package and physical controls remain open.
 
 - [Lockpick controls](design-log/lockpick-input/README.md) passed eight standard and sixteen short-window profiles. The overlapping thumb tests use Chromium. The archive also passed [eight Lasso profiles](docs/lasso-touch.md). Verify both on phones.
 - [Late round replies](docs/tab-late-reply.md) reproduced an obsolete retry prompt on the stable package. Build 8510 passed six late cases, sixteen concurrent tab journeys and six storage-pressure scenarios. The extracted archive passed these again at port 8517.

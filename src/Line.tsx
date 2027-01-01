@@ -209,8 +209,15 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     return () => clearInterval(timer)
   }, [hideClock, solved])
 
+  // In a shallow web viewport keep the whole playable grid in reach.
+  const split = w >= 550 && h < 530
+  const panel = Math.max(264, Math.min(338, w - h))
+  const inset = Math.max(0, Math.floor((w - h - panel) / 2))
+  const rail = split ? { width: panel, alignSelf: 'flex-end' as const, marginRight: inset } : {}
+  const stack = split && (h >= 290 || panel < 288)
   const maxBoardW = w - (compact ? 18 : 26)
-  const boardSize = Math.floor(Math.max(230, Math.min(maxBoardW, stageH - 8, 520)))
+  const boardSize = split ? Math.floor(Math.min(w - panel - 2 * inset, h)) - 12
+    : Math.floor(Math.max(230, Math.min(maxBoardW, stageH - 8, 520)))
   const innerOffset = Math.round(boardSize * INNER_OFFSET)
   const innerSize = Math.floor(boardSize * INNER_FRAC)
   const cellSize = innerSize / round.cols
@@ -304,6 +311,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     }
   }
 
+  const boardRef = useRef<React.ComponentRef<typeof View>>(null)
   const activeStroke = useRef(false)
   function handlePointer(x: number, y: number, isBegin: boolean) {
     if (solvedRef.current) return
@@ -325,6 +333,27 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     activeStroke.current=false
     setDragging(false)
   }
+
+  // Keep every filled cell. A pointer from the old grid cannot backtrack
+  // across the new one until the player puts a finger down again.
+  useLayoutEffect(() => {
+    if (activeStroke.current) handleEnd()
+  }, [w, h, stageH, boardSize])
+
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web') return
+    const board = boardRef.current as unknown as HTMLElement | null
+    // Keep a drag on the slate from consuming the next control's click.
+    // The handler is scoped to this board so buttons and page scroll keep
+    // their ordinary touch behaviour.
+    const draw = (e: TouchEvent) => { if (e.cancelable) e.preventDefault() }
+    board?.addEventListener('touchmove', draw, { passive: false })
+    window.addEventListener('resize', handleEnd)
+    return () => {
+      board?.removeEventListener('touchmove', draw)
+      window.removeEventListener('resize', handleEnd)
+    }
+  }, [])
 
   function handleUndo() {
     if (solvedRef.current || pathRef.current.length <= 1) return
@@ -420,9 +449,10 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   const chalkLeft = chalkActive
     ? innerOffset + headCenter.x - chalkSize * CHALK_TIP_X
     : boardSize - chalkSize * 0.78
+  const restingTop = boardSize - chalkSize * 0.8
   const chalkTop = chalkActive
     ? innerOffset + headCenter.y - chalkSize * CHALK_TIP_Y
-    : boardSize - chalkSize * 0.8
+    : split ? Math.min(restingTop, (boardSize + h) / 2 - chalkSize - 2) : restingTop
 
   const cellPad = Math.max(2, Math.round(cellSize * 0.065))
   const badgeSize = Math.round(Math.max(24, Math.min(46, cellSize * 0.62)))
@@ -433,6 +463,26 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
   const nextNumber = Math.min(k, nextWpIdx + 1)
   const parSeconds = Math.round(round.parTimeMs / 1000)
+
+  const clock = (
+    <View
+      testID="line-clock"
+      style={{
+        ...center,
+        minWidth: isCalm ? 72 : 66,
+        paddingHorizontal: 9,
+        paddingVertical: 4,
+        borderRadius: 12,
+        borderWidth: 1.5,
+        borderColor: isCalm ? mint : gold,
+        backgroundColor: isCalm ? '#0A473A' : '#101A2BE0',
+      }}
+    >
+      <T title size={15} color={isCalm ? '#CFFCEB' : white} lines={1}>
+        {isCalm ? c.calm : hideClock ? ({en:'Speed',bs:'Brzina',hr:'Brzina',sr:'Брзина'})[locale] : formatClock(elapsedMs)}
+      </T>
+    </View>
+  )
 
   return (
     <View testID="line" style={{ flex: 1, backgroundColor: navy }}>
@@ -447,9 +497,11 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
       {/* Top HUD */}
       <View
         style={{
+          ...rail,
           ...spread,
           paddingHorizontal: 12,
-          paddingTop: compact ? 6 : 12,
+          ...(split ? { paddingRight: 56 } : {}),
+          paddingTop: split ? Math.max(6, (h - 290) / 2) : compact ? 6 : 12,
           paddingBottom: compact ? 4 : 6,
         }}
       >
@@ -460,7 +512,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
         <View style={{ alignItems: 'center', flex: 1, paddingHorizontal: 4 }}>
           <T
             title
-            size={large ? 20 : compact ? 20 : 24}
+            size={split && large ? 19 : large || compact ? 20 : 24}
             color={white}
             lines={1}
             style={{ textShadowColor: ink, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 }}
@@ -473,35 +525,21 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
           </T>
         </View>
 
-        <View
-          testID="line-clock"
-          style={{
-            ...center,
-            minWidth: isCalm ? 72 : 66,
-            paddingHorizontal: 9,
-            paddingVertical: 4,
-            borderRadius: 12,
-            borderWidth: 1.5,
-            borderColor: isCalm ? mint : gold,
-            backgroundColor: isCalm ? '#0A473A' : '#101A2BE0',
-          }}
-        >
-          <T title size={15} color={isCalm ? '#CFFCEB' : white} lines={1}>
-            {isCalm ? c.calm : hideClock ? ({en:'Speed',bs:'Brzina',hr:'Brzina',sr:'Брзина'})[locale] : formatClock(elapsedMs)}
-          </T>
-        </View>
+        {!split && clock}
       </View>
 
       {/* Progress / target strip */}
       <View
         style={{
+          ...rail,
           ...row,
-          gap: 8,
-          paddingHorizontal: 14,
+          gap: split ? 5 : 8,
+          paddingHorizontal: split ? 5 : 14,
           paddingBottom: compact ? 4 : 6,
           flexWrap: 'wrap',
         }}
       >
+        {split && clock}
         <View
           testID="line-progress"
           style={{
@@ -556,13 +594,15 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
       {/* Center calibrated walnut slate board */}
       <View
-        style={{ flex: 1, ...center, paddingHorizontal: 8 }}
+        style={split ? { ...center, position: 'absolute', left: inset, top: 0, bottom: 0, width: w - panel - 2 * inset }
+          : { flex: 1, ...center, paddingHorizontal: 8 }}
         onLayout={(e) => {
           const nextH = Math.floor(e.nativeEvent.layout.height)
           if (nextH > 180) setStageH(nextH)
         }}
       >
         <View
+          ref={boardRef}
           testID="line-board"
           accessible
           accessibilityLabel={c.boardLabel(path.length, total, nextNumber)}
@@ -813,9 +853,11 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
       {/* Bottom status + tactile controls */}
       <View
         style={{
-          paddingHorizontal: 16,
+          ...rail,
+          ...(split ? { flex: 1, justifyContent: 'space-evenly' as const } : {}),
+          paddingHorizontal: split ? 10 : 16,
           paddingTop: compact ? 4 : 8,
-          paddingBottom: compact ? 10 : 18,
+          paddingBottom: split ? Math.max(6, (h - 290) / 2) : compact ? 10 : 18,
           gap: compact ? 6 : 8,
         }}
       >
@@ -824,13 +866,13 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
             title={hintTone === 'done'}
             size={large ? 16 : 15}
             color={hintTone === 'done' ? gold : hintTone === 'warn' ? '#FFC2B3' : '#CFE6FF'}
-            lines={1}
+            lines={split ? 2 : 1}
           >
             {hint}
           </T>
         </View>
 
-        <View style={{ ...spread, gap: 10 }}>
+        <View style={stack ? { gap: 8 } : { ...spread, gap: 10 }}>
           <Tap
             face="blue"
             quiet
@@ -839,7 +881,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
             onPress={handleUndo}
             disabled={solved || path.length <= 1}
             style={{
-              flex: 1,
+              flex: stack ? undefined : 1,
               minHeight: compact ? 48 : 52,
               paddingHorizontal: tight ? 8 : 12,
             }}
@@ -863,7 +905,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
             onPress={handleClear}
             disabled={solved || path.length <= 1}
             style={{
-              flex: 1,
+              flex: stack ? undefined : 1,
               minHeight: compact ? 48 : 52,
               paddingHorizontal: tight ? 8 : 12,
             }}

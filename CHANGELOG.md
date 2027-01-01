@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2027-01-01 · One Line and puzzle sound
+
+- [Undo, Clear and rotation](design-log/line-input/README.md) now preserve intentional moves. The board and controls fit side by side on short, wide web screens. Thirty-two large-text touch rounds and two after-par runs matched the core.
+- [Lasso uses three short rope contacts](docs/puzzle-mix.md). Captures of both revised Lasso paths stayed below full scale. One Line fades the last drawing sound into the result.
+- [The clip cache declares its own timestamp reason](docs/ios-privacy.md). The native source kit requires the module manifest. A signed iOS bundle remains open.
+
 ## 2027-01-01 · Verified playtest a97cad5
 
 - Three identical web ZIPs and two matching [mobile exports](docs/mobile-export.md). A clean checkout passed 761 checks with PostgreSQL. The extracted game passed 76 browser cases across input, returning play, competing tabs, storage and credits.
