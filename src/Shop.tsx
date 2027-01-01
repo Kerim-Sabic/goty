@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {Animated,View,Pressable,ScrollView,Platform,Linking} from 'react-native'
 import {translate} from './words'
 import type {Save} from '../packages/game-core/progress'
-import {T,Tap,CTA,spread,center,row,fill,gold,useScreen} from './ui'
+import {T,Tap,CTA,spread,center,row,fill,gold,useScreen,webPressFeedback} from './ui'
 import {navy} from './Chrome'
 import {Titlebar,Option,type Hub} from './Lodge'
 import {Account} from './Account'
@@ -42,6 +42,8 @@ type SettingProps={
 function Setting({id,label,value,change,disabled=false,silent=false,hint,children}:SettingProps){
  const {reduced,calm,tap}=useScreen(),still=reduced||calm
  const [focus,highlight]=useState(false)
+ const [pressed,hold]=useState(false)
+ const lift=()=>hold(false)
  const slide=useRef<Animated.Value|null>(null)
  const offset=slide.current??(slide.current=new Animated.Value(value?24:0))
  useEffect(()=>{
@@ -53,17 +55,17 @@ function Setting({id,label,value,change,disabled=false,silent=false,hint,childre
  },[offset,still,value])
  const toggle=()=>{if(!disabled){if(!silent)tap('key-toggle');change(!value)}}
  // RN Web handles Enter on switches, but reserves Space for buttons.
- return <Pressable android_disableSound onKeyDown={event=>{
+ return <Pressable {...webPressFeedback(()=>pressed,lift)} android_disableSound
+   onPressIn={()=>hold(true)} onPressOut={lift} onKeyDown={event=>{
    if(Platform.OS==='web'&&event.nativeEvent.key===' '&&!event.defaultPrevented){
     event.preventDefault();if(!event.nativeEvent.repeat)toggle()
    }
   }} accessibilityRole="switch" accessibilityState={{checked:value,disabled}}
    aria-checked={value} testID={id} accessibilityLabel={label} accessibilityHint={hint}
    disabled={disabled} onFocus={()=>highlight(true)} onBlur={()=>highlight(false)} onPress={toggle}
-   style={({pressed})=>({...spread,minHeight:49,paddingHorizontal:11,paddingVertical:6,gap:8,
+   style={{...spread,minHeight:49,paddingHorizontal:11,paddingVertical:6,gap:8,
     borderRadius:15,borderWidth:2,borderColor:focus&&Platform.OS!=='web'?mint:'transparent',
-    backgroundColor:pressed?'#284364':focus?'#233859':'transparent',opacity:disabled?.65:1})}>
-  {({pressed})=><>
+    backgroundColor:pressed?'#284364':focus?'#233859':'transparent',opacity:disabled?.65:1}}>
    <View style={{flex:1,minWidth:0,gap:2}}>
     <T verbatim color={ivory} size={17} style={{textAlign:'left'}}>{label}</T>
     {children}
@@ -74,7 +76,6 @@ function Setting({id,label,value,change,disabled=false,silent=false,hint,childre
     <Animated.View style={{position:'absolute',left:4,width:24,height:24,borderRadius:12,backgroundColor:disabled?'#91A7BD':value?'#142038':ivory,
       transform:[{translateX:still?(value?24:0):offset},{scale:pressed&&!still?.91:1}]}}/>
    </View>
-  </>}
  </Pressable>
 }
 function AnalyticsSwitch({locale}:{locale:Save['locale']}){

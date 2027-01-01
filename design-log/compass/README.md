@@ -1,5 +1,25 @@
 # Compass · personal island
 
+## Amber controls
+
+[Tap once](touch-snap.mp4) · [Hold and drag away](touch-tour.mp4) · [Measurements](../../docs/button-finish.md)
+
+The lower half shows the revised button. Look at 0.800 s in the first clip to see a 23 ms touch register. In the second clip the face returns as the finger leaves. The accepted action sounds at release. The captured audio comes from the lower build. The [resource strip](pressed-coin.png) opens a single recess when the player presses Gold.
+
+| Previous Lock | Revised Lock |
+| --- | --- |
+| ![Earlier face](old-key.png) | ![Amber edge and shaded adjustment keys](first-key.png) |
+
+[First island](amber-island.png) · [Serbian landscape](amber-launch.png) · [Held in landscape](pressed-launch.png)
+
+## A second plot
+
+[One more correct pick](second-win.png) · [What happens on a tie](tie.png)
+
+The first Top That plot fell at 80. The second needs nine correct decisions. After an 80 tie the player can retry and take the plot with 90. [Four language journeys](../../docs/pair-suggestion.md) reached this choice and the next suggestion. The captures come from 8689.
+
+## Earlier comparisons
+
 [Watch the 52-second comparison with sound](controls.mp4). The same actions run in the earlier build and again from 25.9 s with the new controls. The normal and rapid navigation sequences start at 4.8 s and 8.3 s in the first take and at 30.7 s and 34.3 s in the second. Both use captured Chromium audio with [matched loudness](../../docs/audio-production.md). The source sessions are 8590 and 8599. Later changes to the shop and Season selector and to interrupted Lockpick dives are outside that recording.
 
 Two new guest visits at each size. Each player added a centimetre and locked the opening estimate. The scores, realm and progression agree. Idle poses vary. Left is the previous interface from 8588. Right is 8594 with the new counters, score switch and navigation.

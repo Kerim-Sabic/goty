@@ -22,8 +22,9 @@ export function Resources({banner,scout,gold,settings}:{banner:number,scout:numb
  const dismiss={en:'Close',sr:'Затвори',bs:'Zatvori',hr:'Zatvori'}[locale]
  return <>
   <View style={{...row,alignSelf:'center',width:Math.min(w-(slim?14:28),520),marginTop:shallow?0:h<740?4:12}}>
-    <LinearGradient pointerEvents="none" colors={['#203957','#122741']}
-     style={{...fill,borderRadius:16,borderTopWidth:1,borderTopColor:'#DDF6FF35'}}/>
+    <LinearGradient pointerEvents="none" colors={['#284463','#1B324F','#112741']}
+     style={{...fill,borderRadius:16,borderTopWidth:1.5,borderTopColor:'#DDF6FF52',borderBottomWidth:1,borderBottomColor:'#091C33',
+      boxShadow:'0 2px 4px rgba(4,10,26,0.27)'}}/>
     <View style={{...row,flex:1}}>
     {(['banner','scout','gold'] as const).map((k,i)=>{
      const text=counters[k],label=names[k].name
@@ -32,7 +33,7 @@ export function Resources({banner,scout,gold,settings}:{banner:number,scout:numb
      const fontSize=digits>=7?13:digits===6?14:digits===5?16:large?19:18
      return <React.Fragment key={k}>
       {!!i&&<LinearGradient colors={['#BBDEF300','#BBDEF34D','#BBDEF300']} style={{width:1,height:26}}/>}
-      <Tap feedback="inspect" label={label+', '+text} verbatim testID={'resource-'+k} hint={names[k].description}
+      <Tap inlaid feedback="inspect" label={label+', '+text} verbatim testID={'resource-'+k} hint={names[k].description}
        onPress={()=>show(k)} style={{flex:1,height:barHeight,...center,borderRadius:14}}>
         <View style={{...row,gap:digits>=6?2:4,height:small?23:28}}>
           <ResourceMark name={k} size={size}/>
@@ -48,7 +49,9 @@ export function Resources({banner,scout,gold,settings}:{banner:number,scout:numb
      </React.Fragment>
     })}
     </View>
-    <Tap feedback="inspect" label="Settings" style={{...center,width:44,height:44,borderRadius:15}}
+    <LinearGradient pointerEvents="none" colors={['#BBDEF300','#BBDEF376','#BBDEF300']}
+     style={{position:'absolute',right:44,width:1,height:26}}/>
+    <Tap inlaid feedback="inspect" label="Settings" style={{...center,width:44,height:44,borderRadius:15}}
       onPress={settings}><Mark name="gear" size={25} style={{alignSelf:'center'}}/></Tap>
   </View>
   {open&&<Modal transparent visible statusBarTranslucent animationType="none" onRequestClose={close} onShow={()=>focus('resource-close')}>

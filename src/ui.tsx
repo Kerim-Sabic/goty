@@ -1,5 +1,5 @@
 import React,{createContext,useContext,useRef} from 'react'
-import {Animated, Platform, Image, Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle} from 'react-native'
+import {Animated, Easing, Platform, Image, Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle} from 'react-native'
 import {Asset} from 'expo-asset'
 import {LinearGradient} from 'expo-linear-gradient'
 import {translate} from './words'
@@ -82,29 +82,50 @@ export function CastingFace({name}:{name:Casting}){
  </View>
 }
 export type ButtonTone='gold'|'blue'|'slate'|'danger'|'disabled'
-// A single continuous surface follows the measured text, including wrapped
-// labels. The material is present on the first frame, even without artwork.
+// The fixed wall carries the shadow. Only the face and label travel on touch.
+// A solid undercoat is visible even before the gradient receives its layout.
 const finishes={
- gold:{light:'#FFDF7C',base:'#FFC448',edge:'#EE9E32',line:'#FFF1B988'},
- blue:{light:'#304B70',base:'#223857',edge:'#10233E',line:'#BCDFFF3D'},
- slate:{light:'#253B58',base:'#1C304B',edge:'#11243C',line:'#BDD9FF2B'},
- danger:{light:'#BA4357',base:'#972E45',edge:'#651F35',line:'#FFBDCB66'},
- disabled:{light:'#B4C7D9',base:'#91AAC1',edge:'#6D889E',line:'#FFFFFF45'},
+ gold:{light:'#FFE588',mid:'#FFD45B',base:'#FFC448',low:'#FFBF40',edge:'#B65911',line:'#FFF6C7'},
+ blue:{light:'#3C587A',mid:'#294467',base:'#223857',low:'#1C3455',edge:'#0D1D35',line:'#92CAF078'},
+ slate:{light:'#304B6A',mid:'#243C5C',base:'#1C304B',low:'#192F4D',edge:'#0D1F37',line:'#A2CEED5E'},
+ danger:{light:'#BF4659',mid:'#AC344F',base:'#972E45',low:'#952D43',edge:'#651F35',line:'#FFBDCB88'},
+ disabled:{light:'#B9CAD8',mid:'#ABBECE',base:'#9EB2C6',low:'#9AAFBE',edge:'#667D94',line:'#E6F3FF78'},
 } as const
-export function ButtonSurface({tone='blue',primary=false}:{tone?:ButtonTone,primary?:boolean}){
- const {light,base,edge,line}=finishes[tone]
- const radius=primary?20:14,depth=primary?3:1
- return <View pointerEvents="none" testID={primary?'button-face':undefined}
-  style={{...fill,borderRadius:radius,backgroundColor:edge,
-    boxShadow:primary?'0 5px 11px rgba(4,12,31,0.21)':'0 2px 4px rgba(4,12,31,0.14)'}}>
-  <LinearGradient colors={[light,base]} start={{x:.45,y:0}} end={{x:.55,y:1}}
-   style={{...fill,bottom:depth,borderRadius:radius,backgroundColor:base,borderColor:line,borderWidth:1}}/>
+
+type SurfaceProps={
+ tone?:ButtonTone,primary?:boolean,lip?:number,pressure?:Animated.Value,travel?:Animated.AnimatedInterpolation<number>
+}
+export function ButtonSurface({tone='blue',primary=false,lip=primary?5:2,pressure,travel}:SurfaceProps){
+ const {light,mid,base,low,edge,line}=finishes[tone]
+ const bright=tone==='gold'&&primary
+ const radius=primary?17:14
+ const shape={...fill,borderRadius:radius}
+ return <View pointerEvents="none" style={{...shape,backgroundColor:edge,
+   boxShadow:bright?'0 2px 0px rgba(7,14,32,0.62), 0 5px 9px rgba(4,10,25,0.36)':'0 2px 5px rgba(4,12,31,0.22)'}}>
+  {bright&&<LinearGradient colors={['#A84D12','#E99320','#D87713','#994307']} locations={[0,.13,.71,1]}
+    start={{x:0,y:.5}} end={{x:1,y:.5}} style={{...shape,bottom:1}}/>}
+  <Animated.View testID={primary?'button-face':undefined}
+    style={{...shape,bottom:lip,transform:travel?[{translateY:travel}]:undefined}}>
+   <LinearGradient colors={[light,mid,low,bright?'#F6A82F':low]} locations={[0,.44,.94,1]}
+     start={{x:.48,y:0}} end={{x:.52,y:1}}
+     style={{...shape,backgroundColor:base,borderColor:bright?'#FFF3B747':'#BCDBFB27',borderWidth:1,
+      borderTopColor:line,borderTopWidth:bright?1.5:1,borderBottomColor:bright?'#E5962B':'#071B383B'}}/>
+   {bright&&<LinearGradient colors={['#FFF5C000','#FFF9CCF0','#FFFCE58A','#FFFEED00']} locations={[0,.12,.42,1]}
+      start={{x:0,y:.5}} end={{x:1,y:.5}} style={{position:'absolute',left:16,top:1.5,width:'37%',height:2,borderRadius:2}}/>}
+   {pressure&&<Animated.View style={{...shape,opacity:pressure}}>
+    <LinearGradient colors={bright?['#D78019','#FFBF42','#FFCF55','#FFC247']:['#020D21AB','#07163050','#0F203C28','#21314930']}
+      locations={[0,.12,.72,1]} style={{...shape,borderBottomColor:'#FFF4C861',borderBottomWidth:1}}/>
+   </Animated.View>}
+  </Animated.View>
  </View>
 }
 export function IconFace({size=42,active=false,children}:{size?:number,active?:boolean,children?:React.ReactNode}){
- return <View pointerEvents="none" style={{...center,alignSelf:'center',width:size,height:size,borderRadius:size*.5,
-   backgroundColor:active?'#214957':'#1B3051EF',borderWidth:active?2:1,borderColor:active?'#75ECE0':'#B6DFFF38',
-   boxShadow:'0 2px 5px rgba(4,11,30,0.17)'}}>
+ const small=size<=48,radius=size*(small?.39:.5)
+ return <View pointerEvents="none" style={{...center,alignSelf:'center',width:size,height:size,borderRadius:radius,
+   backgroundColor:active?'#146D75':'#091A34',boxShadow:'0 2px 4px rgba(4,11,30,0.32)'}}>
+   <LinearGradient colors={active?['#376772','#214957','#153942']:['#354F70','#213A5B','#152A48']}
+    style={{...fill,bottom:small?2:1,borderRadius:radius,backgroundColor:active?'#214957':'#1B3051',
+     borderWidth:active?2:1,borderColor:active?'#75ECE0':'#A2D6FF46',borderTopColor:active?'#92FFF1':'#ACDCFF80'}}/>
    {children}
  </View>
 }
@@ -114,10 +135,24 @@ export function ArrowFace({forward=false,size=42}:{forward?:boolean,size?:number
     borderTopWidth:3,borderRightWidth:3,transform:[{translateX:(forward?-1:1)*size*.045},{rotate:forward?'45deg':'225deg'}]}}/>
  </IconFace>
 }
-type TapProps={nativeID?:string,face?:ButtonTone,onPress?:()=>void,onFocus?:()=>void,children:React.ReactNode,style?:ViewStyle,label:string,
+type TapProps={inlaid?:boolean,nativeID?:string,face?:ButtonTone,onPress?:()=>void,onFocus?:()=>void,children:React.ReactNode,style?:ViewStyle,label:string,
  disabled?:boolean,testID?:string,quiet?:boolean,feedback?:ActionFeedback,selected?:boolean,raised?:boolean,hint?:string,verbatim?:boolean}
 const native=Platform.OS!=='web'
-export function Tap({nativeID,face,onPress,onFocus,children,style,label,disabled=false,testID,quiet=false,feedback,selected,raised,hint,verbatim}:TapProps){
+// Web can retain implicit pointer capture while a finger slides away.
+// Release the visual only. Pressable still owns activation and cancellation.
+export function webPressFeedback(held:()=>boolean,release:()=>void){
+  return native?{}:{
+    delayPressIn:0,
+    onPointerLeave:release,onPointerCancel:release,
+    onPointerMove:(event:import('react-native').PointerEvent)=>{
+      if(!held())return
+      const {clientX:x,clientY:y}=event.nativeEvent
+      const r=(event.currentTarget as unknown as HTMLElement).getBoundingClientRect()
+      if(x<r.left||x>r.right||y<r.top||y>r.bottom)release()
+    },
+  }
+}
+export function Tap({inlaid,nativeID,face,onPress,onFocus,children,style,label,disabled=false,testID,quiet=false,feedback,selected,raised,hint,verbatim}:TapProps){
   const {tap,reduced,calm,locale,navigationLocale}=useScreen()
   // React Native Web forwards aria-describedby but drops accessibilityHint.
   const hintId=React.useId()
@@ -125,18 +160,27 @@ export function Tap({nativeID,face,onPress,onFocus,children,style,label,disabled
   const value=useRef<Animated.Value|null>(null)
   const shift=value.current??(value.current=new Animated.Value(0))
   const still=reduced||calm
-  const depth=feedback==='tab'?0:raised?2:1
+  const shaped=raised||!!face
+  const height=Number(style?.height??style?.minHeight??44)
+  const lip=raised?(height>=60?5:height>=50?4:3):2
+  const depth=feedback==='tab'||disabled||still?0:shaped?lip-1:1
+  const travel=React.useMemo(()=>shift.interpolate({inputRange:[0,1],outputRange:[0,depth]}),[shift,depth])
+  const down=useRef(false)
   const press=()=>{
-    if(!still&&depth)Animated.timing(shift,{toValue:depth,duration:raised?70:60,useNativeDriver:native}).start()
+    if(!depth)return
+    down.current=true
+    // Even a tap shorter than a frame gets a visible leading edge.
+    shift.setValue(.55)
+    Animated.timing(shift,{toValue:1,duration:56,easing:Easing.out(Easing.quad),useNativeDriver:native}).start()
   }
   const release=()=>{
-    if(!still&&depth)Animated.timing(shift,{toValue:0,duration:raised?135:105,useNativeDriver:native}).start()
+    if(!down.current)return
+    down.current=false
+    if(depth)Animated.timing(shift,{toValue:0,duration:raised?138:105,easing:Easing.out(Easing.cubic),useNativeDriver:native}).start()
     else shift.setValue(0)
   }
-  const shaped=raised||!!face
-  // Leave the target still while the crown descends. Shorten the visible
-  // lip on compression and keep the bottom edge fixed.
-  return <Pressable nativeID={nativeID} testID={testID} accessibilityRole="button" accessibilityState={{disabled,selected}} android_disableSound
+  const webPress=webPressFeedback(()=>down.current,release)
+  return <Pressable {...webPress} nativeID={nativeID} testID={testID} accessibilityRole="button" accessibilityState={{disabled,selected}} android_disableSound
     {...(Platform.OS==='web'&&selected!=null?{'aria-pressed':selected}:{})}
     {...(!native&&hint?{'aria-describedby':hintId}:{})}
     accessibilityHint={hint} accessibilityLabel={lang&&!verbatim?translate(lang,label):label} disabled={disabled}
@@ -146,15 +190,14 @@ export function Tap({nativeID,face,onPress,onFocus,children,style,label,disabled
       if(!quiet&&sound)tap(sound)
       onPress()
     }}
-    style={({pressed})=>({minHeight:44,minWidth:44,...(shaped?{...center,borderRadius:raised?20:14}:{}),
-      opacity:disabled&&!raised?.66:pressed?(still?.74:raised?.97:.84):1,...style})}>
-    {shaped&&<Animated.View pointerEvents="none" style={{...fill,transform:still?undefined:[
-     {translateY:shift.interpolate({inputRange:[0,depth||1],outputRange:[0,depth*.5]})},
-     {scaleY:shift.interpolate({inputRange:[0,depth||1],outputRange:[1,1-depth/(raised?64:44)]})}]}}>
-     <ButtonSurface tone={disabled?raised?'disabled':'slate':face??'gold'} primary={raised}/>
-    </Animated.View>}
+    style={({pressed})=>({minHeight:44,minWidth:44,...(shaped?{...center,borderRadius:raised?17:14}:{}),
+      opacity:disabled&&!raised?.66:pressed?(still?.74:shaped||inlaid?1:.84):1,...style})}>
+    {shaped&&<ButtonSurface tone={disabled?raised?'disabled':'slate':face??'gold'} primary={raised} lip={lip}
+      pressure={depth?shift:undefined} travel={depth?travel:undefined}/>}
+    {inlaid&&!!depth&&<Animated.View pointerEvents="none" style={{...fill,borderRadius:14,
+      backgroundColor:'#06183194',borderBottomWidth:1,borderBottomColor:'#95C1E546',opacity:shift}}/>}
     <Animated.View style={{alignSelf:'stretch',...(shaped?{...center,paddingBottom:raised?3:1}:{}),
-     transform:disabled||still?undefined:[{translateY:shift}]}}>{children}</Animated.View>
+     transform:depth?[{translateY:travel}]:undefined}}>{children}</Animated.View>
     {!native&&!!hint&&<span id={hintId} hidden>{hint}</span>}
   </Pressable>
 }
