@@ -218,7 +218,7 @@ def lamp(name,p,power,size,height,color):
     data.size_y=height
 
 
-def render(width,height,density=100,samples=24):
+def render(width,height,density=100,samples=24,*,still=True):
     mount()
     data=bpy.data.cameras.new('Front elevation')
     data.type='ORTHO'
@@ -255,7 +255,8 @@ def render(width,height,density=100,samples=24):
     scene.render.image_settings.file_format='PNG'
     scene.render.image_settings.color_mode='RGBA'
     scene.render.filepath=str(CACHE / (job+'.png'))
-    bpy.ops.render.render(write_still=True)
+    if still:
+        bpy.ops.render.render(write_still=True)
 
 
 ACROSS=(0,pi/2,0)
@@ -749,7 +750,7 @@ if job=='rope':
 
 
 
-def scales():
+def scales(group=None):
     # The axis of the pedestal leans away from the lens so the top of each
     # bowl reads as an ellipse while the two suspension points remain level.
     up=turn((-1.321,0,0))
@@ -766,6 +767,8 @@ def scales():
     orb((0,-.314,-.072),(.244,.311,.244),brass)
     foot(1.883,.204,.205,patina)
     orb((0,2.145,-.597),.228,gold)
+    # The shelf display mounts these same castings in articulated groups.
+    if group:group('stand')
     # Bowed beam with scroll ends, a central star and a tapered pointer.
     upper=[(-1.741,1.279),(-1.617,1.472),(-.997,1.564),(-.357,1.668),
            (0,1.813),(.357,1.668),(.997,1.564),(1.617,1.472),(1.741,1.279)]
@@ -773,6 +776,7 @@ def scales():
            (-.328,1.224),(-.915,1.244),(-1.494,1.241)]
     cut((0,0,-.144),(upper+lower)[::-1],.276,brass,.043)
     wire([(x,y,-.003) for x,y in upper],.033,edge)
+    if group:group('beam')
     for s in (-1,1):
         sphere=V((s*1.602,1.272,-.021))
         orb(sphere,.18,gold)
@@ -787,13 +791,31 @@ def scales():
         disk(pan+up@V((0,0,-.307)),.279,.112,gold,.021,up)
         for a in (pi/2,pi,0):
             location=pan+up@V((.719*cos(a),.719*sin(a),.131))
-            shaft(sphere+V((0,-.284,.014)),location,.039,gold,.01,16)
+            anchor=sphere+V((0,-.284,.014))
+            if group:
+                # Bow the display arms around the enamel cup and duck.
+                path=[]
+                for i in range(33):
+                    t=i/32
+                    pt=anchor.lerp(location,t)
+                    offset=V((.719*cos(a),0,-.696*sin(a)))
+                    u=max(0,1-t/.40)
+                    sweep=1-u*u
+                    path.append(pt+offset*(sweep*(1+(1-t)*.065)-t))
+                wire(path,.039,gold,n=16)
+            else:
+                shaft(anchor,location,.039,gold,.01,16)
             orb(location,.074,copper)
             orb(location+V((0,.033,.019)),.056,edge)
+        if group:group('left' if s<0 else 'right')
     cut((0,1.086,.084),[(0,-.685),(.131,.136),(-.131,.136)],.117,gold,.021)
+    if group:group('pointer')
     for r,z,col in [(.436,.081,copper),(.398,.166,gold),(.30,.237,marine)]:
         disk((0,1.384,z),r,.146,col,.036,n=48)
     star((0,1.384,.352),.254,edge,.102)
+    if group:
+        group('hub')
+        return
     render(512,512,samples=24)
 
 

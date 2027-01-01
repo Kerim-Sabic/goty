@@ -1,6 +1,6 @@
 // Metro needs a literal require for each shipped file. Keep high-res source atlases outside the boot path.
 import { readdirSync,writeFileSync } from 'node:fs'
-const art = readdirSync('assets',{recursive:true}).map(x=>x.replaceAll('\\','/')).filter(p=>/^(crossing|lantern-fair|petalreach|cloudbreak-wear|meridian-wear|emberfall-wear|frostveil-wear|sunken-wear|controls|icons|realm|scale|siege|crowd|hero|games|grandstand|treasure|wardrobe|celestial|divine|regalia|monthly|first-flight|lasso)\/(?:atlas\/|heroes\/|flight\/|parallax\/|sky\/|motion\/)?[\w-]+\.webp$/.test(p)).filter(p=>!/^controls\/dock-(?:afloat|banner|case|compass|float|seal|shell)\.webp$/.test(p))
+const art = readdirSync('assets',{recursive:true}).map(x=>x.replaceAll('\\','/')).filter(p=>p==='touchdown/pin.webp'||/^(crossing|lantern-fair|petalreach|cloudbreak-wear|meridian-wear|emberfall-wear|frostveil-wear|sunken-wear|controls|icons|realm|scale|siege|crowd|hero|games|grandstand|treasure|wardrobe|celestial|divine|regalia|monthly|first-flight|lasso)\/(?:atlas\/|heroes\/|flight\/|parallax\/|sky\/|motion\/)?[\w-]+\.webp$/.test(p)).filter(p=>!/^controls\/dock-(?:afloat|banner|case|compass|float|seal|shell)\.webp$/.test(p))
   // Preserve the three old coin studies on disk. Every live ruler now draws
   // its grip and the resource row uses the same matte marks as the guide.
   .filter(p=>!/^controls\/coin-(?:blue|gold|slate)\.webp$/.test(p)).sort()

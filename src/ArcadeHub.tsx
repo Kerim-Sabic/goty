@@ -8,12 +8,10 @@ import {gameRank,heroLevel,rankCosts,ranks} from '../packages/game-core/progress
 import {T,Tap,CTA,Segment,segmentPalette,Pic,IconFace,ArrowFace,ink,row,center,spread,fill,useScreen} from './ui'
 import {staffText} from './StaffCopy'
 import {precisionText} from './PrecisionCopy'
-import {ArcadeDisplay,gameProps,TerraceBase} from './ArcadeDisplay'
+import {ArcadeDisplay,Miniature,TerraceBase,Contact} from './ArcadeDisplay'
 import {Pin} from './Pin'
-import {VaultMark} from './ResourceMark'
 import {Back,Tabs} from './Chrome'
 import {SkyWorld} from './Realms'
-import {Frame} from './Motion'
 import {NewFriends,RoundScore} from './Podium'
 import {translate} from './words'
 import {Character,Titlebar,cap,type Hub} from './Lodge'
@@ -61,7 +59,7 @@ function GamePreview({game,world,edge,portrait,interruption}:{game:GameId,world:
  }}>
    {edge(-1)}
    <View style={{...fill,...center,paddingBottom:5,opacity:interruption?.32:1}} pointerEvents="none">
-     {size>0&&<ArcadeDisplay key={game} game={game} size={size} world={world}/>}
+     {size>0&&<ArcadeDisplay game={game} size={size} world={world}/>}
    </View>
    {interruption&&<View pointerEvents="box-none" style={{...fill,...center,left:47,right:47}}>{interruption}</View>}
    {edge(1)}
@@ -130,8 +128,8 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
     ...(smallLobby?{backgroundColor:blue,borderRadius:14,borderWidth:1,borderColor:glint}:{})}}>
   <View style={wide?{...center,width:60}:smallLobby?{...center,width:59,paddingVertical:5}:{...row,gap:6}}>
    {(!wide||h>=260)&&<View style={row}>
-    <Frame name="divine/respect" index={4} size={smallLobby?26:31}/>
-    <Frame name="divine/wow" index={3} size={smallLobby?26:31} style={{marginLeft:-10}}/>
+    <Miniature game="respect" size={smallLobby?26:31}/>
+    <View style={{marginLeft:-10}}><Miniature game="wow" size={smallLobby?26:31}/></View>
    </View>}
    <T color={ivory} size={smallLobby?15:17}>{smallLobby?'Room':'Play with friends'}</T>
   </View>
@@ -140,6 +138,8 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
        <T color={accent} size={17}>Check last round</T>
      </Tap>
  const instruction=mode==='endless'&&chosen==='lockpick'&&alt?'Open four locks in nine turns.':rule[chosen]
+ // Keep one- and two-line instructions on a shared baseline across the picker.
+ const lineHeight=wide?h<280?19:23:compact?large?22:19:large?25:21
  const picks=<ScrollView horizontal ref={strip} scrollEnabled={overflow} showsHorizontalScrollIndicator={false}
        testID="game-strip" style={{width:wide?railWidth:undefined,marginHorizontal:wide?0:-10,flexGrow:0,flexShrink:0,height:itemWidth+(wide?0:4)}}
        contentContainerStyle={{...row,flexGrow:1}}>
@@ -152,8 +152,9 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
          <View style={{...center,width:itemWidth,height:itemWidth+(wide?0:4)}}>
            {id===chosen&&<View pointerEvents="none" style={{...fill,margin:2,borderRadius:13,
              backgroundColor:'#224459',borderWidth:1,borderColor:'#66E4CE66'}}/>}
-           {id==='lockpick'?<VaultMark size={itemWidth*(id===chosen?.82:.7)}/>:
-             <Pic name={gameProps[id]} size={itemWidth*(id===chosen?.82:.7)} style={{opacity:id===chosen?1:.84}}/>}
+           <View style={{opacity:id===chosen?1:.9}}>
+             <Miniature game={id} size={itemWidth*(id===chosen?.82:.7)}/>
+           </View>
            {tip?.game===id&&<View testID="variety-pip" pointerEvents="none" style={{position:'absolute',top:2,right:2,width:12,height:12,borderRadius:6,backgroundColor:accent,borderWidth:2,borderColor:navy}}/>}
            {id===chosen&&<View style={{position:'absolute',bottom:1,width:'42%',height:3,borderRadius:2,backgroundColor:accent}}/>}
          </View>
@@ -189,17 +190,23 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
      </Tap>
     </View>:mode==='endless'&&chosen==='top'?<Tap nativeID="practice-TopGap" testID="gap-entry" label={gap} verbatim feedback="review"
        onPress={()=>practice('TopGap')} style={{...practiceStrip,gap:6,minHeight:44}}>
-       <T verbatim size={compact?15:17} color={accent}>{gap}</T><More/>
+       <View style={{...row,gap:7,minHeight:44,justifyContent:'center'}}>
+         <T verbatim size={compact?15:17} color={accent}>{gap}</T><More/>
+       </View>
      </Tap>:mode==='endless'&&chosen==='touchdown'?<Tap nativeID="practice-NextFlight" testID="flight-entry" label={flight} verbatim feedback="review"
        onPress={()=>practice('NextFlight')} style={{...practiceStrip,gap:6,minHeight:44}}>
-       <T verbatim size={compact?15:17} color={accent}>{flight}</T><More/>
+       <View style={{...row,gap:7,minHeight:44,justifyContent:'center'}}>
+         <T verbatim size={compact?15:17} color={accent}>{flight}</T><More/>
+       </View>
      </Tap>:mode==='endless'&&chosen==='lasso'?<Tap nativeID="practice-LassoWorkshop" testID="workshop-start" label={workshop} verbatim feedback="review"
        onPress={()=>practice('LassoWorkshop')} style={{...practiceStrip,gap:6,minHeight:44}}>
-       <T verbatim size={compact?15:17} color={accent}>{workshop}</T><More/>
+       <View style={{...row,gap:7,minHeight:44,justifyContent:'center'}}>
+         <T verbatim size={compact?15:17} color={accent}>{workshop}</T><More/>
+       </View>
      </Tap>:mode==='endless'&&chosen==='perfect'?<Tap label={precisionText(save.locale,'title')} verbatim
        nativeID="practice-PrecisionPractice" testID="precision-entry" onPress={()=>practice('PrecisionPractice')} style={{...practiceStrip,minHeight:44}}>
-       <View style={{...row,gap:7,justifyContent:'center'}}>
-         <Pic name="games/chalk" size={30}/>
+       <View style={{...row,gap:7,minHeight:44,justifyContent:'center'}}>
+         <Miniature game="line" size={30}/>
          <T verbatim size={compact?15:17} color={accent}>{precisionText(save.locale,'title')}</T>
          <T verbatim size={15} color={slate}>×3</T><More/>
        </View>
@@ -218,7 +225,9 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
        </Tap>
      </View>:mode==='endless'&&chosen==='nobody'?<Tap feedback="toggle" label="Switch variant" hint={translate(save.locale,alt?'Day stadium':'Night stadium')}
        onPress={()=>choose(!alt)} style={{...practiceStrip,minHeight:44,gap:7}}>
-       <T color={ivory} size={compact?15:17}>{alt?'Day stadium':'Night stadium'}</T><Swap/>
+       <View style={{...row,gap:7,minHeight:44,justifyContent:'center'}}>
+        <T color={ivory} size={compact?15:17}>{alt?'Day stadium':'Night stadium'}</T><Swap/>
+      </View>
      </Tap>:<View style={{...center,minHeight:44}}>
       <T style={wide?{lineHeight:20}:undefined} testID="mode-description" color={done?accent:slate} size={15}>{done?(used<0?today?.state==='done'?'Daily ended':'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>
      </View>
@@ -234,7 +243,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
        <View style={{flex:1,justifyContent:'space-evenly',paddingHorizontal:4,paddingVertical:3}}>
          <T testID="play-title" title size={w<630?18:23} color={ivory} style={{textShadowColor:ink,textShadowRadius:5}}>{titles[chosen]}</T>
          {resume?recovery:<GamePreview game={chosen} world={save.world} interruption={interruption} edge={edge}/>}
-         {resume&&interruption?interruption:<T testID="play-rule" color={ivory} size={h<280?15:17} style={{lineHeight:h<280?19:23,textShadowColor:ink,textShadowRadius:4}}>{instruction}</T>}
+         {resume&&interruption?interruption:<View style={{...center,minHeight:lineHeight*(w<655&&large?3:2)}}><T testID="play-rule" color={ivory} size={h<280?15:17} style={{lineHeight,textShadowColor:ink,textShadowRadius:4}}>{instruction}</T></View>}
        </View>
        <View style={{width:panel,paddingHorizontal:h<280?6:12,justifyContent:'space-evenly',backgroundColor:'#101E39F5'}}>
          {challenges}{variant}
@@ -254,10 +263,12 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
      {recovery}
      <GamePreview game={chosen} world={save.world} interruption={interruption} edge={edge} portrait={w}/>
      <View style={{...center,gap:compact?2:5}}>
-      <T testID="play-title" title size={chosen==='nobody'?Math.min(35,w*(large?.078:.085)):compact?28:36} color={ivory} style={{textShadowColor:navy,textShadowRadius:5}}>{titles[chosen]}</T>
+      <T testID="play-title" title size={chosen==='nobody'?Math.min(35,w*(large?.078:.085)):compact?28:36} color={ivory} style={{lineHeight:compact?large?40:35:large?51:44,textShadowColor:navy,textShadowRadius:5}}>{titles[chosen]}</T>
       {!compact&&(tip?<T testID="variety-tip" verbatim size={15} color={accent}>{tip.label}</T>:
         <T size={15} color={accent}>{gameRank(save.stats[chosen]?.xp??0)}   ·   Best {save.stats[chosen]?.best??'–'}</T>)}
-       <T testID="play-rule" color={slate} size={compact?15:17} style={{paddingHorizontal:compact?0:11}}>{instruction}</T>
+       <View style={{...center,minHeight:lineHeight*2}}>
+        <T testID="play-rule" color={slate} size={compact?15:17} style={{lineHeight,paddingHorizontal:compact?0:11}}>{instruction}</T>
+       </View>
      </View>
      {picks}{challenges}{variant}
    </ScrollView>
@@ -308,8 +319,8 @@ export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&
     </View>
     <View style={sideBySide?{...row,gap:6}:center}>
     <View style={{width:size,height:size*.87,alignItems:'center'}}>
-      <TerraceBase world={save.world} size={size}/>
-      <View style={{position:'absolute',width:size*.39,height:size*.079,top:size*.57,borderRadius:size,backgroundColor:'#31182755'}}/>
+      <TerraceBase key={save.world} world={save.world} size={size}/>
+      <Contact game="result" size={size}/>
       <View style={{top:-size*.024}}>
         <Character portrait custom={wornKeeper(save)?.art} role={save.role} skin={save.skin} width={size*.68} cheer={score>=70}/>
         {unlocked.length?<View style={{...fill,bottom:'32%'}}><Pin save={save} size={Math.round(size*.142)}/></View>:
