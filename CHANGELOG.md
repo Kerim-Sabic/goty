@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2027-01-01 · Follow a flight or place the missing card
+
+- In Play, choose Touchdown or Top That in Endless for [Next flight](docs/next-flight.md) and [Find the gap](docs/top-gap.md). Both let you try again and leave the original result alone. Touchdown shows the actual first distance even after a better practice landing.
+- [The podium](docs/results-podium.md) shows the real score immediately. New companions arrive alongside the hero. The [Ranger and seal](docs/fjord-ranger.md) share a towel. The [sandpiper](docs/warden-salute.md) returns the Warden's salute.
+- [Map controls](docs/island-utilities.md) restore keyboard focus. [The mooring](docs/realm-listen.md) leaves more space for a tap. [Drawing sounds](docs/stroke-exit.md) stop with the board and One Line keeps one score landing.
+- Both [generated phone projects](docs/native-locales.md) declare the four playable languages. Compare an extracted [Android manifest](docs/android-components.md) with the eleven pinned library inputs and review any additional declarations before distribution.
+
 ## 2027-01-01 · Rewind the siege
 
 - Crew → Siege → [Last volley](docs/last-volley.md) opens three short battles. The player can compare the previous plan with the latest one and see which shots were blocked or late. The [Watchtower](docs/watchtower.md) now sorts eligible fog previews while preserving visible targets.

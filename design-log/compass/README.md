@@ -91,3 +91,21 @@ The mouse unfolds its lift to meet the keeper's fist. The salamander lands on th
 [Saved covered](shop-blocked.png) · [Shop with the signal on Back](shop-offline.png) · [Failed launch on Play](play-offline.png)
 
 The first image shows the earlier interruption on WebKit. The current Chromium views show the [connection indicator](../../docs/connection-status.md) over the rim of the Back button and a failed online action explained between Play's arrows. Neither steals a separate touch target.
+
+### Placing one more fact
+
+[Choose a slot](gap-ask.png) · [Earlier overlap](gap-before.png) · [Clear the name](gap-first.png) · [Compare both gaps](gap-order.png)
+
+In Play, choose Top That, Endless and [Find the gap](../../docs/top-gap.md). Where does the Democratic Republic of the Congo belong in this dated Wikipedia traffic sample? Its 130,775 views put it 38,812 above Bulgaria and 19,992 below Malaysia. The 390 px opening is from 8687. The 568 px Serbian frames show the first moment after choosing on 8686 and 8688, then the settled result on 8688. The moving card keeps its full name visible until the total replaces it.
+
+### A route across the globe
+
+[Review](flight-review.png) · [In transit](flight-journey.png) · [Next choice](flight-next.png) · [Serbian phone](flight-sr.png)
+
+[Next flight](../../docs/next-flight.md) starts on the Touchdown practice row. From New Delhi the player chose Beijing. The destination was Addis Ababa to the southwest. The globe follows that arc before offering two landings for Moscow. These captures come from 8679. Calm and reduced motion present the next city directly.
+
+### The seal and the sandpiper
+
+[The towel](seal-tug.png) · [A returning salute](salute.png) · [Map controls](island-tools.png)
+
+The two wardrobe captures show the single intentional pause in reduced motion. The [Ranger's seal](../../docs/fjord-ranger.md) pulls back on the towel. The [Warden's sandpiper](../../docs/warden-salute.md) answers a salute. They come from 8673 and 8675. The 8672 map shows the revised [island controls](../../docs/island-utilities.md). Keyboard return was corrected in 8674.

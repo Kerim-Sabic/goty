@@ -1,5 +1,11 @@
 # Witlands playtest status
 
+## 1 January 2027 · Practice and results on development
+
+Play now has seven local practice links including [Next flight](docs/next-flight.md) and [Find the gap](docs/top-gap.md). [Review both and the two new wardrobe scenes](design-log/compass/README.md#placing-one-more-fact). Chromium and WebKit checked the extra practice links in 24 layouts. All seven restored the Play entry on a keyboard return in Chromium.
+
+[Results](docs/results-podium.md) opened at the committed score on all 16 runs. [Pencil stops](docs/stroke-exit.md) include audio files that finish decoding after the player has left. The [merged manifest check](docs/android-components.md) passed synthetic examples. It still needs decoded release XML. The earlier downloadable builds below precede this work.
+
 ## 1 January 2027 · A repeatable mobile candidate
 
 The [verified main build](docs/mobile-export.md) at `b761e19` passed 922 tests from a clean checkout, with both mobile programs reproduced. The browser package includes all six island arrangements and the Last volley practice. The native projects still need linking, signing and physical-device checks.
