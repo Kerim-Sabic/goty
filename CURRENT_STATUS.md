@@ -2,7 +2,9 @@
 
 ## 1 January 2027 · Petalreach integration
 
-[Nine interface comparisons](design-log/interface/index.html) cover the latest guest flow, resource explanations, controls and boards. The 91 and 169 tile maps recovered from all 24 interrupted sheet loads on first tap in the new [camera check](docs/territory-recovery.md). Development continues on gameplay depth, sound, tactile feedback and navigation. The next mobile candidates will need a new export.
+[Eight games](CHANGELOG.md) now have additional practice, answer feedback or recovery. [Island scores](docs/island-markers.md) are available on demand. [Playback under load](docs/score-envelope.md) now has recorded evidence and [audio production](docs/audio-production.md) has a new authorization. The [catalogue audit](docs/audio-profile.md) flags the Meridian stereo mix and short-clip edge defects for correction.
+
+[Nine interface comparisons](design-log/interface/index.html) cover the earlier guest flow, resource explanations, controls and boards. The 91 and 169 tile maps recovered from all 24 interrupted sheet loads on first tap in the new [camera check](docs/territory-recovery.md). Development continues on gameplay depth, sound, tactile feedback and navigation. The next mobile candidates will need a new export.
 
 [Execution window and active work](AUTONOMOUS_STATE.md) · GitHub `main` verified at `39a1d48`. New work stays on `development/petalreach` during integration. [Change history](CHANGELOG.md) · [Open release requirements](NEEDED.md).
 

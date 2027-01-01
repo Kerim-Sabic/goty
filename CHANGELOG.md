@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2027-01-01 · Island markers and sound under load
+
+- [Personal islands](docs/island-markers.md) show a selected score and a useful nearby goal. The Scores control reveals the full board.
+- [Music](docs/score-envelope.md) follows the audio clock where available. Quick returns reuse a fading stream, and a blocked opening retries on the first permitted touch release.
+- [The catalogue check](docs/audio-profile.md) inventories the existing 248 clips. [Private production](docs/audio-production.md) uses one shared reservation ledger.
+
 ## 2027-01-01 · Discovery, second landings and answer recovery
 
 - [Discovery](docs/discovery-play.md) adds six [measured specimens](docs/discovery-specimens.md) and a three-pair practice with a shared textured grip, true proportions and signed error. [The comparison study](docs/discovery-study.md) found that the reference still narrows the possibilities. Discovery stays private and reward-free.

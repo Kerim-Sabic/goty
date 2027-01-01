@@ -1,0 +1,165 @@
+{
+  "window": "2027-01-01",
+  "cap": 1000000,
+  "spent": 2365,
+  "held": 0,
+  "unspentAuthorization": 997635,
+  "batches": [
+    {
+      "asset": "maple-key",
+      "booked": "2027-01-01T04:06:03+00:00",
+      "section": "interface",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Dry maple navigation key",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        1,
+        3
+      ],
+      "rejected": [
+        2,
+        4
+      ],
+      "decision": "Audition edit. First and third have two distinct wood weights. Second is tinny, fourth has trailing noise."
+    },
+    {
+      "asset": "islet-letter",
+      "booked": "2027-01-01T04:08:49+00:00",
+      "section": "music",
+      "model": "eleven_music_v2",
+      "purpose": "Main theme chamber study",
+      "requested": 1,
+      "quote": 1650,
+      "reserved": 0,
+      "actual": 675,
+      "returned": 1,
+      "selected": [
+        1
+      ],
+      "rejected": [],
+      "decision": "Private listening. Gentle cello suits a contemplative realm study. The lead arrives too late for the opening."
+    },
+    {
+      "asset": "enamel-seat",
+      "booked": "2027-01-01T04:14:05+00:00",
+      "section": "interface",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Porcelain socket navigation",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        1,
+        3
+      ],
+      "rejected": [
+        2,
+        4
+      ],
+      "decision": "Audition edit. Use the rounded porcelain of one and low single seat of three. Two bubbles and four snaps too sharply."
+    },
+    {
+      "asset": "folio-fold",
+      "booked": "2027-01-01T04:15:15+00:00",
+      "section": "interface",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Map linen fold",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        2,
+        4
+      ],
+      "rejected": [
+        1,
+        3
+      ],
+      "decision": "Audition edit. Keep the short hinge and the final soft cloth rustle. First whips and third rattles."
+    },
+    {
+      "asset": "cloak-catch",
+      "booked": "2027-01-01T04:15:57+00:00",
+      "section": "interface",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Hero leather clasp",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        2,
+        3
+      ],
+      "rejected": [
+        1,
+        4
+      ],
+      "decision": "Audition edit. Keep padded contact and catch. First has a background voice, fourth is mostly bright scratch."
+    },
+    {
+      "asset": "harbor-call",
+      "booked": "2027-01-01T04:16:31+00:00",
+      "section": "music",
+      "model": "eleven_music_v2",
+      "purpose": "Theme with answering reeds",
+      "requested": 1,
+      "quote": 1650,
+      "reserved": 0,
+      "actual": 630,
+      "returned": 1,
+      "selected": [],
+      "rejected": [
+        1
+      ],
+      "decision": "Reject for title. Stronger rhythmic drive but the repetitive plucked attack competes with taps."
+    },
+    {
+      "asset": "lantern-flight",
+      "booked": "2027-01-01T04:28:25+00:00",
+      "section": "music",
+      "model": "eleven_music_v2",
+      "purpose": "Lantern flight main theme",
+      "requested": 1,
+      "quote": 1650,
+      "reserved": 0,
+      "actual": 720,
+      "returned": 1,
+      "selected": [
+        1
+      ],
+      "rejected": [],
+      "decision": "Private listening. Keep solo horn for comparison at departure or dusk. Too solemn as a central theme."
+    },
+    {
+      "asset": "walnut-stop",
+      "booked": "2027-01-01T04:41:34+00:00",
+      "section": "interface",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Round end grain stop",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        1,
+        3
+      ],
+      "rejected": [
+        2,
+        4
+      ],
+      "decision": "First sounds like a hollow piece settling. Third has a rounder pop. Reject the thin click and the take with mouth noise."
+    }
+  ]
+}

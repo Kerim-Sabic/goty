@@ -1,0 +1,21 @@
+# Listening and credit control · January production
+
+One lead owns the generation lane. Each request uses the signed-in ElevenLabs Creator workspace. Balance, model availability, estimates, and [paid commercial terms](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform) were checked on 1 January 2027. No grant credits, overages, account changes or purchases. The [December session](../audio/session.json) is separate.
+
+## Reservation and audit
+
+The private SQLite ledger outside the repository is authoritative. Run `py -3.12 -B audio/credits.py status` from the original development checkout. Never initialize another book in a kit or a worktree. A transaction locks the book before checking balances and reserving a full connector estimate. Only one unresolved request is allowed across all disciplines. A request without a reconciled balance keeps the lane closed. Check the provider history before considering another request. Status checks never regenerate a take.
+
+The lead reconciles each returned count and actual before/after account debit, then logs selection or rejection. The [public production decisions](../audio/decisions.json) omit balances, user details, links, keys and private raw masters. Selected takes are candidates for editing. Release selection requires a separate in-game comparison. The residual authorization can exceed the available account balance. Only the smaller amount is usable.
+
+The first five effects requests each reserved 220 and used 68 credits for four outcomes on the connector's Sound Effects v2 route. Music v2 reserved 1,650 per track. The 45, 42 and 48 second studies debited 675, 630 and 720 respectively. Actual workspace debits differed from connector fractions. Requote and check the balance each time.
+
+## Auditions
+
+The short takes were compared as mono folds using 160 ms K-weighted energy with peak protection. Maple has a crisp double release. Enamel has a compact body, walnut a softer stop. The folded cover and the clasp can suggest movement without long pitched tails. Reject the first cloak take for background speech.
+
+Three private instrumental studies were heard in full. The piano and cello in **Islet Letter** suit a quiet scene, with the lead entering late for a title. The repeated plucks of **Harbor Call** mask small interaction sounds. **Lantern Flight** puts the horn up front but settles into a sombre register. These are stereo mixes. No stems were delivered.
+
+## Release boundary
+
+The [music terms](https://elevenlabs.io/music-terms) distinguish individual use, qualifying indie games and studio games. Keep new music private until the publishing entity, use and revenue tests have been checked, including affiliates, all game versions and continuing eligibility. The Creator tier excludes studio games. Verify the company and project facts and distribution rights before promoting a master or publishing. The [original sound bank](../audio/README.md) and current scores still require their own release review.

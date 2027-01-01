@@ -1,0 +1,137 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import ts from 'typescript'
+import * as curve from '../src/scoreEnvelope.ts'
+import * as recovery from '../src/audioRecovery.ts'
+
+const {scoreEnvelope:plan,gainAt:at,scheduleScore}=curve
+const near=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' differs from '+b)
+
+test('opening, normal, soft and retirement preserve the original gain slopes',()=>{
+  const entry=plan(10,0,false,false,0,false)
+  near(at(entry,10.032),.016)
+  near(at(entry,10.78),.39)
+  near(at(plan(0,0,true,false,0,false),.032),.095)
+  const soft=plan(0,.39,false,true,0,false)
+  near(at(soft,.032),.39-.055)
+  near(at(soft,.2),.225)
+  const tail=plan(1,.39,false,false,.38,true)
+  near(at(tail,1.032),.39-.085)
+  near(at(tail,1.15),0)
+  near(at(tail,3),0)
+})
+
+test('one command schedules the complete duck and release, and later accents extend the hold',()=>{
+  const first=plan(3,.39,false,false,.38,false)
+  const commands=[]
+  scheduleScore({
+    cancelScheduledValues:t=>commands.push(['clear',t]),
+    setValueAtTime:(v,t)=>commands.push(['set',v,t]),
+    linearRampToValueAtTime:(v,t)=>commands.push(['line',v,t])
+  },first)
+  assert.deepEqual(commands.map(c=>c[0]),['clear','set','line','line','line'])
+  near(commands.at(-2)[2],3.38)
+  near(commands.at(-1)[2],3.6998)
+  near(at(first,3.25),.39*.59)
+  const second=plan(3.31,at(first,3.31),false,false,.38,false)
+  near(at(second,3.69),.39*.59)
+  near(at(second,4.01),.39)
+  const quiet=plan(3.5,at(second,3.5),false,true,.19,false)
+  near(at(quiet,3.69),.225*.59)
+  near(at(quiet,4),.225)
+})
+
+test('retargeting during an attack is continuous and never overshoots',()=>{
+  for(const opening of [false,true])for(const quiet of [false,true]){
+    let c=plan(0,0,opening,quiet,0,false)
+    for(let i=0;i<110;i++){
+      const now=(i+1)*.017,from=at(c,now)
+      c=plan(now,from,opening,quiet,i%5?.38:0,i%11===0)
+      near(at(c,now),from)
+      assert(c.every(({level,at},j)=>level>=0&&level<=(quiet?.225:.39)&&(!j||at>c[j-1].at)))
+      assert(c.length<=4)
+    }
+  }
+})
+
+// Drive the real score adapter with a controlled Expo player and late callbacks.
+// No device, decoder or wall-clock sleep is required.
+const src=readFileSync(new URL('../src/score.ts',import.meta.url),'utf8')
+const js=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText
+function native(){
+  let now=0
+  const players=[],jobs=new Map()
+  function createAudioPlayer(name){
+    const p={name,playing:false,removed:false,currentTime:0,
+      addListener(_,call){this.notify=call;return {remove:()=>{this.notify=undefined}}},
+      play(){this.playing=true},pause(){this.playing=false},
+      remove(){assert(!this.removed);this.removed=true},
+      async seekTo(t){this.currentTime=t}}
+    players.push(p)
+    return p
+  }
+  const modules={'react-native':{Platform:{OS:'ios'}},'expo-audio':{createAudioPlayer},'expo-asset':{},
+    './scoreEnvelope':curve,'./audioRecovery':recovery}
+  const timer=(f,ms)=>{jobs.set(f,now+ms);return f}
+  const elapse=ms=>{
+    now+=ms
+    for(const [cb,due] of [...jobs])if(due<=now&&jobs.delete(cb))cb()
+  }
+  const clock={now:()=>now},api={}
+  const require=id=>id.endsWith('.mp3')?id:modules[id]
+  new Function('require','exports','performance','Date','setTimeout','clearTimeout',js)(require,api,clock,clock,timer,f=>jobs.delete(f))
+  return {api,elapse,players,jobs,live:()=>players.filter(p=>p.playing)}
+}
+
+test('late native callbacks catch up once, recover a fading stream and cancel on mute',()=>{
+  const {api,elapse,players,jobs,live}=native()
+  api.scoreScene(1,true)
+  elapse(600)
+  near(players[0].volume,.3)
+  api.scoreScene(2,true)
+  elapse(42)
+  api.scoreScene(1,true)
+  elapse(830)
+  assert.equal(players.length,2)
+  assert.deepEqual(live(),[players[0]])
+  near(players[0].volume,.39)
+  api.lowerScore()
+  elapse(530)
+  near(players[0].volume,.39*.59+.15*.5)
+  api.scoreScene(1,false)
+  elapse(3000)
+  assert.deepEqual(live(),[])
+  assert.equal(jobs.size,0)
+})
+
+test('foreground resumes position once, while opening and natural rests do not restart early',()=>{
+  const {api,elapse,players,jobs,live}=native()
+  api.scoreScene(api.OPENING,true)
+  elapse(210)
+  api.finishOpening()
+  elapse(240)
+  api.scoreScene(api.OPENING,true)
+  assert.deepEqual(live(),[])
+  api.scoreScene(0,true)
+  const stream=players.at(-1)
+  stream.currentTime=4.25
+  api.scoreForeground(false)
+  api.scoreForeground(false)
+  elapse(190)
+  api.scoreForeground(true)
+  api.scoreForeground(true)
+  const current=players.at(-1)
+  current.notify({isLoaded:true,duration:27})
+  near(current.currentTime,4.25)
+  assert.deepEqual(live(),[current])
+  current.notify({didJustFinish:true})
+  assert.equal(jobs.size,1)
+  elapse(47999)
+  assert.deepEqual(live(),[])
+  elapse(1)
+  assert.equal(live().length,1)
+  assert.equal(players.length,4)
+  api.scoreScene(undefined,false)
+  assert.equal(jobs.size,0)
+})

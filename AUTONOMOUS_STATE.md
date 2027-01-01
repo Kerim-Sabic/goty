@@ -2,9 +2,9 @@
 
 Start 2026-12-31 12:32:13 UTC · Target 2027-01-02 12:32:13 UTC
 
-Checkpoint 2027-01-01 03:54:19 UTC · Wall time elapsed 15h 22m · Remaining 32h 38m
+Checkpoint 2027-01-01 04:42:14 UTC · Wall time elapsed 16h 10m · Remaining 31h 50m
 
-The [integrated interface](design-log/interface/README.md) and interrupted map recovery passed browser checks. The new creative pass prioritizes gameplay depth, sound and navigation. No change to the production clock. The project has a new ceiling of 1,000,000 additional ElevenLabs credits shared across all work, subject to verified available balance, pricing and rights. Only the lead reserves and spends, with no purchases or paid overages. Zero credits spent under the new authorization at this checkpoint.
+All eight games have new play or practice work on development. Verified pushes include `2aed7fd`, `eb85d23` and `d96108d`. [Contextual scores](docs/island-markers.md) expose all thresholds on demand. [Music fades](docs/score-envelope.md) were checked with blocked JavaScript. [January listening and budget](docs/audio-production.md) records 2,365 credits spent, no open reservations and three private theme studies. Only the lead may generate. The new limit of 1,000,000 additional credits is subject to the verified available balance and rights. No purchases or paid overages. The second navigation and acoustic comparison are in progress.
 
 Wall time includes any interruptions. It does not measure active work. The local continuation runs while the workspace host is available. Resume by reading this page, [current status](CURRENT_STATUS.md), [changelog](CHANGELOG.md) and [external dependencies](NEEDED.md). Check the UTC clock, Git status, remote and active work before editing. Stop new scope at hour 38. Reserve hours 44–48 for verification, delivery and critical fixes.
 

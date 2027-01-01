@@ -7,7 +7,7 @@ import {contact,contactGain} from './contact'
 import {pawMix} from './crossingMix'
 import {fieldSource} from './fieldScore'
 import {createFieldLayer} from './fieldLayer'
-import {scoreForeground,lowerScore} from './score'
+import {scoreForeground,lowerScore,setScoreContext} from './score'
 import {onAudioRetry,sustain} from './audioRecovery'
 import {createEffectCache} from './effectCache'
 
@@ -145,7 +145,10 @@ function player(id:number){
   return native.get(id)!
 }
 export function warm(){
- if(web&&!ctx&&typeof AudioContext!=='undefined')try{ctx=new AudioContext({latencyHint:'interactive'})}catch{}
+ if(web&&!ctx&&typeof AudioContext!=='undefined')try{
+   ctx=new AudioContext({latencyHint:'interactive'})
+   setScoreContext(ctx)
+ }catch{}
  // Browsers without Web Audio open a whole media pipeline per element.
  // Preparing every alternate during boot queued the very first tap behind
  // 36 competing decoders. Prime one first take for common actions only.

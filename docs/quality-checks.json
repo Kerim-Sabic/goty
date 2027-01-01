@@ -966,5 +966,35 @@
     "open_issues": "No human learning measure or device verification.",
     "evidence": "tests/line-trail-touch.mjs; tests/lockpick-clues-play.mjs; tests/perfect-lesson-play.mjs; tests/lasso-learn-play.mjs; tests/top-insight-play.mjs",
     "docs": "docs/line-trail.md; docs/lockpick-clues.md; docs/perfect-lesson.md; docs/lasso-learn.md; docs/top-insight.md"
+  },
+  {
+    "id": "second-landings",
+    "name": "Discovery, names in context and a second landing",
+    "git": "eb85d23",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Discovery passed 8 engine and language profiles, 3 sizes committed with no early answer or save. 23 rules tests for natural answers and the landing lesson. Both browsers preserved the original pin in connected guest play.",
+    "visual": "Inspected compact Croatian measurement captions and Cyrillic review rows, the two-name offer and a Dubai practice return.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Keyboard and touch, 320 px and short landscape.",
+    "open_issues": "Private only for Discovery. Locale morphology is selective. Physical globe input and screen reader speech unverified.",
+    "evidence": "tests/nobody-forms-touch.mjs; tests/discovery-play.mjs; tests/landing-lesson-play.mjs; tests/discovery-specimens.py",
+    "docs": "docs/nobody-forms.md; docs/discovery-play.md; docs/landing-lesson.md"
+  },
+  {
+    "id": "island-scores",
+    "name": "Visible landmarks and on-demand plot requirements",
+    "git": "d96108d",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Two markers on first arrival, all 14 available. Ten profiles switched to the complete view. Both engines exercised the 91 and 169 tile maps.",
+    "visual": "Compared at 320, 390 and 568 px.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Accessible plot labels retained. Keyboard toggle and arrows passed.",
+    "open_issues": "Fully claimed profile and physical screen readers not tested.",
+    "evidence": "tests/map-territory-touch.mjs; tests/island-markers.mjs; tests/map-short.mjs",
+    "docs": "docs/island-markers.md"
   }
 ]
