@@ -2,6 +2,8 @@
 
 ## 1 January 2027 · Petalreach integration
 
+[Lockmaster now looks down to cue the river otter](design-log/compass/lockmaster.mp4). The integrated wardrobe showed the entire sequence in both portrait profiles and the held pose on reduced motion. [Verification and timing](docs/lockmaster-echo.md) include the exact atlas hash.
+
 [Eight games](CHANGELOG.md) now have additional practice, answer feedback or recovery. [Island scores](docs/island-markers.md) are available on demand. [Playback under load](docs/score-envelope.md) now has recorded evidence and [audio production](docs/audio-production.md) has a new authorization. The [catalogue audit](docs/audio-profile.md) clears the 281 shipped assets after the Meridian, Frostveil and effect fixes. [Watch the new interaction mix](design-log/compass/controls.mp4) and [review the screen contrast checks](docs/interface-contrast.md).
 
 [Nine interface comparisons](design-log/interface/index.html) cover the earlier guest flow, resource explanations, controls and boards. The 91 and 169 tile maps recovered from all 24 interrupted sheet loads on first tap in the new [camera check](docs/territory-recovery.md). Development continues on gameplay depth, sound, tactile feedback and navigation. The next mobile candidates will need a new export.

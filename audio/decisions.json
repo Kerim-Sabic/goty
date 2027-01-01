@@ -1,9 +1,9 @@
 {
   "window": "2027-01-01",
   "cap": 1000000,
-  "spent": 3265,
+  "spent": 3809,
   "held": 0,
-  "unspentAuthorization": 996735,
+  "unspentAuthorization": 996191,
   "batches": [
     {
       "asset": "maple-key",
@@ -177,6 +177,173 @@
       ],
       "rejected": [],
       "decision": "Keep for private title trials. The opening breath and direct reed call establish a small scale. Guitar bridge at 21 s, answered horns and broad final return give it more lift than the winter and solo horn takes. Test a trimmed opening against tapping and speech-like cues."
+    },
+    {
+      "asset": "windmill",
+      "booked": "2027-01-01T05:20:48+00:00",
+      "section": "environment",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Cloudbreak cloth sail",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        1,
+        2
+      ],
+      "rejected": [
+        3,
+        4
+      ],
+      "decision": "Two gives a broad billow and a second quieter catch. One has just enough slack and timber. Three squeaks, four is gravelly."
+    },
+    {
+      "asset": "lotus-carp",
+      "booked": "2027-01-01T05:21:23+00:00",
+      "section": "environment",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Petalreach garden carp",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        2,
+        3
+      ],
+      "rejected": [
+        1,
+        4
+      ],
+      "decision": "Keep the bead trail in two and the round surface break in three. One rattles, four has a pinched onset."
+    },
+    {
+      "asset": "observatory",
+      "booked": "2027-01-01T05:23:49+00:00",
+      "section": "environment",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Meridian carriage lift",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        4
+      ],
+      "rejected": [
+        1,
+        2,
+        3
+      ],
+      "decision": "Four has the counterweight falling away. One and three overload at decoded rate, two is a pair of sharp switch clicks."
+    },
+    {
+      "asset": "cinder",
+      "booked": "2027-01-01T05:24:06+00:00",
+      "section": "environment",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Emberfall brazier",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [],
+      "rejected": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "decision": "The four gestures sound like scraping, cutting or latching. Reject the whole set and request a slower fire bed."
+    },
+    {
+      "asset": "snow-eave",
+      "booked": "2027-01-01T05:24:24+00:00",
+      "section": "environment",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Frostveil snow eave",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        1,
+        4
+      ],
+      "rejected": [
+        2,
+        3
+      ],
+      "decision": "One falls and compresses with good detail. Four has a longer hush after the impact. Two is too abrupt, three has a pronounced synthetic whoop."
+    },
+    {
+      "asset": "mooring",
+      "booked": "2027-01-01T05:24:51+00:00",
+      "section": "environment",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Sunken Crown mooring",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        1,
+        3
+      ],
+      "rejected": [
+        2,
+        4
+      ],
+      "decision": "Keep the distant hull resonance of one and the little wave past a mooring in three. Two rattles, four is wind on the microphone."
+    },
+    {
+      "asset": "hearth",
+      "booked": "2027-01-01T05:25:38+00:00",
+      "section": "environment",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Emberfall distant fire",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        1,
+        3
+      ],
+      "rejected": [
+        2,
+        4
+      ],
+      "decision": "One and three have small distinct trailing crackles after the ignition. Cut the gust off each, compose with quieter rising embers. Two and four are microphone buffets."
+    },
+    {
+      "asset": "counterweight",
+      "booked": "2027-01-01T05:25:56+00:00",
+      "section": "environment",
+      "model": "eleven_text_to_sound_v2",
+      "purpose": "Meridian pendulum house",
+      "requested": 4,
+      "quote": 220,
+      "reserved": 0,
+      "actual": 68,
+      "returned": 4,
+      "selected": [
+        3
+      ],
+      "rejected": [
+        1,
+        2,
+        4
+      ],
+      "decision": "The third falls in stages then hangs in air, with a late tooth. One overloads. Two and four have brief button-like phrasing."
     }
   ]
 }

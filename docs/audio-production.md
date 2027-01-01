@@ -16,6 +16,10 @@ Five Foley sessions supplied twenty candidates. Ten takes supplied physical cont
 
 The [navigation capture](navigation-mix.md) showed that the old Back tail ran into subsequent picks. The revised short dismissal leaves the next action clear. Map retains the cover movement, Play a short mechanical seat, Crew a pair of contacts and Hero a clasp. [Shop confirmations](shop-sound.md) depend on the exact returned item and current ownership.
 
+## Places
+
+Eight requests returned 32 environmental performances. The signed-in balance fell by 544 credits. At this checkpoint the combined additional spend was 3,809. See the [candidate decisions](../audio/decisions.json) for all rejections, including the entire scratchy first Emberfall batch. The replacements have usable small pops after their initial air movement. Meridian needed a second session because two early clanks overloaded. Comparison reels used a 200 ms K-weighted peak window, with separate true peak protection. Synthesis, editing, level checks and in-game listening precede any release.
+
 ## Auditions
 
 **Sunward** opens with a close reed and guitar. The guitar fills the space at 21 seconds before an ensemble answer. Its quieter opening and last full return make it the lead title candidate for private trials. Keep it out of release builds along with the other studies.

@@ -1,5 +1,9 @@
 # Development changelog
 
+## 2027-01-01 · A cue from the keeper
+
+- [Lockmaster and the river otter](docs/lockmaster-echo.md) exchange a glance, jump and nod. The boots stay planted and the held pose, wardrobe links and unlock rules stay the same.
+
 ## 2027-01-01 · Touch and sound
 
 - [Listen to the new controls](design-log/compass/controls.mp4). Cancellations, scrolling and disabled controls are quiet. Eleven short sound families and four destinations have three variations each. [Shop feedback](docs/shop-sound.md) checks the latest ownership and the exact product before acknowledging a grant.

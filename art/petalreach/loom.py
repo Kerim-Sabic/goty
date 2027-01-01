@@ -123,13 +123,27 @@ def shoot(i, task):
         pose(-1)
         photo(sc,str(i),0,512,48)
     if task in ('cheer','all'):
+        if i == 3:
+            from lockmaster import otter, exchange
+            # Keep the neutral fit and all stills identical. Only the cheer uses
+            # articulated groups in place of the batched companion.
+            sc.render.threads = 3
+            for obj in pets:
+                obj.hide_render = True
+            groups = otter(sc)
         for j in range(12):
-            pose(j)
+            if i == 3:
+                exchange(rig, groups, pose, j)
+            else:
+                pose(j)
             photo(sc,str(i)+'-cheer',j,256,24)
 
 
 if __name__ == '__main__':
     task, *ids = sys.argv[sys.argv.index('--')+1:]
+    if task == 'stage-echo':
+        WORK = HERE.parents[1]/'.cache/quality/mesa/character-life/release/work'
+        task, ids = 'cheer', ['3']
     assert task in ('pet','idle','cheer','all')
     for index in map(int,ids or range(8)):
         if task in ('pet','all'):

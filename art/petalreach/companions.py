@@ -81,7 +81,7 @@ def swimmers(koi):
                 ball(GLEAM,x-r*.3,y-r*.76,z+r*.43,r*.237)
 
 
-def mammal(civet):
+def mammal(civet, seal=lambda part: None):
     fur, shade = ('B1A2C1','3B2947') if civet else ('B95222','6C291C')
     # Striped, upturned tail, little clasping paws.
     for j in range(19):
@@ -90,11 +90,15 @@ def mammal(civet):
         z = .141+.45*t*t if civet else .1+.182*t**3
         ball(shade if civet and (j//4)%2==0 else fur,x,.139,z,
              .097-.037*t if civet else .106-.065*t*t)
+    seal('tail')
     ball(fur,0,0,.302,.253,.201,.303,3)
     ball(W,0,-.103,.273,.197,.153,.214,3)
+    seal('body')
     for s in S:
         ball(shade,s*.152,-.08,.076,.105,.138,.073)
+        seal('left' if s < 0 else 'right')
         ball(fur,s*.21,-.13,.35,.088,.113,.099)
+        seal('paws')
         if civet:
             with place(s*.211,.018,.774,ry=s*.41):
                 disc(shade,0,0,0,.142,.272,.026,12,.014)
@@ -102,6 +106,7 @@ def mammal(civet):
         else:
             ball(shade,s*.26,-.016,.783,.108)
             ball('FFA178',s*.26,-.094,.782,.061,.037,.065)
+        seal('head')
     ball(fur,0,0,.646,.369,.299,.279,3)
     for s in S:
         if civet:
@@ -110,12 +115,15 @@ def mammal(civet):
         ball(W,.074*s,-.263,.568,.152,.089,.095)
         eye(.159*s,-.277,.682,.055)
     ball(EYE,0,-.346,.627,.062,.042,.037)
+    seal('head')
     ball(MINT if civet else G,0,-.235,.362,.129,.057,.126,3)
     bezel(G,0,-.253,.362,.121,.018)
+    seal('paws')
     if not civet:
         for s in S:
             for j in range(2):
                 rod(W,(s*.151,-.32,.561+.035*j),(s*.34,-.29,.535+.081*j),.011,.005)
+        seal('head')
 
 
 def worm():
