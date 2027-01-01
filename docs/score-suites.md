@@ -12,11 +12,13 @@
 
 [Lanterns Under the Ice](../assets/music/lanternice.mp3) gives Frostveil a slower dance. A viola takes a long breath, then the high glass tone floats over it. The middle grows still at 43 seconds. Listen for the quick piano turns after 61 seconds and the small piano answer to the last string phrase.
 
-All six pieces are original instrumental Sound generations. The score uses the supplied stereo masters. The game contains the final encodes only. It makes no generation requests. The shorter Petalreach, Meridian, Emberfall, Frostveil and Cloudbreak pieces remain in rotation.
+[The Pearl Locksmith](../assets/music/tidalkeys.mp3) opens Sunken Crown with a rising plucked figure and a low reed. The concertina takes a turn at 18 seconds. Two bowed voices pull the music down to a murmur before the reed returns. Above the harp, a high melody breaks the surface at 68 seconds. The last low answer trails into the quiet at the pier.
+
+All seven pieces are original instrumental Sound generations. The score uses the supplied stereo masters. The game contains the final encodes only. It makes no generation requests. Each island keeps its shorter piece in rotation.
 
 ## Timing and listening
 
-The island keeps one playback position across tabs. On a fresh load the first two round counts and later odd counts choose High Water in Petalreach, The Watchmaker’s Minute in Meridian, The Potter’s Dragon in Emberfall, Lanterns Under the Ice in Frostveil and The Sky Post in Cloudbreak. An established player with an even number of completed rounds starts with the shorter cue. Reaching the end switches the next choice. Leaving the map, returning to it, muting or changing a setting doesn't advance the rotation. The 48-second rest belongs to the island. The social theme keeps an independent position and rest.
+The island keeps one playback position across tabs. On a fresh load the first two round counts and later odd counts choose High Water in Petalreach, The Watchmaker’s Minute in Meridian, The Potter’s Dragon in Emberfall, Lanterns Under the Ice in Frostveil, The Sky Post in Cloudbreak and The Pearl Locksmith in Sunken Crown. An established player with an even number of completed rounds starts with the shorter cue. Reaching the end switches the next choice. Leaving the map, returning to it, muting or changing a setting doesn't advance the rotation. The 48-second rest belongs to the island. The social theme keeps an independent position and rest.
 
 Run `node tests/suite-hold.mjs` with `GAME_URL` set to the exported loopback host, then add `--webkit`. Both use real elapsed time. On 8626 Chromium played 104.14 seconds, then left 48.031 seconds for the environment before starting the original Petalreach track. WebKit reported 104.208 seconds including media padding and a 48.088-second rest. No overlap was observed. The first probe read the ended event after the player had released its source, giving a blank duration. Capturing before the release fixes the measurement.
 
@@ -46,6 +48,12 @@ I compared two mixes at the same listening level. The wider one left the quieter
 
 Use `--frostveil` for the hold checks. On 8662 Chromium measured 130.6 seconds of music and 48.023 seconds of rest. WebKit measured 130.656 and 48.073. Both resumed the short Frostveil cue and passed all six island visits, 57 checks in Chromium and 56 in WebKit.
 
+### The Pearl Locksmith
+
+I compared the low call, bowed exchange, upper wind solo and last answer in stereo and mono. One mix made the quiet parts too loud, narrowing the measured range to 6.1 LU. Keeping the extra width while easing the upper reed and backing off the quiet strings gave the phrases room to breathe. The final 134.45-second master measures −21.8 LUFS, 8.2 LU range, −8.6 dBTP and −0.44 dB on mono fold. Two independent renders matched at 2,690,445 bytes.
+
+Use `--sunken-crown` for both hold checks. On 8665 Chromium played 134.45 seconds and rested for 48.031. WebKit played 134.52 seconds and rested for 48.081. The next piece was the original Sunken Crown recording in both cases. The six-island tours passed 57 and 56 checks.
+
 ## Reproduction
 
 The [recipe](../audio/suites.py) identifies each private WAV by size and SHA-256. It trims room tails and removes subsonic energy, uses slow gain rides on phrases and shortens a silent gap ahead of the final bells. Two renders produced the same [release records](../audio/suites.json) and files.
@@ -56,4 +64,4 @@ python -B tests/suites.py
 node --no-warnings --test tests/score-envelope.test.mjs
 ```
 
-The first command needs all six private WAVs and a fresh output location. The other two run on the checked-in game with the normal QA prerequisites. The first two tracks measured −21.6 LUFS integrated. True peaks were −6.0 and −6.6 dBTP, and mono level changes were −0.44 and −0.46 dB. The combined download for those two tracks is 3,753,210 bytes. The media player streams the selected cue. The measurements cover encoded files, browser playback and a controlled native adapter. Phone speakers, native timing and final SDK audio interruptions still need hardware checks.
+The first command needs all seven private WAVs and a fresh output location. The other two run on the checked-in game with the normal QA prerequisites. The first two tracks measured −21.6 LUFS integrated. True peaks were −6.0 and −6.6 dBTP, and mono level changes were −0.44 and −0.46 dB. The combined download for those two tracks is 3,753,210 bytes. The media player streams the selected cue. The measurements cover encoded files, browser playback and a controlled native adapter. Phone speakers, native timing and final SDK audio interruptions still need hardware checks.

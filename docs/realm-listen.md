@@ -33,3 +33,14 @@ node --no-warnings tests/realm-listen.mjs 8652 emberfall kilnsong 8651-179879046
 Keep the brass and clay rhythm. The Play card at music 22 s went from about 2 dB below the old background to 10 dB above. At **22.06–22.09 s in the new recordings**, zoom-in sounds like a double knock. A pot hit leads the click by roughly 70–90 ms. Both traces show one press and one response. Hear the same hollow rhythm with no input at **39–43 s**.
 
 The 53–76 s transition gives the camera taps room. During the 77–96 s dance, Previous at music 88.2 s nearly joins the beat. Hiding scores at 91.15 s is still audible in stereo and mono despite starting 2.0–2.3 dB below the background. I’d leave the level alone. Desktop and emulated touch each passed 39 timed actions, including 18 matched within 22 ms of 8651.
+
+## Frostveil · Lanterns Under the Ice
+
+```sh
+node --no-warnings tests/realm-listen.mjs 8661 frostveil frostveil
+node --no-warnings tests/realm-listen.mjs 8662 frostveil lanternice 8661-1798792656816 --section=85.5
+```
+
+Keep the glass reply and the quiet ending. On 8661 the low note nearly swallowed Previous at music 7 s. On 8662 the solo leaves a gap for it. At music 90–93 s both zoom clicks cut through the high singing tone in stereo and mono, 4.1–5.0 dB above the stereo background. Each press produced one toggle and changed the camera.
+
+Listen at **117–124 s** in the new recordings. As the music recedes, the wind and snow sounds come forward between the map and gold-guide taps. Next at music 112.5 s is audible but easy to miss under the returning solo, 3.9 dB below the background on desktop and 2.3 dB below on touch. Both Chromium profiles passed 39 timed actions, including 18 matched within 31 ms of 8661. The last puzzle interrupted the ending around music 125 s.

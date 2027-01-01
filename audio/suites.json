@@ -76,5 +76,18 @@
     "foldDb": -0.458,
     "correlation": 0.801,
     "dc": 1.5e-06
+  },
+  {
+    "key": "tidalkeys",
+    "title": "The Pearl Locksmith",
+    "bytes": 2690445,
+    "sha256": "b7d118dec4c0b4311ee2810e0f8dd5707b120d69f8ab11720642004db22b5a98",
+    "frames": 6453600,
+    "lufs": -21.8,
+    "rangeLU": 8.2,
+    "peakDbTP": -8.6,
+    "foldDb": -0.439,
+    "correlation": 0.812,
+    "dc": 1.6e-06
   }
 ]

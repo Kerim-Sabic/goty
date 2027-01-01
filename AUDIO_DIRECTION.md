@@ -4,13 +4,13 @@ A map can carry a tune. A player estimating a size needs to hear the contact and
 
 ## Longer pieces for the islands and Rooms
 
-[The island and festival suites](docs/score-suites.md) bring the catalogue to fourteen pieces. The first island can carry a 104-second musical conversation, with 48 seconds of wind and local activity before the shorter answer. Cloudbreak has its own 120.56-second woodwind and harp exchange, The Sky Post. In Meridian, The Watchmaker’s Minute pairs a clockwork rhythm with a whistling bird and a reed instrument. Emberfall’s The Potter’s Dragon sets dulcimer and horn against a clay drum. Frostveil’s Lanterns Under the Ice trades a bowed melody for high ringing glass and a piano dance. Social screens carry their own movement. Every stream yields to play. The eight-piece package at e18f6e7 predates this change. [Compare the opening mixes](design-log/compass/README.md#hearing-the-controls-in-context) at the same volume. The [long playback test](docs/suite-play.md) also covers recovery when a browser asks for another gesture after the rest.
+[The island and festival suites](docs/score-suites.md) bring the catalogue to fifteen pieces. The first island can carry a 104-second musical conversation, with 48 seconds of wind and local activity before the shorter answer. Cloudbreak has its own 120.56-second woodwind and harp exchange, The Sky Post. In Meridian, The Watchmaker’s Minute pairs a clockwork rhythm with a whistling bird and a reed instrument. Emberfall’s The Potter’s Dragon sets dulcimer and horn against a clay drum. Frostveil’s Lanterns Under the Ice trades a bowed melody for high ringing glass and a piano dance. In Sunken Crown, The Pearl Locksmith sets the low woodwind against the concertina before giving both a last answer on harp. Social screens carry their own movement. Every stream yields to play. The eight-piece package at e18f6e7 predates this change. [Compare the opening mixes](design-log/compass/README.md#hearing-the-controls-in-context) at the same volume. The [long playback test](docs/suite-play.md) also covers recovery when a browser asks for another gesture after the rest.
 
 ## Contact and commitment
 
 Movement starts on contact. An accepted press selects its sound by [action](src/actionFeedback.ts). The camera owns the launch sound. Back releases the dive with a 9 ms time constant. In a receipt flow, success needs a newly verified exact product. The [control comparison](design-log/compass/controls.mp4) includes cancellation, muting, quick navigation and repeated choices.
 
-The [mastering check](docs/audio-profile.md) covers all 299 files on the fourteen-piece build. Meridian uses a narrow phase adjustment for mono playback and Frostveil uses a 5 Hz high-pass. The [private January audition](docs/audio-production.md) is separate from the fourteen game cues.
+The [mastering check](docs/audio-profile.md) covers all 300 files on the fifteen-piece build. Meridian uses a narrow phase adjustment for mono playback and Frostveil uses a 5 Hz high-pass. The [private January audition](docs/audio-production.md) is separate from the fifteen game cues.
 
 ## The Garden Gate
 

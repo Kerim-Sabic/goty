@@ -17,7 +17,8 @@ const overtures:Record<number,number>={
  1:require('../assets/music/highwater.mp3'),
  2:require('../assets/music/watchmaker.mp3'),
  3:require('../assets/music/kilnsong.mp3'),
- 4:require('../assets/music/lanternice.mp3')
+ 4:require('../assets/music/lanternice.mp3'),
+ 5:require('../assets/music/tidalkeys.mp3')
 }
 export const GARDEN_THEME=6,OPENING=7,FESTIVAL=8
 // Two arrangements share one island position and rest. Choose the initial
