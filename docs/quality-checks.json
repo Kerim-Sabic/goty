@@ -2166,5 +2166,20 @@
     "open_issues": "Native installers, SDKs and device behaviour unverified.",
     "evidence": "tests/eight-finishes.mjs; tests/return-play.mjs; tests/territory-recovery.mjs; tests/mobile-export.test.mjs; tests/hero-loading.mjs",
     "docs": "docs/mobile-export.md; docs/hero-loading.md"
+  },
+  {
+    "id": "cluefall-live",
+    "name": "Cluefall on the local web build",
+    "git": "bfbf08f",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Eight isolated journeys covered all fourteen objects. Seed zero also kept a 70-point riddle through two rotations. Saved player records did not change.",
+    "visual": "Six captured screens. Reviewed large Serbian and Bosnian cards, including two-line labels.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Keyboard, canceled presses and compact touch targets.",
+    "open_issues": "Fourteen riddles remain learnable. Small illustrations in shallow landscape. Private and unranked.",
+    "evidence": "tests/cluefall.test.mjs; tests/clue-cards.test.mjs; tests/cluefall-play.mjs",
+    "docs": "docs/cluefall-play.md; docs/clue-cards.md"
   }
 ]
