@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Image, PixelRatio, Platform, View, type GestureResponderEvent } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Canvas, Circle, Fill, FilterMode, ImageShader, Path, Shader, Skia, useImage, type SkImage } from '@shopify/react-native-skia'
@@ -185,7 +185,7 @@ function fingers(e:GestureResponderEvent) {
   const touches = e.nativeEvent.touches
   const primary = touches?.[0] ?? e.nativeEvent
   const other = touches?.[1]
-  return {x:primary.pageX,y:primary.pageY,dist:other ? Math.hypot(other.pageX-primary.pageX,other.pageY-primary.pageY) : 0}
+  return {x:primary.pageX,y:primary.pageY,multi:!!other,dist:other ? Math.hypot(other.pageX-primary.pageX,other.pageY-primary.pageY) : 0}
 }
 
 export function Touchdown(props:PlayProps<TouchdownRound,Point>) {
@@ -281,29 +281,43 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   }
   function begin(e:GestureResponderEvent) {
     const f = fingers(e)
-    drag.current={...f,moved:false,multi:f.dist>0,start:live.current}
+    drag.current={...f,moved:false,start:live.current}
     surface.current?.measureInWindow((px,py)=>{offset.current={x:px,y:py}})
+  }
+  function contact(e:GestureResponderEvent) {
+    // Two fingers can land and lift without a single move. They are never
+    // a tap, and their initial separation is the reference for pinch zoom.
+    if (!drag.current || e.nativeEvent.touches.length<2) return
+    drag.current={...fingers(e),moved:true,start:live.current}
   }
   function steer(e:GestureResponderEvent) {
     const g = drag.current
     if (!g) return
     const f = fingers(e)
-    if (f.dist>0 || g.multi) {
+    if (f.multi || g.multi) {
       if (!g.multi || g.dist===0) {
         drag.current={...f,moved:true,multi:true,start:live.current}
       } else if (f.dist>0) move({...g.start,zoom:g.start.zoom*f.dist/g.dist})
       return
     }
-    const dx = f.x-g.x, dy = f.y-g.y
+    pan(g,f.x,f.y)
+  }
+  function pan(g:Drag,pageX:number,pageY:number) {
+    const dx = pageX-g.x, dy = pageY-g.y
     if (!g.moved && Math.hypot(dx,dy)<4) return
     g.moved = true
     const gain = (dropping ? .62 : 1) / (DEG*r0*g.start.zoom)
     move({...g.start,lat:g.start.lat+dy*gain,lon:g.start.lon-dx*gain/Math.max(.24,Math.cos(g.start.lat*DEG))})
   }
-  function endDrag() {
+  function endDrag(e:GestureResponderEvent) {
     const g = drag.current
     drag.current = null
-    if (!g || g.multi || g.moved) return
+    if (!g || g.multi) return
+    // A short correction may deliver just the two endpoints on mobile.
+    // Preserve the same movement threshold and steering gain as a drag.
+    const lift=e.nativeEvent.changedTouches?.[0]??e.nativeEvent
+    if (!g.moved && Number.isFinite(lift.pageX) && Number.isFinite(lift.pageY)) pan(g,lift.pageX,lift.pageY)
+    if (g.moved) return
     const r = r0*g.start.zoom
     const spot = unproject(g.start,(g.x-offset.current.x-x)/r,(g.y-offset.current.y-y)/r)
     if (spot) {
@@ -313,6 +327,7 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   }
   const moveRef = useRef(move)
   moveRef.current = move
+  useLayoutEffect(()=>{drag.current=null},[w,h])
   useEffect(()=>{
     if (Platform.OS !== 'web' || !map || done) return
     const onKey = (e:KeyboardEvent) => {
@@ -329,11 +344,17 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); moveRef.current({...cur,zoom:cur.zoom/1.6}) }
     }
     const interrupt = () => {drag.current=null}
+    const node=surface.current as unknown as HTMLElement|null
+    const hold=(e:TouchEvent)=>{if(e.cancelable)e.preventDefault()}
+    node?.addEventListener('touchmove',hold,{passive:false})
     window.addEventListener('blur', interrupt)
+    window.addEventListener('resize', interrupt)
     window.addEventListener('keydown', onKey)
     return () => {
       interrupt()
+      node?.removeEventListener('touchmove',hold)
       window.removeEventListener('blur', interrupt)
+      window.removeEventListener('resize', interrupt)
       window.removeEventListener('keydown', onKey)
     }
   },[map,done])
@@ -379,7 +400,7 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
             lon:cur.lon+(a==='west'?-delta:a==='east'?delta:0)})
         }}
         onStartShouldSetResponder={()=>!!map && !done}
-        onResponderGrant={begin} onResponderMove={steer} onResponderRelease={endDrag}
+        onResponderGrant={begin} onResponderStart={contact} onResponderMove={steer} onResponderRelease={endDrag}
         onResponderTerminationRequest={()=>false} onResponderTerminate={()=>{drag.current=null}}/>
       <View pointerEvents="box-none" style={{height:titleH,paddingTop:tiny ? 1 : 6}}>
         <View pointerEvents="box-none" style={{...row,height:44}}>
