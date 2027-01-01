@@ -36,7 +36,8 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
  // direct picks precise and offer a second route using the same selection.
  const current=select&&tiles.length===14?tiles.findIndex(tile=>tile.active):-1
  const cycling=current>=0
- const shallow=!!panel&&cycling&&h<318
+ const campaign=!!panel&&!cycling
+ const shallow=!!panel&&h<318
  const lang=screen.locale??'en'
  function cycle(forward:boolean){
    const index=(current+(forward?1:-1)+tiles.length)%tiles.length
@@ -70,7 +71,21 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
    <T title color={white} size={short?30:42} style={{textShadowColor:night?'#192744':'#18579F',textShadowRadius:1,textShadowOffset:{width:0,height:3},transform:[{skewX:night?'-9deg':'0deg'}]}}>{name}</T>
   </View>}
   {children}
-  <View pointerEvents={cycling?'box-none':'auto'} style={{marginTop:'auto'}}>
+  {campaign?<View style={{flex:1,paddingHorizontal:6}}>
+   <ScrollView bounces={false} contentContainerStyle={{...center,flexGrow:1}}>
+    <View testID="map-status" accessibilityLiveRegion="polite" style={{width:'100%',paddingVertical:2}}>
+     <T title size={shallow?15:19} color={white} style={shallow?{lineHeight:20}:undefined}>{land}</T>
+     <T title size={shallow?15:17} color={gold} style={shallow?{lineHeight:20}:undefined}>{target}</T>
+    </View>
+   </ScrollView>
+   <Tap raised label={primary??land} testID="attack" disabled={!painted} onPress={start} style={{minHeight:shallow?48:56}}>
+    <View style={{...row,gap:4,width:'100%',paddingHorizontal:8}}>
+     <Pic name="icons/banner" size={24}/>
+     <T title size={shallow?17:20} style={{flexShrink:1}}>{primary}</T>
+    </View>
+   </Tap>
+   <View style={{height:shallow?2:6}}/>
+  </View>:<View pointerEvents={cycling?'box-none':'auto'} style={{marginTop:'auto'}}>
    {shallow?<View style={{...row,height:54,paddingHorizontal:5,gap:2}}>
      {painted&&cycle(false)}
      <Tap raised label={primary??'Play'} testID="attack" disabled={!painted} onPress={start} style={{flex:1,height:52}}>
@@ -94,8 +109,8 @@ export function Compass({tiles,size,phase,name,headline,land,score,banners,scout
     </View>
     <CTA disabled={!painted} size={panel?18:24} style={panel?{minHeight:54}:undefined} label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon="icons/banner" onPress={start} testID="attack"/>
    </LinearGradient>}
-   <Tabs go={go} compact={shallow}/>
-  </View>
+  </View>}
+  <Tabs go={go} compact={shallow}/>
   </View>
   </Screen.Provider>
  </View>

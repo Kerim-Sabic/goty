@@ -45,3 +45,17 @@ Each [chest journey](../../docs/chest-short.md) used six rounds from a fresh gue
 | --- | --- |
 | ![The outfit is above the screen](chest-before.png) | ![The knight, preview and Wear are visible](chest-after.png) |
 | ![The second prize after a turn with Wear out of view](turned-before.png) | ![The mage and Wear after the same turn](turned-after.png) |
+
+## Choosing a frontier
+
+The [territory route](../../docs/territory-short.md) starts with a new guest's opening round. Scouting reveals the defence. The former layout made players scroll between the score and the next move.
+
+| Chromium on 8568 | Chromium on 8571 |
+| --- | --- |
+| ![First view with the selected plot below the window](scout-before.png) | ![The highlighted frontier and scout action together](scout-after.png) |
+| ![The attack button without the selected tile](defence-before.png) | ![A revealed 55 beside the banner cost](defence-after.png) |
+
+On the 169-hex personal crew board the overview locates distant ground. Selecting a tile brings the camera closer. The guest used one banner in a real round and returned to the newly captured tile.
+
+![All 169 tiles in overview](whole-board.png)
+![The selected plot after returning from To Scale](held.png)

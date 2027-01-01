@@ -8,6 +8,7 @@ import {chain,scale} from '../packages/game-core/scale.ts'
 
 const base=new URL(process.env.GAME_URL??'http://127.0.0.1:8191/')
 assert.equal(base.hostname,'127.0.0.1')
+assert.equal(base.protocol,'http:')
 const engine=process.env.BROWSER==='webkit'?webkit:chromium
 const out='.cache/territory/proof-'+engine.name()
 await mkdir(out,{recursive:true})
@@ -19,7 +20,8 @@ async function check(width,height,locale,still){
    colorScheme:still?'dark':'light',reducedMotion:still?'reduce':'no-preference'})
  p.setDefaultTimeout(8000)
  p.on('pageerror',e=>errors.push(e.message.slice(0,120)))
- await p.route('**/*',r=>r.request().url().startsWith(base.origin+'/')?r.continue():r.abort())
+ // WebKit routes the renderer's same-origin blob through Playwright too.
+ await p.route('**/*',r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort())
  const id=k=>p.getByTestId(k),tap=k=>id(k).tap(),key=width+'-'+locale
  const store=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('witlands.journey.2')))
  const shot=name=>p.screenshot({path:out+'/'+key+'-'+name+'.png'})

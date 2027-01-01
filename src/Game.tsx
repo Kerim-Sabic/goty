@@ -582,7 +582,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const wide=Platform.OS==='web'&&width>=550&&screen.h<530
  const sideControls=wide&&(page==='Round'||page==='RouteRound'||page==='Session'&&!!ticket&&
    ['lockpick','line','touchdown','nobody','top','perfect','lasso','scale'].includes(ticket.id))
- const split=sideControls||wide&&(page==='Map'&&!j.territory||page==='Play'||page==='Results'||page==='Verify'||
+ const split=sideControls||wide&&(page==='Map'||page==='Play'||page==='Results'||page==='Verify'||
    page==='Crew'||page==='Capital'||page==='Hero'||page==='Treasure'||page==='PetalWardrobe')
  const w=split?Math.min(width,990):screen.w
  // Leave visual-viewport resizing to the text entry game. Other portrait

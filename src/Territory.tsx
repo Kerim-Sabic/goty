@@ -9,7 +9,7 @@ import type {Focus} from './Camera'
 import {current,crewNames,local} from './campaign'
 import {titles,games} from './Arcade'
 import {SkyWorld,WorldTitle,realms} from './Realms'
-import {useScreen,Pic,T,Tap,fill,white,ink,row,gold,spread,center} from './ui'
+import {Screen,useScreen,Pic,T,Tap,fill,white,ink,row,gold,spread,center} from './ui'
 import {Island,FlightOnMap,focusFor,crewColors,symbols,type Plot} from './Island'
 import {useTimeline} from './Motion'
 import {Compass,navy} from './Chrome'
@@ -31,7 +31,10 @@ function fullDefense(capturedAt:number,w:World){
 }
 
 export function Territory({state:w,update,world,setWorld,go,start,highlight,notice,victory,preference,skin,founder,share,liveScout,unfinished,status}:MapActions){
- const {w:width,h,reduced,large,calm}=useScreen()
+ const screen=useScreen(),{h,reduced,large,calm}=screen
+ const split=screen.w>=550&&h<530
+ const panel=split?Math.max(300,Math.round(screen.w*.48)):0
+ const width=screen.w-panel
  const short=h<740,me=w.players[local],c=w.crews[me.crew]
  const [detail,setDetail]=useState(notice)
  const [far,zoom]=useState(false)
@@ -49,7 +52,10 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
  const title=known.game?titles[known.game]:'Unexplored'
  // Reserve the two-line action and the wrapping status strip on narrow phones.
  // Close-up and overview use the same world and transform about this safe center.
- const top=short?155:177,bottom=h-(short?180:212)-(large?(width<400?74:45):width<370?31:0)
+ // The board, its gesture surface and its departure camera share a width.
+ // Leave the realm selector and the ownership badge outside the overview.
+ const top=split?44:short?155:177
+ const bottom=split?h-32:h-(short?180:212)-(large?(width<400?74:45):width<370?31:0)
  const centerY=(top+bottom)*.5,span=Math.max(136,bottom-top)
  const radius=w.small?5:7
  const size=Math.max(82,Math.min(width*.30,span/2.1,149))
@@ -166,7 +172,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
    const point={...from,x:width/2+x.value+(from.x-bW/2)*scale.value,
      y:centerY+y.value+(from.y-bH/2)*scale.value,side:size*scale.value}
    // A player can pan away and use the persistent action button.
-   const inView=point.x>=0&&point.x<=width&&point.y>=top-25&&point.y<=h-160
+   const inView=point.x>=0&&point.x<=width&&point.y>=top-25&&point.y<=(split?bottom:h-160)
    start(id,kind,inView?point:undefined)
  }
  function focus(id:number){
@@ -217,18 +223,24 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
    else if(next!==null&&next!==selected)focus(next)
    else go('Play')
  }
- const shortcut=(label:string,onPress:()=>void,id:string)=><Tap label={label} face="blue" onPress={onPress} testID={id} style={center}>
-  <View style={{paddingHorizontal:11}}><T title color={white} size={15}>{label}</T></View>
+ const shortcut=(label:string,onPress:()=>void,id:string)=><Tap label={label} face="blue" onPress={onPress} testID={id} style={split?{...center,flexShrink:1,minWidth:56}:center}>
+  <View style={{paddingHorizontal:split?7:11}}><T title color={white} size={15}>{label}</T></View>
  </Tap>
  const name=t.water&&known.visible?'Water':t.id===w.golden&&!known.game?'Golden hex':title
  const selectedPlot=plots[t.id]
  const team=selectedPlot.owner
  const pulled=victory&&!still?Math.max(0,1-ms/390)**3:0
  const origin=project(t.q,t.r)
+ const realm=<WorldTitle world={world} set={setWorld} status={status}/>
+ const owner=team!=null&&<View testID="land-owner" style={{...row,alignSelf:'center',borderRadius:12,gap:5,paddingHorizontal:11,paddingVertical:2,
+      backgroundColor:crewColors[team],borderWidth:1,borderColor:gold}} pointerEvents="none">
+     <T title color={gold} size={15}>{symbols[team]}</T>
+     <T title color={white} size={15}>{selectedPlot.crew}</T>
+    </View>
  return <View testID="map" style={{flex:1}}>
-  <Compass name={realms[world].name} sky={<SkyWorld world={world}/>} phase="noon" tiles={tiles} size={size} banners={me.banners} scouts={me.scouts} coins={c.gold}
-   heading={<><WorldTitle world={world} set={setWorld} status={status}/>
-    <View style={{...spread,paddingHorizontal:11}}>
+  <Compass panel={panel||undefined} name={realms[world].name} sky={<SkyWorld world={world} flight={!split}/>} phase="noon" tiles={tiles} size={size} banners={me.banners} scouts={me.scouts} coins={c.gold}
+   heading={<>{!split&&realm}
+    <View style={{...spread,paddingHorizontal:split?5:11,gap:split?4:0}}>
      {shortcut(far?'Close up':'All '+w.tiles.length,()=>zoom(!far),'overview')}
      {open?shortcut('Resume',()=>fly(open.hex,open.kind==='raid'?'boss':'attack'),'resume-war'):
       share&&detail?shortcut('Share',share,'share-war'):
@@ -238,7 +250,8 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
      {shortcut('Home',()=>go('Islands'),'islands')}
     </View></>}
    land={name} score={known.score??0} details={detail||info} primary={label} start={act} go={go}
-   content={<GestureDetector gesture={pan} touchAction="none"><Animated.View style={fill}>
+   content={<>
+    <GestureDetector gesture={pan} touchAction="none"><Animated.View style={split?{position:'absolute',width,height:h,overflow:'hidden'}:fill}>
     <Animated.View testID="war-board" style={[{width:bW,height:bH,left:(width-bW)/2,top:centerY-bH/2},moved]}>
      <View style={{...fill,transform:[{translateX:(bW/2-origin.x)*pulled},{translateY:(bH/2-origin.y)*pulled},{scale:1+pulled}]}}>
       <Island tiles={tiles} side={size} select={choose} badges={!far} route={route}>
@@ -246,14 +259,15 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
       </Island>
      </View>
     </Animated.View>
-    {!far&&<LinearGradient pointerEvents="none" colors={['#081936C7','#08193661','#08193600']}
+    {!far&&!split&&<LinearGradient pointerEvents="none" colors={['#081936C7','#08193661','#08193600']}
       locations={[0,.46,1]} style={{position:'absolute',width:'100%',height:top}}/>}
-   </Animated.View></GestureDetector>}>
-    {team!=null&&<View testID="land-owner" style={{...row,alignSelf:'center',borderRadius:12,gap:5,paddingHorizontal:11,paddingVertical:2,
-      backgroundColor:crewColors[team],borderWidth:1,borderColor:gold}} pointerEvents="none">
-     <T title color={gold} size={15}>{symbols[team]}</T>
-     <T title color={white} size={15}>{selectedPlot.crew}</T>
-    </View>}
+    </Animated.View></GestureDetector>
+    {split&&<Screen.Provider value={{...screen,w:width}}>
+     <View style={{position:'absolute',top:0,width,height:top,backgroundColor:'#071830E3'}}>{realm}</View>
+     <View style={{position:'absolute',bottom:2,width}} pointerEvents="none">{owner}</View>
+    </Screen.Provider>}
+   </>}>
+   {!split&&owner}
   </Compass>
  </View>
 }
