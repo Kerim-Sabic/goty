@@ -24,6 +24,8 @@ export function pageContacts(page:string):readonly string[]{
     case 'Map':return ['key-info','key-plot','key-toggle','key-soft']
     case 'Play':return ['key-card','key-mode','key-social','key-info']
     case 'Hero':case 'Crew':return ['key-card','key-info','key-primary','key-soft']
+    case 'Rooms':return ['key-card','key-dismiss','key-primary','key-soft']
+    case 'StaffTrial':return ['key-toggle','key-soft','key-primary','key-dismiss']
     case 'Settings':return ['key-toggle','key-mode','key-dismiss']
     case 'PetalWardrobe':case 'Treasure':return ['key-card','key-mode','key-toggle','key-clasp']
     case 'Shop':case 'Dominion':return ['key-info','key-review','key-mode','key-dismiss']

@@ -1,0 +1,49 @@
+"""Check the released long-form score without any private takes."""
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "audio"))
+import suites
+
+
+class SuiteRelease(unittest.TestCase):
+    def test_release(self):
+        records = json.loads((ROOT / "audio/suites.json").read_text(encoding="utf-8"))
+        runtime = (ROOT / "src/score.ts").read_text(encoding="utf-8")
+        self.assertEqual([r["key"] for r in records], ["highwater", "pocketbell"])
+        lengths = {"highwater": 104.14, "pocketbell": 83.4}
+        for r in records:
+            key = r["key"]
+            with self.subTest(piece=key):
+                file = ROOT / "assets/music" / (key + ".mp3")
+                self.assertIn("require('../assets/music/" + key + ".mp3')", runtime)
+                m = suites.measure(file)
+                self.assertEqual(m["sha256"], r["sha256"])
+                self.assertEqual(m["bytes"], r["bytes"])
+                self.assertEqual(m["frames"], suites.sample(lengths[key]))
+                self.assertAlmostEqual(m["lufs"], -21.6, delta=.4)
+                self.assertLess(m["peakDbTP"], -3)
+                self.assertLess(m["dc"], .0001)
+                self.assertGreater(m["foldDb"], -1)
+                self.assertGreater(m["correlation"], .5)
+                self.assertLess(m["correlation"], .97)
+                self.assertTrue(8 <= m["rangeLU"] <= 14)
+                for name in ("lufs", "rangeLU", "peakDbTP"):
+                    self.assertAlmostEqual(m[name], r[name], delta=.25)
+
+    def test_coda(self):
+        # The edit lies in the breath before the bells. Protect both the
+        # short decay and an audible response after it.
+        x = suites.decode(ROOT / "assets/music/pocketbell.mp3")
+        def energy(a, b):
+            return float((x[suites.sample(a):suites.sample(b)] ** 2).mean())
+        self.assertLess(energy(72.72, 72.9), .00001)
+        self.assertGreater(energy(74, 79), 20 * energy(72.72, 72.9))
+        self.assertLess(energy(83.2, 83.4), .000001)
+
+
+if __name__ == "__main__":
+    unittest.main()

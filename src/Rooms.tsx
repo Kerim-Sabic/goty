@@ -244,14 +244,14 @@ export function Rooms({save,go,code,initial,owner}:Props){
   <ScrollView key={room?.phase??'home'} keyboardShouldPersistTaps="handled"
    contentContainerStyle={{paddingHorizontal:short?14:20,paddingBottom:22,flexGrow:1,gap:short?8:13}}>
    {!room?<View style={{...spread,gap:4}}>
-    <Tap label={tr('Previous game')} testID="room-prev" style={center} onPress={()=>move(-1)}>
+    <Tap label={tr('Previous game')} testID="room-prev" feedback="carousel" style={center} onPress={()=>move(-1)}>
      <ArrowFace/>
     </Tap>
     <View style={{...center,flex:1}}>
      <Pic name={'realm/'+ids.indexOf(game)} size={size}/>
      <T verbatim title color={white} size={23}>{tr(titles[game])}</T>
     </View>
-    <Tap label={tr('Next game')} testID="room-next" style={center} onPress={()=>move(1)}>
+    <Tap label={tr('Next game')} testID="room-next" feedback="carousel" style={center} onPress={()=>move(1)}>
      <ArrowFace forward/>
     </Tap>
    </View>:<View style={{...center,gap:3}}>

@@ -1,0 +1,28 @@
+[
+  {
+    "key": "highwater",
+    "title": "Swallows at High Water",
+    "bytes": 2084205,
+    "sha256": "1f150959b3b3cbb153425e7ed5418ef161f02a97038f72cb2edead742351434f",
+    "frames": 4998720,
+    "lufs": -21.6,
+    "rangeLU": 12.2,
+    "peakDbTP": -6.0,
+    "foldDb": -0.443,
+    "correlation": 0.806,
+    "dc": 7e-07
+  },
+  {
+    "key": "pocketbell",
+    "title": "Pilot's Pocket Bell",
+    "bytes": 1669005,
+    "sha256": "df3629b413e49daa5e2d6bb99f887dd9833cd97b0f35c3c2851155178a0db961",
+    "frames": 4003200,
+    "lufs": -21.6,
+    "rangeLU": 12.6,
+    "peakDbTP": -6.6,
+    "foldDb": -0.46,
+    "correlation": 0.799,
+    "dc": 2.9e-06
+  }
+]

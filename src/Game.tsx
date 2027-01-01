@@ -24,7 +24,7 @@ import {Garden,Market} from './Garden'
 import {Survey} from './Survey'
 import {PetalWardrobe} from './PetalWardrobe'
 import {PetalStage} from './PetalStage'
-import {scoreScene,finishOpening,GARDEN_THEME,OPENING} from './score'
+import {scoreScene,finishOpening,GARDEN_THEME,OPENING,FESTIVAL} from './score'
 import {useDayPhase} from './daylight'
 import {warmIsland,releaseIslandTextures} from './textureCache'
 import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,landmarkView,prepareContacts} from './sound'
@@ -227,6 +227,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [checkoutItem,connectTo]=useState<string>()
  const firstChest=useRef<Save['role']|undefined>(undefined)
  const lastRound=useRef(save.rounds)
+ // First arrivals hear the overture. Vary the opening for returning players
+ // without changing the music mid-visit when a new score is saved.
+ const overture=useRef(save.rounds<2||save.rounds%2===1)
  const sawCapture=useRef(save.started)
  const firstReplay=useRef(save.rounds>1)
  useEffect(()=>{
@@ -661,10 +664,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    prepareContacts(page)
  },[page,settings.sound])
  useEffect(()=>{
-   const map=['Map','Hero','Play','Crew','Capital','Settings','Pass','Events'].includes(page)
+   const map=['Map','Hero','Play','Crew','Capital','Settings','Pass'].includes(page)
+   const festival=page==='Events'||page==='Duels'||page==='Rooms'
    const visit=page==='Expedition'||page==='PetalWardrobe'||page==='Market'
-   const theme=firstPuzzle?OPENING:page==='PetalWardrobe'&&collection!==1?collection:visit?GARDEN_THEME:map?save.world:undefined
-   scoreScene(theme,settings.score,settings.calm||phase==='night')
+   const theme=firstPuzzle?OPENING:festival?FESTIVAL:page==='PetalWardrobe'&&collection!==1?collection:visit?GARDEN_THEME:map?save.world:undefined
+   scoreScene(theme,settings.score,settings.calm||phase==='night',overture.current)
    landscape(page==='Map'?save.world:undefined,phase==='night',settings.calm)
  },[settings.score,settings.calm,save.world,page,phase,firstPuzzle,collection])
  useLayoutEffect(()=>{

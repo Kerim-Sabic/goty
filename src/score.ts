@@ -1,4 +1,4 @@
-// Short phrases separated by natural ambience. Never speed up music with a game clock.
+// Natural rests between pieces. Never speed up music with a game clock.
 import {Platform} from 'react-native'
 import {Asset} from 'expo-asset'
 import {onAudioRetry,sustain} from './audioRecovery'
@@ -9,9 +9,15 @@ const tracks=[
  require('../assets/music/cloudbreak.mp3'),require('../assets/music/petalreach.mp3'),
  require('../assets/music/meridian.mp3'),require('../assets/music/emberfall.mp3'),
  require('../assets/music/frostveil.mp3'),require('../assets/music/sunken-crown.mp3'),
- require('../assets/music/garden-gate.mp3'),require('../assets/music/gate.mp3')
+ require('../assets/music/garden-gate.mp3'),require('../assets/music/gate.mp3'),
+ require('../assets/music/pocketbell.mp3')
 ]
-export const GARDEN_THEME=6,OPENING=7
+const PETALREACH=1
+const overture=require('../assets/music/highwater.mp3')
+export const GARDEN_THEME=6,OPENING=7,FESTIVAL=8
+// Two arrangements share one island position and rest. Choose the initial
+// one on arrival. Only reaching the end switches to the other piece.
+let highWater:boolean|undefined
 let introduced=false
 const web=Platform.OS==='web'
 let context:AudioContext|undefined
@@ -26,6 +32,7 @@ let duckUntil=0
 const seconds=()=>performance.now()/1000
 
 function load(index:number):Voice{
+ const track=index===PETALREACH&&highWater?overture:tracks[index]
  let gain:GainNode|undefined,curve:GainPoint[]=[]
  let timer:ReturnType<typeof setTimeout>|undefined
  let ready=false,stopped=false
@@ -69,12 +76,13 @@ function load(index:number):Voice{
    if(tail===voice)tail=undefined
    voice.stop()
    positions[index]=0
+   if(index===PETALREACH)highWater=!highWater
    restUntil[index]=Date.now()+48000
    if(index===OPENING){introduced=true;return}
    if(current)sync()
  }
  if(web){
-   const player=new Audio(Asset.fromModule(tracks[index]).uri)
+   const player=new Audio(Asset.fromModule(track).uri)
    const ac=context
    let source:MediaElementAudioSourceNode|undefined
    let attempted=false,interrupted=false
@@ -170,7 +178,7 @@ function load(index:number):Voice{
      player.load()
    }
  }else{
-   const player=createAudioPlayer(tracks[index],{updateInterval:500})
+   const player=createAudioPlayer(track,{updateInterval:500})
    player.volume=0
    let resumed=false
    const sub=player.addListener('playbackStatusUpdate',s=>{
@@ -224,10 +232,11 @@ function sync(){
    active.start()
  }catch{active?.stop();active=undefined}
 }
-export function scoreScene(index:number|undefined,enabled:boolean,soft=false){
+export function scoreScene(index:number|undefined,enabled:boolean,soft=false,playOverture=true){
  const next=index!==undefined&&tracks[index]!==undefined?index:undefined
  if(requested===OPENING&&(!enabled||next!==OPENING))introduced=true
  if(!enabled){requested=undefined;stop();return}
+ if(next===PETALREACH)highWater??=playOverture
  if(next===requested&&soft===quiet)return
  requested=next
  quiet=soft

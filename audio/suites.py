@@ -1,0 +1,124 @@
+"""Master the two original long themes. Originals and generation metadata stay private."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+import numpy as np
+from scipy.signal import butter, sosfiltfilt
+
+ROOT = Path(__file__).resolve().parents[1]
+RATE = 48000
+# Times on the uncut master. Slow gain rides leave attacks and short swells alone.
+SCORES = {
+    "highwater": {
+        "title": "Swallows at High Water",
+        "source": "29491e2f2f1ecfd305d168d49657f3c9ff929f1b648eb3ff2097944e1ad2be9c",
+        "seconds": 108, "span": (.46, 104.6),
+        "rides": [(0, 2), (18, 2), (25, -.8), (30, -.8), (38, .3),
+                  (45, 2.6), (63, 2.6), (70, -1.3), (89, -1.3), (97, 1.6), (108, 1.6)],
+        "trim": 3.5,
+    },
+    "pocketbell": {
+        "title": "Pilot's Pocket Bell",
+        "source": "70d513e1e54743297c3ae7a31b0340c1c16f4c3b71c78e4e351b710f94c7f071",
+        "seconds": 88, "span": (.10, 86), "join": (72.95, 75.4, .05),
+        "rides": [(0, 0), (29, 0), (38, 2.4), (55, 2.4), (63, 0), (72, 0), (75, 2.8), (88, 2.8)],
+        "trim": -1.5,
+    },
+}
+
+
+def digest(file):
+    return hashlib.sha256(file.read_bytes()).hexdigest()
+
+
+def sample(t):
+    return round(t * RATE)
+
+
+def master(root, recipe):
+    size = 44 + sample(recipe["seconds"]) * 4
+    for f in root.glob("*.wav"):
+        if f.stat().st_size == size and digest(f) == recipe["source"]:
+            return f
+    raise FileNotFoundError("Original missing or changed for " + recipe["title"])
+
+
+def ff(*args, data=None):
+    return subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-threads", "1", *args],
+                          input=data, capture_output=True, check=True)
+
+
+def decode(path):
+    raw = ff("-i", path, "-f", "f32le", "-").stdout
+    return np.frombuffer(raw, dtype="<f4").reshape(-1, 2)
+
+
+def shape(x, recipe):
+    if x.shape != (sample(recipe["seconds"]), 2):
+        raise ValueError("Unexpected sample count")
+    # Zero-phase subsonic cleanup before any edit, with matching stereo coefficients.
+    filt = butter(2, 18, "highpass", fs=RATE, output="sos")
+    y = sosfiltfilt(filt, x, axis=0, padlen=RATE * 2).astype("<f4")
+    for (a, ga), (b, gb) in zip(recipe["rides"], recipe["rides"][1:]):
+        section = y[sample(a):sample(b)]
+        t = np.linspace(0, np.pi, len(section), endpoint=False)
+        db = ga + (gb - ga) * .5 * (1 - np.cos(t)) + recipe["trim"]
+        section *= (10 ** (db / 20))[:, None]
+    start, end = map(sample, recipe["span"])
+    if "join" in recipe:
+        # Remove excess silence after the last accented beat. Both sides
+        # of the join contain only room decay, before the closing bells.
+        left, right, n = map(sample, recipe["join"])
+        phase = np.linspace(0, np.pi / 2, n)[:, None]
+        blend = y[left-n:left] * np.cos(phase) + y[right:right+n] * np.sin(phase)
+        out = np.concatenate((y[start:left-n], blend.astype("<f4"), y[right+n:end]))
+    else:
+        out = y[start:end]
+    for n, edge in [(sample(.035), out), (sample(1.05), out[::-1])]:
+        edge[:n] *= np.sin(np.linspace(0, np.pi / 2, n))[:, None] ** 2
+    return out
+
+
+def measure(path):
+    data = decode(path)
+    log = ff("-i", path, "-af", "ebur128=peak=true", "-f", "null", "-").stderr.decode(errors="replace")
+    summary = log.rsplit("Summary:", 1)[-1]
+    def number(key):
+        return float(re.search(key + r":\s+([-.\d]+)", summary)[1])
+    power = np.mean(np.square(data, dtype=np.float64))
+    fold = 10 * np.log10(np.mean(data.mean(axis=1)**2) / power)
+    return dict(bytes=path.stat().st_size, sha256=digest(path), frames=len(data),
+                lufs=number("I"), rangeLU=number("LRA"), peakDbTP=number("Peak"),
+                foldDb=round(float(fold), 3), correlation=round(float(np.corrcoef(data.T)[0, 1]), 3),
+                dc=round(float(np.max(np.abs(data.mean(axis=0, dtype=np.float64)))), 7))
+
+
+def render(source, out):
+    out = out.resolve()
+    if not out.is_relative_to((ROOT / ".cache").resolve()):
+        raise ValueError("Render to a fresh workspace under .cache")
+    out.mkdir(parents=True, exist_ok=False)
+    report = []
+    for key, recipe in SCORES.items():
+        audio = shape(decode(master(source, recipe)), recipe)
+        path = out / (key + ".mp3")
+        ff("-n", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-",
+           "-map_metadata", "-1", "-codec:a", "libmp3lame", "-b:a", "160k", path, data=audio.tobytes())
+        row = dict(key=key, title=recipe["title"], **measure(path))
+        if len(audio) != row["frames"]:
+            raise ValueError("Check encoder padding and gapless playback")
+        report.append(row)
+        print(row, flush=True)
+    (out / "suites.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--render", type=Path, required=True)
+    parser.add_argument("--source", type=Path, default=ROOT.parents[1] / "outputs" / "score")
+    opts = parser.parse_args()
+    render(opts.source, opts.render)

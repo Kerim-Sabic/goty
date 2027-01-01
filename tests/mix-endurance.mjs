@@ -13,6 +13,11 @@ const out='.cache/quality/amrudin/endurance/'+port+'-'+engine+'-'+Date.now()
 await mkdir(out,{recursive:true})
 console.log(out)
 const worlds=['cloudbreak','petalreach','meridian','emberfall','frostveil','sunken-crown']
+// Recordings keep the real asset names. Only comparisons with fields use the realm:
+// Petalreach alternates its original highwater theme with petalreach after natural
+// completion. pocketbell accompanies Rooms, Duels and Events and belongs to no realm.
+const themes={...Object.fromEntries(worlds.map(w=>[w,w])),highwater:'petalreach'}
+const music=['pocketbell']
 const failed=[]
 // Field rules: takes 0-2 are /fields/<realm>-N, 3-4 are /places/<realm>-N. Entry after a
 // realm change waits 1.2-2.3 s (night 2.4-4 s), a continuing visit 12-23 s (night 20-36 s)
@@ -98,14 +103,16 @@ async function relay(handle){
 }
 
 // Follow start, end and graph release. Keep only weak references to the game's players.
-function observe(worlds){
+function observe({worlds,themes,music}){
   if(!localStorage.getItem('witlands.journey.2'))
     localStorage.setItem('witlands.save.1',JSON.stringify({captured:true,attempts:1,best:60,sound:true,haptics:false}))
   const events=window.historyMix=[]
   const log=(event,data={})=>events.push({event,at:Math.round(performance.now()),...data})
   const short=s=>(s||'').split('/').pop().split('.')[0]
-  const group=(name,loop)=>loop?'bed':worlds.includes(name)?'score':
+  const group=(name,loop)=>loop?'bed':Object.hasOwn(themes,name)?'score':music.includes(name)?'music':
     worlds.some(w=>name.startsWith(w+'-'))?'field':'fx'
+  // The realm a score or field belongs to; none for music and effects.
+  const realmOf=name=>Object.hasOwn(themes,name)?themes[name]:worlds.find(w=>name.startsWith(w+'-')&&/^\d+$/.test(name.slice(w.length+1)))
   const ids=new WeakMap(),refs=[],nodes=new Map()
   const media=HTMLMediaElement.prototype
   const play=media.play
@@ -118,7 +125,7 @@ function observe(worlds){
         this.addEventListener(event,()=>{
           const name=short(this.src)
           // A direct (non WebAudio) field voice starts here; keep its URL and level.
-          const more=event==='playing'?{group:group(name,this.loop),path:this.src&&new URL(this.src).pathname,volume:this.volume}:{}
+          const more=event==='playing'?{group:group(name,this.loop),realm:realmOf(name),path:this.src&&new URL(this.src).pathname,volume:this.volume}:{}
           log(event,{id,name,loop:this.loop,error:this.error?.code,...more})
         })
       }
@@ -168,7 +175,7 @@ function observe(worlds){
       const r=start.apply(this,args)
       const id=++serial, name=window.played.at(-1).name
       const url=urls.get(this.buffer),path=url&&new URL(url).pathname
-      const item={id,name,group:group(name,this.loop),at:performance.now(),duration:this.buffer.duration/this.playbackRate.value,
+      const item={id,name,group:group(name,this.loop),realm:realmOf(name),at:performance.now(),duration:this.buffer.duration/this.playbackRate.value,
         path,folder:path?.split('/').at(-2),chain:graph(this)}
       records.set(this,item)
       nodes.set(id,item)
@@ -190,7 +197,7 @@ function observe(worlds){
       const a=ref.deref()
       if(!a?.getAttribute('src'))continue
       const name=short(a.src)
-      const m={id,name,group:group(name,a.loop),volume:a.volume,time:a.currentTime,error:a.error?.code,paused:a.paused}
+      const m={id,name,group:group(name,a.loop),realm:realmOf(name),volume:a.volume,time:a.currentTime,error:a.error?.code,paused:a.paused}
       allocated.push(m)
       if(!a.paused&&!a.ended&&!a.muted&&!a.error&&a.volume>0&&a.readyState>=2)live.push(m)
     }
@@ -223,7 +230,7 @@ async function scenario(name,exercise){
     return r.continue()
   })
   await p.addInitScript(probe,{record:name==='record'})
-  await p.addInitScript(observe,worlds)
+  await p.addInitScript(observe,{worlds,themes,music})
   const check=(pass,label)=>{
     checks.push({label,pass:!!pass})
     if(!pass){failed.push(name+': '+label);console.log('FAIL',name,label)}
@@ -279,12 +286,12 @@ async function scenario(name,exercise){
   // from before the tap, which any scheduling after the tap can only lengthen.
   const hop=async label=>{
     await p.waitForFunction(()=>readMix().live.some(m=>m.group==='score'))
-    const old=await p.evaluate(()=>readMix().live.find(m=>m.group==='score')?.name)
+    const old=await p.evaluate(()=>readMix().live.find(m=>m.group==='score')?.realm)
     const t0=await p.evaluate(()=>performance.now())
     await tap('next-realm')
-    const realm=await (await p.waitForFunction(old=>{
+    const {realm,theme}=await (await p.waitForFunction(old=>{
       const s=readMix().live.find(m=>m.group==='score')
-      return s&&s.name!==old&&s.name
+      return s&&s.realm!==old&&{realm:s.realm,theme:s.name}
     },old,{timeout:9000})).jsonValue()
     const s=await (await p.waitForFunction(([t0,realm])=>historyMix.find(e=>(e.event==='start'||e.event==='playing')&&e.group==='field'&&
       e.at>t0&&e.name.startsWith(realm+'-')&&/^\d+$/.test(e.name.slice(realm.length+1))),[t0,realm],{timeout:12300})).jsonValue()
@@ -292,7 +299,7 @@ async function scenario(name,exercise){
     const wait=s.at-t0,min=night?RULES.entry.night:RULES.entry.day
     check(wait>=min,label+' '+s.name+' entry '+Math.round(wait)+' ms >= '+min)
     s.folder??=s.path?.split('/').at(-2)
-    shots.push({hop:label,realm,name:s.name,path:s.path,folder:s.folder,entryMs:Math.round(wait),night})
+    shots.push({hop:label,realm,theme,name:s.name,path:s.path,folder:s.folder,entryMs:Math.round(wait),night})
     return s
   }
   try{
@@ -326,20 +333,23 @@ try{
     await settled('initial','bed,score',960)
     const first=await counts()
     shots.push({listeners:first})
-    const seen=new Set()
+    const seen=new Map()
     for(let n=0;n<6;n++){
       const t0=await p.evaluate(()=>performance.now())
       await tap('next-realm')
       const [score]=(await settled('realm '+n,'bed,score',1050)).filter(a=>a.group==='score')
       if(!score)continue
-      seen.add(score.name)
-      await p.waitForFunction(w=>readMix().live.some(m=>m.group==='field'&&m.name.startsWith(w+'-')),score.name,{timeout:12300})
+      const realm=score.realm
+      check(worlds.includes(realm),score.name+' is the score of a realm')
+      seen.set(realm,[...(seen.get(realm)??[]),score.name])
+      await p.waitForFunction(w=>readMix().live.some(m=>m.group==='field'&&m.realm===w),realm,{timeout:12300})
       const events=await p.evaluate(()=>historyMix)
-      const first=fieldStarts(events).find(e=>e.at>t0&&parseTake(e.name)?.realm===score.name)
+      const first=fieldStarts(events).find(e=>e.at>t0&&parseTake(e.name)?.realm===realm)
       const min=nightAt(events,first?.at??Infinity)?RULES.entry.night:RULES.entry.day
-      check(first&&first.at-t0>=min,score.name+' field entry '+Math.round((first?.at??t0)-t0)+' ms >= '+min)
-      const active=await sample(score.name+' field')
-      check(active.filter(m=>m.group==='field').length===1,score.name+' one field')
+      check(first&&first.at-t0>=min,realm+' ('+score.name+') field entry '+Math.round((first?.at??t0)-t0)+' ms >= '+min)
+      const active=await sample(realm+' field')
+      check(active.filter(m=>m.group==='field').length===1,realm+' one field')
+      check(active.filter(m=>m.group==='field').every(m=>m.realm===realm),realm+' field matches its score '+score.name)
       // Fields now enter from 1.2 s, so wait for the score's own second rather than the field's.
       const advanced=await p.waitForFunction(([w,t])=>readMix().live.some(a=>a.name===w&&a.time>t+1),[score.name,score.time],{timeout:4000}).then(()=>true,()=>false)
       check(advanced,score.name+' score advances')
@@ -347,7 +357,8 @@ try{
       await settled('off map '+n,'bed,score',390)
       await tap('tab-Map')
     }
-    check(seen.size===6,'six distinct scores')
+    shots.push({themes:Object.fromEntries(seen)})
+    check(JSON.stringify([...seen.keys()].sort())===JSON.stringify([...worlds].sort()),'scores of all six realms '+JSON.stringify(Object.fromEntries(seen)))
     for(let n=0;n<12;n++)await tap('previous-realm')
     await settled('fast realm switches','bed,score',950)
     for(let n=0;n<3;n++)for(const t of ['Hero','Play','Crew','Map'])await tap('tab-'+t)
