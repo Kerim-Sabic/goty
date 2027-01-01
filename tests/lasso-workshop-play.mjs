@@ -1,14 +1,16 @@
 ﻿import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
-import {chromium} from 'playwright'
+import {chromium,webkit} from 'playwright'
 import {lasso} from '../packages/game-core/lasso.ts'
 import {generateLassoWorkshop,workshopExplanation} from '../packages/game-core/lassoWorkshop.ts'
 
 const base=process.env.GAME_URL
 assert.ok(/^http:\/\/127\.0\.0\.1:\d{1,5}\/$/.test(base)&&new URL(base).href===base)
-const dir='.cache/quality/cipher/workshop/'+new URL(base).port
+const engine=process.env.WORD_BROWSER??'chromium'
+assert(['chromium','webkit'].includes(engine))
+const dir='.cache/quality/cipher/workshop/'+new URL(base).port+'/'+engine
 await mkdir(dir,{recursive:true})
-const browser=await chromium.launch()
+const browser=await ({chromium,webkit})[engine].launch()
 try{
  for(const [locale,width,height] of [['sr',320,568],['en',1280,800],['bs',390,844],['hr',360,640]]){
   if(process.env.LOCALE&&process.env.LOCALE!==locale)continue
@@ -157,6 +159,14 @@ try{
       await press('workshop-exit')
     }else await press('workshop-close')
     await id('workshop-start').waitFor()
+    for(let visit=1;visit<=3;visit++){
+      await press('workshop-start')
+      const back=await open()
+      assert.equal(back.seed,next.seed+visit)
+      await press('workshop-close')
+      await id('workshop-start').waitFor()
+    }
+    console.log(locale,'three returns continued from the retry board')
     assert.deepEqual(await save(),before)
     assert.deepEqual(calls.filter(op=>op!=='hello'),[])
     await p.goto(base+'?game=lasso&mode=endless&difficulty=easy&seed=109&locale='+locale)

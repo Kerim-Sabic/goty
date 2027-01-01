@@ -6,7 +6,8 @@ import {Sky,T,Tap,center,fill,gold,row,useScreen,white} from './ui'
 import {Lockpick,OpeningDials} from './Lockpick'
 import {lockpick,lockpickGlyph,type LockpickMoves} from '../packages/game-core/lockpick'
 import {lockpickOpenings,openingReview} from '../packages/game-core/lockpickStudy'
-import type {Difficulty} from '../packages/game-core/common'
+import type {Locale} from '../packages/game-core/common'
+import type {LockVisit} from './wordPractice'
 
 const latin={
   title:'Prvi potez',pick:'Odaberi prvi pokušaj. Nijedna riječ nije rješenje.',
@@ -29,20 +30,21 @@ const copy={
     tighter:'Твој потез је више сузио избор.',wider:'Други потез би више сузио избор.',same:'Остао би исти број могућих речи.'}
 }
 const mint='#7DEBD4'
-type Props={seed:number,session:number,difficulty?:Difficulty,onExit:()=>void}
+type Props={first:LockVisit,draw:(locale:Locale)=>LockVisit,onExit:()=>void}
 
-export function LockpickStudy({seed,session,difficulty='medium',onExit}:Props){
+export function LockpickStudy({first,draw,onExit}:Props){
+  const difficulty='medium'
   const {w,h,locale,navigationLocale}=useScreen(),l=locale??navigationLocale??'en',c=copy[l]
-  const [index,setIndex]=useState(0)
+  const [{seed,session,index},setVisit]=useState(first)
   const [pick,setPick]=useState<number|null>(null)
   const [result,setResult]=useState<LockpickMoves|null>(null)
   const choices=useMemo(()=>lockpickOpenings(l,difficulty,session,index),[l,difficulty,session,index])
-  const round=useMemo(()=>lockpick.generate((seed+index)>>>0,difficulty,l,'endless'),[seed,index,difficulty,l])
+  const round=useMemo(()=>lockpick.generate(seed,difficulty,l,'endless'),[seed,difficulty,l])
   const review=useMemo(()=>result?openingReview(round,result,choices):null,[round,result,choices])
   const side=w>=550&&h<530,tiny=side&&h<280,short=h<680
   const size=side?(tiny?38:44):Math.min(short?46:58,Math.floor((w-62)/5))
   const next=()=>{
-    setIndex(n=>n+1)
+    setVisit(draw(l))
     setPick(null)
     setResult(null)
   }

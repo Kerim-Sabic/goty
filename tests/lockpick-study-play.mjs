@@ -1,14 +1,16 @@
 ﻿import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
-import {chromium} from 'playwright'
+import {chromium,webkit} from 'playwright'
 import bank from '../content/lockpick/words.json' with {type:'json'}
 import {lockpick,lockpickLetters,lockpickView} from '../packages/game-core/lockpick.ts'
 
 const base=process.env.GAME_URL
 assert.ok(/^http:\/\/127\.0\.0\.1:\d{1,5}\/$/.test(base)&&new URL(base).href===base)
-const dir='.cache/quality/cipher/openings/'+new URL(base).port
+const engine=process.env.WORD_BROWSER??'chromium'
+assert(['chromium','webkit'].includes(engine))
+const dir='.cache/quality/cipher/openings/'+new URL(base).port+'/'+engine
 await mkdir(dir,{recursive:true})
-const browser=await chromium.launch()
+const browser=await ({chromium,webkit})[engine].launch()
 try{
  for(const [locale,width,height] of [['sr',320,568],['en',1280,800],['bs',390,844],['hr',360,640]]){
   if(process.env.LOCALE&&process.env.LOCALE!==locale)continue
@@ -160,6 +162,19 @@ const pool=bank[locale].medium
     assert.ok(first.every(a=>second.every(b=>a.join()!==b.join())))
     await press('opening-exit')
     await id('play-openings').waitFor()
+    const pair=offers=>offers.map(letters=>letters.join('')).sort().join('/')
+    const seen=new Set([pair(first),pair(second)])
+    for(let i=2;i<8;i++){
+      await press('play-openings')
+      await id('opening-pick-0').waitFor()
+      const cards=await Promise.all([0,1].map(async j=>letters(await read('opening-dial-'+j+'-'))))
+      assert(cards.every(c=>c.length===5))
+      seen.add(pair(cards))
+      await press('opening-exit')
+      await id('play-openings').waitFor()
+    }
+    assert.equal(seen.size,8)
+    console.log(locale,'eight different opening pairs including exits and re-entry')
     await press('play-openings')
     await press('opening-pick-1')
     await press('opening-close')

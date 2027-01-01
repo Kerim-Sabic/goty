@@ -47,6 +47,7 @@ import {StaffTrial} from './StaffTrial'
 import {Discovery} from './Discovery'
 import {LassoWorkshop} from './LassoWorkshop'
 import {LockpickStudy} from './LockpickStudy'
+import {wordPractice,type LockVisit} from './wordPractice'
 import {NextFlight} from './NextFlight'
 import {Cluefall} from './Cluefall'
 import {TopGap} from './TopGap'
@@ -331,7 +332,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const flightSeed=useRef(0)
  const discoverySeed=useRef(0)
  const workshopSeed=useRef(0)
- const openingSeed=useRef(0),openingSalt=useRef(0)
+ const practiceDecks=useMemo(()=>wordPractice(),[net.user])
+ const firstLock=useRef<LockVisit|undefined>(undefined)
  const returnPractice=useRef<{route:string,alt:boolean}|undefined>(undefined)
  function openPractice(route:string,alt=false){
    returnPractice.current={route,alt}
@@ -399,13 +401,12 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    if(where==='StaffTrial')pick('scale')
    if(where==='Discovery'||where==='LassoWorkshop'){
      const lasso=where==='LassoWorkshop'
-     const board=lasso?workshopSeed:discoverySeed
-     board.current=Math.floor(Math.random()*0x7fffffff)
+     if(lasso)workshopSeed.current=practiceDecks.workshop(save.locale)
+     else discoverySeed.current=Math.floor(Math.random()*0x7fffffff)
      pick(lasso?'lasso':'scale')
    }
    if(where==='LockpickStudy'){
-     openingSeed.current=Math.floor(Math.random()*0x100000000)
-     openingSalt.current=Math.floor(Math.random()*0x100000000)
+     firstLock.current=practiceDecks.opening(save.locale)
      pick('lockpick')
    }
    if(where==='PrecisionPractice'){
@@ -1156,8 +1157,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     const origin=chart[chart.length-1]?.id.slice('touchdown:'.length)
     return <NextFlight seed={flightSeed.current} origin={origin} locale={save.locale} onExit={()=>go('Play')}/>
   }
-  if(page==='LockpickStudy')return <LockpickStudy seed={openingSeed.current} session={openingSalt.current} onExit={()=>go('Play')}/>
-  if(page==='LassoWorkshop')return <LassoWorkshop seed={workshopSeed.current} onExit={()=>go('Play')}/>
+  if(page==='LockpickStudy'&&firstLock.current)return <LockpickStudy first={firstLock.current} draw={practiceDecks.opening} onExit={()=>go('Play')}/>
+  if(page==='LassoWorkshop')return <LassoWorkshop seed={workshopSeed.current} draw={practiceDecks.workshop} onExit={()=>go('Play')}/>
   if(page==='Discovery')return <Discovery seed={discoverySeed.current} onExit={()=>go('Play')}/>
   if(page==='Play')return <Play {...hub} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
       initialAlt={returnPractice.current?.alt} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v)=>launch(id,mode,v,true)}/>

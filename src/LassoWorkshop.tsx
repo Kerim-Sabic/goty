@@ -86,14 +86,14 @@ function Review({round,pulls,exit,replay}:{round:LassoRound,pulls:number[][],exi
   </LinearGradient>
 }
 
-export function LassoWorkshop({seed,onExit}:{seed:number,onExit:()=>void}){
+export function LassoWorkshop({seed,draw,onExit}:{seed:number,draw:(locale:LassoRound['locale'])=>number,onExit:()=>void}){
   const {locale,navigationLocale}=useScreen(),l=locale??navigationLocale??'en'
   const [deal,setDeal]=useState(seed)
   const [result,setResult]=useState<LassoMoves|null>(null)
   // Reading a catch is part of play. Never start a speed clock in this route.
   const round=useMemo(()=>generateLassoWorkshop(deal,l,true),[deal,l])
   const replay=(next:boolean)=>{
-    if(next)setDeal(n=>n===Number.MAX_SAFE_INTEGER?0:n+1)
+    if(next)setDeal(draw(l))
     setResult(null)
   }
   return <View testID="workshop" {...(Platform.OS==='web'?{dataSet:{workshopSeed:String(deal)}}:{})}
