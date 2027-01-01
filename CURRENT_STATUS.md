@@ -1,5 +1,9 @@
 # Witlands playtest status
 
+## 1 January 2027 · Private Cluefall exercise
+
+[Play three riddles](http://127.0.0.1:8724/?lab=cluefall&seed=0&locale=en) on the development web build. Fourteen objects take turns asking questions. Clues cost points and feedback explains the picture. [Six screenshots](design-log/cluefall/README.md) show rotation and compact layouts. Eight journeys passed in Chromium and WebKit. TypeScript and 82 focused tests passed with isolated PostgreSQL. The deck stays out of ranked play and the stable ZIP.
+
 ## 1 January 2027 · The canal and the weekly calendar
 
 Try Survey → Garden in the [development preview](http://127.0.0.1:8721/). Either pool leads to a full route. The ring marks a safe place to rewind. Finishing the course determines where a decoration floats. [Phone captures](design-log/canal-week/README.md) also show the crowd under missing artwork and the stamp in a new week. The [247 weekly challenges](docs/event-cycle.md) run through 4 January 2032. Previously lost history cannot be reconstructed. The [content check](docs/content-runway.md) flags shortages even in the experimental Daily edition. The object riddle deck remains private.

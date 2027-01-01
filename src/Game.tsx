@@ -48,6 +48,7 @@ import {Discovery} from './Discovery'
 import {LassoWorkshop} from './LassoWorkshop'
 import {LockpickStudy} from './LockpickStudy'
 import {NextFlight} from './NextFlight'
+import {Cluefall} from './Cluefall'
 import {TopGap} from './TopGap'
 import type {GapPrior} from '../packages/game-core/topGap'
 import {startFriend,type FriendOwner} from '../packages/game-core/nobodyFriend'
@@ -178,6 +179,14 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    go(save.started||save.bridge?'Map':'Round')
  }
  const [direct]=useState(()=>url.get('expedition'))
+ const [clues]=useState(()=>{
+   if(url.get('lab')!=='cluefall'||url.has('game')||direct!==null||
+      !['127.0.0.1','localhost','[::1]'].includes(window.location.hostname))return
+   const raw=url.get('seed')??''
+   const seed=/^\d{1,10}$/.test(raw)&&Number(raw)<=0xffffffff?Number(raw):Math.floor(Math.random()*0x100000000)
+   const locale=(['en','bs','hr','sr'] as const).find(l=>l===url.get('locale'))
+   return {seed,locale}
+ })
  const welcome=direct==='1'||direct==='relative'
  const [arrival,arrive]=useState(false)
  const fromGrove=useRef(false)
@@ -199,7 +208,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const activeBattle=!!(review&&net.hello?.siege)
  const [giftCode,gift]=useState<string|undefined>(()=>url.get('gift')?.slice(0,36))
  const [groupCode,group]=useState<string|undefined>(()=>url.get('room')?.slice(0,16))
- const [page,setPage]=useState(url.get('account')==='delete'?'Manage':arrivalToken?'CanalArrival':island?'Visit':giftCode?'Gifts':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':direct==='survey'?'Survey':welcome?save.bridge?'Expedition':'RouteRound':save.started||save.bridge?'Map':'Round')
+ const [page,setPage]=useState(url.get('account')==='delete'?'Manage':arrivalToken?'CanalArrival':island?'Visit':giftCode?'Gifts':url.has('room')?'Rooms':url.has('duel')?'Duels':url.get('game')==='siege'?'SiegeMatch':ticket?'Session':clues?'Cluefall':direct==='survey'?'Survey':welcome?save.bridge?'Expedition':'RouteRound':save.started||save.bridge?'Map':'Round')
  const [intro,first]=useState(!save.started)
  const [round,setRound]=useState<ScaleRound>(()=>scale.generate(0,'easy'))
  const [nonce,rerun]=useState(0)
@@ -677,7 +686,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const phase=useDayPhase()
  const width=availableWidth??screen.w
  const wide=Platform.OS==='web'&&width>=550&&screen.h<530
- const sideControls=wide&&(page==='LastVolley'||page==='Round'||page==='RouteRound'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='Session'&&!!ticket&&
+ const sideControls=wide&&(page==='Cluefall'||page==='LastVolley'||page==='Round'||page==='RouteRound'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='Session'&&!!ticket&&
    ['lockpick','line','touchdown','nobody','top','perfect','lasso','scale'].includes(ticket.id))
  const split=sideControls||wide&&(page==='Map'||page==='Play'||page==='Results'||page==='Verify'||
    page==='Crew'||page==='Capital'||page==='Hero'||page==='Treasure'||page==='PetalWardrobe'||page==='Settings'||page==='Pass'||page==='Shop'||page.startsWith('Shop/'))
@@ -1131,6 +1140,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   </View>
   if(page==='PrecisionPractice')return <PrecisionPractice keyboard={practiceKeyboard} locale={save.locale} back={()=>go('Play')}/>
   if(page==='StaffTrial')return <StaffTrial locale={save.locale} back={()=>go('Play')}/>
+  if(page==='Cluefall'&&clues)return <Cluefall {...clues} locale={clues.locale??save.locale} onExit={()=>{
+    try{window.history.replaceState(null,'',window.location.pathname)}catch{}
+    go(save.started||save.bridge?'Map':'Round')
+  }}/>
   if(page==='TopGap')return <TopGap seed={gapSeed.current} locale={save.locale} prior={lastPair.current} onExit={()=>go('Play')}/>
   if(page==='NextFlight'){
     const chart=save.atlas.filter(card=>card.id.startsWith('touchdown:'))
@@ -1297,7 +1310,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  // A dealt round can continue during a lost heartbeat. Its clock and
  // controls stay exposed. Verify handles any unfinished submission.
  const deferInterruption=net.problem==='Connection interrupted'&&(
-   page==='Session'||page==='LastVolley'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='StaffTrial'||page==='PrecisionPractice'||
+   page==='Session'||page==='Cluefall'||page==='LastVolley'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'||page==='StaffTrial'||page==='PrecisionPractice'||
    page==='Round'||page==='RouteRound'||page==='Survey'&&!challenge||page==='Garden'||page==='Market')
 
  // Keep the gauges, map selection, arrows and main action exposed while a
@@ -1321,7 +1334,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  useLayoutEffect(()=>{
    if(Platform.OS==='web'&&scroller.current)(scroller.current as unknown as HTMLElement).scrollTop=0
  },[page,nonce,h])
- return <Screen.Provider value={{...screen,w,h,dockPosition,connectionHint:signal?translate(save.locale,'Connection interrupted'):undefined,navigationLocale:save.locale,locale:page==='LastVolley'||page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
+ return <Screen.Provider value={{...screen,w,h,dockPosition,connectionHint:signal?translate(save.locale,'Connection interrupted'):undefined,navigationLocale:save.locale,locale:page==='Cluefall'?clues?.locale??save.locale:page==='LastVolley'||page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
   {width>w+24&&<WideSky world={save.world} width={width} height={screen.h} board={w}/>}
   <View ref={scroller} testID="playfield" style={{width:w,alignSelf:'center',height:screen.h,overflow:h>screen.h?'scroll':'hidden',backgroundColor:ink}}>
   <View style={{height:h,overflow:'hidden'}}>{view()}
