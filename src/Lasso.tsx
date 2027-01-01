@@ -346,9 +346,12 @@ const recovery={
   hr:{recall:'Vrati',label:'Vrati zadnji dostupni pokušaj s tri pogotka',swap:'Odaberi uhvaćenu riječ za zamjenu.'},
   sr:{recall:'Врати',label:'Врати последњи доступан покушај са три поготка',swap:'Изабери ухваћену реч за замену.'},
 }
-function Play({round,mode,locale,exit,finish,target,progress,startedAt}:PlayProps<LassoRound,LassoMoves>){
+type LassoProps=PlayProps<LassoRound,LassoMoves>&{workshop?:{
+  title:string,review:string,why:(pulls:number[][],group:number)=>string|undefined
+}}
+function Play({round,mode,locale,exit,finish,target,progress,startedAt,workshop}:LassoProps){
   const {w,h,reduced,large,calm}=useScreen()
-  const c=copy[locale]??copy.en,short=h<750,motion=!reduced,cyrillic=locale==='sr'
+  const c=copy[locale]??copy.en,short=h<750,motion=!reduced&&!(workshop&&calm),cyrillic=locale==='sr'
   const clock=round.timed&&!calm
   const [pulls,setPulls]=useState<number[][]>([])
   const [picked,setPicked]=useState<number[]>([])
@@ -460,6 +463,8 @@ function Play({round,mode,locale,exit,finish,target,progress,startedAt}:PlayProp
     setFrozen(Date.now()-born)
     fx('miss')
     const done=()=>{ended.current=Date.now();setPhase('done')}
+    // A Workshop retry keeps this deal. Leave the unearned rows closed.
+    if(workshop){done();return}
     if(!motion){setShown(open);done();return}
     setPhase('reveal')
     open.forEach((g,k)=>later(()=>{setShown(old=>[...old,g]);fx('object-lands',1+k*.05)},520+k*430))
@@ -657,7 +662,9 @@ function Play({round,mode,locale,exit,finish,target,progress,startedAt}:PlayProp
   const status=revising?action.swap:note?.kind==='won'?c.won:note?.kind==='lost'?c.lost:note?.kind==='right'?c.right(note.name??''):note?.kind==='wrong'?c.wrong:
     note?.kind==='near'?c.near:note?.kind==='repeat'?c.repeat:note?.kind==='four'?c.four:note?.kind==='none'?c.none:
     picked.length?c.count(picked.length):c.hint
-  useEffect(()=>{if(Platform.OS==='ios'&&status.trim())AccessibilityInfo.announceForAccessibility(status)},[status])
+  const why=workshop&&(note?.kind==='right'||note?.kind==='won')?workshop.why(pulls,view.bundled[view.bundled.length-1]):undefined
+  const announcement=why?status+' '+why:status
+  useEffect(()=>{if(Platform.OS==='ios'&&announcement.trim())AccessibilityInfo.announceForAccessibility(announcement)},[announcement])
   const score=lassoScore(round,view,frozen??0)
   const good=note?.kind==='right'||note?.kind==='won'
 
@@ -666,15 +673,17 @@ function Play({round,mode,locale,exit,finish,target,progress,startedAt}:PlayProp
     {side&&<LinearGradient pointerEvents="none" colors={['#294665',navy,ink]} style={{position:'absolute',right:0,top:0,bottom:0,width:dock}}/>}
     <View style={side?{position:'absolute',right:0,top:4,width:dock,gap:5}:undefined}>
     <View style={{...spread,paddingTop:short?2:8,paddingHorizontal:side?6:8,minHeight:top}}>
-      <Back onPress={exit}/>
-      <View accessible accessibilityLabel={c.title+'. '+c.ropes(view.ropes)} testID="lasso-ropes"
+      <Back onPress={exit} testID={workshop?'workshop-close':undefined}/>
+      <View accessible accessibilityLabel={(workshop?.title??c.title)+'. '+c.ropes(view.ropes)} testID="lasso-ropes"
         style={{...(side?center:row),gap:side?0:8,backgroundColor:navy,paddingHorizontal:side?4:12,paddingVertical:4,borderRadius:13,borderWidth:1.5,borderColor:'#FCF4D1'}}>
-        <T title color={gold} size={15} style={{letterSpacing:1.2}}>{c.title}</T>
+        <T title verbatim={!!workshop} color={gold} size={15} style={{letterSpacing:workshop?0:1.2}}>{workshop?.title??c.title}</T>
         <View style={{...row,gap:1}}>
           {Array.from({length:LASSO_ROPES},(_,i)=><Life key={i} spent={i>=view.ropes} motion={motion}/>)}
         </View>
       </View>
-      {calm&&round.timed&&!view.over
+      {workshop?<View style={{...center,backgroundColor:navy,borderRadius:12,padding:6}}>
+        <T title verbatim size={16} color={mint} testID="workshop-count">{view.bundled.length}/4</T>
+      </View>:calm&&round.timed&&!view.over
         ?<View style={{...row,paddingHorizontal:8,paddingVertical:6,borderRadius:12,backgroundColor:navy}}>
           <T title size={15} color={gold}>{({en:'Speed',bs:'Brzina',hr:'Brzina',sr:'Брзина'})[locale]}</T>
         </View>
@@ -717,12 +726,15 @@ function Play({round,mode,locale,exit,finish,target,progress,startedAt}:PlayProp
       </View>
     </View>
 
-    <LinearGradient colors={['#0D203B00','#0D203BF2',ink]} locations={[0,.24,1]} style={side?{position:'absolute',right:0,bottom:0,width:dock,top:calm&&round.timed?112:88,justifyContent:'center',paddingBottom:6,gap:5}:{paddingHorizontal:8,paddingTop:16,paddingBottom:short?8:14,gap:6}}>
+    <LinearGradient colors={['#0D203B00','#0D203BF2',ink]} locations={[0,.24,1]} style={side?{position:'absolute',right:0,bottom:0,width:dock,top:workshop?66:calm&&round.timed?112:88,justifyContent:'center',paddingBottom:6,gap:5}:{paddingHorizontal:8,paddingTop:16,paddingBottom:short?8:14,gap:6}}>
       <View aria-live="polite" style={{minHeight:large?48:40,justifyContent:'center',paddingHorizontal:6,flexGrow:side?1:0}}>
-        <T size={15} color={good?gold:white} lines={side?3:2} testID="lasso-status">{status}</T>
+        {why?<T verbatim size={15} color={gold} testID="workshop-why">{why}</T>
+          :<T size={15} color={good?gold:white} lines={side?3:2} testID="lasso-status">{status}</T>}
       </View>
       <View style={{...row,gap:side?4:8,minHeight:side?54:66,width:side?dock-12:Math.min(w-16,560),alignSelf:'center'}}>
-        {phase==='done'?<>
+        {phase==='done'&&workshop?
+          <CTA label={workshop.review} testID="workshop-review" onPress={leave} size={side?17:22} style={{flex:1,minHeight:side?54:64}}/>
+        :phase==='done'?<>
           <View accessible accessibilityLabel={c.scored(score)} style={{...row,gap:6,paddingHorizontal:6}}>
             <Pic name="icons/medal" size={side?26:38}/>
             <T title size={side?28:40} color={gold} testID="lasso-score" style={{lineHeight:side?42:46}}>{score}</T>
@@ -742,7 +754,7 @@ function Play({round,mode,locale,exit,finish,target,progress,startedAt}:PlayProp
   </View>
 }
 
-export function Lasso(props:PlayProps<LassoRound,LassoMoves>){
+export function Lasso(props:LassoProps){
   const {seed,locale,difficulty,mode,timed}=props.round
   return <Play key={[seed,locale,difficulty,mode,timed].join('/')} {...props}/>
 }

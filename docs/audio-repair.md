@@ -1,14 +1,43 @@
 # Audio repair candidates: 17 DC-offset and hard-start files
 
-Measured on 2027-01-01 with `audio/repair.py` version `2027-01-01.1`. `audio/repair.py` itself never writes a shipped file. Meridian is excluded.
+Measured on 2027-01-01 with `audio/repair.py` version `2027-01-01.2`. `audio/repair.py` itself never writes a shipped file. Meridian is excluded.
 
 ## Run it
 
 ```
-py -3.12 audio/repair.py                  # about 10 s, one ffmpeg at a time
-py -3.12 audio/repair.py --only frostveil
-py -3.12 -m unittest tests/audio-repair.py   # 21 tests, about 38 s
+python -B audio/repair.py                      # about 10 s, one ffmpeg at a time
+python -B audio/repair.py --only frostveil
+python -B -m unittest tests/audio-repair.py -v # 25 tests
 ```
+
+Use Python 3.12 (`py -3.12` on Windows). The [QA prerequisites](environment.md#qa-prerequisites) list NumPy, SciPy and FFmpeg.
+
+### With and without the private masters
+
+The studio takes (`.cache/audio-final/proc`) and the score master (`../../outputs/score`) are private and never in Git. `PrivateInputs` counts what the tests need and classifies it:
+
+| Masters present | Result |
+| --- | --- |
+| None (a clean checkout) | 13 tests run from Git alone. The 12 master comparisons skip with a reason that gives the counts, e.g. `private masters absent: 0 of 101 studio takes …, 0 of 1 score master …`. |
+| All 101 takes and the score master, matching the pinned digests | All 25 run, including the 17 candidates rendered twice and the 96 one-shot rebuilds. |
+| Some but not all | `PrivateInputs` fails and names the missing files. The comparisons are not run. |
+| All, but one differs from the pins | `PrivateInputs` fails with the digest that differs. The rebuilds still run and name every file that no longer reproduces. |
+
+From Git alone the tests check:
+- the shipped SHA-256 of the 9 integrated fixes and of Frostveil against `audio/score.json`;
+- the manifest's 138 rows, sizes, bitrates, rules and sample counts;
+- the builder's offset filter against SciPy, and that its rule is keyed to the two approved masters;
+- the repair filters;
+- the take mapping, and that the score recipe parses;
+- two synthetic end-to-end builds;
+- the classifier itself, on synthetic absent, partial, complete and changed trees.
+
+The pins are one SHA-256 over `<take name> <sha256>` lines in manifest order (`b9c9886f…`, 101 takes) plus the score master (`568408af…`). Update them in `tests/audio-repair.py` only after deliberately replacing a master.
+
+Measured on 2027-01-01 (Windows, Python 3.12.10, NumPy 2.5.5, SciPy 1.18.1, FFmpeg 9.1). The byte-for-byte rebuilds were checked only with this FFmpeg build:
+- Full tree with masters: 25 passed in 53.7 s (55 s wall).
+- Clean scratch snapshot from `git archive HEAD` with no `.cache` and no `outputs`: 13 passed and 12 skipped in 2.2 s.
+- The same snapshot with one synthetic take added: failed as partial, `missing 101 of 102`.
 
 Output goes to `.cache/quality/claude/repair/`, and the tool refuses any folder outside `.cache/quality/claude/`:
 - Candidates, under their shipped paths and names: `assets/audio/…` and `assets/music/frostveil.mp3`.
@@ -84,7 +113,7 @@ Everything above 20 Hz stays the same to better than −90 dB: the impact, its t
    - DC is ≤ 0.00001 per channel, integrated −21.82 LUFS, LRA 15.78 LU, true peak −6.38 dBTP;
    - the sample count is 1,694,400, as before.
 
-The same recipe, with the unchanged master, reproduces the current shipped file byte for byte (`be4dc394…`). `py -3.12 audio/repair.py --only frostveil` produces it in scratch.
+The same recipe, with the unchanged master, reproduces the current shipped file byte for byte (`be4dc394…`). `python -B audio/repair.py --only frostveil` produces it in scratch.
 
 ## Source masters (proven, not assumed)
 
@@ -164,7 +193,7 @@ The same recipe, with the unchanged master, reproduces the current shipped file 
 | 5.283 | hex-under-attack-2, before |
 | 7.376 | hex-under-attack-2, after |
 
-Generate it with `py -3.12 audio/repair.py --only hex-under-attack-1 hex-under-attack-2 --out .cache/quality/claude/repair-hex`.
+Generate it with `python -B audio/repair.py --only hex-under-attack-1 hex-under-attack-2 --out .cache/quality/claude/repair-hex`.
 
 **Full audition of all 17.** `.cache/quality/claude/repair/audition.wav`, as follows. For an integrated file, "original" is the pre-fix release rebuilt from the same master.
 

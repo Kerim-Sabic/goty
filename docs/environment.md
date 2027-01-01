@@ -6,6 +6,20 @@ Use Node 24 and `npm ci`. The postinstall script copies CanvasKit to `public/`. 
 
 The database test harness needs a disposable local PostgreSQL cluster with permission to create test databases and role fixtures. See [server tests](../server/README.md#tests). Use a loopback client config at `.cache/postgres/local.json` and install `pg` next to it. The separate `node tools/save-proof.mjs` expects the scratch database `postgres` at `127.0.0.1:55567`. After shutting the cluster down, archive the config as `stopped.json` so database tests can detect that the fixture is offline. With the cluster restarted, `PLAY_PG` can point to that client config for the server tests. Never use a working project as the fixture.
 
+## QA prerequisites
+
+`npm ci` installs everything `npm test` needs. Several checks under `tests/*.py` run on a separate Python and need public tools that `npm ci` does not install. Install these yourself; the repository pins none of them.
+
+| Tool | Needed by | Measured with |
+| --- | --- | --- |
+| Python 3.12 | all `tests/*.py` and `tools/*.py` | 3.12.10 |
+| NumPy | audio tests (`audio-repair`, `audio-profile`, `score-master`) and several art tests | 2.5.5 |
+| SciPy | `tests/audio-repair.py` (filter reference) | 1.18.1 |
+| Pillow | art tests (`*-art.py`, `launcher-icons.py` and others) | 13.0.0 |
+| FFmpeg with libmp3lame, on `PATH` | audio tests and `audio/repair.py` | 9.1 |
+
+Audio comparisons against private studio takes and score masters skip on a clean checkout and say so with counts. An incomplete or changed set fails. See [audio repair](audio-repair.md#with-and-without-the-private-masters). Byte-for-byte MP3 rebuilds have been confirmed only with the FFmpeg build listed above.
+
 ## Account test without a service
 
 In a fresh PowerShell session with no billing keys, prepare a separate fixture export.

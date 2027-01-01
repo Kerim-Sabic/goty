@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2027-01-01 · Local Workshop and grove
+
+- [Workshop](docs/lasso-workshop.md) in Play → Lasso → Endless has 12 new families. Read the explanation for a catch, revisit your choices, or try the same board again. The next visit to a table brings back all eight words omitted on the preceding visit. The practice is untimed and has no rewards.
+- [The grove](docs/grove-bloom.md) opens a flower when claimed. It persists on return and gives way to the bridge.
+- [Native kits](docs/mobile-kit.md) include the Discovery measurements. Offline verification checks the imports and distinguishes missing private [audio masters](docs/audio-repair.md) from partial or changed inputs.
+
 ## 2027-01-01 · A cue from the keeper
 
 - [Lockmaster and the river otter](docs/lockmaster-echo.md) exchange a glance, jump and nod. The boots stay planted and the held pose, wardrobe links and unlock rules stay the same.

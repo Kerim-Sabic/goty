@@ -190,7 +190,38 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges,home,sho
  </>
 })
 
+// The bamboo lip sits between the two scores on the row behind the grove.
+// Open the petals from the same point after the tile lands. No idle timeline.
+const GroveBloom=React.memo(function GroveBloom({plot,side,open}:{plot:Plot,side:number,open:number}){
+ const size=Math.max(14,Math.min(28,side*.24))
+ const spread=open*open*(3-2*open)
+ const scale=.32+.68*spread
+ return <View testID="grove-bloom" pointerEvents="none" aria-hidden accessibilityElementsHidden
+   importantForAccessibility="no-hide-descendants" style={{position:'absolute',width:size,height:size,
+    left:plot.x-size/2,top:plot.y-(plot.lift??0)-side*.236-size/2,
+    opacity:Math.min(1,open*5),transform:[{translateY:size*(1-scale)*.38},{scale}]}}>
+   <View style={{position:'absolute',width:'86%',height:'56%',top:'45%',left:'7%',borderRadius:size,
+     backgroundColor:'#084D51',transform:[{rotate:'-12deg'}]}}/>
+   {[-2,2,-1,1,0].map(i=><View key={i} style={{...fill,alignItems:'center',
+     transform:[{rotate:(i*(25+47*spread)-9)+'deg'}]}}>
+     <View style={{width:'49%',height:'61%',borderRadius:size*.28,backgroundColor:'#B02759',
+       alignItems:'center'}}>
+      <View style={{width:'91%',height:'86%',borderRadius:size*.25,backgroundColor:'#FFF3D9',
+        alignItems:'center',justifyContent:'flex-end'}}>
+       <View style={{width:'76%',height:'68%',borderRadius:size*.2,backgroundColor:'#FF7989'}}/>
+      </View>
+     </View>
+   </View>)}
+   <View style={{...fill,...center}}>
+    <View style={{...center,width:'38%',height:'38%',borderRadius:size,backgroundColor:'#A63834'}}>
+     <View style={{width:'69%',height:'69%',borderRadius:size,backgroundColor:'#FFDA4E'}}/>
+    </View>
+   </View>
+ </View>
+})
+
 type Props={tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean,allScores?:boolean,route?:number[],children?:React.ReactNode,
+ grovePhase?:number,
  viewport?:(board:React.ReactNode,notice:React.ReactNode)=>React.ReactElement}
 export const MapReady=React.createContext<((value:boolean)=>void)|undefined>(undefined)
 
@@ -223,7 +254,7 @@ function Recorded({notify}:{notify:()=>void}){
  },[notify])
  return null
 }
-function Surface({tiles,side,select,badges=true,allScores=true,route,children,size,manifest,viewport}:Props&{size:string,manifest:string}){
+function Surface({tiles,side,select,badges=true,allScores=true,route,children,size,manifest,viewport,grovePhase}:Props&{size:string,manifest:string}){
  const report=React.useContext(MapReady)
  const [attempt,retry]=React.useReducer(n=>n+1,0)
  const [data,update]=React.useState<{key:string,images?:Sheets}>()
@@ -243,7 +274,7 @@ function Surface({tiles,side,select,badges=true,allScores=true,route,children,si
  const visible=!!images&&drawn===images
  const notify=React.useCallback(()=>mark(images),[images])
  React.useLayoutEffect(()=>{if(visible)report?.(true)},[visible,report])
- const {locale}=useScreen()
+ const {locale,calm,reduced}=useScreen()
  // Keep recovery tied to this exact sheet request, even when the camera moves.
  let notice:React.ReactNode=null
  const failed=data?.key===manifest&&!images
@@ -262,6 +293,8 @@ function Surface({tiles,side,select,badges=true,allScores=true,route,children,si
    </View>
  }
  const home=!!report&&tiles.length===14
+ const grove=home&&grovePhase!=null&&tiles[7].owner!=null&&!tiles[7].cloud?tiles[7]:undefined
+ const open=calm||reduced?1:Math.min(1,((grovePhase??0)-650)/350)
  const contextual=home&&!allScores
  const other=contextual?companion(tiles):undefined
  const layers=[...tiles].sort((a,b)=>a.y-b.y)
@@ -274,6 +307,7 @@ function Surface({tiles,side,select,badges=true,allScores=true,route,children,si
     {images&&<Recorded notify={notify}/>}
    </Canvas>
    {visible&&<>
+   {grove&&open>0&&<GroveBloom plot={grove} side={side} open={open}/>}
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {children}
    {badges&&route?.slice(1).map((id,i)=><Approach key={id} from={tiles[route[i]]} to={tiles[id]} side={side}/>)}

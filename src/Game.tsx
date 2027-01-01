@@ -41,6 +41,7 @@ import {readIsland,heldTiles,islandChallenge,type IslandCard} from '../packages/
 import {Hero,Treasure,Collections,Character,heroPic} from './Lodge'
 import {StaffTrial} from './StaffTrial'
 import {Discovery} from './Discovery'
+import {LassoWorkshop} from './LassoWorkshop'
 import {PrecisionPractice} from './PrecisionPractice'
 import {Play,Results} from './ArcadeHub'
 import {TerraceClock,gameProps} from './ArcadeDisplay'
@@ -288,16 +289,18 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  },[page])
  const practiceKeyboard=useRef(false)
  const discoverySeed=useRef(0)
- const discoveryFocus=useRef(false)
+ const workshopSeed=useRef(0)
+ const returnPractice=useRef<'discovery'|'workshop'|undefined>(undefined)
  const tabFocus=useRef<string|undefined>(undefined)
  useLayoutEffect(()=>{
    const name=tabFocus.current
    tabFocus.current=undefined
    if(Platform.OS==='web'&&name===page){
      document.querySelector<HTMLElement>('[data-testid="tab-'+name+'"]')?.focus({preventScroll:true})
-   }else if(Platform.OS==='web' && page==='Play' && discoveryFocus.current){
-     discoveryFocus.current=false
-     document.querySelector<HTMLElement>('[data-testid="discovery-start"]')?.focus({preventScroll:true})
+   }else if(Platform.OS==='web' && page==='Play' && returnPractice.current){
+     const target=returnPractice.current
+     returnPractice.current=undefined
+     document.querySelector<HTMLElement>('[data-testid="'+target+'-start"]')?.focus({preventScroll:true})
    }else if(Platform.OS==='web' && page==='Play' && practiceKeyboard.current){
      practiceKeyboard.current=false
      document.querySelector<HTMLElement>('[data-testid="precision-entry"]')?.focus()
@@ -308,10 +311,12 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    tabFocus.current=active?.getAttribute('data-testid')==='tab-'+where||
      where==='Map'&&active?.matches('[data-testid="result-return"]:focus-visible')?where:undefined
    if(where==='StaffTrial')pick('scale')
-   if(where==='Discovery'){
-     discoverySeed.current=Math.floor(Math.random()*0x7fffffff)
-     discoveryFocus.current=!!active?.matches(':focus-visible')
-     pick('scale')
+   if(where==='Discovery'||where==='LassoWorkshop'){
+     const lasso=where==='LassoWorkshop'
+     const board=lasso?workshopSeed:discoverySeed
+     board.current=Math.floor(Math.random()*0x7fffffff)
+     returnPractice.current=active?.matches(':focus-visible')?(lasso?'workshop':'discovery'):undefined
+     pick(lasso?'lasso':'scale')
    }
    if(where==='PrecisionPractice'){
      practiceKeyboard.current=Platform.OS==='web' && !!document.activeElement?.matches('[data-testid="precision-entry"]:focus-visible')
@@ -388,7 +393,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(page==='Play'||page==='Hero'||page==='Crew'){go('Map');return true}
      if(page==='PetalWardrobe'){go(petalOrigin.current);return true}
      if(page==='CanalArrival'){closeCanal();return true}
-     if(page==='StaffTrial'||page==='PrecisionPractice'||page==='Discovery'){go('Play');return true}
+     if(page==='StaffTrial'||page==='PrecisionPractice'||page==='Discovery'||page==='LassoWorkshop'){go('Play');return true}
      if(page==='Survey'){leaveSurvey();return true}
      if(page==='Market'){go('Garden');return true}
      if(page==='RouteRound'||page==='Garden'){go('Expedition');return true}
@@ -595,7 +600,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const phase=useDayPhase()
  const width=availableWidth??screen.w
  const wide=Platform.OS==='web'&&width>=550&&screen.h<530
- const sideControls=wide&&(page==='Round'||page==='RouteRound'||page==='Discovery'||page==='Session'&&!!ticket&&
+ const sideControls=wide&&(page==='Round'||page==='RouteRound'||page==='Discovery'||page==='LassoWorkshop'||page==='Session'&&!!ticket&&
    ['lockpick','line','touchdown','nobody','top','perfect','lasso','scale'].includes(ticket.id))
  const split=sideControls||wide&&(page==='Map'||page==='Play'||page==='Results'||page==='Verify'||
    page==='Crew'||page==='Capital'||page==='Hero'||page==='Treasure'||page==='PetalWardrobe'||page==='Settings')
@@ -658,7 +663,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    }
  },[])
  useEffect(()=>{
-   const bed=page==='Round'||page==='RouteRound'||page==='Survey'||page==='StaffTrial'||page==='Discovery'?'land-scale':page==='PrecisionPractice'?'land-perfect':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:phase==='night'?'night':'sky'
+   const bed=page==='Round'||page==='RouteRound'||page==='Survey'||page==='StaffTrial'||page==='Discovery'?'land-scale':page==='LassoWorkshop'?'land-lasso':page==='PrecisionPractice'?'land-perfect':page==='Garden'?'land-line':page==='Session'?'land-'+ticket?.id:phase==='night'?'night':'sky'
    if(!['LiveSiege','SiegeMatch'].includes(page))ambient(bed)
    const sync=()=>{if(page==='Map'||page==='Crew'||page==='Capital')saveJourney(j=>putWorld({...j,save:mirrorRights(j.save,j.save.owned)},current(worldOf(j))))}
    const b=AppState.addEventListener('change',s=>{
@@ -1004,6 +1009,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   </View>
   if(page==='PrecisionPractice')return <PrecisionPractice keyboard={practiceKeyboard} locale={save.locale} back={()=>go('Play')}/>
   if(page==='StaffTrial')return <StaffTrial locale={save.locale} back={()=>go('Play')}/>
+  if(page==='LassoWorkshop')return <LassoWorkshop seed={workshopSeed.current} onExit={()=>go('Play')}/>
   if(page==='Discovery')return <Discovery seed={discoverySeed.current} onExit={()=>go('Play')}/>
   if(page==='Play')return <Play {...hub} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v)=>launch(id,mode,v,true)}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
@@ -1157,7 +1163,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  // A dealt round can continue during a lost heartbeat. Its clock and
  // controls stay exposed. Verify handles any unfinished submission.
  const deferInterruption=net.problem==='Connection interrupted'&&(
-   page==='Session'||page==='Discovery'||page==='StaffTrial'||page==='PrecisionPractice'||
+   page==='Session'||page==='Discovery'||page==='LassoWorkshop'||page==='StaffTrial'||page==='PrecisionPractice'||
    page==='Round'||page==='RouteRound'||page==='Survey'&&!challenge||page==='Garden'||page==='Market')
 
  // Keep the gauges, map selection, arrows and main action exposed while a
@@ -1317,7 +1323,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
   land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':details} primary={atHome&&project?(built(traveller.bridge)===3?words('visit'):words('continue')):atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
   select={p=>{choose(p.id);fx('key-plot')}}
   content={<View style={{...fill,bottom:split?48:0,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(terrainHeight/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[],opacity:1}}>
-   <Island tiles={tiles} allScores={allScores} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('key-plot')}}}>
+   <Island tiles={tiles} allScores={allScores} grovePhase={world===1&&!project?(replay&&captured===7?phase:1150):undefined} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('key-plot')}}}>
     {traveller.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={replay&&(reduced||phase>395)?tiles[captured]:undefined}/>}
     {project&&<View testID="map-crossing" pointerEvents="none" style={{position:'absolute',left:tiles[7].x-side*.426,top:tiles[7].y-side*.486-(tiles[7].lift??0)}}>
      <PetalStage width={side*.852} progress={built(traveller.bridge)} compact finish={traveller.bridge!.finish}/>

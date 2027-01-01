@@ -1,6 +1,17 @@
-"""Tests for audio/repair.py.
+"""Tests for audio/repair.py and the one-shot delivery of audio/build_bank.py.
 
-    py -3.12 -m unittest tests/audio-repair.py -v      (from the game root, about 30 s)
+    python -B -m unittest tests/audio-repair.py -v      (from the game root)
+
+Needs Python 3.12 with NumPy and SciPy, and FFmpeg with libmp3lame on PATH.
+
+Two modes, chosen by what private material is present:
+- git alone (a clean checkout): shipped hashes, the manifest, the filters and synthetic
+  builds are checked; the comparisons against the private studio takes and the score
+  master are skipped, and the skip reason gives the counts.
+- with the private masters (.cache/audio-final/proc and ../../outputs/score): everything,
+  including all 17 candidates rendered twice and the 96 one-shot rebuilds.
+A partial or changed set of masters fails PrivateInputs and names what is missing or
+different; it is never skipped.
 
 Synthetic trees are written under .cache/quality/claude/repair-test/. The real-tree
 test renders all 17 candidates twice into .cache/quality/claude/repair-test/run-*/
@@ -10,6 +21,7 @@ import hashlib
 import importlib.util
 import json
 import subprocess
+import sys
 import unittest
 import wave
 from pathlib import Path
@@ -50,9 +62,60 @@ OFFSET_FIXED = {
 FROSTVEIL_BEFORE = "be4dc3942730dfc356ed92f407ca64fd90363c9d662210a8a833f92a1783b209"
 FROSTVEIL_AFTER = "a84d93f8ee80e4381a4c0ce6efa99373c4d4659b5f664a13524f1a88ec07b020"
 
+# Private inputs, never in Git. The studio takes are pinned as one digest over
+# "<file name> <sha256>" lines in manifest order; the score master by its own digest.
+SCORE_DIR = (ROOT / "../../outputs/score").resolve()
+PINS = {"takes": 101,
+        "takesDigest": "b9c9886f38ec149e8010f4b6f8972f38f84be005b07f30295c5591fd9dbbd9f3",
+        "score": "568408af28782df2c0f260975a73cf5ca94ea5ac344d29c902952ef88617ee08"}
+
 
 def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def needed_takes(root, repairs=None):
+    """Shipped bank files whose studio take the private tests read: every mp3 one-shot in the
+    manifest and every bank repair listed there, in manifest order."""
+    repairs = rp.REPAIRS if repairs is None else repairs
+    rows = [(e, v) for e in json.loads((Path(root) / "audio/manifest.json").read_text(encoding="utf8"))["entries"]
+            for v in e["selected"]]
+    return [f"assets/audio/{v['file']}" for e, v in rows
+            if (not e["loop"] and e["codec"] == "mp3") or f"assets/audio/{v['file']}" in repairs]
+
+
+def private_inputs(root, score_master, pins, repairs=None):
+    """Classify the private masters: absent, partial, drifted or complete, with counts and reasons."""
+    need = needed_takes(root, repairs)
+    found = rp.bank_masters(root)
+    missing = [rel for rel in need if rel not in found]
+    have_score = Path(score_master).is_file()
+    have, total = len(need) - len(missing) + have_score, len(need) + 1
+    info = dict(have=have, total=total, takes=len(need) - len(missing), takesNeeded=len(need),
+                score=have_score, missing=missing + ([] if have_score else [Path(score_master).name]), reasons=[])
+    if have == 0:
+        return dict(info, state="absent")
+    if missing or not have_score:
+        return dict(info, state="partial", reasons=[f"missing {len(info['missing'])} of {total}: "
+                                                     + ", ".join(info["missing"][:8])])
+    digest = hashlib.sha256()
+    for rel in need:
+        digest.update(f"{found[rel].name} {sha(found[rel])}\n".encode())
+    if len(need) != pins["takes"]:
+        info["reasons"].append(f"{len(need)} takes needed, {pins['takes']} pinned")
+    if digest.hexdigest() != pins["takesDigest"]:
+        info["reasons"].append(f"studio takes digest {digest.hexdigest()[:12]} is not the pinned {pins['takesDigest'][:12]}")
+    if sha(score_master) != pins["score"]:
+        info["reasons"].append(f"score master {Path(score_master).name} is not the pinned {pins['score'][:12]}")
+    return dict(info, state="drifted" if info["reasons"] else "complete")
+
+
+INVENTORY = private_inputs(ROOT, SCORE_DIR / rp.score_recipe(ROOT, "frostveil")["take"], PINS)
+# Only a genuinely absent set is skipped. Partial sets skip here but fail PrivateInputs;
+# drifted sets run, so the rebuild tests name the files that changed.
+NO_MASTERS = (f"private masters {INVENTORY['state']}: {INVENTORY['takes']} of {INVENTORY['takesNeeded']} studio takes"
+              f" (.cache/audio-final/proc), {int(INVENTORY['score'])} of 1 score master (../../outputs/score)")
+RUN_PRIVATE = INVENTORY["state"] in ("complete", "drifted")
 
 
 def tone(sec, f, a=.3):
@@ -98,13 +161,79 @@ class Processing(unittest.TestCase):
             rp.scratch_out(ROOT, ROOT / "assets/audio")
         self.assertTrue(str(rp.scratch_out(ROOT, ROOT / ".cache/quality/claude/x")).endswith("x"))
 
-    def test_score_recipe_and_masters_parse_from_the_real_tree(self):
+    def test_score_recipe_and_take_mapping_parse_from_the_real_tree(self):
         r = rp.score_recipe(ROOT, "frostveil")
         self.assertEqual((r["take"], r["gain"], r["length"], r["fadeFromEnd"]),
                          ("music-35.3s-07e85a03eab2.wav", 22.5, 35.3, 3.2))
-        masters = rp.bank_masters(ROOT)
-        self.assertTrue(masters["assets/audio/button-2.mp3"].name == "button-take2.wav")
-        self.assertTrue(masters["assets/audio/dial-turn-2.mp3"].name == "dial-turn-take1.wav")
+        # The take number comes from the manifest, not the variation number.
+        takes = {v["file"]: f"{e['id']}-take{v['take_idx']}.wav"
+                 for e in json.loads((ROOT / "audio/manifest.json").read_text(encoding="utf8"))["entries"]
+                 for v in e["selected"]}
+        self.assertEqual((takes["button-2.mp3"], takes["dial-turn-2.mp3"]), ("button-take2.wav", "dial-turn-take1.wav"))
+        self.assertEqual(len(needed_takes(ROOT)), PINS["takes"])
+
+    def test_shipped_repairs_are_the_approved_release(self):
+        # From Git alone: the integrated fixes are what ships, and the score table agrees.
+        for name, (_, new) in {**INTEGRATED, **OFFSET_FIXED}.items():
+            self.assertEqual(sha(ROOT / "assets/audio" / name), new, name)
+        score = {t["key"]: t for t in json.loads((ROOT / "audio/score.json").read_text(encoding="utf8"))}
+        self.assertEqual(sha(ROOT / "assets/music/frostveil.mp3"), score["frostveil"]["sha256"])
+        self.assertIn(score["frostveil"]["sha256"], (FROSTVEIL_BEFORE, FROSTVEIL_AFTER))
+        self.assertEqual(len(rp.REPAIRS), 17)
+        self.assertTrue(all((ROOT / rel).is_file() for rel in rp.REPAIRS))
+
+
+class PrivateInputs(unittest.TestCase):
+    """The private masters are all present and unchanged, or all absent. Never partly."""
+
+    def test_inventory_is_complete_or_absent(self):
+        print(f"\n{NO_MASTERS}", file=sys.stderr)
+        self.assertIn(INVENTORY["state"], ("absent", "complete"), "; ".join(INVENTORY["reasons"]))
+
+    def tree(self, name, takes, score):
+        tree = SCRATCH / "inventory" / name
+        (tree / "audio").mkdir(parents=True, exist_ok=True)
+        (tree / "audio/manifest.json").write_text(json.dumps({"entries": [
+            {"id": "tick", "loop": False, "codec": "mp3", "selected": [
+                {"file": "tick-0.mp3", "take_idx": 0}, {"file": "tick-1.mp3", "take_idx": 3}]},
+            {"id": "hum", "loop": True, "codec": "wav", "selected": [{"file": "hum-0.wav", "take_idx": 0}]}]}),
+            encoding="utf8")
+        for k in takes:
+            rp.write_wav(tree / f".cache/audio-final/proc/tick-take{k}.wav", tone(.05, 400 + k)[:, None])
+        master = tree / "score/music.wav"
+        if score:
+            rp.write_wav(master, np.c_[tone(.1, 220), tone(.1, 330)])
+        return tree, master
+
+    def test_classifier_absent_partial_complete_and_drifted(self):
+        tree, master = self.tree("absent", [], False)
+        got = private_inputs(tree, master, PINS, repairs={})
+        self.assertEqual((got["state"], got["have"], got["total"]), ("absent", 0, 3))   # loops are not needed
+
+        tree, master = self.tree("partial", [3], False)
+        got = private_inputs(tree, master, PINS, repairs={})
+        self.assertEqual((got["state"], got["have"], got["missing"]), ("partial", 1, ["assets/audio/tick-0.mp3", "music.wav"]))
+        self.assertIn("missing 2 of 3", got["reasons"][0])
+
+        tree, master = self.tree("score-only", [], True)
+        self.assertEqual(private_inputs(tree, master, PINS, repairs={})["state"], "partial")
+
+        tree, master = self.tree("complete", [0, 3], True)
+        d = hashlib.sha256()
+        for k in (0, 3):
+            d.update(f"tick-take{k}.wav {sha(tree / f'.cache/audio-final/proc/tick-take{k}.wav')}\n".encode())
+        pins = {"takes": 2, "takesDigest": d.hexdigest(), "score": sha(master)}
+        got = private_inputs(tree, master, pins, repairs={})
+        self.assertEqual((got["state"], got["have"], got["reasons"]), ("complete", 3, []))
+
+        rp.write_wav(tree / ".cache/audio-final/proc/tick-take3.wav", tone(.05, 999)[:, None])   # a changed take
+        got = private_inputs(tree, master, pins, repairs={})
+        self.assertEqual(got["state"], "drifted")
+        self.assertIn("studio takes digest", got["reasons"][0])
+        self.assertEqual(private_inputs(tree, master, dict(pins, takesDigest=d.hexdigest(), score="0" * 64),
+                                        repairs={})["state"], "drifted")
+        # A bank repair that the manifest lists as a loop still needs its take.
+        self.assertEqual(needed_takes(tree, repairs={"assets/audio/hum-0.wav": None})[-1], "assets/audio/hum-0.wav")
 
 
 class SyntheticTree(unittest.TestCase):
@@ -149,6 +278,7 @@ class SyntheticTree(unittest.TestCase):
         self.assertEqual(rec["samples"][0], rec["samples"][1])
 
 
+@unittest.skipUnless(RUN_PRIVATE, NO_MASTERS)
 class RealTree(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -278,23 +408,27 @@ class RealTree(unittest.TestCase):
 
 
 
-class BankBuilder(unittest.TestCase):
+def load_build_bank():
+    sys.path.insert(0, str(ROOT / "audio"))
+    import build_bank
+    return build_bank
+
+
+@unittest.skipUnless(RUN_PRIVATE, NO_MASTERS)
+class BankRebuild(unittest.TestCase):
     """The one-shot delivery of audio/build_bank.py (approved offset removal, then the pre-echo
     guard), run on every bank one-shot master."""
 
     @classmethod
     def setUpClass(cls):
-        import sys
-        sys.path.insert(0, str(ROOT / "audio"))
-        import build_bank
-        cls.bb = build_bank
+        cls.bb = load_build_bank()
         cls.manifest = json.loads((ROOT / "audio/manifest.json").read_text(encoding="utf8"))
 
     def test_rules_fire_on_exactly_the_approved_files_and_reproduce_the_release(self):
         masters = rp.bank_masters(ROOT)
         out = SCRATCH / "builder"
         out.mkdir(parents=True, exist_ok=True)
-        fired, identical, checked = {}, 0, 0
+        fired, identical, checked, differs = {}, 0, 0, []
         for e in self.manifest["entries"]:
             if e["loop"] or e["codec"] != "mp3":
                 continue
@@ -306,11 +440,27 @@ class BankBuilder(unittest.TestCase):
                 if e["id"] == "cloud-clears":
                     continue  # rebuilt from a separate take set (docs/audio-audit.md), not .cache/audio-final
                 checked += 1
-                identical += sha(dst) == sha(ROOT / "assets/audio" / v["file"])
+                if sha(dst) == sha(ROOT / "assets/audio" / v["file"]):
+                    identical += 1
+                else:
+                    differs.append(v["file"])
         expected = {f: (128, "pre-echo 96->128 kb/s") for f in INTEGRATED}
         expected.update({f: (96, "offset removal 5 Hz") for f in OFFSET_FIXED})
         self.assertEqual(fired, expected)
-        self.assertEqual((checked, identical), (96, 96))
+        self.assertEqual((checked, identical), (96, 96), "not reproduced: " + ", ".join(differs))
+
+
+class BankBuilder(unittest.TestCase):
+    """What of audio/build_bank.py is checkable from Git alone: its filter and the manifest."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.bb = load_build_bank()
+        cls.manifest = json.loads((ROOT / "audio/manifest.json").read_text(encoding="utf8"))
+
+    def test_offset_rule_is_keyed_to_the_two_approved_masters(self):
+        self.assertEqual(sorted(self.bb.OFFSET_FIX.values()), [5.0, 5.0])
+        self.assertEqual(len(self.bb.OFFSET_FIX), len(OFFSET_FIXED))
 
     def test_offset_filter_matches_scipy(self):
         from scipy.signal import butter, sosfiltfilt

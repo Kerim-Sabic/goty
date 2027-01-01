@@ -139,6 +139,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
    {modes.map(k=><Segment key={k} label={cap(k)} testID={'mode-'+k} active={mode===k} onPress={()=>select(k)}
      style={{flex:k==='endless'?1.38:k==='daily'?1.15:k==='duel'?1:.8}}/>)}
  </View>
+ const workshop={en:'Workshop · Practice',bs:'Radionica · Vježba',hr:'Radionica · Vježba',sr:'Радионица · Вежба'}[save.locale]
  const discover={en:'Discovery',bs:'Otkriće',hr:'Otkriće',sr:'Откриће'}[save.locale]
  const roomy=(wide?Math.max(310,w*.49):w)>=(large?485:372)
  const variant=mode==='endless'&&chosen==='scale'?<View style={{...row,alignSelf:'stretch'}}>
@@ -157,7 +158,10 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
           <T verbatim size={compact?15:16} color={accent}>{discover}</T>
         </View>
      </Tap>
-    </View>:mode==='endless'&&chosen==='perfect'?<Tap label={precisionText(save.locale,'title')} verbatim
+    </View>:mode==='endless'&&chosen==='lasso'?<Tap testID="workshop-start" label={workshop} verbatim feedback="review"
+       onPress={()=>go('LassoWorkshop')} style={{...center,minHeight:44}}>
+       <T verbatim size={compact?15:17} color={accent}>{workshop}</T>
+     </Tap>:mode==='endless'&&chosen==='perfect'?<Tap label={precisionText(save.locale,'title')} verbatim
        testID="precision-entry" onPress={()=>go('PrecisionPractice')} style={{...center,minHeight:44}}>
        <View style={{...row,gap:7,justifyContent:'center'}}>
          <Pic name="games/chalk" size={30}/>
