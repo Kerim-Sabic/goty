@@ -13,7 +13,8 @@ import {Pin} from './Pin'
 import {VaultMark} from './ResourceMark'
 import {Back,Tabs} from './Chrome'
 import {SkyWorld} from './Realms'
-import {Tally,Frame} from './Motion'
+import {Frame} from './Motion'
+import {NewFriends,RoundScore} from './Podium'
 import {translate} from './words'
 import {Character,Titlebar,cap,type Hub} from './Lodge'
 import {collections,type Family} from '../packages/game-core/realmWardrobe'
@@ -294,20 +295,22 @@ export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&
  const headingText=plotWin?summary:miss==null?heading+' · '+summary:
    translate(save.locale,heading)+' · '+translate(save.locale,miss+' km')
  const podium=<View style={center}>
-    <T testID="result-verdict" verbatim={miss!=null} color={plotWin?accent:ivory} title size={short?16:19} style={{textShadowColor:ink,textShadowRadius:4,textShadowOffset:{width:0,height:1}}}>{headingText}</T>
+    <View style={{maxWidth:'100%',paddingHorizontal:6,borderRadius:10,backgroundColor:'#0A152BD9'}}>
+     <T testID="result-verdict" verbatim={miss!=null} color={plotWin?accent:ivory} title size={short?16:19}>{headingText}</T>
+    </View>
     <View style={sideBySide?{...row,gap:6}:center}>
     <View style={{width:size,height:size*.87,alignItems:'center'}}>
       <TerraceBase world={save.world} size={size}/>
       <View style={{position:'absolute',width:size*.39,height:size*.079,top:size*.57,borderRadius:size,backgroundColor:'#31182755'}}/>
       <View style={{top:-size*.024}}>
         <Character portrait custom={wornKeeper(save)?.art} role={save.role} skin={save.skin} width={size*.68} cheer={score>=70}/>
-        <Pin save={save} size={Math.round(size*.223)}/>
+        {unlocked.length?<View style={{...fill,bottom:'32%'}}><Pin save={save} size={Math.round(size*.142)}/></View>:
+          <Pin save={save} size={Math.round(size*.223)}/>}
       </View>
+      {!!unlocked.length&&<NewFriends size={size} awards={unlocked}/>}
     </View>
-    <View style={{...row,gap:sideBySide?4:7,paddingLeft:8,paddingRight:sideBySide?9:18,paddingVertical:1,borderRadius:22,backgroundColor:well,borderColor:glint,borderWidth:1,marginTop:sideBySide?0:-size*.088}}>
-     {!sideBySide&&<Pic name="icons/medal" size={short?37:51}/>}
-     <Tally end={score} quiet={ticket.id==='scale'} size={sideBySide?28:wide&&h<275?32:compact?37:short?45:53}/>
-     <T color={slate} size={sideBySide?16:19}>/ 100</T>
+    <View style={{marginTop:sideBySide?0:-size*.088}}>
+     <RoundScore score={score} beside={sideBySide} quiet={ticket.id==='scale'} size={sideBySide?28:wide&&h<275?32:compact?37:short?45:53}/>
     </View>
     </View>
    </View>
