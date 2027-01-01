@@ -53,6 +53,7 @@ import {Siege} from './Siege'
 import {finishRound} from '../packages/game-core/world'
 import {Territory} from './Territory'
 import {Crew} from './Crew'
+import {practiceKey} from './practiceBalance'
 import {translate} from './words'
 import {Duels} from './Duels'
 import {Rooms} from './Rooms'
@@ -74,7 +75,7 @@ import {archiveRound} from '../packages/game-core/plus'
 import {Season} from './Season'
 import {Settings,Store} from './Shop'
 import {Stage as StoreStage} from './StorefrontStage'
-import {type Journey,discoveries,loadJourney,current,newWorld,worldOf,putWorld,local,conclude,dispute,type Pending} from './campaign'
+import {type Journey,discoveries,loadJourney,current,newWorld,worldOf,putWorld,local,crewNames,conclude,dispute,type Pending} from './campaign'
 import {reminder} from './reminder'
 import type {SaveNotice} from './saveSlot'
 import {art} from './art'
@@ -141,7 +142,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [osReduced,reduce]=useState(false)
  const [ticket,enter]=useState<Ticket|undefined>(()=>parseTicket(new URLSearchParams(Platform.OS==='web'?window.location.search:'')))
  const [returnTo,returnAfterSharing]=useState('Results')
- const [result,showResult]=useState<Finished&{priorCollections?:Family[],plot?:number,plotBest?:boolean}>()
+ const [result,showResult]=useState<Finished&{priorCollections?:Family[],plot?:number,plotBest?:boolean,scoutMap?:string}>()
  const url=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
  const [arrivalToken,acceptLink]=useState(()=>crossingToken(url.get('crossing')))
  const [challenge,playCanal]=useState<CrossingChallenge>()
@@ -707,9 +708,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  function join(n:number|null,small=true){
    selectMap(false)
    const reserves={...j.reserves}
-   const slot=(crew:number,small:boolean)=>String(crew)+(small?'-91':'-169')
-   if(j.realm)reserves[slot(j.realm.players[local].crew,j.realm.small)]=j.realm
-   const key=n==null?'':slot(n,small)
+   if(j.realm)reserves[practiceKey(j.realm.players[local].crew,j.realm.small)]=j.realm
+   const key=n==null?'':practiceKey(n,small)
    const realm=n==null?undefined:reserves[key]?current(reserves[key]):newWorld(n,small)
    if(key)delete reserves[key]
    const v={...j,reserves,realm,save:{...save,crew:n},territory:true}
@@ -811,6 +811,11 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const issued=kind==='attack'?attackTicket(w,local,id,w.now):undefined
    session({id:w.tiles[id].game,seed:issued?.seed??seedFor(w.now,id),difficulty:issued?'medium':'hard',locale:save.locale,mode:'war',hex:id,target:issued?(inspectHex(w,w.players[local].crew,id).score??undefined):65},{id,kind,issued})
  }
+ // Use the map at settlement, even if another tab changed local campaigns.
+ function scoutMap(journey:Journey){
+   if(journey.save.crew==null||!journey.realm)return
+   return translate(journey.save.locale,crewNames[journey.save.crew])+' · '+journey.realm.tiles.length
+ }
  // Recalculate a local outcome from the latest profile. A personal round
  // still works in memory if storage is unavailable or a save is incompatible.
  function recordLocal<T extends {journey:Journey}>(play:(base:Journey)=>T){
@@ -847,7 +852,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      r={...r,captured:true}
    }
    marker.current=undefined
-   showResult({...r,plot:id,plotBest,priorCollections:earnedCollections(before.save),newCards:end.journey.save.atlas.length-before.save.atlas.length})
+   showResult({...r,plot:id,plotBest,scoutMap:scoutMap(end.journey),priorCollections:earnedCollections(before.save),newCards:end.journey.save.atlas.length-before.save.atlas.length})
    if(p){
     pending.current=undefined;announce(end.message+' · '+r.score);focus(p.id);runCapture(end.taken)
     fx(end.taken?'camera-out':'miss');setPage('Map')
@@ -903,7 +908,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    lockedRoute.current=piece
    if(settled.taken){track('first_capture',{game:'scale',mode:'endless'});sawCapture.current=true}
    if(stepOf(bridge)===3)track('bridge_completed',{game:'scale',mode:'endless'})
-   showResult({...result,newCards:next.save.atlas.length-before.save.atlas.length})
+   showResult({...result,scoutMap:scoutMap(next),newCards:next.save.atlas.length-before.save.atlas.length})
  }
  function finish(guess:number){
     const now=Date.now()
@@ -919,7 +924,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
       const v=settled.journey
       return {journey:{...v,save:{...v.save,started:base.save.started||win}},taken:settled.taken}
     })
-    setScore(n);showResult({...r,newCards:end.journey.save.atlas.length-before.save.atlas.length})
+    setScore(n);showResult({...r,scoutMap:scoutMap(end.journey),newCards:end.journey.save.atlas.length-before.save.atlas.length})
     if(round.piece>0&&round.piece<6){start(round.piece+1,true);return}
     if(round.piece===6){setPage('Results');return}
     if(win||before.save.started){fx('camera-out');runCapture(end.taken);setPage('Map')}
@@ -1157,7 +1162,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     inventoryRequest.current++;verifiedAt.current=Date.now();priorChoice.current=undefined
     saveJourney(v=>({...v,save:mirrorRights(v.save,ids)}))
   }} focus={page.split('/')[1]}/>
-  if(page==='Crew'||page==='Capital')return <Crew key={page} {...hub} looks={liveRealm?.looks} captures={liveRealm?.captures} state={liveRealm?.world??world} online={net.hello?{
+  if(page==='Crew'||page==='Capital')return <Crew key={page} {...hub} reserves={j.reserves} soloBoard={j.solo} looks={liveRealm?.looks} captures={liveRealm?.captures} state={liveRealm?.world??world} online={net.hello?{
     active:!!liveRealm,joined:!!net.realm,localTest:net.hostedTest,enter:startShared,exit:()=>{selectMap(false);go('War')},
     fair:liveRealm?.fair&&owner?{scope:liveRealm.realm+'-'+owner+'-'+liveRealm.world.start,view:liveRealm.fair,apply:async offer=>{
       if(lock.current)return 'blocked'

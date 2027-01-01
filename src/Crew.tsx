@@ -4,6 +4,8 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {ids,type GameId} from '../packages/game-core/common'
 import {build,buildings,costs,phrases,quickChat,siegePairs,income,type World,type Building} from '../packages/game-core/world'
 import {local,crewNames,current} from './campaign'
+import {practiceBalance,practiceKey} from './practiceBalance'
+import {ResourceMark} from './ResourceMark'
 import {fairView,lightLantern,type FairView} from '../packages/game-core/lanterns'
 import {LanternFair,type FairOperation} from './LanternFair'
 import {Emblem} from './Plus'
@@ -44,7 +46,7 @@ export function Reaction({id,large=false}:{id:number,large?:boolean}){
  const {calm}=useScreen(),t=useTimeline(1000,!calm,large,14)
  return <Frame name={'divine/'+reactions[id]} index={Math.min(11,Math.floor(12*t))} size={large?100:58}/>
 }
-type CrewProps=Hub&{online?:{fair?:{scope:string,view:FairView,apply:FairOperation},localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId,denied:(message:string)=>void)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null,small?:boolean)=>void,capital?:boolean,
+type CrewProps=Hub&{reserves?:Record<string,World>,soloBoard:World,online?:{fair?:{scope:string,view:FairView,apply:FairOperation},localTest:boolean,active:boolean,joined:boolean,enter:(n:number)=>void,exit:()=>void,construct:(b:Building,g:GameId,denied:(message:string)=>void)=>void,chat:(p:typeof phrases[number])=>void},state:World,update:(next:World)=>void,join:(id:number|null,small?:boolean)=>void,capital?:boolean,
  /** From the shared realm: what each name on the map wears, and the last captures with what their captors wore. */
  looks?:Record<string,PublicLook>,captures?:readonly Capture[]}
 const two=(n:number)=>String(n).padStart(2,'0')
@@ -53,7 +55,31 @@ function when(at:number){
  const d=new Date(at),day=d.toDateString()===new Date().toDateString()?'':d.getDate()+'.'+(d.getMonth()+1)+'. '
  return day+two(d.getHours())+':'+two(d.getMinutes())
 }
-export function Crew({save,go,state:w,online,update,join,capital=false,looks,captures}:CrewProps){
+const messages={
+ en:{new:'New',saved:'Saved',kept:'Local · Solo map saved'},
+ bs:{new:'Nova',saved:'Sačuvana',kept:'Lokalno · Solo mapa ostaje'},
+ hr:{new:'Nova',saved:'Spremljena',kept:'Lokalno · Solo karta ostaje'},
+ sr:{new:'Нова',saved:'Сачувана',kept:'Локално · Соло мапа остаје'}
+}
+function amounts(locale:CrewProps['save']['locale'],stock:ReturnType<typeof practiceBalance>){
+ return (['banners','scouts'] as const).map(k=>translate(locale,stock[k]+' '+(stock[k]===1?k.slice(0,-1):k))).join(' · ')
+}
+function Preview({locale,saved,team,small,tight}:{locale:CrewProps['save']['locale'],saved?:World,team:number,small:boolean,tight:boolean}){
+ const stock=practiceBalance(saved,local,Date.now()),v=messages[locale]
+ const state=stock.returning?v.saved:v.new
+ const description=[translate(locale,'Local crew practice · solo map kept'),state,translate(locale,crewNames[team]),
+   translate(locale,(small?'91':'169')+' hexes'),amounts(locale,stock)].join(' · ')
+ return <View testID="crew-preview" accessible accessibilityRole="text" accessibilityLiveRegion="polite"
+   accessibilityLabel={description} style={{...center,gap:tight?0:3}}>
+   <T verbatim size={15} color="#E1ECFA" style={tight?{fontSize:15,lineHeight:18}:undefined}>{v.kept}</T>
+   <View style={{...row,gap:tight?5:7}}>
+    <T verbatim title size={15} color="#83EEDB" style={{flexShrink:1}}>{state}</T>
+    <ResourceMark name="banner" size={tight?18:22}/><T title verbatim size={15} color={white}>{stock.banners}</T>
+    <ResourceMark name="scout" size={tight?18:22}/><T title verbatim size={15} color={white}>{stock.scouts}</T>
+   </View>
+ </View>
+}
+export function Crew({save,go,state:w,online,update,join,capital=false,looks,captures,reserves,soloBoard}:CrewProps){
  const {w:width,h,large}=useScreen()
  const narrow=width<370||large
  const compact=h<710,wide=width>=550&&h<530,tight=wide&&h<280
@@ -129,7 +155,10 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
      <T title color={white} size={17}>{invite}</T>
      <T color="#D9EFFF" size={15}>{online.localTest?'Local multiplayer':'Online'}</T>
     </Tap>:<Option tid="crew-live" tone="blue" label={invite} note={online.localTest?'Local multiplayer':'Online'} icon="icons/crew" action={()=>online.enter(picked)}/>)
- const summary=capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':solo?'Local crew practice · solo map kept':team.members.length+' / '+w.limit+(live?' members':' members · local practice')
+ const summary=solo&&!capital?<Preview locale={save.locale} saved={reserves?.[practiceKey(picked,small)]} team={picked} small={small} tight={tight}/>:
+  <T size={tight?15:compact&&!wide?15:17} style={tight?{lineHeight:20}:undefined} color={capital||wide?gold:'#BDCFE7'}>
+   {capital?team.gold+' gold · +'+income(w,team.id).toFixed(1).replace('.0','')+' / hour':team.members.length+' / '+w.limit+(live?' members':' members · local practice')}
+  </T>
  const slots=<T size={16} color={gold}>{team.buildings.length} / 3 built   {team.buildings.map(cap).join(' · ')}</T>
  const symbol=capital?'realm/'+marks[number]:'realm/'+realms[save.world].page*8
  return <View style={{backgroundColor:navy,flex:1}}>
@@ -148,7 +177,7 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
      <Pin save={save} size={26}/>
     </View>
    </View>
-   <T size={tight?15:17} style={tight?{lineHeight:20}:undefined} color={gold}>{summary}</T>
+   {summary}
    {capital?<>{description}{offer}</>:solo?<>{boardSize}{enlist}</>:<>
     {!tight&&<T title color={white} size={20}>{w.landmark}</T>}
     {campaign}
@@ -163,7 +192,7 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
     </View>
     <View style={compact?{flex:1}:undefined}>
      <T title color={white} size={compact?20:29}>{capital?cap(preview):solo?'Pick a banner':w.landmark}</T>
-     <T color={capital?gold:'#BDCFE7'} size={compact?15:17}>{summary}</T>
+     {summary}
     </View>
    </View>}
    {live&&!capital&&<View testID="crew-members" style={{...row,flexWrap:'wrap',gap:6}}>
@@ -197,6 +226,7 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
     </>}
     {wide&&sharedEntry}
     {(!wide||solo)&&campaign}
+    {!live&&!solo&&<Option tid="crew-solo" label="Return to solo" note={translate(save.locale,'Keep both maps')+' · '+amounts(save.locale,practiceBalance(soloBoard,local,Date.now()))} action={()=>join(null)}/>}
     <Option label="Build at the capital" tid="capital" icon="realm/0" note={team.gold+' gold · '+team.buildings.length+' / 3 slots'} action={()=>go('Capital')}/>
     <Option label="Siege" icon="siege/heavy" note={war?'Saturday flag battle':'Catapult practice · 1v1 or 5v5'} action={()=>go('Siege')}/>
     <Option label="Golden hex" icon="icons/crown" note={'#'+w.golden+' · held '+Math.floor(w.hold[team.id]/60000)+' minutes today'} action={()=>go('Golden')}/>
@@ -232,7 +262,6 @@ export function Crew({save,go,state:w,online,update,join,capital=false,looks,cap
       </View>
      })}
     </View>}
-    {!live&&!solo&&<Option label="Return to solo" note="Keep both maps" action={()=>join(null)}/>}
    </>}
   </ScrollView>
  </View>

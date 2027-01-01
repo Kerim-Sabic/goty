@@ -259,7 +259,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  </View>
 }
 
-export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&{plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{plotBest?:boolean},again:()=>void,share:()=>void}){
+export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&{plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{plotBest?:boolean,scoutMap?:string},again:()=>void,share:()=>void}){
  const {h,w,large}=useScreen(),{ticket,score}=result
  const record=save.stats[ticket.id],xp=record?.xp??0
  const rank=gameRank(xp),i=ranks.indexOf(rank)
@@ -333,7 +333,10 @@ export function Results({save,go,result,again,share,plotAction,unlocked=[]}:Hub&
        <View style={{width:(100*ratio)+'%' as `${number}%`,height:7,backgroundColor:accent,borderRadius:6}}/>
      </View>}
      {!ticket.archive&&!ticket.visit&&!!next&&!compact&&<T verbatim size={15} color={slate}>{translate(save.locale,ranks[i+1])} · {xp} / {next} XP</T>}
-     {ticket.visit?<T size={16} color={accent}>Unranked</T>:ticket.archive?<T size={16} color={accent}>Archive</T>:<T size={compact||large&&(wide?panel:w)<340?15:17} color={accent}>Level {heroLevel(save.xp)}   +{10+Math.ceil(score*.6)} XP   ·   +1 scout</T>}
+     {ticket.visit?<T size={16} color={accent}>Unranked</T>:ticket.archive?<T size={16} color={accent}>Archive</T>:result.scoutMap?<View style={center}>
+       <T testID="crew-scout" verbatim size={compact?15:17} color={accent}>{translate(save.locale,'+1 scout')} → {result.scoutMap}</T>
+       <T verbatim size={15} color={slate}>{translate(save.locale,'Level '+heroLevel(save.xp))}   +{10+Math.ceil(score*.6)} XP</T>
+     </View>:<T size={compact||large&&(wide?panel:w)<340?15:17} color={accent}>Level {heroLevel(save.xp)}   +{10+Math.ceil(score*.6)} XP   ·   +1 scout</T>}
      {!tray&&total}
     </View>
    {!tray&&prizes}
