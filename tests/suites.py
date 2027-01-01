@@ -13,8 +13,8 @@ class SuiteRelease(unittest.TestCase):
     def test_release(self):
         records = json.loads((ROOT / "audio/suites.json").read_text(encoding="utf-8"))
         runtime = (ROOT / "src/score.ts").read_text(encoding="utf-8")
-        self.assertEqual([r["key"] for r in records], ["highwater", "pocketbell", "skypost"])
-        lengths = {"highwater": 104.14, "pocketbell": 83.4, "skypost": 120.56}
+        self.assertEqual([r["key"] for r in records], ["highwater", "pocketbell", "skypost", "watchmaker"])
+        lengths = {"highwater": 104.14, "pocketbell": 83.4, "skypost": 120.56, "watchmaker": 124.35}
         for r in records:
             key = r["key"]
             with self.subTest(piece=key):
@@ -33,6 +33,17 @@ class SuiteRelease(unittest.TestCase):
                 self.assertTrue(8 <= m["rangeLU"] <= 14)
                 for name in ("lufs", "rangeLU", "peakDbTP"):
                     self.assertAlmostEqual(m[name], r[name], delta=.25)
+
+    def test_quiet_answer(self):
+        x = suites.decode(ROOT / "assets/music/watchmaker.mp3")
+
+        def level(a, b):
+            return float((x[suites.sample(a):suites.sample(b)] ** 2).mean())
+
+        # The bow comes forward but the full ensemble still leads.
+        self.assertGreater(level(57, 63), 15 * level(46.5, 47.7))
+        self.assertLess(level(57, 63), .20 * level(65, 72))
+        self.assertGreater(level(122.1, 122.7), 10 * level(123.9, 124.35))
 
     def test_coda(self):
         # The edit lies in the breath before the bells. Protect both the

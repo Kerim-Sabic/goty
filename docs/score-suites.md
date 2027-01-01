@@ -6,11 +6,13 @@
 
 [The Sky Post](../assets/music/skypost.mp3) carries Cloudbreak. Two low harp notes make room for a flute call. Listen for a tap and the lower strings answering around seven seconds. A quieter passage at 42 seconds makes a wide turn into a dance, a breath, and a final exchange between woodwind and bass.
 
-All three pieces are original instrumental Sound generations. The score uses the supplied stereo masters. The game contains the final encodes only. It makes no generation requests. The shorter Petalreach and Cloudbreak pieces remain in rotation.
+[The Watchmaker’s Minute](../assets/music/watchmaker.mp3) opens Meridian with a walking bass, a whistle and the answer of the bellows. The music stops short around 36 seconds. Celesta picks up the clock. Bowed strings carry the line through to a fuller tango at 64 seconds. A brief chirp closes the piece.
+
+All four pieces are original instrumental Sound generations. The score uses the supplied stereo masters. The game contains the final encodes only. It makes no generation requests. The shorter Petalreach, Meridian and Cloudbreak pieces remain in rotation.
 
 ## Timing and listening
 
-The island keeps one playback position across tabs. On a fresh load the first two round counts and later odd counts choose High Water in Petalreach and The Sky Post in Cloudbreak. An established player with an even number of completed rounds starts with the shorter cue. Reaching the end switches the next choice. Leaving the map, returning to it, muting or changing a setting doesn't advance the rotation. The 48-second rest belongs to the island. The social theme keeps an independent position and rest.
+The island keeps one playback position across tabs. On a fresh load the first two round counts and later odd counts choose High Water in Petalreach, The Watchmaker’s Minute in Meridian and The Sky Post in Cloudbreak. An established player with an even number of completed rounds starts with the shorter cue. Reaching the end switches the next choice. Leaving the map, returning to it, muting or changing a setting doesn't advance the rotation. The 48-second rest belongs to the island. The social theme keeps an independent position and rest.
 
 Run `node tests/suite-hold.mjs` with `GAME_URL` set to the exported loopback host, then add `--webkit`. Both use real elapsed time. On 8626 Chromium played 104.14 seconds, then left 48.031 seconds for the environment before starting the original Petalreach track. WebKit reported 104.208 seconds including media padding and a 48.088-second rest. No overlap was observed. The first probe read the ended event after the player had released its source, giving a blank duration. Capturing before the release fixes the measurement.
 
@@ -22,6 +24,12 @@ In a level-matched comparison the more open version gave the flute room to clear
 
 Add `--cloudbreak` to both browser commands. This crosses from the first island to Cloudbreak, visits Hero, returns to the map and lets the recording play through. On 8640 Chromium reported 120.56 seconds of media followed by 48.028 seconds of rest. WebKit measured 120.624 and 48.078 seconds respectively. Each next piece was the short Cloudbreak theme. The adapter test covers the independent positions and rest periods of both islands. Strict autoplay can require another gesture, as observed in the [long listen](suite-play.md).
 
+### The Watchmaker’s Minute
+
+The first mix made the middle sound almost empty. Listening back at higher gain revealed a continuous string part. In the second mix the part rises by 22 dB and returns smoothly to the original balance before the ensemble enters. The last bird call gets 12 dB. The 18 Hz high-pass and 0.56 side multiplier keep the low end and mono fold controlled. Two renders of the final 124.35-second track matched at 2,488,365 bytes, −21.6 LUFS, 11.2 LU range, −6.7 dBTP and −0.55 dB change in mono.
+
+Run the hold checks with `--meridian`. On 8644 Chromium reached the short answer after 48.019 seconds of rest and WebKit after 48.074. Their six-realm tours passed 57 and 56 checks. The controlled adapter starts with the short theme, visits Cloudbreak for 14 seconds during the rest, then interrupts and resumes the long track at 59.75 seconds. The checks also require a return to the shorter theme.
+
 ## Reproduction
 
 The [recipe](../audio/suites.py) identifies each private WAV by size and SHA-256. It trims room tails and removes subsonic energy, uses slow gain rides on phrases and shortens a silent gap ahead of the final bells. Two renders produced the same [release records](../audio/suites.json) and files.
@@ -32,4 +40,4 @@ python -B tests/suites.py
 node --no-warnings --test tests/score-envelope.test.mjs
 ```
 
-The first command needs all three private WAVs and a fresh output location. The other two run on the checked-in game with the normal QA prerequisites. The first two tracks measured −21.6 LUFS integrated. True peaks were −6.0 and −6.6 dBTP, and mono level changes were −0.44 and −0.46 dB. The combined download for those two tracks is 3,753,210 bytes. The media player streams the selected cue. The measurements cover encoded files, browser playback and a controlled native adapter. Phone speakers, native timing and final SDK audio interruptions still need hardware checks.
+The first command needs all four private WAVs and a fresh output location. The other two run on the checked-in game with the normal QA prerequisites. The first two tracks measured −21.6 LUFS integrated. True peaks were −6.0 and −6.6 dBTP, and mono level changes were −0.44 and −0.46 dB. The combined download for those two tracks is 3,753,210 bytes. The media player streams the selected cue. The measurements cover encoded files, browser playback and a controlled native adapter. Phone speakers, native timing and final SDK audio interruptions still need hardware checks.

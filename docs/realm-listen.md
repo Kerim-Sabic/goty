@@ -1,0 +1,24 @@
+# Meridian listening pass
+
+Run against numeric loopback ports from the project root with Playwright Chromium and FFmpeg. Use the folder name printed by the first run as the last argument of the second.
+
+```sh
+node --no-warnings tests/realm-listen.mjs 8643 meridian meridian
+node --no-warnings tests/realm-listen.mjs 8644 meridian watchmaker 8643-1798789750939
+```
+
+For the next island use its realm key and the basename of its first music file. Matching names select the common opening. A different name adds the later passage. Omit the reference for a standalone run. Append `--desktop` or `--mobile` to narrow the run. Move the later actions together with `--section=55.375` for the timing comparison below. The default is 55. Allow 44 seconds of music beyond this point. The test follows playback without seeking. Natural rests need separate coverage.
+
+Each run writes under `.cache/quality/nabke/realm-listen/<port>-<timestamp>/{desktop,mobile}/`. Listen to `mix.wav` at the `at` times in `summary.json`. Use `pos` for the music playhead. The six-second `mono.wav` folds the same samples at `monoAt` to (L+R)/2. `trace.json` contains the trusted inputs, cue starts, media events and block energies.
+
+A silent worklet reads the app's output after gain. The stereo and mono columns compare control RMS with simultaneous music and field RMS in the first 64 ms, rounded to the nearest 512-frame boundary. A negative reading warrants listening before making a masking judgment. The puzzle swoosh, for example, rises after the music fades. No level matching or second media binding. These are English daylight guests in Chromium, desktop mouse 1280×800 and emulated touch 390×844. No device acoustics or native playback measured.
+
+## What to hear
+
+On 8643 the rounded repeating notes give each tap predictable space. On 8644 the opening bass answers the plucks, then yields to the strings and a much livelier dance. Keep the contrast. The first plot pip blends with the bass. On desktop the same `key-plot-2` went from +12.6 to −1.2 dB over the background at music 1.98 s. I could still pick it out. The first 25 seconds from Meridian’s start measured −30.0 LUFS on 8643 and −29.5 LUFS on 8644 on both profiles. The 18 shared actions matched within 9 ms desktop and 22 ms mobile.
+
+- At **62.94–71.54 s** in the new recordings the brief trip away and back and four map clicks cut through the string lift. The common opening zoom-out at music 13.76 s also reads more clearly than on 8643.
+- At **73.89–78.20 s** the first plot change blends into the melody. Hiding scores is easiest to miss. The same `key-toggle-2` at music 69.75–69.78 s measured 6.4 dB below the background on desktop and 7.4 dB below on touch. Listen again to the mobile mono excerpt at 4.87 s. The click survives, close to a musical accent.
+- At **103–107 s** the dive clears space for the two ruler nudges. The music channel was silent for both clicks, then resumed within 15 ms of its prior playhead on all observed returns. Onboarding remained the only saved round. No dropped recording blocks or media stall events in the four original runs or the extra mobile run.
+
+**Timing check.** Repeating 8644 with `--mobile --section=55.375` put the same hide click at music 70.157 s instead of 69.780 s. Its RMS held at −30.73 dBFS while the background fell from −23.29 to −38.34 dBFS. It now reads clearly on its own, also in mono. If refining this, audition a short, shallow music dip only for small controls at loud peaks. Leave the overall level and input timing alone.

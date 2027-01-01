@@ -4,7 +4,9 @@ Measured on 2027-01-01 with `tools/audio-profile.py` version `2027-01-01.1`, and
 
 ## Integrated pass on 1 January
 
-After the [targeted repairs](audio-repair.md) and the new control library, the 281 shipped assets passed the census. There are 138 bank files, 69 contacts, 48 wardrobe sounds, 18 field recordings and 8 music files. No missing or unused references. The figures below describe the earlier snapshots. Review notes remain, including four releases to audition and three near-duplicate comparisons.
+The 297-file release inventory passed `python -B tools/audio-profile.py --check` following the [targeted repairs](audio-repair.md) and [new music](score-suites.md). It contains 138 bank files, 69 contacts, 48 wardrobe sounds, 18 field recordings, 12 place sounds and 12 music files. No missing or unused references. The figures below describe earlier snapshots. Four abrupt releases and three near-duplicate comparisons remain listening notes.
+
+The release test now verifies the music inventory against the exact file names and SHA-256 values recorded in the three music manifests. An earlier eight-track count no longer represented the release. All 55 checks across the profile, repair, mastering and suite tests passed with the private inputs present.
 
 Meridian lost 5.19 dB in mono. The strongest cancelling region sat near 494 Hz with cross-channel phase about −146°. A global width reduction kept the imbalance between the pluck and its reply. The selected pair of [smooth band-limited phase rotations](../audio/score_dsp.py) adjusts both channels symmetrically around that region and its upper partial. The pre-encode tests compared 80°, 108° and 132°. The middle setting preserves more width than 132° while improving the mono reply. After encoding, correlation rose to 0.639 and fold loss was 0.893 dB. Loudness stayed at −21.4 LUFS. The separate Frostveil filter reduced each channel mean below 0.00001.
 
@@ -108,7 +110,7 @@ You need Python with NumPy and SciPy, plus `ffmpeg` and `ffprobe` on the path. O
   - For a signal without a line, with roughly exponential periodogram bins, the odds of the 0 Hz bin exceeding 10× the median are about 2⁻¹⁰.
   - Other `subsonic energy` notes: rope-circle-1 20.5 %, rope-breaks-0 13.8 %, hex-flips-0 9.5 %, camera-dive-2 7.9 %, wall-falls-2 7.6 %, and cloud-clears-0/1/2 5.1–5.7 %.
   - Repairs are not applied here: Frostveil is with the music master owner, and the 9 bank candidates are in `docs/audio-repair.md`.
-- The defect table below is the original census, kept as measured. The current run reports `DC offset` 3 and `mono compatibility` 1 as defects. Its notes include `mean from infrasonic content` 7, `subsonic energy` 11 and `abrupt release` 4 (dial-turn-2 cleared).
+- The defect table below is the original census, kept as measured. The pre-repair run reported `DC offset` 3 and `mono compatibility` 1 as defects. Its notes include `mean from infrasonic content` 7, `subsonic energy` 11 and `abrupt release` 4 (dial-turn-2 cleared).
 
 ## Evidence: defects (`--check` fails on these)
 

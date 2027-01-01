@@ -37,5 +37,18 @@
     "foldDb": -0.767,
     "correlation": 0.688,
     "dc": 5e-07
+  },
+  {
+    "key": "watchmaker",
+    "title": "The Watchmaker\u2019s Minute",
+    "bytes": 2488365,
+    "sha256": "dbc9c566d03ed746ce78061f1cfdfc4532214e19c214b0298571f88d9a1e882f",
+    "frames": 5968800,
+    "lufs": -21.6,
+    "rangeLU": 11.2,
+    "peakDbTP": -6.7,
+    "foldDb": -0.549,
+    "correlation": 0.764,
+    "dc": 6e-07
   }
 ]

@@ -5,6 +5,7 @@
 Synthetic files live only under .cache/quality/claude/audio-profile/test and
 are rebuilt on every run. The last test checks discovery on the real tree.
 """
+import hashlib
 import importlib.util
 import json
 import math
@@ -311,12 +312,29 @@ class RealTree(unittest.TestCase):
     def test_discovery_matches_every_audio_require_in_src(self):
         refs, missing, unreferenced = ap.discover()
         self.assertEqual(missing, [])
-        self.assertGreaterEqual(len(refs), 248)
+        self.assertEqual(unreferenced, [])
         self.assertTrue(all((ROOT / f).is_file() for f in refs))
         fams = {ap.family(f)[0] for f in refs}
-        self.assertTrue({"bank", "contact", "fields", "materials", "music"} <= fams)
-        music = sorted(Path(f).stem for f in refs if ap.family(f)[0] == "music")
-        self.assertEqual(len(music), 8)
+        self.assertEqual(fams, {"bank", "contact", "fields", "places", "materials", "music"})
+        for folder, count in {"bank": 138, "contact": 69, "fields": 18, "places": 12, "materials": 48}.items():
+            self.assertEqual(sum(ap.family(f)[0] == folder for f in refs), count, folder)
+
+        def manifest(name):
+            return json.loads((ROOT / "audio" / (name + ".json")).read_bytes())
+
+        # Check identity as well as cardinality. A duplicate record, stale
+        # master or swapped filename must fail even when totals still agree.
+        cues = manifest("score")
+        themes = manifest("theme")["result"]
+        self.assertEqual((len(cues), len(themes)), (6, 2))
+        tracks = [(r["name"], r["sha256"]) for r in themes]
+        tracks += [(r["key"], r["sha256"]) for r in cues + manifest("suites")]
+        music = sorted(f for f in refs if ap.family(f)[0] == "music")
+        self.assertEqual(music, sorted(f"assets/music/{name}.mp3" for name, _ in tracks))
+        for name, expected in tracks:
+            with self.subTest(name=name):
+                path = ROOT / "assets" / "music" / (name + ".mp3")
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected)
 
     def test_runtime_gains_parse_from_source(self):
         ctx = ap.runtime()

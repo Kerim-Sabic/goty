@@ -6,8 +6,10 @@ import {chromium,webkit} from 'playwright'
 const host=process.env.GAME_URL
 assert.match(host??'',/^http:\/\/127\.0\.0\.1:\d+\/$/)
 const engine=process.argv.includes('--webkit')?webkit:chromium
-const sky=process.argv.includes('--cloudbreak')
-const [first,reply,duration]=sky?['skypost','cloudbreak',120.56]:['highwater','petalreach',104.14]
+const [first,reply,duration,direction]=process.argv.includes('--cloudbreak')
+ ?['skypost','cloudbreak',120.56,'previous-realm']
+ :process.argv.includes('--meridian')?['watchmaker','meridian',124.35,'next-realm']
+ :['highwater','petalreach',104.14]
 const browser=await engine.launch()
 const out='.cache/quality/amrudin/arrivals/'+new URL(host).port+'-'+engine.name()+'-'+Date.now()
 await mkdir(out,{recursive:true})
@@ -43,8 +45,8 @@ try{
  await id('plot-7').waitFor({timeout:12000})
  const playing=name=>page.waitForFunction(name=>phrases.some(e=>e.event==='playing'&&e.name===name),name,{timeout:64000})
  await playing('highwater')
- if(sky){
-   await id('previous-realm').tap()
+ if(direction){
+   await id(direction).tap()
    await playing(first)
  }
  // A navigation action within the island must keep the current melody.
@@ -54,11 +56,11 @@ try{
  await playing(reply)
  const events=await page.evaluate(()=>phrases)
  const played=events.filter(e=>e.name!=='gate'&&e.event==='playing').map(e=>e.name)
- assert.deepEqual(played,sky?['highwater',first,reply]:[first,reply])
+ assert.deepEqual(played,direction?['highwater',first,reply]:[first,reply])
  const cues=events.filter(e=>e.name===first||e.name===reply)
  // The first island can still be fading when the new one starts.
  assert(!events.some(e=>e.event==='error'))
- assert(!cues.some((e,i)=>e.audible>(sky&&i===0?2:1)))
+ assert(!cues.some((e,i)=>e.audible>(direction&&i===0?2:1)))
  const a=cues[0],end=cues.find(e=>e.event==='ended'),b=cues.at(-1)
  assert(Math.abs(end.duration-duration)<.12)
  assert(Math.abs(end.time-end.duration)<.12)
