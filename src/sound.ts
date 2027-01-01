@@ -217,7 +217,7 @@ export function audioForeground(active:boolean){
  syncField()
  if(!active)silence()
 }
-function play(name:string,rate:number,loop=false,step?:number){
+function play(name:string,rate:number,loop=false,step?:number,strength=1){
  const takes=bank[name]
  if(!takes||(!loop&&!audible)||!foreground)return ()=>{}
  const now=performance.now()
@@ -226,7 +226,7 @@ function play(name:string,rate:number,loop=false,step?:number){
  last[name]=now
  const paw=name==='pip-paw'&&step!==undefined?pawMix(step):undefined
  const base=cheers[name]?0.33:name==='rail-tick'&&since<=180?.14:paw?.level??levels[name]??(loop?.56:.87)
- const volume=base*(loop?ambienceGain:effectGain)
+ const volume=base*(loop?ambienceGain:effectGain*strength)
  const slot=name.startsWith('nav-')?'navigation':name
  const repeat=!loop&&/^(rope-knot|rope-circle|line-draws|dial-turn|rail-tick|stretching|score-tick|button|territory-ripple|navigation|pip-paw|water-step)$/.test(slot)
  // A completed stroke cannot continue under the next result. The keyed
@@ -314,11 +314,13 @@ function play(name:string,rate:number,loop=false,step?:number){
    const clip=instant(id)
    if(clip)begin(clip)
    else void buffer(id).then(begin).catch(release)
-   return ()=>{
+   return (settled=false)=>{
      cancelled=true
      if(playing.has(source)){
-       gain.gain.setTargetAtTime(.0001,ac.currentTime,.008)
-       source.stop(ac.currentTime+.035)
+       // At settlement allow the first strike to ring briefly into the count.
+       // Back and replacement sounds still retire in 35 milliseconds.
+       gain.gain.setTargetAtTime(.0001,ac.currentTime,settled?.052:.008)
+       source.stop(ac.currentTime+(settled?.24:.035))
      }
    }
  }
@@ -328,7 +330,7 @@ function play(name:string,rate:number,loop=false,step?:number){
  p.volume=volume;p.loop=loop;p.shouldCorrectPitch=false;p.playbackRate=rate
  if(p.currentTime>0)void p.seekTo(0,0,0).catch(()=>{})
  p.play()
- return ()=>{p.pause();p.loop=false}
+ return ()=>{if(native.get(id)===p){p.pause();p.loop=false}}
 }
 export function ambient(name:string,fast=false){
  requested=name;accelerated=fast
@@ -342,11 +344,19 @@ function syncLoop(){
 }
 let lastHaptic=-Infinity
 export function fx(name='button',rate=1,step?:number){
+  playEffect(name,rate,1,step)
+}
+// A round can retire only its own cue, including a pending decode. Existing
+// fire-and-forget effects keep the same gain, cooldown and haptics.
+export function playEffect(name:string,rate:number,strength:number,step?:number){
  if(!foreground)return
  if(name==='button'&&ctx?.state==='suspended')void ctx.resume().catch(()=>{})
  if(audible&&['score-lands','great-hit','object-lands','bridge-seat','hex-flips','level-up','pin-lands'].includes(name))lowerScore()
- play(name,contact[name]?1:rate*(.96+Math.random()*.08),false,step)
- if(!buzz)return
+ const stop=play(name,contact[name]?1:rate*(.96+Math.random()*.08),false,step,strength)
+ if(buzz)impact(name)
+ return stop
+}
+function impact(name:string){
  const now=performance.now()
  if(now-lastHaptic<55)return
  if(name.startsWith('nav-')){

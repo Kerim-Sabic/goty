@@ -14,6 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import type { PlayProps } from './play'
 import { Back, navy } from './Chrome'
 import { fx } from './sound'
+import { useNudge, useRoundCues } from './roundCues'
 import {
   CTA,
   IconFace,
@@ -524,12 +525,6 @@ function scoreColor(n: number): string {
   return n >= 88 ? '#3BE4B0' : n >= 65 ? gold : '#FF8A75'
 }
 
-function playScoreFx(n: number) {
-  if (n >= 88) fx('great-hit')
-  else if (n >= 60) fx('good-hit')
-  else fx('miss')
-}
-
 function seconds(ms: number, c: Copy) {
   return (ms / 1000).toFixed(2).replace('.', c === COPY.en ? '.' : ',')
 }
@@ -614,6 +609,7 @@ export function practiceFeedback(e: PracticeEvaluation, locale: Locale) {
 
 function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
   const { round, difficulty, locale, exit, finish, variant, target, progress, practice } = props
+  const cues = useRoundCues()
   const single = practice?.retry != null
   const { w, h, reduced, large, calm } = useScreen()
   const c = COPY[locale] ?? COPY.en
@@ -674,12 +670,14 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
     nextEvals[step] = ev
     setMoves(nextMoves)
     setEvals(nextEvals)
-    playScoreFx(ev.score)
+    const click = move.kind === 'angle' ? 1.04 : move.kind === 'slice' ? .9 : move.kind === 'stopwatch' ? 1 : undefined
+    cues.verdict(ev.score >= 88 ? 'great-hit' : ev.score >= 60 ? 'good-hit' : 'miss', click)
     progress?.(nextEvals.filter(Boolean).length)
   }
 
   const advance = () => {
     if (!currentEval || finishedRef.current) return
+    cues.next()
     if (single && practice) {
       finishedRef.current = true
       practice.record(moves[step]!)
@@ -691,7 +689,7 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
       setStep(step + 1)
     } else {
       finishedRef.current = true
-      fx('score-lands')
+      cues.settle()
       const finalMoves = moves as [PerfectMove, PerfectMove, PerfectMove]
       finish({
         tests: finalMoves,
@@ -901,7 +899,7 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
         {currentTest.kind === 'stopwatch' && (
           <StopwatchCraft
             key={`sw-${step}`}
-            blindFinish={Boolean(practice)}
+            onWatchStart={cues.startWatch}
             test={currentTest}
             size={watchSize}
             difficulty={difficulty}
@@ -1009,11 +1007,15 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
 
         <CTA
           testID="perfect-cta"
+          quiet
           size={split ? (large ? 17 : 19) : 24}
           style={split ? { minHeight:52 } : undefined}
           label={ctaLabel}
           disabled={!currentEval && (!ctaState || ctaState.disabled)}
-          onPress={currentEval ? advance : ctaState?.action}
+          onPress={currentEval ? advance : () => {
+            if (currentTest.kind === 'color' && ctaState?.label === c.hideMix) cues.next()
+            ctaState?.action()
+          }}
         />
       </LinearGradient>
     </View>
@@ -1361,7 +1363,7 @@ function CircleCraft({
 
 function StopwatchCraft({
   test,
-  blindFinish,
+  onWatchStart,
   size,
   difficulty,
   evaluation,
@@ -1373,7 +1375,7 @@ function StopwatchCraft({
   onCommit,
 }: {
   test: StopwatchDial
-  blindFinish: boolean
+  onWatchStart: () => void
   size: number
   difficulty: PerfectRound['difficulty']
   evaluation: StopwatchEvaluation | null
@@ -1403,7 +1405,6 @@ function StopwatchCraft({
     const stoppedMs = Math.min(15000, Math.max(100, Math.round(nowMs)))
     setElapsedMs(stoppedMs)
     setPhase('done')
-    fx('dial-locks')
     const move: PerfectMove = { kind: 'stopwatch', stoppedMs }
     const ev = evaluateStopwatch(test, move, difficulty)
     onCommit(move, ev)
@@ -1415,7 +1416,7 @@ function StopwatchCraft({
     lastSecRef.current = 0
     hidRef.current = false
     setPhase('running')
-    fx('dial-locks', 1.15)
+    onWatchStart()
     onHint(dialText(c.holdSteady, test.targetMs, c))
 
     let lastPaint = 0
@@ -1429,7 +1430,7 @@ function StopwatchCraft({
       const sec = Math.floor(ms / 1000)
       if (sec > lastSecRef.current) {
         lastSecRef.current = sec
-        if (!blindFinish || ms < test.hideAfterMs) fx('dial-turn', 0.94 + sec * 0.02)
+        if (ms < test.hideAfterMs) fx('dial-turn', 0.94 + sec * 0.02)
       }
       if (!hidRef.current && ms >= test.hideAfterMs) {
         hidRef.current = true
@@ -1691,7 +1692,6 @@ function SliceCraft({
         return
       }
       lockedRef.current = true
-      fx('dial-locks', 0.9)
       onCommitRef.current(move, ev)
     },
   )
@@ -1915,6 +1915,7 @@ function PigmentSlider({
 
   const {surface:track,pan,cancel} = useAdjustment(updateFromX)
 
+  const nudge = useNudge()
   const pct = clampN((value - min) / (max - min), 0, 1)
   const step = max - min > 120 ? 3 : 2
 
@@ -1933,11 +1934,11 @@ function PigmentSlider({
       >
         {label}
       </Text>
-      <Tap
+      <Tap quiet
         testID={`${testID}-minus`}
         label={minusLabel}
         disabled={disabled}
-        onPress={() => onChange(clampN(value - step, min, max))}
+        onPress={() => { nudge(); onChange(clampN(value - step, min, max)) }}
         style={{
           width: 44,
           height: 44,
@@ -1999,11 +2000,11 @@ function PigmentSlider({
           />
         </View>
       </GestureDetector>
-      <Tap
+      <Tap quiet
         testID={`${testID}-plus`}
         label={plusLabel}
         disabled={disabled}
-        onPress={() => onChange(clampN(value + step, min, max))}
+        onPress={() => { nudge(); onChange(clampN(value + step, min, max)) }}
         style={{
           width: 44,
           height: 44,
@@ -2299,6 +2300,7 @@ function AngleCraft({
   onCta: (s: { label: string; disabled: boolean; action: () => void } | null) => void
   onCommit: (move: PerfectMove, ev: TestEvaluation) => void
 }) {
+  const nudge = useNudge()
   const [angleDeg, setAngleDeg] = useState(test.startDeg)
   const angleRef = useRef(angleDeg)
   angleRef.current = angleDeg
@@ -2339,7 +2341,6 @@ function AngleCraft({
   const lock = () => {
     const move: PerfectMove = { kind: 'angle', angleDeg: angleRef.current }
     const ev = evaluateAngle(test, move, difficulty)
-    fx('dial-locks', 1.04)
     onCommit(move, ev)
   }
 
@@ -2488,10 +2489,10 @@ function AngleCraft({
         </View>
       ) : (
         <View style={{ ...row, gap: 10 }}>
-          <Tap
+          <Tap quiet
             testID="angle-dec"
             label={c.decAngle}
-            onPress={() => setAngleDeg((d) => clampN(d - 1, 1, 179))}
+            onPress={() => { nudge(); setAngleDeg((d) => clampN(d - 1, 1, 179)) }}
             style={{ width: 44, height: 44, ...center }}
           >
             <IconFace size={40}>
@@ -2516,10 +2517,10 @@ function AngleCraft({
               ±1°
             </T>
           </View>
-          <Tap
+          <Tap quiet
             testID="angle-inc"
             label={c.incAngle}
-            onPress={() => setAngleDeg((d) => clampN(d + 1, 1, 179))}
+            onPress={() => { nudge(); setAngleDeg((d) => clampN(d + 1, 1, 179)) }}
             style={{ width: 44, height: 44, ...center }}
           >
             <IconFace size={40}>

@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {Animated,Image,Modal,Platform,Pressable,ScrollView,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {topMark,topName,topScope,topTurns,topValue,type TopMoves,type TopRound,type TopSide,type TopTurn} from '../packages/game-core/top'
+import {useRoundCues} from './roundCues'
 import type {Locale} from '../packages/game-core/common'
 import type {PlayProps} from './play'
 import {ArrowFace,CastingFace,CTA,IconFace,Pic,T,Tap,center,fill,gold,ink,row,spread,useScreen,white} from './ui'
@@ -118,7 +119,8 @@ function Balance({size,locale,turn,reveal,choose}:{
 }
 
 function Play({round,exit,finish,progress,target}:Props){
- const {w,h,tap,large}=useScreen()
+ const {w,h,large}=useScreen()
+ const cues=useRoundCues()
  const {locale,kind}=round,copy=words[locale]
  const [index,advance]=useState(0)
  const [picks,pick]=useState<TopSide[]>([])
@@ -138,10 +140,11 @@ function Play({round,exit,finish,progress,target}:Props){
    revealedAt.current=Date.now()
    pick([...picks,side])
    progress?.(index+1)
-   tap(side===turn.winner?(index===9?'great-hit':'good-hit'):'miss')
+   cues.verdict(side===turn.winner?(index===9?'great-hit':'good-hit'):'miss')
  }
  function next(){
    if(!lock.current||!reveal)return
+   cues.next()
    lock.current=false
    // A rapid Enter can land in the same frame as the pick. Keep the
    // comparison visible for one short beat and accept a single Next.
@@ -299,7 +302,7 @@ function Play({round,exit,finish,progress,target}:Props){
          <T testID="top-feedback" title size={narrow?17:20} style={{lineHeight:23}} color={correct?'#62F6BF':'#FF9789'}>{correct?copy.right+' +10':copy.wrong}</T>
          <T size={15} color={white} style={{lineHeight:19}}>{gapText}</T>
        </View>
-       <Tap face="gold" testID="top-next" label={action} onPress={next} style={{width:cardW,minHeight:58,paddingHorizontal:12}}>
+       <Tap quiet face="gold" testID="top-next" label={action} onPress={next} style={{width:cardW,minHeight:58,paddingHorizontal:12}}>
          <T title color={ink} lines={1} style={{fontSize:Math.min(large?24:22,(cardW-26)/(action.length*.62))}}>{action}</T>
        </Tap>
      </View>:<View style={{...center,height:62,gap:3}}>

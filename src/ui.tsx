@@ -138,8 +138,8 @@ export function Tap({face,onPress,children,style,label,disabled=false,testID,qui
      transform:disabled||still?undefined:[{translateY:shift}]}}>{children}</Animated.View>
   </Pressable>
 }
-export function CTA({label,accessibilityLabel,onPress,disabled,icon,style,testID,size=24}:{label:string,accessibilityLabel?:string,onPress?:()=>void,disabled?:boolean,icon?:string,style?:ViewStyle,testID?:string,size?:number}){
-  return <Tap raised feedback={testID&&/^(shop-action|restore|dominion-bundle)$/.test(testID)?'confirm':undefined} label={accessibilityLabel??label} style={{minHeight:64,...style}} onPress={onPress} disabled={disabled} testID={testID}>
+export function CTA({label,accessibilityLabel,onPress,disabled,icon,style,testID,size=24,quiet}:{quiet?:boolean,label:string,accessibilityLabel?:string,onPress?:()=>void,disabled?:boolean,icon?:string,style?:ViewStyle,testID?:string,size?:number}){
+  return <Tap raised quiet={quiet} feedback={testID&&/^(shop-action|restore|dominion-bundle)$/.test(testID)?'confirm':undefined} label={accessibilityLabel??label} style={{minHeight:64,...style}} onPress={onPress} disabled={disabled} testID={testID}>
     <View style={{...row,paddingVertical:8,paddingHorizontal:24,gap:7,width:'100%'}}>
       {icon&&<Pic name={icon} size={31} style={disabled?{opacity:.65}:undefined}/>}
       <T title size={size} color={disabled?'#193049':ink} style={{flexShrink:1,textShadowColor:disabled?'#B5C7D555':'#FFF3AED9',textShadowOffset:{width:0,height:1.2},textShadowRadius:0}}>{label}</T>
