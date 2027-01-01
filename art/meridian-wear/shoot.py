@@ -76,6 +76,8 @@ def shoot(i,mode):
     from stage import props
     from costumes import dress
     role,sc,rig=prepare(i%4,40)
+    if i==3:
+        sc.render.threads=3
     assert sc.cycles.device=='GPU'
     wardrobe._swap_texture(loom.WORK/f'swatch-{i}.png',1)
     body=props._show_meshes(role,set(),sc)
@@ -84,11 +86,12 @@ def shoot(i,mode):
             obj.hide_render=True
     shop=Workshop(sc,rig)
     dress(shop,i)
+    costume_tracks=len(shop.tracks)
     toy(shop,i)
     sc.render.use_persistent_data=True
-    def pose(j):
+    def pose(j, sample=None):
         f=max(j,0)
-        wardrobe._pose(sc,rig,'Idle' if j<0 else 'Cheer',f)
+        wardrobe._pose(sc,rig,'Idle' if j<0 else 'Cheer',f if sample is None else sample)
         rig.rotation_euler.z=(.18,-.14,-.19,.167,.135,-.16,-.14,.173)[i]*(1-rise(f))
         rig.location.z=.163*rise(f)+.094 if i==3 else 0
         bpy.context.view_layer.update()
@@ -98,12 +101,27 @@ def shoot(i,mode):
     if mode in ('proof','all'):
         pose(-1)
         photo(sc,str(i),0,512,42)
-    for j in range(12) if mode in ('all','cheer') else [6]:
-        pose(j)
-        photo(sc,str(i)+'-cheer',j,256,24)
+    # Fit and expose the original portrait before adding the retractable jack.
+    if i==3:
+        from lift import express
+        pose=express(shop,body,pose,costume_tracks)
+    dest=ROOT/'.cache/quality/mesa/lift-keeper' if mode=='stage-lift' else loom.WORK
+    if mode=='stage-lift':
+        dest.mkdir(parents=True,exist_ok=True)
+    previous=loom.WORK
+    try:
+        loom.WORK=dest
+        for j in range(12) if mode in ('all','cheer','stage-lift') else [6]:
+            pose(j)
+            photo(sc,str(i)+'-cheer',j,256,24)
+    finally:
+        loom.WORK=previous
 
 if __name__=='__main__':
     mode,*ids=sys.argv[sys.argv.index('--')+1:]
-    assert mode in ('all','proof','cheer','pet')
+    if mode=='stage-lift':
+        assert not ids
+        ids=['3']
+    assert mode in ('all','proof','cheer','pet','stage-lift')
     for i in map(int,ids or range(8)):
         shoot(i,mode)
