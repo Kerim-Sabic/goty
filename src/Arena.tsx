@@ -2,7 +2,7 @@ import React,{memo,useEffect,useRef,useState} from 'react'
 import {Animated,Easing,Dimensions,Keyboard,Platform,TextInput,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import type {Locale} from '../packages/game-core/common'
-import {ArrowFace,IconFace,T,Pic,Tap,CTA,fill,center,row,spread,useScreen,gold,ink,white} from './ui'
+import {ArrowFace,IconFace,T,Pic,Tap,CTA,Screen,fill,center,row,spread,useScreen,gold,ink,white} from './ui'
 
 const audience:number[][]=require('../assets/grandstand/seats.json')
 type Patch={id:number,x:number,y:number,w:number,h:number,atlas:number[],rank:number}
@@ -136,7 +136,7 @@ function Marquee({text,color,width,compact=false,room}:{text:string,color:string
  const {lines,font}=fitSign(text,width,compact,large,room)
  // One line to spare beside the clock, where a wide line may still wrap.
  return <T testID="arena-marquee" title lines={compact?lines.length+1:Math.max(2,lines.length)} color={color}
-    style={{fontSize:font,lineHeight:Math.ceil(font*1.07),letterSpacing:-font*.028,
+    style={{fontSize:font,lineHeight:Math.ceil(font*(compact?1.2:1.07)),letterSpacing:-font*.028,
     textShadowColor:ink,textShadowRadius:2,textShadowOffset:{width:0,height:2}}}>{lines.join('\n')}</T>
 }
 
@@ -184,7 +184,7 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
  },[t,reduced,n,reveal,noAnswer])
 
  const compact=height<390
- const hintHeight=feedback?48:reveal&&answer&&answer.length>20?large?72:60:44
+ const hintHeight=feedback?48:reveal&&answer&&answer.length>20?(large?72:60):44
  const scene=Math.min(w,Math.max(0,(height-hintHeight)/1.218))
  const banner=noAnswer?copy[noAnswer]:reveal?(n?handText(shown,locale):copy.zero):question
  const badge=reveal?'+'+(noAnswer?0:100-n):calm?copy.calm:clock
@@ -194,10 +194,10 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
  </View>
  // A short reveal keeps the lit sign beside the score. Crop the original
  // grandstand precisely around the bulbs so the image stays in proportion.
- const mini=compact&&reveal&&height>=190?Math.min(w-102,260):0
+ const mini=compact&&reveal&&height>=190&&w>=300?Math.min(w-102,260):0
  // Beside the clock the sign is as tall as its lines, and the stand below gives way.
  const asked=compact&&!mini?fitSign(banner,w-112,true,large):null
- const signHeight=mini?Math.ceil(mini*.291):asked?Math.max(50,asked.lines.length*Math.ceil(asked.font*1.07)+6):50
+ const signHeight=mini?Math.ceil(mini*.291):asked?Math.max(50,asked.lines.length*Math.ceil(asked.font*1.2)+6):50
  const sign=compact?<View style={{...row,paddingHorizontal:10,gap:7,minHeight:signHeight}}>
     {mini?<View style={{...center,width:mini,height:signHeight,overflow:'hidden',borderRadius:6}}>
       <Pic name="grandstand/arena" size={mini} style={{position:'absolute',height:mini*1.5,top:-mini*.096}}/>
@@ -248,34 +248,58 @@ function Stage({height,day=false,locale='en',question,clock,info,hands,noAnswer,
 }
 
 export function Arena({children,points,round,exit,active=true,...props}:ArenaProps){
- const {w,h,large}=useScreen()
+ const screen=useScreen(),{h,large}=screen
  const height=useArenaHeight(h)
+ const split=screen.w>=550&&height<530
+ const panel=split?Math.max(302,Math.min(430,Math.round(screen.w*.54))):screen.w
+ const w=split?screen.w-panel:screen.w
+ const reveal=props.hands!==undefined||!!props.noAnswer
  const copy=words[props.locale??'en']
  const compact=height<500
  const header=compact?46:height<735?56:height<800?62:74
  const [footer,setFooter]=useState(0)
- const stageHeight=Math.max(52,height-header-(footer||146))
+ const stageHeight=split?height-header:Math.max(52,height-header-(footer||146))
+ // A short keyboard viewport can linger beyond submission. Keep the
+ // accepted answer above a scrollable list and the action within reach.
+ const tight=!split&&height<310
+ const reserve=tight?106:large?114:108
+ const limit=!split&&reveal?Math.max(108,height-header-reserve):undefined
  // A long answer needs the width usually occupied by the estimate link.
  const wideAnswer=(props.answer?.length??0)*(large?14:12)>w-158
- const headerInfo=!!props.info&&(stageHeight<165||!!props.feedback||wideAnswer)
- return <View testID="arena" style={{height,backgroundColor:dark}}>
-   <View style={{...spread,paddingTop:compact?0:4,paddingHorizontal:10,height:header}}>
-     <Tap label={copy.back} testID="nobody-exit" onPress={exit} style={{...center,width:44,height:44}}><ArrowFace/></Tap>
-     <View style={{...center,flex:1,paddingHorizontal:4}}>
-      {!compact&&(!headerInfo||w>=360)&&<T title color={white} lines={1} size={w<355&&large?16:w<360||large?18:22}>{copy.title}</T>}
-      <T color={gold} lines={1} size={15}>{round}</T>
+ const headerInfo=!!props.info&&(split||stageHeight<165||!!props.feedback||wideAnswer)
+ return <View testID="arena" style={{height,backgroundColor:dark,flexDirection:split?'row':'column'}}>
+   <View style={{width:w,flex:1}}>
+     <View style={{...spread,paddingTop:compact?0:4,paddingHorizontal:10,height:header}}>
+       <Tap label={copy.back} testID="nobody-exit" onPress={exit} style={{...center,width:44,height:44}}><ArrowFace/></Tap>
+       <View style={{...center,flex:1,paddingHorizontal:4}}>
+        {!compact&&(!headerInfo||w>=360)&&<T title color={white} lines={1} size={w<355&&large?16:w<360||large?18:22}>{copy.title}</T>}
+        <T testID="nobody-round" color={gold} lines={split?2:1} size={15}
+          style={split&&w<320?{fontSize:15,lineHeight:18}:undefined}>{split?round.replace('  ','\n'):round}</T>
+       </View>
+       {headerInfo&&<Tap quiet testID="nobody-info" label={copy.info} onPress={props.info} style={{...center,width:44,height:44}}>
+         <IconFace size={38}><T title size={16} color={white} style={{fontSize:16,lineHeight:18}}>i</T></IconFace>
+       </Tap>}
+       <View style={{...row,minWidth:48}}><Pic name="icons/medal" size={27}/><T testID="arena-score" title size={w<355?16:18} color={white}>{points}</T></View>
      </View>
-     {headerInfo&&<Tap quiet testID="nobody-info" label={copy.info} onPress={props.info} style={{...center,width:44,height:44}}>
-       <IconFace size={38}><T title size={16} color={white} style={{fontSize:16,lineHeight:18}}>i</T></IconFace>
-     </Tap>}
-     <View style={{...row,minWidth:48}}><Pic name="icons/medal" size={27}/><T testID="arena-score" title size={w<355?16:18} color={white}>{points}</T></View>
-   </View>
-   <View style={{flex:1,overflow:'hidden'}}>
-     <Stage {...props} info={headerInfo?undefined:props.info} height={stageHeight}/>
+     <View style={{flex:1,overflow:'hidden'}}>
+       <Screen.Provider value={split?{...screen,w}:screen}>
+        <Stage {...props} feedback={split?undefined:props.feedback} info={headerInfo?undefined:props.info} height={stageHeight}/>
+       </Screen.Provider>
+     </View>
    </View>
    <View onLayout={event=>setFooter(event.nativeEvent.layout.height)}
-    style={{paddingHorizontal:w<355?12:18,paddingTop:compact?4:7,paddingBottom:compact?6:height<740?10:16,gap:compact?6:10}} pointerEvents={active?'auto':'none'}>
-    {children}
+    style={{width:panel,maxHeight:limit,justifyContent:'center',backgroundColor:split?'#0E2541':dark,
+      paddingHorizontal:panel<355?12:18,paddingTop:tight?2:compact?4:7,
+      paddingBottom:tight?4:compact?6:height<740?10:16,gap:tight?4:compact?6:10}} pointerEvents={active?'auto':'none'}>
+    <Screen.Provider value={{...screen,w:panel,h:height}}>
+      {split&&!reveal&&<>
+        <T title color={white} size={19} lines={1}>{copy.title}</T>
+        <View style={{...row,minHeight:55}}>
+          {props.feedback??<T size={15} color={gold}>{copy.hint}</T>}
+        </View>
+      </>}
+      {children}
+    </Screen.Provider>
    </View>
  </View>
 }

@@ -72,20 +72,26 @@ function About({strings:s,sample,clock,close}:{strings:Strings,sample:number,clo
 
 function Missed({result,s,locale}:{result:NobodyResult,s:Strings,locale:NobodyRound['locale']}){
  const {w,h,large}=useScreen()
- const compact=h<735
- return <View testID="nobody-missed">
+ const compact=h<735,short=h<440
+ return <ScrollView testID="nobody-missed" style={{flexGrow:0,flexShrink:1}} keyboardShouldPersistTaps="handled">
    <View style={{...spread,paddingHorizontal:7,paddingBottom:4}}>
     <T size={compact?16:18} title color={white}>{s.missed}</T>
     <Pic name="icons/hand" size={20}/>
    </View>
    {result.missed.map(({qid,name,hands},i)=>
-    <View accessible accessibilityLabel={name+', '+handText(hands,locale)} key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:9,gap:14,borderRadius:7,
+    <View accessible accessibilityLabel={name+', '+handText(hands,locale)} key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:short?5:9,gap:short?7:14,borderRadius:7,
      minHeight:compact?20:23,backgroundColor:i%2===0?'#112E50':'transparent'}}>
       <T size={compact||name.length>32?15:16} color="#E3EFFF" lines={2}
-         style={{flexShrink:1,...(w<355&&large&&name.length>24?{fontSize:16}:{}),textAlign:'left',lineHeight:large?23:compact?19:21}}>{name}</T>
+         style={{flexShrink:1,...(w<355&&large&&name.length>24?{fontSize:short?15.5:16}:{}),textAlign:'left',lineHeight:short?21:large?23:compact?19:21}}>{name}</T>
       <T title color={hands?white:gold} size={w<360?15:16}>{hands}</T>
     </View>)}
- </View>
+ </ScrollView>
+}
+
+function Advance({label,disabled,onPress}:{label:string,disabled:boolean,onPress:()=>void}){
+ const tight=useScreen().h<310
+ return <CTA label={label} testID="nobody-next" disabled={disabled} onPress={onPress}
+    style={tight?{minHeight:48}:undefined} size={tight?19:24}/>
 }
 
 function Play({round,report,progress,variant,exit,finish}:Props){
@@ -197,7 +203,7 @@ function Play({round,report,progress,variant,exit,finish}:Props){
     <T title color={white} size={15} lines={1} style={w<360&&large?{fontSize:15}:undefined}>{s.flag}</T>
  </Tap>:undefined
  const feedback=!!miss&&!result?<View accessibilityLiveRegion="polite" aria-live="polite" style={{...row,gap:7,flex:1}}>
-   <T color="#FFC5B7" size={15} lines={2} style={{flexShrink:1}}>{flagged?s.flagged:s.try+(calm?'':'  −2s')}</T>
+   <T testID="nobody-retry-hint" color="#FFC5B7" size={15} lines={3} style={{flexShrink:1}}>{flagged?s.flagged:s.try+(calm?'':w<355||w>=550?'\n−2s':' −2s')}</T>
    {flag}
  </View>:undefined
  const answer=result?.pick?(result.corrected?s.corrected+' · ':'')+result.pick.name:s.miss
@@ -209,7 +215,7 @@ function Play({round,report,progress,variant,exit,finish}:Props){
     dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
     announce={result?[answer,result.pick&&handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
     {result?<><Missed result={result} s={s} locale={locale}/>
-     <CTA label={index===ids.length-1?s.done:s.next} testID="nobody-next" disabled={!canAdvance} onPress={next}/>
+     <Advance label={index===ids.length-1?s.done:s.next} disabled={!canAdvance} onPress={next}/>
     </>:<AnswerEntry text={text} onText={change} onSubmit={submit} label={s.submit} placeholder={s.answer}
        skip={s.pass} onSkip={calm?pass:undefined}/>}
   </Arena>

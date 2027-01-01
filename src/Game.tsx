@@ -577,7 +577,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const phase=useDayPhase()
  const width=availableWidth??screen.w
  const wide=Platform.OS==='web'&&width>=550&&screen.h<530
- const sideControls=wide&&page==='Session'&&(ticket?.id==='lockpick'||ticket?.id==='line'||ticket?.id==='touchdown')
+ const sideControls=wide&&page==='Session'&&(ticket?.id==='lockpick'||ticket?.id==='line'||ticket?.id==='touchdown'||ticket?.id==='nobody')
  const split=sideControls||wide&&page==='Map'&&!j.territory
  const w=split?Math.min(width,990):screen.w
  // Leave visual-viewport resizing to the text entry game. Other portrait
@@ -1125,16 +1125,16 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     play={(n,id,from)=>{choosePlot(n);origin.current=from;marker.current=n;session({id,mode:'endless',difficulty:'easy',locale:save.locale,seed:seedFor(Date.now(),n),target:frontierScore(n,j.preview)})}}/>
  }
  const scroller=useRef<React.ComponentRef<typeof View>>(null)
- // Connectivity reports belong on menus. Local boards work offline and
- // their exit control, clock and instructions must remain unobstructed.
- const offlinePractice=net.problem==='Connection interrupted'&&(
-   page==='Session'&&ticket?.mode==='endless'&&!ticket.key||
+ // A dealt round can continue during a lost heartbeat. Its clock and
+ // controls stay exposed. Verify handles any unfinished submission.
+ const deferInterruption=net.problem==='Connection interrupted'&&(
+   page==='Session'||
    page==='Round'||page==='RouteRound'||page==='Survey'&&!challenge||page==='Garden'||page==='Market')
 
  // Keep the gauges, map selection, arrows and main action exposed while a
  // stale connection is announced. Dismiss or reconnect to see the title.
  const inTitle=page==='Map'&&net.problem==='Connection interrupted'
- const networkBanner=net.problem!==''&&page!=='Verify'&&!offlinePractice?
+ const networkBanner=net.problem!==''&&page!=='Verify'&&!deferInterruption?
    <Tap testID="network-notice" verbatim label={translate(save.locale,net.problem)+' · '+translate(save.locale,'Dismiss')}
      onPress={()=>net.warn('')} style={{...center,backgroundColor:navy,borderColor:gold,borderWidth:1,borderRadius:12,
        ...(inTitle?{flex:1,paddingHorizontal:5}:{position:'absolute',top:8,alignSelf:'center',padding:12})}}>
