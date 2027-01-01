@@ -75,7 +75,7 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
  const [role,choose]=useState(save.role),[preview,wear]=useState<HeroChoice>(),[pose,cheer]=useState(0)
  const compact=h<690&&!picking,wide=compact&&w>=550&&h<530
  const size=wide?Math.min(w*.27,h-152):Math.min(w*.69,h*(picking?.35:compact?.20:.274))
- const coin=wide?Math.min(w*.114,h*.224,81):w*.18
+ const coin=wide?Math.min(w*.114,h*.205,81):w*.18
  const monthly=wearableMonths(save,role)
  const looks=[0,1,2,3,4,...monthly,...(save.owned.includes('starter')?[17]:[])]
  const keeper=wornKeeper(save)
@@ -121,13 +121,18 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
  const detail=<View accessibilityLiveRegion="polite" style={{flex:wide?undefined:1,width:wide?'100%':undefined}}><T color={white} title size={wide?16:compact?20:24}>{wearing?wearing.name[save.locale]:skin===17?'First Flight':outfits[skin]??monthlyNames[skin-5]}</T>
    <T color={gold} size={15}>{equipped?'Equipped':owned?'In wardrobe':skin===4?'Shop exclusive':'Earned in the free chest'}</T></View>
  const select=(picking||!equipped)&&<CTA size={wide?17:compact&&large?20:24} style={wide?{minHeight:46}:undefined} label={picking?'Choose '+cap(role):owned?'Equip':skin===4?'Preview in shop':'Outfit locked'} disabled={!owned&&skin!==4} onPress={act} testID="choose-hero"/>
- const wardrobe=<Option icon={keeper?.art??(save.bridge?"petalreach/0":"cloudbreak-wear/0")} label={({en:'Island wardrobe',bs:'Otočka garderoba',hr:'Otočni ormar',sr:'Острвска гардероба'})[save.locale]} note={wide&&h<300?undefined:keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>
+ const wardrobeName=({en:'Island wardrobe',bs:'Otočka garderoba',hr:'Otočni ormar',sr:'Острвска гардероба'})[save.locale]
+ const wardrobeArt=keeper?.art??(save.bridge?"petalreach/0":"cloudbreak-wear/0")
+ const chestNote=ready?'Ready to open':save.opened===12?'Collection complete':until
+ const discoveries=save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')
  const links=<>
-   <View style={{flexDirection:'row',gap:10,marginTop:compact?18:23,marginBottom:10}}>
-    <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={ready?'Ready to open':save.opened===12?'Collection complete':until} action={()=>go('Treasure')}/>
-    <CollectionLink icon="icons/map" label="The Atlas" tid="atlas" note={save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')} action={()=>go('Atlas')}/>
-   </View>
-   {!wide&&wardrobe}
+   {wide?<Option icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>:<>
+    <View style={{flexDirection:'row',gap:10,marginTop:compact?18:23,marginBottom:10}}>
+     <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={chestNote} action={()=>go('Treasure')}/>
+     <CollectionLink icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>
+    </View>
+    <Option icon={wardrobeArt} label={wardrobeName} note={keeper?.name[save.locale]} tid="hero-keepers" action={()=>go('PetalWardrobe')}/>
+   </>}
    <Option icon="icons/medal" label="My ranks" note={save.rounds+(save.rounds===1?' round played':' rounds played')} action={()=>go('Ranks')}/>
    <Option icon="icons/crown" label="Season rewards" note={pin?.title} action={()=>go('Pass')}/>
    <Option icon="icons/banner" label="Events" tid="hero-events" action={()=>go('Events')}/>
@@ -148,7 +153,20 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
      {level}
      {portraits}
      {select}
-     {wardrobe}
+     <Tap face="blue" label={wardrobeName} testID="hero-keepers" onPress={()=>go('PetalWardrobe')}>
+      <View style={{...row,width:'100%',gap:4,paddingHorizontal:9}}>
+       <Pic name={wardrobeArt} size={36}/><T title size={16} color={white} style={{flex:1}}>{wardrobeName}</T>
+      </View>
+     </Tap>
+     <Tap face={ready?'gold':'blue'} label="Outfit chest" hint={translate(save.locale,chestNote)} testID="chest" onPress={()=>go('Treasure')}>
+      <View style={{...row,width:'100%',gap:4,paddingHorizontal:9,paddingTop:2,paddingBottom:4}}>
+       <Pic name="treasure/closed" size={36}/>
+       <View style={{flex:1}}>
+        <T title size={16} color={ready?ink:white} style={{lineHeight:21}}>Outfit chest</T>
+        <T color={ready?ink:'#E2F2FF'} size={15} style={{lineHeight:20}}>{chestNote}</T>
+       </View>
+      </View>
+     </Tap>
      {links}
     </ScrollView>
    </View>:<>
@@ -181,7 +199,16 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
  const prize=claimed??nextPrize(save),playing=!!claimed
  const once=useRef(false)
  const t=useTimeline(1125,playing,false,60)
- const width=Math.min(w*.97,350,h*.456)
+ const wide=w>=550&&h<530,small=wide&&h<300
+ const width=wide?Math.min(w*.46,370,h-48):Math.min(w*.97,350,h*.456)
+ // With motion off the reveal is immediate. Don't let a second tap on
+ // Open equip the prize before the player can read the new action.
+ const [guard,protect]=useState(false)
+ useEffect(()=>{
+   if(!guard)return
+   const timer=setTimeout(()=>protect(false),380)
+   return ()=>clearTimeout(timer)
+ },[guard])
  const n=playing&&(reduced||calm)?26:Math.min(26,Math.floor(t*27))
  const p=calm||reduced?1:Math.min(1,Math.max(0,(t*27-12)/9))
  const ease=1-(1-p)**3
@@ -192,33 +219,58 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
    const timers=[setTimeout(()=>fx('dial-turn'),250),setTimeout(()=>fx('dial-locks'),416),setTimeout(()=>fx('good-hit'),666)]
    return ()=>timers.forEach(clearTimeout)
  },[playing])
- return <View style={{flex:1,backgroundColor:navy}}>
-  <SkyWorld world={4} flight={false}/><LinearGradient colors={['#0D203B44','#0D203B25',navy]} style={fill}/>
-  <Titlebar label="Outfit chest" back={()=>go('Hero')}/>
-  <ScrollView contentContainerStyle={{...center,flexGrow:1,paddingHorizontal:8}}>
-    <T color={gold} title size={18}>{playing?'YOURS TO KEEP':'FREE REWARD'}</T>
-    <T color={white} title size={h<690?23:30}>{prize?outfits[prize.skin]+' '+cap(prize.role):save.opened<12?'Win a new outfit':'Collection complete'}</T>
-    <View style={{width,height:width}}>
+ const chest=<View style={{width,height:width}}>
       {!playing||n===26?<Pic name={playing?'treasure/open':'treasure/closed'} size={width}/>:null}
       {!calm&&!reduced&&[0,1,2].map(page=><Frame key={page} name={'treasure/reveal-'+page} size={width} columns={3} rows={3} index={n%9} style={{position:'absolute',opacity:playing&&n<26&&Math.floor(n/9)===page?1:0}}/>)}
       {prize&&n>=12&&<Pic name={heroPic(prize.role,prize.skin)} size={item} style={{position:'absolute',left:(318+22*ease)*width/650-item/2,top:(361-159*ease-19*Math.sin(Math.PI*p))*width/650-item/2}}/>}
     </View>
-    <T color={white} size={18}>{playing?'Added to your wardrobe':prize?'This exact outfit is inside.':save.opened<12?'Play '+(3-save.rounds%3)+' more to unlock it.':'All twelve earned outfits are yours.'}</T>
-  </ScrollView>
-  {playing&&n===26&&save.opened===1&&save.rounds>=3&&!save.owned.includes('starter')&&<Tap testID="chest-try" face="blue" label="Try First Flight" style={{minHeight:50,marginHorizontal:h<690?12:20}}
+ const name=<>
+  <T color={gold} title size={small?15:18}>{playing?'YOURS TO KEEP':'FREE REWARD'}</T>
+  <T color={white} title size={small?19:h<690?23:30}>{prize?outfits[prize.skin]+' '+cap(prize.role):save.opened<12?'Win a new outfit':'Collection complete'}</T>
+ </>
+ const note=<T color={white} size={small?15:18}>{playing?'Added to your wardrobe':prize?'This exact outfit is inside.':save.opened<12?'Play '+(3-save.rounds%3)+' more to unlock it.':'All twelve earned outfits are yours.'}</T>
+ const actions=<>
+  {playing&&n===26&&save.opened===1&&save.rounds>=3&&!save.owned.includes('starter')&&<Tap testID="chest-try" face="blue" label="Try First Flight" style={{minHeight:small?44:50,marginHorizontal:wide?0:h<690?12:20}}
    onPress={()=>go('Try/starter')}>
    <View style={{...row,width:'100%',paddingHorizontal:14,gap:7}}><Pic name="icons/hero" size={32}/><T title size={17} color={white} style={{flexShrink:1}}>Try First Flight</T></View>
   </Tap>}
-  <CTA key={playing?'wear':'claim'} style={{margin:h<690?12:20}} label={playing?'Wear it':prize?'Open chest':'Play a round'} disabled={!!claimed&&(n<26||!save.heroSkins.includes(claimed.role+'-'+claimed.skin))} onPress={()=>{
+  <CTA key={playing?'wear':'claim'} size={small?20:24} style={wide?{minHeight:small?50:62}:{margin:h<690?12:20}} label={playing?'Wear it':prize?'Open chest':'Play a round'} disabled={!!claimed&&(n<26||guard||!save.heroSkins.includes(claimed.role+'-'+claimed.skin))} onPress={()=>{
     if(!prize){go('Play');return}
     if(claimed){set({role:claimed.role,skin:claimed.skin,chosen:true});go('Hero');return}
     if(once.current)return
     const {opened,heroSkins}=collect(save)
     if(opened===1)track('first_chest_opened')
     once.current=true
+    if(calm||reduced)protect(true)
     // Only patch chest fields. A concurrent update may have changed other rewards.
     set({opened,heroSkins});begin(prize)
   }}/>
+ </>
+ return <View style={{flex:1,backgroundColor:navy}}>
+  <SkyWorld world={4} flight={false}/><LinearGradient colors={['#0D203B44','#0D203B25',navy]} style={fill}/>
+  {wide?<View style={{flex:1,flexDirection:'row'}}>
+   <View style={{width:'47%'}}>
+    <View style={{...row,paddingHorizontal:5}}>
+     <Back onPress={()=>go('Hero')}/><T title size={17} color={white} style={{flex:1}}>Outfit chest</T>
+    </View>
+    <View style={{flex:1,...center}}>{chest}</View>
+   </View>
+   <View style={{flex:1,backgroundColor:'#081B38CD',padding:small?6:12,gap:small?4:8}}>
+    <ScrollView bounces={false} contentContainerStyle={{flexGrow:1,justifyContent:'center',gap:small?4:8}}>
+     {name}
+     {note}
+    </ScrollView>
+    {actions}
+   </View>
+  </View>:<>
+   <Titlebar label="Outfit chest" back={()=>go('Hero')}/>
+   <ScrollView contentContainerStyle={{...center,flexGrow:1,paddingHorizontal:8}}>
+    {name}
+    {chest}
+    {note}
+   </ScrollView>
+   {actions}
+  </>}
  </View>
 }
 const atlasText={

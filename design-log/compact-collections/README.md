@@ -36,3 +36,12 @@ The last row uses a fresh guest. Locked collections stay available to inspect. T
 ![Cloudbreak at 844 × 390 in WebKit](wardrobe-en.png)
 
 ![Emberfall at 320 × 568 in WebKit](portrait.png)
+
+## Opening a free chest
+
+Each [chest journey](../../docs/chest-short.md) used six rounds from a fresh guest. On the left, scrolling to the button hid the knight. Rotating back from portrait hid the second action. On the right, both reveals fit the same 568 × 234 WebKit window with large Serbian labels.
+
+| WebKit on 8568 | WebKit on 8570 |
+| --- | --- |
+| ![The outfit is above the screen](chest-before.png) | ![The knight, preview and Wear are visible](chest-after.png) |
+| ![The second prize after a turn with Wear out of view](turned-before.png) | ![The mage and Wear after the same turn](turned-after.png) |
