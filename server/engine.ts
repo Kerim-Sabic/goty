@@ -356,6 +356,7 @@ export function createEngine(o: EngineOptions) {
   function variantOf(game: GameId, mode: Mode, v: unknown, ask: unknown): string | null {
     if (v === undefined || v === null) return null
     if (typeof v !== 'string' || (!registry[game]?.variants?.test(v) && !casualEdition(game, v, ask).edition)) bad()
+    if (game === 'perfect' && v.startsWith('range-') && mode !== 'endless') bad()
     return v === 'calm' && mode !== 'endless' ? null : v     // untimed play is never ranked
   }
   function row(ask: any, user: string, kind: TicketRow['kind'], game: GameId, mode: Mode, seed: number, difficulty: Difficulty,
@@ -1077,6 +1078,7 @@ export function createEngine(o: EngineOptions) {
       ...(schedule.length ? {scaleSchedule:schedule} : {}),
       ...(offered.length ? {dailySchedule: offered} : {}),
       ...(casualOffer.length ? {editions: casualOffer} : {}),
+      ...(casualOffer.includes('instinct-1') && registry.perfect?.editionVariants?.test('range-1') ? {instinctRange:'range-1' as const} : {}),
       ...(rankedEditions.length ? {editionSchedule: rankedEditions} : {}),
       ...(verdict ? {siegeResult: verdict} : {}),
       ...(war ? {war} : {})}

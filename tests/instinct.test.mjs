@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {instruments,instinctDeal,instinct,instinctFloor,instinctScores,skillPoints,recentSkills,reviewSkills} from '../packages/game-core/instinct.ts'
+import {instruments,sharedInstruments,instinctDeal,instinct,instinctFloor,instinctScores,skillPoints,recentSkills,reviewSkills} from '../packages/game-core/instinct.ts'
 import {attempt,instrumentsBenchmark} from '../tools/gameplay-calibration.mjs'
 
 test('The five daily disciplines remain identical across settings, difficulty and languages',()=>{
@@ -17,7 +17,7 @@ test('The five daily disciplines remain identical across settings, difficulty an
    kinds.forEach(k=>seen.add(k))
  }
  assert.equal(seen.size,12)
- assert.deepEqual(seen,new Set(instruments))
+ assert.deepEqual(seen,new Set(sharedInstruments))
 })
 
 test('A complete personal or shared round requires real elapsed time and exact trial evidence',()=>{
@@ -82,4 +82,41 @@ test('Studio remembers first marks without rewarding retries or accepting a forg
  dirty.constructor=[{seed,score:23}]
  Object.defineProperty(dirty,'copy',{get(){throw Error('getter')}})
  assert.deepEqual(readPracticeBook(dirty),book)
+})
+
+test('fresh expanded plays cover all fifteen skills and cannot be substituted for issued three-part mixes',()=>{
+ const seen=new Set()
+ for(let i=0;i<3072;i++){
+   const round=instinctDeal(i,'easy','bs','endless','range-1')
+   const other=instinctDeal(i,'hard','en','endless','range-1-calm')
+   assert.deepEqual(round.trials,other.trials)
+   assert.equal(new Set(round.trials.map(t=>t.kind)).size,3)
+   for(const t of round.trials)seen.add(t.kind)
+   const input={round,moves:{tests:round.trials.map(t=>attempt(t,'perfect'))},elapsedMs:60000}
+   assert.equal(instinct.score(input),100)
+   assert.equal(instinct.validate({...input,round:{...round,range:undefined}}),false)
+   assert.equal(instinct.validate({...input,round:{...round,mode:'daily'}}),false)
+   assert.equal(instinct.validate({...input,round:{...round,range:'range-2'}}),false)
+   const original=instinctDeal(i,'easy','bs','endless')
+   assert.equal(original.range,undefined)
+   assert(original.trials.every(t=>sharedInstruments.includes(t.kind)))
+ }
+ assert.equal(seen.size,15)
+ assert.deepEqual(seen,new Set(instruments))
+ for(const mode of ['daily','war','duel']){
+   assert.throws(()=>instinctDeal(1,'easy','en',mode,'range-1'),RangeError)
+ }
+})
+
+test('a fixed or midpoint strategy seldom passes the expanded three-trial set',()=>{
+ const b=instrumentsBenchmark(2000,'endless','range-1')
+ for(const k of ['random','fixed','middle','initial']){
+   assert(b[k].clears42<12)
+   assert(b[k].mean<25)
+ }
+ assert(b.approx.clears42>80&&b.close.mean>90&&b.perfect.mean===100)
+ for(const k of ['half','reflection','parallel']){
+   assert(b.approx.trials[k]>b.middle.trials[k]+35)
+   assert(b.close.trials[k]>b.approx.trials[k]+15)
+ }
 })

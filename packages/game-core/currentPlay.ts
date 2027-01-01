@@ -26,7 +26,10 @@ export function playableEdition(t:Scope){
  if(t.id==='lasso'&&t.variant!=null&&(t.mode!=='endless'||t.variant!=='calm'))return false
  if(t.id==='lockpick'&&t.variant!=null&&((t.mode!=='endless'&&t.mode!=='duel')||t.variant!=='four'))return false
  if(t.id==='touchdown'&&t.variant!=null&&((t.mode!=='endless'&&t.mode!=='duel')||!/^(africa|asia|europe|north-america|south-america|oceania)$/.test(t.variant)))return false
- if(t.id==='perfect'&&t.variant!=null&&((t.mode!=='endless'&&t.mode!=='duel')||t.variant!=='calm'))return false
+ if(t.id==='perfect'&&t.variant!=null){
+   if(t.variant==='calm')return t.mode==='endless'||t.mode==='duel'
+   return t.mode==='endless'&&(t.variant==='range-1'||t.variant==='range-1-calm')
+ }
  if(t.variant!=null&&t.id==='nobody'&&t.variant!=='day')return false
  return true
 }

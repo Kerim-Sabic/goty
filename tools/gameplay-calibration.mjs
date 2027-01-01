@@ -2,6 +2,9 @@ import {seedFor,rng,shuffle} from '../packages/game-core/common.ts'
 import {instinctDeal,instinct,angle,spatial,trialScore,trialAccuracy} from '../packages/game-core/instinct.ts'
 import {angleRound,turn} from '../packages/game-core/angleTrial.ts'
 import {spatialBoard,spatialTarget,spatialStart} from '../packages/game-core/spatialTrial.ts'
+import {halfAnswer,halfRound} from '../packages/game-core/halfTrial.ts'
+import {reflectionRound} from '../packages/game-core/reflectionTrial.ts'
+import {parallelRound,parallelTurn} from '../packages/game-core/parallelTrial.ts'
 import {recallRound} from '../packages/game-core/recallTrial.ts'
 import {knowledgeExposure} from './knowledge-exposure.mjs'
 export {knowledgeExposure}
@@ -35,6 +38,21 @@ export function attempt({kind,seed},bot){
    {x:clamp(a.x+noise*65*e,0,1000),y:clamp(a.y+(2*random()-1)*65*e,0,500)})
   return {value:pick(r(1001),333,500,500,clamp(a.value+noise*110*e,0,1000))}
  }
+ if(kind==='half'){
+   const b=halfRound(seed)
+   if(uninformed)return {value:pick(r(1001),333,500,b.start)}
+   return {value:clamp(halfAnswer(seed).value+noise*42*e,0,1000)}
+ }
+ if(kind==='parallel'){
+   const b=parallelRound(seed)
+   if(uninformed)return pick(r(1800)/10,45,90,b.start)
+   return parallelTurn(b.target+noise*12*e)
+ }
+ if(kind==='reflection'){
+   const b=reflectionRound(seed)
+   if(uninformed)return pick({x:r(1001),y:r(501)},{x:333,y:250},{x:500,y:250},b.start)
+   return {x:clamp(b.target.x+noise*52*e,0,1000),y:clamp(b.target.y+(2*random()-1)*52*e,0,500)}
+ }
  const b=recallRound(kind,seed)
  if(kind==='rotation')return {degrees:pick(r(360),90,180,0,Math.round(b.degrees+noise*27*e+360)%360)}
  if(kind==='duration')return {ms:pick(1800+r(5001),4000,4300,7000,Math.round(b.ms*(1+noise*.22*e)))}
@@ -45,12 +63,12 @@ export function attempt({kind,seed},bot){
  const misses=bot==='approx'?1+r(2):bot==='close'&&random()<.3?1:0
  return {cells:targets.slice(misses).concat(plan.filter(c=>!targets.includes(c)).slice(0,misses)).sort((a,b)=>a-b)}
 }
-export function instrumentsBenchmark(n=2000,mode='war'){
+export function instrumentsBenchmark(n=2000,mode='war',variant){
  const out={}
  for(const bot of names){
   const scores=[],per={}
   for(let i=0;i<n;i++){
-   const round=instinctDeal(seedFor('instinct-benchmark-v1',i),'medium','en',mode)
+   const round=instinctDeal(seedFor('instinct-benchmark-v1',i),'medium','en',mode,variant)
    const tests=round.trials.map(t=>attempt(t,bot))
    const input={round,moves:{tests},elapsedMs:90000}
    if(!instinct.validate(input))throw new Error('Invalid bot '+JSON.stringify([bot,i,tests]))

@@ -859,6 +859,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    // A prior hello can outlive the connection. Never spend the transport
    // deadline waiting for an unranked practice round while offline.
    const offline=Platform.OS==='web'&&typeof navigator!=='undefined'&&navigator.onLine===false
+   // Send the new draw only when the issuer has advertised it. Cached
+   // challenges and previous Daily settlements bypass fresh launches.
+   if(id==='perfect'&&mode==='endless'&&(!net.hello||!net.connected||offline||net.hello.instinctRange==='range-1'))
+     variant=variant==='calm'?'range-1-calm':'range-1'
    const recent=id==='scale'&&mode==='endless'&&!variant?recentMeasures(save.history):
      id==='nobody'&&mode==='endless'?save.history.filter(h=>h.mode==='endless'&&h.game===id&&h.edition==='discovery-1')
      .slice(0,20).map(h=>discoveryIds({seed:h.seed,difficulty:h.difficulty??'easy',locale:save.locale,mode:'endless'})[0]):

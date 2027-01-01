@@ -151,14 +151,17 @@ test('Endless: current clients are dealt each ready edition in every locale and 
   assert.deepEqual(s.errors, [])
 })
 
-test('Endless variants keep the edition: Lockpick four locks, Perfect calm, Atlas regions', async () => {
+test('Endless variants keep the edition: Lockpick four locks, both Instinct draws, Atlas regions', async () => {
   const s = server()
-  for (const [game, variant] of [['lockpick', 'four'], ['perfect', 'calm'], ['lasso', 'calm'], ['touchdown', 'europe'], ['touchdown', 'oceania']]) {
+  for (const [game, variant] of [['lockpick', 'four'], ['perfect', 'calm'], ['perfect', 'range-1'], ['perfect', 'range-1-calm'], ['lasso', 'calm'], ['touchdown', 'europe'], ['touchdown', 'oceania']]) {
     const t = (await s.as(u.bob)({op: 'round.start', game, mode: 'endless', locale: 'hr', variant, ...NEW})).ticket
     assert.deepEqual([t.edition, t.variant], [EDITION_OF[game], variant], game + ' ' + variant)
     const round = roundOf(t)
     if (game === 'lockpick') assert.equal(round.secrets.length, 4)
-    if (game === 'perfect') assert.equal(round.calm, true)
+    if (game === 'perfect') {
+      assert.equal(round.calm, variant.endsWith('calm'))
+      assert.equal(round.range, variant.startsWith('range-') ? 'range-1' : undefined)
+    }
     if (game === 'lasso') assert.equal(round.timed, false)
     if (game === 'touchdown') assert.equal(round.region, variant)
     const {done} = await settle(s, u.bob, t, {label: game + '/' + variant})
@@ -343,4 +346,37 @@ test('a lost reply is recovered from the device queue and settles once, for ever
     assert.equal(nextFinish(lost, u.hal, s.clock.at), undefined, 'another account never sees it')
   }
   assert.deepEqual(s.errors, [])
+})
+
+test('the broader Instinct mix needs explicit Endless support and never changes a shared board', async () => {
+  const s = server()
+  const client = s.as(u.ann)
+  const hello = await client({op:'hello', ...NEW})
+  assert.equal(hello.instinctRange,'range-1')
+  const kinds = new Set()
+  for (const variant of ['range-1','range-1-calm']) {
+    const req = {game:'perfect',locale:'en',variant}
+    for (const request of [
+      {op:'duel.create',...req,...NEW},
+      {op:'round.start',mode:'endless',...req,...OLD},
+      {op:'round.start',mode:'endless',...req,variant:'range-2',...NEW}
+    ]) {
+      const refusal = await client(request)
+      assert.equal(refusal.ok,false)
+      assert.equal(refusal.ticket,undefined)
+      assert.equal(refusal.duel,undefined)
+    }
+    for(let i=0;i<16;i++){
+      const ticket = (await client({op:'round.start',mode:'endless',...req,...NEW})).ticket
+      assert.equal(ticket.variant,variant)
+      const board = roundOf(ticket)
+      assert.equal(board.range,'range-1')
+      assert.equal(board.calm,variant.endsWith('calm'))
+      for(const item of board.trials)kinds.add(item.kind)
+      const {done}=await settle(s,u.ann,ticket,{label:variant+'/'+i})
+      assert.equal(done.score,100)
+    }
+  }
+  assert.equal(kinds.size,15)
+  assert.deepEqual(s.errors,[])
 })

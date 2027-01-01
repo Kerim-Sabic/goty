@@ -172,6 +172,8 @@ export type Answers = {
     dailySchedule?: import('../packages/game-core/dailyRevision.ts').DailySchedule
     /** Editions this host deals in new Endless rounds and duels for a client that declared them. Absent while none. */
     editions?: import('../packages/game-core/playEdition.ts').PlayEdition[]
+    /** Current three-discipline Endless draw. Unadvertised hosts retain their existing pool. */
+    instinctRange?: 'range-1'
     /** When editions apply to Daily, War and raids (until is exclusive), only those this host deals. Absent while none. */
     editionSchedule?: import('../packages/game-core/playEdition.ts').EditionSchedule
     user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number

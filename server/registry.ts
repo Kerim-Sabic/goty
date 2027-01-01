@@ -111,7 +111,7 @@ export const registry: Registry = {
     floor: m => Math.max(300, 25 * count(m?.path)),
   },
   perfect: {
-    spaceEndless: returning('perfect'), edition: INSTINCT, editionPlugin: instinct, editionFloor: instinctFloor, editionVariants: /^calm$/,
+    spaceEndless: returning('perfect'), edition: INSTINCT, editionPlugin: instinct, editionFloor: instinctFloor, editionVariants: /^(calm|range-1(-calm)?)$/,
     plugin: perfect, variants: /^calm$/,
     round: d => perfect.generate(d.seed, d.difficulty, d.locale, d.mode, variant(d.variant)),
     // A stopwatch cannot be stopped before the time it shows.

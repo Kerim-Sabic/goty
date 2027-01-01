@@ -15,7 +15,7 @@ import {localSchedule,localScaleSchedule} from '../packages/game-core/currentPla
 import {discoveryBank,discoveryPanel} from '../packages/game-core/rare.ts'
 import {wordEditionPool} from '../packages/game-core/wordEdition.ts'
 import {lockpickLetters} from '../packages/game-core/lockpick.ts'
-import {instruments} from '../packages/game-core/instinct.ts'
+import {sharedInstruments} from '../packages/game-core/instinct.ts'
 import {compareTurns} from '../packages/game-core/compareEdition.ts'
 import {catalog,families} from '../content/top/compare-v1/catalog.ts'
 import {chain} from '../packages/game-core/scale.ts'
@@ -128,7 +128,7 @@ export function bankOf(game,locale){
   case 'scale':return chain.map(c=>c.id)
   case 'touchdown':return atlas.filter(p=>p.level==='medium').map(p=>p.qid)
   case 'lasso':return links[locale].map(g=>g.id)
-  case 'perfect':return [...instruments]
+  case 'perfect':return [...sharedInstruments]
   case 'top':return [...new Set(Object.values(catalog).flatMap(p=>p.facts.map(f=>f.qid)))]
   default:return null
  }

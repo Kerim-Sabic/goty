@@ -35,7 +35,7 @@ export function ArcadeChoices({game,save,set,launch,practice,close}:Props){
  // Keep tap targets in place. Re-sort favourites on the next visit.
  const [ordered]=useState(()=>Array.from(new Set([game,...likes,...previous,...ids])).filter(id=>ids.includes(id)))
  const name=(id:GameId)=>id==='perfect'?'Instinct':translate(l,titles[id])
- const extra=[['Instinct',s[8]+' · 12'],['Cluefall','Cluefall'],['ScaleSequence',s[7]]]
+ const extra=[['Instinct',s[8]+' · 15'],['Cluefall','Cluefall'],['ScaleSequence',s[7]]]
  function start(id:GameId){
    launch(id,'endless',id==='touchdown'?atlasRegions[place-1]:undefined,varies(id)?difficulty:'easy')
  }

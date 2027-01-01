@@ -8,6 +8,9 @@ import {angle,spatial,instruments,trialScore,instrumentTitle,instinctScores,rece
 import type {Entry} from '../packages/game-core/progress'
 import type {PlayProps} from './play'
 import {AngleTrial} from './AngleTrial'
+import {HalfTrial} from './HalfTrial'
+import {ParallelTrial} from './ParallelTrial'
+import {ReflectionTrial} from './ReflectionTrial'
 import {SpatialTrial} from './SpatialTrial'
 import {RecallTrial} from './RecallTrial'
 import {Tap,T,center,row,gold,ink,white,useScreen} from './ui'
@@ -60,7 +63,11 @@ function InstrumentPlay({trial,locale,calm,back,detail,next,advance,previous,rep
  const props={seed,locale,move:answer?.move,submit,calm}
  return <LinearGradient testID={'instinct-'+kind} colors={['#143658',night,'#07172A']} style={{flex:1}}>
   <Heading label={instrumentTitle(kind,locale)} back={back} detail={detail}/>
-  {angle(kind)?<AngleTrial kind={kind} guided={guided} {...props}/>:spatial(kind)?<SpatialTrial kind={kind} {...props}/>:<RecallTrial kind={kind} {...props}/>}
+  {kind==='half'?<HalfTrial {...props}/>:
+   kind==='parallel'?<ParallelTrial {...props}/>:
+   kind==='reflection'?<ReflectionTrial {...props}/>:
+   angle(kind)?<AngleTrial kind={kind} guided={guided} {...props}/>:
+   spatial(kind)?<SpatialTrial kind={kind} {...props}/>:<RecallTrial kind={kind} {...props}/>}
   {answer&&<View style={{...row,height:54,gap:8,paddingHorizontal:10,backgroundColor:'#081B32'}}>
     <View style={{flex:1,...center}} accessibilityLiveRegion="polite">
      <T title verbatim color={mint} testID="instinct-score" size={small?19:24}>{answer.score}/100</T>
@@ -123,7 +130,7 @@ export function InstinctStudio({locale,history,initial,seed,back,book,keep,neste
    }}/>
  const columns=w>=610?3:2,width=(Math.min(w,820)-28-(columns-1)*10)/columns
  return <View style={{flex:1,backgroundColor:night}} testID="instinct-studio">
-  <Heading label="Instinct" back={back} detail="12"/>
+  <Heading label="Instinct" back={back} detail={String(instruments.length)}/>
   <View style={{...row,gap:6,paddingHorizontal:14,paddingBottom:4}}>
    {[false,true].map(d=><Tap key={String(d)} testID={d?'instinct-today':'instinct-free'} label={c[d?4:3]} verbatim selected={today===d}
     onPress={()=>setToday(d)} style={{flex:1,minHeight:44,borderRadius:13,...center,backgroundColor:today===d?mint:blue}}>

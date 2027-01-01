@@ -1,5 +1,5 @@
 import {rng,seedFor,type Difficulty,type GameId,type Locale} from './common.ts'
-import {instinctDeal} from './instinct.ts'
+import {instinctDeal,rangeVariant} from './instinct.ts'
 import {atlasEdition,atlasRegions} from './atlasEdition.ts'
 import {compareEdition} from './compareEdition.ts'
 import {linkEdition} from './linkEdition.ts'
@@ -31,9 +31,10 @@ const UNIT=/^[A-Za-z0-9_-]{1,24}$/
 const spaced=(game:unknown):game is Spaced=>typeof game==='string'&&Object.hasOwn(RETURN_EDITION,game)
 const seedOk=(seed:unknown):seed is number=>Number.isSafeInteger(seed)&&(seed as number)>=0&&(seed as number)<=0xffffffff
 
-/** Only what each generator reads: calm for Instinct and Lasso, a region for Atlas, nothing for Top. */
+/** Retain only a variant that participates in the actual deal. */
 function only(game:Spaced,variant:unknown):string|undefined{
   if(typeof variant!=='string')return
+  if(game==='perfect'&&rangeVariant(variant))return variant
   if(game==='touchdown')return (atlasRegions as readonly string[]).includes(variant)?variant:undefined
   return game!=='top'&&variant==='calm'?variant:undefined
 }

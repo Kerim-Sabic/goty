@@ -7,7 +7,7 @@ Open Play and launch a game normally. The options button adds favorites, recent 
 | Experience | New default for a capable client | What stays separate |
 |---|---|---|
 | Nobody Said That | `discovery-1` recognizes four languages, distinguishes suggested spellings from accepted forms and shows a rarity estimate, alternatives and a field note. | The old matcher and almanac-1 still replay older tickets. |
-| Instinct | `instinct-1` replaces the three fixed Perfect crafts with a rotating set. Five tests in Daily and War, three in Endless and Duels. | The 12 selectable solo practices and their daily targets have personal history. Legacy Precision remains available. |
+| Instinct | `instinct-1` replaces the three fixed Perfect crafts with a rotating set. Five tests in Daily and War, three in Endless and Duels. | The 15 selectable solo practices and their daily targets have personal history. Legacy Precision remains available. |
 | To Scale | `sight-1` gives plain guest play and the scheduled server the same independent starting rule and common ranges per unit. The local preview switches to `ruler-1` on January 2. Its [Daily rotation](scale-ruler.md) spaces targets by at least 11 days. Fresh Endless questions avoid recent targets and the preceding labelled reference. | Pair, Order and Gap each have five questions. The step ladder retains its original rules. |
 | Lockpick | `words-1` offers 281–299 five-letter answers per language, a four-lock option, multigraph support and a dated rotation. | Four-letter entries are curated only. Exploratory strings remain playable. |
 | Lasso | `links-1` has 95 categories in English and 94 per regional language, with declared semantic overlaps and one audited complete partition. | Unstamped boards keep their own words, positions and timing. |
@@ -39,6 +39,10 @@ A successful Endless player can keep the question and look for three answers bey
 A local guest can open **Find three** from the reveal. Connected players get the same challenge on Results after the server has settled the first answer. This avoids running down a server clock while someone tries an unusual idea. Closing and reopening retains the trail until leaving. The extra ideas stay on the device for this round only.
 
 ## Instinct
+
+The new Endless draw, `range-1`, includes Equal areas, Reflection and Parallel lines. All three also appear in Practice and Today with separate histories. A current host advertises the draw and records it on new tickets. Older hosts and existing rounds keep the original draw. Calm uses the same target and score. The five-part shared calendar and duels keep their established twelve instruments. The extra three are available in personal daily challenges.
+
+In Equal areas, slide a sloping cut across a pane. The reveal uses polygon clipping to compare the two areas and displays the closest available cut. Reflection asks you to place a reflected constellation across a tilted mirror. Guides connect the matching stars on reveal. Parallel lines accepts either end of a segment and compares angles modulo 180°. None of these tasks awards speed points.
 
 The four dial modes are Create, Read, Copy and Mirror. The others are Count, Landing, Split, Center, Tempo, Invisible clock, Memory and Rotation. Read practice offers two higher/lower corrections before a final estimate. Scored mixed rounds and the same-day solo challenge use the first answer. Rehearsing the same solo seed preserves the first score while that board is in the twelve-entry history. The result screen compares mixed-round scores with earlier results of that instrument and offers targeted practice.
 

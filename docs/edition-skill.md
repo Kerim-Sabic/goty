@@ -28,7 +28,7 @@ node --no-warnings --max-old-space-size=256 --test --test-concurrency=1 tests/ed
 | `--budget-ms` | 600000 | Stops between boards and marks the result `truncated` |
 | `--heap-mb` | 200 | Heap guard, checked every 25 boards; throws above the limit |
 
-With 1000 boards the run took 181 s on the development machine, with a peak heap of 171 MB.
+With 1000 boards the run took 177 s on the development machine, with a peak heap of 170 MB.
 
 ## Deals
 
@@ -67,6 +67,8 @@ In Nobody, a typed answer the matcher refuses is not submitted: the player skips
 
 ## Results, 1000 boards per cell
 
+Instinct Endless requests `range-1`. On the resulting three-trial rounds, the fixed player scored 18.44 on average, midpoint 20.22, intermediate 60.03 and near 94.04. Earlier draws, the shared calendar and duels retain the twelve-instrument schedule. Individual daily challenges cover all fifteen.
+
 The table gives the mean score for each route, read across the four locales. One value means all four locales agree within 1 point.
 
 | Game | Best repeat, no knowledge | Random | Intermediate | Near | Expert |
@@ -77,7 +79,7 @@ The table gives the mean score for each route, read across the four locales. One
 | Touchdown atlas-1 | learned pin 14–19 | 2–3 | 28–33 | 82–84 | 98 |
 | Lasso links-1 | rows 0 | 0 | 7–25 | 59–85 | 98 |
 | Line (legacy) | never finishes a path | trial and error 12 (finishes 90% of easy boards, 8–11% of hard) | 56 (hard: 14% unfinished) | 80 | 100 |
-| Perfect instinct-1 | middle 22–23, fixed 20–21 | 14–15 | 60–61 | 94 | 100 |
+| Perfect instinct-1 | middle 20–23, fixed 18–21 | 13–15 | 60–61 | 94 | 100 |
 | Top compare-1 | any rule 10–11 | 9–10 | 27–37 | 49–64 | 84–93 |
 
 Cross-checks:
