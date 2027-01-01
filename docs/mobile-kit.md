@@ -9,6 +9,7 @@ The ZIP contains the game source, native module, media, notices, dependency lock
 Use Node 24, Python 3.12, Git and the locked dependencies. Run these from the checkout root. Use a fresh destination for each run. Offline installs need the npm cache populated.
 
 ```sh
+npm ci --offline --no-fund --no-audit
 python3 -B tests/mobile-kit.py
 python3 -B tools/mobile-kit.py --out .cache/mobile-source.zip
 python3 -B -m zipfile -e .cache/mobile-source.zip .cache/mobile-source
@@ -26,9 +27,13 @@ For an isolated install, extract to a sibling directory outside the repository a
 
 [Expo's ignore guide](https://docs.expo.dev/build-reference/easignore/) specifies that the root `.easignore` replaces Git ignore files for the build archive. The [local module search](https://docs.expo.dev/modules/autolinking/) starts in `./modules` by default. Both guides were checked on 1 January 2027. The project excludes the generated root platform trees and keeps the authored Swift, Kotlin, podspec, manifest and Gradle sources under `modules/witlands-clip`. The kit also includes the server wire types and files TypeScript resolves for them. Neither the host nor a database is required to export the app.
 
-The offline packer compares the index with the commit, refuses extra eligible working files, and reads the canonical Git blobs. It checks names, required paths, regular files, output order and the digest of every archived member. The tests compare Git's rules to the installed npm ignore parser and probe excluded credentials, proof captures, private maps and native build outputs. This checks paths. Review the content before any transfer. No hosted build, archive upload or signing took place.
+The offline packer compares the index with the commit, refuses extra eligible working files, and reads the canonical Git blobs. It checks names, required paths, regular files, output order and the digest of every archived member. A TypeScript syntax walk checks relative imports, exports, type references and literal module loads against the admitted filenames, with case preserved even on Windows. A regression swaps the case of the Discovery calibration path to confirm it fails. This does not resolve arbitrary computed paths. Two clean exports supply the runtime packaging check. ZIP digests are specific to a compression toolchain. Compare member hashes across different deflate implementations.
+
+The tests compare Git's rules to the installed npm ignore parser and probe excluded credentials, proof captures, private maps and native build outputs. This checks paths. Review the content before any transfer. No hosted build, archive upload or signing took place.
 
 ## Measured on 1 January 2027
+
+A clean checkout of `776b3bd` produced 1,224 kit files. One of 1,764 literal local references was missing, the new calibration file `art/benchmarks/discovery/sizes.json`. The corrected policy admits this file while excluding the Blender sources alongside it. Both ignore readers agree and all six kit tests pass against the corrected policy.
 
 At `051dfc4` the standard source ZIP contained 1,163 files, 69,497,272 bytes unpacked out of 280,568,106 tracked bytes. Two builds produced 66,481,377 bytes each with SHA-256 `68b2f7c66e2b485a77b109dd2992b95df6783931fe4024c3fd173cfbacffa340`. The unmodified packages produced the same [816-file mobile payload](mobile-export.md#flight-and-quiz-recovery--1-january-2027). The [separate iOS source](ios-kit.md) changed only the two npm manifests and in-app notices.
 

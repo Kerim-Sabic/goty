@@ -1101,5 +1101,20 @@
     "open_issues": "Measured on the browser mixer.",
     "evidence": "tests/field-study.mjs",
     "docs": "docs/field-study.md"
+  },
+  {
+    "id": "lockmaster-motion",
+    "name": "The keeper cues the otter",
+    "git": "776b3bd",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Twelve unique poses, stable boot line at pixel 242, 11 px minimum padding. All 112 cached alpha comparisons matched.",
+    "visual": "Actual integrated atlas in Chromium showed 12 poses in order. Two portrait views and a short landscape hold.",
+    "audio": "",
+    "performance": "Existing 1670 ms playback and 12 samples.",
+    "a11y": "Reduced motion held pose 6.",
+    "open_issues": "No physical device or synchronization measurement.",
+    "evidence": "tests/lockmaster-echo.py; tests/petal-looks-art.py",
+    "docs": "docs/lockmaster-echo.md"
   }
 ]

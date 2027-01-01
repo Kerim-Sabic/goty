@@ -36,6 +36,9 @@
 /art/benchmarks/*
 !/art/scale/anchors.json
 !/art/benchmarks/sizes.json
+!/art/benchmarks/discovery/
+/art/benchmarks/discovery/*
+!/art/benchmarks/discovery/sizes.json
 
 !/content/
 /content/*

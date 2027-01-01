@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULE = 'modules/witlands-clip/'
 REQUIRED = set("""
 .easignore app.json eas.json index.ts App.tsx package.json package-lock.json tsconfig.json
-art/benchmarks/sizes.json art/scale/anchors.json
+art/benchmarks/sizes.json art/benchmarks/discovery/sizes.json art/scale/anchors.json
 licenses/in-app/notices.json licenses/in-app/android.json licenses/in-app/billing.json
 content/lockpick/words.json content/lasso/groups.json content/events/schedule.json
 content/touchdown/places.json content/nobody/prompts.json content/nobody/rulings.json content/top/panels.json
@@ -123,6 +123,7 @@ def main():
     if args.out:
         if args.out.suffix != '.zip':
             raise ValueError('Choose a new .zip destination')
+        args.out.parent.mkdir(parents=True, exist_ok=True)
         build(args.out, entries)
         with args.out.open('rb') as stream:
             print(f'{args.out.stat().st_size} verified bytes | sha256 {hashlib.file_digest(stream, "sha256").hexdigest()}')

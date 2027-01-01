@@ -10,8 +10,16 @@ Use Node.js 24. From the repository root, run the commands below. The install st
 
 ```sh
 npm ci
-npx expo export -p web --output-dir .cache/preview
+EXPO_OFFLINE=1 EXPO_NO_DOTENV=1 npm run build -- --output-dir .cache/preview
 node tools/host.mjs .cache/preview 8150
+```
+
+In PowerShell use the following equivalent for the build step.
+
+```powershell
+$env:EXPO_OFFLINE='1'
+$env:EXPO_NO_DOTENV='1'
+npm.cmd run build -- --output-dir .cache/preview
 ```
 
 The local host binds to loopback. Use a second browser profile for a second seat. Two tabs in one profile share a player. Browser progress persists locally. Stopping the host ends shared matches. Run `npm run web` for an editable solo preview. Live accounts and checkout require a [separate configuration](docs/environment.md).

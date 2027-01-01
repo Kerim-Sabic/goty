@@ -35,6 +35,22 @@ class NativeKit(unittest.TestCase):
         self.assertTrue(any(kit.MEDIA.fullmatch(n) for n in expected))
         self.assertTrue(any(kit.SOURCE.fullmatch(n) for n in expected))
 
+    def test_relative_imports_resolve_inside_kit(self):
+        selected = kit.names('ls-files', '--cached') - kit.names(
+            'ls-files', '--cached', '--ignored', '--exclude-from=.easignore')
+
+        def inspect(paths):
+            return json.loads(subprocess.check_output(['node', 'tests/kit-imports.cjs'],
+                              input=json.dumps(sorted(paths)).encode(), cwd=ROOT))
+
+        actual = inspect(selected)
+        self.assertGreater(actual['references'], 0)
+        self.assertEqual(actual['missing'], [])
+        # A case-only mismatch fails even if a Windows checkout would resolve it.
+        target = 'art/benchmarks/discovery/sizes.json'
+        broken = inspect((selected - {target}) | {target.upper()})
+        self.assertIn(['src/discoveryShelf.ts', '../' + target], broken['missing'])
+
     def test_missing_inputs(self):
         for required in kit.REQUIRED:
             with self.subTest(required=required), self.assertRaisesRegex(ValueError, 'Missing native'):
