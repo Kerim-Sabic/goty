@@ -68,7 +68,10 @@ export function useService(){
  const request:Request=useCallback(async <A extends Ask>(body:A)=>{
     const id=generation.current
     const supported=body.op==='round.start'||body.op==='war.attack'||body.op==='war.raid'||body.op.startsWith('duel.')
+    // Fetch rejection text differs by browser and is not a localized game
+    // error. Preserve rule errors in a successful response below.
     const result=await withDeadline(call(supported?{...body,supports:{scale:[...CLIENT_SCALE_REVS]}}:body))
+      .catch(()=>{throw Error(id===generation.current?'Connection interrupted':'Account changed')})
     if(id!==generation.current)throw Error('Account changed')
     if(!result.ok)throw new RuleError(result)
     return result
