@@ -98,6 +98,8 @@ async function journey(browser,[locale,width,height]){
    const report=await page.evaluate(()=>JSON.parse(localStorage.getItem('witlands.disputes.1')).at(-1))
    assert.equal(report.text,'olive oil')
    assert.equal(report.locale,locale)
+   assert.equal(report.edition,'discovery-1')
+   assert(!('variant' in report))
    await enter('sopon')
    await id('nobody-yes').waitFor()
    assert.equal(await id('discovery-tier').count(),0)

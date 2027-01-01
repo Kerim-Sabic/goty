@@ -19,7 +19,7 @@ async function journey(browser,locale,width,height,server){
  const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,locale,reducedMotion:'reduce',serviceWorkers:'block'})
  const errors=[],id=k=>page.getByTestId(k),tap=k=>id(k).tap(),wait=n=>page.waitForTimeout(n)
  const saved=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).save,local)
- let receipts=0,start
+ let receipts=0,start,flagged
  page.setDefaultTimeout(9500)
  page.on('pageerror',e=>errors.push(e.name))
  await page.routeWebSocket('**/*',s=>{errors.push('socket');s.close()})
@@ -33,6 +33,11 @@ async function journey(browser,locale,width,height,server){
   if(server&&u.pathname==='/_play'&&req.method()==='POST'){
    const op=req.postDataJSON().op
    if(op==='round.finish')receipts++
+   if(op==='round.report'){
+    const response=await r.fetch()
+    flagged=(await response.json()).report
+    return r.fulfill({response})
+   }
    if(op==='round.start'){
     const response=await r.fetch()
     start=(await response.json()).ticket
@@ -69,6 +74,19 @@ async function journey(browser,locale,width,height,server){
   const deal={locale,seed,mode:'endless',difficulty:'easy',variant:'field-2'}
   const sample=server?dealDiscovery(start,start.snapshot):{...dealDiscovery(deal),ids:[category.id]}
   assert.equal(sample.ids[0],category.id)
+  // Flag one synthetic miss, then play and settle the same prompt.
+  await id('answer').fill('zzexampleword')
+  await tap('answer-submit')
+  await tap('nobody-report')
+  if(server){
+   const until=Date.now()+4500
+   while(!flagged&&Date.now()<until)await wait(50)
+   assert.equal(flagged?.status,'pending')
+   assert.equal(await page.evaluate(()=>localStorage.getItem('witlands.disputes.1')),null)
+  }else flagged=await page.evaluate(()=>JSON.parse(localStorage.getItem('witlands.disputes.1')).at(-1))
+  assert.deepEqual([flagged.prompt,flagged.variant,flagged.edition,flagged.text,flagged.locale],
+    [category.id,'field-2','discovery-1','zzexampleword',locale])
+  await page.waitForFunction(()=>document.querySelector('[data-testid="answer"]').value==='')
   const picks=discoveryPanel(sample,0).picks
   const low=picks.at(-1)
   await id('answer').fill(low.name)

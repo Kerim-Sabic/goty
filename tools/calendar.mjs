@@ -125,6 +125,10 @@ export function parseDisputesJson(raw, promptIndex) {
       rejected.push({ index, reason: 'Entry is not an object', raw: item })
       return
     }
+    if ('edition' in item || 'variant' in item || String(item.prompt).startsWith('d1.')) {
+      rejected.push({ index, reason: 'Use the Discovery review tool for edition reports', raw: item })
+      return
+    }
     const { prompt, text, locale, time } = item
     if (typeof prompt !== 'string' || !promptIndex.has(prompt)) {
       rejected.push({ index, reason: `Unknown prompt: ${String(prompt)}`, raw: item })
@@ -1545,6 +1549,9 @@ export function renderReviewHtml(report, initialApprovals) {
     }
     arr.forEach((it, idx)=>{
       if (!it || typeof it !== 'object') { rej.push({ index: idx, reason: 'Not object' }); return; }
+      if ('edition' in it || 'variant' in it || String(it.prompt).startsWith('d1.')) {
+        rej.push({ index: idx, reason: 'Use the Discovery review tool for edition reports' }); return;
+      }
       if (!ROSTER[it.prompt]) { rej.push({ index: idx, reason: 'Unknown prompt: '+String(it.prompt) }); return; }
       if (!LOCALES.includes(it.locale)) { rej.push({ index: idx, reason: 'Bad locale: '+String(it.locale) }); return; }
       if (!validText(it.text)) { rej.push({ index: idx, reason: 'Invalid text: '+String(it.text) }); return; }

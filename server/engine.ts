@@ -14,7 +14,7 @@ import {LASSO_RECEIPT, isLassoBoard, lassoBoard, matchesLassoBoard} from '../pac
 import {WIRE, type Capture, type DailyGame, type Duel, type Fault, type Feed, type Finish, type Match, type Me, type Realm, type Reply, type Report, type Seat, type Ticket} from './contract.ts'
 import {lookResolver, type Looks} from './looks.ts'
 import {answersOf, deal, dealsEdition, floorOf, offeredEdition, pluginOf, registry as standard, type Registry} from './registry.ts'
-import {COUNT_PREFIX, EDITION_GAME, NO_EDITIONS, clientSupportsEdition, editionOn, editionSchedule, overlapsNobodyDaily, parseClientEditions,
+import {COUNT_PREFIX, discoveryReportKey, readDiscoveryReport, EDITION_GAME, NO_EDITIONS, clientSupportsEdition, editionOn, editionSchedule, overlapsNobodyDaily, parseClientEditions,
   type EditionSchedule, type PlayEdition} from '../packages/game-core/playEdition.ts'
 import {OFF, clientSupports, parseClientRevs, scaleSchedule, stampScale, type IssueInput, type ScaleSchedule} from '../packages/game-core/scaleRevision.ts'
 import {DAILY_REV_GAME, NO_DAILY_REVS, dailyClientSupports, dailyRevisionOn, dailyRevsOf, dailySchedule, knownDailyRev, parseClientDailyRevs,
@@ -583,14 +583,17 @@ export function createEngine(o: EngineOptions) {
   /** The edition's matcher, when this host deals it. */
   const discovery = () => dealsEdition(registry.nobody, 'nobody', 'discovery-1') && registry.nobody?.editionMatch && registry.nobody.editionRoster
     ? {match: registry.nobody.editionMatch, roster: registry.nobody.editionRoster} : null
-  const D1 = COUNT_PREFIX['discovery-1']!
   function shown(r: ReportRow, today: string): Report {
-    if (!r.prompt.startsWith(D1)) return {id: r.id, prompt: r.prompt, locale: r.locale, text: r.text, day: r.day,
+    const ref = readDiscoveryReport(r.prompt)
+    if (!ref) return {id: r.id, prompt: r.prompt, locale: r.locale, text: r.text, day: r.day,
       status: matchNobody(r.prompt, r.text, r.locale, today) ? 'accepted' : 'pending'}
-    const prompt = r.prompt.slice(D1.length), d = discovery()
+    const {prompt, variant} = ref, d = discovery()
     let hit = false
-    try { hit = !!d?.match(prompt, r.text, r.locale) } catch { /* an edition prompt this host no longer knows stays pending */ }
-    return {id: r.id, prompt, locale: r.locale, text: r.text, day: r.day, status: hit ? 'accepted' : 'pending', edition: 'discovery-1'}
+    try {
+      if (variant === undefined || registry.nobody?.editionVariants?.test(variant))
+        hit = !!d?.match(prompt, r.text, r.locale, variant)
+    } catch { /* an edition prompt this host no longer knows stays pending */ }
+    return {id: r.id, ...ref, locale: r.locale, text: r.text, day: r.day, status: hit ? 'accepted' : 'pending', edition: 'discovery-1'}
   }
   /** "My answer should count." Collected for the editors, who rule on a finished day the next day. */
   async function report(user: string, ask: any) {
@@ -599,19 +602,27 @@ export function createEngine(o: EngineOptions) {
     const edition = ask.edition === undefined ? undefined : ask.edition === 'discovery-1' ? 'discovery-1' : bad()
     const d = edition ? discovery() : null
     if (edition && !d) refuse('game', {reason: 'Edition unavailable'})
-    try { d ? d.roster(base) : reviewedRoster(base, locale, day) } catch { bad() }
+    const variant = ask.variant === undefined ? undefined : str(ask.variant, 32)
+    if (variant !== undefined && (!d || !registry.nobody?.editionVariants?.test(variant))) bad()
+    if (base.includes('.')) bad()
+    try { d ? d.roster(base, variant) : reviewedRoster(base, locale, day) } catch { bad() }
     const folded = foldNobody(text)
     if (!folded || text.length > MAX_ANSWER || UNSAFE_TEXT.test(text)) bad()
-    if (d ? d.match(base, text, locale) : matchNobody(base, text, locale, day)) refuse('rule', {reason: 'Already accepted'})
+    if (d ? d.match(base, text, locale, variant) : matchNobody(base, text, locale, day)) refuse('rule', {reason: 'Already accepted'})
     // Edition reports are kept under the edition's prompt key, so a legacy prompt of the same name never shares them.
-    const prompt = d ? D1 + base : base
+    const prompt = d ? discoveryReportKey(base, variant) : base
     const mine = await store.reports(user)
-    const same = mine.find(r => r.prompt === prompt && r.locale === locale && r.folded === folded)
+    const matches = (r: ReportRow) => r.prompt === prompt && r.locale === locale && r.folded === folded
+    const same = mine.find(matches)
     if (same) return {report: shown(same, day)}
     if (mine.filter(r => r.day === day).length >= REPORTS_PER_DAY) refuse('limit')
     const r: ReportRow = {id: id(16), user, prompt, locale, text, folded, day, at}
     const done = await store.commit({report: r})
-    if (done !== 'ok' && done !== 'duplicate') refuse('conflict')
+    if (done === 'duplicate') {
+      const saved = (await store.reports(user)).find(matches)
+      if (saved) return {report: shown(saved, day)}
+    }
+    if (done !== 'ok') refuse('conflict')
     return {report: shown(r, day)}
   }
 

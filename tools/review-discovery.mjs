@@ -1,10 +1,11 @@
 // Local, read-only editorial triage. Never serialize the supplied record.
 import {readSync} from 'node:fs'
-import {answerKey,knownWords,recognize} from '../packages/game-core/answerKnowledge.ts'
-import {decide,DISCOVERY,discoveryCatalog} from '../packages/game-core/rare.ts'
+import {answerKey,knownWords} from '../packages/game-core/answerKnowledge.ts'
+import {decide,DISCOVERY,discoveryCatalog,discoveryOffer} from '../packages/game-core/rare.ts'
+import {fieldCatalog,isField} from '../packages/game-core/fieldLexicon.ts'
+import {readDiscoveryReport} from '../packages/game-core/playEdition.ts'
 
-const catalog=new Map(discoveryCatalog.map(p=>[p.id,p]))
-const fields=new Set(['prompt','text','locale','time','edition'])
+const fields=new Set(['prompt','text','locale','time','edition','variant'])
 const languages=['en','bs','hr','sr']
 const people=new Set(['presidents','oscars','nobels','spaceflight','tudors'])
 const limit=512*1024
@@ -20,22 +21,32 @@ function add(map,key,value){
  if(!map.has(key))map.set(key,new Set())
  map.get(key).add(value)
 }
-const terms=new Map(),parts=new Map()
-for(const p of discoveryCatalog){
- for(const key of knownWords([p]))add(terms,key,p)
- for(const a of p.answers){
-  const entry={p,a}
-  for(const name of [a.en,a.bs,a.hr,a.sr,...a.aliases??[],...a.forms??[]]){
-   for(const token of tokens(name))add(parts,token,entry)
+// Never build alternative spellings or contextual hints from a later vocabulary.
+const shared=new Map(discoveryCatalog.map(p=>[p.id,p]))
+const indexes=new Map()
+function vocabulary(variant){
+ if(indexes.has(variant))return indexes.get(variant)
+ const catalog=variant?fieldCatalog(shared,variant):shared
+ const terms=new Map(),parts=new Map()
+ for(const p of catalog.values()){
+  for(const key of knownWords([p]))add(terms,key,p)
+  for(const a of p.answers){
+   const entry={p,a}
+   for(const name of [a.en,a.bs,a.hr,a.sr,...a.aliases??[],...a.forms??[]]){
+    for(const token of tokens(name))add(parts,token,entry)
+   }
   }
  }
+ const index={catalog,terms,parts}
+ indexes.set(variant,index)
+ return index
 }
 
 function reference(p,a,locale){
  return {category:p.id,qid:a.qid,...(people.has(p.family)?{}:{label:a[locale]})}
 }
 
-function related(target,text,locale){
+function related(target,text,locale,parts){
  const counts=new Map()
  for(const word of tokens(text)){
   for(const entry of parts.get(word)??[])counts.set(entry,(counts.get(entry)??0)+1)
@@ -59,15 +70,29 @@ function reviewRow(row,index){
     !languages.includes(row.locale)||!Number.isSafeInteger(row.time)||row.time<=0||row.time>8640000000000000||
     typeof row.prompt!=='string'||typeof row.text!=='string'||
     ('edition' in row&&typeof row.edition!=='string'))return skip('malformed')
- if(!('edition' in row))return skip('unstamped')
- if(row.edition!==DISCOVERY)return skip('other-edition')
- const {prompt,text,locale}=row
+ // A device queue carries explicit tags. The SQL export carries them in its
+ // prompt key, without a user id. Reject conflicting or incomplete stamps.
+ const saved=readDiscoveryReport(row.prompt)
+ if(saved&&('edition' in row||'variant' in row))return skip('malformed')
+ if(!saved&&!('edition' in row))return skip('unstamped')
+ if(!saved&&row.edition!==DISCOVERY)return skip('other-edition')
+ const {prompt,variant}=saved??row
+ if(variant!==undefined&&!isField(variant))return skip('other-variant')
+ const {text,locale}=row
+ const {catalog,terms,parts}=vocabulary(variant)
  const target=catalog.get(prompt)
  if(!target)return skip('unknown-prompt')
  // A deliberately narrow subset for sanitized vocabulary fixtures.
  if(text.length>64||!/^[\p{L}\p{M} ’'\-]+$/u.test(text)||!/\p{L}/u.test(text))return skip('filtered')
- const local=decide(prompt,text,locale)
- const base={index,prompt:target.id,locale,matcher:local.kind}
+ const local=decide(prompt,text,locale,variant)
+ const base={index,prompt:target.id,locale,matcher:local.kind,...(variant?{variant}:{})}
+ if(variant){
+  const offer=discoveryOffer(prompt,text,locale,variant)
+  if(offer.kind==='form'){
+   const answer=target.answers.find(a=>a.qid===offer.options[0].qid)
+   if(answer)return {...base,reason:'confirmation-only',entry:reference(target,answer,locale)}
+  }
+ }
  const raw=answerKey(text)
  const keys=new Set([compact(raw),compact(raw.replace(/^(?:an?|the) /,''))])
  if(target.exclude?.some(x=>keys.has(compact(answerKey(x)))))return {...base,reason:'excluded'}
@@ -78,7 +103,7 @@ function reviewRow(row,index){
  let conflict=false
  for(const p of candidates){
   if(p===target)continue
-  const hit=recognize(p,text,locale)
+  const hit=decide(p.id,text,locale,variant)
   if(hit.confidence==='verified')hits.push({...reference(p,hit.options[0],locale),via:hit.kind})
   if(hit.kind==='ambiguous')conflict=true
  }
@@ -97,7 +122,7 @@ function reviewRow(row,index){
  }
  if(local.confidence==='suggest')return {...base,reason:'confirmation-only',entry:reference(target,local.options[0],locale)}
  if(local.kind==='invalid')return {...base,reason:'blocked'}
- return {...base,reason:'unlisted',context:related(target,text,locale)}
+ return {...base,reason:'unlisted',context:related(target,text,locale,parts)}
 }
 
 export function reviewDisputes(rows){

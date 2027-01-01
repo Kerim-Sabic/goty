@@ -97,7 +97,7 @@ import {archiveRound} from '../packages/game-core/plus'
 import {Season} from './Season'
 import {Settings,Store} from './Shop'
 import {Stage as StoreStage} from './StorefrontStage'
-import {type Journey,discoveries,loadJourney,current,newWorld,worldOf,putWorld,local,crewNames,conclude,dispute,type Pending} from './campaign'
+import {type Journey,discoveries,loadJourney,current,newWorld,worldOf,putWorld,local,crewNames,conclude,dispute,disputeDetails,type Pending} from './campaign'
 import {reminder} from './reminder'
 import type {SaveNotice} from './saveSlot'
 import {art} from './art'
@@ -1133,7 +1133,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='Rooms'&&owner)return <Rooms key={owner+'/'+(groupCode??'')} owner={owner} {...hub} initial={initial} code={groupCode}/>
   if(page==='Duels'||page==='Rooms')return net.hello&&owner?<Duels key={owner} {...hub} game={initial} net={net} duel={room} code={invite}
     resume={duelFinish?()=>reviewFinish(duelFinish):undefined} select={selectRoom} start={t=>session(t)}/>:<View style={{...center,flex:1,gap:20,backgroundColor:navy}}><T color={white}>Sign in through Save your land</T><CTA label="Save your land" onPress={()=>go('Connect')}/><CTA label="Back" onPress={()=>go('Play')}/></View>
-  if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale,...(ticket.edition?{edition:ticket.edition}:{})}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
+  if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',...disputeDetails(ticket,prompt,text)}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
   if(page==='Results'&&result){
     const {ticket:t,plot}=result
     // Other targeted rounds (links, crew attacks, visits) have no personal

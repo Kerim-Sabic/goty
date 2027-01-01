@@ -26,7 +26,7 @@ The calibration and daily deals were adjusted during development. Test profiles 
 
 ## Nobody Said That
 
-The English kitchen prompt now asks for equipment. Salt and olive oil belong on the cake ingredients prompt. Registered alternatives include Bosnian cookware and serving vessels, regional synonyms, Latin and Cyrillic scripts, and explicit inflections. The matcher checks prompt membership before awarding a score. Corrections are offers. An unlisted suggestion does not incur a miss deduction, but a timed question still has a deadline. [Review intake](review-discovery.md) is offline and does not settle a score.
+The English kitchen prompt now asks for equipment. Salt and olive oil belong on the cake ingredients prompt. Registered alternatives include Bosnian cookware and serving vessels, regional synonyms, Latin and Cyrillic scripts, and explicit inflections. The matcher checks prompt membership before awarding a score. Corrections are offers. An unlisted suggestion does not incur a miss deduction, but a timed question still has a deadline. [Review intake](review-discovery.md) records the edition and regional variant with new flags so the editor can reproduce the original decision. The offline tool offers suggestions without changing a score.
 
 The rarity estimate combines editorial familiarity, locale-specific evidence where available, and counts frozen on the ticket. An answer frequency relative to a uniform draw uses 120 neutral pseudo-observations. With fewer than 40 observations, the influence of counts tapers further. Alias spellings share one identity. A hand is one simulated point of cost. The panel does not claim to have surveyed people. Category notes are available even for answers with no individual fact.
 

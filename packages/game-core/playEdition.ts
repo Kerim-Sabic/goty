@@ -41,6 +41,20 @@ export type PlayEdition = typeof EDITION_OF[Editioned]
 export const PLAY_EDITIONS: readonly PlayEdition[] = Object.freeze(Object.values(EDITION_OF))
 /** Crowd answers of an edition's rounds are stored and counted under their own prompt keys, never mixed with legacy counts. */
 export const COUNT_PREFIX: Readonly<Partial<Record<PlayEdition, string>>> = Object.freeze({'discovery-1': 'd1.'})
+/** Reports keep the vocabulary the player saw. Answer counts still share d1.<prompt>.
+ * The existing store deduplicates on prompt and exports it without the other stamps. */
+export function discoveryReportKey(prompt: string, variant?: string) {
+  return COUNT_PREFIX['discovery-1']! + (variant ? variant + '.' : '') + prompt
+}
+
+export function readDiscoveryReport(key: string) {
+  const prefix = COUNT_PREFIX['discovery-1']!
+  if (!key.startsWith(prefix)) return null
+  const body = key.slice(prefix.length), separator = body.indexOf('.')
+  if (separator === -1) return {prompt: body}
+  return {variant: body.slice(0, separator), prompt: body.slice(separator + 1)}
+}
+
 /** The game each edition belongs to. */
 export const EDITION_GAME: Readonly<Record<PlayEdition, Editioned>> =
   Object.freeze(Object.fromEntries(Object.entries(EDITION_OF).map(([g, e]) => [e, g])) as Record<PlayEdition, Editioned>)

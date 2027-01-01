@@ -1,5 +1,13 @@
 # Witlands playtest status
 
+## 1 January 2027 · Arcade 04
+
+[Answer reports](docs/review-discovery.md) now keep the vocabulary of the original question. Guest and connected play passed four language profiles in Chromium and WebKit. Two simultaneous reports returned the same saved identifier in memory and PostgreSQL. Reports without a record of the regional variant cannot recover one retrospectively.
+
+The [repeatable vocabulary comparison](docs/discovery-field.md) sets aside five duplicate or contradictory rows. Of 1,912 proposed answers, the current regional vocabulary accepted 1,626, offered 21 for confirmation and left 265 unlisted. No control earned automatic credit. These examples need editorial judgment.
+
+The main run passed 1,419 checks with local PostgreSQL and no skips. The two additional vocabulary checks passed separately. Both unsigned Hermes exports passed the path scan. The five-year simulation reproduced every ordered Daily sequence. Two portable packages matched at 83,781,886 bytes (SHA-256 `cee33ad0dc6e232860084ef93d1eff87c3d5b9dcefd626df412257aac59c8e9d`). Both browser engines matched the local server on all eight Dailies from the extracted ZIP. No public rollout.
+
 ## 1 January 2027 · Three offline challenges
 
 The [quick play gallery](creative/playable/README.md) combines the 137° dial, a disappearing flight and 37 Easy questions from Nobody Said That. The game build below is unchanged. Chromium and WebKit verified all 30 preview states, 740 localized scores and six round trips from the extracted gallery. The new gallery reproduced byte for byte. All 60 states of the original six games still passed and the original ZIP matched.

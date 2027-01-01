@@ -58,7 +58,7 @@ export type Entry = {
   /** Nobody discovery-1: the answers of one of the edition's prompts (discoveryRoster). Throws for an unknown prompt. */
   editionRoster?: (prompt: string, variant?:string|null) => readonly {qid: string}[]
   /** Nobody discovery-1: the edition's matcher for reports (discoveryMatch). */
-  editionMatch?: (prompt: string, text: string, locale: Locale) => {qid: string, corrected: boolean} | null
+  editionMatch?: (prompt: string, text: string, locale: Locale, variant?: string | null) => {qid: string, corrected: boolean} | null
 }
 export type Registry = Partial<Record<GameId, Entry>>
 

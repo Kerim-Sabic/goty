@@ -2,7 +2,9 @@
 
 Start 2026-12-31 12:32:13 UTC · No fixed deadline following the January 1 instruction
 
-Checkpoint 2027-01-01 20:31:07 UTC · Wall time elapsed 31h 58m
+Checkpoint 2027-01-01 20:47:15 UTC · Wall time elapsed 32h 15m
+
+**Arcade 04** · [Regional review](docs/review-discovery.md) preserves the original vocabulary on device and server. [The comparison](docs/discovery-field.md) separates questionable input labels from confirmed behavior. Two identical web packages. Type check, 1,419 integration checks including local PostgreSQL, two additional vocabulary checks, both unsigned Hermes exports and all eight local Dailies in both browser engines passed. Hardware, independent language review and voluntary player testing remain open.
 
 **Offline quick play** · [Angle, Landing and Nobody](creative/playable/README.md) run without a game save. Both browsers matched 740 localized scores across all 37 Easy questions. All 30 preview states passed. The combined archive reproduced twice and the original six-game package retained its hash.
 

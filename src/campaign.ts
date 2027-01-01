@@ -102,9 +102,14 @@ export function conclude(j:Journey,r:Finished,pending?:Pending,day=utcDate(),now
  }
  return {journey:putWorld({...j,save},w),message,taken}
 }
+// The same prompt can have a different answer roster in regional Endless.
+export function disputeDetails(ticket:Ticket,prompt:string,text:string){
+ return {prompt,text,locale:ticket.locale,...(ticket.edition?{edition:ticket.edition}:{}),
+  ...(ticket.edition==='discovery-1'&&ticket.variant?{variant:ticket.variant}:{})}
+}
 export function dispute(ticket:Ticket,prompt:string,text:string){
  if(ticket.id!=='nobody')return
  const key='witlands.disputes.1'
  const queue=JSON.parse(localStorage.getItem(key)??'[]')
- localStorage.setItem(key,JSON.stringify([...queue.slice(-499),{prompt,text,locale:ticket.locale,time:Date.now(),...(ticket.edition?{edition:ticket.edition}:{})}]))
+ localStorage.setItem(key,JSON.stringify([...queue.slice(-499),{...disputeDetails(ticket,prompt,text),time:Date.now()}]))
 }

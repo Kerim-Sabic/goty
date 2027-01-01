@@ -99,7 +99,7 @@ nobody: {...legacy, edition: 'discovery-1', editionPlugin: rare, editionRound: (
   - Edition counts are stored under the prefix `d1.` (`COUNT_PREFIX`), so they never mix with legacy counts.
   - `snapshotFor(locale, cutoff, edition)` keeps only the `d1.` keys, strips the prefix and keeps only qids that `editionRoster` lists. The legacy snapshot ignores every `d1.` key.
   - Snapshots are frozen per locale and cutoff (the start of the UTC day) the first time they are read, so every ticket issued that day sees the same counts.
-  - Reports: `round.report` accepts `edition: 'discovery-1'`. The prompt is checked with `editionRoster` and "already accepted" is decided by `editionMatch`. The report is stored under `d1.<prompt>`. Report views strip the prefix and carry `edition`. Any other `edition` value gives `bad_request`.
+  - `round.report` accepts the Discovery edition and an optional regional variant from the original ticket. Both `editionRoster` and `editionMatch` use that variant. [Report review](review-discovery.md) keeps `d1.<prompt>` separate from `d1.field-1.<prompt>` and `d1.field-2.<prompt>`. A retry returns the stored report even when the requests race. Report views restore the plain prompt and corresponding tags. Answer counts still share `d1.<prompt>`. Unsupported report tags return `bad_request`.
 - **Lasso:** the board receipt digest is computed from the round actually dealt, including the edition. The edition round must be a board that `lassoBoard` can digest.
 - **Links:** no raw snapshot is ever put in a link. `editionParam(game, value)` accepts only the game's own tag.
 

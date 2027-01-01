@@ -34,11 +34,33 @@ An exploratory set of spoken-answer examples compared all three recognisers on t
 | Other inputs accepted directly | 28 | 0 | 0 |
 | Other inputs offered for confirmation | 9 | 28 | 28 |
 
-All 28 remaining offers in the last row are lowercase chemical symbols across four locales. The exploratory list is local working material. The repository tests pin the individual regressions, not this entire exploratory list. The remaining unlisted examples need editorial review. An unlisted answer can be retried or flagged through the [review path](review-discovery.md). A timed question can still expire. No automatic credit, retroactive award or claim of exhaustive coverage follows from a flag.
+All 28 remaining offers in the last row are lowercase chemical symbols across four locales. The [synthetic list](../tests/discovery-probes.json) and [comparison](../tools/discovery-probes.mjs) preserve those rows in the `original` counts. Labels describe the author’s intent. Editorial review is still needed to decide which guesses fit a prompt. An unlisted answer can be retried or flagged through the [review path](review-discovery.md). A timed question can still expire. No automatic credit, retroactive award or claim of exhaustive coverage follows from a flag.
+
+### Removing repeated and conflicting examples
+
+The comparison holds out a duplicated Bosnian *semafor* entry, two entries that disagree about *Velebit* as a mountain in Bosnia and Herzegovina and two that disagree about *tiramisu* in a regional dessert question. The clean set contains 1,912 proposed answers and 4,317 controls. Of the controls, 3,900 are short inputs tried on the same 25 prompts in all four languages.
+
+| Vocabulary | Recognized | Confirmation | Unlisted | Controls accepted directly | Controls offered |
+|---|---:|---:|---:|---:|---:|
+| Original Discovery | 1,486 | 11 | 415 | 28 | 9 |
+| Field 1 | 1,608 | 21 | 283 | 0 | 28 |
+| Field 2 | 1,626 | 21 | 265 | 0 | 28 |
+
+| Field 2 | Recognized | Confirmation | Unlisted |
+|---|---:|---:|---:|
+| English | 475 | 4 | 67 |
+| Bosnian | 740 | 14 | 165 |
+| Croatian | 192 | 0 | 15 |
+| Serbian | 219 | 3 | 18 |
+
+The inputs and topics differ across languages. A comparison of language quality would need matched sets and native review. These totals measure whether an input reached a match or an offer. The separate recognition tests verify identity for reviewed spellings. A control offer always needs confirmation. The largest gaps by count were workshop tools (25), road signs (22) and stadium objects (22). Some are ambiguous or out of scope. The test corpus supplies no new scoring rules.
 
 ## Verify
 
 ```sh
+node tools/discovery-probes.mjs
+node tools/discovery-probes.mjs --gaps
+node --test tests/discovery-probes.test.mjs tests/discovery-reports.test.mjs tests/review-discovery.test.mjs
 node --max-old-space-size=256 --test --test-concurrency=1 tests/discovery-field.test.mjs tests/discovery-instrumentarium.test.mjs tests/current-editions.test.mjs
 node tests/rare-play.mjs 8754 both
 node tests/find-three-play.mjs 8754 both

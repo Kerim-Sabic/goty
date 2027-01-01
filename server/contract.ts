@@ -119,7 +119,7 @@ export type Match = {
 export type Feed = {id: number, at: number, type: 'war' | 'duel' | 'siege' | 'report', data: Record<string, unknown>}
 export type Report = {id: string, prompt: string, locale: Locale, text: string, day: string, status: 'pending' | 'accepted',
   /** Set for a report about an edition's prompt. Absent: the legacy prompt. */
-  edition?: import('../packages/game-core/playEdition.ts').PlayEdition}
+  edition?: import('../packages/game-core/playEdition.ts').PlayEdition, variant?: string}
 export type DailyGame = {state: 'open' | 'started' | 'done', score?: number}
 
 export type Ask = Supports & (
@@ -129,7 +129,7 @@ export type Ask = Supports & (
   | {op: 'round.start', recent?: string[], game: GameId, mode: 'daily' | 'endless', locale: Locale, difficulty?: Difficulty, variant?: string}
   | {op: 'round.finish', key: string, moves: unknown, as?: string}
   /** edition: the report is about a prompt of that edition (only 'discovery-1'), judged by its own matcher. */
-  | {op: 'round.report', prompt: string, text: string, locale: Locale, edition?: import('../packages/game-core/playEdition.ts').PlayEdition}
+  | {op: 'round.report', prompt: string, text: string, locale: Locale, variant?: string, edition?: import('../packages/game-core/playEdition.ts').PlayEdition}
   | {op: 'reports.mine'}
   | {op: 'war.join', crew?: number, as?: string}
   | {op: 'war.state', v?: number, day?: string, hour?: number, as?: string}

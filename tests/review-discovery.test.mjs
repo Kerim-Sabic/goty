@@ -72,3 +72,24 @@ test('mixed local queue keeps indices, omits metadata and skips unsafe inputs',(
  assert.throws(()=>reviewDisputes(Array(501).fill(old)),/500/)
  assert.equal(reviewDisputes(Array(500).fill(old)).length,500)
 })
+
+test('stored prompt keys and device records use the same vocabulary without offering future answers',()=>{
+ const row=(variant,prompt='instruments',text='Qanun')=>({...fixture(prompt,text),variant})
+ const saved={prompt:'d1.field-2.instruments',locale:'en',time:100,text:'Qanun'}
+ const probe=[fixture('instruments','Qanun'),row('field-1'),row('field-2'),saved,
+    row('field-2','instruments','bisernica'),row('field-2','elements','no'),row('field-2','elements','No'),
+    row('field-3'),{...saved,variant:'field-1'},{...saved,edition:DISCOVERY},{...saved,prompt:'d1.field-3.instruments'},
+    row('field-1','kitchen','kuvalo'),{...saved,prompt:'d1.instruments'}]
+ const results=reviewJson(JSON.stringify(probe))
+ assert.deepEqual(results.map(x=>x.reason),['unlisted','unlisted','listed','listed','confirmation-only','confirmation-only',
+  'listed','other-variant','malformed','malformed','other-variant','listed','unlisted'])
+ assert.deepEqual(results[3],{...results[2],index:3})
+ assert.equal(results[3].entry.qid,'wl:qanun')
+ const kits=reviewDisputes([fixture('balkan_music','drum kit'),row('field-1','balkan_music','drum kit'),
+  row('field-2','balkan_music','drum kit')])
+ assert.deepEqual(kits.map(x=>x.reason),['listed','excluded','excluded'])
+ assert.equal(results[4].entry.qid,'Q1423158')
+ assert.equal(results[5].entry.qid,results[6].entry.qid)
+ assert(!JSON.stringify(results.slice(0,2)).includes('wl:qanun'))
+ assert.doesNotMatch(JSON.stringify(results),/"(?:text|time|score|edition|user)":/)
+})

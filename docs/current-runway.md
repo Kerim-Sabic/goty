@@ -54,7 +54,7 @@ For Nobody it also applies `knowledgeExposure()`'s own definitions (`tools/gamep
 
 ## Reference run, 1 January 2027
 
-The current client received 58,432 deals across 1,826 UTC days, eight games and four locales. In this run the inputs were unchanged from start to finish. Rerun after changes to code, schedules or source banks.
+The current client received 58,432 deals across 1,826 UTC days, eight games and four locales. The regional answer report update changed the rules fingerprint. All four ordered Daily sequences still matched the preceding build. The inputs were unchanged from start to finish. Rerun after changes to code, schedules or source banks.
 
 | Locale | Ordered deals, SHA-256 |
 |---|---|
@@ -69,7 +69,7 @@ The current client received 58,432 deals across 1,826 UTC days, eight games and 
 | lasso | `4af566587798` | 2 |
 | lockpick | `f736403014fb` | 2 |
 | nobody | `dd85fc54a8bb` | 12 |
-| rules | `12ce3048149d` | 61 |
+| rules | `2f708196c432` | 61 |
 | scale | `8fe110478aec` | 1 |
 | top | `ef71ab9d97bd` | 7 |
 | touchdown | `7d31c314219b` | 2 |

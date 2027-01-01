@@ -265,3 +265,13 @@ test('review.html is self-contained offline with valid embedded bootstrap JSON',
   assert.equal(boot.initialApprovals.schema, APPROVALS_SCHEMA)
   assert.deepEqual(boot.initialApprovals, approvals)
 })
+
+test('an edition report never enters legacy alias review, including the local device shape',()=>{
+  const data={prompt:'kitchen',text:'Scissors',locale:'en',time:1000}
+  const result=parseDisputesJson(JSON.stringify([data,{...data,edition:'discovery-1'},
+    {...data,variant:'field-1'},{...data,prompt:'d1.field-2.kitchen'}]),promptIndex)
+  assert.equal(result.valid.length,1)
+  assert.equal(result.valid[0].count,1)
+  assert.equal(result.rejected.length,3)
+  assert(result.rejected.every(x=>x.reason.includes('Discovery review')))
+})
