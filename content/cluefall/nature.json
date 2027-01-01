@@ -1,0 +1,796 @@
+[
+  {
+    "id": "silver-birch",
+    "topic": "trees",
+    "name": {
+      "en": "Silver birch",
+      "bs": "Obična breza",
+      "hr": "Obična breza",
+      "sr": "Бела бреза"
+    },
+    "aliases": [
+      "Betula pendula"
+    ],
+    "lines": {
+      "en": [
+        "My triangle-shaped leaves turn yellow.",
+        "Their edges look like little saws.",
+        "My trunk wears silvery white bark."
+      ],
+      "bs": [
+        "Trokutasti listovi mi ujesen požute.",
+        "Rubovi su im poput malih pila.",
+        "Deblo mi ima srebrnobijelu koru."
+      ],
+      "hr": [
+        "Trokutasti listovi ujesen mi požute.",
+        "Rubovi su im poput malih pila.",
+        "Deblo mi ima srebrnobijelu koru."
+      ],
+      "sr": [
+        "Троугласти листови ми у јесен пожуте.",
+        "Ивице су им као мале тестере.",
+        "Стабло ми има сребрнобелу кору."
+      ]
+    },
+    "why": {
+      "en": "Dark diamonds appear in my bark as I age.",
+      "bs": "S godinama mi na kori nastaju tamni rombovi.",
+      "hr": "S godinama mi na kori nastaju tamni rombovi.",
+      "sr": "С годинама ми на кори настају тамни ромбови."
+    },
+    "sources": [
+      "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/silver-birch/"
+    ]
+  },
+  {
+    "id": "pedunculate-oak",
+    "topic": "trees",
+    "name": {
+      "en": "English oak",
+      "bs": "Hrast lužnjak",
+      "hr": "Hrast lužnjak",
+      "sr": "Храст лужњак"
+    },
+    "aliases": [
+      "Quercus robur"
+    ],
+    "lines": {
+      "en": [
+        "My rounded buds huddle together.",
+        "My leaves have deep, rounded lobes.",
+        "Each acorn sits in a tiny cup."
+      ],
+      "bs": [
+        "Moji okrugli pupoljci rastu u grupama.",
+        "Listovi su mi duboko i oblo urezani.",
+        "Svaki žir sjedi u maloj čašici."
+      ],
+      "hr": [
+        "Moji okrugli pupovi rastu u skupinama.",
+        "Listovi su mi duboko i oblo urezani.",
+        "Svaki žir sjedi u maloj čašici."
+      ],
+      "sr": [
+        "Моји округли пупољци расту у групама.",
+        "Листови су ми дубоко и обло урезани.",
+        "Сваки жир седи у малој чашици."
+      ]
+    },
+    "why": {
+      "en": "My acorns have longer stalks than my leaves.",
+      "bs": "Peteljke mojih žirova duže su od peteljki listova.",
+      "hr": "Peteljke mojih žirova dulje su od peteljki listova.",
+      "sr": "Петељке мојих жирова дуже су од петељки листова."
+    },
+    "sources": [
+      "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak/"
+    ]
+  },
+  {
+    "id": "horse-chestnut",
+    "topic": "trees",
+    "name": {
+      "en": "Horse chestnut",
+      "bs": "Divlji kesten",
+      "hr": "Divlji kesten",
+      "sr": "Дивљи кестен"
+    },
+    "aliases": [
+      "Aesculus hippocastanum"
+    ],
+    "lines": {
+      "en": [
+        "In winter my big red buds feel sticky.",
+        "Each leaf fans out into 5 to 7 leaflets.",
+        "A spiky green case hides a shiny brown seed."
+      ],
+      "bs": [
+        "Zimi su mi veliki crveni pupoljci ljepljivi.",
+        "List mi se širi u 5 do 7 liski.",
+        "Bodljikava čahura krije sjajno smeđe sjeme."
+      ],
+      "hr": [
+        "Zimi su mi veliki crveni pupovi ljepljivi.",
+        "List mi se širi u 5 do 7 liski.",
+        "Bodljikav ovoj krije sjajnu smeđu sjemenku."
+      ],
+      "sr": [
+        "Зими су ми велики црвени пупољци лепљиви.",
+        "Лист ми се шири у 5 до 7 лиски.",
+        "Бодљикав омотач крије сјајно смеђе семе."
+      ]
+    },
+    "why": {
+      "en": "My wild roots are in the Balkans.",
+      "bs": "Prirodno rastem na Balkanu.",
+      "hr": "Samoniklo rastem na Balkanu.",
+      "sr": "Самоникло растем на Балкану."
+    },
+    "sources": [
+      "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/horse-chestnut/"
+    ]
+  },
+  {
+    "id": "common-beech",
+    "topic": "trees",
+    "name": {
+      "en": "European beech",
+      "bs": "Obična bukva",
+      "hr": "Obična bukva",
+      "sr": "Европска буква"
+    },
+    "aliases": [
+      "Fagus sylvatica"
+    ],
+    "lines": {
+      "en": [
+        "My new leaves have silky hairs.",
+        "My trunk is smooth and grey.",
+        "My triangular nuts hide in prickly cases."
+      ],
+      "bs": [
+        "Mlade listove prekrivaju svilene dlačice.",
+        "Kora mi je glatka i siva.",
+        "Bodljikavi omotači kriju trobridne plodove."
+      ],
+      "hr": [
+        "Mlade listove prekrivaju svilenkaste dlačice.",
+        "Kora mi je glatka i siva.",
+        "Bodljikavi ovoji kriju trobridne plodove."
+      ],
+      "sr": [
+        "Младе листове прекривају свиленкасте длачице.",
+        "Кора ми је глатка и сива.",
+        "Бодљикави омотачи крију тробридне плодове."
+      ]
+    },
+    "why": {
+      "en": "My sharp winter buds point away from the twig.",
+      "bs": "Moji šiljasti zimski pupoljci strše iz grančice.",
+      "hr": "Moji šiljasti zimski pupovi strše iz grančice.",
+      "sr": "Моји шиљасти зимски пупољци штрче из гранчице."
+    },
+    "sources": [
+      "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/common-beech/"
+    ]
+  },
+  {
+    "id": "scots-pine",
+    "topic": "trees",
+    "name": {
+      "en": "Scots pine",
+      "bs": "Bijeli bor",
+      "hr": "Obični bor",
+      "sr": "Бели бор"
+    },
+    "aliases": [
+      "Pinus sylvestris"
+    ],
+    "lines": {
+      "en": [
+        "Look up for orange bark near my crown.",
+        "My blue-green needles twist a little.",
+        "My needles grow in pairs."
+      ],
+      "bs": [
+        "Pri vrhu mi je kora narandžasta.",
+        "Plavozelene iglice su mi blago uvijene.",
+        "Iglice mi rastu u paru."
+      ],
+      "hr": [
+        "Pri vrhu mi je kora narančasta.",
+        "Plavozelene iglice blago su mi uvijene.",
+        "Iglice mi rastu u paru."
+      ],
+      "sr": [
+        "При врху ми је кора наранџаста.",
+        "Плавозелене иглице су ми благо увијене.",
+        "Иглице ми расту у пару."
+      ]
+    },
+    "why": {
+      "en": "Young trees of my kind have longer needles than old ones.",
+      "bs": "Mlada stabla moje vrste imaju duže iglice od starih.",
+      "hr": "Mlada stabla moje vrste imaju dulje iglice od starih.",
+      "sr": "Млада стабла моје врсте имају дуже иглице од старих."
+    },
+    "sources": [
+      "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/scots-pine/"
+    ]
+  },
+  {
+    "id": "common-yew",
+    "topic": "trees",
+    "name": {
+      "en": "European yew",
+      "bs": "Tisa",
+      "hr": "Tisa",
+      "sr": "Тиса"
+    },
+    "aliases": [
+      "Taxus baccata"
+    ],
+    "lines": {
+      "en": [
+        "My needles are paler underneath.",
+        "They line my twigs in two rows.",
+        "Each seed wears a fleshy red cup."
+      ],
+      "bs": [
+        "Iglice su mi odozdo svjetlije.",
+        "Duž grančica nižu se u dva reda.",
+        "Svako sjeme nosi mesnatu crvenu čašicu."
+      ],
+      "hr": [
+        "Iglice su mi odozdo svjetlije.",
+        "Duž grančica nižu se u dva reda.",
+        "Svaka sjemenka nosi mesnatu crvenu čašicu."
+      ],
+      "sr": [
+        "Иглице су ми одоздо светлије.",
+        "Дуж гранчица нижу се у два реда.",
+        "Свако семе носи меснату црвену чашицу."
+      ]
+    },
+    "why": {
+      "en": "That red cup is a seed covering called an aril.",
+      "bs": "Crveni omotač oko sjemena zove se arilus.",
+      "hr": "Crveni ovoj oko sjemenke zove se arilus.",
+      "sr": "Црвени омотач око семена зове се арилус."
+    },
+    "sources": [
+      "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/yew/"
+    ]
+  },
+  {
+    "id": "halite",
+    "topic": "minerals",
+    "name": {
+      "en": "Halite",
+      "bs": "Halit",
+      "hr": "Halit",
+      "sr": "Халит"
+    },
+    "aliases": [
+      "Rock salt"
+    ],
+    "lines": {
+      "en": [
+        "I split neatly into cubes.",
+        "I help keep winter roads free of ice.",
+        "My kitchen name is salt."
+      ],
+      "bs": [
+        "Cijepam se na pravilne kocke.",
+        "Pomažem da se zimi otopi led na cestama.",
+        "U kuhinji me zovu so."
+      ],
+      "hr": [
+        "Cijepam se na pravilne kocke.",
+        "Pomažem da se zimi otopi led na cestama.",
+        "U kuhinji me zovu sol."
+      ],
+      "sr": [
+        "Цепам се на правилне коцке.",
+        "Помажем да се зими отопи лед на путевима.",
+        "У кухињи ме зову со."
+      ]
+    },
+    "why": {
+      "en": "My crystals are made of sodium chloride.",
+      "bs": "Moji kristali su od natrijevog hlorida.",
+      "hr": "Moji su kristali od natrijeva klorida.",
+      "sr": "Моји кристали су од натријум-хлорида."
+    },
+    "sources": [
+      "https://geology.com/minerals/halite.shtml"
+    ]
+  },
+  {
+    "id": "quartz",
+    "topic": "minerals",
+    "name": {
+      "en": "Quartz",
+      "bs": "Kvarc",
+      "hr": "Kvarc",
+      "sr": "Кварц"
+    },
+    "aliases": [
+      "Quarz"
+    ],
+    "lines": {
+      "en": [
+        "I break in curves like a shell.",
+        "Glassmakers use my grains of sand.",
+        "My purple variety is amethyst."
+      ],
+      "bs": [
+        "Na prijelomu ličim na školjku.",
+        "Staklari koriste moja zrnca pijeska.",
+        "Moja ljubičasta vrsta je ametist."
+      ],
+      "hr": [
+        "Na prijelomu nalikujem školjci.",
+        "Staklari koriste moja zrnca pijeska.",
+        "Moja se ljubičasta vrsta zove ametist."
+      ],
+      "sr": [
+        "На прелому личим на шкољку.",
+        "Стаклари користе моја зрнца песка.",
+        "Моја љубичаста врста је аметист."
+      ]
+    },
+    "why": {
+      "en": "I sit at seven on the Mohs scale of hardness.",
+      "bs": "Na Mohsovoj skali tvrdoće imam vrijednost 7.",
+      "hr": "Na Mohsovoj ljestvici tvrdoće imam vrijednost 7.",
+      "sr": "На Мосовој скали тврдоће имам вредност 7."
+    },
+    "sources": [
+      "https://geology.com/minerals/quartz.shtml"
+    ]
+  },
+  {
+    "id": "gypsum",
+    "topic": "minerals",
+    "name": {
+      "en": "Gypsum",
+      "bs": "Gips",
+      "hr": "Gips",
+      "sr": "Гипс"
+    },
+    "aliases": [
+      "Gypse"
+    ],
+    "lines": {
+      "en": [
+        "Water is part of my crystal structure.",
+        "My hardness is two on the Mohs scale.",
+        "I form the core of drywall panels."
+      ],
+      "bs": [
+        "Voda je dio građe mojih kristala.",
+        "Na Mohsovoj skali tvrdoće sam na broju 2.",
+        "U sredini sam ploča za suhu gradnju."
+      ],
+      "hr": [
+        "Voda je dio građe mojih kristala.",
+        "Na Mohsovoj ljestvici tvrdoće sam na broju 2.",
+        "U sredini sam ploča za suhu gradnju."
+      ],
+      "sr": [
+        "Вода је део грађе мојих кристала.",
+        "На Мосовој скали тврдоће сам на броју 2.",
+        "У средини сам плоча за суву градњу."
+      ]
+    },
+    "why": {
+      "en": "Farmers also use me to improve soil.",
+      "bs": "Poljoprivrednici me koriste i za poboljšanje tla.",
+      "hr": "Poljoprivrednici me koriste i za poboljšanje tla.",
+      "sr": "Пољопривредници ме користе и за побољшање земљишта."
+    },
+    "sources": [
+      "https://geology.com/minerals/gypsum.shtml"
+    ]
+  },
+  {
+    "id": "diamond",
+    "topic": "minerals",
+    "name": {
+      "en": "Diamond",
+      "bs": "Dijamant",
+      "hr": "Dijamant",
+      "sr": "Дијамант"
+    },
+    "aliases": [
+      "Diamant"
+    ],
+    "lines": {
+      "en": [
+        "I can split in four directions.",
+        "I sparkle in rings and cut through rock.",
+        "I top the Mohs scale at ten."
+      ],
+      "bs": [
+        "Mogu se cijepati u četiri smjera.",
+        "Blistam u prstenju i režem kamen.",
+        "Na vrhu Mohsove skale nosim broj 10."
+      ],
+      "hr": [
+        "Mogu se cijepati u četiri smjera.",
+        "Blistam u prstenju i režem kamen.",
+        "Na vrhu Mohsove ljestvice nosim broj 10."
+      ],
+      "sr": [
+        "Могу се цепати у четири смера.",
+        "Блистам у прстењу и сечем камен.",
+        "На врху Мосове скале носим број 10."
+      ]
+    },
+    "why": {
+      "en": "Each carbon atom bonds to four neighbours.",
+      "bs": "Svaki atom ugljika veže se za četiri susjeda.",
+      "hr": "Svaki atom ugljika veže se za četiri susjeda.",
+      "sr": "Сваки атом угљеника везује се за четири суседа."
+    },
+    "sources": [
+      "https://geology.com/minerals/diamond.shtml"
+    ]
+  },
+  {
+    "id": "graphite",
+    "topic": "minerals",
+    "name": {
+      "en": "Graphite",
+      "bs": "Grafit",
+      "hr": "Grafit",
+      "sr": "Графит"
+    },
+    "aliases": [
+      "Graphit"
+    ],
+    "lines": {
+      "en": [
+        "I feel slippery even when dry.",
+        "I leave a black streak.",
+        "I write from inside a pencil."
+      ],
+      "bs": [
+        "Klizav sam i kad sam suh.",
+        "Ostavljam crn trag.",
+        "Pišem iz srca obične olovke."
+      ],
+      "hr": [
+        "Sklizak sam i kad sam suh.",
+        "Ostavljam crni trag.",
+        "Pišem iz srca obične olovke."
+      ],
+      "sr": [
+        "Клизав сам и кад сам сув.",
+        "Остављам црн траг.",
+        "Пишем из срца обичне оловке."
+      ]
+    },
+    "why": {
+      "en": "The dark mineral in a pencil is carbon.",
+      "bs": "Tamni mineral u olovci je ugljik.",
+      "hr": "Tamni mineral u olovci je ugljik.",
+      "sr": "Тамни минерал у оловци је угљеник."
+    },
+    "sources": [
+      "https://geology.com/minerals/graphite.shtml"
+    ]
+  },
+  {
+    "id": "pyrite",
+    "topic": "minerals",
+    "name": {
+      "en": "Pyrite",
+      "bs": "Pirit",
+      "hr": "Pirit",
+      "sr": "Пирит"
+    },
+    "aliases": [
+      "Fool’s gold"
+    ],
+    "lines": {
+      "en": [
+        "My streak can be greenish black.",
+        "I shine like brass but break easily.",
+        "I can fool a gold prospector."
+      ],
+      "bs": [
+        "Moj trag može biti zelenkastocrn.",
+        "Sjajim poput mesinga, ali sam krt.",
+        "Mogu zavarati tragača za zlatom."
+      ],
+      "hr": [
+        "Moj trag može biti zelenkastocrn.",
+        "Sjajim poput mjedi, ali sam krt.",
+        "Mogu zavarati tragača za zlatom."
+      ],
+      "sr": [
+        "Мој траг може бити зеленкастоцрн.",
+        "Сијам попут месинга, али сам крт.",
+        "Могу заварати трагача за златом."
+      ]
+    },
+    "why": {
+      "en": "For each iron atom I have two sulfur atoms.",
+      "bs": "Na jedan atom željeza imam dva atoma sumpora.",
+      "hr": "Na jedan atom željeza imam dva atoma sumpora.",
+      "sr": "На један атом гвожђа имам два атома сумпора."
+    },
+    "sources": [
+      "https://geology.com/minerals/pyrite.shtml"
+    ]
+  },
+  {
+    "id": "danube",
+    "topic": "rivers",
+    "name": {
+      "en": "Danube",
+      "bs": "Dunav",
+      "hr": "Dunav",
+      "sr": "Дунав"
+    },
+    "aliases": [
+      "Donau"
+    ],
+    "lines": {
+      "en": [
+        "My journey starts in the Black Forest.",
+        "Four capitals stand on my banks.",
+        "I link Vienna and Budapest by water."
+      ],
+      "bs": [
+        "Moj put počinje u Schwarzwaldu.",
+        "Na mojim obalama su četiri glavna grada.",
+        "Vodom spajam Beč i Budimpeštu."
+      ],
+      "hr": [
+        "Moj put počinje u Schwarzwaldu.",
+        "Na mojim su obalama četiri glavna grada.",
+        "Vodom spajam Beč i Budimpeštu."
+      ],
+      "sr": [
+        "Мој пут почиње у Шварцвалду.",
+        "На мојим обалама су четири престонице.",
+        "Водом спајам Беч и Будимпешту."
+      ]
+    },
+    "why": {
+      "en": "Past Belgrade, I head for the Black Sea.",
+      "bs": "Poslije Beograda tečem prema Crnom moru.",
+      "hr": "Nakon Beograda tečem prema Crnom moru.",
+      "sr": "После Београда течем ка Црном мору."
+    },
+    "sources": [
+      "https://www.enciklopedija.hr/clanak/dunav",
+      "https://www.icpdr.org/danube-basin/danube-river-basin/danube-river-basin-overview-map"
+    ]
+  },
+  {
+    "id": "sava",
+    "topic": "rivers",
+    "name": {
+      "en": "Sava",
+      "bs": "Sava",
+      "hr": "Sava",
+      "sr": "Сава"
+    },
+    "aliases": [
+      "Száva"
+    ],
+    "lines": {
+      "en": [
+        "Two streams in the Julian Alps feed me.",
+        "The Una and Bosna join me from the right.",
+        "I flow through Zagreb to Belgrade."
+      ],
+      "bs": [
+        "Hrane me dva toka iz Julijskih Alpa.",
+        "Una i Bosna mi prilaze zdesna.",
+        "Tečem kroz Zagreb do Beograda."
+      ],
+      "hr": [
+        "Hrane me dva toka iz Julijskih Alpa.",
+        "Una i Bosna mi prilaze zdesna.",
+        "Tečem kroz Zagreb do Beograda."
+      ],
+      "sr": [
+        "Хране ме два тока из Јулијских Алпа.",
+        "Уна и Босна ми прилазе здесна.",
+        "Течем кроз Загреб до Београда."
+      ]
+    },
+    "why": {
+      "en": "I join the Danube at Belgrade.",
+      "bs": "U Beogradu se ulijevam u Dunav.",
+      "hr": "U Beogradu se ulijevam u Dunav.",
+      "sr": "У Београду се уливам у Дунав."
+    },
+    "sources": [
+      "https://www.enciklopedija.hr/clanak/sava"
+    ]
+  },
+  {
+    "id": "drina",
+    "topic": "rivers",
+    "name": {
+      "en": "Drina",
+      "bs": "Drina",
+      "hr": "Drina",
+      "sr": "Дрина"
+    },
+    "aliases": [
+      "River Drina"
+    ],
+    "lines": {
+      "en": [
+        "My upper course cuts deep into the land.",
+        "I flow past Foča and Višegrad.",
+        "I begin where the Tara meets the Piva."
+      ],
+      "bs": [
+        "U gornjem toku duboko usijecam korito.",
+        "Protičem kroz Foču i Višegrad.",
+        "Nastajem gdje se spajaju Tara i Piva."
+      ],
+      "hr": [
+        "U gornjem toku duboko usijecam korito.",
+        "Protječem kroz Foču i Višegrad.",
+        "Nastajem gdje se spajaju Tara i Piva."
+      ],
+      "sr": [
+        "У горњем току дубоко усецам корито.",
+        "Протичем кроз Фочу и Вишеград.",
+        "Настајем где се спајају Тара и Пива."
+      ]
+    },
+    "why": {
+      "en": "I form part of the Serbia–Bosnia and Herzegovina border.",
+      "bs": "Dijelom činim granicu između Srbije i BiH.",
+      "hr": "Dijelom činim granicu između Srbije i BiH.",
+      "sr": "Делом чиним границу између Србије и БиХ."
+    },
+    "sources": [
+      "https://www.enciklopedija.hr/clanak/drina-rijeka"
+    ]
+  },
+  {
+    "id": "neretva",
+    "topic": "rivers",
+    "name": {
+      "en": "Neretva",
+      "bs": "Neretva",
+      "hr": "Neretva",
+      "sr": "Неретва"
+    },
+    "aliases": [
+      "River Neretva"
+    ],
+    "lines": {
+      "en": [
+        "The Rama and Bregava feed me.",
+        "I widen into a delta near the Adriatic.",
+        "I pass beneath the Old Bridge in Mostar."
+      ],
+      "bs": [
+        "Hrane me Rama i Bregava.",
+        "Širim se u deltu blizu Jadrana.",
+        "Protičem ispod Starog mosta u Mostaru."
+      ],
+      "hr": [
+        "Hrane me Rama i Bregava.",
+        "Širim se u deltu blizu Jadrana.",
+        "Protječem ispod Starog mosta u Mostaru."
+      ],
+      "sr": [
+        "Хране ме Рама и Брегава.",
+        "Ширим се у делту близу Јадрана.",
+        "Протичем испод Старог моста у Мостару."
+      ]
+    },
+    "why": {
+      "en": "I reach the sea near Ploče in Croatia.",
+      "bs": "Do mora stižem kod Ploča u Hrvatskoj.",
+      "hr": "Do mora stižem kod Ploča u Hrvatskoj.",
+      "sr": "До мора стижем код Плоча у Хрватској."
+    },
+    "sources": [
+      "https://www.enciklopedija.hr/clanak/neretva",
+      "https://whc.unesco.org/en/list/946/"
+    ]
+  },
+  {
+    "id": "nile",
+    "topic": "rivers",
+    "name": {
+      "en": "Nile",
+      "bs": "Nil",
+      "hr": "Nil",
+      "sr": "Нил"
+    },
+    "aliases": [
+      "River Nile"
+    ],
+    "lines": {
+      "en": [
+        "My rapids are called cataracts.",
+        "My White and Blue branches meet at Khartoum.",
+        "I fan into a delta north of Cairo."
+      ],
+      "bs": [
+        "Moji brzaci zovu se katarakti.",
+        "Bijeli i Plavi krak spajaju se kod Kartuma.",
+        "Sjeverno od Kaira širim se u deltu."
+      ],
+      "hr": [
+        "Moji se brzaci zovu katarakti.",
+        "Bijeli i Modri krak spajaju se kod Kartuma.",
+        "Sjeverno od Kaira širim se u deltu."
+      ],
+      "sr": [
+        "Моји брзаци зову се катаракти.",
+        "Бели и Плави крак спајају се код Картума.",
+        "Северно од Каира ширим се у делту."
+      ]
+    },
+    "why": {
+      "en": "My Blue branch flows from Lake Tana in Ethiopia.",
+      "bs": "Moj Plavi krak istječe iz jezera Tana u Etiopiji.",
+      "hr": "Moj Modri krak istječe iz jezera Tana u Etiopiji.",
+      "sr": "Мој Плави крак истиче из језера Тана у Етиопији."
+    },
+    "sources": [
+      "https://www.enciklopedija.hr/clanak/nil"
+    ]
+  },
+  {
+    "id": "amazon",
+    "topic": "rivers",
+    "name": {
+      "en": "Amazon",
+      "bs": "Amazon",
+      "hr": "Amazona",
+      "sr": "Амазон"
+    },
+    "aliases": [
+      "Rio Amazonas"
+    ],
+    "lines": {
+      "en": [
+        "The Rio Negro joins me near Manaus.",
+        "I pour into the Atlantic from South America.",
+        "I carry more water than any other river."
+      ],
+      "bs": [
+        "Kod Manausa mi se pridružuje Rio Negro.",
+        "Iz Južne Amerike ulijevam se u Atlantik.",
+        "Nosim više vode od bilo koje druge rijeke."
+      ],
+      "hr": [
+        "Kod Manausa mi se pridružuje Rio Negro.",
+        "Iz Južne Amerike ulijevam se u Atlantik.",
+        "Nosim više vode od bilo koje druge rijeke."
+      ],
+      "sr": [
+        "Код Манауса ми се придружује Рио Негро.",
+        "Из Јужне Америке уливам се у Атлантик.",
+        "Носим више воде од било које друге реке."
+      ]
+    },
+    "why": {
+      "en": "Even ocean tides travel far upstream in my channel.",
+      "bs": "Čak i morska plima putuje daleko uz moje korito.",
+      "hr": "Čak i morska plima putuje daleko uz moje korito.",
+      "sr": "Чак и морска плима путује далеко уз моје корито."
+    },
+    "sources": [
+      "https://www.enciklopedija.hr/clanak/amazona"
+    ]
+  }
+]

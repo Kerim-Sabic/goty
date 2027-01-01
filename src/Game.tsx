@@ -62,6 +62,7 @@ import {LockpickStudy} from './LockpickStudy'
 import {wordPractice,type LockVisit} from './wordPractice'
 import {NextFlight} from './NextFlight'
 import {Cluefall} from './Cluefall'
+import {clueBook} from '../packages/game-core/cluefall'
 import {TopGap} from './TopGap'
 import type {GapPrior} from '../packages/game-core/topGap'
 import {startFriend,type FriendOwner} from '../packages/game-core/nobodyFriend'
@@ -349,6 +350,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const flightSeed=useRef(0)
  const discoverySeed=useRef(0)
  const workshopSeed=useRef(0)
+ const quizBook=useMemo(()=>clueBook(),[net.user])
  const practiceDecks=useMemo(()=>wordPractice(),[net.user])
  const firstLock=useRef<LockVisit|undefined>(undefined)
  const nestedBack=useRef<(()=>void)|undefined>(undefined)
@@ -1186,7 +1188,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='PrecisionPractice')return <PrecisionPractice keyboard={practiceKeyboard} locale={save.locale} back={()=>go('Play')}/>
   if(page==='StaffTrial')return <StaffTrial locale={save.locale} back={()=>go('Play')}/>
   if(page==='ScaleSequence')return <ScaleSequence seed={extraSeed.current} locale={save.locale} onExit={()=>go('Play')}/>
-  if(page==='Cluefall'&&!clues)return <Cluefall initialDeck="knowledge" seed={extraSeed.current} locale={save.locale} onExit={()=>go('Play')}/>
+  if(page==='Cluefall'&&!clues)return <Cluefall book={quizBook} initialDeck="knowledge" seed={extraSeed.current} locale={save.locale} onExit={()=>go('Play')}/>
   if(page==='Cluefall'&&clues)return <Cluefall {...clues} locale={clues.locale??save.locale} onExit={()=>{
     try{window.history.replaceState(null,'',window.location.pathname)}catch{}
     go(save.started||save.bridge?'Map':'Round')

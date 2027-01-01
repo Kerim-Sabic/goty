@@ -14,7 +14,7 @@ Open Play and launch a game normally. The options button adds favorites, recent 
 | Touchdown | `atlas-1` has 156 places, directional feedback and six regional filters for unranked play. | The second practice landing leaves the recorded score intact. |
 | Top That | `compare-1` draws five two-pair topics from 18 panels with 928 observations. The winner faces a closer rival before a topic change. | First miss ends the run. Legacy single-topic challenges remain playable by ticket. |
 | One Line | The established generator, path verifier and scoring remain intact. Final pointer handling and a completion echo apply in ordinary play. | Optional guidance and recovery require eligible local play. |
-| Cluefall | The main Play options now open the knowledge deck. Switch between 36 sourced questions and 14 illustrated riddles. | Personal three-question sets, without a competitive edition. |
+| Cluefall | The main Play options now open the knowledge deck. Switch between [72 sourced questions and 14 illustrated riddles](cluefall-knowledge.md), revisit earlier clues and resume sets by language. | Personal three-question sets, without a competitive edition. |
 
 ## Rules and replay
 

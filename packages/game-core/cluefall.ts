@@ -1,8 +1,8 @@
-import {seedFor,shuffle} from './common.ts'
+import {seedFor,shuffle,type Locale} from './common.ts'
 import {clueCards,type ClueCard} from './clueCards.ts'
 import {knowledgeDraw} from './clueKnowledge.ts'
 
-// A private, untimed practice session. No ranked GameId, receipts or save fields.
+// A local, untimed practice session. No ranked GameId, receipts or save fields.
 export const CLUE_VALUES=[100,70,40] as const
 export const CLUE_SET=3
 export type ClueStep=0|1|2
@@ -80,4 +80,26 @@ export function playClue(turn:ClueTurn,action:ClueAction):ClueTurn{
  if(action.type!=='answer'||!turn.options.includes(action.id))return turn
  const score=turn.card.answer===action.id?CLUE_VALUES[turn.step]:0
  return {...turn,pick:action.id,score,total:turn.total+score}
+}
+
+
+// Keep each local language's place when returning from Play. Direct seeded
+// links have no book. Books belong to one active user and never enter a Save.
+export type ClueSession={active:ClueDeck,pictures:ClueTurn,knowledge:ClueTurn}
+export function beginClueSession(seed:number,active:ClueDeck):ClueSession{
+ return {active,pictures:dealClue(seed),knowledge:dealClue(seed,0,0,'knowledge')}
+}
+export function clueBook(){
+ const sessions=new Map<Locale,ClueSession>()
+ return {
+  read(locale:Locale,seed:number,initial:ClueDeck){
+   const last=sessions.get(locale)
+   if(!last)return beginClueSession(seed,initial)
+   // The previous reveal is complete. Resume unfinished questions with all
+   // requested clues and the original stake, advance completed ones once.
+   const resume=(t:ClueTurn)=>t.pick===undefined?t:playClue(t,{type:'next'})
+   return {active:last.active,pictures:resume(last.pictures),knowledge:resume(last.knowledge)}
+  },
+  keep(locale:Locale,session:ClueSession){sessions.set(locale,session)}
+ }
 }

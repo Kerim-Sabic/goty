@@ -1,0 +1,804 @@
+[
+  {
+    "id": "ajvar",
+    "topic": "food",
+    "name": {
+      "en": "Ajvar",
+      "bs": "Ajvar",
+      "hr": "Ajvar",
+      "sr": "Ајвар"
+    },
+    "aliases": [
+      "Ajvar od paprika"
+    ],
+    "lines": {
+      "en": [
+        "Roasted vegetables give me my red glow.",
+        "I go on bread or beside grilled meat.",
+        "I start with peeled red peppers."
+      ],
+      "bs": [
+        "Crvenim se od pečenog povrća.",
+        "Mažu me na hljeb ili nude uz roštilj.",
+        "Osnova su mi oguljene crvene paprike."
+      ],
+      "hr": [
+        "Crvenim se od pečenog povrća.",
+        "Mažu me na kruh ili nude uz roštilj.",
+        "Osnova su mi oguljene crvene paprike."
+      ],
+      "sr": [
+        "Црвеним се од печеног поврћа.",
+        "Мажу ме на хлеб или служе уз роштиљ.",
+        "Основу ми чине ољуштене црвене паприке."
+      ]
+    },
+    "why": {
+      "en": "Some cooks roast aubergines alongside the peppers.",
+      "bs": "Neki uz paprike peku i patlidžane.",
+      "hr": "Neki uz paprike peku i patlidžane.",
+      "sr": "Неки уз паприке пеку и патлиџан."
+    },
+    "sources": [
+      "https://visitkraljevica.croatia.hr/en-gb/food-and-drink/ajvar"
+    ]
+  },
+  {
+    "id": "sarma",
+    "topic": "food",
+    "name": {
+      "en": "Sarma",
+      "bs": "Sarma",
+      "hr": "Sarma",
+      "sr": "Сарма"
+    },
+    "aliases": [
+      "Sarme"
+    ],
+    "lines": {
+      "en": [
+        "My winter coat is a pickled leaf.",
+        "I hide minced meat and rice.",
+        "I simmer in a roll of sour cabbage."
+      ],
+      "bs": [
+        "Zimski kaput mi je ukiseljeni list.",
+        "Krijem mljeveno meso i rižu.",
+        "Krčkam se u listu kiselog kupusa."
+      ],
+      "hr": [
+        "Zimski kaput mi je ukiseljeni list.",
+        "Krijem mljeveno meso i rižu.",
+        "Krčkam se u listu kiselog kupusa."
+      ],
+      "sr": [
+        "Зимски капут ми је укисељени лист.",
+        "Кријем млевено месо и пиринач.",
+        "Крчкам се у листу киселог купуса."
+      ]
+    },
+    "why": {
+      "en": "The leaf has to stay whole to keep the filling inside.",
+      "bs": "Cijeli list drži nadjev na okupu.",
+      "hr": "Cijeli list drži nadjev na okupu.",
+      "sr": "Цео лист држи надев на окупу."
+    },
+    "sources": [
+      "https://visitbuje.croatia.hr/en-gb/food-and-drink/sarma"
+    ]
+  },
+  {
+    "id": "tufahija",
+    "topic": "food",
+    "name": {
+      "en": "Tufahija",
+      "bs": "Tufahija",
+      "hr": "Tufahija",
+      "sr": "Туфахија"
+    },
+    "aliases": [
+      "Tufahije"
+    ],
+    "lines": {
+      "en": [
+        "A cherry can crown my cloud of cream.",
+        "Walnuts take the place of my core.",
+        "I’m a whole apple cooked in sugar water."
+      ],
+      "bs": [
+        "Na mom oblaku šlaga zna biti trešnja.",
+        "Umjesto košpica u meni su orasi.",
+        "Cijela sam jabuka kuhana u slatkoj vodi."
+      ],
+      "hr": [
+        "Na mom oblaku šlaga zna biti trešnja.",
+        "Umjesto koštica u meni su orasi.",
+        "Cijela sam jabuka kuhana u slatkoj vodi."
+      ],
+      "sr": [
+        "На мом облаку шлага зна бити трешња.",
+        "Уместо семенки у мени су ораси.",
+        "Цела сам јабука кувана у слаткој води."
+      ]
+    },
+    "why": {
+      "en": "This Bosnian dessert is often served chilled in a glass.",
+      "bs": "Ovu bosansku poslasticu često služe hladnu u čaši.",
+      "hr": "Ovu bosansku slasticu često poslužuju hladnu u čaši.",
+      "sr": "Ову босанску посластицу често служе хладну у чаши."
+    },
+    "sources": [
+      "https://www.tasteatlas.com/tufahije"
+    ]
+  },
+  {
+    "id": "stoncake",
+    "topic": "food",
+    "name": {
+      "en": "Ston cake",
+      "bs": "Stonska torta",
+      "hr": "Stonska torta",
+      "sr": "Стонска торта"
+    },
+    "aliases": [
+      "Ston torte",
+      "Stonski makaruli"
+    ],
+    "lines": {
+      "en": [
+        "My pastry hides chocolate and almonds.",
+        "My sweet layers alternate with pasta.",
+        "Long macaroni go into this Croatian cake."
+      ],
+      "bs": [
+        "Pod korom krijem čokoladu i bademe.",
+        "Slatke slojeve odvajam tjesteninom.",
+        "U ovu dalmatinsku slasticu idu makaroni."
+      ],
+      "hr": [
+        "Pod korom krijem čokoladu i bademe.",
+        "Slatke slojeve odvajam tjesteninom.",
+        "U ovu dalmatinsku slasticu idu makaruli."
+      ],
+      "sr": [
+        "Под кором кријем чоколаду и бадеме.",
+        "Слатке слојеве раздвајам тестенином.",
+        "У овај далматински слаткиш иду макарони."
+      ]
+    },
+    "why": {
+      "en": "Cinnamon and lemon peel perfume the nut filling.",
+      "bs": "Cimet i limunova korica daju miris nadjevu od oraha.",
+      "hr": "Cimet i limunova korica daju miris nadjevu od oraha.",
+      "sr": "Цимет и лимунова кора дају мирис надеву од ораха."
+    },
+    "sources": [
+      "https://visithvar.croatia.hr/en-gb/food-and-drink/ston-torte"
+    ]
+  },
+  {
+    "id": "sushi",
+    "topic": "food",
+    "name": {
+      "en": "Sushi",
+      "bs": "Suši",
+      "hr": "Sushi",
+      "sr": "Суши"
+    },
+    "aliases": [
+      "Suši"
+    ],
+    "lines": {
+      "en": [
+        "I can wear a cone of seaweed.",
+        "Raw fish can sit on top of me.",
+        "I pair vinegared rice with toppings."
+      ],
+      "bs": [
+        "Mogu nositi kornet od algi.",
+        "Na vrhu mogu imati sirovu ribu.",
+        "Uz rižu sa sirćetom ide i nadjev."
+      ],
+      "hr": [
+        "Mogu nositi kornet od algi.",
+        "Na vrhu mogu imati sirovu ribu.",
+        "Uz rižu s octom ide i nadjev."
+      ],
+      "sr": [
+        "Могу да носим корнет од алги.",
+        "На врху могу да имам сирову рибу.",
+        "Уз пиринач са сирћетом иде и надев."
+      ]
+    },
+    "why": {
+      "en": "The topping can be cooked egg or even a vegetable.",
+      "bs": "Na rižu može ići i jaje ili povrće.",
+      "hr": "Na rižu može ići i jaje ili povrće.",
+      "sr": "На пиринач може да се стави јаје или поврће."
+    },
+    "sources": [
+      "https://www.japan.travel/en/guide/sushi-in-japan/"
+    ]
+  },
+  {
+    "id": "popcorn",
+    "topic": "food",
+    "name": {
+      "en": "Popcorn",
+      "bs": "Kokice",
+      "hr": "Kokice",
+      "sr": "Кокице"
+    },
+    "aliases": [
+      "Kokica"
+    ],
+    "lines": {
+      "en": [
+        "I trap steam inside a hard shell.",
+        "My grains turn into fluffy white clouds.",
+        "I’m the corn that bursts when heated."
+      ],
+      "bs": [
+        "U tvrdoj ljusci zarobim paru.",
+        "Zrna mi se pretvore u bijele oblačiće.",
+        "Kukuruz sam koji puca na vrućini."
+      ],
+      "hr": [
+        "U tvrdoj ljusci zarobim paru.",
+        "Zrna mi se pretvore u bijele oblačiće.",
+        "Kukuruz sam koji puca na vrućini."
+      ],
+      "sr": [
+        "У тврдој љусци заробим пару.",
+        "Зрна ми се претворе у беле облачиће.",
+        "Кукуруз сам који пуца на врућини."
+      ]
+    },
+    "why": {
+      "en": "Expanding starch forms the fluffy part of the snack.",
+      "bs": "Škrob se raširi i stvori pahuljasti dio grickalice.",
+      "hr": "Škrob se raširi i stvori pahuljasti dio grickalice.",
+      "sr": "Скроб се рашири и створи пахуљасти део грицкалице."
+    },
+    "sources": [
+      "https://www.k-state.edu/news/wild-west-district/articles/2022/06/popcorn.html",
+      "https://www.exploratorium.edu/food/popping-popcorn"
+    ]
+  },
+  {
+    "id": "curling",
+    "topic": "sport",
+    "name": {
+      "en": "Curling",
+      "bs": "Karling",
+      "hr": "Curling",
+      "sr": "Карлинг"
+    },
+    "aliases": [
+      "Kerling"
+    ],
+    "lines": {
+      "en": [
+        "My target is called a house.",
+        "Sweeping can straighten a shot.",
+        "Teams slide granite stones on ice."
+      ],
+      "bs": [
+        "Moja meta se zove kuća.",
+        "Metle mogu ispraviti putanju.",
+        "Ekipe guraju granitno kamenje po ledu."
+      ],
+      "hr": [
+        "Moja se meta zove kuća.",
+        "Metle mogu izravnati putanju.",
+        "Ekipe guraju granitno kamenje po ledu."
+      ],
+      "sr": [
+        "Моја мета се зове кућа.",
+        "Метле могу да исправе путању.",
+        "Тимови гурају гранитно камење по леду."
+      ]
+    },
+    "why": {
+      "en": "The very centre of the house is called the button.",
+      "bs": "Samo središte kuće zove se dugme.",
+      "hr": "Samo središte kuće zove se gumb.",
+      "sr": "Сам центар куће зове се дугме."
+    },
+    "sources": [
+      "https://worldcurling.org/about/curling/",
+      "https://olympic.ca/2017/12/08/korea-101-hangul-crash-course-curling/"
+    ]
+  },
+  {
+    "id": "badminton",
+    "topic": "sport",
+    "name": {
+      "en": "Badminton",
+      "bs": "Badminton",
+      "hr": "Badminton",
+      "sr": "Бадминтон"
+    },
+    "aliases": [
+      "Badminton"
+    ],
+    "lines": {
+      "en": [
+        "My flying cone can have a cork nose.",
+        "Each side gets one hit over the net.",
+        "Rackets can send feathers back and forth."
+      ],
+      "bs": [
+        "Moj leteći stožac može imati nos od pluta.",
+        "Po jedan udarac sa svake strane mreže.",
+        "Reketi šalju perje tamo-amo."
+      ],
+      "hr": [
+        "Moj leteći stožac može imati nos od pluta.",
+        "Po jedan udarac sa svake strane mreže.",
+        "Reketi šalju perje tamo-amo."
+      ],
+      "sr": [
+        "Моја летећа купа може имати нос од плуте.",
+        "По један ударац са сваке стране мреже.",
+        "Рекети шаљу перје тамо-амо."
+      ]
+    },
+    "why": {
+      "en": "A regulation feathered shuttle has exactly 16 feathers.",
+      "bs": "Prava pernata loptica ima tačno 16 pera.",
+      "hr": "Propisana pernata loptica ima točno 16 pera.",
+      "sr": "Прописана перната лоптица има тачно 16 пера."
+    },
+    "sources": [
+      "https://system.bwfbadminton.com/documents/folder_1_81/folder_1_140/folder_1_165/1%20Shuttlecocks%20Overview.pdf#page=4",
+      "https://olympic.ca/wp-content/uploads/2020/03/psoc_ressource-badminton-en.pdf#page=1",
+      "https://www.badmintonengland.co.uk/wp-content/uploads/2021/02/rtp-universities-colleges-v2.pdf#page=4"
+    ]
+  },
+  {
+    "id": "fencing",
+    "topic": "sport",
+    "name": {
+      "en": "Fencing",
+      "bs": "Mačevanje",
+      "hr": "Mačevanje",
+      "sr": "Мачевање"
+    },
+    "aliases": [
+      "Macevanje"
+    ],
+    "lines": {
+      "en": [
+        "A touch on a toe can win a point.",
+        "The target changes with the blade.",
+        "My weapons are foil, épée and sabre."
+      ],
+      "bs": [
+        "Dodir po nožnom prstu može donijeti bod.",
+        "S promjenom oštrice mijenja se i meta.",
+        "Moja oružja su floret, mač i sablja."
+      ],
+      "hr": [
+        "Dodir po nožnom prstu može donijeti bod.",
+        "S promjenom oštrice mijenja se i meta.",
+        "Moja su oružja floret, mač i sablja."
+      ],
+      "sr": [
+        "Додир ножног прста може донети поен.",
+        "С променом сечива мења се и мета.",
+        "Моја оружја су флорет, мач и сабља."
+      ]
+    },
+    "why": {
+      "en": "In épée the whole body is a target, right down to the toes.",
+      "bs": "U disciplini mač cijelo tijelo je meta, čak i stopala.",
+      "hr": "U disciplini mač cijelo je tijelo meta, čak i stopala.",
+      "sr": "У дисциплини мач цело тело је мета, чак и стопала."
+    },
+    "sources": [
+      "https://www.usafencing.org/weapons",
+      "https://www.britishfencing.com/explore-weapons/"
+    ]
+  },
+  {
+    "id": "waterpolo",
+    "topic": "sport",
+    "name": {
+      "en": "Water polo",
+      "bs": "Vaterpolo",
+      "hr": "Vaterpolo",
+      "sr": "Ватерполо"
+    },
+    "aliases": [
+      "Polo na vodi"
+    ],
+    "lines": {
+      "en": [
+        "Only my keeper can hold the ball two-handed.",
+        "Players stay up without touching bottom.",
+        "My goals face each other across a pool."
+      ],
+      "bs": [
+        "Samo golman smije držati loptu objema rukama.",
+        "Igrači se održavaju ne dodirujući dno.",
+        "Na krajevima bazena stoje golovi."
+      ],
+      "hr": [
+        "Samo vratar smije držati loptu objema rukama.",
+        "Igrači se održavaju ne dodirujući dno.",
+        "Na krajevima bazena stoje golovi."
+      ],
+      "sr": [
+        "Само голман сме да држи лопту обема рукама.",
+        "Играчи се одржавају не додирујући дно.",
+        "На крајевима базена стоје голови."
+      ]
+    },
+    "why": {
+      "en": "The eggbeater kick helps players stay high in the water.",
+      "bs": "Rad nogu poput miksera drži igrače visoko u vodi.",
+      "hr": "Rad nogu poput miksera drži igrače visoko u vodi.",
+      "sr": "Рад ногу попут миксера држи играче високо у води."
+    },
+    "sources": [
+      "https://www.swimming.org/waterpolo/introduction-to-water-polo/"
+    ]
+  },
+  {
+    "id": "archery",
+    "topic": "sport",
+    "name": {
+      "en": "Archery",
+      "bs": "Streličarstvo",
+      "hr": "Streličarstvo",
+      "sr": "Стреличарство"
+    },
+    "aliases": [
+      "Target archery"
+    ],
+    "lines": {
+      "en": [
+        "My gold centre has two scoring zones.",
+        "Ten scoring rings share five colours.",
+        "A bow sends arrows at my target."
+      ],
+      "bs": [
+        "Moja zlatna sredina ima dvije bodovne zone.",
+        "Deset krugova u pet boja čini metu.",
+        "Iz luka lete strijele prema meti."
+      ],
+      "hr": [
+        "Moja zlatna sredina ima dvije bodovne zone.",
+        "Deset krugova u pet boja čini metu.",
+        "Iz luka lete strijele prema meti."
+      ],
+      "sr": [
+        "Моја златна средина има две бодовне зоне.",
+        "Десет кругова у пет боја чини мету.",
+        "Из лука лете стреле према мети."
+      ]
+    },
+    "why": {
+      "en": "Even in the yellow, a hit can score nine instead of ten.",
+      "bs": "Čak i pogodak u žuto može donijeti devet umjesto deset.",
+      "hr": "Čak i pogodak u žuto može donijeti devet umjesto deset.",
+      "sr": "Чак и погодак у жуто може донети девет уместо десет."
+    },
+    "sources": [
+      "https://www.worldarchery.sport/sport/disciplines/target-archery"
+    ]
+  },
+  {
+    "id": "basketball",
+    "topic": "sport",
+    "name": {
+      "en": "Basketball",
+      "bs": "Košarka",
+      "hr": "Košarka",
+      "sr": "Кошарка"
+    },
+    "aliases": [
+      "Košarka"
+    ],
+    "lines": {
+      "en": [
+        "My first targets were made for peaches.",
+        "A long shot can earn three points.",
+        "A dunk sends the ball through a hoop."
+      ],
+      "bs": [
+        "Moje prve mete bile su korpe za breskve.",
+        "Pogodak izdaleka može vrijediti tri boda.",
+        "Zakucavanjem lopta prolazi kroz obruč."
+      ],
+      "hr": [
+        "Moje prve mete bile su košare za breskve.",
+        "Pogodak izdaleka može vrijediti tri boda.",
+        "Zakucavanjem lopta prolazi kroz obruč."
+      ],
+      "sr": [
+        "Моје прве мете биле су корпе за брескве.",
+        "Погодак издалека може вредети три поена.",
+        "Закуцавањем лопта пролази кроз обруч."
+      ]
+    },
+    "why": {
+      "en": "A gym balcony rail set the original height of the hoop.",
+      "bs": "Ograda balkona u dvorani odredila je visinu prvih koševa.",
+      "hr": "Ograda balkona u dvorani odredila je visinu prvih koševa.",
+      "sr": "Ограда балкона у дворани одредила је висину првих кошева."
+    },
+    "sources": [
+      "https://springfield.edu/about/birthplace-of-basketball",
+      "https://about.fiba.basketball/en/our-sport/basketball"
+    ]
+  },
+  {
+    "id": "compass",
+    "topic": "inventions",
+    "name": {
+      "en": "Compass",
+      "bs": "Kompas",
+      "hr": "Kompas",
+      "sr": "Компас"
+    },
+    "aliases": [
+      "Magnetic compass"
+    ],
+    "lines": {
+      "en": [
+        "I give bearings even on starless nights.",
+        "Earth’s magnetism turns my needle.",
+        "I point towards magnetic north."
+      ],
+      "bs": [
+        "Pokazujem smjer i u noći bez zvijezda.",
+        "Zemljin magnetizam okreće moju iglu.",
+        "Pokazujem prema magnetnom sjeveru."
+      ],
+      "hr": [
+        "Pokazujem smjer i u noći bez zvijezda.",
+        "Zemljin magnetizam okreće moju iglu.",
+        "Pokazujem prema magnetskom sjeveru."
+      ],
+      "sr": [
+        "Показујем смер и у ноћи без звезда.",
+        "Земљин магнетизам окреће моју иглу.",
+        "Показујем ка магнетном северу."
+      ]
+    },
+    "why": {
+      "en": "True north and magnetic north can lie in different directions.",
+      "bs": "Geografski i magnetni sjever mogu biti u različitim smjerovima.",
+      "hr": "Smjer geografskog i magnetskog sjevera može se razlikovati.",
+      "sr": "Географски и магнетни север могу бити у различитим смеровима."
+    },
+    "sources": [
+      "https://education.nationalgeographic.org/resource/compass/"
+    ]
+  },
+  {
+    "id": "barometer",
+    "topic": "inventions",
+    "name": {
+      "en": "Barometer",
+      "bs": "Barometar",
+      "hr": "Barometar",
+      "sr": "Барометар"
+    },
+    "aliases": [
+      "Barometar"
+    ],
+    "lines": {
+      "en": [
+        "My dial might say rain or fair.",
+        "Some models have a rising silver column.",
+        "I measure air pressure."
+      ],
+      "bs": [
+        "Na skali mi može pisati kiša ili vedro.",
+        "U meni se može dizati srebrnasti stub.",
+        "Mjerim pritisak zraka."
+      ],
+      "hr": [
+        "Na ljestvici mi može pisati kiša ili vedro.",
+        "U meni se može dizati srebrnasti stup.",
+        "Mjerim tlak zraka."
+      ],
+      "sr": [
+        "На скали ми може писати киша или ведро.",
+        "У мени се може дизати сребрнаст стуб.",
+        "Мерим притисак ваздуха."
+      ]
+    },
+    "why": {
+      "en": "Higher air pressure pushes mercury up the tube.",
+      "bs": "Kad pritisak poraste, potisne živu uz cijev.",
+      "hr": "Kad tlak poraste, potisne živu uz cijev.",
+      "sr": "Кад притисак порасте, потисне живу уз цев."
+    },
+    "sources": [
+      "https://education.nationalgeographic.org/resource/barometer/",
+      "https://forecast.weather.gov/glossary.php?word=mercury+barometer"
+    ]
+  },
+  {
+    "id": "phonograph",
+    "topic": "inventions",
+    "name": {
+      "en": "Phonograph",
+      "bs": "Fonograf",
+      "hr": "Fonograf",
+      "sr": "Фонограф"
+    },
+    "aliases": [
+      "Cylinder phonograph"
+    ],
+    "lines": {
+      "en": [
+        "I once saved voices as dents in foil.",
+        "A needle traced a spinning cylinder.",
+        "I recorded sound and played it back."
+      ],
+      "bs": [
+        "Nekad sam čuvao glasove u udubljenjima folije.",
+        "Igla je prelazila preko valjka u pokretu.",
+        "Snimao sam zvuk i ponovo ga puštao."
+      ],
+      "hr": [
+        "Nekoć sam čuvao glasove u udubinama folije.",
+        "Igla je prelazila preko valjka u pokretu.",
+        "Snimao sam zvuk i ponovno ga puštao."
+      ],
+      "sr": [
+        "Некад сам чувао гласове у удубљењима фолије.",
+        "Игла је прелазила преко ваљка у покрету.",
+        "Снимао сам звук и поново га пуштао."
+      ]
+    },
+    "why": {
+      "en": "A vibrating diaphragm made the needle dent the tin foil.",
+      "bs": "Od titranja membrane igla je utiskivala trag u foliju.",
+      "hr": "Od titranja membrane igla je utiskivala trag u foliju.",
+      "sr": "Од треперења мембране игла је утискивала траг у фолију."
+    },
+    "sources": [
+      "https://www.nps.gov/media/video/view.htm?id=B9DCD826-E87F-4798-87EE-10111AA0BF81"
+    ]
+  },
+  {
+    "id": "parachute",
+    "topic": "inventions",
+    "name": {
+      "en": "Parachute",
+      "bs": "Padobran",
+      "hr": "Padobran",
+      "sr": "Падобран"
+    },
+    "aliases": [
+      "Padobran"
+    ],
+    "lines": {
+      "en": [
+        "I helped a rover land on Mars.",
+        "A load hangs below my open canopy.",
+        "I slow a fall using air resistance."
+      ],
+      "bs": [
+        "Pomogao sam vozilu da sleti na Mars.",
+        "Teret visi ispod moje otvorene kupole.",
+        "Otporom zraka usporavam pad."
+      ],
+      "hr": [
+        "Pomogao sam vozilu da sleti na Mars.",
+        "Teret visi ispod moje otvorene kupole.",
+        "Otporom zraka usporavam pad."
+      ],
+      "sr": [
+        "Помогао сам возилу да слети на Марс.",
+        "Терет виси испод моје отворене куполе.",
+        "Отпором ваздуха успоравам пад."
+      ]
+    },
+    "why": {
+      "en": "Even the thin atmosphere of Mars can provide drag.",
+      "bs": "I rijetka atmosfera Marsa pruža otpor pri spuštanju.",
+      "hr": "I rijetka atmosfera Marsa pruža otpor pri spuštanju.",
+      "sr": "И разређена атмосфера Марса пружа отпор при спуштању."
+    },
+    "sources": [
+      "https://science.nasa.gov/mission/mars-pathfinder/",
+      "https://www.scienceworld.ca/resource/parachute-design-and-drop/"
+    ]
+  },
+  {
+    "id": "periscope",
+    "topic": "inventions",
+    "name": {
+      "en": "Periscope",
+      "bs": "Periskop",
+      "hr": "Periskop",
+      "sr": "Перископ"
+    },
+    "aliases": [
+      "Periskop"
+    ],
+    "lines": {
+      "en": [
+        "Light bounces twice along my tube.",
+        "Two tilted mirrors pass the view down.",
+        "A submarine can look above the waves."
+      ],
+      "bs": [
+        "U mojoj se cijevi svjetlost odbija dvaput.",
+        "Dva nagnuta ogledala šalju sliku naniže.",
+        "Podmornici dajem pogled iznad valova."
+      ],
+      "hr": [
+        "U mojoj se cijevi svjetlost odbija dvaput.",
+        "Dva nagnuta zrcala šalju sliku prema dolje.",
+        "Podmornici dajem pogled iznad valova."
+      ],
+      "sr": [
+        "У мојој цеви светлост се одбија двапут.",
+        "Два нагнута огледала шаљу слику наниже.",
+        "Подморници дајем поглед изнад таласа."
+      ]
+    },
+    "why": {
+      "en": "In a simple model both mirrors sit at 45 degrees.",
+      "bs": "U jednostavnom modelu oba ogledala stoje pod 45 stepeni.",
+      "hr": "U jednostavnom modelu oba su zrcala pod kutom od 45 stupnjeva.",
+      "sr": "У једноставном моделу оба огледала стоје под 45 степени."
+    },
+    "sources": [
+      "https://www.scienceworld.ca/resource/periscopes/"
+    ]
+  },
+  {
+    "id": "sundial",
+    "topic": "inventions",
+    "name": {
+      "en": "Sundial",
+      "bs": "Sunčani sat",
+      "hr": "Sunčani sat",
+      "sr": "Сунчани сат"
+    },
+    "aliases": [
+      "Solar clock"
+    ],
+    "lines": {
+      "en": [
+        "My hand disappears under thick clouds.",
+        "A moving shadow crosses my marks.",
+        "Daylight tells me what hour it is."
+      ],
+      "bs": [
+        "Pod gustim oblacima nestane mi kazaljka.",
+        "Preko mojih oznaka putuje sjena.",
+        "Na dnevnom svjetlu pokazujem vrijeme."
+      ],
+      "hr": [
+        "Pod gustim oblacima nestane mi kazaljka.",
+        "Preko mojih oznaka putuje sjena.",
+        "Na dnevnom svjetlu pokazujem vrijeme."
+      ],
+      "sr": [
+        "Под густим облацима нестане ми казаљка.",
+        "Преко мојих ознака путује сенка.",
+        "На дневној светлости показујем време."
+      ]
+    },
+    "why": {
+      "en": "The part casting the shadow is called a gnomon.",
+      "bs": "Dio koji baca sjenu zove se gnomon.",
+      "hr": "Dio koji baca sjenu zove se gnomon.",
+      "sr": "Део који баца сенку зове се гномон."
+    },
+    "sources": [
+      "https://weather.metoffice.gov.uk/learn-about/met-office-for-schools/other-content/other-resources/experiments/sundial",
+      "https://arboretum.psu.edu/wp-content/uploads/2020/10/2020-August-Updated-Docent-Manual.pdf#page=15"
+    ]
+  }
+]

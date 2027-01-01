@@ -5,11 +5,11 @@ import {knowledgeQuestions as bank,knowledgeLabel,knowledgeTopic} from '../packa
 const langs=['en','bs','hr','sr']
 const draw=(seed,index=0,total=0)=>dealClue(seed,index,total,'knowledge')
 const norm=s=>s.normalize('NFD').toLowerCase().replace(/[^\p{L}]/gu,'')
-test('six pools of six, rival names, aliases, localized clues and source links',()=>{
- assert.equal(bank.length,36)
+test('twelve pools of six, rival names, aliases, localized clues and source links',()=>{
+ assert.equal(bank.length,72)
  assert.equal(new Set(bank.map(q=>q.id)).size,bank.length)
  const names=new Map(),topics=Map.groupBy(bank,c=>c.topic)
- assert.equal(topics.size,6)
+ assert.equal(topics.size,12)
  for(const group of topics.values())assert.equal(group.length,6)
  for(const q of bank){
   assert.ok(q.aliases.length&&q.sources.length)
@@ -46,7 +46,7 @@ test('unseen choices, complete sweeps, balanced slots and no fixed panel answer'
   let last,topics
   for(let i=0;i<bank.length;i++){
    const t=draw(seed,i),a=t.card.answer,subject=knowledgeTopic(a,'en')
-   if(i%6===0)topics=new Set()
+   if(i%12===0)topics=new Set()
    assert.notEqual(subject,last)
    last=subject
    assert.ok(!topics.has(subject))
@@ -64,9 +64,9 @@ test('unseen choices, complete sweeps, balanced slots and no fixed panel answer'
    if(seed<128)counts.set(a,1+(counts.get(a)??0))
    else if([...counts].sort((a,b)=>b[1]-a[1])[0]?.[0]===a)hits++
   }
-  assert.notEqual(last,knowledgeTopic(draw(seed,36).card.answer,'en'))
+  assert.notEqual(last,knowledgeTopic(draw(seed,bank.length).card.answer,'en'))
  }
- assert.equal(panels.size,90)
+ assert.equal(panels.size,180)
  for(const counts of panels.values())assert.equal(counts.size,4)
  const n=256*bank.length
  for(const slot of slots)assert.ok(slot>.22*n&&slot<.28*n)

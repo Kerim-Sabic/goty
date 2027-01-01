@@ -1,14 +1,14 @@
-// Run only against the private web export, with the serial Chromium slot.
+// Run only against the private web export, with the serial browser slot.
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
-import {chromium} from 'playwright'
+import {chromium,webkit} from 'playwright'
 import {knowledgeQuestions} from '../packages/game-core/clueKnowledge.ts'
 import {chain} from '../packages/game-core/scale.ts'
 import {sequenceScore,solveSequence,specimenCm} from '../packages/game-core/scaleSequence.ts'
 import {translate} from '../src/words.ts'
 import places from '../content/touchdown/atlas/places.json' with {type:'json'}
 
-const [port,only,section]=process.argv.slice(2)
+const [port,only,section,engine="chromium"]=process.argv.slice(2)
 assert(/^\d{4,5}$/.test(port)&&Number(port)<=65535)
 const base='http://127.0.0.1:'+port+'/'
 const root='.cache/quality/arcade-choices/'+port+'-'+Date.now()
@@ -30,7 +30,7 @@ async function run(browser,[locale,width,height]){
  const id=k=>page.getByTestId(k)
  const txt=k=>id(k).innerText().then(s=>s.trim())
  const shot=async name=>{
-   await page.evaluate(()=>document.fonts.ready)
+   await page.evaluate(async()=>{await document.fonts.ready;await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))})
    const file=tag+'-'+name+'.png'
    await page.screenshot({path:root+'/'+file})
    record.shots.push(file)
@@ -175,9 +175,29 @@ async function run(browser,[locale,width,height]){
    const line=await txt('clue-line')
    const q=knowledgeQuestions.find(q=>q.lines[locale][0]===line)
    assert.ok(q,line)
+   await tap('clue-back')
+   await menu()
+   await press('extra-Cluefall')
+   assert.equal(await txt('clue-line'),line)
    await tap('clue-more')
    assert.equal(await txt('clue-line'),q.lines[locale][1])
    await shot('knowledge')
+   await tap('clue-history')
+   assert.equal(await txt('clue-note-0'),line)
+   assert.equal(await txt('clue-note-1'),q.lines[locale][1])
+   assert.equal(await id('clue-note-2').count(),0)
+   assert.equal(await id('clue-sources').count(),0)
+   await hit('clue-close')
+   await page.keyboard.press('2')
+   await shot('knowledge-history')
+   await tap('clue-close')
+   await id('clue-close').waitFor({state:'hidden'})
+   assert.equal(await id('clue-why').count(),0)
+   await tap('clue-back')
+   await menu()
+   await press('extra-Cluefall')
+   assert.equal(await txt('clue-line'),q.lines[locale][1])
+   assert.match(await txt('clue-value'),/^70/)
    const labels=await page.locator('[data-testid^=clue-option-]').evaluateAll(els=>els.map(n=>n.getAttribute('aria-label')))
    const i=labels.findIndex(s=>s.endsWith(' · '+q.name[locale]))
    assert.ok(i>=0,labels.join())
@@ -185,8 +205,22 @@ async function run(browser,[locale,width,height]){
    assert.equal(await txt('clue-why'),q.why[locale])
    assert.match(await txt('clue-total'),/^70\//)
    await shot('knowledge-reveal')
+   await tap('clue-history')
+   assert.equal(await txt('clue-note-2'),q.lines[locale][2])
+   assert.ok((await txt('clue-sources')).includes(new URL(q.sources[0]).hostname.replace(/^www\./,'')))
+   await id('clue-sources').scrollIntoViewIfNeeded()
+   await shot('knowledge-sources')
+   await tap('clue-close')
+   await id('clue-close').waitFor({state:'hidden'})
    await tap('clue-next')
    await id('clue-more').waitFor()
+   const next=await txt('clue-line')
+   assert.notEqual(next,line)
+   await tap('clue-back')
+   await menu()
+   await press('extra-Cluefall')
+   assert.equal(await txt('clue-line'),next)
+   assert.match(await txt('clue-total'),/^70\//)
    await tap('clue-back')
    await id('play-options').waitFor()
  }
@@ -240,7 +274,8 @@ async function run(browser,[locale,width,height]){
    console.log(tag,record.checks)
  }
 }
-const browser=await chromium.launch({args:['--disable-background-networking','--disable-component-update','--disable-sync']})
+assert(['chromium','webkit'].includes(engine))
+const browser=engine==='webkit'?await webkit.launch():await chromium.launch({args:['--disable-background-networking','--disable-component-update','--disable-sync']})
 try{for(const profile of cases)await run(browser,profile)}
 finally{await browser.close()}
 assert.deepEqual(failures,[])

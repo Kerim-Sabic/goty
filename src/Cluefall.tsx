@@ -1,8 +1,8 @@
-import React,{useEffect,useRef,useState} from 'react'
-import {Image,Platform,View} from 'react-native'
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {Image,Modal,Platform,ScrollView,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
-import {CLUE_SET,CLUE_VALUES,dealClue,playClue,type ClueAction,type ClueDeck} from '../packages/game-core/cluefall'
-import {knowledgeLabel,knowledgeTopic} from '../packages/game-core/clueKnowledge'
+import {CLUE_SET,CLUE_VALUES,beginClueSession,playClue,type clueBook,type ClueAction,type ClueDeck} from '../packages/game-core/cluefall'
+import {knowledgeLabel,knowledgeTopic,knowledgeSources} from '../packages/game-core/clueKnowledge'
 import type {Locale} from '../packages/game-core/common'
 import {chain} from '../packages/game-core/scale'
 import {translate} from './words'
@@ -23,12 +23,18 @@ const decks={
  hr:{pictures:'Slike',knowledge:'Kviz',pick:'Odaberi odgovor',answer:'Odgovor',miss:'Netočno',rule:'Novi trag košta 30 bodova. Pogreška donosi nulu.'},
  sr:{pictures:'Слике',knowledge:'Квиз',pick:'Одабери одговор',answer:'Одговор',miss:'Нетачно',rule:'Нови траг кошта 30 бодова. Грешка доноси нулу.'}
 }
-type Props={seed:number,locale:Locale,onExit:()=>void,initialDeck?:ClueDeck}
+const trail={
+ en:{review:'Review clues',short:'Clues',source:'Sources',close:'Close'},
+ bs:{review:'Pregled tragova',short:'Tragovi',source:'Izvori',close:'Zatvori'},
+ hr:{review:'Pregled tragova',short:'Tragovi',source:'Izvori',close:'Zatvori'},
+ sr:{review:'Преглед трагова',short:'Трагови',source:'Извори',close:'Затвори'}
+}
+type Props={seed:number,locale:Locale,onExit:()=>void,initialDeck?:ClueDeck,book?:ReturnType<typeof clueBook>}
 
 export function Cluefall(props:Props){
- return <Session key={props.seed+'-'+props.initialDeck} {...props}/>
+ return <Session key={props.seed+'-'+props.initialDeck+'-'+props.locale} {...props}/>
 }
-function Session({seed,locale,onExit,initialDeck='pictures'}:Props){
+function Session({seed,locale,onExit,book,initialDeck='pictures'}:Props){
  const {w,h,large,tap}=useScreen()
  const t=terms[locale],split=w>=550&&h<530
  const width=split?w:Math.min(w,520),height=Math.min(h,920)
@@ -44,11 +50,14 @@ function Session({seed,locale,onExit,initialDeck='pictures'}:Props){
  const twoLines=tileW<(large?242:209)
  const labelH=(twoLines?2:1)*Math.ceil(labelSize*(large?1.47:1.28))
  const size=Math.floor(Math.min(tileW-18,tileH-labelH-16,172))
- const [session,setSession]=useState(()=>({active:initialDeck,pictures:dealClue(seed),knowledge:dealClue(seed,0,0,'knowledge')}))
+ const [session,setSession]=useState(()=>book?.read(locale,seed,initialDeck)??beginClueSession(seed,initialDeck))
+ const [review,setReview]=useState(false)
+ const notes=trail[locale]
  const current=useRef(session),changed=useRef(0)
+ useLayoutEffect(()=>{book?.keep(locale,session)},[book,locale,session])
  const turn=session[session.active],quiz=session.active==='knowledge',d=decks[locale]
  function switchTo(active:ClueDeck){
-   if(current.current!==session||active===session.active)return
+   if(review||current.current!==session||active===session.active)return
    current.current={...session,active}
    changed.current=0
    tap('key-card')
@@ -63,7 +72,7 @@ function Session({seed,locale,onExit,initialDeck='pictures'}:Props){
  // Reject stale callbacks before they can cross a turn boundary. The two
  // actions sharing the bottom control also ignore a second physical tap.
  function act(action:ClueAction,press=false){
-   if(current.current!==session)return
+   if(review||current.current!==session)return
    if(press&&action.type!=='answer'&&Date.now()<changed.current)return
    const next=playClue(turn,action)
    if(next===turn)return
@@ -73,7 +82,7 @@ function Session({seed,locale,onExit,initialDeck='pictures'}:Props){
    setSession(current.current)
  }
  useEffect(()=>{
-   if(Platform.OS!=='web')return
+   if(Platform.OS!=='web'||review)return
    const key=(e:KeyboardEvent)=>{
      if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
      const k=e.key.toLowerCase()
@@ -152,12 +161,47 @@ function Session({seed,locale,onExit,initialDeck='pictures'}:Props){
    </View>}
  </View>
  const cta=done?number===CLUE_SET?t.again:t.next:step===2?quiz?d.pick:t.last:t.more+'  −30  →  '+CLUE_VALUES[step+1]+' '+t.points
- const button=!done&&step===2?<View style={{...center,width:rail,height:foot}}>
+ const canReview=done||step>0,shown=done?3:step+1
+ const buttonW=canReview?rail-gap-Math.min(112,Math.round(rail*.33)):rail
+ const action=!done&&step===2?<View style={{...center,width:buttonW,height:foot}}>
    <T verbatim title size={18} color={white}>{cta}</T>
  </View>:<Tap key={session.active+'-'+turn.index+'-'+String(done)} testID={done?'clue-next':'clue-more'} verbatim quiet raised={done} face={done?undefined:'slate'} label={cta} hint={done?undefined:d.rule}
-   onPress={()=>act({type:done?'next':'more'},true)} style={{width:rail,height:foot}}>
-   <T verbatim title size={rail<300?15:tight?17:20} color={done?ink:white}>{cta}</T>
+   onPress={()=>act({type:done?'next':'more'},true)} style={{width:buttonW,height:foot}}>
+   <T verbatim title size={buttonW<300?15:tight?17:20} color={done?ink:white}>{cta}</T>
  </Tap>
+ const button=<View style={{...row,gap,width:rail,height:foot}}>
+   {canReview&&<Tap testID="clue-history" quiet verbatim label={notes.review+' · '+shown}
+     onPress={()=>{if(current.current===session){tap('key-review');setReview(true)}}}
+     style={{...center,width:rail-buttonW-gap,height:foot,borderWidth:1.3,borderColor:jade,borderRadius:16,backgroundColor:'#0A2042DD'}}>
+     <T verbatim title size={15} color={jade}>{notes.short}</T>
+   </Tap>}
+   {action}
+ </View>
+ // The notebook has no stake-changing actions and never shows an unbought clue
+ // or the source of a question in progress. The solved card unlocks all three.
+ const close=()=>{setReview(false);tap('key-dismiss')}
+ const notebook=review&&<Modal transparent visible onRequestClose={close} animationType="none">
+   <View style={{...center,flex:1,backgroundColor:'#04162DCA'}}>
+     <View accessibilityViewIsModal style={{width:Math.min(w-24,490),maxHeight:h-20,padding:12,gap:10,
+       backgroundColor:'#0C2046',borderRadius:22,borderWidth:1.5,borderColor:jade}}>
+       <ScrollView style={{flexShrink:1}} contentContainerStyle={{gap:11,padding:4}}>
+         <T verbatim title color={amber} size={20}>{done?word(card.answer):notes.review}</T>
+         {card.lines[locale].slice(0,shown).map((line,i)=><View key={i} style={{...row,gap:10,alignItems:'center'}}>
+           <View style={{...center,borderRadius:16,width:30,height:30,backgroundColor:'#204475'}}>
+             <T title size={16} color={jade}>{i+1}</T>
+           </View>
+           <T testID={'clue-note-'+i} verbatim style={{flex:1,textAlign:'left'}} size={16} color={white}>{line}</T>
+         </View>)}
+         {done&&<T verbatim color={amber} size={16}>{card.why[locale]}</T>}
+         {quiz&&done&&<T testID="clue-sources" verbatim size={15} color="#C8E9FF">{notes.source+' · '+
+           [...new Set(knowledgeSources(card.answer).map(url=>url.split('/')[2].replace(/^www\./,'')))].join(' · ')}</T>}
+       </ScrollView>
+       <Tap testID="clue-close" quiet raised verbatim label={notes.close} onPress={close} style={{height:46}}>
+         <T title verbatim color={ink}>{notes.close}</T>
+       </Tap>
+     </View>
+   </View>
+ </Modal>
  return <View style={{...center,flex:1,backgroundColor:'#0B1D3D'}}>
    <Image accessible={false} fadeDuration={0} source={horizonSource(2,'noon')} style={{...fill,width:w,height:h}}/>
    <LinearGradient colors={['#07325697','#11316ECD','#05152FEF']} style={fill}/>
@@ -165,5 +209,6 @@ function Session({seed,locale,onExit,initialDeck='pictures'}:Props){
      {split?<View style={{width:rail,gap}}>{title}{prompt}{button}</View>:<>{title}{prompt}</>}
      {panel}{!split&&button}
    </View>
+   {notebook}
  </View>
 }

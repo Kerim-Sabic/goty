@@ -66,6 +66,10 @@ import {freshEdition} from './packages/game-core/currentPlay.ts'
 import {revisionOn} from './packages/game-core/scaleRevision.ts'
 import {dailySeed,ids} from './packages/game-core/common.ts'
 import assert from 'node:assert/strict'
+import {dealClue} from './packages/game-core/cluefall.ts'
+import {knowledgeQuestions} from './packages/game-core/clueKnowledge.ts'
+const questions=knowledgeQuestions.map((_,i)=>dealClue(137,i,0,'knowledge').card.answer)
+assert.equal(new Set(questions).size,knowledgeQuestions.length)
 const local=createLocal({editionSchedule:localSchedule,scaleSchedule:localScaleSchedule})
 const day='2028-02-29',active=new Set()
 for(const game of ids){

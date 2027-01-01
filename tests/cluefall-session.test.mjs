@@ -32,7 +32,7 @@ function mount(t,locale,w,h){
  const page=new EventTarget(),out={},screen={w,h,large:true,tap:noop}
  let exits=0,now=1000
  const modules={
-  react:React,'react-native':{Image:'Image',View:'View',Platform:{OS:'web'}},
+  react:React,'react-native':{Image:'Image',View:'View',Modal:'Modal',ScrollView:'ScrollView',Platform:{OS:'web'}},
   'expo-linear-gradient':{LinearGradient:'Gradient'},
   '../packages/game-core/cluefall':core,'../packages/game-core/clueKnowledge':quiz,
   '../packages/game-core/scale':scale,'./words':words,'./Chrome':{Back:'Back'},
@@ -73,6 +73,13 @@ for(const [locale,w,h] of [['en',320,568],['sr',320,568],['bs',568,234],['hr',64
   const old=get('option-0').onPress
   key('h')
   const previous=get('line').children.props.children
+  press('history')
+  assert.equal(get('note-1').children,previous)
+  assert.equal(get('note-2'),undefined)
+  key('h')
+  key('1')
+  assert.equal(get('why'),undefined)
+  press('close')
   press('knowledge')
   old()
   flush()
@@ -88,7 +95,7 @@ for(const [locale,w,h] of [['en',320,568],['sr',320,568],['bs',568,234],['hr',64
   assert.equal(get('line').children.props.children,first.card.lines[locale][1])
   render('knowledge')
   let total=0
-  for(let i=0;i<36;i++){
+  for(let i=0;i<quiz.knowledgeQuestions.length;i++){
    const turn=core.dealClue(19,i,total,'knowledge')
    const {card,options}=turn
    assert.equal(get('why'),undefined)
@@ -111,6 +118,11 @@ for(const [locale,w,h] of [['en',320,568],['sr',320,568],['bs',568,234],['hr',64
    key('1')
    flush()
    assert.equal(get('why').children,card.why[locale])
+   press('history')
+   assert.equal(get('note-2').children,card.lines[locale][2])
+   assert.ok(get('sources').children.includes(new URL(quiz.knowledgeSources(card.answer)[0]).hostname.replace(/^www\./,'')))
+   key('Enter')
+   press('close')
    const points=wrong?0:core.CLUE_VALUES[i%3]
    total+=points
    assert.equal(get('value').children[0],points)
@@ -133,3 +145,33 @@ for(const [locale,w,h] of [['en',320,568],['sr',320,568],['bs',568,234],['hr',64
   assert.equal(exits(),1)
  })
 }
+
+
+test('practice bookmarks a partial set and advances a reviewed answer once per profile',()=>{
+ const book=core.clueBook()
+ const initial=book.read('bs',19,'knowledge')
+ const partial=core.playClue(initial.knowledge,{type:'more'})
+ const answered=core.playClue(initial.pictures,{type:'answer',id:initial.pictures.card.answer})
+ book.keep('bs',{...initial,knowledge:partial,pictures:answered})
+ const restored=book.read('bs',993,'knowledge')
+ assert.equal(restored.active,'knowledge')
+ assert.deepEqual(restored.knowledge,partial)
+ assert.deepEqual(restored.pictures,core.playClue(answered,{type:'next'}))
+ assert.deepEqual(book.read('bs',982,'knowledge'),restored)
+ assert.deepEqual(book.read('hr',982,'knowledge'),core.beginClueSession(982,'knowledge'))
+ assert.deepEqual(core.clueBook().read('bs',982,'knowledge'),core.beginClueSession(982,'knowledge'))
+})
+test('twenty complete knowledge sets across distinct visits cannot repeat an answer',()=>{
+ for(const locale of ['en','bs','hr','sr']){
+  const book=core.clueBook(), seen=new Set()
+  for(let i=0;i<60;i++){
+   const session=book.read(locale,i+13,'knowledge')
+   const turn=session.knowledge
+   assert.equal(turn.index,i)
+   assert.equal(turn.total,100*(i%3))
+   assert(!seen.has(turn.card.answer))
+   seen.add(turn.card.answer)
+   book.keep(locale,{...session,knowledge:core.playClue(turn,{type:'answer',id:turn.card.answer})})
+  }
+ }
+})

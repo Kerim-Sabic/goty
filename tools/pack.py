@@ -46,7 +46,8 @@ sources = [
     "docs/credits.md", "content/events/schedule.json",
     # Current editions and sources needed by the extracted, dependency-free host.
     # Keep the content allowlist narrow. Never include drafts, exports or local reviews.
-    "content/cluefall/questions.json", "content/lasso/links-v1/groups.json",
+    "content/cluefall/questions.json", "content/cluefall/traditions.json", "content/cluefall/nature.json",
+    "content/lasso/links-v1/groups.json",
     "content/lockpick/words-v1/words.json", "content/touchdown/atlas/places.json",
     "content/nobody/almanac/next/roster.json", "content/nobody/almanac/third/roster.json",
     "content/nobody/discovery/objects.json", "content/nobody/discovery/outdoors.json",
