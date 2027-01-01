@@ -1,5 +1,11 @@
 # Witlands playtest status
 
+## 1 January 2027 · Practice and recovery
+
+Development `649399d` continues two [practice decks](docs/practice-returns.md) across visits. All 16 guest journeys passed on Chromium and WebKit in four languages. [Lasso receipts](docs/lasso-receipts.md) survive a client that cannot rebuild the board. A separate test run passed all 32 interrupted finishes. The 56-card [Nobody comparison](content/nobody/almanac/third/README.md) measured 468 recent prompts per 9,130 slots. The ranked schedule is unchanged.
+
+Open the [screening room](creative/README.md) in the local output folder for 40 MP4s covering six stories. [Delivery evidence](docs/campaign-evidence.md) includes the six playables, 116 store pictures, original artwork, four caption languages and the editable archives. Keep the earlier proof folders for comparison. No deployment or advertising run.
+
 ## 1 January 2027 · Your Mind Builds Worlds
 
 [B01](creative/README.md) has a 60-second film, four shorter edits, two lossless masters, six stems per edit and 20 private MP4s. All 14,976 delivery frames passed the technical checks. The opening film passed both full-length Chromium screenings at three speeds. Sound captions are separate in four languages. English picture text, placement review, mobile playback and commercial clearance remain open. No asset from this shoot enters the app.

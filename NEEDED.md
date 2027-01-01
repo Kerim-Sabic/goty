@@ -2,6 +2,12 @@
 
 The private playtest runs locally without credentials. The following checks still need access or a decision before release.
 
+## Private release review
+
+- Rehearse a Lasso update between issue and replay with real installed versions. Keep the legacy group bank, ordering, validator and scoring fixed. Check pending receipts on a player account after reconnecting.
+- Confirm signed app screen contents, trademarks, artwork, audio rights and product availability before using [the private campaign](docs/campaign-evidence.md). Check the smallest title, confirmation controls, scores, captions and sound in the intended ad placement. Run any playable network checks only in an authorized sandbox.
+- The 56-question comparison includes two inactive editorial packets. It still needs estimates, language review, layout checks and its own immutable edition. Do not replace an existing calendar.
+
 ## Event progress and content
 
 - Check pool choices and board coordinates after scrolling on physical phones. Check rewind and cancellation with touch exploration enabled.
