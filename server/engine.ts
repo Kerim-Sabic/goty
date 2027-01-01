@@ -356,7 +356,8 @@ export function createEngine(o: EngineOptions) {
   function variantOf(game: GameId, mode: Mode, v: unknown, ask: unknown): string | null {
     if (v === undefined || v === null) return null
     if (typeof v !== 'string' || (!registry[game]?.variants?.test(v) && !casualEdition(game, v, ask).edition)) bad()
-    if (game === 'nobody' && v.startsWith('field-') && mode !== 'endless') bad()
+    // Field vocabularies and the five-prompt dive are fresh Endless only: never a duel, Daily, War or raid.
+    if (game === 'nobody' && (v.startsWith('field-') || v.startsWith('dive-')) && mode !== 'endless') bad()
     if (game === 'perfect' && v.startsWith('range-') && mode !== 'endless') bad()
     return v === 'calm' && mode !== 'endless' ? null : v     // untimed play is never ranked
   }
@@ -1093,6 +1094,8 @@ export function createEngine(o: EngineOptions) {
       ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('field-1') ? {discoveryField:'field-1' as const} : {}),
       ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('field-2') ? {discoveryInstruments:'field-2' as const} : {}),
       ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('field-3') ? {discoveryLocal:'field-3' as const} : {}),
+      // Opt-in only: advertised so a client can offer it, never chosen for a player who did not ask for it.
+      ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('dive-1') ? {discoveryDive:'dive-1' as const} : {}),
       ...(casualOffer.includes('instinct-1') && registry.perfect?.editionVariants?.test('range-1') ? {instinctRange:'range-1' as const} : {}),
       ...(casualOffer.includes('instinct-1') && registry.perfect?.editionVariants?.test('range-2') ? {instinctDraw:'range-2' as const} : {}),
       ...(rankedEditions.length ? {editionSchedule: rankedEditions} : {}),

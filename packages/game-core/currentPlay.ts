@@ -1,4 +1,4 @@
-import {isField} from './fieldVariant.ts'
+import {isField,isDive} from './fieldVariant.ts'
 import {PREVIEW_SCALE_SCHEDULE} from './scaleRevision.ts'
 import {dailySeed,utcDate,type GameId} from './common.ts'
 import {editionOn,editionSchedule,knownEdition,playEdition,type PlayEdition} from './playEdition.ts'
@@ -31,7 +31,7 @@ export function playableEdition(t:Scope){
    if(t.variant==='calm')return t.mode==='endless'||t.mode==='duel'
    return t.mode==='endless'&&/^range-[12](-calm)?$/.test(t.variant)
  }
- if(t.id==='nobody'&&isField(t.variant))return t.mode==='endless'
+ if(t.id==='nobody'&&(isField(t.variant)||isDive(t.variant)))return t.mode==='endless'
  if(t.variant!=null&&t.id==='nobody'&&t.variant!=='day')return false
  return true
 }

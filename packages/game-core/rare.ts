@@ -1,6 +1,7 @@
 import {recallRating} from './recallRatings.ts'
 import {prizeReading} from './awardNames.ts'
 import {FIELD_LOCAL,type FieldVariant,isField,fieldCatalog,avoidOffer,parentOf} from './fieldLexicon.ts'
+import {DIVE,isDive,fieldBase} from './fieldVariant.ts'
 import {supplement} from './discoverySupplement.ts'
 import challenge from '../../content/nobody/discovery/challenge.json' with {type:'json'}
 import outdoors from '../../content/nobody/discovery/outdoors.json' with {type:'json'}
@@ -65,7 +66,8 @@ function editionField(version:FieldVariant){
 }
 let words:ReadonlySet<string>|undefined
 function category(id:string,variant?:string|null){
- if(isField(variant))return editionField(variant).categories.get(id)
+ const v=fieldBase(variant)
+ if(v)return editionField(v).categories.get(id)
  return sets.get(id)
 }
 export function discoveryRoster(id:string,variant?:string|null){
@@ -73,7 +75,8 @@ export function discoveryRoster(id:string,variant?:string|null){
  if(!p)throw RangeError('Unknown discovery')
  return p.answers
 }
-export function decide(id:string,text:string,locale:Locale,variant?:string|null){
+export function decide(id:string,text:string,locale:Locale,edition?:string|null){
+ const variant=fieldBase(edition)
  const p=category(id,variant)
  if(!p)return {kind:'invalid',options:[],confidence:'none'} as const
  if(!isField(variant))return recognize(p,text,locale,words??=knownWords(discoveryCatalog))
@@ -91,7 +94,8 @@ export function discoveryMatch(id:string,text:string,locale:Locale,variant?:stri
  const found=decide(id,text,locale,variant)
  return found.confidence==='verified'?{qid:found.options[0].qid,corrected:false}:null
 }
-export function discoveryOffer(id:string,text:string,locale:Locale,variant?:string|null):NobodyResolution{
+export function discoveryOffer(id:string,text:string,locale:Locale,edition?:string|null):NobodyResolution{
+ const variant=fieldBase(edition)
  const found=decide(id,text,locale,variant)
  if(found.confidence==='verified')return {kind:'accept'}
  if(isField(variant)){
@@ -117,13 +121,15 @@ export const discoveryBank=discoveryCatalog.filter(c=>c.answers.length>=12&&c.id
 const easy=discoveryBank.filter(c=>c.tier==='easy'||general.has(c.id))
 const extensive=discoveryBank.filter(c=>c.tier!=='hard')
 const lengths={endless:1,duel:3,war:3,daily:5}
+const DIVE_PROMPTS=5
 let calendar:ReturnType<typeof createAlmanac>|undefined
 type Deal={seed:number,difficulty:Difficulty,locale:Locale,mode:Mode,day?:string|null,variant?:string|null}
-export function discoveryIds({seed,difficulty,mode,day}:Deal):readonly string[]{
+export function discoveryIds({seed,difficulty,mode,day,variant}:Deal):readonly string[]{
  if(mode==='daily'&&day&&day>='2027-01-01'&&day<'2032-01-01'){
    calendar??=createAlmanac(discoveryBank)
    return calendar(day)
  }
+ const want=isDive(variant)&&mode==='endless'?DIVE_PROMPTS:lengths[mode]
  const bank=difficulty==='easy'?easy:difficulty==='medium'?extensive:discoveryBank
  const picks:Category[]=[]
  const qids=new Set<string>()
@@ -132,9 +138,9 @@ export function discoveryIds({seed,difficulty,mode,day}:Deal):readonly string[]{
    if(picks.filter(x=>x.topic===c.topic).length>=2)continue
    picks.push(c)
    for(const a of c.answers)qids.add(a.qid)
-   if(picks.length===lengths[mode])break
+   if(picks.length===want)break
  }
- if(picks.length!==lengths[mode])throw RangeError('Incomplete round')
+ if(picks.length!==want)throw RangeError('Incomplete round')
  return picks.map(p=>p.id)
 }
 const validInt=(time:number)=>Number.isSafeInteger(time)&&time>=0&&time<8640000000000000
@@ -159,8 +165,8 @@ export function dealDiscovery(d:Deal,snapshot?:NobodySnapshot):NobodyRound{
  if(!Number.isSafeInteger(seed)||!languages.includes(locale)||!Object.hasOwn(lengths,mode)||!['easy','medium','hard'].includes(difficulty)||
     day!==undefined&&(mode!=='daily'||!/^\d{4}-\d\d-\d\d$/.test(day)||utcDate(Date.parse(day))!==day||
     dailySeed('nobody',day)!==seed||difficulty!=='medium'))throw RangeError('Invalid discovery deal')
- if(typeof d.variant==='string'&&d.variant.startsWith('field-')&&!isField(d.variant))throw RangeError('Unsupported field')
- const variant=isField(d.variant)?d.variant:undefined
+ if(typeof d.variant==='string'&&/^(field|dive)-/.test(d.variant)&&!fieldBase(d.variant))throw RangeError('Unsupported field')
+ const variant=isDive(d.variant)?DIVE:isField(d.variant)?d.variant:undefined
  if(variant&&mode!=='endless')throw RangeError('Field applies only to Endless')
  const ids=Object.freeze(discoveryIds(d))
  return Object.freeze({version:DISCOVERY,seed,difficulty,locale,mode,ids,...variant?{variant}:{},...day?{day}:{},...snapshot?{snapshot:freezeSnapshot(snapshot,ids,locale,day,variant)}:{}})
@@ -189,7 +195,7 @@ export function discoveryPanel(r:NobodyRound,index:number){
  const counts=r.snapshot?.counts[id]??{}
  const sample=Object.values(counts).reduce((sum,v)=>sum+v,0)
  const picks=c.answers.map(x=>({qid:x.qid,name:x[r.locale],hands:100-discoveryPoints(x,r.locale,c.answers.length,counts[x.qid]??0,sample,
-   r.variant===FIELD_LOCAL?recallRating(id,x.qid,r.locale):undefined)}))
+   fieldBase(r.variant)===FIELD_LOCAL?recallRating(id,x.qid,r.locale):undefined)}))
  picks.sort((a,b)=>a.hands-b.hands)
  return {question:c.question[r.locale],picks,sample}
 }
@@ -238,7 +244,7 @@ type Input=RoundInput<NobodyRound,NobodyMoves>
 function evaluate(input:Input){
  try{
   const {round:r,moves,elapsedMs}=input
-  if(r.version!==DISCOVERY||r.variant!==undefined&&!isField(r.variant)||!Number.isFinite(elapsedMs)||elapsedMs<0||!Array.isArray(r.ids)||!Array.isArray(moves.answers))return null
+  if(r.version!==DISCOVERY||r.variant!==undefined&&!fieldBase(r.variant)||!Number.isFinite(elapsedMs)||elapsedMs<0||!Array.isArray(r.ids)||!Array.isArray(moves.answers))return null
   const expected=dealDiscovery(r,r.snapshot)
   if(expected.ids.length!==r.ids.length||moves.answers.length!==r.ids.length)return null
   let total=0,time=0
@@ -248,6 +254,7 @@ function evaluate(input:Input){
     const hit=discoveryResult(expected,i,m.text)
     if(!hit)return null
     if(m.tries!==undefined){
+      if(isDive(r.variant))return null
       if(!Array.isArray(m.tries)||m.tries.length<2)return null
       const run=weighTries(expected,m.tries)
       if(!run||run.result.pick?.qid!==hit.pick?.qid||run.move.ms!==m.ms)return null
@@ -265,8 +272,9 @@ export const discovery:Plugin<NobodyRound,NobodyMoves>={
 
 // The last prompts seen are unranked hints only. The issuer chooses a fresh
 // seed, with no player-provided seed or score and no retry of a shared board.
-export function spacedDiscovery(seed:number,difficulty:Difficulty,locale:Locale,recent:unknown){
+export function spacedDiscovery(seed:number,difficulty:Difficulty,locale:Locale,recent:unknown,variant?:string|null){
  if(!Array.isArray(recent)||!recent.length)return seed
+ if(isDive(variant))return spacedDive(seed,difficulty,locale,recent)
  const used=new Set(recent.slice(0,20).filter(x=>typeof x==='string'&&x.length<=64))
  const families=new Set(recent.slice(0,2).map(id=>sets.get(id)?.family))
  let spared:number|undefined
@@ -278,4 +286,20 @@ export function spacedDiscovery(seed:number,difficulty:Difficulty,locale:Locale,
    spared??=candidate
  }
  return spared??seed
+}
+
+// A dive deals five prompts: prefer a seed whose prompts avoid the recent list
+// and whose first family differs from the last two, else the least repeated.
+function spacedDive(seed:number,difficulty:Difficulty,locale:Locale,recent:readonly unknown[]){
+ const used=new Set(recent.slice(0,20).filter(x=>typeof x==='string'&&x.length<=64))
+ const families=new Set(recent.slice(0,2).map(id=>sets.get(id as string)?.family))
+ let best=seed,low=Infinity
+ for(let n=0;n<64;n++){
+   const candidate=n?seedFor('discovery-next',seed,n):seed
+   const ids=discoveryIds({seed:candidate,difficulty,locale,mode:'endless',variant:DIVE})
+   const cost=ids.filter(id=>used.has(id)).length*2+(families.has(sets.get(ids[0])?.family)?1:0)
+   if(cost===0)return candidate
+   if(cost<low){low=cost;best=candidate}
+ }
+ return best
 }

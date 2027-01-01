@@ -71,7 +71,9 @@ export const registry: Registry = {
   nobody: {
     plugin: nobody, snapshot: true, dailyRevs: Object.freeze(['almanac-1']),
     round: dealNobody,
-    edition: DISCOVERY, editionVariants: /^field-[123]$/, spaceEndless: spacedDiscovery, editionPlugin: discovery, editionRound: dealDiscovery,
+    edition: DISCOVERY, editionVariants: /^(field-[123]|dive-1)$/, spaceEndless: spacedDiscovery, editionPlugin: discovery, editionRound: dealDiscovery,
+    // dive-1: five fresh Endless prompts, one answer each, on the field-3 vocabulary and ratings (rare.ts).
+    // The engine refuses it outside Endless; tries are refused by the plugin; answers count under d1.<prompt>.
     editionRoster: discoveryRoster, editionMatch: discoveryMatch,
     editionAnswers: (round:NobodyRound,moves:NobodyMoves) => moves.answers.flatMap(a=>{
       const first=a.tries?.[0]?.text??a.text

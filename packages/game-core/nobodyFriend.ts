@@ -1,6 +1,8 @@
 ﻿import {seedFor,shuffle,type Locale,type RoundInput} from './common.ts'
 import {sessionPanel as nobodyPanel,sessionResult as nobodyResult,judge} from './answerSession.ts'
 import {type NobodyMoves,type NobodyPick,type NobodyRound} from './nobody.ts'
+import {DISCOVERY} from './rare.ts'
+import {DIVE,isDive,isField} from './fieldVariant.ts'
 
 type Side=0|1
 export type FriendGuess=Readonly<{question:string,names:readonly [string,string]}>
@@ -15,7 +17,7 @@ export type FriendOwner=Readonly<{
 }>
 
 type Settlement=RoundInput<NobodyRound,NobodyMoves>&{
-  ticket:{id:string,mode:string,seed:number,difficulty:string,locale:Locale,variant?:string,
+  ticket:{id:string,mode:string,seed:number,difficulty:string,locale:Locale,variant?:string,edition?:string,
     key?:unknown,kind?:unknown,challenge?:boolean,visit?:boolean,archive?:boolean,duel?:unknown,
     target?:number,hex?:number,snapshot?:unknown,issuedAt?:number,expiresAt?:number,
     incompatible?:boolean,day?:string,scaleRev?:string}
@@ -67,18 +69,32 @@ function owner(locale:Locale,question:string,first:NobodyPick,others:NobodyPick[
 export function startFriend(result:Settlement,seed:number):FriendOwner|undefined{
   if(!Number.isSafeInteger(seed)||!result?.ticket||!result.round)return
   const {ticket:t,round:r,moves,score}=result
-  if(t.id!=='nobody'||t.mode!=='endless'||t.difficulty!=='easy'||t.variant!==undefined&&t.variant!=='day'||
+  // No variant or Day keep the original rules. A vocabulary (field-1..3) or an
+  // Oddsea dive is eligible only with the matching discovery-1 stamps on both.
+  const stamped=isField(t.variant)||isDive(t.variant)
+  if(t.id!=='nobody'||t.mode!=='endless'||t.difficulty!=='easy'||t.variant!==undefined&&t.variant!=='day'&&!stamped||
     t.key!==undefined||t.kind!==undefined||t.challenge||t.visit||t.archive||t.duel!==undefined||
     t.target!==undefined||t.hex!==undefined||t.snapshot!==undefined||t.issuedAt!==undefined||
     t.expiresAt!==undefined||t.day!==undefined||t.scaleRev!==undefined||t.incompatible||
     result.plot!==undefined||result.captured||result.plotBest)return
+  if(stamped&&(t.edition!=='discovery-1'||r.version!==DISCOVERY||r.variant!==t.variant))return
+  if(!stamped&&(r.variant!==undefined||t.edition!==undefined&&(t.edition!=='discovery-1'||r.version!==DISCOVERY)))return
   if(t.seed!==r.seed||t.locale!==r.locale||t.mode!==r.mode||t.difficulty!==r.difficulty||
     r.snapshot!==undefined||r.day!==undefined&&(typeof r.day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(r.day))||
-    !judge(r).validate(result))return
-  const first=nobodyResult(r,0,moves.answers[0].text)
-  if(!first?.pick||first.score!==score)return
-  const {question,picks}=nobodyPanel(r,0)
-  const others=peers(picks,first.pick.qid)
+    !Array.isArray(moves?.answers)||!judge(r).validate(result)||judge(r).score(result)!==score)return
+  const dive=r.variant===DIVE
+  if(dive?r.ids.length!==5||new Set(r.ids).size!==5:r.ids.length!==1)return
+  // A dive hands over its best scored answer, the earliest on a tie. A pass never qualifies.
+  let index=-1,first:ReturnType<typeof nobodyResult>=null
+  for(let i=0;i<r.ids.length;i++){
+    const hit=nobodyResult(r,i,moves.answers[i].text)
+    if(hit?.pick&&(!first||hit.score>first.score)){index=i;first=hit}
+  }
+  if(!first?.pick||!dive&&first.score!==score)return
+  const {question,picks}=nobodyPanel(r,index)
+  // Other calls the owner already made on this question are theirs too, never decoys.
+  const said=new Set((moves.answers[index].tries??[]).map(a=>nobodyResult(r,index,a.text)?.pick?.qid))
+  const others=peers(picks,first.pick.qid).filter(p=>!said.has(p.qid))
   if(others.length<2||new Set([first.pick.name,...others.map(p=>p.name)]).size!==others.length+1)return
   return owner(r.locale,question,first.pick,others,seed)
 }

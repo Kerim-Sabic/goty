@@ -28,7 +28,7 @@ let origin='http://127.0.0.1:'+port
 const types={'.webp':'image/webp','.ico':'image/x-icon','.html':'text/html;charset=UTF-8','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.wasm':'application/wasm','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2'}
 let cookie='witlands_play_'+port
 const people=new Set()
-const template=(await readFile(resolve(root,'index.html'),'utf8')).replace('<head>','<head><meta name="witlands-local" content="in-memory">')
+const template=await readFile(resolve(root,'index.html'),'utf8')
 // Reuse the renderer across visits while its bytes match this export.
 // Keep serving the plain URL to older HTML and custom test entries.
 const renderer='/canvaskit.wasm'
@@ -57,6 +57,7 @@ async function rendererVersion(){
 }
 const version=await rendererVersion().catch(()=>undefined)
 const index=version?template.replace('<head>','<head><meta name="witlands-renderer" content="'+version+'">'):template
+const multiplayer=index.replace('<head>','<head><meta name="witlands-local" content="in-memory">')
 const server=createServer(async(req,res)=>{
  const send=(n,s='')=>{res.writeHead(n);res.end(s)}
  try{
@@ -85,14 +86,16 @@ const server=createServer(async(req,res)=>{
    }
    if(req.method!=='GET'&&req.method!=='HEAD')return send(405)
    if(path==='/'||path==='/index.html'){
+     res.setHeader('Content-Type',types['.html'])
+     // A shared-screen practice session needs neither a seat nor a network marker.
+     if(url.searchParams.get('solo')==='1')return send(200,index)
      const existing=req.headers.cookie?.split(/; */).find(x=>x.startsWith(cookie+'='))?.split('=')[1]
      if(!people.has(existing)){
        const id=randomUUID()
        people.add(id)
        res.setHeader('Set-Cookie',cookie+'='+id+'; Path=/; HttpOnly; SameSite=Strict')
      }
-     res.setHeader('Content-Type',types['.html'])
-     return send(200,index)
+     return send(200,multiplayer)
    }
    const source=await publicFile(path)
    if(!source)return send(404)

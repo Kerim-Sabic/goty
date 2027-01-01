@@ -1,6 +1,6 @@
 ﻿# Which one did I say?
 
-Two friends share one device after a settled local Nobody Said That answer. The owner chooses a plausible alternative. Their friend tries to recognize what the owner said. Equal estimated hands are valid because the question is about the owner’s choice. Nothing in this model changes the first result.
+Two friends share one device after a settled local Oddsea answer (formerly Nobody Said That). The owner chooses a plausible alternative. Their friend tries to recognize what the owner said. Equal estimated hands are valid because the question is about the owner’s choice. Nothing in this model changes the first result.
 
 ## Controller contract
 
@@ -15,7 +15,9 @@ The methods are pure and repeatable. They do not enforce the stage of the UI or 
 
 ## Eligibility and selection
 
-The helper checks matching ticket and round identity fields for an easy, local, single-prompt Endless deal. Day and default appearance are allowed. Linked, timed-ticket, archive, visit, targeted, snapshot, duel and plot contexts are ineligible. Normal local result annotations such as an undefined plot, false plot best, scout map, prior collections and new cards are harmless. An object alone cannot prove entry source, ownership or that a save succeeded.
+The helper checks matching ticket and round identity fields for an easy, local Endless deal. Day and default appearance keep the original rules: one prompt, and a ticket `edition` is accepted only when it is `discovery-1` on a discovery-1 round. A vocabulary guest (`field-1`, `field-2` or the historical `field-3`) or an Oddsea dive (`dive-1`) qualifies only when the ticket says `edition: 'discovery-1'` and the round has the same version and variant. Any other variant, a medium or hard dive and mismatched stamps return `undefined`.
+
+A dive has five distinct prompts with one answer each. The settled score must equal the plugin's normal average of the five. The handover uses the best scored accepted answer, the earliest prompt on a tie, and starts from that prompt's own question and panel; nothing from the other four prompts is offered. A dive where every prompt was passed has no handover, and a dive move carrying tries is invalid. A historical field-3 result may carry up to three calls on its one prompt. The winning call is the original, and the owner's other calls are removed from the alternatives, so they are never decoys; if fewer than two alternatives remain there is no handover. Linked, timed-ticket, archive, visit, targeted, snapshot, duel and plot contexts are ineligible. Normal local result annotations such as an undefined plot, false plot best, scout map, prior collections and new cards are harmless. An object alone cannot prove entry source, ownership or that a save succeeded.
 
 Ordinary replay validation checks the move and elapsed time. The accepted result must have a pick and match the recorded score. The canonical pick comes from the settled panel, including the original locale. A typo or alias is never used as display copy. The ordinary confirmation path records the confirmed canonical name. A pass has no pick.
 
@@ -23,7 +25,9 @@ The model partitions the whole panel in estimated-hands order into groups of thr
 
 ## Evidence and limits
 
-Run `node --no-warnings --test --test-concurrency=1 tests/nobody-friend.test.mjs tests/nobody-encore.test.mjs tests/nobody.test.mjs`. All 22 tests passed. The focused suite uses seeds 0 through 11 to cover all 12 current easy prompts, 838 canonical first answers per locale. Every original was eligible. The tests exercise every offered alternative in both directions, both friend choices, ties, rejected input, typo correction, aliases and a confirmed inflection.
+Run `node --no-warnings --max-old-space-size=256 --test tests/nobody-friend.test.mjs`. On 1 January 2027 all 16 tests passed: the 7 original ones plus dive, stamp and field-3 cases. In each of the four locales, 24 Easy dives mixed answers and passes. At least 20 per locale produced a handover from the expected prompt, with a normal five-prompt average. Each locale also had at least one tie between prompts, resolved to the earlier one, and an all-pass dive with no handover. The field-3 case confirms that a second call taken from the owner's own foil group never reappears as an alternative. `tests/nobody-encore.test.mjs`, `tests/nobody.test.mjs`, `tests/discovery-dive.test.mjs` and `tests/discovery-tries.test.mjs` also passed unchanged.
+
+The figures below come from the original single-prompt legacy suite, which is unchanged, and were not recomputed for dives. The focused suite uses seeds 0 through 11 to cover all 12 current easy prompts, 838 canonical first answers per locale. Every original was eligible. The tests exercise every offered alternative in both directions, both friend choices, ties, rejected input, typo correction, aliases and a confirmed inflection.
 
 | Locale | Owners with 2 / 3 / 4 alternatives | Ordered pairs | Within 5 hands | Equal | Largest gap | Name length |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -39,6 +43,8 @@ A strategy of picking the more common answer, giving half credit for ties, gets 
 Name lengths count Unicode code points. Layout examples include Ox, Saint Vincent and the Grenadines, Čad, Ognjenozemaljska patka parobrodarka, Во and Барски петлић са острва Инаксесибл. Preserve wrapping and avoid truncating distinct names. No screen or device measurements were made in this model test.
 
 ## Browser verification
+
+The browser evidence below predates the single-answer Oddsea dive. It covers only the one-prompt legacy handover and says nothing about dives or vocabulary guests. For new Playwright runs, open the guest game with the `?solo=1` launch instead of stripping server fields in a document interceptor. That launch is added in the app, not in this model, and was not checked here.
 
 Set GAME_URL to the served loopback root with a trailing slash. Run `node --no-warnings tests/nobody-friend-play.mjs` for the integrated game or add `--before` for the pre-feature export. Chromium and WebKit run sequentially with a fresh context per language. The document interceptor removes the local service opt-in, permits only same-origin GETs and blocks sockets. The only guest setup changes are language, Calm for a deliberate Pass and large text outside English.
 

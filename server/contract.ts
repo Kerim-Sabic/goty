@@ -179,6 +179,8 @@ export type Answers = {
     discoveryField?: 'field-1'
     discoveryInstruments?: 'field-2'
     discoveryLocal?: 'field-3'
+    /** Opt-in five-prompt Endless dive (one answer each, field-3 vocabulary). Issued only when a start asks for it. */
+    discoveryDive?: 'dive-1'
     /** When editions apply to Daily, War and raids (until is exclusive), only those this host deals. Absent while none. */
     editionSchedule?: import('../packages/game-core/playEdition.ts').EditionSchedule
     user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number

@@ -3,6 +3,8 @@ import test from 'node:test'
 import {startFriend} from '../packages/game-core/nobodyFriend.ts'
 import {nobody,nobodyPanel,nobodyResult,matchNobody,PROMPT_MS} from '../packages/game-core/nobody.ts'
 import {resolveNobody} from '../packages/game-core/nobodyForms.ts'
+import {dealDiscovery,discovery,weighTries} from '../packages/game-core/rare.ts'
+import {sessionPanel,sessionResult} from '../packages/game-core/answerSession.ts'
 
 const locales=['en','bs','hr','sr']
 function finish(round,text){
@@ -151,4 +153,139 @@ for(const locale of locales)test(locale+' all local prompts, every original, foi
   assert.ok(firstLeft>lengths.length*.45&&firstLeft<lengths.length*.55)
   assert.deepEqual([Math.min(...lengths),Math.max(...lengths)],{en:[2,32],bs:[3,35],hr:[3,35],sr:[2,34]}[locale])
   console.log({locale,nearestBound,groupBound,counts,pairs,near,ties,maxGap,over20,firstLeft,min:Math.min(...lengths),max:Math.max(...lengths)})
+})
+
+// ---------------------------------------------------------------- Oddsea dive and vocabulary guests
+const dive=(seed,locale)=>dealDiscovery({seed,difficulty:'easy',locale,mode:'endless',variant:'dive-1'})
+function settleDiscovery(round,answers,more={}){
+  const {seed,locale,difficulty,mode,variant}=round
+  const ticket={id:'nobody',seed,locale,difficulty,mode,variant,edition:'discovery-1',...more}
+  const moves={answers}
+  const input={round,ticket,moves,elapsedMs:answers.reduce((n,a)=>n+(a.tries?a.tries.reduce((m,x)=>m+x.ms,0):a.ms),0)+500}
+  assert.ok(discovery.validate(input),'valid settlement')
+  return {...input,score:discovery.score(input),plot:undefined,plotBest:false}
+}
+const says=(round,texts)=>round.ids.map((id,i)=>({id,text:texts[i],ms:texts[i]===null?PROMPT_MS:900}))
+/** The prompt a dive must hand over: best single score, earliest on a tie, never a pass. */
+function expectedBest(round,answers){
+  let best=-1,score=-1
+  answers.forEach((a,i)=>{
+    const hit=a.text===null?null:sessionResult(round,i,a.text)
+    if(hit?.pick&&hit.score>score){best=i;score=hit.score}
+  })
+  return best
+}
+
+for(const locale of locales)test(locale+' Oddsea dive hands over the best of five answers from its own panel',()=>{
+  let owners=0,passes=0,offset=0
+  for(let seed=0;seed<24;seed++){
+    const r=dive(seed,locale)
+    assert.equal(r.ids.length,5)
+    assert.equal(new Set(r.ids).size,5)
+    const texts=r.ids.map((_,i)=>{
+      if((seed+i)%4===3){passes++;return null}
+      const picks=sessionPanel(r,i).picks
+      return picks[(seed*7+i*5)%picks.length].name
+    })
+    const result=settleDiscovery(r,says(r,texts))
+    const scores=r.ids.map((_,i)=>texts[i]===null?0:sessionResult(r,i,texts[i]).score)
+    assert.equal(result.score,Math.round(scores.reduce((a,b)=>a+b,0)/5),'normal average')
+    const old=structuredClone(result)
+    const a=startFriend(result,seed+offset)
+    assert.deepEqual(result,old,'the result is untouched')
+    const at=expectedBest(r,result.moves.answers)
+    if(!a)continue
+    owners++
+    const panel=sessionPanel(r,at),names=new Set(panel.picks.map(p=>p.name))
+    assert.equal(a.locale,locale)
+    assert.equal(a.question,panel.question)
+    assert.equal(a.original,sessionResult(r,at,texts[at]).pick.name)
+    assert.ok(a.alternatives.length>=2&&a.alternatives.length<=4)
+    assert.ok(a.alternatives.every(n=>names.has(n)&&n!==a.original))
+    const turn=a.choose(0)
+    assert.equal(turn.guess.question,panel.question)
+    assert.deepEqual([...turn.guess.names].sort(),[a.original,a.alternatives[0]].sort())
+    // Nothing from the other four prompts is offered: every name belongs to the chosen panel.
+    assert.ok(turn.guess.names.every(n=>names.has(n)))
+  }
+  assert.ok(owners>=20,'owners '+owners)
+  assert.ok(passes>0)
+  // Earliest wins a tie across prompts.
+  let tied=0
+  for(let seed=100;seed<160&&tied<3;seed++){
+    const r=dive(seed,locale),panels=r.ids.map((_,i)=>sessionPanel(r,i).picks)
+    for(let i=0;i<5&&tied<3;i++)for(let j=i+1;j<5;j++){
+      const p=panels[i].find(x=>panels[j].some(y=>y.hands===x.hands&&y.qid!==x.qid))
+      if(!p)continue
+      const q=panels[j].find(y=>y.hands===p.hands)
+      const texts=r.ids.map((_,k)=>k===i?p.name:k===j?q.name:null)
+      const a=startFriend(settleDiscovery(r,says(r,texts)),3)
+      if(a){assert.equal(a.question,sessionPanel(r,i).question);assert.equal(a.original,p.name);tied++}
+      break
+    }
+  }
+  assert.ok(tied>=1,'tie cases '+tied)
+  // Every prompt passed: nothing to hand over.
+  assert.equal(startFriend(settleDiscovery(dive(1,locale),says(dive(1,locale),[null,null,null,null,null])),0),undefined)
+})
+
+test('dives and vocabularies need matching stamps, a local Easy context and the exact average',()=>{
+  const r=dive(5,'en'),texts=r.ids.map((_,i)=>sessionPanel(r,i).picks[3].name)
+  const ok=settleDiscovery(r,says(r,texts))
+  assert.ok(startFriend(ok,1))
+  const reject=x=>assert.equal(startFriend(x,1),undefined,JSON.stringify(x.ticket)+' '+x.score)
+  for(const patch of [{edition:undefined},{edition:'words-1'},{variant:'field-3'},{variant:'dive-2'},{variant:undefined},{variant:'day'},
+    {difficulty:'medium'},{key:'k'},{kind:'endless'},{challenge:true},{visit:true},{archive:true},{duel:'x'},{target:0},{hex:1},
+    {issuedAt:0},{expiresAt:1},{day:'2027-01-01'},{incompatible:true},{snapshot:{}},{scaleRev:'sight-1'},{mode:'duel'},{seed:6}])
+    reject({...ok,ticket:{...ok.ticket,...patch}})
+  for(const patch of [{variant:undefined},{variant:'field-3'},{version:'nobody-1'},{ids:r.ids.slice(0,4)},{ids:[...r.ids.slice(0,4),r.ids[0]]},{snapshot:{}}])
+    reject({...ok,round:{...r,...patch}})
+  for(const more of [{score:ok.score+1},{score:ok.score-1},{elapsedMs:100},{captured:true},{plot:0},{plotBest:true}])reject({...ok,...more})
+  const tried={...ok,moves:{answers:ok.moves.answers.map((a,i)=>i?a:{...a,tries:[{text:a.text,ms:400},{text:texts[1],ms:400}]})}}
+  reject(tried)
+  reject({...ok,moves:{answers:ok.moves.answers.slice(0,4)}})
+  // A medium dive is dealt but never offered.
+  const m=dealDiscovery({seed:5,difficulty:'medium',locale:'en',mode:'endless',variant:'dive-1'})
+  reject(settleDiscovery(m,says(m,m.ids.map((_,i)=>sessionPanel(m,i).picks[0].name))))
+  // Earlier vocabulary guests keep one prompt, with their own stamps.
+  for(const variant of ['field-1','field-2','field-3'])for(const locale of locales){
+    const f=dealDiscovery({seed:9,difficulty:'easy',locale,mode:'endless',variant})
+    const done=settleDiscovery(f,says(f,[sessionPanel(f,0).picks[2].name]))
+    const a=startFriend(done,4)
+    assert.ok(a,variant+' '+locale)
+    assert.equal(a.question,sessionPanel(f,0).question)
+    reject({...done,ticket:{...done.ticket,edition:undefined}})
+    reject({...done,ticket:{...done.ticket,variant:'dive-1'}})
+  }
+  // No variant keeps the earlier rule: a plain discovery-1 guest still qualifies, a mismatched stamp does not.
+  const plain=dealDiscovery({seed:9,difficulty:'easy',locale:'en',mode:'endless'})
+  const done=settleDiscovery(plain,says(plain,[sessionPanel(plain,0).picks[1].name]))
+  assert.ok(startFriend(done,2))
+  assert.ok(startFriend({...done,ticket:{...done.ticket,edition:undefined}},2))
+  reject({...local,ticket:{...local.ticket,edition:'discovery-1'}})
+})
+
+for(const locale of locales)test(locale+' a historical field-3 owner\u2019s other calls are never decoys',()=>{
+  let checked=0,dropped=0
+  for(let seed=0;seed<40;seed++){
+    const r=dealDiscovery({seed,difficulty:'easy',locale,mode:'endless',variant:'field-3'})
+    const picks=sessionPanel(r,0).picks
+    for(let k=0;k<picks.length;k+=3){
+      const p=picks[k]
+      const solo=startFriend(settleDiscovery(r,[{id:r.ids[0],text:p.name,ms:900}]),7)
+      if(!solo)continue
+      const foil=solo.alternatives.map(n=>picks.find(x=>x.name===n)).find(x=>x.hands>=p.hands)
+      if(!foil)continue
+      const run=weighTries(r,[{text:p.name,ms:900},{text:foil.name,ms:900}])
+      assert.ok(run&&run.best===0)
+      const done=settleDiscovery(r,[run.move])
+      assert.equal(done.score,100-p.hands)
+      const a=startFriend(done,7)
+      if(!a){dropped++;continue}
+      assert.equal(a.original,p.name)
+      assert.ok(!a.alternatives.includes(foil.name),'tried '+foil.name)
+      checked++
+    }
+  }
+  assert.ok(checked>=10,'checked '+checked+' dropped '+dropped)
 })

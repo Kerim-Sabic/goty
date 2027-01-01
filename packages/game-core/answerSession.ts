@@ -1,5 +1,5 @@
 import {nobody,nobodyPanel,nobodyResult,type NobodyRound} from './nobody.ts'
-import {FIELD_LOCAL} from './fieldVariant.ts'
+import {FIELD_LOCAL,isDive} from './fieldVariant.ts'
 import {resolveNobody,type NobodyResolution} from './nobodyForms.ts'
 import {DISCOVERY,decide,discovery,discoveryOffer,discoveryPanel,discoveryResult} from './rare.ts'
 
@@ -16,7 +16,7 @@ const people=new Set(['physics','chemistry','medicine','economics','literature',
 export function sessionOffer(r:NobodyRound,i:number,text:string):NobodyResolution{
  const id=r.ids[i]
  const original=r.version===DISCOVERY?discoveryOffer(id,text,r.locale,r.variant):resolveNobody(id,text,r.locale,r.day)
- if(r.variant===FIELD_LOCAL||!people.has(id)||typeof text!=='string'||!/^\p{L}{4,36}$/u.test(text.normalize('NFKC').trim()))return original
+ if(r.variant===FIELD_LOCAL||isDive(r.variant)||!people.has(id)||typeof text!=='string'||!/^\p{L}{4,36}$/u.test(text.normalize('NFKC').trim()))return original
  const read=decide(id,text,r.locale,FIELD_LOCAL)
  if(read.kind==='invalid'||read.kind==='ambiguous'&&!read.options.length)return {kind:'reject'}
  if(!read.options.length||read.kind==='correction')return original
