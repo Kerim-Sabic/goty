@@ -63,5 +63,18 @@
     "foldDb": -0.533,
     "correlation": 0.782,
     "dc": 8e-07
+  },
+  {
+    "key": "lanternice",
+    "title": "Lanterns Under the Ice",
+    "bytes": 2613165,
+    "sha256": "a30c47d631af13a3747f71e63e4f95a5bd427b9f6f8f57e4a13e73ec4fecf0f2",
+    "frames": 6268800,
+    "lufs": -21.7,
+    "rangeLU": 8.7,
+    "peakDbTP": -6.6,
+    "foldDb": -0.458,
+    "correlation": 0.801,
+    "dc": 1.5e-06
   }
 ]

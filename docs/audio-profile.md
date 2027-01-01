@@ -4,7 +4,7 @@ Measured on 2027-01-01 with `tools/audio-profile.py` version `2027-01-01.1`, and
 
 ## Integrated pass on 1 January
 
-The 298-file release inventory passed `python -B tools/audio-profile.py --check` following the [targeted repairs](audio-repair.md) and [new music](score-suites.md). It contains 138 bank files, 69 contacts, 48 wardrobe sounds, 18 field recordings, 12 place sounds and 13 music files. No missing or unused references. The figures below describe earlier snapshots. Four abrupt releases and three near-duplicate comparisons remain listening notes.
+The 299-file release inventory passed `python -B tools/audio-profile.py --check` following the [targeted repairs](audio-repair.md) and [new music](score-suites.md). It contains 138 bank files, 69 contacts, 48 wardrobe sounds, 18 field recordings, 12 place sounds and 14 music files. No missing or unused references. The figures below describe earlier snapshots. Four abrupt releases and three near-duplicate comparisons remain listening notes.
 
 The release test now verifies the music inventory against the exact file names and SHA-256 values recorded in the three music manifests. An earlier eight-track count no longer represented the release. All 55 checks across the profile, repair, mastering and suite tests passed with the private inputs present.
 

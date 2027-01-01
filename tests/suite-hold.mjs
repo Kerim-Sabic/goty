@@ -10,7 +10,8 @@ const suites={
  petalreach:['highwater',104.14],
  cloudbreak:['skypost',120.56,'previous-realm'],
  meridian:['watchmaker',124.35,'next-realm'],
- emberfall:['kilnsong',113.55,'next-realm','watchmaker']
+ emberfall:['kilnsong',113.55,'next-realm','watchmaker'],
+ frostveil:['lanternice',130.6,'next-realm','watchmaker','kilnsong']
 }
 const flags=process.argv.slice(2).filter(x=>x!=='--webkit')
 assert.ok(flags.length<=1,'Select one realm')

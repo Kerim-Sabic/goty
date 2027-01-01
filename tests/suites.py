@@ -13,8 +13,8 @@ class SuiteRelease(unittest.TestCase):
     def test_release(self):
         records = json.loads((ROOT / "audio/suites.json").read_text(encoding="utf-8"))
         runtime = (ROOT / "src/score.ts").read_text(encoding="utf-8")
-        self.assertEqual([r["key"] for r in records], ["highwater", "pocketbell", "skypost", "watchmaker", "kilnsong"])
-        lengths = {"highwater": 104.14, "pocketbell": 83.4, "skypost": 120.56, "watchmaker": 124.35, "kilnsong": 113.55}
+        self.assertEqual([r["key"] for r in records], ["highwater", "pocketbell", "skypost", "watchmaker", "kilnsong", "lanternice"])
+        lengths = {"highwater": 104.14, "pocketbell": 83.4, "skypost": 120.56, "watchmaker": 124.35, "kilnsong": 113.55, "lanternice": 130.6}
         for r in records:
             key = r["key"]
             with self.subTest(piece=key):
@@ -56,6 +56,19 @@ class SuiteRelease(unittest.TestCase):
         self.assertLess(energy(56.8, 59.8), .1 * energy(61, 64))
         self.assertLess(energy(68, 74), .5 * energy(77, 82))
         self.assertGreater(energy(110, 111.5), 10 * energy(112.8, 113.55))
+
+    def test_lanterns(self):
+        x = suites.decode(ROOT / "assets/music/lanternice.mp3")
+
+        def energy(a, b):
+            return float((x[suites.sample(a):suites.sample(b)] ** 2).mean())
+
+        # Leave the little breath before the second bow stroke, the
+        # pause before the piano dance and the full, soft closing reply.
+        self.assertLess(energy(6, 7.8), .02 * energy(8, 11))
+        self.assertLess(energy(59, 60.9), .05 * energy(62, 71))
+        self.assertGreater(energy(116, 119), 10 * energy(108, 110))
+        self.assertGreater(energy(121.8, 125), 100 * energy(129.8, 130.6))
 
     def test_coda(self):
         # The edit lies in the breath before the bells. Protect both the
