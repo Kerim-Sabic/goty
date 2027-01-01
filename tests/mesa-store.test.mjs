@@ -216,6 +216,31 @@ test('a store problem can follow payment, and only verified proof releases the h
  }
 })
 
+test('ambiguous SDK errors keep one durable hold until the exact purchase is confirmed',async()=>{
+ for(const error of [{code:10},{code:'0'},{code:12},{code:16},{code:20,userCancelled:true},
+   {code:'2',userCancelled:true},new TypeError('Failed to fetch'),{},null]){
+  state.calls=[];state.owned=[]
+  state.purchase=async()=>{throw error}
+  await assert.rejects(checkout(owner,sku,quote),/verification pending/)
+  assert.equal(purchasePending(owner,sku),true)
+  assert.deepEqual(await checkout(owner),[])
+  assert.deepEqual(await checkout(owner,sku,quote),[])
+  assert.equal(state.calls.filter(([action])=>action==='buy').length,1)
+  assert.equal(purchasePending(owner,sku),true)
+  state.owned=[sku]
+  assert.deepEqual(await refreshRights(owner),[sku])
+  assert.equal(purchasePending(owner,sku),false)
+ }
+})
+
+test('blocked purchases and unavailable offers leave no phantom pending transaction',async()=>{
+ for(const code of [3,'5',18]){
+  state.purchase=async()=>{throw {code}}
+  await assert.rejects(checkout(owner,sku,quote),/unavailable/)
+  assert.equal(purchasePending(owner,sku),false)
+ }
+})
+
 test('cancelled SDK code alone clears the hold and preserves a deliberate retry',async()=>{
  state.purchase=async()=>{throw {code:'1'}}
  await assert.rejects(checkout(owner,sku,quote),/Cancelled/)

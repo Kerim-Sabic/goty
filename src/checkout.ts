@@ -158,8 +158,11 @@ export async function dominionQuote(owner:string,locale:string){
 function outcome(error:unknown){
  const e=error as {userCancelled?:boolean,code?:string|number}
  const code=String(e?.code)
- if(code==='2'||code==='6'||code==='20')return 'reconcile'
- return code==='1'||e?.userCancelled===true?'cancel':'failed'
+ // Only explicit cancellation or a definite pre-purchase refusal makes it
+ // safe to forget the marker. A generic exception can follow a paid order.
+ if(code==='1'||(e?.code==null&&e?.userCancelled===true))return 'cancel'
+ if(code==='3'||code==='5'||code==='18')return 'unavailable'
+ return 'reconcile'
 }
 export async function checkout(owner:string,id?:string,price?:string,reviewing=()=>true):Promise<string[]>{
  if(transacting)throw new StoreError('Store verification pending')
@@ -191,7 +194,9 @@ export async function checkout(owner:string,id?:string,price?:string,reviewing=(
     mark(owner,sku)
     try{await rc.purchasePackage(offer)}
     catch(error){
-      if(outcome(error)!=='reconcile')forget(owner,sku)
+      const result=outcome(error)
+      if(result!=='reconcile')forget(owner,sku)
+      if(result==='unavailable')throw new StoreError('This purchase is unavailable.')
       throw error
     }
    }

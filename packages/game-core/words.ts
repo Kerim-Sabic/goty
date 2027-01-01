@@ -498,6 +498,7 @@ export const labels:Phrase[]=[
  ['Next item','Sljedeći predmet','Sljedeći predmet','Следећи предмет'],
  ['CELESTIAL · SHOP EXCLUSIVE','CELESTIAL · SAMO OVDJE','CELESTIAL · SAMO OVDJE','CELESTIAL · САМО ОВДЕ'],
  ['No gameplay advantage','Bez prednosti u igri','Bez prednosti u igri','Без предности у игри'],
+ ['This purchase is unavailable.','Ova kupovina nije dostupna.','Ova kupnja nije dostupna.','Ова куповина није доступна.'],
  ['Preview only · purchases unavailable','Samo pregled · kupovina nije dostupna','Samo pregled · kupnja nije dostupna','Само преглед · куповина није доступна'],
  ['Preview only · store connection unavailable','Samo pregled · nema veze s prodavnicom','Samo pregled · nema veze s trgovinom','Само преглед · нема везе с продавницом'],
  ['Checkout is open in another tab.','Plaćanje je otvoreno u drugoj kartici.','Plaćanje je otvoreno na drugoj kartici.','Плаћање је отворено на другој картици.'],
