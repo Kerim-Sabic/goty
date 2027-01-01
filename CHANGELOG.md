@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2027-01-01 · Pip’s three-answer challenge
+
+- Try a second and third answer in [Nobody Said That](docs/arcade-06.md). A rare idea earns its own reaction. All 66 prompts have two clues in each language. Find regional names for tools, food, plants and instruments.
+- Start the private multiplayer preview with `npm run playtest`. The [README](README.md) now shows the actual game, setup steps and reproducible challenges.
+- Protect overlapping letter taps and keep regional surname choices separate. Reject a stale save review and keep the reason in view. Keep an uncertain store reply pending, and identify the held plan on both cards.
+- Count expired Line runs and stale Lasso receipts as refusals in the [scoring comparisons](docs/edition-skill.md).
+
 ## 2027-01-01 · Guess mine
 
 - Pick a decoy after a local Endless round of Nobody Said That. The friend sees two answers with no score or typed input. A held Enter after Done keeps the private answer closed. [Exercise the handover](docs/nobody-friend.md).

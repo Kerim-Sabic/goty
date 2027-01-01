@@ -1,5 +1,15 @@
 # Witlands playtest status
 
+## 1 January 2027 · Arcade 07
+
+The [current game](docs/arcade-06.md) keeps the three-answer rules from Arcade 06. One more repair keeps the full save warning on screen after keyboard focus returns. On large-text Serbian at 320 × 568, the previous version pushed 119 pixels of that message out of view. In the [two-tab check](docs/account-journey.md#one-device-two-tabs) the full warning was visible and the newer local progress survived a reload in all four browser and language profiles.
+
+## 1 January 2027 · Arcade 06
+
+[Play a kitchen round with Pip](docs/arcade-06.md). In Endless, try up to three answers and keep the best. Ask for a clue or finish early to see alternatives. [Vocabulary checks](docs/discovery-field.md) found 1,733 direct matches and 15 confirmations on 1,912 proposed inputs. None of 4,317 controls earned automatic credit. Coverage remains incomplete.
+
+The [local launcher](README.md#play-on-this-computer) starts the game and an in-memory server. The portable game and three-preview collection each reproduced byte for byte. All eight Daily scores agreed with the local host in Chromium and WebKit. The Android and iOS exports are unsigned. The [release checklist](NEEDED.md) still applies.
+
 ## 1 January 2027 · Arcade 04
 
 [Answer reports](docs/review-discovery.md) now keep the vocabulary of the original question. Guest and connected play passed four language profiles in Chromium and WebKit. Two simultaneous reports returned the same saved identifier in memory and PostgreSQL. Reports without a record of the regional variant cannot recover one retrospectively.

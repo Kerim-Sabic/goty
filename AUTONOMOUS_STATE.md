@@ -2,7 +2,11 @@
 
 Start 2026-12-31 12:32:13 UTC · No fixed deadline following the January 1 instruction
 
-Checkpoint 2027-01-01 20:47:15 UTC · Wall time elapsed 32h 15m
+Checkpoint 2027-01-01 · [Arcade 07](docs/arcade-06.md)
+
+The development build adds Pip’s best-of-three game, spoken-answer and score checks, the [offline trio](creative/playable/README.md) and a [new start page](README.md). The small-screen [save warning](docs/account-journey.md#one-device-two-tabs) now remains in view after confirmation closes. Production schedules, payments and publication remain inactive. [Open release checks](NEEDED.md) cover hardware, player testing and rights.
+
+Earlier checkpoint · 2027-01-01 20:47:15 UTC
 
 **Arcade 04** · [Regional review](docs/review-discovery.md) preserves the original vocabulary on device and server. [The comparison](docs/discovery-field.md) separates questionable input labels from confirmed behavior. Two identical web packages. Type check, 1,419 integration checks including local PostgreSQL, two additional vocabulary checks, both unsigned Hermes exports and all eight local Dailies in both browser engines passed. Hardware, independent language review and voluntary player testing remain open.
 

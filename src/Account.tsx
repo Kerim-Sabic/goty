@@ -25,7 +25,10 @@ export function Account({save,restore,device,manage,owner,deleted,connecting,for
  const {h,large}=useScreen()
  const [focus,highlight]=useState<'email'|'code'>()
  const [email,type]=useState(''),[code,enter]=useState(''),[sent,stage]=useState(false)
- const [msg,say]=useState(''),[intent,arm]=useState<Intent>()
+ const [message,setMessage]=useState({text:''}),[intent,arm]=useState<Intent>()
+ const msg=message.text
+ // A second refusal can have the same wording after the player has scrolled.
+ const say=(text:string)=>setMessage({text})
  const [backup,review]=useState<Backup|null|undefined>(),[busy,pause]=useState(false)
  const field=(name:'email'|'code')=>({borderRadius:14,fontFamily:'Onest',fontSize:large?21:18,minHeight:54,padding:12,
   backgroundColor:'#FFFAEF',color:ink,borderWidth:3,borderColor:focus===name?'#62D9FF':'#DCB269'})
@@ -37,11 +40,6 @@ export function Account({save,restore,device,manage,owner,deleted,connecting,for
  const issue=copy('Could not verify. Check your details and connection.','Provjera nije uspjela. Provjeri podatke i vezu.','Provjera nije uspjela. Provjeri podatke i vezu.','Провера није успела. Провери податке и везу.')
  const [accepted,accept]=useState(false)
  const sequence=useRef(0),locked=useRef(false),previous=useRef<Intent>(undefined)
- useEffect(()=>{
-  if(Platform.OS!=='web'||!msg||sent&&!owner)return
-  const el=document.querySelector<HTMLElement>('[data-testid="account-notice"]')
-  el?.scrollIntoView({block:'nearest'})
- },[msg,busy])
  const snapshot=useRef<{revision:number|null,local:string|null}>(undefined)
  const input=useRef<React.ComponentRef<typeof TextInput>>(null),otp=useRef<React.ComponentRef<typeof TextInput>>(null)
  function dismiss(){
@@ -63,6 +61,12 @@ export function Account({save,restore,device,manage,owner,deleted,connecting,for
   document.addEventListener('keydown',escape)
   return ()=>document.removeEventListener('keydown',escape)
  },[intent])
+ // Return keyboard focus first. Centering that control can scroll the
+ // explanation out of view in large type, especially on smaller phones.
+ useEffect(()=>{
+  if(Platform.OS!=='web'||!message.text||sent&&!owner)return
+  document.querySelector<HTMLElement>('[data-testid="account-notice"]')?.scrollIntoView({block:'nearest'})
+ },[message,busy,intent,owner,sent])
  async function request(fn:(active:()=>boolean)=>Promise<void>,kind?:Intent){
    if(locked.current)return
    const prior=owner?writes.get(owner):undefined

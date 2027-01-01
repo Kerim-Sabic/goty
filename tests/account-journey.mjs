@@ -3,8 +3,10 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {resolve,sep} from 'node:path'
 import {chromium,webkit} from 'playwright'
+import {translate} from '../src/words.ts'
 import {rememberFinish} from '../src/finishQueue.ts'
-const device=process.argv.includes('--device')
+const device=process.argv.includes('--device'),tabs=process.argv.includes('--tabs')
+if(tabs)assert(device,'--tabs needs a dedicated device test build')
 const build=process.env.ACCOUNT_BUILD||'device'
 assert.match(build,/^[a-z0-9-]{1,24}$/)
 const baseline=process.argv.includes('--before')
@@ -32,6 +34,7 @@ async function run(browser,sr){
   const req=r.request(),u=new URL(req.url()),path=u.pathname
   if(u.protocol==='blob:')return r.continue()
   if(u.origin===origin){
+   if(tabs&&path==='/writer')return r.fulfill({contentType:'text/html',body:'<!doctype html><title>Device storage</title>'})
    const file=resolve(root,'.'+(path==='/'?'/index.html':decodeURIComponent(path)))
    assert.ok(file.startsWith(resolve(root)+sep))
    if(path.endsWith('.js')){
@@ -113,7 +116,7 @@ async function run(browser,sr){
   await id('code').press('Enter')
   const remove=btn(sr?'Избриши налог':'Delete account')
   await btn(sr?'Учитај из облака':'Load from cloud').waitFor()
-  await remove.tap()
+  if(!tabs)await remove.tap()
   if(baseline){
    await shot('review')
    console.log(tag,'review',calls)
@@ -129,6 +132,76 @@ async function run(browser,sr){
    await id('ack').tap()
   }
   const retry=async()=>{await btn(sr?'Покушај поново':'Retry').tap();await done()}
+  if(tabs){
+   // Another page on the same origin writes a real storage event. Its
+   // contents are deliberately different from both XP values on review.
+   await done()
+   const other=await c.newPage()
+   await other.goto(origin+'/writer')
+   const raw=()=>other.evaluate(key=>localStorage.getItem(key),journey)
+   const before=await raw()
+   const replacement=JSON.parse(before)
+   replacement.save.xp+=29
+   const newer=JSON.stringify(replacement)
+   const write=async value=>{
+    await other.evaluate(([k,v])=>localStorage.setItem(k,v),[journey,value])
+    await p.bringToFront()
+    await p.waitForFunction(([k,v])=>localStorage.getItem(k)===v,[journey,value])
+   }
+   const expected=translate(sr?'sr':'en','Progress changed in another tab. Reload to keep saving.')
+   const refused=async()=>{
+    await id('notice').waitFor()
+    assert.equal((await id('notice').innerText()).trim(),expected)
+    assert.equal(await id('confirm').count(),0)
+    await id('restore').waitFor()
+    // A screen reader announcement alone cannot rescue a clipped notice.
+    const inset=await id('notice').evaluate(async el=>{
+     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+     const b=el.getBoundingClientRect()
+     let gap=Math.min(b.top,innerHeight-b.bottom)
+     for(let p=el.parentElement;p;p=p.parentElement)if(getComputedStyle(p).overflowY!=='visible'){
+      const clip=p.getBoundingClientRect()
+      gap=Math.min(gap,b.top-clip.top,clip.bottom-b.bottom)
+     }
+     return gap
+    })
+    assert.ok(inset>=-1,'notice clipped by '+(-inset)+' px')
+    assert.equal(await raw(),newer)
+    assert.equal(row.revision,3)
+    assert.ok(calls.every(([op])=>op==='GET'))
+   }
+   // A stale tab cannot review a hidden journey, in either direction.
+   await write(newer)
+   for(const action of ['upload','restore']){
+    await id(action).tap()
+    await refused()
+   }
+   // Now a known journey changes between the review and confirmation.
+   await write(before)
+   await arm('upload')
+   await write(newer)
+   await id('confirm').tap()
+   await refused()
+   // A racing write during the cloud read must also preserve the device.
+   await write(before)
+   await arm('restore')
+   let release,enter
+   const began=new Promise(r=>{enter=r})
+   delay={op:'GET',enter,wait:new Promise(r=>{release=r})}
+   try{
+    await id('confirm').tap()
+    await Promise.race([began,p.waitForTimeout(5500).then(()=>{throw Error('restore did not read the cloud copy')})])
+    await write(newer)
+   }finally{release()}
+   await refused()
+   await shot('tabs-preserved')
+   await p.reload()
+   await p.getByTestId('navigation').waitFor()
+   assert.equal(await xp(),replacement.save.xp)
+   assert.deepEqual(errors,[])
+   console.log(tag,'four cross-tab refusals, no cloud writes, newer XP after reload')
+   return
+  }
   const authKey=await p.evaluate(()=>Object.keys(localStorage).find(k=>k.endsWith('-auth-token')))
   assert.ok(authKey)
   const identify=async n=>{

@@ -25,6 +25,17 @@ The test serves files via Playwright routing and intercepts Supabase in memory. 
 
 Scope excludes live email, billing, deletion infrastructure, physical keyboards on mobile and native screen readers. Synthetic storage events exercise the app's account switch handler. They do not model every cross-tab interleaving.
 
+## One device, two tabs
+
+The confirmation screen uses the same journey and device revision that the player can see. If another tab writes first, upload and restore stay closed. If the device changes while a review is open or the cloud read is in flight, the game keeps the newer local copy. A successful restore writes to storage before changing the map or reminders.
+
+Use the isolated export above with a fresh directory named `arcade06b` beside `before`. The test opens a second page on the same origin. It changes XP before upload, before restore, after acknowledgement and during a delayed restore. The test then reloads and checks which value survived. In English and large-text Serbian, Chromium and WebKit preserved the second tab’s XP in all 16 cases. The local server fixture received no cloud writes.
+
+```powershell
+$env:ACCOUNT_BUILD='arcade06b'
+node tests/account-journey.mjs --device --tabs
+```
+
 ## Device-only round recovery
 
 Use Node 24 and the same five synthetic environment settings above. Export the current checkout to a fresh device directory. Playwright serves that directory in memory and intercepts all service calls. No listening server, real project, user or provider is required.

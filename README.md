@@ -71,7 +71,7 @@ Choose **Play → Nobody Said That → Endless**. Keep your first answer or try 
 
 Try the same kitchen round by appending `?game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant=field-3&locale=en` to the local address. Switch the language to **English**, **Bosanski**, **Hrvatski** or **Српски** in Settings.
 
-[Recognition and regional vocabulary](docs/discovery-field.md) · [How to review a missing answer](docs/review-discovery.md) · [Scoring and replay](docs/gameplay-editions.md)
+[How Pip reacts](docs/arcade-06.md) · [Regional vocabulary](docs/discovery-field.md) · [How to review a missing answer](docs/review-discovery.md) · [Scoring and replay](docs/gameplay-editions.md)
 
 ## Pick a game
 
