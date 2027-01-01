@@ -15,7 +15,7 @@ import type { PlayProps } from './play'
 import { Back, navy } from './Chrome'
 import { PuzzleCount } from './PuzzleCount'
 import { fx } from './sound'
-import { useNudge, useRoundCues } from './roundCues'
+import { useNudge, useRoundCues, useStrokeCue } from './roundCues'
 import {
   CTA,
   IconFace,
@@ -1135,6 +1135,7 @@ function CircleCraft({
   const onCommitRef = useRef(onCommit)
   const onHintRef = useRef(onHint)
   const lastFxRef = useRef(0)
+  const pencil = useStrokeCue()
 
   lockedRef.current = !!evaluation
   testRef.current = test
@@ -1159,12 +1160,13 @@ function CircleCraft({
         setPts(next)
         const now = Date.now()
         if (now - lastFxRef.current > 240) {
-          fx('line-draws', 0.96 + Math.random() * 0.1)
+          pencil.draw(0.96 + Math.random() * 0.1)
           lastFxRef.current = now
         }
       }
     },
     cancelled => {
+      pencil.cancel()
       if (lockedRef.current) return
       const raw = ptsRef.current
       let arc = 0

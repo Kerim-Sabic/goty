@@ -50,3 +50,38 @@ export function useNudge(){
     }
   },[])
 }
+
+// Keep a pencil voice (including an in-flight decode) tied to its own board.
+// A tap needs a short attack even if the user lifts within a frame. Cancelling
+// a gesture, committing an answer or leaving the board always cuts that short.
+export function useStrokeCue(){
+  const cue=useMemo(()=>{
+    let stop:(()=>void)|undefined
+    let timer:ReturnType<typeof setTimeout>|undefined
+    let start=0
+    function cancel(){
+      if(timer!==undefined)clearTimeout(timer)
+      timer=undefined
+      stop?.()
+      stop=undefined
+    }
+    function lift(){
+      if(!stop||timer!==undefined)return
+      const left=100-(performance.now()-start)
+      if(left>0)timer=setTimeout(cancel,left)
+      else cancel()
+    }
+    return {
+      draw(rate=1){
+        const now=performance.now()
+        if(stop&&now-start<25)return
+        cancel()
+        start=now
+        stop=playEffect('line-draws',rate,1)
+      },
+      lift,cancel,
+    }
+  },[])
+  useLayoutEffect(()=>cue.cancel,[cue])
+  return cue
+}

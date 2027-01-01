@@ -29,6 +29,7 @@ import {
 import type { PlayProps } from './play'
 import { Back, navy } from './Chrome'
 import { fx } from './sound'
+import { useStrokeCue } from './roundCues'
 import {ArrowFace, Pic, Sky, T, Tap, center, fill, gold, ink, mint, row, spread, useScreen, white } from './ui'
 
 const INNER_OFFSET = 62 / 1024 // matches art/games/build.py 900x900 inner area on 1024x1024 slate
@@ -207,6 +208,7 @@ const ContactMark = React.memo(function ContactMark({ head, x, y, size, numbered
 
 function LineBoard({ round, mode, locale, target, exit, finish, progress }: Props) {
   const { w, h, reduced, large, calm: shellCalm } = useScreen()
+  const pencil = useStrokeCue()
   const isCalm = round.calm
   const hideClock = shellCalm || isCalm
   const c = COPY[locale] ?? COPY.en
@@ -300,6 +302,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     if (res.action === 'noop') return
 
     if (res.action === 'blocked') {
+      pencil.cancel()
       const now = performance.now()
       if (now - lastMissSfxRef.current > 280) {
         lastMissSfxRef.current = now
@@ -330,14 +333,15 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
     const complete = isPathComplete(round, res.path)
     if (complete) {
+      pencil.cancel()
       solvedRef.current = true
       setSolved(true)
       setDragging(false)
       setElapsedMs(Date.now() - startedRef.current)
       setHint(c.doneHint)
       setHintTone('done')
+      // The solve rings here. The score has its own landing on Results.
       fx('great-hit', 1.0)
-      fx('score-lands', 1.0)
       const finalPath = [...res.path]
       finishTimerRef.current = setTimeout(() => {
         if (finishedRef.current) return
@@ -349,6 +353,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
 
     const now = performance.now()
     if (res.action === 'backtrack') {
+      pencil.cancel()
       fx('back', 1.08)
       setHintTone('normal')
       setHint(c.nextHint(Math.min(k, wpCount + 1)))
@@ -360,7 +365,8 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
       fx('good-hit', 0.92 + (wpCount / k) * 0.28)
     } else if (now - lastDrawSfxRef.current > 400) {
       lastDrawSfxRef.current = now
-      fx('line-draws', 0.96 + (res.path.length / total) * 0.14)
+      pencil.draw(0.96 + (res.path.length / total) * 0.14)
+      if (!activeStroke.current) pencil.lift()
     } else {
       fx('score-tick', 0.85 + (res.path.length / total) * 0.45)
     }
@@ -396,7 +402,9 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     applyResult(res)
   }
 
-  function handleEnd() {
+  function handleEnd(interrupted: boolean | Event = true) {
+    if (interrupted) pencil.cancel()
+    else pencil.lift()
     activeStroke.current=false
     setDragging(false)
     const stroke = strokeRef.current
@@ -444,7 +452,8 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
       const wpCount = nextWaypointIndex(round, next)
       lastWpRef.current = wpCount
       progress?.(wpCount)
-      fx('line-draws', 1.04)
+      pencil.draw(1.04)
+      pencil.lift()
       const newHead = next[next.length - 1]
       if (newHead === endCell && next.length < total) {
         setHint(c.leftHint(total - next.length))
@@ -456,6 +465,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
       return
     }
     if (pathRef.current.length <= 1) return
+    pencil.cancel()
     const next = undoStep(round, pathRef.current)
     pathRef.current = next
     setPath(next)
@@ -471,6 +481,7 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
   function handleClear() {
     if (solvedRef.current || pathRef.current.length <= 1) return
     const before = pathRef.current
+    pencil.cancel()
     const next = clearPath(round)
     pathRef.current = next
     setPath(next)
@@ -492,8 +503,8 @@ function LineBoard({ round, mode, locale, target, exit, finish, progress }: Prop
     onUpdate: (e) => {
       scheduleOnRN(handlePointer, e.x, e.y, false)
     },
-    onFinalize: () => {
-      scheduleOnRN(handleEnd)
+    onFinalize: (e) => {
+      scheduleOnRN(handleEnd, e.canceled)
     },
   })
 

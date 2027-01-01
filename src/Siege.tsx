@@ -5,6 +5,7 @@ import {ArrowFace, CastingFace, IconFace, Pic, T, Tap, center, row, spread, fill
 import { Clock, navy } from './Chrome'
 import { Frame } from './Motion'
 import { ambient } from './sound'
+import { useStrokeCue } from './roundCues'
 import { clamp, type Locale } from '../packages/game-core/common'
 import specimens from '../art/benchmarks/sizes.json'
 import {
@@ -309,6 +310,7 @@ export function Challenge({ c, round, answer, elapsed, practice, connected, comp
   elapsed: number; practice: boolean; connected: boolean; compact: boolean; late: boolean
 }) {
   const {w,h,tap,large} = useScreen()
+  const pencil = useStrokeCue()
   const f = round.flash
   const tight = h < 655 || (compact && large)
   const [path, setPath] = useState<number[]>([])
@@ -519,12 +521,12 @@ export function Challenge({ c, round, answer, elapsed, practice, connected, comp
           const next = [...path,n]
           if (next.length + f.path.length === 9) {
             if (send(next)) {
-              tap('line-draws')
+              pencil.draw()
               commitPath(next)
             }
             return
           }
-          tap('line-draws')
+          pencil.draw()
           commitPath(next)
         }
         const measureGrid = () => {
@@ -562,7 +564,7 @@ export function Challenge({ c, round, answer, elapsed, practice, connected, comp
           const last = cur[cur.length - 1]
           if (cell === last) return
           if (pathRef.current.length > 0 && cell === cur[cur.length - 2]) {
-            tap('line-draws')
+            pencil.draw()
             commitPath(pathRef.current.slice(0, -1))
             return
           }
@@ -570,12 +572,12 @@ export function Challenge({ c, round, answer, elapsed, practice, connected, comp
           const next = [...pathRef.current, cell]
           if (next.length + f.path.length === 9) {
             if (send(next)) {
-              tap('line-draws')
+              pencil.draw()
               commitPath(next)
             }
             return
           }
-          tap('line-draws')
+          pencil.draw()
           commitPath(next)
         }
         return <View ref={lineGridRef}
