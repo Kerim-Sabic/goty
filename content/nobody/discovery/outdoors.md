@@ -1,0 +1,35 @@
+# Easy Endless · Outdoors and everyday life
+
+[outdoors.json](outdoors.json) contains 13 independent open questions in English, Bosnian, Croatian and Serbian Cyrillic. There are 400 answer memberships across 397 identities. Carp, trout and salmon appear in both fish and egg layers. A missing answer may still be legitimate.
+
+## Sources and scope
+
+Public sources consulted 2027-01-01. Each row links representative references, including the sources for the six localized notes on the Drina, bison, platypus, proja, crossbar and Serbian spruce. Each question’s `source` list holds its wider bibliography. These support the subject matter at family level. Regional variants, examples of inflection, note wording and translations are editorial. No third-party illustrations, tables, recipes, definitions or traffic estimates are bundled. The links convey no licence to reuse those materials.
+
+| Question | Answers | Distinct keys | Selected references |
+| --- | ---: | ---: | --- |
+| bih_mountains | 28 | 158 | [FBiH statistical yearbook](https://fzs.ba/wp-content/uploads/2026/01/Godisnjak-ljetopis-FBiH-2025.pdf#page=35), [Planinarenje](https://www.planinarenje.ba/en/planinarski-imenik/planine/popis-planina-u-bih), [Visit Sarajevo](https://www.visitsarajevo.ba/bs/romanija-2/) |
+| balkan_rivers | 36 | 262 | [Sava Commission](https://www.savacommission.org//en/relief-and-hydrography/2012), [WWF Dinaric rivers](https://awsassets.panda.org/downloads/rivers_lifelines_of_the_dinaric_arc.pdf#page=6), [World Bank on the Drina](https://documents1.worldbank.org/curated/en/235531468013794696/pdf/E29540v20EA0P106B0ECA0EMP0P115954v2.pdf#page=23) |
+| freshwater_fish | 30 | 181 | [Croatian angling federation](https://ribolovni-savez.hr/wp-content/uploads/2021/04/Gospodarenje-ribolovnim-vodama.pdf#page=50), [Kentucky fish guide](https://fw.ky.gov/Fish/Pages/Fish-Identification.aspx), [US Fish and Wildlife Service](https://www.fws.gov/species/rainbow-trout-oncorhynchus-mykiss) |
+| horned_animals | 25 | 160 | [Animal Diversity Web](https://www.animaldiversity.org/collections/mammal_anatomy/horns_and_antlers/), [San Diego Zoo](https://animals.sandiegozoo.org/animals/rhinoceros), [National Park Service on bison](https://www.nps.gov/mnrr/learn/nature/bison.htm) |
+| egg_layers | 29 | 179 | [Berlin Aquarium](https://www.aquarium-berlin.de/en/latest/news/article/easter-egg-stravangza), [Australian Museum on monotremes](https://australian.museum/learn/species-identification/ask-an-expert/what-is-a-monotreme/), [Hrvatska enciklopedija](https://www.enciklopedija.hr/clanak/kljunati-jesci) |
+| breads | 31 | 166 | [Sarajevo somun](https://radiosarajevo.ba/magazin/zanimljivosti/somun-na-sarajevskoj-carsiji-1920-godine/228712), [UNESCO flatbread traditions](https://ich.unesco.org/en/RL/flatbread-making-and-sharing-culture-lavash-katyrma-jupka-yufka-01181), [Serbian tourism on proja](https://www.serbia.travel/en/authentic-from-serbia/) |
+| garden_tools | 28 | 221 | [UC Agriculture](https://www.ucanr.edu/program/uc-master-gardener-program/tools), [NC State garden tools](https://content.ces.ncsu.edu/extension-gardener-handbook/appendix-d-garden-tools) |
+| traffic_signs | 30 | 182 | [Croatian sign catalogue](https://narodne-novine.nn.hr/clanci/sluzbeni/2019_09_92_1823.html), [Parliament of BiH](https://parlament.ba/law/DownloadDocument?langTag=bs&lawDocumentId=9910ca58-77d4-4327-b909-34627ca91a59#page=48), [UK sign guide](https://www.gov.uk/government/publications/know-your-traffic-signs/the-signing-system) |
+| stadium | 31 | 233 | [IFAB field markings and goals](https://www.theifab.com/laws/latest/the-field-of-play/), [FIFA stadium access](https://inside.fifa.com/innovation/stadium-guidelines/technical-guidelines/stadiums-guidelines/precinct-and-perimeter), [IFAB ball](https://www.theifab.com/laws/latest/the-ball/) |
+| measuring_jobs | 27 | 231 | [O*NET tailoring](https://www.onetonline.org/link/details/51-6052.00), [O*NET electricians](https://www.onetonline.org/link/summary/47-2111.00), [BLS quality inspection](https://www.bls.gov/ooh/Production/Quality-control-inspectors.htm) |
+| european_trees | 30 | 226 | [European Atlas of Forest Tree Species](https://forest.jrc.ec.europa.eu/en/european-atlas/atlas-download-page/), [JRC on Serbian spruce](https://forest.jrc.ec.europa.eu/media/atlas/Picea_omorika.pdf#page=1) |
+| flowers | 40 | 238 | [Mississippi State Extension](https://extension.msstate.edu/publications/annual-and-perennial-flowers-for-mississippi-gardens), [RHS bulbs](https://www.rhs.org.uk/garden-inspiration/seasonal/choosing-and-planting-bulbs-in-autumn), [RHS roses](https://www.rhs.org.uk/plants/roses/) |
+| spices | 35 | 231 | [Ohio State](https://health.osu.edu/wellness/exercise-and-nutrition/how-to-use-herbs-and-spices), [Arizona Extension](https://extension.arizona.edu/sites/extension.arizona.edu/files/pubs/az1686-2015.pdf#page=3), [Michigan State seasoning guide](https://www.canr.msu.edu/resources/guide-to-seasonings-dressings-and-marinades) |
+
+- Mountains include border ranges. Rivers include those forming the Balkan boundary. Drina and Drin (Drim) have separate entries. Bare “Drini” could refer to either, so only qualified “na Drini” is verified for that form.
+- An animal group qualifies if members can have horns or lay eggs. Deer are excluded. Freshwater includes migratory fish during their freshwater stage. Everyday group names and more specific examples can both qualify. The tree list includes genera with European native representatives.
+- Bread traditions can span borders. Spices include herbs and other culinary seasonings. Garden equipment includes powered and hand tools. Traffic signs use common names across European jurisdictions. Stadium answers cover objects and features. Occupations reflect typical measuring tasks such as fitting garments, checking voltage or surveying distances.
+- Repeated objects use their earlier IDs. Goat, ox and snake reuse existing Q numbers. Zodiac groupings do not transfer to animal questions. Sheep and goat remain separate. Violet the flower has a different ID from the colour. A crocus and the seasoning saffron have separate IDs even though both can be called “šafran”.
+- Familiarity is an editorial estimate within a prompt, from 1 for unusual to 3 for familiar. No measured popularity or score is implied.
+
+## Reproduce
+
+Run `node --max-old-space-size=256 --test --experimental-test-isolation=none tests/discovery-outdoors.test.mjs` from the project root.
+
+The test supplies each row with its own family ID and calls the shipped [recognize](../../../packages/game-core/answerKnowledge.ts) against the combined vocabulary. All 1,600 labels, 959 aliases and 863 explicit forms resolve to the intended single verified identity in each locale. That gives 13,688 calls over 2,668 prompt-local normalized keys. Repeated labels across languages count as separate calls. Additional checks cover script, cross-catalog identity, regional cases and wrong-family controls. These checks do not measure unseen dialects, all possible typo suggestions, schedule selection or browser play.

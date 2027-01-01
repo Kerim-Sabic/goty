@@ -1,0 +1,662 @@
+[
+  {
+    "id": "countries",
+    "qid": "Q189",
+    "note": {
+      "en": "Eruptions gave Iceland a new island, Surtsey, in 1963.",
+      "bs": "Erupcije su 1963. Islandu donijele novo ostrvo, Surtsey.",
+      "hr": "Erupcije su 1963. Islandu donijele novi otok, Surtsey.",
+      "sr": "Ерупције су 1963. Исланду донеле ново острво, Суртсеј."
+    },
+    "source": "https://whc.unesco.org/en/list/1267"
+  },
+  {
+    "id": "eu",
+    "qid": "Q142",
+    "note": {
+      "en": "France shares a land border with Brazil through French Guiana.",
+      "bs": "Francuska preko Francuske Gvajane kopnom graniči s Brazilom.",
+      "hr": "Francuska preko Francuske Gvajane kopnom graniči s Brazilom.",
+      "sr": "Француска преко Француске Гвајане копном граничи с Бразилом."
+    },
+    "source": "https://cinea.ec.europa.eu/system/files/2022-04/OverviewDataCollection-EUORsHZ0322004ENN.en_.pdf#page=481"
+  },
+  {
+    "id": "africa",
+    "qid": "Q1013",
+    "note": {
+      "en": "Cross any land border out of Lesotho and you’re in South Africa.",
+      "bs": "Gdje god pređeš granicu Lesota, u Južnoafričkoj si Republici.",
+      "hr": "Gdje god prijeđeš granicu Lesota, u Južnoafričkoj si Republici.",
+      "sr": "Где год пређеш границу Лесота, у Јужноафричкој си Републици."
+    },
+    "source": "https://www.worldbank.org/ext/en/country/lesotho"
+  },
+  {
+    "id": "capitals",
+    "qid": "Q437",
+    "note": {
+      "en": "Ljubljana’s Dragon Bridge almost got winged lions instead.",
+      "bs": "Na Zmajskom mostu u Ljubljani trebali su stajati krilati lavovi.",
+      "hr": "Na Zmajskom mostu u Ljubljani trebali su stajati krilati lavovi.",
+      "sr": "На Змајском мосту у Љубљани првобитно су планирани крилати лавови."
+    },
+    "source": "https://www.visitljubljana.com/assets/B2B/Promocijski-materiali/TL-Katalog-vodenih-ogledov-148x210-0919-ANG-V4.pdf#page=17"
+  },
+  {
+    "id": "states",
+    "qid": "Q797",
+    "note": {
+      "en": "Alaska straddles the eastern and western hemispheres.",
+      "bs": "Aljaska se prostire i na istočnoj i na zapadnoj polulopti.",
+      "hr": "Aljaska se prostire i na istočnoj i na zapadnoj polutki.",
+      "sr": "Аљаска се простире и на источној и на западној полулопти."
+    },
+    "source": "https://www.alaska.gov/kids/learn/aboutgeography.htm"
+  },
+  {
+    "id": "flightless",
+    "qid": "Q179959",
+    "note": {
+      "en": "A kākāpō can’t fly, but it climbs trees with its claws.",
+      "bs": "Kakapo ne leti, ali se kandžama penje na drveće.",
+      "hr": "Kakapo ne leti, ali se kandžama penje na drveće.",
+      "sr": "Какапо не лети, али се канџама пење на дрвеће."
+    },
+    "source": "https://www.doc.govt.nz/nature/native-animals/birds/birds-a-z/kakapo/behaviour/"
+  },
+  {
+    "id": "instruments",
+    "qid": "Q47369",
+    "note": {
+      "en": "A concert harpist changes pitch with foot pedals.",
+      "bs": "Na koncertnoj harfi visinu tona mijenjaš nogama, pomoću pedala.",
+      "hr": "Na koncertnoj harfi visinu tona mijenjaš nogama, pomoću pedala.",
+      "sr": "На концертној харфи висину тона мењаш ногама, помоћу педала."
+    },
+    "source": "https://philharmonia.co.uk/resources/instruments/harp/"
+  },
+  {
+    "id": "zodiac_animals",
+    "qid": "Q2102",
+    "note": {
+      "en": "A cobra’s forked tongue collects scents from the air.",
+      "bs": "Kobra račvastim jezikom skuplja mirise iz zraka.",
+      "hr": "Kobra račvastim jezikom skuplja mirise iz zraka.",
+      "sr": "Кобра рачвастим језиком скупља мирисе из ваздуха."
+    },
+    "source": "https://animals.sandiegozoo.org/animals/cobra"
+  },
+  {
+    "id": "kitchen",
+    "qid": "Q271997",
+    "note": {
+      "en": "Pressure raises the boiling point, so the water can get hotter.",
+      "bs": "U ekspres loncu voda zbog pritiska ključa na višoj temperaturi.",
+      "hr": "U ekspresnom loncu voda zbog tlaka vrije na višoj temperaturi.",
+      "sr": "У експрес лонцу вода због притиска кључа на вишој температури."
+    },
+    "source": "https://www.exploratorium.edu/food/pressure-cooking"
+  },
+  {
+    "id": "elements",
+    "qid": "Q861",
+    "note": {
+      "en": "The warmth of a hand can melt solid gallium.",
+      "bs": "Toplina dlana dovoljna je da se čvrsti galij rastopi.",
+      "hr": "Toplina dlana dovoljna je da se čvrsti galij rastali.",
+      "sr": "Топлота длана довољна је да се чврсти галијум истопи."
+    },
+    "source": "https://physics.appstate.edu/catalog/4-thermodynamics/4c-change-state/gallium-melts-your-hand"
+  },
+  {
+    "id": "presidents",
+    "qid": "Q91",
+    "note": {
+      "en": "Lincoln patented inflatable chambers to lift boats over shoals.",
+      "bs": "Lincoln je patentirao zračne komore za podizanje brodova preko plićaka.",
+      "hr": "Lincoln je patentirao zračne komore za podizanje brodova preko plićaka.",
+      "sr": "Линколн је патентирао ваздушне коморе за подизање бродова преко плићака."
+    },
+    "source": "https://npg.si.edu/exhibition/spirit-invention-patent-office-and-patentees"
+  },
+  {
+    "id": "south_america",
+    "qid": "Q750",
+    "note": {
+      "en": "Uyuni’s salt flat helps calibrate satellite altimeters.",
+      "bs": "Na slanoj ravnici Ujuni provjeravaju tačnost satelitskih visinomjera.",
+      "hr": "Na slanoj ravnici Uyuni provjeravaju točnost satelitskih visinomjera.",
+      "sr": "На сланој равници Ујуни проверавају тачност сателитских висиномера."
+    },
+    "source": "https://www.esa.int/es/media/proba-v-images-salar-de-uyuni"
+  },
+  {
+    "id": "eu_capitals",
+    "qid": "Q1741",
+    "note": {
+      "en": "Spring water generates electricity on its way to Vienna’s taps.",
+      "bs": "Izvorska voda na putu do bečkih česmi proizvodi struju.",
+      "hr": "Izvorska voda na putu do bečkih slavina proizvodi struju.",
+      "sr": "Изворска вода на путу до бечких чесми производи струју."
+    },
+    "source": "https://www.wien.info/en/livable-vienna/water-in-vienna/viennese-water-364316"
+  },
+  {
+    "id": "state_capitals",
+    "qid": "Q29445",
+    "note": {
+      "en": "Juneau has local roads but no road link to Alaska’s highway network.",
+      "bs": "Juneau nema cestovnu vezu s ostatkom Aljaske.",
+      "hr": "Juneau nema cestovnu vezu s ostatkom Aljaske.",
+      "sr": "Џуно није друмом повезан с остатком Аљаске."
+    },
+    "source": "https://dot.alaska.gov/stwdplng/transit/pub/CoorPlan-Juneau.pdf#page=9"
+  },
+  {
+    "id": "croatia",
+    "qid": "Q58268",
+    "note": {
+      "en": "Glagolitic inscriptions greet visitors at Hum’s western gate.",
+      "bs": "Na zapadnoj kapiji Huma u Istri dočekuju te natpisi na glagoljici.",
+      "hr": "Na zapadnim vratima Huma dočekuju te glagoljski natpisi.",
+      "sr": "На западној капији Хума у Истри дочекују те натписи на глагољици."
+    },
+    "source": "https://www.istra.hr/en/destinations/buzet/experience/hum"
+  },
+  {
+    "id": "germany",
+    "qid": "Q1055",
+    "note": {
+      "en": "Oak piles support Hamburg’s brick warehouse district.",
+      "bs": "Hamburška četvrt skladišta od opeke počiva na hrastovim stupovima.",
+      "hr": "Hamburška skladišta od opeke podignuta su na hrastovim stupovima.",
+      "sr": "Хамбуршка складишта од цигле подигнута су на храстовим стубовима."
+    },
+    "source": "https://www.hamburg.com/visitors/sights/architecture/speicherstadt-19324"
+  },
+  {
+    "id": "italy",
+    "qid": "Q1460",
+    "note": {
+      "en": "Etna can puff out rings of volcanic gas.",
+      "bs": "Etna ponekad ispušta vulkanski plin u obliku prstenova.",
+      "hr": "Etna ponekad ispušta vulkanski plin u obliku prstenova.",
+      "sr": "Етна понекад испушта вулкански гас у облику прстенова."
+    },
+    "source": "https://science.nasa.gov/image-article/apod-2024-april-22-moon-and-smoke-rings-from-mt-etna/"
+  },
+  {
+    "id": "spain",
+    "qid": "Q5813",
+    "note": {
+      "en": "On La Gomera, people can whistle whole sentences in Spanish.",
+      "bs": "Na La Gomeri ljudi mogu zviždukom prenijeti cijele rečenice na španskom.",
+      "hr": "Na La Gomeri ljudi mogu zviždukom prenijeti cijele rečenice na španjolskom.",
+      "sr": "На Ла Гомери људи могу звиждуком пренети целе реченице на шпанском."
+    },
+    "source": "https://ich.unesco.org/en/RL/whistled-language-of-the-island-of-la-gomera-canary-islands-the-silbo-gomero-00172"
+  },
+  {
+    "id": "constellations",
+    "qid": "Q8860",
+    "note": {
+      "en": "Orion’s sword holds a cloud of gas and dust where stars are born.",
+      "bs": "U Orionovom maču krije se oblak plina i prašine u kojem nastaju zvijezde.",
+      "hr": "U Orionovu maču krije se oblak plina i prašine u kojem nastaju zvijezde.",
+      "sr": "У Орионовом мачу крије се облак гаса и прашине у којем настају звезде."
+    },
+    "source": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/a-flame-in-the-sky-the-orion-nebula/"
+  },
+  {
+    "id": "actor",
+    "qid": "Q166389",
+    "note": {
+      "en": "In 2013 he became the first man to win three lead acting Oscars.",
+      "bs": "Godine 2013. prvi je osvojio trećeg Oscara za glavnu mušku ulogu.",
+      "hr": "Godine 2013. prvi je osvojio trećeg Oscara za glavnu mušku ulogu.",
+      "sr": "Године 2013. први је освојио трећег Оскара за главну мушку улогу."
+    },
+    "source": "https://www.oscars.org/oscars/ceremonies/2013/memorable-moments"
+  },
+  {
+    "id": "actress",
+    "qid": "Q42786",
+    "note": {
+      "en": "In 1988 Hepburn travelled to Ethiopia for UNICEF.",
+      "bs": "Godine 1988. otišla je u Etiopiju kao ambasadorica UNICEF-a.",
+      "hr": "Godine 1988. otišla je u Etiopiju kao veleposlanica UNICEF-a.",
+      "sr": "Године 1988. отишла је у Етиопију као амбасадорка Уницефа."
+    },
+    "source": "https://www.unicef.org/goodwill-ambassadors/audrey-hepburn"
+  },
+  {
+    "id": "direction",
+    "qid": "Q34816",
+    "note": {
+      "en": "In 2010 Bigelow became the first woman to win the directing Oscar.",
+      "bs": "Godine 2010. postala je prva žena koja je dobila Oscara za režiju.",
+      "hr": "Godine 2010. postala je prva žena koja je dobila Oscara za režiju.",
+      "sr": "Године 2010. постала је прва жена која је добила Оскара за режију."
+    },
+    "source": "https://www.oscars.org/oscars/ceremonies/2010/memorable-moments"
+  },
+  {
+    "id": "literature",
+    "qid": "Q47561",
+    "note": {
+      "en": "Andrić gave his Nobel winnings to libraries in Bosnia and Herzegovina.",
+      "bs": "Andrić je novac od Nobelove nagrade darovao bibliotekama u BiH.",
+      "hr": "Andrić je novac od Nobelove nagrade darovao knjižnicama u BiH.",
+      "sr": "Андрић је новац од Нобелове награде дао за библиотеке у БиХ."
+    },
+    "source": "https://ivoandric.org.rs/latinica/nobelova-nagrada"
+  },
+  {
+    "id": "peace",
+    "qid": "Q12091",
+    "note": {
+      "en": "Helping the wounded at Solferino inspired Dunant to start the Red Cross.",
+      "bs": "Pomoć ranjenicima kod Solferina nadahnula ga je da osnuje Crveni križ.",
+      "hr": "Pomoć ranjenicima kod Solferina potaknula ga je da osnuje Crveni križ.",
+      "sr": "Помоћ рањеницима код Солферина подстакла га је да оснује Црвени крст."
+    },
+    "source": "https://www.icrc.org/en/document/founding-and-early-years-icrc-1863-1914"
+  },
+  {
+    "id": "switzerland",
+    "qid": "Q11925",
+    "note": {
+      "en": "German, Italian and Romansh all have official status here.",
+      "bs": "Službeni jezici ovog kantona su njemački, italijanski i retoromanski.",
+      "hr": "Službeni su jezici ovog kantona njemački, talijanski i retoromanski.",
+      "sr": "Службени језици овог кантона су немачки, италијански и реторомански."
+    },
+    "source": "https://hallo.gr.ch/en/leben_in_gr/ueberblick/seiten/default.aspx?isDlg=1"
+  },
+  {
+    "id": "japan",
+    "qid": "Q127877",
+    "note": {
+      "en": "In Nagano, wild monkeys warm up in hot springs.",
+      "bs": "U Naganu se divlji majmuni griju u toplim izvorima.",
+      "hr": "U Naganu se divlji majmuni griju u toplim izvorima.",
+      "sr": "У Нагану се дивљи мајмуни греју у топлим изворима."
+    },
+    "source": "https://www.japan.travel/en/spot/1344/"
+  },
+  {
+    "id": "brazil",
+    "qid": "Q40040",
+    "note": {
+      "en": "Near Manaus, the boundary between two rivers is visible from space.",
+      "bs": "Kod Manausa se granica između voda dviju rijeka vidi čak iz svemira.",
+      "hr": "Kod Manausa se granica između voda dviju rijeka vidi čak iz svemira.",
+      "sr": "Код Манауса се граница између вода двеју река види чак из свемира."
+    },
+    "source": "https://science.nasa.gov/earth/earth-observatory/meeting-of-the-waters-79111/"
+  },
+  {
+    "id": "netherlands",
+    "qid": "Q707",
+    "note": {
+      "en": "In Flevoland you can cycle past shipwrecks on former seabed.",
+      "bs": "U Flevolandu biciklom obilaziš olupine na nekadašnjem morskom dnu.",
+      "hr": "U Flevolandu biciklom obilaziš olupine brodova na nekadašnjem morskom dnu.",
+      "sr": "У Флеволанду бициклом обилазиш олупине бродова на некадашњем морском дну."
+    },
+    "source": "https://www.visitflevoland.nl/en/routes/2208211443/the-ship-wrecks-cycling-tour-via-cycling-hubs-9-km"
+  },
+  {
+    "id": "poland",
+    "qid": "Q54159",
+    "note": {
+      "en": "Even the chandeliers in Wieliczka’s underground chapel sparkle with salt.",
+      "bs": "U podzemnoj kapeli rudnika Wieliczka i lusteri blistaju od kristala soli.",
+      "hr": "U podzemnoj kapeli rudnika Wieliczka čak su i lusteri od kristala soli.",
+      "sr": "У подземној капели рудника Вјеличка и лустери блистају од кристала соли."
+    },
+    "source": "https://www.wieliczka-saltmine.com/knowledge-mine/the-cracovian-nativity-scene-in-st-kingas-chapel-hgqn"
+  },
+  {
+    "id": "turkey",
+    "qid": "Q430693",
+    "note": {
+      "en": "The underground city of Kaymaklı even had stables.",
+      "bs": "U podzemnom gradu Kaymaklı bilo je mjesta čak i za štale.",
+      "hr": "Podzemni grad Kaymaklı imao je čak i staje.",
+      "sr": "У подземном граду Кајмакли било је места чак и за штале."
+    },
+    "source": "https://muze.gov.tr/s3/MysFileLibrary/027a2f24-cfde-4caa-827d-e8c133662cb8.pdf#page=2"
+  },
+  {
+    "id": "support_actor",
+    "qid": "Q36949",
+    "note": {
+      "en": "De Niro and Brando won Oscars for playing the same man at different ages.",
+      "bs": "De Niro i Brando dobili su Oscare za isti lik u različitoj dobi.",
+      "hr": "De Niro i Brando osvojili su Oscare za isti lik u različitoj dobi.",
+      "sr": "Де Ниро и Брандо добили су Оскаре за исти лик у различитим годинама."
+    },
+    "source": "https://www.guinnessworldrecords.com/world-records/71745-most-oscars-awarded-for-portrayal-of-same-character"
+  },
+  {
+    "id": "support_actress",
+    "qid": "Q230151",
+    "note": {
+      "en": "Moreno won an Emmy, a Grammy, an Oscar and a Tony.",
+      "bs": "Osvojila je i Emmy i Grammy i Oscara i Tonyja.",
+      "hr": "Osvojila je i Emmy i Grammy i Oscara i Tonyja.",
+      "sr": "Освојила је и Еми и Греми и Оскара и Тонија."
+    },
+    "source": "https://www.arts.gov/honors/medals/rita-moreno"
+  },
+  {
+    "id": "physics",
+    "qid": "Q937",
+    "note": {
+      "en": "Einstein won for the photoelectric effect but spoke about relativity.",
+      "bs": "Nagrađen je za fotoelektrični efekt, a predavanje je održao o relativnosti.",
+      "hr": "Nagrađen je za fotoelektrični učinak, a predavanje je održao o relativnosti.",
+      "sr": "Награђен је за фотоелектрични ефекат, а предавање је одржао о релативности."
+    },
+    "source": "https://www.nobelprize.org/uploads/2023/10/advanced-physicsprize2023-2.pdf#page=6"
+  },
+  {
+    "id": "chemistry",
+    "qid": "Q7186",
+    "note": {
+      "en": "Polonium takes its name from Marie Curie’s homeland, Poland.",
+      "bs": "Polonij je dobio ime po njenoj domovini Poljskoj.",
+      "hr": "Polonij je dobio ime po njezinoj domovini Poljskoj.",
+      "sr": "Полонијум је добио име по њеној домовини Пољској."
+    },
+    "source": "https://periodic-table.rsc.org/element/84/"
+  },
+  {
+    "id": "medicine",
+    "qid": "Q37064",
+    "note": {
+      "en": "An unexpected patch of mould led Fleming to penicillin.",
+      "bs": "Slučajna pojava plijesni dovela je Fleminga do penicilina.",
+      "hr": "Slučajna pojava plijesni dovela je Fleminga do penicilina.",
+      "sr": "Случајна појава плесни довела је Флеминга до пеницилина."
+    },
+    "source": "https://www.nobelprize.org/uploads/2018/06/fleming-lecture.pdf#page=2"
+  },
+  {
+    "id": "economics",
+    "qid": "Q153761",
+    "note": {
+      "en": "Nepalese farmers often shared irrigation water more fairly than officials did.",
+      "bs": "U Nepalu su ratari često pravednije dijelili vodu za navodnjavanje od vlasti.",
+      "hr": "U Nepalu su ratari često pravednije dijelili vodu za navodnjavanje od vlasti.",
+      "sr": "У Непалу су ратари често праведније делили воду за наводњавање од власти."
+    },
+    "source": "https://www.nobelprize.org/uploads/2018/06/ostrom_lecture.pdf#page=20"
+  },
+  {
+    "id": "greek_letters",
+    "qid": "Q168",
+    "note": {
+      "en": "In 1706 Jones used π for a circle’s circumference divided by its diameter.",
+      "bs": "Jones je 1706. slovom π označio omjer obima i prečnika kruga.",
+      "hr": "Jones je 1706. slovom π označio omjer opsega i promjera kruga.",
+      "sr": "Џоунс је 1706. словом π означио однос обима и пречника круга."
+    },
+    "source": "https://mathshistory.st-andrews.ac.uk/Chronology/13/"
+  },
+  {
+    "id": "apollo_walkers",
+    "qid": "Q278656",
+    "note": {
+      "en": "On the Moon, Scott’s hammer and feather hit the ground together.",
+      "bs": "Na Mjesecu je istovremeno pustio čekić i pero. Zajedno su pali na tlo.",
+      "hr": "Na Mjesecu je istodobno pustio čekić i pero. Zajedno su pali na tlo.",
+      "sr": "На Месецу је истовремено пустио чекић и перо. Заједно су пали на тло."
+    },
+    "source": "https://science.nasa.gov/resource/the-apollo-15-hammer-feather-drop/"
+  },
+  {
+    "id": "bosnian_kitchen",
+    "qid": "wl:zarf",
+    "note": {
+      "en": "A metal zarf makes a hot coffee cup easier to hold.",
+      "bs": "Metalni zarf olakšava držanje vrućeg fildžana.",
+      "hr": "Metalni zarf olakšava držanje vruće šalice za kavu.",
+      "sr": "Метални зарф олакшава држање врућег филџана."
+    },
+    "source": "https://prozorski.ba/2022/12/30/kahvenisanje-neizostavni-dio-svakodnevnice-ali-i-poseban-cejf/"
+  },
+  {
+    "id": "balkan_music",
+    "qid": "Q669370",
+    "note": {
+      "en": "Singers use the gusle to pass down stories of heroes in verse.",
+      "bs": "Uz gusle se u stihovima prenose priče o junacima.",
+      "hr": "Uz gusle se u stihovima prenose priče o junacima.",
+      "sr": "Уз гусле се у стиховима преносе приче о јунацима."
+    },
+    "source": "https://ich.unesco.org/en/RL/singing-to-the-accompaniment-of-the-gusle-01377"
+  },
+  {
+    "id": "workshop",
+    "qid": "wl:level",
+    "note": {
+      "en": "Tilt a spirit level and the bubble seeks the highest point in its tube.",
+      "bs": "Kad nagneš libelu, mjehurić klizi do najviše tačke u cjevčici.",
+      "hr": "Kad nagneš libelu, mjehurić klizi do najviše točke u cjevčici.",
+      "sr": "Кад нагнеш либелу, мехурић клизи до највише тачке у цевчици."
+    },
+    "source": "https://my.civil.utah.edu/~bartlett/CVEEN%202410/texts/Elementary%20Surveying%20-%20Introduction%20to%20Geomatics%20-%2013th%20Edition.pdf#page=109"
+  },
+  {
+    "id": "bicycle",
+    "qid": "wl:spoke",
+    "note": {
+      "en": "Spokes hold a wheel together by pulling on the rim from opposite sides.",
+      "bs": "Žbice drže točak na okupu vukući obruč sa suprotnih strana.",
+      "hr": "Žbice drže kotač na okupu vukući obruč sa suprotnih strana.",
+      "sr": "Жбице држе точак на окупу вукући обруч са супротних страна."
+    },
+    "source": "https://www.parktool.com/en-us/blog/repair-help/spoke-wrench-tool-selection"
+  },
+  {
+    "id": "cake",
+    "qid": "wl:baking_soda",
+    "note": {
+      "en": "Acid makes baking soda release bubbles that lift the batter.",
+      "bs": "U dodiru s kiselinom soda stvara mjehuriće koji dižu tijesto.",
+      "hr": "U dodiru s kiselinom soda stvara mjehuriće koji dižu tijesto.",
+      "sr": "У додиру с киселином сода ствара мехуриће који дижу тесто."
+    },
+    "source": "https://www.kingarthurbaking.com/blog/2021/09/10/baking-soda-vs-baking-powder-substitutions"
+  },
+  {
+    "id": "desserts",
+    "qid": "wl:tufahija",
+    "note": {
+      "en": "The apple itself holds the walnut filling in a tufahija.",
+      "bs": "Kod tufahije sama jabuka služi kao zdjelica za nadjev od oraha.",
+      "hr": "U tufahiji sama jabuka služi kao zdjelica za nadjev od oraha.",
+      "sr": "У туфахији сама јабука служи као посуда за надев од ораха."
+    },
+    "source": "https://akos.ba/tufahije-kuhane-punjene-jabuke/"
+  },
+  {
+    "id": "bih_mountains",
+    "qid": "wl:trebevic",
+    "note": {
+      "en": "Bobsleighs raced down Trebević at the 1984 Winter Olympics.",
+      "bs": "Na Trebeviću su se 1984. održale olimpijske utrke u bobu.",
+      "hr": "Na Trebeviću su se 1984. održale olimpijske utrke u bobu.",
+      "sr": "На Требевићу су се 1984. одржале олимпијске трке у бобу."
+    },
+    "source": "https://www.visitsarajevo.ba/sarajevo-in-yugoslavia/"
+  },
+  {
+    "id": "balkan_rivers",
+    "qid": "wl:danube",
+    "note": {
+      "en": "Vienna, Bratislava, Budapest and Belgrade all stand on the Danube.",
+      "bs": "Beč, Bratislavu, Budimpeštu i Beograd povezuje ista rijeka, Dunav.",
+      "hr": "Beč, Bratislavu, Budimpeštu i Beograd povezuje ista rijeka, Dunav.",
+      "sr": "Беч, Братиславу, Будимпешту и Београд повезује иста река, Дунав."
+    },
+    "source": "https://www.icpdr.org/danube-basin/danube-river-basin/danube-river-basin-overview-map"
+  },
+  {
+    "id": "freshwater_fish",
+    "qid": "wl:eel",
+    "note": {
+      "en": "European eels cross the Atlantic to spawn in the Sargasso Sea.",
+      "bs": "Evropske jegulje prelaze Atlantik da bi se mrijestile u Sargaškom moru.",
+      "hr": "Europske jegulje prelaze Atlantik kako bi se mrijestile u Sargaškom moru.",
+      "sr": "Европске јегуље прелазе Атлантик да би се мрестиле у Саргаском мору."
+    },
+    "source": "https://www.ices.dk/sites/pub/CM%20Doccuments/CM-2010/ACOM/ACOM1810.pdf#page=150"
+  },
+  {
+    "id": "horned_animals",
+    "qid": "wl:bison",
+    "note": {
+      "en": "American bison use their heads as snowploughs to reach grass.",
+      "bs": "Američki bizoni glavom razgrću snijeg da bi došli do trave.",
+      "hr": "Američki bizoni glavom razgrću snijeg da bi došli do trave.",
+      "sr": "Амерички бизони главом разгрћу снег да би дошли до траве."
+    },
+    "source": "https://www.nps.gov/articles/bison_badl.htm"
+  },
+  {
+    "id": "egg_layers",
+    "qid": "wl:platypus",
+    "note": {
+      "en": "A platypus senses electrical signals from prey with its bill.",
+      "bs": "Kljunaš kljunom osjeća električne signale iz mišića plijena.",
+      "hr": "Kljunaš kljunom osjeća električne signale iz mišića plijena.",
+      "sr": "Кљунар кљуном осећа електричне сигнале из мишића плена."
+    },
+    "source": "https://australian.museum/blog/at-the-museum/harry-burell/"
+  },
+  {
+    "id": "breads",
+    "qid": "wl:somun",
+    "note": {
+      "en": "The crisscross pattern on Ramadan somun resembles a wooden lattice.",
+      "bs": "Šare na ramazanskom somunu podsjećaju na drvenu rešetku, mušebak.",
+      "hr": "Šare na ramazanskom somunu podsjećaju na drvenu rešetku, mušebak.",
+      "sr": "Шаре на рамазанском сомуну подсећају на дрвену решетку, мушебак."
+    },
+    "source": "https://sarajevski.ba/ramazanski-iftar-i-njegove-cari/30337"
+  },
+  {
+    "id": "garden_tools",
+    "qid": "wl:pruning_shears",
+    "note": {
+      "en": "Anvil pruners can crush live stems, so gardeners use them on dead wood.",
+      "bs": "Makaze s nakovnjem mogu zgnječiti svježe grane pa služe za suhe.",
+      "hr": "Škare s nakovnjem mogu zgnječiti svježe grane pa služe za suhe.",
+      "sr": "Маказе са наковњем могу згњечити свеже гране па служе за суве."
+    },
+    "source": "https://ucanr.edu/site/uc-marin-master-gardeners/essential-tools"
+  },
+  {
+    "id": "traffic_signs",
+    "qid": "wl:stop",
+    "note": {
+      "en": "You can recognise a stop sign from behind by its octagonal shape.",
+      "bs": "Znak stop prepoznat ćeš i sa stražnje strane po obliku osmougla.",
+      "hr": "Znak stop prepoznat ćeš i straga po obliku osmerokuta.",
+      "sr": "Знак стоп препознаћеш и отпозади по облику осмоугла."
+    },
+    "source": "https://assets.publishing.service.gov.uk/media/5c419a1240f0b61704aec4d7/traffic-signs-manual-chapter-1.pdf#page=16"
+  },
+  {
+    "id": "stadium",
+    "qid": "wl:corner_flag",
+    "note": {
+      "en": "Football rules forbid a pointed tip on a corner flagpost.",
+      "bs": "Pravila fudbala zabranjuju šiljat vrh stuba korner zastavice.",
+      "hr": "Po nogometnim pravilima vrh stupa kutne zastavice ne smije biti šiljast.",
+      "sr": "Правила фудбала забрањују шиљат врх стуба корнер заставице."
+    },
+    "source": "https://www.theifab.com/laws/latest/the-field-of-play/"
+  },
+  {
+    "id": "measuring_jobs",
+    "qid": "wl:surveyor",
+    "note": {
+      "en": "A small metal disc set in rock can mark a survey reference point.",
+      "bs": "Mali metalni disk u stijeni može označavati geodetsku tačku.",
+      "hr": "Mali metalni disk u stijeni može označavati geodetsku točku.",
+      "sr": "Мали метални диск у стени може означавати геодетску тачку."
+    },
+    "source": "https://geodesy.noaa.gov/INFO/facts/geocaching.shtml"
+  },
+  {
+    "id": "european_trees",
+    "qid": "wl:cork_oak",
+    "note": {
+      "en": "After the cork is stripped, the trunk looks brick red.",
+      "bs": "Kad se skine pluta, deblo je crveno poput cigle.",
+      "hr": "Kad se skine pluto, deblo je crveno poput opeke.",
+      "sr": "Кад се скине плута, стабло је црвено попут цигле."
+    },
+    "source": "https://apcor.pt/en/cork-oak"
+  },
+  {
+    "id": "flowers",
+    "qid": "wl:sunflower",
+    "note": {
+      "en": "In the morning, east-facing sunflowers drew more bees than west-facing ones.",
+      "bs": "Ujutro je više pčela sletjelo na suncokrete okrenute istoku nego zapadu.",
+      "hr": "Ujutro je više pčela sletjelo na suncokrete okrenute istoku nego zapadu.",
+      "sr": "Ујутру су пчеле више посећивале сунцокрете окренуте истоку него западу."
+    },
+    "source": "https://biology.ucdavis.edu/news/why-sunflowers-face-east"
+  },
+  {
+    "id": "spices",
+    "qid": "wl:cloves",
+    "note": {
+      "en": "Each clove is a flower bud dried before it could open.",
+      "bs": "Karanfilić je osušeni cvjetni pupoljak koji se još nije otvorio.",
+      "hr": "Klinčić je osušeni cvjetni pup koji se još nije otvorio.",
+      "sr": "Каранфилић је осушени цветни пупољак који се још није отворио."
+    },
+    "source": "https://www.law.cornell.edu/cfr/text/21/184.1257"
+  },
+  {
+    "id": "inland",
+    "qid": "Q265",
+    "note": {
+      "en": "Every neighbour of Uzbekistan is landlocked too.",
+      "bs": "Ni susjedi Uzbekistana nemaju izlaz na otvoreno more.",
+      "hr": "Ni susjedi Uzbekistana nemaju izlaz na otvoreno more.",
+      "sr": "Ни суседи Узбекистана немају излаз на отворено море."
+    },
+    "source": "https://www.un.org/ohrlls/node/2846"
+  },
+  {
+    "id": "one_symbol",
+    "qid": "Q623",
+    "note": {
+      "en": "A diamond and the graphite in a pencil are both forms of carbon.",
+      "bs": "Dijamant i grafit u olovci dva su oblika ugljika.",
+      "hr": "Dijamant i grafit u olovci dva su oblika ugljika.",
+      "sr": "Дијамант и графит у оловци два су облика угљеника."
+    },
+    "source": "https://periodic-table.rsc.org/element/6/carbon"
+  },
+  {
+    "id": "strings",
+    "qid": "wl:harpsichord",
+    "note": {
+      "en": "Each key sets a little pick in motion to pluck a string.",
+      "bs": "Kad pritisneš tipku čembala, mala trzalica zapne za žicu i pusti je.",
+      "hr": "Kad pritisneš tipku čembala, mala trzalica zapne za žicu i pusti je.",
+      "sr": "Кад притиснеш дирку чембала, мала трзалица запне за жицу и пусти је."
+    },
+    "source": "https://www.metmuseum.org/fr/essays/musical-terms-for-the-seventeenth-and-eighteenth-centuries"
+  }
+]
