@@ -10,6 +10,7 @@ import {
   BOSS, DAY, HOUR, advance, attackTicket, build, buildings, createWorld, finishRound, inspectHex, joinCrew, nextSeason,
   phrases, quickChat, raid, recordSiege, scout, settleAttack, siegePairs, type World,
 } from '../packages/game-core/world.ts'
+import {LASSO_RECEIPT, isLassoBoard, lassoBoard, matchesLassoBoard} from '../packages/game-core/lassoReceipt.ts'
 import {WIRE, type Capture, type DailyGame, type Duel, type Fault, type Feed, type Finish, type Match, type Me, type Realm, type Reply, type Report, type Seat, type Ticket} from './contract.ts'
 import {lookResolver, type Looks} from './looks.ts'
 import {deal, pluginOf, registry as standard, type Registry} from './registry.ts'
@@ -250,7 +251,10 @@ export function createEngine(o: EngineOptions) {
     return s.reason === 'upgrade' ? refuse('upgrade', {need: 'scale:' + s.need}) : refuse('rule', {reason: 'The size ladder is not played against others'})
   }
   /** A stamped round or duel goes only to a client that declared support for its stamp. */
-  const handOver = (stamped: {scaleRev?: string, dailyRev?: string}, ask: any) => {
+  const handOver = (stamped: {scaleRev?: string, dailyRev?: string, lassoBoard?: string}, ask: any) => {
+    if (stamped.lassoBoard !== undefined && (!isLassoBoard(stamped.lassoBoard) || ask?.supports?.lasso !== LASSO_RECEIPT)) {
+      refuse('upgrade', {need: 'lasso:' + LASSO_RECEIPT})
+    }
     if (!clientSupports(parseClientRevs(ask?.supports?.scale), stamped.scaleRev)) refuse('upgrade', {need: 'scale:' + stamped.scaleRev})
     if (!dailyClientSupports(parseClientDailyRevs(ask?.supports?.daily), stamped.dailyRev)) refuse('upgrade', {need: 'daily:' + stamped.dailyRev})
   }
@@ -323,11 +327,17 @@ export function createEngine(o: EngineOptions) {
     if (typeof v !== 'string' || !registry[game]?.variants?.test(v)) bad()
     return v === 'calm' && mode !== 'endless' ? null : v     // untimed play is never ranked
   }
-  function row(user: string, kind: TicketRow['kind'], game: GameId, mode: Mode, seed: number, difficulty: Difficulty,
+  function row(ask: any, user: string, kind: TicketRow['kind'], game: GameId, mode: Mode, seed: number, difficulty: Difficulty,
     locale: Locale, variant: string | null, at: number, more: Partial<TicketRow> = {}): TicketRow {
-    return {key: id(26), user, kind, game, mode, seed, difficulty, locale, variant, day: utcDate(at), issuedAt: at,
+    const ticket: TicketRow = {key: id(26), user, kind, game, mode, seed, difficulty, locale, variant, day: utcDate(at), issuedAt: at,
       expiresAt: at + LIMIT_MS[kind], cutoffMs: registry[game]?.snapshot ? Date.parse(utcDate(at)) : null, ref: null, meta: null,
       settledAt: null, score: null, elapsedMs: null, result: null, ...more}
+    if (game === 'lasso' && ask?.supports?.lasso === LASSO_RECEIPT) {
+      const entry = registry[game]
+      if (!entry) return refuse('game')
+      ticket.lassoBoard = lassoBoard(deal(entry, dealOf(ticket)))
+    }
+    return ticket
   }
   /** Frozen counts of earlier accepted answers, the same for everyone dealt with this cutoff. */
   async function snapshotFor(locale: Locale, cutoffMs: number): Promise<NobodySnapshot> {
@@ -349,6 +359,7 @@ export function createEngine(o: EngineOptions) {
       ...(t.variant ? {variant: t.variant} : {}), ...(typeof t.meta?.target === 'number' ? {target: t.meta.target} : {}),
       ...(typeof t.meta?.hex === 'number' ? {hex: t.meta.hex} : {}), ...(t.kind === 'duel' && t.ref ? {duel: t.ref} : {}),
       ...(t.kind === 'daily' ? {day: t.day} : {}), issuedAt: t.issuedAt, expiresAt: t.expiresAt, ...(snapshot ? {snapshot} : {}),
+      ...(t.lassoBoard !== undefined ? {lassoBoard: t.lassoBoard} : {}),
       ...(t.scaleRev ? {scaleRev: t.scaleRev as Ticket['scaleRev']} : {}),
       ...(t.dailyRev !== undefined ? {dailyRev: t.dailyRev as Ticket['dailyRev']} : {})}
   }
@@ -359,7 +370,7 @@ export function createEngine(o: EngineOptions) {
     if (mode === 'endless') {
       const level = ask.difficulty === undefined ? 'easy' : oneOf(ask.difficulty, levels)
       const variant = variantOf(game, mode, ask.variant)
-      const t = row(user, 'endless', game, mode, seed32(), level, locale, variant, at, stamp({game, kind: 'endless', issuedAt: at, variant}, ask))
+      const t = row(ask, user, 'endless', game, mode, seed32(), level, locale, variant, at, stamp({game, kind: 'endless', issuedAt: at, variant}, ask))
       if (await store.commit({issue: [t]}) !== 'ok') refuse('conflict')
       return {ticket: await ticketFor(t)}
     }
@@ -374,7 +385,7 @@ export function createEngine(o: EngineOptions) {
         handOver(dealt, ask)
         return {ticket: await ticketFor(dealt)}
       }
-      const t = row(user, 'daily', game, mode, dailySeed(game, day), 'medium', locale, null, at,
+      const t = row(ask, user, 'daily', game, mode, dailySeed(game, day), 'medium', locale, null, at,
         {...stamp({game, kind: 'daily', day, issuedAt: at}, ask), ...stampDaily(game, day, ask)})
       const done = await store.commit({issue: [t]})
       if (done === 'ok') return {ticket: await ticketFor(t)}
@@ -448,6 +459,11 @@ export function createEngine(o: EngineOptions) {
         if (t.dailyRev !== undefined && !dealsDaily(t.game, t.dailyRev)) throw new RangeError('unknown_revision')
         const issued = dealOf(t), plugin = pluginOf(entry, issued)
         const input = {round: deal(entry, issued, snapshot), moves, elapsedMs}
+        // An incompatible deal can make a perfect pull look like a legal miss.
+        // Return a retriable fault before writing a settlement or consuming a move.
+        if (t.game === 'lasso' && !matchesLassoBoard(input.round, t.lassoBoard, moves?.board)) {
+          return refuse('upgrade', {need: 'lasso:' + LASSO_RECEIPT})
+        }
         let score = -1
         try { if (plugin.validate(input)) score = plugin.score(input) } catch { /* malformed moves are invalid moves */ }
         if (score === -1) refuse('invalid_moves')
@@ -624,11 +640,11 @@ export function createEngine(o: EngineOptions) {
           if (kind === 'war') {
             const issued = rule(() => attackTicket(w, user, hex, w.now))
             const target = inspectHex(w, w.players[user].crew, hex).score
-            t = row(user, kind, issued.game, 'war', issued.seed, issued.difficulty, locale, null, at,
+            t = row(ask, user, kind, issued.game, 'war', issued.seed, issued.difficulty, locale, null, at,
               {ref: rdoc.id, meta: {hex, issued, target}, ...stamp({game: issued.game, kind, issuedAt: at}, ask)})
           } else {
             rule(() => raid(w, user, hex, 0, w.now))      // refuses unless this is a scouted, standing ruin
-            t = row(user, kind, w.tiles[hex].game, 'war', seed32(), 'hard', locale, null, at,
+            t = row(ask, user, kind, w.tiles[hex].game, 'war', seed32(), 'hard', locale, null, at,
               {ref: rdoc.id, meta: {hex, target: BOSS}, ...stamp({game: w.tiles[hex].game, kind, issuedAt: at}, ask)})
           }
           if (!registry[t.game]) return refuse('game')
@@ -759,7 +775,7 @@ export function createEngine(o: EngineOptions) {
       if (d.sync && (d.startAt === null || at < d.startAt)) return refuse('wait', d.startAt === null ? {} : {startAt: d.startAt})
       handOver(d, ask)
       const locale = ask.locale === undefined ? seat.locale : oneOf(ask.locale, locales), rival = d.seats.find(s => s.user !== user)
-      const t = row(user, 'duel', d.game, 'duel', d.seed, d.difficulty, locale, d.variant, d.sync ? d.startAt! : at,
+      const t = row(ask, user, 'duel', d.game, 'duel', d.seed, d.difficulty, locale, d.variant, d.sync ? d.startAt! : at,
         {ref: ddoc.id, cutoffMs: d.cutoff, meta: !d.sync && rival?.done ? {target: rival.score} : null, ...(d.scaleRev ? {scaleRev: d.scaleRev} : {})})
       const next = {...d, seats: d.seats.map(s => s.user === user ? {...s, locale, key: t.key, due: t.expiresAt} : s)}
       tx.batch.issue = [t]

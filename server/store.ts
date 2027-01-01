@@ -19,6 +19,8 @@ export type TicketRow = {
   ref: string | null
   meta: any
   settledAt: number | null, score: number | null, elapsedMs: number | null, result: any
+  /** Identity of the ordered Lasso deal. Lives in the existing ticket JSON. */
+  lassoBoard?: string
   /** To Scale rules stamped at issue (scaleRevision.ts). Absent: legacy, forever. */
   scaleRev?: string
   /** Daily rules stamped at issue (dailyRevision.ts), from the board's UTC day. Absent: legacy, forever. */

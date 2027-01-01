@@ -143,7 +143,13 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
     })
  },[joinedBoard,owner,save.keepsakes])
  const waitingFor=(matches?:(t:Unconfirmed['ticket'])=>boolean)=>nextFinish(j.unconfirmed,owner,Date.now(),matches)
- const unconfirmed=waitingFor()
+ // A receipt from another Lasso layout stays pending for a compatible
+ // build. Keep other recoverable rounds reachable without changing FIFO
+ // order on disk or inspecting anyone else's plays.
+ const incompatibleBoards=useMemo(()=>new Set(j.unconfirmed?.filter(r=>
+   r.ticket.id==='lasso'&&ownsFinish(r,owner)&&!resumeSubmission(r)
+ ).map(r=>r.ticket.key)),[j.unconfirmed,owner])
+ const unconfirmed=waitingFor(t=>!incompatibleBoards.has(t.key))??waitingFor()
  const duelFinish=room?waitingFor(t=>t.kind==='duel'&&t.duel===room.id):undefined
  const roundOwner=useRef<string|undefined>(undefined)
  const offered=useRef(false)
@@ -285,7 +291,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    if(lock.current&&!returningTicket||!owner||!ownsFinish(entry,owner)||!j.unconfirmed?.includes(entry))return
    const r=resumeSubmission(entry)
    if(!r){
-     saveJourney(v=>({...v,unconfirmed:removeFinish(v.unconfirmed,entry.ticket.key)}))
+     if(entry.ticket.id!=='lasso')saveJourney(v=>({...v,unconfirmed:removeFinish(v.unconfirmed,entry.ticket.key)}))
      net.warn('Update Witlands to reconnect')
      return
    }

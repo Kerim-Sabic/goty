@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright'
 import {isDeepStrictEqual as same} from 'node:util'
 import {registry,deal,pluginOf} from '../server/registry.ts'
+import {LASSO_RECEIPT,lassoBoard} from '../packages/game-core/lassoReceipt.ts'
 import {solveLine} from '../packages/game-core/line.ts'
 import {effectiveTests} from '../packages/game-core/perfect.ts'
 import {sliceOffset} from '../packages/game-core/slicePresentation.ts'
@@ -50,6 +51,7 @@ async function exercise(browser,game,phase){
      hellos++;guest=body.user
    }else if(ask.op==='round.start'){
      if(t)issues.push('extra ticket')
+     if(game==='lasso'&&ask.supports?.lasso!==LASSO_RECEIPT)issues.push('missing board support')
      t=body.ticket
    }else{
      finishes.push({ask,body})
@@ -185,11 +187,38 @@ async function exercise(browser,game,phase){
        entered.answers[i].text=typed[i]
      })
    }
+   if(game==='lasso'){
+     assert.equal(t.lassoBoard,lassoBoard(round))
+     assert.equal(moves.board,t.lassoBoard)
+   }
    const pending=await state()
    assert.equal(pending.queue.length,1)
    assert.ok(pending.queue[0].ticket.key===t.key&&same(pending.queue[0].moves,moves),'incorrect journal')
    assert.ok(same({...pending,queue:[]},before),'reward before confirmation')
    await privateCheck()
+   if(game==='lasso'){
+     // A previous client saved a valid-looking receipt for a different board.
+     // Do not retry it against this board or remove it. Simulate returning to
+     // the original compatible client afterwards and retry the actual request.
+     const replace=board=>p.evaluate(({storage,board})=>{
+       const j=JSON.parse(localStorage.getItem(storage))
+       j.unconfirmed[0].ticket.lassoBoard=j.unconfirmed[0].moves.board=board
+       localStorage.setItem(storage,JSON.stringify(j))
+     },{storage,board})
+     await replace(moves.board.slice(0,-1)+(moves.board.endsWith('0')?'1':'0'))
+     const guarded=await state()
+     await boot(true)
+     await see('navigation')
+     await click('tab-Play')
+     await see('play-room')
+     assert.ok(same(await state(),guarded),'boot discarded an incompatible receipt')
+     await see('resume-finish')
+     await click('resume-finish')
+     assert.equal(await id('retry-finish').count(),0)
+     assert.equal(finishes.length,1)
+     assert.ok(same(await state(),guarded),'incompatible receipt lost')
+     await replace(moves.board)
+   }
    await boot(true)
    await see('recover-finish');await see('retry-finish');await see('finish-later')
    await shot('prompt')

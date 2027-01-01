@@ -1,6 +1,7 @@
 // A short device-only journal of unconfirmed server tickets. Never store
 // auth tokens, player IDs, scores, purchases, generated boards or raw free text.
 import {ids,seedFor} from '../packages/game-core/common.ts'
+import {isLassoBoard,lassoBoard} from '../packages/game-core/lassoReceipt.ts'
 import {playableDaily} from '../packages/game-core/dailyRevision.ts'
 import {nobodyResult,type NobodyMoves} from '../packages/game-core/nobody.ts'
 import type {Finished,Ticket} from './Arcade'
@@ -15,6 +16,7 @@ function validTicket(t:Ticket):t is IssuedTicket{
  if(!t||typeof t.key!=='string'||!/^[a-z0-9]{26}$/.test(t.key)||!ids.includes(t.id)||
    !['en','bs','hr','sr'].includes(t.locale)||!['easy','medium','hard'].includes(t.difficulty)||
    !Number.isSafeInteger(t.seed)||t.challenge||t.archive||t.visit||t.incompatible||
+   t.lassoBoard!==undefined&&(t.id!=='lasso'||!isLassoBoard(t.lassoBoard))||
    t.scaleRev!==undefined&&(t.id!=='scale'||t.scaleRev!=='sight-1')||!playableDaily(t))return false
  if(t.kind==='daily'||t.kind==='endless')return t.mode===t.kind&&t.target===undefined&&
    t.duel===undefined&&t.hex===undefined&&(t.kind==='daily'?typeof t.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(t.day):t.day===undefined)
@@ -46,6 +48,9 @@ export function readQueue(items:unknown,last?:string,now=Date.now()):Unconfirmed
 }
 // Keep the scored, reviewed answer only, even if a player typed extra text.
 export function retryMoves(r:Finished):unknown{
+ // Preserve which board these positions refer to, including on an old ticket.
+ // No generated word, label or solution is written to the journal.
+ if(r.ticket.id==='lasso')return {pulls:r.moves.pulls,board:lassoBoard(r.round)}
  if(r.ticket.id!=='nobody')return r.moves
  const answers=(r.moves as NobodyMoves).answers.map(({id,text,ms},i)=>({
    id,ms,text:nobodyResult(r.round,i,text)?.pick?.name??null,

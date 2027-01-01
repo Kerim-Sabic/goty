@@ -40,6 +40,9 @@ export type Ticket = {
   expiresAt: number
   /** Nobody Said That only: frozen answer counts. Pass to nobody.generate as its fifth argument. */
   snapshot?: NobodySnapshot
+  /** Ordered board receipt for capable Lasso clients. Recompute from the actual
+   * displayed board and send in moves.board alongside the four-position pulls. */
+  lassoBoard?: string
   /** To Scale rules this round was stamped with at issue. Absent: legacy. Deal it with dealScale from
    * packages/game-core/scaleRevision.ts. A stamp the client does not know must not be played. */
   scaleRev?: 'sight-1'
@@ -50,7 +53,7 @@ export type Ticket = {
 
 /** What a client build can play, sent on any ask. Capabilities only: the server alone picks the rules.
  * A To Scale ticket or duel stamped with a revision missing here is refused with 'upgrade'. */
-export type Supports = {supports?: {scale?: string[], daily?: string[]}}
+export type Supports = {supports?: {scale?: string[], daily?: string[], lasso?: string}}
 
 export type Me = {id: string, crew: number, banners: number, scouts: number}
 /** A capture as everybody in the realm may see it: the hex, the crew that took it, and what its captor wore

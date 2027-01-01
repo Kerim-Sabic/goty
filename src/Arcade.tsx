@@ -10,6 +10,7 @@ import {touchdown} from '../packages/game-core/touchdown'
 import {Touchdown} from './Touchdown'
 import {top} from '../packages/game-core/top'
 import {Top} from './Top'
+import {isLassoBoard,lassoBoard,matchesLassoBoard} from '../packages/game-core/lassoReceipt'
 import {lasso} from '../packages/game-core/lasso'
 import {Lasso} from './Lasso'
 import {line} from '../packages/game-core/line'
@@ -30,7 +31,7 @@ import {art} from './art'
 import {translate} from './words'
 
 export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
-export type Ticket={issuedAt?:number,expiresAt?:number,incompatible?:boolean,dailyRev?:'almanac-1',scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
+export type Ticket={lassoBoard?:string,issuedAt?:number,expiresAt?:number,incompatible?:boolean,dailyRev?:'almanac-1',scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  touchdown:{game:touchdown,Screen:Touchdown},
@@ -73,12 +74,16 @@ export function replayVariant(id:GameId,variant?:string){
 }
 export function generateRound(ticket:Ticket){
  const {id,seed,difficulty,locale,mode,variant}=ticket
+ if(ticket.lassoBoard!==undefined&&(id!=='lasso'||!isLassoBoard(ticket.lassoBoard)))return
  if(!playableDaily(ticket))return
  if(ticket.scaleRev!=null)return dealScale(ticket)
  if(usesScalePractice(ticket))return scalePractice.generate(seed,difficulty,locale,mode)
  if(id==='scale'&&variant&&/^step-[0-6]$/.test(variant))return newComparison(+variant.slice(-1),seed,difficulty,mode)
  if(id==='nobody')return dealNobody(ticket,ticket.snapshot)
- if(id==='lasso')return lasso.generate(seed,difficulty,locale,mode,variant)
+ if(id==='lasso'){
+   const round=lasso.generate(seed,difficulty,locale,mode,variant)
+   return ticket.lassoBoard===undefined||ticket.lassoBoard===lassoBoard(round)?round:undefined
+ }
  if(id==='line')return line.generate(seed,difficulty,locale,mode,variant)
  if(id==='lockpick')return lockpick.generate(seed,difficulty,locale,mode,variant)
  if(id==='perfect')return perfect.generate(seed,difficulty,locale,mode,variant as any)
@@ -89,6 +94,7 @@ export function generateRound(ticket:Ticket){
 export function resumeSubmission({ticket,moves,elapsedMs}:import('./finishQueue').Unconfirmed):Finished|undefined{
  try{
    const round=generateRound(ticket)
+   if(ticket.id==='lasso'&&(!round||!matchesLassoBoard(round,ticket.lassoBoard,(moves as {board?:unknown})?.board)))return
    const game=ticket.scaleRev==='sight-1'?sightScale:games[ticket.id]!.game
    if(round&&game.validate({round,moves,elapsedMs}))return {ticket,moves,elapsedMs,round,score:0}
  }catch{}
@@ -131,7 +137,7 @@ export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(c
    if(ticket.incompatible||!resolveScale(ticket).ok)return
    try{return generateRound(ticket)}catch(error){
      // Refuse a damaged or incompatible calendar snapshot before play.
-     if(ticket.dailyRev)return
+     if(ticket.dailyRev||ticket.lassoBoard)return
      throw error
    }
  })
