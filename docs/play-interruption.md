@@ -19,4 +19,4 @@ Each viewport gets a fresh Chromium guest with Serbian large text. Only same-ori
 
 The baseline flag requires those defects on 8648, then dismisses before exercising controls. Strict mode keeps the warning in the preview while checking the picker. It checks the localized dismiss label, text bounds, target sizes, hit centers and notice overlap. Tab reveals all eight choices without changing selection, Enter selects the last and the preview arrows wrap. Touch selects all games and modes. The test checks access to navigation, room, variants and available practice controls without starting online activities. Only local Endless To Scale launches. Its commit button must be exposed and no round.start attempted.
 
-No pending submission is created under this request policy. The alternate landscape rule slot beside Check last round and native screen readers remain unverified.
+This request policy creates no pending submission. The [lost receipt test](pending-interruption.md) covers the landscape rule slot beside Check last round, keyboard dismissal, re-entry and a single credit after a dropped reply. Native screen readers remain unverified.
