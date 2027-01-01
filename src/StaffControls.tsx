@@ -2,7 +2,8 @@ import React,{useEffect,useRef,useState} from 'react'
 import {Platform,View,type PointerEvent,type GestureResponderEvent} from 'react-native'
 import type {Locale} from '../packages/game-core/common'
 import {RANGE,lattice,nudge,positionOf,valueAt} from '../packages/game-core/scaleTrial'
-import {IconFace,Pic,T,Tap,center,gold,ink,row,white} from './ui'
+import {IconFace,T,Tap,center,gold,ink,row,white} from './ui'
+import {MeasureGrip} from './MeasureGrip'
 import {fx} from './sound'
 import {measure,staffText} from './StaffCopy'
 
@@ -135,16 +136,15 @@ export function StaffControls({control,locale,name}:Props){
          <View style={{height:12,borderRadius:7,backgroundColor:'#48E0C5',width:`${portion*100}%`}}/>
          {[.1,.2,.3,.4,.5,.6,.7,.8,.9].map(n=><View key={n} style={{position:'absolute',left:`${n*100}%`,top:2,height:n===.5?8:5,width:2,backgroundColor:ink}}/>)}
          <View style={{position:'absolute',left:`${portion*100}%`,top:-13,marginLeft:-19,...center,width:38,height:38}}>
-           <Pic name="controls/coin-gold" size={38} style={{position:'absolute'}}/>
-           <View style={{...row,gap:3,paddingBottom:3}}>{[1,2,3].map(i=><View key={i} style={{height:12,width:2,backgroundColor:'#704511'}}/>)}</View>
+           <MeasureGrip/>
          </View>
        </View>
      </View>
      {sign(1)}
    </View>
    <View style={{...row,gap:8}}>
-     <Tap verbatim testID="staff-fine" face={fine?'gold':'blue'} selected={fine} label={staffText(locale,'fine')} onPress={swap} style={{flex:1,minHeight:46}}>
-       <T verbatim title size={17} color={fine?ink:white}>{(fine?'✓ ':'')+staffText(locale,'fine')}</T>
+     <Tap verbatim testID="staff-fine" feedback="toggle" face={fine?'blue':'slate'} selected={fine} label={staffText(locale,'fine')} onPress={swap} style={{flex:1,minHeight:46}}>
+       <T verbatim title size={16} color={fine?'#86F7DC':white}>{(fine?'✓ ':'')+staffText(locale,'fine')}</T>
      </Tap>
      <Tap verbatim testID="staff-reset" face="slate" label={staffText(locale,'reset')} disabled={value===start} onPress={reset} style={{flex:1,minHeight:46}}>
        <T verbatim title size={17} color={white}>{staffText(locale,'reset')}</T>

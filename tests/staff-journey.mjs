@@ -78,6 +78,7 @@ async function run(browser,[width,height,locale,seed],seen){
    await p.clock.setFixedTime(new Date(418*2**32+seed))
    await tap('staff-practice')
    await ready()
+   assert.equal(await rail.locator('img').count(),0,'the ruler grip is drawn without a coin texture')
    await shot('start')
    if(process.env.STAFF_POLL){
      await p.waitForTimeout(12800)
@@ -169,7 +170,9 @@ async function run(browser,[width,height,locale,seed],seen){
        await tap('staff-plus')
        assert.equal(await reading(),nudge(item.start,1,false))
        await tap('staff-reset')
+       assert.equal(await id('staff-fine').getAttribute('aria-pressed'),'false')
        await tap('staff-fine')
+       assert.equal(await id('staff-fine').getAttribute('aria-pressed'),'true')
        await tap('staff-minus')
        assert.equal(await reading(),nudge(item.start,-1,true))
        await press('ArrowRight')

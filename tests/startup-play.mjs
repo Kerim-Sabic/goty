@@ -98,16 +98,21 @@ for(const engine of [chromium,webkit]){
       })
       const errors=[]
       page.on('pageerror',e=>errors.push(e.message))
+      // Count actual request starts. WebKit may cancel an in-flight request
+      // at reload before it reaches the route callback.
+      page.on('request',r=>{if(new URL(r.url()).pathname==='/canvaskit.wasm')wasm++})
       await page.route('**/*',r=>{
         const url=new URL(r.request().url())
         if(url.origin!==root.slice(0,-1))return r.abort()
-        if(url.pathname==='/canvaskit.wasm')wasm++
         if(fail&&url.pathname===entry)return r.abort()
         if(url.pathname.includes('/interface/compass.')||url.pathname.includes('/controls/wing-gold.')||url.pathname.includes('/games/locked.')||
           url.pathname.includes('/icons/map.')||url.pathname.includes('/icons/back.')||
-          url.pathname.includes('/controls/coin-gold.')||url.pathname.includes('/icons/gear.'))return r.abort()
+          url.pathname.includes('/icons/gear.'))return r.abort()
         return r.continue()
       })
+      // Script failure can beat the asynchronous renderer cache lookup.
+      // Exercise one cold renderer request on each side of the reload.
+      const initialRenderer=page.waitForRequest(r=>new URL(r.url()).pathname==='/canvaskit.wasm',{timeout:7000})
       await page.goto(root,{waitUntil:'commit'})
       const button=page.locator('#witlands-recovery button')
       await button.waitFor({timeout:7000})
@@ -116,6 +121,8 @@ for(const engine of [chromium,webkit]){
       const proof=name=>page.screenshot({path:dir+'/'+engine.name()+'-'+locale+'-'+name+'.png'})
       await proof('retry')
       assert.equal(await page.evaluate(()=>localStorage.getItem('witlands.journey.2')),null)
+      await initialRenderer
+      assert.equal(wasm,1,'expected a single request before retry')
       fail=false
       await button.press('Enter')
       const drop=page.getByTestId('drop')

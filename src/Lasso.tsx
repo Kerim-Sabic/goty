@@ -332,12 +332,19 @@ function useClock(born:number,frozen:number|null,tick:boolean){
   return frozen??Date.now()-born+HOLD
 }
 const solved=(round:LassoRound,view:LassoView):LassoView=>({...view,bundled:round.groups.map((_,g)=>g),solved:true})
+const counters={
+  en:{max:'Max',score:'Score',groups:'Groups'},
+  bs:{max:'Maks.',score:'Bodovi',groups:'Grupe'},
+  hr:{max:'Maks.',score:'Bodovi',groups:'Grupe'},
+  sr:{max:'Макс.',score:'Поени',groups:'Групе'}
+}
 function Worth({round,view,born,frozen,tick,label}:{round:LassoRound,view:LassoView,born:number,frozen:number|null,tick:boolean,label:(n:number)=>string}){
   const at=useClock(born,frozen,tick)
-  const value=lassoScore(round,view.over?view:solved(round,view),at)
-  return <View accessible accessibilityLabel={label(value)} style={{...row,gap:4,backgroundColor:navy,paddingHorizontal:9,paddingVertical:5,borderRadius:12,minHeight:32,minWidth:62}}>
-    <Pic name="icons/medal" size={20}/>
-    <T title color={white} size={15} testID="lasso-worth">{value}</T>
+  const value=lassoScore(round,solved(round,view),at)
+  const caption=counters[round.locale].max
+  return <View accessible accessibilityLabel={caption+' · '+label(value)} style={center}>
+    <T verbatim color="#BDD1E9" size={15} style={{lineHeight:20}} testID="lasso-caption">{caption}</T>
+    <T title color="#FFD15B" size={18} style={{lineHeight:24}} testID="lasso-worth">{value}</T>
   </View>
 }
 /** Speed points still on offer: all of them while the bar is green, then they run out with it. */
@@ -688,29 +695,41 @@ function Play({round,mode,locale,exit,finish,target,progress,startedAt,workshop}
   useEffect(()=>{if(Platform.OS==='ios'&&announcement.trim())AccessibilityInfo.announceForAccessibility(announcement)},[announcement])
   const score=lassoScore(round,view,frozen??0)
   const good=note?.kind==='right'||note?.kind==='won'
+  const count=view.bundled.length+'/'+round.groups.length
+  const labels=counters[locale]
+  // Practice, hidden clocks and finished rounds need no live point estimate.
+  // Count only earned bundles, even when the remaining answers are revealed.
+  const showGroups=!!workshop||view.over||calm&&round.timed
+  const stacked=side||!!workshop
 
   return <View testID="lasso" style={{flex:1,backgroundColor:'#E7C88F',overflow:'hidden'}}>
     <Image accessible={false} source={pictures.sand} resizeMode="cover" fadeDuration={0} style={[fill,{width:'100%',height:'100%'}]}/>
     {side&&<LinearGradient pointerEvents="none" colors={['#294665',navy,ink]} style={{position:'absolute',right:0,top:0,bottom:0,width:dock}}/>}
     <View style={side?{position:'absolute',right:0,top:4,width:dock,gap:5}:undefined}>
-    <View style={{...spread,paddingTop:short?2:8,paddingHorizontal:side?6:8,minHeight:top}}>
+    <View style={{...spread,gap:side?3:6,paddingTop:short?2:8,paddingHorizontal:side?4:8,minHeight:top}}>
       <Back onPress={exit} testID={workshop?'workshop-close':undefined}/>
-      <View accessible accessibilityLabel={(workshop?.title??c.title)+'. '+c.ropes(view.ropes)} testID="lasso-ropes"
-        style={{...(side?center:row),gap:side?0:8,backgroundColor:navy,paddingHorizontal:side?4:12,paddingVertical:4,borderRadius:13,borderWidth:1.5,borderColor:'#FCF4D1'}}>
-        <T title verbatim={!!workshop} color={gold} size={15} style={{letterSpacing:workshop?0:1.2}}>{workshop?.title??c.title}</T>
-        <View style={{...row,gap:1}}>
-          {Array.from({length:LASSO_ROPES},(_,i)=><Life key={i} spent={i>=view.ropes} motion={motion}/>)}
+      <View style={{...row,flex:1,maxWidth:370,minHeight:44,borderRadius:14,backgroundColor:navy}}>
+        <View style={{...(stacked?center:row),flex:1,justifyContent:stacked?'center':'space-evenly'}}>
+          <View style={{...(stacked?row:center),gap:stacked?5:0}}>
+            <T title verbatim color="#FFF9EB" size={15} style={{lineHeight:21}}>{workshop?.title??c.title}</T>
+            {!showGroups&&<View accessible accessibilityLabel={labels.groups+' '+count}>
+              <T title verbatim size={15} color="#66E4CE" style={{lineHeight:20}} testID="lasso-progress">{count}</T>
+            </View>}
+          </View>
+          <View accessible accessibilityLabel={(workshop?.title??c.title)+'. '+c.ropes(view.ropes)} testID="lasso-ropes" style={{...row,gap:1}}>
+            {Array.from({length:LASSO_ROPES},(_,i)=><Life key={i} spent={i>=view.ropes} motion={motion}/>)}
+          </View>
+        </View>
+        <View style={{height:27,width:1,backgroundColor:'#BDD1E940'}}/>
+        <View style={{...center,width:side?65:76}}>
+          {showGroups?<View accessible accessibilityLabel={labels.groups+' '+count} style={center}>
+            <T verbatim color="#BDD1E9" size={15} style={{lineHeight:20}} testID="lasso-caption">{labels.groups}</T>
+            <T title verbatim size={18} color="#66E4CE" style={{lineHeight:23}} testID={workshop?'workshop-count':'lasso-progress'}>{count}</T>
+          </View>:<Worth round={round} view={view} born={born} frozen={frozen} tick={clock} label={c.worth}/>}
         </View>
       </View>
-      {workshop?<View style={{...center,backgroundColor:navy,borderRadius:12,padding:6}}>
-        <T title verbatim size={16} color={mint} testID="workshop-count">{view.bundled.length}/4</T>
-      </View>:calm&&round.timed&&!view.over
-        ?<View style={{...row,paddingHorizontal:8,paddingVertical:6,borderRadius:12,backgroundColor:navy}}>
-          <T title size={15} color={gold}>{({en:'Speed',bs:'Brzina',hr:'Brzina',sr:'Брзина'})[locale]}</T>
-        </View>
-        :<Worth round={round} view={view} born={born} frozen={frozen} tick={clock} label={c.worth}/>}
     </View>
-    <View style={side?{...row,gap:3,paddingHorizontal:4}:undefined}>
+    <View style={side?{...row,gap:3,paddingHorizontal:4}:{top:3}}>
     {target!==undefined&&<View style={{...row,alignSelf:'center',gap:4,marginTop:side?0:-2,marginBottom:side?0:2,paddingHorizontal:side?4:9,borderRadius:10,backgroundColor:navy}}>
       <Pic name="icons/banner" size={18}/><T title color={white} size={15}>{c.goal(target)}</T>
     </View>}
@@ -756,13 +775,13 @@ function Play({round,mode,locale,exit,finish,target,progress,startedAt,workshop}
         {phase==='done'&&workshop?
           <CTA label={workshop.review} testID="workshop-review" onPress={leave} size={side?17:22} style={{flex:1,minHeight:side?54:64}}/>
         :phase==='done'?<>
-          <View accessible accessibilityLabel={c.scored(score)} style={{...row,gap:6,paddingHorizontal:6}}>
-            <Pic name="icons/medal" size={side?26:38}/>
-            <T title size={side?28:40} color={gold} testID="lasso-score" style={{lineHeight:side?42:46}}>{score}</T>
+          <View accessible accessibilityLabel={c.scored(score)} style={{...(auto?row:center),gap:auto?9:0,paddingHorizontal:6}}>
+            <T verbatim color="#BDD1E9" size={auto?18:15} style={{lineHeight:auto?26:21}}>{labels.score}</T>
+            <T title size={side?23:30} color="#FFD15B" testID="lasso-score" style={{lineHeight:side?32:41}}>{score}</T>
           </View>
           {!auto&&<CTA label={c.next} testID="lasso-continue" onPress={leave} size={side?16:24} style={{flex:1,minHeight:side?54:64}}/>}
         </>:<>
-          <CTA label={c.pull} size={side?17:24} icon={side&&dock<275?undefined:'games/rope'} testID="lasso-pull" disabled={!ready||phase!=='play'} onPress={pull} style={{flex:1,minHeight:side?54:64}}/>
+          <CTA label={c.pull} size={side?17:24} testID="lasso-pull" disabled={!ready||phase!=='play'} onPress={pull} style={{flex:1,minHeight:side?54:64}}/>
           <Tap face={offer?'gold':'blue'} quiet verbatim testID={offer?'lasso-recall':'lasso-drop'}
             label={offer?action.label:c.drop} onPress={offer?restore:drop}
             disabled={!offer&&(!picked.length||phase!=='play')}

@@ -78,7 +78,6 @@ function initialIcons(){
   const symbols:Record<string,string>={
     'icons/map':'<path d="M3 7 11 3l10 4 8-4v22l-8 4-10-4-8 4Z" fill="#6DE9C5"/><path d="M11 4v20m10-16v20" fill="none"/><circle cx="18" cy="14" r="4" fill="#FF7060"/>',
     'games/locked':'<path d="M9 15v-5a7 7 0 0 1 14 0v5" fill="none" stroke="white" stroke-width="4"/><rect x="5" y="13" width="22" height="16" rx="4"/><path d="M16 18v6" stroke-width="4"/>',
-    'controls/coin-gold':'<circle cx="16" cy="16" r="14" stroke="#AB610B"/><circle cx="16" cy="16" r="12" stroke="#FFF1A9"/>',
   }
   return Object.entries(symbols).map(([name,shape])=>{
     const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#FFD057" stroke="#10203C" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'+shape+'</svg>'
