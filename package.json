@@ -6,6 +6,7 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
+    "playtest": "node tools/playtest.mjs",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "check": "tsc --noEmit",

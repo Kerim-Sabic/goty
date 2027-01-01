@@ -1,7 +1,7 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {AppState,Linking,ScrollView,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
-import {deliverable,dominionParts,hasDominion,products,planStatus,restoreNotice,type Product} from '../packages/game-core/catalog'
+import {deliverable,dominionParts,hasDominion,heldPlans,products,planStatus,restoreNotice,type Product} from '../packages/game-core/catalog'
 import {seasonDates,seasonSku} from '../packages/game-core/seasons'
 import {roles,type Save} from '../packages/game-core/progress'
 import {monthlyOutfit} from '../packages/game-core/monthly'
@@ -56,6 +56,8 @@ function collection(section:Section,s:Save,now:number){
  const start=s.rounds<5&&!s.owned.includes('starter')?['starter']:[]
  return unique([...start,...saved,...pair.filter(id=>!s.owned.includes(id)),'starter',...pair,'season','plus-month'])
 }
+// For a plan this means an active membership, possibly through the other
+// plan. Plan copy must come from planStatus and heldPlans, not from the card.
 function ownedBy(s:Save,id:string){
  if(id==='dominion')return hasDominion(s.owned)
  if(id==='season')return hasPass(s)&&s.owned.includes(seasonSku())
@@ -247,7 +249,11 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
  const summary=(p:Product)=>{
   if(p.id==='dominion')return say('all')+' · '+say('permanent')
   if(p.id==='season')return say('end')+' '+date(bounds.end)+' 00:00 UTC'
-  if(isPlan(p.id))return term(p)
+  if(isPlan(p.id)){
+   const held=heldPlans(save.owned)
+   const other=(held.length>1||!held.includes(p.id))&&planStatus(save.owned,p.id)
+   return other?tr(other):term(p)
+  }
   if(p.id==='starter')return say('all')+' · '+say('once')
   return (p.hero?tr(cap(p.hero)):say('capital'))+' · '+say('permanent')
  }
@@ -257,6 +263,8 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
   else if(plus)go('Monthly')
   else if(canPreview){track('cosmetic_previewed',{product:id});preview(id)}
  }
+ // An owned plan keeps its own terms on both Plus cards.
+ const renewal=plan?heldPlans(save.owned).flatMap(key=>products.find(p=>p.id===key)??[]):product?[product]:[]
  const extraId=bundle?'shop-dominion':pass?'shop-tiers':plus?'shop-outfit':'shop-preview'
  const extra=bundle?tr('Explore the set'):pass?tr('All 40 tiers'):plus?tr('Monthly outfit'):canPreview?(narrow&&large?tr('Try it on'):say('try')):undefined
  const main=partial?undefined:owns?(bundle?tr('View'):plus?tr('View Plus'):pass?tr('All 40 tiers'):active?style?.landmark?say('remove'):tr('View'):tr('Equip')):
@@ -385,7 +393,7 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
       <Pic name="icons/back" size={21} style={{transform:[{rotate:'180deg'}]}}/>
      </View>
     </ShopButton>}
-    {plus&&body(renews(product))}
+    {plus&&renewal.map(p=><React.Fragment key={p.id}>{body(plan?term(p)+' · '+renews(p):renews(p))}</React.Fragment>)}
     {plus&&body(say('claim'))}
     {plus&&compare&&body(say('plusTerms'),white)}
     {main&&extra&&!((pass||bundle)&&owns)&&<ShopButton id={extraId} label={extra} disabled={busy} onPress={shortcut}/>}
@@ -397,7 +405,7 @@ function Storefront({save,set,go,verified,accountId,focus,preview,connect,close}
     {list.length===1&&body(say('fair'))}
     {list.map(p=>{
      const selected=p.id===id,has=ownedBy(save,p.id)
-     const sub=has?tr(wearing(p,save)?'Equipped':'In your collection'):purchasePending(accountId,p.id)?tr('Store verification pending'):
+     const sub=has?tr((isPlan(p.id)?planStatus(save.owned,p.id):undefined)??(wearing(p,save)?'Equipped':'In your collection')):purchasePending(accountId,p.id)?tr('Store verification pending'):
       isPlan(p.id)?renews(p):summary(p)
      const cost=!has&&(p.id!=='dominion'||!dominionParts.some(piece=>save.owned.includes(piece)))&&!purchasePending(accountId,p.id)?rate(p.id):undefined
      return <ShopButton feedback="shop" key={p.id} id={'product-'+p.id} label={name(p)} hint={cost?sub+' · '+cost:sub} selected={selected} disabled={busy}

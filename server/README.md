@@ -44,6 +44,37 @@ A refusal by the rules is HTTP 200 with `{ok: false, error}`. Only `auth` (401),
 `bad_request` and `unknown_op` (400), a wrong method (405) and `server` (500) are not 200,
 so `functions.invoke` reports those in `error`. Every reply carries the server clock `now`.
 
+## Local host
+
+`tools/host.mjs` serves a web export and this whole server in memory on one computer. From `development/petalreach` with Node.js 24, `npm run playtest` exports the game to a new `.cache/local-game-…` folder and starts the host. `npm run playtest -- 8200` uses a fixed port. To replay an existing export, run `node tools/host.mjs <folder> <port|auto>`. The folder defaults to `dist` and the port to 8150.
+
+- **Origin.** The host listens on `127.0.0.1` only. It answers only when the `Host` header is exactly `127.0.0.1:<port>`, so `localhost`, a LAN address or a proxy gets 403. `auto` tries 8150 through 8169. A fixed port must be 1024 to 65535 and fails if it is taken.
+- **Routes.** `POST /_play` takes the same asks as the `play` function and returns the engine's status and body. `POST /_rooms`, `/_gifts` and `/_crossings` reach `rooms.ts`, `gifts.ts` and `crossing.ts`. Each post needs a JSON content type, an `Origin` header equal to the host origin and a body of at most 262,144 bytes. A wrong origin, method or content type gets 403 and a larger body gets 413. Every other request is a `GET` or `HEAD` for a file of the export.
+- **Seats.** A `GET` of `/` or `/index.html` sets the `HttpOnly`, `SameSite=Strict` cookie `witlands_play_<port>` with a random id. That id is the player. One browser profile is one seat and two tabs share it. A post without a known id gets 401. Ids live in memory, so reload the page after a restart. A Siege lobby seat that has not asked for 30 seconds is released.
+- **Schedules.** Without settings the host uses `localScaleSchedule` and `localSchedule` from `../packages/game-core/currentPlay.ts`. To Scale runs `sight-1` from 2027-01-01 and `ruler-1` from 2027-01-02. The six ready editions `discovery-1`, `instinct-1`, `atlas-1`, `words-1`, `links-1` and `compare-1` run from 2027-01-01 up to, but not including, 2032-01-01. Daily revisions are off. Rooms receive the To Scale schedule only and otherwise deal the original games. A client that does not declare support for a scheduled revision or edition is refused `upgrade`.
+- **Limits.** Matches, rooms and seats end with the process. `createLocal()` runs without a shop record, so only free outfits show. There are no accounts, checkout, Realtime or database.
+
+Set an override when you run `tools/host.mjs` directly. `npm run playtest` removes all three, together with every `EXPO_PUBLIC_` variable.
+
+| Variable | Example, comma separated | Effect |
+|---|---|---|
+| `SCALE_REV_SCHEDULE` | `sight-1@2027-02-01` | Replaces the To Scale schedule. An empty value turns revisions off. |
+| `DAILY_REV_SCHEDULE` | `almanac-1@2027-02-01/2027-03-01` | Turns Daily revisions on until the second day. `discovery-1` then leaves the default editions. |
+| `PLAY_EDITION_SCHEDULE` | `words-1@2027-02-01/2027-03-01` | Replaces the edition schedule. An empty value turns editions off. |
+
+`playableEdition` in `currentPlay.ts` decides which edition tickets the client plays. A Daily must be medium, use `dailySeed(game, day)` and fall within the dates above. It also limits variants.
+
+| Game | Variant | Modes |
+|---|---|---|
+| Top That | none | all |
+| Lasso | `calm` | Endless |
+| Lockpick | `four` | Endless, duel |
+| Touchdown | `africa`, `asia`, `europe`, `north-america`, `south-america`, `oceania` | Endless, duel |
+| Perfect | `calm` | Endless, duel |
+| Perfect | `range-1`, `range-2`, each also with `-calm` | Endless |
+| Nobody Said That | `day` | all |
+| Nobody Said That | a field variant | Endless |
+
 ## What the server enforces
 
 - **Time** is measured from the deal to the receipt of the moves. The app's clock is never

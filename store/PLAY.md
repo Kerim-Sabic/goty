@@ -2,7 +2,20 @@
 
 Unzip the whole folder first. Use Node.js 24. On Windows, double-click **Play Witlands.cmd**. On macOS or Linux, open a terminal in the extracted folder and run `node tools/host.mjs web auto`. The server only listens on this computer. Keep its window open. The launcher serves the compressed game scripts and graphics engine. Opening the HTML file directly skips that step.
 
-Open the address printed in the window. It starts at [port 8150](http://127.0.0.1:8150/) and picks another port if needed. Each port has separate local progress.
+Open the address printed in the window. It starts at [port 8150](http://127.0.0.1:8150/) and tries the next ports up to 8169 if that one is busy. Use the printed address exactly. The server answers only to `127.0.0.1` with its port and refuses `localhost`, another device or a forwarded address. Each port has separate local progress.
+
+## Start from the source instead
+
+If you have the repository rather than the zip, check out `development/petalreach`, use Node.js 24 and run these commands from the repository root.
+
+```sh
+npm ci
+npm run playtest
+```
+
+`npm run playtest` exports the web game into a new `.cache/local-game-…` folder and starts the same local server on the first free port from 8150. It ignores every `EXPO_PUBLIC_` setting and rollout calendar in your shell, so the preview does not pick up a hosted configuration. For a fixed port run `npm run playtest -- 8200`. A fixed port must be between 1024 and 65535 and the command stops with an error if it is busy. The window also prints a `node tools/host.mjs` line that replays the same build without exporting again.
+
+## First steps
 
 1. Resize Pip against the football. Lock a size to see the real measurement. On the map, choose **Pip’s bridge** to help him cross the canal or **Play again** to try a TV and a fridge.
 2. Open **Play** to try the eight games. Use the arrows or tap a miniature. A chest unlocks after three completed rounds. Find it under **Hero**.
@@ -41,7 +54,7 @@ On Saturdays (UTC), two crews with a shared border and at least five members eac
 
 If you lose the last reply in a live Siege, reopen **Crew → Siege** in the same browser profile. Choose **View battle result** to see both sides. The result link stays available for up to one day while the server is running. Continue or a new live match clears the link.
 
-Local multiplayer uses a temporary cookie and in-memory match data. Stopping the server ends shared sessions. The personal map, wardrobe and history stay in each browser profile. Stop the server with Ctrl+C. Use a fresh browser profile to start over safely. No sign-up, public hosting or live checkout is required.
+Local multiplayer uses a temporary cookie and in-memory match data. A browser profile gets its seat when it opens the printed address, and the seat belongs to that port. Stopping the server ends shared sessions. After a restart, reload the printed address to receive a new seat. The personal map, wardrobe and history stay in each browser profile. Stop the server with Ctrl+C. Use a fresh browser profile to start over safely. No sign-up, public hosting or live checkout is required.
 
 This is a private, local test build. See [credits](../docs/credits.md).
 

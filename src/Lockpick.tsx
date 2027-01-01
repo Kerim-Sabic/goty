@@ -1,3 +1,4 @@
+import type {GestureResponderEvent,LayoutRectangle} from 'react-native'
 import React,{useLayoutEffect,useEffect,useMemo,useRef,useState} from 'react'
 import {AccessibilityInfo,Animated,Easing,Image,Keyboard,Platform,Pressable,Text,TextInput,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -191,45 +192,113 @@ const tones={
   rattle:{casting:'key-amethyst',text:white},
   none:{casting:'key-slate',text:'#B0BDD2'}
 } as const
-function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
+// Android sends subsequent fingers to the initial target. Anchor the grid
+// once from that target, then use page deltas even if the first thumb moves.
+// Layout events cache Yoga's actual row offsets, key sizes and gaps.
+function useThumbs(disabled:boolean,width:number,height:number){
+  const keys=useRef(new Map<string,{view:React.ComponentRef<typeof View>,land:()=>void,lift:()=>void}>()).current
+  const rows=useRef(new Map<number,LayoutRectangle>()).current
+  const cells=useRef(new Map<string,{row:number,rect:LayoutRectangle}>()).current
+  const origin=useRef<{x:number,y:number}|null>(null)
+  const fingers=useRef(new Map<number,string|undefined>()).current
+  function bounds(letter:string){
+    const cell=cells.get(letter),line=cell&&rows.get(cell.row)
+    if(cell&&line)return {...cell.rect,x:line.x+cell.rect.x,y:line.y+cell.rect.y}
+  }
+  function start(event:GestureResponderEvent,targetKey?:string){
+    if(disabled)return
+    const e=event.nativeEvent
+    if(native&&!origin.current){
+      // A gap can target the grid itself. Never use a child's local offset
+      // as the grid origin when that child's event bubbles.
+      if(!targetKey&&event.target!==event.currentTarget)return
+      const box=targetKey?bounds(targetKey):{x:0,y:0}
+      const first=e.changedTouches.find(t=>t.identifier===e.identifier)??e.changedTouches[0]
+      if(!box||!first)return
+      origin.current={x:first.pageX-first.locationX-box.x,y:first.pageY-first.locationY-box.y}
+    }
+    for(const {identifier:id,pageX,pageY,target} of e.changedTouches){
+      if(fingers.has(id))continue
+      let letter:string|undefined
+      if(native&&origin.current){
+        const x=pageX-origin.current.x,y=pageY-origin.current.y
+        for(const key of keys.keys()){
+          const b=bounds(key)
+          if(b&&x>=b.x&&x<b.x+b.width&&y>=b.y&&y<b.y+b.height){letter=key;break}
+        }
+      }else if(targetKey){
+        // A browser may report several changed contacts to each target.
+        const el=keys.get(targetKey)?.view as unknown as HTMLElement
+        if(e.changedTouches.length>1&&!el?.contains(target as unknown as Node))continue
+        letter=targetKey
+      }
+      fingers.set(id,letter)
+      if(letter)keys.get(letter)?.land()
+    }
+  }
+  function end({nativeEvent:e}:GestureResponderEvent){
+    for(const {identifier:id} of e.changedTouches){
+      const letter=fingers.get(id)
+      fingers.delete(id)
+      if(letter&&![...fingers.values()].includes(letter))keys.get(letter)?.lift()
+    }
+    if(native&&!e.touches.length)cancel()
+    else if(!fingers.size)origin.current=null
+  }
+  function cancel(){
+    for(const letter of fingers.values())if(letter)keys.get(letter)?.lift()
+    fingers.clear()
+    origin.current=null
+  }
+  useLayoutEffect(cancel,[disabled,width,height])
+  return {keys,rows,cells,start,end,cancel}
+}
+
+function Key({letter,width,height,tone,pips,label,onPress,disabled,thumbs,line}:{
   letter:string,width:number,height:number,tone:Mark|'idle',pips?:(Mark|null|undefined)[],label:string,onPress:()=>void,disabled:boolean
+  thumbs:ReturnType<typeof useThumbs>,line:number
 }){
   const {reduced}=useScreen()
   const sink=useRef(new Animated.Value(0)).current
-  // typed: this press has put its letter down. down and lifted tell a press that is on the
-  // glass, or has just left it, from an older touch that never ended in a press.
-  const hand=useRef({typed:false,down:false,held:false,lifted:0,touched:0}).current
+  const button=useRef<React.ComponentRef<typeof View>>(null)
   const c=tones[tone],glyph=lockpickGlyph(letter)
   const land=()=>{
-    hand.typed=true;hand.down=true
+    if(disabled)return
     onPress()
     if(!reduced)Animated.timing(sink,{toValue:2.5,duration:70,useNativeDriver:native}).start()
   }
   const lift=()=>{
-    hand.down=false;hand.lifted=Date.now()
     Animated.spring(sink,{toValue:0,speed:40,bounciness:6,useNativeDriver:native}).start()
   }
-  // The letter lands on touch-down. Two thumbs overlap: the next key goes down before the last
-  // one is up, and only one view can hold the responder, so a key also takes its own touch.
-  // A mouse has no touch and types on press-in. A screen reader sends only the press.
-  // Android hands every later finger's touch-down to the view under the first finger, so there a
-  // key trusts the press alone: it types once per touch, on press-in, and a second thumb waits
-  // for the first to lift. Should the touch never be seen to end, the press itself still types.
-  const own=Platform.OS!=='android'
-  const free=()=>{hand.held=false}
-  return <Pressable testID={'key-'+letter} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} focusable={false}
+  useLayoutEffect(()=>{
+    if(!button.current)return
+    thumbs.keys.set(letter,{view:button.current,land,lift})
+    return ()=>{thumbs.keys.delete(letter)}
+  })
+  // A compatibility mousedown after a touch has no new mouse pointerdown.
+  // Pressability can also re-enter on a move, even seconds later.
+  useLayoutEffect(()=>{
+    if(native||!button.current)return
+    const el=button.current as unknown as HTMLElement
+    const down=(e:PointerEvent)=>{
+      if(e.pointerType==='mouse'&&e.button===0)thumbs.keys.get(letter)?.land()
+    }
+    el.addEventListener('pointerdown',down)
+    return ()=>el.removeEventListener('pointerdown',down)
+  },[letter,thumbs.keys])
+  return <Pressable ref={button} testID={'key-'+letter} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} focusable={false}
     {...(!native?{dataSet:{dialLetter:'true'}}:{})}
-    onTouchStart={own?()=>{if(disabled)return;hand.touched=Date.now();land()}:undefined}
-    onTouchEnd={own?lift:free} onTouchCancel={own?lift:free}
-    onPressIn={()=>{if(own?Date.now()-hand.touched>900:!hand.held){hand.held=true;land()}}}
-    onPress={()=>{
-      const done=hand.typed&&(hand.down||Date.now()-hand.lifted<900)
-      hand.typed=false
-      if(!done)onPress()
+    onLayout={native?e=>{thumbs.cells.set(letter,{row:line,rect:e.nativeEvent.layout})}:undefined}
+    onTouchStart={e=>thumbs.start(e,letter)}
+    onTouchEnd={native?undefined:thumbs.end} onTouchCancel={native?undefined:thumbs.end}
+    // Keyboard and assistive clicks have zero detail.
+    onPress={e=>{
+      const event=e?.nativeEvent as {changedTouches?:readonly unknown[],detail?:number}
+      if(!disabled&&!event?.changedTouches?.length&&!event?.detail)onPress()
     }}
     onPressOut={lift}
     hitSlop={{top:3,bottom:3,left:2,right:2}} style={{width,height}}>
-    <Animated.View style={{flex:1,transform:[{translateY:sink.interpolate({inputRange:[0,5],outputRange:[0,2.5]})},{scaleY:sink.interpolate({inputRange:[0,5],outputRange:[1,1-5/height]})}]}}>
+    <Animated.View pointerEvents="none" style={{flex:1,transform:[{translateY:sink.interpolate({inputRange:[0,5],outputRange:[0,2.5]})},{scaleY:sink.interpolate({inputRange:[0,5],outputRange:[1,1-5/height]})}]}}>
       {tone==='idle'?<View pointerEvents="none" style={{...fill,borderRadius:8,backgroundColor:'#9BA9BC'}}>
         <LinearGradient colors={['#FFFDF5','#F1E8D3']} style={{...fill,bottom:2,borderRadius:8,borderTopWidth:1,borderTopColor:'#FFF'}}/>
       </View>:<CastingFace name={c.casting}/>}
@@ -521,6 +590,7 @@ function Play({round,mode,locale,exit,finish,target,progress,practice}:LockpickP
   useEffect(()=>{if(Platform.OS==='ios'&&status.trim())AccessibilityInfo.announceForAccessibility(status)},[status])
 
   const keys=useMemo(()=>lockpickKeys(locale),[locale])
+  const thumbs=useThumbs(phase==='turning'||phase==='done',frame,h)
   // The keyboard learns what a word did only once the dials have stopped.
   const seen=phase==='turning'?before:view
   const shut=seen.locks.filter(lock=>!lock.opened)
@@ -644,13 +714,15 @@ function Play({round,mode,locale,exit,finish,target,progress,practice}:LockpickP
         </View>}
         <CTA label={practice?.compare??c.next} testID="lockpick-continue" onPress={leave} style={low?{minHeight:48}:undefined} size={low?20:24}/>
       </View>:<View style={{gap:low?2:short?6:8,alignItems:'center'}}>
-        <View style={{gap}}>
-          {keys.map((line,r)=><View key={r} style={{...row,gap}}>
+        <View style={{gap}} onTouchStart={native?thumbs.start:undefined}
+          onTouchEnd={native?thumbs.end:undefined} onTouchCancel={native?thumbs.cancel:undefined}>
+          {keys.map((line,r)=><View key={r} style={{...row,gap}} pointerEvents="box-none"
+            onLayout={native?e=>{thumbs.rows.set(r,e.nativeEvent.layout)}:undefined}>
             {line.map(letter=>{
               const mark=tone(letter)
               // Four locks: one pip per lock still shut, shown once the letter has been tried.
               const heard=four?seen.locks.map(lock=>lock.opened?null:lock.keys[letter]):[]
-              return <Key key={letter} letter={letter} width={keyW} height={keyH} tone={mark} disabled={phase==='turning'}
+              return <Key key={letter} thumbs={thumbs} line={r} letter={letter} width={keyW} height={keyH} tone={mark} disabled={phase==='turning'}
                 pips={heard.some(Boolean)?heard:undefined}
                 label={lockpickGlyph(letter)+(mark==='idle'?'':', '+c.marks[mark])} onPress={()=>press(letter)}/>
             })}

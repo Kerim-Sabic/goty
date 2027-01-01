@@ -3,7 +3,7 @@ import React from 'react'
 import {Animated,View,type ViewStyle} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {roles,type Save} from '../packages/game-core/progress'
-import type {Product} from '../packages/game-core/catalog'
+import {heldPlans,type Product} from '../packages/game-core/catalog'
 import {monthlyOutfit} from '../packages/game-core/monthly'
 import {heroPic} from './Lodge'
 import {art} from './art'
@@ -116,7 +116,8 @@ export function Stage({save,p,compare,month,panel}:StageProps){
    </View>:compare?<View style={{...row,width:w,paddingHorizontal:8,gap:8,paddingVertical:panel?1:6,alignItems:'flex-start'}}>
     {[false,true].map(offered=>{
      const pin=p.id==='season',item=pin?(offered?'regalia/35':'regalia/4'):offered?now:left
-     const caption=pin?offered?say('morePins'):say('freePins'):offered?name(p):capital?say('map'):say('current')
+     const offerLabel=plus&&heldPlans(save.owned).length?'Witlands Plus':name(p)
+     const caption=pin?offered?say('morePins'):say('freePins'):offered?offerLabel:capital?say('map'):say('current')
      return <View key={item+String(offered)} style={{...center,flex:1}}>
       {pin?<Pic name={item} size={side}/>:item.startsWith('first-flight/')?<View style={{...center,width:side,height:side}}>
         <Portrait name={item} size={side*.76}/><View style={{position:'absolute'}}><FounderFrame size={side}/></View>

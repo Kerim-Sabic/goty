@@ -68,6 +68,8 @@ export const tiers=Array.from({length:40},(_,i)=>({
 export function restoreNotice(ids:string[]){
  return ids.some(inventoryItem)?'Purchases restored':'No active purchases found'
 }
+// Renewal terms belong to the plans actually held, never to the card in view.
+export const heldPlans=(ids:string[])=>['plus-month','plus-year'].filter(id=>ids.includes(id))
 export function planStatus(ids:string[],selected:string){
  const m=ids.includes('plus-month'),y=ids.includes('plus-year')
  if(m&&y)return 'Monthly and annual plans active'
