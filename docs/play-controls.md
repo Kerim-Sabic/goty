@@ -24,3 +24,7 @@ On 8643 the picker shifted up to 21 CSS px across game choices. On the English 1
 On 8648 all 24 profiles passed. In 432 snapshots the picker and launch positions stayed fixed within each profile. All 3,456 sampled controls passed. First move occupied y551–595 at English 1280×800 in both engines. Six fast sequences reached the opening choices with successive contacts 19–88 ms apart. See `8643/before/` and `8648/checked/` under the evidence directory.
 
 On 8648 an undismissed connection notice could still obstruct the landscape picker and mode buttons. [The warning](play-interruption.md) now appears in the preview. On 8651 the 24 profiles passed again. An independent check sampled all 44 vertical pixels in the practice links and Launch in 288 cases across the two engines. The notice also passed with no dismissal in portrait and landscape. The probe checks launch and other practice targets by hit testing, enters only First move, and does not verify native raster output, screen readers or live modes.
+
+## Two more practice entries
+
+Set `GAME_URL` to the local build and run `node --no-warnings tests/play-controls.mjs --all`. The full matrix adds the localized practice labels and hit testing for Touchdown and Top That. Build 8687 passed all 24 Chromium and WebKit profiles with no vertical shift in the picker or launch action. [Keyboard return](practice-return.md), [Next flight](next-flight.md) and [Find the gap](top-gap.md) cover real entry, play and exit.

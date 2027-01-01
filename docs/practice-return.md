@@ -32,3 +32,9 @@ Coverage concerns the five Play links in `tests/practice-fit.mjs`, first-screen 
 On 8615 and 8618, all five Play entries regained focus on keyboard return. A repeat of held Enter kept the player in Play. Fresh Space still worked. Returning from First move preserved Four locks. Two rapid Back contacts stayed in Play on every route. The short guard applies to a touch return's Back action, leaving game selection and launch available. The Discovery guard carries across panels, and moving the estimate immediately enables a new commitment. Two taps 35 ms apart stopped at 2/3. The Metre Challenge control stopped at 2/5. Saves stayed unchanged.
 
 On 8611, eight of 144 large-text control checks lost part of their vertical target. At 1280 × 800 only 36 px remained for some Serbian actions. Reserving 16 px in the stage budget restored 44 px or more in all 144 cases per engine on 8612. Run `node tests/practice-fit.mjs` and the WebKit variant with `GAME_URL` set to the local host. The matrix covers four languages at 320 × 568, 568 × 234, 390 × 844 and 1280 × 800.
+
+## Seven routes
+
+Run `node --no-warnings tests/practice-return.mjs --all` with `GAME_URL` pointing to the integrated local build to include Next flight and Find the gap. Omitting the flag preserves the five original routes for comparison.
+
+On 8687 in Chromium, keyboard focus landed on the action button for Precision and the exit control for the other six practices. Each exit restored focus to the original Play button. Held Enter reopened none of them. Two taps at Back, 63–157 ms apart across the seven visits, always left Play open. The paired Lock inputs stopped at 2/5 in Metre challenge and 2/3 in Discovery. The test observed no practice requests or page errors. These checks cover web focus and touch emulation.

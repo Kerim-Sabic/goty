@@ -11,6 +11,8 @@ const out='.cache/quality/mesa/play-controls/'+port+(before?'/before':'/checked'
 await mkdir(out,{recursive:true})
 const names={nobody:'Nobody Said That',lockpick:'Lockpick',scale:'To Scale',touchdown:'Touchdown',lasso:'Lasso',line:'One Line',perfect:'Perfect',top:'Top That'}
 const links={
+ 'flight-entry':['Next flight · Practice','Sljedeći let · Vježba','Sljedeći let · Vježba','Следећи лет · Вежба'],
+ 'gap-entry':['Find the gap · Practice','Nađi mjesto · Vježba','Nađi mjesto · Vježba','Нађи место · Вежба'],
  'play-openings':['First move','Prvi potez','Prvi potez','Први потез'],
  'staff-practice':['Metre challenge','Metarski izazov','Metarski izazov','Метарски изазов'],
  'discovery-start':['Discovery','Otkriće','Otkriće','Откриће'],
@@ -20,6 +22,7 @@ const links={
 const expectedLabels={launch:'Play endless','play-room':'Play with friends','mode-endless':'Endless',
  'mode-daily':'Daily','mode-duel':'Duel','mode-war':'War',variant:'Switch variant'}
 const actions={lockpick:['variant','play-openings'],scale:['staff-practice','discovery-start'],perfect:['precision-entry'],lasso:['workshop-start'],nobody:['variant']}
+if(process.argv.includes('--all'))Object.assign(actions,{touchdown:['flight-entry'],top:['gap-entry']})
 const matrix=[[320,568],[568,234],[375,667],[390,844],[1280,800],[1280,720],[375,670],[375,740],[375,810]]
 const errors=[],results=[]
 const spread=xs=>Math.round(10*(Math.max(...xs)-Math.min(...xs)))/10

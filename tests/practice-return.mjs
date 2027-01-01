@@ -10,6 +10,10 @@ const routes=[
  ['lasso','workshop-start','workshop','workshop-close'],
  ['lockpick','play-openings','lockpick-study','opening-exit']
 ]
+if(process.argv.includes('--all'))routes.push(
+ ['touchdown','flight-entry','next-flight','flight-back'],
+ ['top','gap-entry','top-gap','gap-back']
+)
 const issues=[],errors=[],key='witlands.journey.2'
 const browser=await chromium.launch()
 try{
