@@ -106,6 +106,8 @@ export function Season({save,set,go,world,sharedCrew,player='traveller',now:cloc
      </View>
     </View>
     <View style={{flex:1,minWidth:0,gap:tight?0:short?2:5,...(!short&&{backgroundColor:'#0A18358C',borderRadius:16,padding:9})}}>
+     {short&&<View pointerEvents="none" style={{position:'absolute',left:-6,right:-6,top:-3,bottom:-3,
+       backgroundColor:'#0A18359C',borderRadius:13}}/>}
      <T verbatim title color={gold} size={tight?16:short?18:21} style={left}>{c.tier(tier)}</T>
      <T verbatim color={white} size={15} style={left}>{score}</T>
      <Bar now={xp} max={goal} label={tr('Season rewards')}/>

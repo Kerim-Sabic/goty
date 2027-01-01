@@ -33,3 +33,9 @@ The original and intermediate runs on 8594 and 8597 covered 44 states each. The 
 Capture original, protanopia, deuteranopia, tritanopia and achromatopsia (grayscale) views through Chromium. Linearize sRGB and compute luminance with weights 0.2126, 0.7152 and 0.0722. Divide lighter luminance plus 0.05 by darker luminance plus 0.05. Values are ratios to 1. Control measurements use local pixel pairs.
 
 For text, diagnostic black and white fills locate glyph cores. Keep pixels at least 93% of the strongest coverage in a label and compare painted pixels with the underlying scene captured with transparent text fill, retaining shadows. Report the lower tenth percentile from at least five samples. Exclude partial scroll rows from summaries. Art motion, rasterization, time of day and item selection can change results. This is a visual review, with no compliance claim, physical display testing or player study.
+
+## Compact season progress · January 1
+
+On the revised Season page, the Serbian large-text label “Ниво 2 од 40” fell across a pale patch of the sky. The 320 × 568 screenshot measured 3.77 to 1, or 3.36 with the protanopia emulation. A dark inset under the level and dates raised the measurements to 7.58 and 6.66. Both samples have the same text box from (133, 118) to (306, 144). The two guests earned different XP.
+
+Compare [before](../design-log/compass/season-label-before.png) and [after](../design-log/compass/season-label-after.png). The newer mint tab appears in both. Runs on ports 8691 and 8692 used `node tests/interface-contrast.mjs PORT` and the sampling method above. The latter recorded 709 text runs in 46 views. Among the 701 fully visible runs with enough sample pixels, none fell below 4.5 in standard colour. The separate Season checks covered 64 screens in Chromium and WebKit.
