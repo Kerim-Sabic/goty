@@ -1,5 +1,11 @@
 # Witlands playtest status
 
+## 1 January 2027 · Tactile controls and Play on development
+
+The [amber buttons](docs/button-finish.md) sink on contact and release on cancellation. Try switching between games on the [six island decks](docs/realm-decks.md), watch [Pip nudge the ball](docs/paw-tap.md), then turn Music off mid-phrase. [Listen to the switch test](docs/music-switch.md) for the difference between a deliberate stop and leaving the app. On the personal map, a [second plot](docs/pair-suggestion.md) offers a new goal after Ridge and Winter.
+
+The build through `ecce9a0` passed both browser engines on the realm stages and practice labels. The [comparison gallery](design-log/compass/README.md) includes touch footage. Physical devices and store transactions remain unchecked.
+
 ## 1 January 2027 · Practice and results on development
 
 Play now has seven local practice links including [Next flight](docs/next-flight.md) and [Find the gap](docs/top-gap.md). [Review both and the two new wardrobe scenes](design-log/compass/README.md#placing-one-more-fact). Chromium and WebKit checked the extra practice links in 24 layouts. All seven restored the Play entry on a keyboard return in Chromium.
