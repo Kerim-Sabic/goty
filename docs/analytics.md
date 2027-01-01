@@ -22,22 +22,32 @@ Local-only opt-in funnel tracking, trusted-server commerce ingestion, privacy-th
 - **Local-only:** `track()` stores at most 500 sanitized events on-device and sends zero network requests.
 - **Zero raw identifiers:** UUIDs, emails, URLs, JWTs, long hex tokens, free text, and price fields are stripped from client events and rejected in commerce/experiment actor keys (`isPseudonymousActorKey`).
 
-## Client Event Allowlist (12 Events)
+## Client event allowlist
 
-Client `track(name, details)` accepts **only** these 12 events:
+The client accepts these 22 event names. The core [allowlist](../packages/game-core/analytics.ts) is authoritative.
 
 1. `first_round_completed`
 2. `second_round_started`
-3. `first_capture`
-4. `first_chest_opened`
-5. `cosmetic_previewed`
-6. `shop_opened`
-7. `offer_viewed`
-8. `try_on_completed`
-9. `checkout_started`
-10. `account_connection_started`
-11. `checkout_cancelled`
-12. `cosmetic_equipped`
+3. `second_round_adjusted`
+4. `bridge_completed`
+5. `crossing_chosen`
+6. `crossing_adjusted`
+7. `crossing_locked`
+8. `garden_watered`
+9. `market_opened`
+10. `crossing_invite_opened`
+11. `crossing_invite_completed`
+12. `crossing_rematch_started`
+13. `first_capture`
+14. `first_chest_opened`
+15. `cosmetic_previewed`
+16. `shop_opened`
+17. `offer_viewed`
+18. `try_on_completed`
+19. `checkout_started`
+20. `account_connection_started`
+21. `checkout_cancelled`
+22. `cosmetic_equipped`
 
 Commerce event names (`purchase_verified`, `purchase_refunded`, etc.) and unknown names are unconditionally rejected on the client. Allowed sanitized detail keys are `product`, `collection` (`forYou` normalizes to `for-you`), `mode`, `game`, `platform`, `locale`, `country`, `source`, `experiment`, and `variant`.
 
@@ -59,11 +69,11 @@ Provider integration in `supabase/functions/purchases/index.ts` (or a private se
 
 ## Metrics & Privacy Thresholds
 
-- **Retention D1 / D7 / D30:** UTC cohort-day matching, maturity-gated (`cohortDay + N <= asOfDay`). Immature cohorts display `Pending`.
+- **Day 1, 7, 30 and 90 retention** counts each player once on that exact UTC day after their cohort date. Future profiles and activity before the cohort are excluded. Immature cohorts display `Pending`. The summary hides counts and rates when too few players have reached the selected day.
 - **First & Repeat Conversion:** Distinct verified buyers / total players; `second_purchase_verified` actors / distinct verified buyers. Time to first conversion reports `count`, `p25`, `median`, `p75`, and `mean`.
 - **ARPDAU / ARPPU / RPI:** Computed in verified minor units (or verified `usdCents` when mixed currencies all provide USD equivalents; otherwise suppressed as `MIXED` to avoid FX guessing): `total / dauSum`, `total / payers`, `total / players`.
 - **Renewal Rate:** Eligible subscriptions (`plus-month` after 30d, `plus-year` after 365d, or already renewed/cancelled) that emitted `subscription_renewed`.
-- **Cohort LTV:** Cumulative net verified revenue (D1 / D7 / D30 / Total) per cohort member, maturity-gated.
+- **Cohort LTV** divides cumulative verified charges less refunds through day 1, 7, 30, 90 or the report date by the full cohort size. This is gross less refunds before store fees. Each cutoff checks distinct buyers with a verified price independently. Later or unpriced transactions cannot reveal an early buyer. A refund without enough priced buyers is also hidden. A dash means withheld or unavailable. The [boundary tests](../tests/analytics-day90.test.mjs) use synthetic data only.
 - **Refund Rate:** Both count (`refunds / paidTransactions`) and revenue (`refundedMinor / grossMinor`).
 - **7-Day Cosmetic Usage:** Share of verified cosmetic buyers (`starter`, `divine-*`, `capital-*`) with `cosmetic_equipped` inside `[purchaseAt, purchaseAt + 7d]`.
 - **Privacy Thresholds (k-anonymity + differencing guard):**

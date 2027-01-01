@@ -1,5 +1,15 @@
 # Witlands playtest status
 
+## 1 January 2027 · Development measurements
+
+The [offline dashboard](docs/analytics.md) adds UTC day 90 and checks cohort size and priced buyers at each reporting horizon. Thirteen analytics tests and seven browser layouts passed. The integration run passed 1,134 checks with an isolated database and a fresh 893-file Hermes export. The commercial examples are fixtures. No live collection was enabled. [Design evidence](docs/player-evidence.md) separates product decisions from untested hypotheses.
+
+## 1 January 2027 · Private candidate on main
+
+[7a88a84](https://github.com/Kerim-Sabic/goty/commit/7a88a84b08121cf692f4a3e848a326d689093d22) passed all 1,129 automated checks in a clean checkout. The triple-built web archive has SHA-256 `0cdf129a1daf214c2fd1cc8f33d80aeb6e14d8e70cef8afba493c438e13fdd21`. The shared mobile package contains 893 files, and the iOS-only package contains 892. All matched separate builds. Both generated iOS projects passed inspection and rejected 14 altered copies each. No installed, signed app or public release.
+
+On the extracted ZIP, 24 territory recoveries, 32 interrupted game finishes, eight return profiles including the prior guest, Hero loading, eight Garden journeys, eight Cluefall journeys and ten weekly calendar journeys passed. The [first minute](docs/first-minute-frames.md) still shows a pause when WebKit initializes the Map. [Open release checks](NEEDED.md) include hardware, services and store verification.
+
 ## 1 January 2027 · Practice and recovery
 
 Development `649399d` continues two [practice decks](docs/practice-returns.md) across visits. All 16 guest journeys passed on Chromium and WebKit in four languages. [Lasso receipts](docs/lasso-receipts.md) survive a client that cannot rebuild the board. A separate test run passed all 32 interrupted finishes. The 56-card [Nobody comparison](content/nobody/almanac/third/README.md) measured 468 recent prompts per 9,130 slots. The ranked schedule is unchanged.

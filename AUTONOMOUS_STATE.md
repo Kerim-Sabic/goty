@@ -2,9 +2,9 @@
 
 Start 2026-12-31 12:32:13 UTC · No fixed deadline following the January 1 instruction
 
-Checkpoint 2027-01-01 16:43:03 UTC · Wall time elapsed 28h 10m
+Checkpoint 2027-01-01 17:06:01 UTC · Wall time elapsed 28h 33m
 
-**Verified private playtest** · [71dc60b](https://github.com/Kerim-Sabic/goty/commit/71dc60bf931779590b6fa99becf526ba539ffbd9) is on main. The actual launcher, previous guest, 32 interrupted finishes, 24 map recoveries and clean 1,054-test suite passed. Three packaged ZIPs matched. The two unsigned Hermes exports and the separate iOS-only archive were rebuilt and validated. The paid-service checks remain local simulations and scratch SQL. No publication or purchase activation.
+**Verified private playtest** · [7a88a84](https://github.com/Kerim-Sabic/goty/commit/7a88a84b08121cf692f4a3e848a326d689093d22) is on main. Clean 1,129-test suite with scratch PostgreSQL. The ZIP passed 32 interrupted finishes, 24 territory recoveries, all eight return profiles, Hero, Garden, Cluefall and dated event journeys. Three web packages matched. Independently rebuilt both unsigned Hermes archives. Kept 71dc60b in output history. No publication, purchase activation or signing.
 
 **Development** · [Pool choices, opening crowds and weekly progress](design-log/canal-week/README.md) passed both browser engines in four languages. The integration run passed 1,100 tests with scratch PostgreSQL. [Catalog warnings](docs/content-runway.md) reproduce the remaining question shortages. The [Cluefall exercise](design-log/cluefall/README.md) passed eight browser journeys and 82 focused tests with local PostgreSQL. This loopback experiment grants no rewards. January audio usage is 4,013 credits with none reserved and a balance of 190,867. The new film score uses Sound separately. The [full campaign film](creative/README.md) and four shorter edits passed frame and sound alignment checks in four picture formats. Use the private project output folder for the media. [Five short stories, six offline playable demos, the store layouts and the screening room](docs/campaign-evidence.md) are available for private review. The latest web checks include [recovery of Lasso submissions](docs/lasso-receipts.md) even when the client cannot reconstruct the played board.
 

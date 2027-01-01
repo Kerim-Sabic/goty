@@ -909,9 +909,12 @@ footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--border);color
     clear(grid);
     var s = r.summary;
     var cur = r.meta.currency;
+    var retentionDays = [1,7,30,90].map(function(n){ return s.retention['d'+n]; });
     var cards = [
       ['Players & Avg DAU', fmtInt(s.players), 'Avg DAU ' + s.avgDau.toFixed(1) + ' across ' + s.activeDaysCount + ' days'],
-      ['Retention D1 / D7 / D30', fmtPct(s.retention.d1.rate) + ' / ' + fmtPct(s.retention.d7.rate) + ' / ' + fmtPct(s.retention.d30.rate), 'Eligible ' + s.retention.d1.eligible + ' / ' + s.retention.d7.eligible + ' / ' + s.retention.d30.eligible],
+      ['Retention D1 / D7 / D30 / D90',
+        retentionDays.map(function(m){ return !m || m.suppressed ? '—' : fmtPct(m.rate); }).join(' / '),
+        'Eligible ' + retentionDays.map(function(m){ return !m || m.suppressed ? '—' : m.eligible; }).join(' / ')],
       ['First Conversion', fmtPct(s.firstConversion.rate), fmtInt(s.firstConversion.payers) + ' payers · Median ' + fmtDuration(s.timeToFirstConversionMs.medianMs)],
       ['Repeat Conversion', fmtPct(s.repeatConversion.rate), fmtInt(s.repeatConversion.repeatPayers) + ' second_purchase_verified'],
       ['Net Verified Revenue', fmtMoney(s.netRevenueMinor, cur), 'Gross ' + fmtMoney(s.grossMinor, cur) + ' · Refunded ' + fmtMoney(s.refundedMinor, cur)],
@@ -1075,9 +1078,11 @@ footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--border);color
       el('th', { className: 'r', text: 'D1' }),
       el('th', { className: 'r', text: 'D7' }),
       el('th', { className: 'r', text: 'D30' }),
+      el('th', { className: 'r', text: 'D90' }),
       el('th', { className: 'r', text: 'LTV D1' }),
       el('th', { className: 'r', text: 'LTV D7' }),
       el('th', { className: 'r', text: 'LTV D30' }),
+      el('th', { className: 'r', text: 'LTV D90' }),
       el('th', { className: 'r', text: 'Total LTV' }),
     ])]));
     var tbody = el('tbody');
@@ -1093,9 +1098,12 @@ footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--border);color
         retCell(c.d1, c.suppressed),
         retCell(c.d7, c.suppressed),
         retCell(c.d30, c.suppressed),
-        el('td', { className: 'r num', text: c.suppressed || c.revenueSuppressed ? '—' : c.ltvD1Minor === null ? 'Pending' : fmtMoney(c.ltvD1Minor, r.meta.currency) }),
-        el('td', { className: 'r num', text: c.suppressed || c.revenueSuppressed ? '—' : c.ltvD7Minor === null ? 'Pending' : fmtMoney(c.ltvD7Minor, r.meta.currency) }),
-        el('td', { className: 'r num', text: c.suppressed || c.revenueSuppressed ? '—' : c.ltvD30Minor === null ? 'Pending' : fmtMoney(c.ltvD30Minor, r.meta.currency) }),
+        retCell(c.d90, c.suppressed),
+        ...[1,7,30,90].map(function(n){
+          var hidden = c.suppressed || c.revenueSuppressed || (c.hiddenRevenueDays || []).indexOf(n) >= 0;
+          var amount = c['ltvD' + n + 'Minor'];
+          return el('td', { className: 'r num', text: hidden ? '—' : !c['d' + n] ? 'Pending' : fmtMoney(amount, r.meta.currency) });
+        }),
         el('td', { className: 'r num', text: c.suppressed || c.revenueSuppressed ? '—' : fmtMoney(c.ltvTotalMinor, r.meta.currency) }),
       ]));
     });
@@ -1178,7 +1186,7 @@ footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--border);color
           grossMinor: null, refundedMinor: null, netRevenueMinor: null, proceedsMinor: null, arpdauGrossMinor: null, arpdauNetMinor: null, arppuGrossMinor: null, arppuNetMinor: null, rpiGrossMinor: null, rpiNetMinor: null,
           firstConversion: { payers: 0, players: 1, rate: null }, repeatConversion: { repeatPayers: 0, payers: 0, rate: null },
           timeToFirstConversionMs: { count: 0, medianMs: null, p25Ms: null, p75Ms: null, meanMs: null },
-          retention: { d1: { day: 1, retained: 0, eligible: 0, rate: null }, d7: { day: 7, retained: 0, eligible: 0, rate: null }, d30: { day: 30, retained: 0, eligible: 0, rate: null } },
+          retention: { d1: { day: 1, retained: 0, eligible: 0, rate: null }, d7: { day: 7, retained: 0, eligible: 0, rate: null }, d30: { day: 30, retained: 0, eligible: 0, rate: null }, d90: { day: 90, retained: 0, eligible: 0, rate: null } },
           renewal: { initialSubscriptions: 0, eligibleForRenewal: 0, renewed: 0, cancelled: 0, renewalRate: null, cancelRate: null },
           refund: { refundCount: 0, paidTransactionCount: 0, refundRateByCount: null, refundedMinor: null, grossMinor: null, refundRateByRevenue: null },
           usage7d: { eligibleBuyers: 0, equippedWithin7d: 0, rate: null }

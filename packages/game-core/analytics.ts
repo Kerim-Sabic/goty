@@ -292,9 +292,10 @@ export type LocalAnalyticsExport = {
 
 export type RetentionMetric = {
   day: number
-  retained: number
-  eligible: number
+  retained: number | null
+  eligible: number | null
   rate: number | null
+  suppressed?: true
 }
 
 export type FunnelStep = {
@@ -356,11 +357,14 @@ export type CohortRow = {
   d1: RetentionMetric | null
   d7: RetentionMetric | null
   d30: RetentionMetric | null
+  d90: RetentionMetric | null
   payers: number | null
   revenueSuppressed: boolean
   ltvD1Minor: number | null
   ltvD7Minor: number | null
   ltvD30Minor: number | null
+  ltvD90Minor: number | null
+  hiddenRevenueDays: number[]
   ltvTotalMinor: number | null
 }
 
@@ -496,6 +500,7 @@ export type AnalyticsReport = {
       d1: RetentionMetric
       d7: RetentionMetric
       d30: RetentionMetric
+      d90: RetentionMetric
     }
     renewal: {
       initialSubscriptions: number
@@ -1340,14 +1345,13 @@ function resolveCurrency(events: VerifiedCommerceEvent[]): CurrencyResolver {
 export function computeAnalyticsReport(input: AnalyticsReportInput): AnalyticsReport {
   const asOf = input.asOf ?? Date.now()
   const asOfDay = utcDate(asOf)
-  const privacyThreshold =
-    input.dataOrigin === 'local_device_export'
-      ? Math.max(1, Math.floor(input.privacyThreshold ?? 1))
-      : Math.max(MIN_AGGREGATE_PRIVACY_THRESHOLD, Math.floor(input.privacyThreshold ?? DEFAULT_PRIVACY_THRESHOLD))
-  const payerPrivacyThreshold =
-    input.dataOrigin === 'local_device_export'
-      ? Math.max(1, Math.floor(input.payerPrivacyThreshold ?? 1))
-      : Math.max(MIN_AGGREGATE_PRIVACY_THRESHOLD, Math.floor(input.payerPrivacyThreshold ?? DEFAULT_PAYER_PRIVACY_THRESHOLD))
+  const threshold = (value: number | undefined, fallback: number) => {
+    const local = input.dataOrigin === 'local_device_export'
+    const floor = local ? 1 : MIN_AGGREGATE_PRIVACY_THRESHOLD
+    return Math.max(floor, Number.isFinite(value) ? Math.floor(value!) : (local ? 1 : fallback))
+  }
+  const privacyThreshold = threshold(input.privacyThreshold, DEFAULT_PRIVACY_THRESHOLD)
+  const payerPrivacyThreshold = threshold(input.payerPrivacyThreshold, DEFAULT_PAYER_PRIVACY_THRESHOLD)
 
   const allCommerce = input.commerceEvents ?? []
   const commerceByEnvironment: Record<CommerceEnvironment, number> = { production: 0, sandbox: 0 }
@@ -1364,8 +1368,8 @@ export function computeAnalyticsReport(input: AnalyticsReportInput): AnalyticsRe
   // Map actor profiles strictly by pseudonymous key.
   const actorMap = new Map<string, ActorProfile>()
   for (const a of input.actors ?? []) {
-    if (!isPseudonymousActorKey(a.actorKey) || !isValidDayString(a.cohortDay)) continue
-    const cleanDays = [...new Set((a.activeDays ?? []).filter((d) => isValidDayString(d) && d <= asOfDay))].sort()
+    if (!isPseudonymousActorKey(a.actorKey) || !isValidDayString(a.cohortDay) || a.cohortDay > asOfDay || a.firstSeenAt > asOf) continue
+    const cleanDays = [...new Set((a.activeDays ?? []).filter((d) => isValidDayString(d) && d >= a.cohortDay && d <= asOfDay))].sort()
     actorMap.set(a.actorKey, { ...a, activeDays: cleanDays })
   }
   // Ensure buyers appearing in verified commerce are accounted for if actor profile was supplied separately.
@@ -1474,7 +1478,7 @@ export function computeAnalyticsReport(input: AnalyticsReportInput): AnalyticsRe
     meanMs: convTimes.length ? Math.round(convTimes.reduce((a, b) => a + b, 0) / convTimes.length) : null,
   }
 
-  // Retention D1 / D7 / D30 (strict maturity gating)
+  // Only actors who have reached this UTC day can appear in its denominator.
   function computeRetention(actors: Iterable<ActorProfile>, day: number): RetentionMetric {
     let eligible = 0
     let retained = 0
@@ -1483,12 +1487,16 @@ export function computeAnalyticsReport(input: AnalyticsReportInput): AnalyticsRe
       eligible += 1
       if (actor.activeDays.includes(addDays(actor.cohortDay, day))) retained += 1
     }
+    if (eligible > 0 && eligible < privacyThreshold) {
+      return { day, retained: null, eligible: null, rate: null, suppressed: true }
+    }
     return { day, retained, eligible, rate: roundRatio(retained, eligible) }
   }
   const retention = {
     d1: computeRetention(actorMap.values(), 1),
     d7: computeRetention(actorMap.values(), 7),
     d30: computeRetention(actorMap.values(), 30),
+    d90: computeRetention(actorMap.values(), 90),
   }
 
   // Subscription renewal & cancellation
@@ -1596,30 +1604,26 @@ export function computeAnalyticsReport(input: AnalyticsReportInput): AnalyticsRe
     list.push(actor)
     actorsByCohort.set(actor.cohortDay, list)
   }
-  const netByActorAndAge = (actorList: ActorProfile[], maxAgeDays: number | null): number | null => {
-    if (resolver.currency === 'MIXED') return null
-    const allowed = new Set(actorList.map((a) => a.actorKey))
-    let total = 0
-    for (const e of [...paidEvents, ...refundEvents]) {
-      if (!allowed.has(e.actorKey)) continue
-      const val = resolver.valueOf(e)
-      if (val === null) continue
-      const actor = actorMap.get(e.actorKey)
-      if (!actor) continue
-      const age = dayDiff(actor.cohortDay, e.day)
-      if (maxAgeDays !== null && age > maxAgeDays) continue
-      if (e.event === 'purchase_refunded') total -= val
-      else total += val
+  // Index transactions once. Only count activity from a player's own cohort day onward.
+  const cohortEvents = new Map<string, VerifiedCommerceEvent[]>()
+  for (const e of [...paidEvents, ...refundEvents]) {
+    const cohortDay = actorMap.get(e.actorKey)?.cohortDay
+    if (!cohortDay || e.day < cohortDay) continue
+    let events = cohortEvents.get(cohortDay)
+    if (!events) {
+      events = []
+      cohortEvents.set(cohortDay, events)
     }
-    return total
+    events.push(e)
   }
   const rawCohorts = [...actorsByCohort.entries()].sort((a, b) => a[0].localeCompare(b[0]))
   const cohorts: CohortRow[] = rawCohorts.map(([cohortDay, list]) => {
     const size = list.length
     const suppressed = size > 0 && size < privacyThreshold
     const matureAge = dayDiff(cohortDay, asOfDay)
+    const events = cohortEvents.get(cohortDay) ?? []
     const cohortPayers = new Set(
-      purchaseEvents.filter((e) => list.some((a) => a.actorKey === e.actorKey)).map((e) => e.actorKey),
+      events.filter((e) => e.event === 'purchase_verified').map((e) => e.actorKey),
     ).size
     const revenueSuppressed = !suppressed && cohortPayers > 0 && cohortPayers < payerPrivacyThreshold
     if (suppressed) {
@@ -1631,19 +1635,43 @@ export function computeAnalyticsReport(input: AnalyticsReportInput): AnalyticsRe
         d1: null,
         d7: null,
         d30: null,
+        d90: null,
         payers: null,
         revenueSuppressed: true,
         ltvD1Minor: null,
         ltvD7Minor: null,
         ltvD30Minor: null,
+        ltvD90Minor: null,
+        hiddenRevenueDays: [],
         ltvTotalMinor: null,
       }
     }
+    const hiddenRevenueDays: number[] = []
     const ltv = (age: number | null) => {
       if (revenueSuppressed) return null
       if (age !== null && matureAge < age) return null
-      const net = netByActorAndAge(list, age)
-      return net === null ? null : roundUnit(net, size)
+      if (resolver.currency === 'MIXED') return null
+      const pricedBuyers = new Set<string>()
+      let total = 0
+      let hasActivity = false
+      for (const e of events) {
+        if (age !== null && dayDiff(cohortDay, e.day) > age) continue
+        hasActivity = true
+        const value = resolver.valueOf(e)
+        if (value === null) continue
+        if (e.event === 'purchase_refunded') total -= value
+        else {
+          total += value
+          pricedBuyers.add(e.actorKey)
+        }
+      }
+      // Neither later payments nor unpriced transactions can unmask an earlier buyer.
+      // A refund alone is sensitive too. Keep genuine zero-activity windows at zero.
+      if (hasActivity && pricedBuyers.size < payerPrivacyThreshold) {
+        if (age !== null) hiddenRevenueDays.push(age)
+        return null
+      }
+      return roundUnit(total, size)
     }
     return {
       cohortDay,
@@ -1653,11 +1681,14 @@ export function computeAnalyticsReport(input: AnalyticsReportInput): AnalyticsRe
       d1: matureAge >= 1 ? computeRetention(list, 1) : null,
       d7: matureAge >= 7 ? computeRetention(list, 7) : null,
       d30: matureAge >= 30 ? computeRetention(list, 30) : null,
+      d90: matureAge >= 90 ? computeRetention(list, 90) : null,
       payers: revenueSuppressed ? null : cohortPayers,
       revenueSuppressed,
       ltvD1Minor: ltv(1),
       ltvD7Minor: ltv(7),
       ltvD30Minor: ltv(30),
+      ltvD90Minor: ltv(90),
+      hiddenRevenueDays,
       ltvTotalMinor: ltv(null),
     }
   })

@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, webkit } from 'playwright'
 import { LOCAL_EXPORT_SCHEMA } from '../packages/game-core/analytics.ts'
 import { analyzeDataset, buildMockFixture, renderDashboardHtml } from '../tools/analytics.mjs'
 
-const outDir = path.resolve('.cache/gemini-commerce')
+const proofRoot = path.resolve('.cache/quality/analytics')
+await mkdir(proofRoot, { recursive: true })
+const outDir = await mkdtemp(path.join(proofRoot, 'dashboard-'))
+console.log('Offline dashboard evidence', outDir)
 const shotsDir = path.join(outDir, 'shots')
 await mkdir(shotsDir, { recursive: true })
 
@@ -107,6 +110,9 @@ async function verifyEngine(engineType) {
       const banner = await page.locator('#origin-banner').innerText()
       assert.ok(banner.includes('MOCK FIXTURE'), `Missing MOCK FIXTURE banner: ${banner}`)
 
+      assert.match(await page.locator('#kpi-grid').innerText(), /D1 \/ D7 \/ D30 \/ D90/i)
+      const columns = await page.locator('#cohort-table th').allTextContents()
+      assert.deepEqual(columns.slice(2), ['D1','D7','D30','D90','LTV D1','LTV D7','LTV D30','LTV D90','Total LTV'])
       const overflow = await page.evaluate(() => ({
         scrollW: document.documentElement.scrollWidth,
         innerW: window.innerWidth,
