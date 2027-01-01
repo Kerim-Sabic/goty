@@ -183,7 +183,7 @@ const COPY: Record<Locale, MomentCopy> = {
     outOf: '/ 100',
     modes: { daily: 'Daily', endless: 'Endless', duel: 'Duel', war: 'War' },
     games: {
-      nobody: 'Nobody Said That',
+      nobody: 'Oddsea',
       lockpick: 'Lockpick',
       scale: 'To Scale',
       touchdown: 'Touchdown',
@@ -221,7 +221,7 @@ const COPY: Record<Locale, MomentCopy> = {
     outOf: '/ 100',
     modes: { daily: 'Dnevna', endless: 'Bez kraja', duel: 'Dvoboj', war: 'Rat' },
     games: {
-      nobody: 'Niko to nije rekao',
+      nobody: 'Oddsea',
       lockpick: 'Brava',
       scale: 'Po mjeri',
       touchdown: 'Slijetanje',
@@ -259,7 +259,7 @@ const COPY: Record<Locale, MomentCopy> = {
     outOf: '/ 100',
     modes: { daily: 'Dnevna', endless: 'Bez kraja', duel: 'Dvoboj', war: 'Rat' },
     games: {
-      nobody: 'Nitko to nije rekao',
+      nobody: 'Oddsea',
       lockpick: 'Brava',
       scale: 'Po mjeri',
       touchdown: 'Slijetanje',
@@ -297,7 +297,7 @@ const COPY: Record<Locale, MomentCopy> = {
     outOf: '/ 100',
     modes: { daily: 'Дневна', endless: 'Без краја', duel: 'Двобој', war: 'Рат' },
     games: {
-      nobody: 'Нико то није рекао',
+      nobody: 'Oddsea',
       lockpick: 'Брава',
       scale: 'По мери',
       touchdown: 'Слетање',

@@ -23,9 +23,9 @@ function listen(t){
 test('the kitchen reveal changes with the achievement and clears both layers on handover',t=>{
  const {cues,stops,play,tick}=listen(t)
  for(const [guesses,sounds] of [
-   [['spoon'],['good-hit']],
-   [['spoon','air fryer'],['score-tick','level-up']],
-   [['spoon','air fryer','dzezva'],['nobody','great-hit']]
+   [['spoon'],['dive-wake','good-hit']],
+   [['spoon','air fryer'],['dive-wake','level-up']],
+   [['spoon','air fryer','dzezva'],['dive-wake','dive-sonar']]
  ]){
    const start=cues.length
    const stop=playAnswer(outcome(...guesses),false,false,play)
@@ -51,13 +51,13 @@ test('a weaker follow-up, a tie or a timeout keeping an earlier score cannot rep
  assert.deepEqual(cues,Array(3).fill('score-tick'))
 })
 
-test('an early exit stops the crowd immediately and cancels the delayed sound',t=>{
+test('an early exit stops the wake immediately and cancels the delayed sound',t=>{
  const {cues,play,tick,stops}=listen(t)
  const stop=playAnswer(outcome('dzezva'),false,false,play)
  tick(55)
  stop()
  tick(1000)
- assert.deepEqual(cues,['nobody'])
+ assert.deepEqual(cues,['dive-wake'])
  assert.deepEqual(stops,cues)
 })
 
@@ -72,7 +72,7 @@ test('score bands, misses and a still reveal stay distinct, even when audio is o
  playAnswer({...hit,pick:null,score:0},false,false,play)
  playAnswer({...hit,score:93},false,true,play)
  tick(69)
- assert.deepEqual(cues,['miss','nobody'])
+ assert.deepEqual(cues,['miss','score-tick'])
  tick(1)
- assert.deepEqual(cues,['miss','nobody','level-up'])
+ assert.deepEqual(cues,['miss','score-tick','level-up'])
 })

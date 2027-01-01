@@ -2,7 +2,8 @@
 import {readSync} from 'node:fs'
 import {answerKey,knownWords} from '../packages/game-core/answerKnowledge.ts'
 import {decide,DISCOVERY,discoveryCatalog,discoveryOffer} from '../packages/game-core/rare.ts'
-import {fieldCatalog,isField} from '../packages/game-core/fieldLexicon.ts'
+import {fieldCatalog} from '../packages/game-core/fieldLexicon.ts'
+import {fieldBase} from '../packages/game-core/fieldVariant.ts'
 import {readDiscoveryReport} from '../packages/game-core/playEdition.ts'
 
 const fields=new Set(['prompt','text','locale','time','edition','variant'])
@@ -24,9 +25,9 @@ function add(map,key,value){
 // Never build alternative spellings or contextual hints from a later vocabulary.
 const shared=new Map(discoveryCatalog.map(p=>[p.id,p]))
 const indexes=new Map()
-function vocabulary(variant){
- if(indexes.has(variant))return indexes.get(variant)
- const catalog=variant?fieldCatalog(shared,variant):shared
+function vocabulary(field){
+ if(indexes.has(field))return indexes.get(field)
+ const catalog=field?fieldCatalog(shared,field):shared
  const terms=new Map(),parts=new Map()
  for(const p of catalog.values()){
   for(const key of knownWords([p]))add(terms,key,p)
@@ -38,7 +39,7 @@ function vocabulary(variant){
   }
  }
  const index={catalog,terms,parts}
- indexes.set(variant,index)
+ indexes.set(field,index)
  return index
 }
 
@@ -77,9 +78,11 @@ function reviewRow(row,index){
  if(!saved&&!('edition' in row))return skip('unstamped')
  if(!saved&&row.edition!==DISCOVERY)return skip('other-edition')
  const {prompt,variant}=saved??row
- if(variant!==undefined&&!isField(variant))return skip('other-variant')
+ // Oddsea keeps its own stamp for decisions and output, but shares Field 3's index.
+ const field=fieldBase(variant)
+ if(variant!==undefined&&!field)return skip('other-variant')
  const {text,locale}=row
- const {catalog,terms,parts}=vocabulary(variant)
+ const {catalog,terms,parts}=vocabulary(field)
  const target=catalog.get(prompt)
  if(!target)return skip('unknown-prompt')
  // A deliberately narrow subset for sanitized vocabulary fixtures.

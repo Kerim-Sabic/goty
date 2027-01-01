@@ -17,17 +17,17 @@ export function playAnswer(r:NobodyResult,banked:boolean,still:boolean,play:Play
  const moment=answerMoment(r,banked)
  if(moment==='miss')return play('miss',1,1)
  if(moment==='kept')return play('score-tick',.96,.85)
- if(moment==='familiar')return play('good-hit',.96,.71)
- const top=moment==='exceptional',cheer=top||moment==='rare'
- // One contact, then a soft rising sound as the meter settles. Keep the
- // long audience tail behind the bell, and retire both on handover.
- const attack=cheer?play('nobody',top?1.03:1,top?.40:.26):play('score-tick',1.06,.8)
+ // A short burst of bubbles follows the descent. In still mode keep
+ // the confirmation short, with no moving wake or long sonar tail.
+ const top=moment==='exceptional',rare=top||moment==='rare'
+ const attack=play(still?'score-tick':'dive-wake',rare?.95:1.08,rare?.94:.78)
  let finish:ReturnType<Play>
  const timer=setTimeout(()=>{
-   if(top||moment==='better')finish=play('level-up',top?1.1:1,top?.75:.6)
-   else if(moment==='clear')finish=play('good-hit',1.08,.81)
-   else finish=play('great-hit',cheer?1.12:1,cheer?.97:.8)
- },still?70:cheer?230:155)
+   if(top||moment==='better')finish=play('level-up',top?1.1:1,top?.68:.55)
+   else if(rare)finish=play('dive-sonar',1.04,.92)
+   else if(moment==='unusual')finish=play('great-hit',1,.68)
+   else finish=play('good-hit',moment==='clear'?1.11:.96,.66)
+ },still?70:rare?530:370)
  return ()=>{
    clearTimeout(timer)
    attack?.()

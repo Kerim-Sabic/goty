@@ -36,7 +36,7 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
  const compact=w<410||short||large
  // Keep the game name in the status strip, without repeating it on a second
  // line of the button over the front row of tiles.
- const target=compact&&details==='Beat '+score&&land==='Nobody Said That'?'> '+score:details
+ const target=compact&&details==='Beat '+score&&land==='Oddsea'?'> '+score:details
  // On short phones the second line would cover the last Lockpick badge.
  // The capture message already identifies the grove.
  const captureOnly=h<(large?690:640)&&details?.startsWith('Grove captured')
@@ -162,7 +162,7 @@ export function ArenaTop({time,step,points,onExit}:{time:string,step:string,poin
  const {h}=useScreen(),small=h<730
  return <LinearGradient colors={['#701825','#B62725','#F54230']} style={{paddingTop:small?0:12,paddingHorizontal:12,paddingBottom:small?4:11}}>
   <View style={{...spread}}>
-   <Back onPress={onExit}/><T title color={white} size={small?21:24} style={{textShadowOffset:{width:0,height:2},textShadowColor:'#661412'}}>Nobody Said That</T><View style={{width:44}}/>
+   <Back onPress={onExit}/><T title color={white} size={small?21:24} style={{textShadowOffset:{width:0,height:2},textShadowColor:'#661412'}}>Oddsea</T><View style={{width:44}}/>
   </View>
   <View style={{...spread,paddingHorizontal:7}}>
    <T color={white} title size={17}>{step}</T>

@@ -10,10 +10,10 @@ import notes from '../content/nobody/discovery/windows.json'
 import React,{useEffect,useRef,useState} from 'react'
 import {Keyboard,Modal,Platform,Pressable,ScrollView,View} from 'react-native'
 
-import {DISCOVERY,decide,discoveryRoster,weighTries} from '../packages/game-core/rare'
+import {DISCOVERY,decide,discoveryRoster} from '../packages/game-core/rare'
 import {rareCopy} from './rareCopy'
 import {sessionPanel as nobodyPanel,sessionResult as nobodyResult,sessionOffer} from '../packages/game-core/answerSession'
-import {PRIOR_WEIGHT,PROMPT_MS,type NobodyTry,type NobodyMove,type NobodyMoves,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
+import {PRIOR_WEIGHT,PROMPT_MS,type NobodyMove,type NobodyMoves,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
 import type {PlayProps} from './play'
 import {type NobodySuggestion} from '../packages/game-core/nobodyForms'
 import {Arena,AnswerEntry,handText} from './Arena'
@@ -22,7 +22,7 @@ import {center,CTA,fill,gold,Pic,row,spread,T,Tap,useScreen,white} from './ui'
 import {playEffect} from './sound'
 import {playAnswer} from './answerCue'
 import {allowsEncore} from '../packages/game-core/nobodyEncore'
-import {NobodyEncore,encoreCopy,DiscoveryRun,findThree} from './NobodyEncore'
+import {NobodyEncore,encoreCopy} from './NobodyEncore'
 
 type Props=PlayProps<NobodyRound,NobodyMoves>&{localEncore?:boolean}
 const copy={
@@ -134,16 +134,12 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
  const {ids,locale,mode}=round
  const newRules=round.version===DISCOVERY
  const label=rareCopy(locale),stage=showCopy[locale]
- const three=newRules&&round.variant==='field-3'&&mode==='endless'&&ids.length===1&&!progress&&target===undefined
- const trials=useRef<NobodyTry[]>([])
- const [reviewing,review]=useState<false|'bank'|'compare'>(false)
- const [duplicate,repeat]=useState(false)
- const [beat,canBeat]=useState(false)
  const s=newRules?{...copy[locale],try:label.try,about:stage.titleInfo,base:stage.basis,estimate:stage.idea,
-   weight:label.weight,rules:three?stage.rule:label.rules,calm:three?stage.calm:copy[locale].calm,missed:label.more}:copy[locale]
+   weight:label.weight,rules:stage.rule,calm:stage.calm,missed:label.more}:copy[locale]
  const [index,step]=useState(0),[result,reveal]=useState<NobodyResult|null>(null)
+ const [details,setDetails]=useState(false)
  const [canAdvance,allowAdvance]=useState(false)
- const optional=ticketMode==='endless'&&target===undefined&&!progress&&allowsEncore(round,localEncore)
+ const optional=!newRules&&ticketMode==='endless'&&target===undefined&&!progress&&allowsEncore(round,localEncore)
  const [encore,open]=useState(false)
  const [found,remember]=useState<NonNullable<NobodyResult['pick']>>()
  const [text,change]=useState(''),[seconds,showClock]=useState(PROMPT_MS/1000)
@@ -163,22 +159,8 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
 
  function settle(value:NobodyResult,response:string|null,ms:number){
    if(submitted.current)return
-   if(three&&response!==null&&value.pick){
-     if(value.pick&&trials.current.some(a=>nobodyResult(round,0,a.text)?.pick?.qid===value.pick!.qid)){
-       repeat(true);change('');reject('');offered.current=null;propose(null);tap('button');return
-     }
-     const order=[...trials.current,{text:response,ms}]
-     const run=weighTries(round,order)
-     if(!run){missed(response);return}
-     trials.current=order
-     value=run.result
-     canBeat(run.canBeat)
-     answers.current=[run.move]
-     scores.current=[value.score]
-   }else{
-     answers.current.push({id,text:response,ms})
-     scores.current.push(value.score)
-   }
+   answers.current.push({id,text:response,ms})
+   scores.current.push(value.score)
    submitted.current=true
    offered.current=null;propose(null)
    allowAdvance(false)
@@ -187,23 +169,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    reveal(value)
    progress?.(index+1)
  }
- function bank(){
-   if(submitted.current||!trials.current.length)return
-   const run=weighTries(round,trials.current)
-   if(!run)return
-   submitted.current=true
-   offered.current=null;propose(null);allowAdvance(false);review('bank');canBeat(false)
-   Keyboard.dismiss();about(false);noteMatched(false);reveal(run.result)
- }
- function push(){
-   if(!result||!three||!beat||reviewing||!canAdvance||advanced.current)return
-   advanced.current=true;submitted.current=false
-   started.current=Date.now();lost.current=0;sent.current=false
-   change('');reject('');mark(false);repeat(false);about(false);noteMatched(false)
-   showClock(PROMPT_MS/1000);allowAdvance(false);reveal(null)
- }
  function pass(){
-   if(three&&trials.current.length){bank();return}
    settle(nobodyResult(round,index,null)!,null,spent())
  }
  function submit(){
@@ -225,7 +191,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
  }
  function missed(value:string){
    offered.current=null;propose(null)
-   repeat(false);reject(value);change('');mark(false);sent.current=false
+   reject(value);change('');mark(false);sent.current=false
    if(!calm){
      if(!newRules)lost.current+=MISS_MS
      if(remaining()<=0){pass();return}
@@ -249,7 +215,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
  function edit(value:string){
    // Changing the text instead of answering counts as No.
    if(offered.current&&!submitted.current)decline()
-   repeat(false);change(value)
+   change(value)
    if(newRules&&value&&miss){reject('');mark(false)}
  }
  function next(){
@@ -261,7 +227,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    }
    started.current=Date.now();lost.current=0;sent.current=false
    submitted.current=false
-   repeat(false);review(false);step(index+1);showClock(PROMPT_MS/1000);reveal(null)
+   step(index+1);showClock(PROMPT_MS/1000);reveal(null)
    change('');reject('');mark(false);about(false);noteMatched(false)
    offered.current=null;propose(null)
  }
@@ -284,7 +250,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    return ()=>document.removeEventListener('keydown',guard,true)
  },[optional,result])
  useEffect(()=>{
-   if(Platform.OS!=='web'||!result||info||encore)return
+   if(Platform.OS!=='web'||!result||info||encore||details)return
    function continueOnEnter(e:KeyboardEvent){
      if(e.key!=='Enter'||e.repeat||e.isComposing||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return
      // Focused buttons and the answer input handle their own key events.
@@ -294,7 +260,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    }
    document.addEventListener('keydown',continueOnEnter)
    return ()=>document.removeEventListener('keydown',continueOnEnter)
- },[result,info,index,encore,canAdvance])
+ },[result,info,index,encore,canAdvance,details])
  useEffect(()=>{
    advanced.current=false
    if(calm||result)return
@@ -309,9 +275,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
 
  useEffect(()=>{
    if(!result)return
-   // Only a new reveal can play. Opening the comparison leaves the
-   // current response alone. Banking after a timeout has no new answer.
-   if(newRules)return playAnswer(result,reviewing==='bank',calm||reduced,playEffect)
+   if(newRules)return playAnswer(result,false,calm||reduced,playEffect)
    // The crowd belongs to this answer. Next may lead straight into a
    // private handover before the stadium recording has finished.
    if(!result.pick)return playEffect('miss',1,1)
@@ -345,11 +309,8 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    {offer.length>1?offer.map((o,i)=>choice(o,o.name,s.yesLabel(o.name),'pick-'+i,i===0))
      :[choice(offer[0],s.yes,s.yesLabel(offer[0].name),'yes',true),choice(offer[0],s.no,s.noLabel,'no',false)]}
  </View>:undefined
- const duplicateHint=duplicate?<View style={{flex:1}} accessibilityLiveRegion="polite" aria-live="polite">
-   <T testID="nobody-retry-hint" color="#FFDB94" verbatim size={15}>{stage.same}</T>
- </View>:null
  const direction=newRules&&miss?answerFeedback(round,index,miss):undefined
- const feedback=ask??duplicateHint??(!!miss&&!result?<View accessibilityLiveRegion="polite" aria-live="polite" style={{...row,gap:7,flex:1}}>
+ const feedback=ask??(!!miss&&!result?<View accessibilityLiveRegion="polite" aria-live="polite" style={{...row,gap:7,flex:1}}>
    <T testID="nobody-retry-hint" color="#FFC5B7" verbatim size={15} lines={3} style={{flexShrink:1}}>{flagged?s.flagged:newRules&&decide(id,miss,locale,round.variant).kind==='ambiguous'?label.ambiguous:direction??s.try+(calm||newRules?'':w<355||w>=550?'\n−2s':' −2s')}</T>
    {flag}
  </View>:undefined)
@@ -358,20 +319,14 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    const identity=qid?discoveryRoster(id,round.variant).find(a=>a.qid===qid):undefined
    const detail=qid?localNotes.find(a=>a.qid===qid)??highlights.find(a=>a.qid===qid)??spotlight.find(a=>a.qid===qid)??regional.find(a=>a.qid===qid):undefined
    const field=detail??(identity?.note?undefined:notes.find(n=>n.id===id)??challenge.find(c=>c.id===id)?.field)
-   const banked=!result&&trials.current.length?weighTries(round,trials.current)?.result.pick:undefined
    return <>
-    <Showtime key={[id,trials.current.length,result?'reply':'prompt'].join('/')} locale={locale} id={id} mode={s[mode]}
+    <Showtime details={details} setDetails={setDetails} locale={locale} id={id} mode={s[mode]} depth={scores.current.reduce((a,b)=>a+b,0)}
       question={panel.question} index={index} total={ids.length} points={average} seconds={seconds}
-      result={result} matched={matched&&(!result?.tried||qid===result.tried.at(-1)?.qid)} three={three}
-      tries={trials.current.length} bank={banked??undefined} reviewing={reviewing} canBeat={beat}
-      canAdvance={canAdvance} higher={result?.pick?panel.picks.filter(x=>x.hands<result.pick!.hands).length:0}
-      exit={exit} info={()=>{Keyboard.dismiss();about(true)}} compare={()=>review('compare')}
-      beat={push} keep={bank} finish={next} nextLabel={index===ids.length-1?s.done:s.next}
-      extra={optional?()=>open(true):undefined} extraLabel={findThree(locale)}
+      result={result} matched={matched} canAdvance={canAdvance}
+      exit={exit} info={()=>{Keyboard.dismiss();about(true)}} finish={next} nextLabel={index===ids.length-1?s.done:s.next}
       text={text} edit={edit} submit={submit} placeholder={s.answer} choosing={!!offer} pass={pass}
       feedback={feedback} dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
       field={field} note={identity?.note?.[locale]}/>
-    {optional&&result&&<DiscoveryRun round={round} first={result} open={encore} close={()=>open(false)}/>}
     {info&&<About strings={s} sample={panel.sample} cutoff={round.snapshot?.cutoffMs} clock={!calm&&!result?time(seconds):undefined} close={()=>about(false)}/>}
    </>
  }

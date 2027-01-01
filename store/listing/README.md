@@ -64,7 +64,7 @@ The app itself ships en, bs, hr and sr (`src/Arcade.tsx`), independent of store 
 | Optional sign-in | email address, account id | Supabase Auth | one-time email code, no password, no third-party login |
 | Optional cloud save | progress, wardrobe, settings | Supabase (`personal_saves`) | written when the player backs up. Android backup is disabled |
 | Online play | rounds, moves, scores, times, room seats | Supabase (`play_*`, `friend_*`) | needs sign-in. Local in-memory host only today |
-| Nobody Said That answers | accepted answer id per prompt, counts per prompt | Supabase (`play_answers`, `play_snapshots`) | counts carry no player id |
+| Oddsea answers | accepted answer id per prompt, counts per prompt | Supabase (`play_answers`, `play_snapshots`) | counts carry no player id |
 | Answer reports | text typed by the player, 64 characters at most | Supabase (`play_reports`) | the privacy page asks players to avoid personal details |
 | Purchases | account id as app user id, purchase history, price, currency, storefront country | store, RevenueCat, Supabase (`sale_events`, `store_snapshots`, `monthly_wardrobe`) | needs sign-in. Held back from copy |
 | Analytics | opt-in log, 500 events at most | device only, no network | docs/analytics.md |

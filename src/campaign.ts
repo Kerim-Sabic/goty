@@ -105,8 +105,10 @@ export function conclude(j:Journey,r:Finished,pending?:Pending,day=utcDate(),now
 }
 // The same prompt can have a different answer roster in regional Endless.
 export function disputeDetails(ticket:Ticket,prompt:string,text:string){
+ // Quick dip's "day" travels with the display and history. The ticket
+ // authority issued the base roster, so the report must name that roster.
  return {prompt,text,locale:ticket.locale,...(ticket.edition?{edition:ticket.edition}:{}),
-  ...(ticket.edition==='discovery-1'&&ticket.variant?{variant:ticket.variant}:{})}
+  ...(ticket.edition==='discovery-1'&&ticket.variant&&ticket.variant!=='day'?{variant:ticket.variant}:{})}
 }
 export function dispute(ticket:Ticket,prompt:string,text:string){
  if(ticket.id!=='nobody')return

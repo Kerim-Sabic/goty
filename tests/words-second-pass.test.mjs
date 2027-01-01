@@ -1,4 +1,4 @@
-// Second pass on the word games. In Nobody Said That a rare answer is worth the most, so an
+// Second pass on the word games. In Oddsea a rare answer is worth the most, so an
 // answer that belongs to a sister question must never be read as a misspelling of a rare one here.
 import test from 'node:test'
 import assert from 'node:assert/strict'

@@ -176,7 +176,7 @@ await onEachStore(test, it => {
     for (const game of ids) {
       let t = (await ann(begin(game))).ticket
       while (game === 'perfect' && !hasWatch(t)) t = (await ann(begin(game))).ticket
-      // Calm play of Nobody Said That has no prompt clock and reports no thinking time.
+      // Calm play of Oddsea has no prompt clock and reports no thinking time.
       const moves = game === 'nobody' ? solve(t, 0) : solve(t), floor = fastest[game]
       assert.equal(registry[game].floor(moves), floor, game)
       s.clock.tick(floor - 1)
@@ -197,7 +197,7 @@ await onEachStore(test, it => {
     s.clock.tick(5001)
     const done = await ann(send(t, moves))
     assert.deepEqual([done.score, done.elapsedMs, done.daily, done.repeat], [100, 1600, {day: '2026-12-31', streak: 1}, undefined])
-    // That holds for moves with no floor of their own: a Calm round of Nobody Said That in which every prompt was passed.
+    // That holds for moves with no floor of their own: a Calm round of Oddsea in which every prompt was passed.
     const n = (await ann(begin('nobody'))).ticket, passes = {answers: roundOf(n).ids.map(id => ({id, text: null, ms: 0}))}
     assert.equal(registry.nobody.floor(passes), 0)
     s.clock.tick(-1)
@@ -207,7 +207,7 @@ await onEachStore(test, it => {
     assert.deepEqual([none.ok, none.score, none.elapsedMs], [true, 0, 0])
   }, real)
 
-  it('holds Nobody Said That to twenty seconds a prompt and to the time that has really passed', async s => {
+  it('holds Oddsea to twenty seconds a prompt and to the time that has really passed', async s => {
     const ann = s.as(u.ann), bob = s.as(u.bob), cy = s.as(u.cy)
     const t = (await ann(begin('nobody', 'daily'))).ticket
     assert.equal(roundOf(t).ids.length, 5)

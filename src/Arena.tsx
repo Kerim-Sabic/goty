@@ -27,10 +27,10 @@ function SplitBar({hands,shown}:{hands:number,shown:number}){
 }
 
 const words={
- en:{title:'Nobody Said That',back:'Back',calm:'Calm',hint:'Fewer hands, more points',info:'How the estimate works',estimate:'Estimate',zero:'Nobody!',timeout:'Time’s up',skip:'Passed',hand:'hand',hands:'hands'},
- bs:{title:'Niko to nije rekao',back:'Nazad',calm:'Bez sata',hint:'Manje ruku, više bodova',info:'Kako radi procjena',estimate:'Procjena',zero:'Niko!',timeout:'Vrijeme je isteklo',skip:'Preskočeno',hand:'ruka',hands:'ruku'},
- hr:{title:'Nitko to nije rekao',back:'Natrag',calm:'Bez sata',hint:'Manje ruku, više bodova',info:'Kako radi procjena',estimate:'Procjena',zero:'Nitko!',timeout:'Vrijeme je isteklo',skip:'Preskočeno',hand:'ruka',hands:'ruku'},
- sr:{title:'Нико то није рекао',back:'Назад',calm:'Без сата',hint:'Мање руку, више поена',info:'Како ради процена',estimate:'Процена',zero:'Нико!',timeout:'Време је истекло',skip:'Прескочено',hand:'рука',hands:'руку'}
+ en:{title:'Oddsea',back:'Back',calm:'Calm',hint:'Fewer hands, more points',info:'How the estimate works',estimate:'Estimate',zero:'Nobody!',timeout:'Time’s up',skip:'Passed',hand:'hand',hands:'hands'},
+ bs:{title:'Oddsea',back:'Nazad',calm:'Bez sata',hint:'Manje ruku, više bodova',info:'Kako radi procjena',estimate:'Procjena',zero:'Niko!',timeout:'Vrijeme je isteklo',skip:'Preskočeno',hand:'ruka',hands:'ruku'},
+ hr:{title:'Oddsea',back:'Natrag',calm:'Bez sata',hint:'Manje ruku, više bodova',info:'Kako radi procjena',estimate:'Procjena',zero:'Nitko!',timeout:'Vrijeme je isteklo',skip:'Preskočeno',hand:'ruka',hands:'ruku'},
+ sr:{title:'Oddsea',back:'Назад',calm:'Без сата',hint:'Мање руку, више поена',info:'Како ради процена',estimate:'Процена',zero:'Нико!',timeout:'Време је истекло',skip:'Прескочено',hand:'рука',hands:'руку'}
 }
 export function handText(n:number,locale:Locale){
  const l=words[locale],last=n%10

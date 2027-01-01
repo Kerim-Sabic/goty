@@ -81,7 +81,7 @@ export function Gate({query}:{query:URLSearchParams}){
  const siege=page==='siege'
  const scene=siege?'siege/battle':'grandstand/day'
  const stageW=Math.min(w,Math.max(200,(h-(siege?363:372))/.9))
- const hd=siege?'Siege':'Nobody Said That'
+ const hd=siege?'Siege':'Oddsea'
  const bar=(label:string,value:number,color:string,reverse=false)=><View style={{width:'31%',gap:6}}>
   <View style={{...spread,flexDirection:reverse?'row-reverse':'row'}}>
    <T title size={16} color={text}>{label}</T><T title size={24} color={text}>{value}</T>

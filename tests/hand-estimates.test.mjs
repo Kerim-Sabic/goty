@@ -1,4 +1,4 @@
-// What a Nobody Said That hand means, measured on shipped prompts, core, registry and the
+// What a Oddsea hand means, measured on shipped prompts, core, registry and the
 // in-memory store. Prints aggregates only: no answer text, names or player data.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

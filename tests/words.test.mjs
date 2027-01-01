@@ -18,7 +18,7 @@ function check(text){
    assert.doesNotMatch(value,/undefined|null|NaN|\uFFFD/)
    assert.equal(translate(locale,value),value,'double translation of '+text)
    if(locale==='sr'){
-     const localized=value.replace(/\b(?:Witlands|Plus|Cloudbreak|Emberfall|Frostveil|Sunken Crown|Celestial|CELESTIAL|Deluxe|XP|bot-\d+)\b/g,'')
+     const localized=value.replace(/\b(?:Witlands|Oddsea|Plus|Cloudbreak|Emberfall|Frostveil|Sunken Crown|Celestial|CELESTIAL|Deluxe|XP|bot-\d+)\b/g,'')
      assert.doesNotMatch(localized,/[a-zA-Zčćđšž]/i,text)
    }
  }
@@ -38,9 +38,15 @@ test('all shared labels have four definite forms and Serbian uses Cyrillic',()=>
  }
  assert.ok(unique.size>=280)
  assert.equal(translate('sr','TO SCALE'),'У РАЗМЕРИ')
- assert.equal(translate('bs','Nobody Said That'),'Niko to nije rekao')
- assert.equal(translate('hr','Nobody Said That'),'Nitko to nije rekao')
- assert.equal(translate('sr','Nobody Said That'),'Нико то није рекао')
+ // Oddsea is a brand name: the same Latin spelling in every locale, like Witlands.
+ for(const locale of ['en',...languages]){
+   assert.equal(translate(locale,'Oddsea'),'Oddsea')
+   assert.equal(translate(locale,'ODDSEA'),'ODDSEA')
+ }
+ assert.deepEqual(games.find(g=>g[0]==='Oddsea'),['Oddsea','Oddsea','Oddsea','Oddsea'])
+ assert.equal(translate('bs','Play Oddsea'),'Igraj · Oddsea')
+ assert.equal(translate('sr','Play Oddsea'),'Играј · Oddsea')
+ assert.ok(!games.some(g=>g.includes('Nobody Said That')),'the old title is gone')
 })
 
 test('every scale item has a prompt, ruler, hint, axis and measurement',()=>{

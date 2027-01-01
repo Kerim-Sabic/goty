@@ -4,7 +4,7 @@ import {ScaleSequence} from './ScaleSequence'
 import {wordEdition,spacedWord} from '../packages/game-core/wordEdition'
 import {instinctScores,instruments,type Instrument} from '../packages/game-core/instinct'
 import {InstinctStudio} from './Instinct'
-import {freshField} from '../packages/game-core/fieldVariant'
+import {freshDive} from '../packages/game-core/fieldVariant'
 import {freshEdition,localSchedule,localScaleSchedule} from '../packages/game-core/currentPlay'
 import {spacedDiscovery,discoveryIds} from '../packages/game-core/rare'
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
@@ -725,7 +725,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    ['lockpick','line','touchdown','nobody','top','perfect','lasso','scale'].includes(ticket.id))
  const split=sideControls||wide&&(page==='Map'||page==='Play'||page==='Results'||page==='Verify'||
    page==='Crew'||page==='Capital'||page==='Hero'||page==='Treasure'||page==='PetalWardrobe'||page==='Settings'||page==='Pass'||page==='Shop'||page.startsWith('Shop/'))
- const w=split?Math.min(width,990):screen.w
+ const ocean=page==='Session'&&ticket?.id==='nobody'&&ticket.edition==='discovery-1'
+ const w=ocean?width:split?Math.min(width,990):screen.w
  // Leave visual-viewport resizing to the text entry game. Other portrait
  // boards on a shallow window can scroll instead of hiding their controls.
  const compact=Platform.OS==='web'&&screen.h<530&&!(page==='Session'&&ticket?.id==='nobody')
@@ -853,13 +854,14 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const listen=Linking.addEventListener('url',e=>open(e.url))
    return ()=>{mounted=false;listen.remove()}
  },[])
+ function offlineNow(){return Platform.OS==='web'&&typeof navigator!=='undefined'&&navigator.onLine===false}
  function launch(id:GameId,mode:Mode,variant?:string,fresh=false,level:Difficulty='easy'){
    if(mode==='war'){go('War');prefer(id);return}
    variant=mode==='endless'?replayVariant(id,variant):undefined
    if(settings.calm&&['line','perfect','lasso'].includes(id)&&mode==='endless')variant='calm'
    // A prior hello can outlive the connection. Never spend the transport
    // deadline waiting for an unranked practice round while offline.
-   const offline=Platform.OS==='web'&&typeof navigator!=='undefined'&&navigator.onLine===false
+   const offline=offlineNow()
    // Send the new draw only when the issuer has advertised it. Cached
    // challenges and previous Daily settlements bypass fresh launches.
    if(id==='perfect'&&mode==='endless'){
@@ -867,12 +869,12 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(range==='range-2'||range==='range-1')variant=variant==='calm'?range+'-calm':range
    }
    if(id==='nobody'&&mode==='endless'&&!variant){
-     const field=freshField(!net.hello||!net.connected||offline?undefined:net.hello)
+     const field=freshDive(!net.hello||!net.connected||offline?undefined:net.hello)
      if(field)variant=field
    }
    const recent=id==='scale'&&mode==='endless'&&!variant?recentMeasures(save.history):
      id==='nobody'&&mode==='endless'?save.history.filter(h=>h.mode==='endless'&&h.game===id&&h.edition==='discovery-1')
-     .slice(0,20).map(h=>discoveryIds({seed:h.seed,difficulty:h.difficulty??'easy',locale:save.locale,mode:'endless'})[0]):
+     .slice(0,20).flatMap(h=>[...discoveryIds({seed:h.seed,difficulty:h.difficulty??'easy',locale:save.locale,mode:'endless',variant:h.variant})].reverse()).slice(0,20):
      id==='lockpick'&&mode==='endless'&&!variant?save.history.filter(h=>h.mode==='endless'&&h.edition==='words-1'&&h.game===id&&h.locale===save.locale&&!h.variant)
      .slice(0,20).map(h=>wordEdition.generate(h.seed,h.difficulty??'easy',save.locale).secrets[0]).reverse():mode==='endless'?returnHints(id,save.locale,save.history):undefined
    if(net.hello&&(mode!=='endless'||net.connected&&!offline)){
@@ -898,7 +900,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const seed=mode==='daily'?dailySeed(id,day):seedFor(Date.now(),nonce,id)
    const localTicket:Ticket={id,mode,variant,...(edition?{edition}:scaleRev?{scaleRev}:{}),locale:save.locale,day:mode==='daily'?day:undefined,difficulty:mode==='endless'?level:'medium',
     seed:recent&&id==='scale'?nextMeasure(seed,level,save.locale,recent):
-     recent&&id==='lockpick'?spacedWord(seed,level,save.locale,recent).seed:recent&&id==='nobody'?spacedDiscovery(seed,level,save.locale,recent):recent&&edition?pickReturnSeed(id,seed,level,save.locale,recent,variant):!edition&&fresh&&mode==='endless'?spaceEndless(id,save.locale,seed,variant):seed}
+     recent&&id==='lockpick'?spacedWord(seed,level,save.locale,recent).seed:recent&&id==='nobody'?spacedDiscovery(seed,level,save.locale,recent,variant):recent&&edition?pickReturnSeed(id,seed,level,save.locale,recent,variant):!edition&&fresh&&mode==='endless'?spaceEndless(id,save.locale,seed,variant):seed}
    comparisonSource.current=(id==='top'||id==='nobody')&&mode==='endless'&&(fresh||page==='Results')?localTicket:undefined
    session(localTicket)
  }
@@ -1213,7 +1215,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='LockpickStudy'&&firstLock.current)return <LockpickStudy first={firstLock.current} draw={practiceDecks.opening} onExit={()=>go('Play')}/>
   if(page==='LassoWorkshop')return <LassoWorkshop seed={workshopSeed.current} draw={practiceDecks.workshop} onExit={()=>go('Play')}/>
   if(page==='Discovery')return <Discovery seed={discoverySeed.current} onExit={()=>go('Play')}/>
-  if(page==='Play')return <Play {...hub} pipShow={freshField(!net.connected||!net.hello?undefined:net.hello)==='field-3'} nestedBack={nestedBack} restoreOptions={returnPractice.current?.options&&practiceKeyboard.current} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
+  if(page==='Play')return <Play {...hub} diving={freshDive(!net.connected||!net.hello||offlineNow()?undefined:net.hello)==='dive-1'} nestedBack={nestedBack} restoreOptions={returnPractice.current?.options&&practiceKeyboard.current} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
       initialAlt={returnPractice.current?.alt} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v,difficulty)=>launch(id,mode,v,true,difficulty)}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>

@@ -170,7 +170,7 @@ export function GuessMine({owner,close}:{owner:FriendOwner,close:()=>void}){
     step.page==='review'?<Answers review={step.review} layout={layout}/>:undefined
  return <View testID={'friend-'+page} style={{flex:1,backgroundColor:'#0B1F39'}}>
    <View pointerEvents="none" style={{...fill,overflow:'hidden',alignItems:'center'}}>
-     <Pic name="grandstand/arena" size={scene} style={{height:scene*1.5,top:wide?-w*.46:46-.116*scene}}/>
+     <Pic name="dive/reef" size={scene} style={{height:scene*1.5,top:wide?-w*.46:46-.116*scene}}/>
      <LinearGradient colors={['#06162BF0','#07182D70','#06162BC4','#07162CF5']} locations={[0,.19,.55,1]} style={fill}/>
    </View>
    {wide?<View style={{flex:1,flexDirection:'row',gap:12,paddingHorizontal:10}}>

@@ -9,7 +9,7 @@ import {VaultMark} from './ResourceMark'
 import {useTimeline} from './Motion'
 
 export const gameProps:Record<GameId,string>={
- nobody:'icons/hand',lockpick:'games/locked',scale:'scale/cat',touchdown:'games/parachute',
+ nobody:'dive/sub',lockpick:'games/locked',scale:'scale/cat',touchdown:'games/parachute',
  lasso:'games/rope',line:'games/chalk',perfect:'games/stopwatch',top:'games/scales'
 }
 
@@ -18,6 +18,7 @@ export const gameProps:Record<GameId,string>={
 const miniatures={nobody:0,scale:1,touchdown:2,lasso:3,line:4,perfect:5,top:6,respect:7,wow:8}
 export function Miniature({game,size}:{game:GameId|'respect'|'wow',size:number}){
  const [failed,fail]=useState(false),[ready,show]=useState(false)
+ if(game==='nobody')return <Pic name="dive/sub" size={size}/>
  if(game==='lockpick')return <VaultMark size={size}/>
  if(failed)return <Pic name={game==='respect'||game==='wow'?'icons/hand':gameProps[game]} size={size}/>
  return <Cell name="games/miniatures" size={size} columns={3} rows={3} index={miniatures[game]}

@@ -1,4 +1,4 @@
-// Rounds, the daily, Nobody Said That snapshots and answer reports, on every store.
+// Rounds, the daily, Oddsea snapshots and answer reports, on every store.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {dailySeed} from '../packages/game-core/common.ts'
@@ -150,7 +150,7 @@ await onEachStore(test, it => {
     assert.ok(done.score > 0)
   }, {registry})
 
-  it('scores Nobody Said That against answers frozen at UTC midnight', async s => {
+  it('scores Oddsea against answers frozen at UTC midnight', async s => {
     const history = []
     // One endless easy round: a single prompt, answered with the k-th least popular pick.
     const answer = async (name, k, locale = 'en') => {

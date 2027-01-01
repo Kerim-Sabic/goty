@@ -5,7 +5,7 @@ export type Phrase=readonly [english:string,bs:string,hr:string,sr:string]
 
 export const games:Phrase[]=[
  ['To Scale','U mjerilu','U mjerilu','У размери'],
- ['Nobody Said That','Niko to nije rekao','Nitko to nije rekao','Нико то није рекао'],
+ ['Oddsea','Oddsea','Oddsea','Oddsea'],
  ['Lockpick','Brava','Brava','Брава'],
  ['One Line','Jedna linija','Jedna crta','Једна линија'],
  ['Touchdown','Touchdown','Touchdown','Тачдаун'],

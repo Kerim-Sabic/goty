@@ -38,7 +38,11 @@ const cheers:Record<string,number[]>={
  'ridge-2':[require('../assets/ridge/ridge-2-0.mp3'),require('../assets/ridge/ridge-2-1.mp3')],
  'ridge-3':[require('../assets/ridge/ridge-3-0.mp3'),require('../assets/ridge/ridge-3-1.mp3')],
 }
-const bank={...effects,...contact,...cheers}
+const ocean:Record<string,number[]>={
+ 'dive-sonar':[require('../assets/dive/ping.mp3')],
+ 'dive-wake':[require('../assets/dive/plunge-0.mp3'),require('../assets/dive/plunge-1.mp3'),require('../assets/dive/plunge-2.mp3')]
+}
+const bank={...effects,...contact,...cheers,...ocean}
 const web=Platform.OS==='web'
 const media=new Map<number,HTMLAudioElement>()
 const native=new Map<number,AudioPlayer>()
@@ -52,8 +56,8 @@ let ambienceGain=1, effectGain=.74
 const picked:Record<string,number>={}
 const firstTake=new Map<string,number>()
 const last:Record<string,number>={}
-const levels:Record<string,number>={...contactGain,'rope-circle':.14,'rope-tightens':.55,'rope-breaks':.55,'line-draws':.28,button:.57,back:.61,stretching:.28,'score-tick':.28,'score-lands':.69,'hand-raised':.30,'many-hands':.31,nobody:.58,'camera-out':.47,'camera-dive':.53,'territory-ripple':.42,'hex-flips':.78,'dial-turn':.42,'dial-locks':.53,'object-lands':.86,'siege-drums':.31,'good-hit':.69,'great-hit':.76}
-const cooldowns:Record<string,number>={'rope-knot':52,'nav-map':70,'nav-play':70,'nav-crew':150,'nav-hero':70,'rail-tick':110,'pip-paw':80,'pip-curious':5000,'water-step':70,'water-gate':90,'water-float':360,'bridge-seat':250,button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
+const levels:Record<string,number>={...contactGain,'dive-sonar':.30,'dive-wake':.53,'rope-circle':.14,'rope-tightens':.55,'rope-breaks':.55,'line-draws':.28,button:.57,back:.61,stretching:.28,'score-tick':.28,'score-lands':.69,'hand-raised':.30,'many-hands':.31,nobody:.58,'camera-out':.47,'camera-dive':.53,'territory-ripple':.42,'hex-flips':.78,'dial-turn':.42,'dial-locks':.53,'object-lands':.86,'siege-drums':.31,'good-hit':.69,'great-hit':.76}
+const cooldowns:Record<string,number>={'dive-sonar':320,'rope-knot':52,'nav-map':70,'nav-play':70,'nav-crew':150,'nav-hero':70,'rail-tick':110,'pip-paw':80,'pip-curious':5000,'water-step':70,'water-gate':90,'water-float':360,'bridge-seat':250,button:65,stretching:150,'score-tick':70,'score-lands':320,'hand-raised':100,'territory-ripple':30,'dial-turn':66,'dial-locks':75}
 export function mix(effects:number,ambience:number){
   effectGain=Math.min(1,Math.max(0,effects))
   const level=Math.min(1,Math.max(0,ambience))
@@ -262,7 +266,7 @@ function play(name:string,rate:number,loop=false,step?:number,strength=1){
  const base=cheers[name]?0.33:name==='rail-tick'&&since<=180?.14:paw?.level??levels[name]??(loop?.56:.87)
  const volume=base*(loop?ambienceGain:effectGain*strength)
  const slot=name.startsWith('nav-')?'navigation':name.startsWith('key-')||name==='back'?'interface':name
- const repeat=!loop&&/^(rope-knot|rope-circle|line-draws|dial-turn|rail-tick|stretching|score-tick|button|territory-ripple|camera-dive|navigation|interface|pip-paw|water-step)$/.test(slot)
+ const repeat=!loop&&/^(rope-knot|rope-circle|line-draws|dial-turn|rail-tick|stretching|score-tick|button|territory-ripple|camera-dive|navigation|interface|pip-paw|water-step|dive-sonar|dive-wake)$/.test(slot)
  // A completed stroke cannot continue under the next result. The keyed
  // callback fades a live Web Audio voice and cancels a pending decode.
  if(name==='rope-tightens')keyed.get('rope-circle')?.()
@@ -422,7 +426,7 @@ function impact(name:string){
    if(!web)void haptics.selectionAsync().catch(()=>{})
    return
  }
- const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','bridge-seat','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','key-primary','key-review','key-clasp','key-social','dial-turn','rope-knot','rail-tick','dial-locks','water-gate','water-float'].includes(name)?'Light':null
+ const weight=['hex-flips','score-lands','wall-falls'].includes(name)?'Heavy':['object-lands','bridge-seat','wall-hit','good-hit','great-hit','shield','rope-tightens'].includes(name)?'Medium':['button','back','key-primary','key-review','key-clasp','key-social','dial-turn','rope-knot','rail-tick','dial-locks','water-gate','water-float','dive-wake'].includes(name)?'Light':null
  if(weight)lastHaptic=now
  if(name==='wall-falls'&&Platform.OS==='android')Vibration.vibrate(42)
  else if(weight)void haptics.impactAsync(haptics.ImpactFeedbackStyle[weight]).catch(()=>{})

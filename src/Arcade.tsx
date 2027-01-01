@@ -40,7 +40,7 @@ import {fx} from './sound'
 import {art} from './art'
 import {translate} from './words'
 
-export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
+export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Oddsea',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
 export type Ticket={edition?:PlayEdition,lassoBoard?:string,issuedAt?:number,expiresAt?:number,incompatible?:boolean,dailyRev?:'almanac-1',scaleRev?:ScaleRev,key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={

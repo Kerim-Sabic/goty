@@ -15,7 +15,7 @@ import {lockpick,lockpickAlphabet} from '../packages/game-core/lockpick.ts'
 import {scale} from '../packages/game-core/scale.ts'
 import {scalePractice} from '../packages/game-core/scalePresentation.ts'
 
-const titles={nobody:'Nobody Said That',lockpick:'Lockpick',scale:'To Scale',touchdown:'Touchdown',
+const titles={nobody:'Oddsea',lockpick:'Lockpick',scale:'To Scale',touchdown:'Touchdown',
   lasso:'Lasso',line:'One Line',perfect:'Perfect',top:'Top That'}
 const locales=['en','bs','hr','sr']
 const {start,end}=seasonDates(Date.UTC(2027,0,1))

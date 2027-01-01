@@ -1,6 +1,7 @@
 import {showCopy} from './showCopy'
-import {DiscoveryRun,findThree} from './NobodyEncore'
-import {discoveryRecap} from '../packages/game-core/rare'
+import {isDive} from '../packages/game-core/fieldVariant'
+import type {NobodyMove} from '../packages/game-core/nobody'
+import {discoveryResult} from '../packages/game-core/rare'
 import {ArcadeChoices} from './ArcadeChoices'
 import {atlasPlace,isAtlasRound} from '../packages/game-core/atlasEdition'
 import {instruments} from '../packages/game-core/instinct'
@@ -71,14 +72,14 @@ function GamePreview({game,world,edge,portrait,interruption,host}:{host?:boolean
  }}>
    {edge(-1)}
    <View style={{...fill,...center,paddingBottom:5,opacity:interruption?.32:1}} pointerEvents="none">
-     {size>0&&(host?<Pic name="grandstand/host" size={size} fit="cover" style={{height:size*.85,borderRadius:size*.2}}/>:<ArcadeDisplay game={game} size={size} world={world}/>)}
+     {size>0&&(host?<Pic name="dive/sub" size={size} fit="contain" style={{height:size*.78}}/>:<ArcadeDisplay game={game} size={size} world={world}/>)}
    </View>
    {interruption&&<View pointerEvents="box-none" style={{...fill,...center,left:47,right:47}}>{interruption}</View>}
    {edge(1)}
  </View>
 }
 
-export function Play({pipShow,save,set,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt,interruption,nestedBack,restoreOptions}:Hub&{pipShow?:boolean,nestedBack?:React.MutableRefObject<(()=>void)|undefined>,restoreOptions?:boolean,interruption?:React.ReactNode,practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
+export function Play({diving,save,set,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt,interruption,nestedBack,restoreOptions}:Hub&{diving?:boolean,nestedBack?:React.MutableRefObject<(()=>void)|undefined>,restoreOptions?:boolean,interruption?:React.ReactNode,practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
  const [chosen,pick]=useState(initial)
  const [catalogue,browse]=useState(!!restoreOptions)
  useLayoutEffect(()=>{
@@ -162,9 +163,9 @@ export function Play({pipShow,save,set,go,launch,initial,live,status,friends,res
  const recovery=resume&&<Tap testID="resume-finish" face="blue" label="Check last round" onPress={resume} style={{...center,minHeight:48}}>
        <T color={accent} size={17}>Check last round</T>
      </Tap>
- const show=pipShow&&chosen==='nobody'&&mode==='endless'
- const versionName=show&&!alt?showCopy[save.locale].three:translate(save.locale,alt?'Day stadium':'Night stadium')
- const instruction=show&&!alt?showCopy[save.locale].start:chosen==='perfect'?instinctRule(save.locale,mode==='daily'&&!done||mode==='war'):mode==='endless'&&chosen==='lockpick'&&alt?'Open four locks in nine turns.':rule[chosen]
+ const show=diving&&chosen==='nobody'&&mode==='endless'
+ const versionName=show?(alt?showCopy[save.locale].short:showCopy[save.locale].dive):translate(save.locale,alt?'Day stadium':'Night stadium')
+ const instruction=chosen==='nobody'?showCopy[save.locale][show&&!alt?'start':'goal']:chosen==='perfect'?instinctRule(save.locale,mode==='daily'&&!done||mode==='war'):mode==='endless'&&chosen==='lockpick'&&alt?'Open four locks in nine turns.':rule[chosen]
  // Keep one- and two-line instructions on a shared baseline across the picker.
  const lineHeight=wide?h<280?19:23:compact?large?22:19:large?25:21
  const picks=<ScrollView horizontal ref={strip} scrollEnabled={overflow} showsHorizontalScrollIndicator={false}
@@ -276,7 +277,7 @@ export function Play({pipShow,save,set,go,launch,initial,live,status,friends,res
      <View style={{flex:1,flexDirection:'row'}}>
        <View style={{flex:1,justifyContent:'space-evenly',paddingHorizontal:4,paddingVertical:3}}>
          <View testID="play-title">{options}</View>
-         {resume?recovery:<GamePreview host={show&&!alt} game={chosen} world={save.world} interruption={interruption} edge={edge}/>}
+         {resume?recovery:<GamePreview host={chosen==='nobody'} game={chosen} world={save.world} interruption={interruption} edge={edge}/>}
          {resume&&interruption?interruption:<View style={{...center,minHeight:lineHeight*(w<655&&large?3:2)}}><T testID="play-rule" color={ivory} size={h<280?15:17} style={{lineHeight,textShadowColor:ink,textShadowRadius:4}}>{instruction}</T></View>}
        </View>
        <View style={{width:panel,paddingHorizontal:h<280?6:12,justifyContent:'space-evenly',backgroundColor:'#101E39F5'}}>
@@ -297,7 +298,7 @@ export function Play({pipShow,save,set,go,launch,initial,live,status,friends,res
    </View>
    <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:10,gap:compact?1:short?3:6,paddingBottom:5}}>
      {recovery}
-     <GamePreview host={show&&!alt} game={chosen} world={save.world} interruption={interruption} edge={edge} portrait={w}/>
+     <GamePreview host={chosen==='nobody'} game={chosen} world={save.world} interruption={interruption} edge={edge} portrait={w}/>
      <View style={{...center,gap:compact?2:5}}>
       <T testID="play-title" title size={chosen==='nobody'?Math.min(35,w*(large?.078:.085)):compact?28:36} color={ivory} style={{lineHeight:compact?large?40:35:large?51:44,textShadowColor:navy,textShadowRadius:5}}>{chosen==='perfect'?'Instinct':titles[chosen]}</T>
       {!compact&&(tip?<T testID="variety-tip" verbatim size={15} color={accent}>{tip.label}</T>:
@@ -319,12 +320,6 @@ export function Play({pipShow,save,set,go,launch,initial,live,status,friends,res
 export function Results({save,go,result,again,share,train,friend,plotAction,unlocked=[]}:Hub&{train?:(kind:import('../packages/game-core/instinct').Instrument)=>void,friend?:FriendOwner,plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{petals?:number,plotBest?:boolean,scoutMap?:string},again:()=>void,share:()=>void}){
  const {h,w,large}=useScreen(),{ticket,score}=result
  const [recap,closeRecap]=useState(true)
- const [exploring,explore]=useState(false)
- // A connected Endless trial may take as long as the player likes here.
- // The server receipt is already final by the time Results is mounted.
- const deeper=ticket.id==='nobody'&&ticket.edition==='discovery-1'&&ticket.mode==='endless'&&ticket.kind==='endless'&&
-  ticket.key&&!ticket.challenge&&!ticket.archive&&!ticket.visit&&result.round?.ids?.length===1&&result.moves?.answers?.length===1
-   ?discoveryRecap(result.round,result.moves.answers[0]):null
  const [visit,setVisit]=useState<'active'|'returned'>()
  const restore=useRef(false)
  useLayoutEffect(()=>{
@@ -378,7 +373,31 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
  const headingText=tie?tieText+' · '+translate(save.locale,'Beat '+score):
    plotWin?summary:miss==null?heading+' · '+summary:
    translate(save.locale,heading)+' · '+translate(save.locale,miss+' km')
- const podium=<View style={center}>
+ // Work from the settled picks. Multiplying a rounded grade by five
+ // loses up to two metres. Keep the actual answers private for Guess mine.
+ const dive=ticket.id==='nobody'&&ticket.edition==='discovery-1'&&isDive(ticket.variant)
+   ?(result.moves.answers as NobodyMove[]).map((a,j)=>discoveryResult(result.round,j,a.text)!.score):null
+ const depth=dive?.reduce((m,d)=>m+d,0)??0
+ const water=dive?<Pic name={'dive/'+(depth>=260?'temple':depth>=118?'twilit':'reef')} fit="cover" size={w} style={{...fill,height:h}}/>:<SkyWorld world={save.world} flight={false}/>
+ const sub=Math.min(237,w*(wide?.25:.53),h*(wide?.31:.20))
+ const podium=dive?<View style={{...center,gap:wide&&compact?1:5}}>
+    <T testID="result-verdict" title verbatim color="#ADFFF4" size={wide&&compact?16:20} style={{textShadowColor:ink,textShadowRadius:6}}>{showCopy[ticket.locale].done}</T>
+    <T title testID="odd-total" verbatim color="#FFE490" size={wide&&compact?29:compact?38:53}
+       style={{lineHeight:Math.round((wide&&compact?32:compact?42:57)*(large?1.16:1)),textShadowColor:ink,textShadowRadius:7}}>{depth+' m'}</T>
+    {(!wide||usable>=314)&&<View style={{...center,width:sub*1.57,height:sub*.66}}>
+      <Pic name="dive/sub" size={sub} style={{height:sub*.665}}/>
+      {!!unlocked.length&&<NewFriends size={sub*.92} awards={unlocked}/>}
+    </View>}
+    <View testID="odd-stops" style={{...row,gap:compact?2:5}}>
+     {dive.map((drop,j)=><View key={j} style={{...center,backgroundColor:'#011B3BE0',borderRadius:12,paddingHorizontal:compact?5:9,paddingVertical:4}}>
+       <T verbatim title size={15} color={drop===Math.max(...dive)&&drop>0?'#FFE490':'#AAE8FF'}>{drop}</T>
+     </View>)}
+    </View>
+    <View style={{...row,gap:9}}>
+      <T verbatim title size={16} color={ivory}>{showCopy[ticket.locale].average}</T>
+      <RoundScore score={score} beside quiet size={wide?21:compact?27:33}/>
+    </View>
+   </View>:<View style={center}>
     <View style={{maxWidth:'100%',paddingHorizontal:6,borderRadius:10,backgroundColor:'#0A152BD9'}}>
      <T testID="result-verdict" verbatim={tie||miss!=null} color={plotWin?accent:ivory} title size={short?16:19}>{headingText}</T>
     </View>
@@ -452,21 +471,13 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
  const actions=<View style={{paddingHorizontal:wide?0:17,paddingBottom:wide?2:short?4:14,gap:wide&&h<275?4:short?7:10}}>
     <View style={{...row,backgroundColor:blue,borderRadius:14,borderTopColor:glint,borderTopWidth:1}}>
      {found>0&&<>
-       <Tap label={translate(save.locale,'The Atlas')+' · +'+found} feedback="collection" testID="result-atlas" onPress={()=>go('Atlas')} style={{...center,flex:(challenge||deeper)?0.85:1.24,borderRadius:12}}>
+       <Tap label={translate(save.locale,'The Atlas')+' · +'+found} feedback="collection" testID="result-atlas" onPress={()=>go('Atlas')} style={{...center,flex:(challenge)?0.85:1.24,borderRadius:12}}>
         <View style={{...row,gap:5}}>
          <Pic name="icons/map" size={compact?25:30}/>
-         {!challenge&&!deeper&&<T size={short?15:17} color={ivory}>The Atlas</T>}
+         {!challenge&&<T size={short?15:17} color={ivory}>The Atlas</T>}
          <T title size={short?16:18} color={accent}>+{found}</T>
         </View>
        </Tap>
-       <View style={{width:1,height:20,backgroundColor:'#BDD1E940'}}/>
-     </>}
-     {deeper&&<>
-       <Tap testID="result-find-three" verbatim label={findThree(ticket.locale)} onPress={()=>explore(true)}
-        style={{...center,flex:1.6,minHeight:46,paddingHorizontal:4,borderRadius:12,backgroundColor:'#164761'}}>
-        <T verbatim title size={compact?15:17} color={accent}>{findThree(ticket.locale)}</T>
-       </Tap>
-       <DiscoveryRun key={ticket.seed} round={result.round} first={deeper} open={exploring} close={()=>explore(false)}/>
        <View style={{width:1,height:20,backgroundColor:'#BDD1E940'}}/>
      </>}
      {challenge&&<>
@@ -481,7 +492,7 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
        <View style={{width:1,height:20,backgroundColor:'#BDD1E940'}}/>
      </>}
      <Tap label="Share" feedback="social" testID="share" onPress={share} style={{...center,flex:1,borderRadius:12}}>
-       <T size={short?16:17} color={ivory}>{found>0||challenge||deeper?'Share':ticket.mode==='duel'?'Challenge a friend':'Share this round'}</T>
+       <T size={short?16:17} color={ivory}>{found>0||challenge?'Share':ticket.mode==='duel'?'Challenge a friend':'Share this round'}</T>
      </Tap>
     </View>
     <View style={{flexDirection:pair?'row':'column',gap:pair?4:wide?3:short?0:5}}>
@@ -494,7 +505,7 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
     </View>
   </View>
  if(wide)return <View testID="results" style={{flex:1,backgroundColor:navy}}>
-   <SkyWorld world={save.world} flight={false}/>
+   {water}
    <LinearGradient colors={['#101E39A0','#101E392A','#101E39DA']} style={fill}/>
    <View style={{flex:1,flexDirection:'row'}}>
      <View style={{flex:1,paddingHorizontal:6}}>
@@ -515,7 +526,7 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
    </View>}
  </View>
  return <View testID="results" style={{flex:1,backgroundColor:navy}}>
-  <SkyWorld world={save.world} flight={false}/>
+  {water}
   <LinearGradient colors={['#101E39B8','#101E3919','#101E39E8',navy]} locations={[0,.25,.49,.635]} style={fill}/>
   <Titlebar label={ticket.edition==='instinct-1'?'Instinct':titles[ticket.id]} back={()=>go(ticket.visit?'Visit':'Play')}/>
   <ScrollView contentContainerStyle={{flexGrow:1,paddingHorizontal:16,paddingBottom:4,gap:compact?2:6,justifyContent:'space-evenly'}}>

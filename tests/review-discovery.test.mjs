@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {reviewDisputes,reviewJson} from '../tools/review-discovery.mjs'
 import {decide,discoveryCatalog,discoveryMatch,DISCOVERY} from '../packages/game-core/rare.ts'
+import {discoveryReportKey} from '../packages/game-core/playEdition.ts'
 
 const fixture=(prompt,text,locale='en')=>({prompt,text,locale,time:1800000000000,edition:DISCOVERY})
 const check=(...args)=>reviewDisputes([fixture(...args)])[0]
@@ -92,4 +93,63 @@ test('stored prompt keys and device records use the same vocabulary without offe
  assert.equal(results[5].entry.qid,results[6].entry.qid)
  assert(!JSON.stringify(results.slice(0,2)).includes('wl:qanun'))
  assert.doesNotMatch(JSON.stringify(results),/"(?:text|time|score|edition|user)":/)
+})
+
+const dive=(...args)=>({...fixture(...args),variant:'dive-1'})
+const stored=({prompt,variant,locale,text,time})=>({prompt:discoveryReportKey(prompt,variant),locale,text,time})
+
+test('Oddsea keeps its own stamp while both report shapes resolve field-3 names, aliases and forms',()=>{
+ const examples=[
+  ['workshop','digital multimeter','en','alias','wl:multimeter','Multimeter'],
+  ['workshop','klještima','bs','form','wl:pliers','Kliješta'],
+  ['bicycle','Traka za obruč','hr','exact','wl:rim_tape','Traka za obruč'],
+  ['freshwater_fish','укљева','sr','alias','wl:bleak','Уклија'],
+ ]
+ for(const [prompt,text,locale,kind,qid,label] of examples){
+  const row=dive(prompt,text,locale)
+  assert.equal(stored(row).prompt,'d1.dive-1.'+prompt)
+  const [device,exported,field]=reviewJson(JSON.stringify([row,stored(row),{...row,variant:'field-3'}]))
+  assert.equal(device.reason,'listed')
+  assert.equal(device.variant,'dive-1')
+  assert.equal(device.matcher,kind)
+  assert.deepEqual(device.entry,{category:prompt,qid,label})
+  assert.equal(discoveryMatch(prompt,text,locale,row.variant)?.qid,qid)
+  assert.deepEqual(exported,{...device,index:1})
+  assert.deepEqual(field,{...device,index:2,variant:'field-3'})
+ }
+})
+
+test('Oddsea uses the same scoped index for cross-references, confirmations and context',()=>{
+ const rows=[dive('kitchen','multimeter'),dive('workshop','multimeter probe'),dive('workshop','multimetre'),
+  dive('instruments','bisernica'),dive('balkan_music','drum kit'),dive('countries','Congo')]
+ const results=reviewDisputes(rows.map(stored))
+ assert.deepEqual(results.map(r=>r.reason),['outside-prompt','unlisted','confirmation-only',
+  'confirmation-only','excluded','ambiguous'])
+ assert.ok(results[0].hits.some(h=>h.category==='workshop'&&h.qid==='wl:multimeter'))
+ assert.ok(results[1].context.some(h=>h.qid==='wl:multimeter'))
+ assert.equal(results[2].entry.qid,'wl:multimeter')
+ assert.equal(results[3].entry.qid,'Q1423158')
+ for(const {prompt,text,locale,variant} of rows)assert.equal(discoveryMatch(prompt,text,locale,variant),null)
+ // A warmed dive index must not expand older tickets in the same batch.
+ const earlier=rows.slice(0,3).flatMap(({variant,...base})=>[base,{...base,variant:'field-1'},{...base,variant:'field-2'}])
+ const history=reviewDisputes(earlier)
+ assert.ok(history.every(r=>r.reason==='unlisted'&&r.context.length===0))
+ assert.doesNotMatch(JSON.stringify(history),/multimeter/)
+ assert.deepEqual(reviewDisputes(rows),results)
+})
+
+test('Oddsea rejects unknown or mixed stamps and keeps private fields out of triage',()=>{
+ const row=dive('workshop','privateword'),saved=stored(row)
+ const {edition,...unstamped}=row
+ const rows=[unstamped,{...row,edition:'discovery-2'},{...row,variant:'dive-2'},
+  {...saved,prompt:'d1.dive-2.workshop'},{...saved,edition},{...saved,variant:'dive-1'},
+  {...row,variant:null},{...row,user:'private-id'},{...saved,prompt:'d1.dive-1.secretprompt'},
+  {...saved,text:'private@example.org'},{...row,text:'0123456789'},dive('physics','Curie'),saved]
+ const results=reviewJson(JSON.stringify(rows))
+ const skips=['unstamped','other-edition','other-variant','other-variant','malformed','malformed',
+  'other-variant','malformed','unknown-prompt','filtered','filtered']
+ assert.deepEqual(results.slice(0,skips.length),skips.map((reason,index)=>({index,reason})))
+ assert.equal(results.at(-2).reason,'identity-review')
+ assert.equal(results.at(-1).reason,'unlisted')
+ assert.doesNotMatch(JSON.stringify(results),/private|secretprompt|0123456789|1800000000000|curie|"(?:text|time|edition|score|accept|user)":/i)
 })

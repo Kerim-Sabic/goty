@@ -1,10 +1,10 @@
-# Discovery dispute review
+# Oddsea and Discovery missing-answer review
 
 Run from the repository root with Node 24. PowerShell example using invented data only.
 
 ```powershell
-'[{"prompt":"cake","text":"vanilla bean","locale":"en","time":1800000000000,"edition":"discovery-1"}]' | node --max-old-space-size=256 tools/review-discovery.mjs --stdin
-node --max-old-space-size=256 --test --test-concurrency=1 tests/review-discovery.test.mjs
+'[{"prompt":"workshop","text":"multimeter probe","locale":"en","time":1800000000000,"edition":"discovery-1","variant":"dive-1"},{"prompt":"d1.dive-1.kitchen","text":"multimeter","locale":"en","time":1800000000001}]' | node --no-warnings --max-old-space-size=256 tools/review-discovery.mjs --stdin
+node --no-warnings --max-old-space-size=256 tests/review-discovery.test.mjs
 ```
 
 Use only deliberately prepared, sanitized local fixtures. The array follows `dispute` in `src/campaign.ts` (`witlands.disputes.1`). Supply a synthetic positive Unix millisecond time, prompt ID, vocabulary text, locale en/bs/hr/sr and the original edition if present. Never relabel legacy reports. Remove private details before input. No storage lookup, file argument, network, write, approval or scoring path. Input is UTF-8, up to 512 KiB and 500 rows. The narrower term filter allows letters, combining marks, spaces, apostrophes and hyphens within 64 UTF-16 units. Numbers and some legitimate titles are skipped. A character filter cannot detect private names.
@@ -15,10 +15,16 @@ Keep the edition and the optional vocabulary variant from the ticket. A field na
 
 | Record | Prompt | Other fields |
 |---|---|---|
+| Oddsea device | `workshop` | `edition: "discovery-1"` and `variant: "dive-1"` |
+| Oddsea finished-day export | `d1.dive-1.kitchen` | No separate edition or variant |
 | Device | `instruments` | `edition: "discovery-1"` and, for regional Endless, `variant: "field-1"`, `"field-2"` or `"field-3"` |
 | Finished-day export | `d1.instruments`, `d1.field-1.instruments`, `d1.field-2.instruments` or `d1.field-3.instruments` | No separate edition or variant |
 
 Both shapes include the text, locale and time. Omit identities and account data. The existing SQL export includes the prefix in the prompt. Mixed encodings, unsupported variants and unstamped legacy rows never select a new vocabulary by guesswork. Older reports written before the variant was recorded cannot tell us which regional list a player saw. They retain their original base interpretation. The legacy calendar editor skips Discovery reports.
+
+Oddsea takes one answer per prompt across five prompts. Review each reported term separately. The [game's vocabulary mapping](../packages/game-core/fieldVariant.ts) selects Field 3 for names, aliases, forms, exclusions and cross-references. The output retains `dive-1` so a Field 3 report of the same word stays distinct.
+
+In the example, *multimeter probe* is `unlisted` in the workshop. Multimeter is a lead for the editor. In the kitchen, *multimeter* is `outside-prompt` with a verified workshop match. Neither result approves an answer. The synthetic tests also check *digital multimeter*, an accepted workshop alias that the server would reject as already known.
 
 For example, *Qanun* is unlisted on the original instrument question and on Field 1. Field 2 recognizes it. The regional lists ask for confirmation before crediting *bisernica* as *tamburica* and exclude *drum kit* from the Balkan folk question. The offline tool checks exclusions, contextual suggestions and possible matches against the same list.
 
