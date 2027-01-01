@@ -1,3 +1,4 @@
+import {SCALE_REVS} from './scaleRevision.ts'
 import {seedFor,type Difficulty,type Locale} from './common.ts'
 import {chain,generate} from './scale.ts'
 import type {Entry} from './progress.ts'
@@ -11,7 +12,7 @@ const shown=(seed:number,d:Difficulty,l:Locale)=>{
 export function recentMeasures(history:readonly Entry[]){
  const hints:string[]=[]
  for(const row of history){
-   if(row?.game!=='scale'||row.mode!=='endless'||row.scaleRev!=='sight-1'||!Number.isInteger(row.seed))continue
+   if(row?.game!=='scale'||row.mode!=='endless'||!row.scaleRev||!SCALE_REVS.includes(row.scaleRev)||!Number.isInteger(row.seed))continue
    const [subject,reference]=shown(row.seed,row.difficulty??'easy',row.locale??'en')
    if(!hints.length)hints.push(reference)
    hints.push(subject)

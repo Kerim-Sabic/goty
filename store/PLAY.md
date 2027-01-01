@@ -9,10 +9,17 @@ Open the address printed in the window. It starts at [port 8150](http://127.0.0.
 3. Open **Crew** to join a campaign or try Siege. In **Settings**, try Calm, bigger text or a different language.
 4. To light the **Lantern Fair**, go to **Crew → Build at the capital**. Build three different buildings with the gold your land earns each hour. You can then choose to spend 50 gold once per UTC day. Five lights bring the flying koi to your own map. On a shared map all crews help, and larger groups need more lights. Decorations last until the map resets.
 
+## Try the arcade
+
+- **Play → Nobody Said That → Endless** gives you one question. Choose an answer before time runs out. Lower estimated hands earn more points. Try the field note on the reveal. **Find three** lets you keep looking after the score is locked. Look for it on the connected result screen or the offline reveal.
+- **Play → Instinct → Daily** combines five perception trials. Afterwards you can practise one skill. For a specific target, add `?instinct=create&seed=137&locale=en` to the address. Try `?instinct=landing&seed=8&locale=en` for the disappearing ball.
+- Open the game list in **Play** to select a difficulty, mark favourites, or start **Cluefall**, **Compare sizes** or one of 12 Instinct trials. To narrow Touchdown to a region, select it on Play before opening the list.
+- Shared Dailies change at midnight UTC. The local host uses the new game editions, with the spaced To Scale calendar starting on January 2, 2027. Existing friend rooms use the original games except for the scheduled To Scale revision.
+
 ## Practise without changing your campaign
 
 - In **Play → To Scale → Endless**, choose **Metre challenge**. Estimate five objects against a metre stick. The middle score counts.
-- In **Play → Perfect → Endless**, choose **Precision practice**. Try three tasks, then retry the weakest one and compare the two attempts. The first score stays put. Calm leaves out the stopwatch.
+- In **Play → Instinct → Endless**, choose **Precision practice**. Try three tasks, then retry the weakest one and compare the two attempts. The first score stays put. Calm leaves out the stopwatch.
 
 ## Help Pip cross the canal
 

@@ -11,7 +11,8 @@ const at = (...parts)=>resolve(root,...parts)
 const assetRoot = at('assets')
 const titles = new Map(Object.entries({
   line:'One Line', scale:'To Scale', touchdown:'Touchdown',
-  top:'Top That', nobody:'Nobody Said That', perfect:'Perfect'
+  top:'Top That', nobody:'Nobody Said That', perfect:'Perfect',
+  angle:'Instinct · Angle', landing:'Instinct · Landing'
 }))
 const mime={webp:'image/webp',png:'image/png',ttf:'font/ttf',jpg:'image/jpeg'}
 const sha = bytes=>createHash('sha256').update(bytes).digest('hex')
@@ -90,7 +91,8 @@ function bundle(id) {
 }
 
 const [folder,...names]=process.argv.slice(2)
-const targets=names.length?names:[...titles.keys()]
+// Retain the six original default exports for the archived campaign.
+const targets=names.length?names:['line','scale','touchdown','top','nobody','perfect']
 if(!folder||targets.some(id=>!titles.has(id))||new Set(targets).size!==targets.length){
   throw Error('Pass a fresh output directory followed by optional game IDs')
 }

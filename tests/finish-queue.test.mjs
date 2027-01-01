@@ -50,13 +50,13 @@ test('ignore local, challenge, competitive, malformed and unsupported requests',
 })
 
 test('a lost acknowledgement or a lost request uses the same server ticket after reload',async()=>{
- for(const mode of ['daily','endless'])for(const lostReply of [true,false])for(const stamped of [false,true]){
+ for(const mode of ['daily','endless'])for(const lostReply of [true,false])for(const stamped of [undefined,'sight-1','ruler-1']){
    let time=now
    const store=memoryStore()
-   const schedule=stamped?scaleSchedule([{rev:'sight-1',from:day}]):undefined
+   const schedule=stamped?scaleSchedule([{rev:stamped,from:day}]):undefined
    const engine=createEngine({store,registry,now:()=>time,random:rng(84),scaleSchedule:schedule})
-   const {ticket:t}=(await engine.handle(u.ann,{op:'round.start',game:'scale',mode,locale:'sr',difficulty:'medium',supports:{scale:['sight-1']}})).body
-   assert.equal(t.scaleRev,stamped?'sight-1':undefined)
+   const {ticket:t}=(await engine.handle(u.ann,{op:'round.start',game:'scale',mode,locale:'sr',difficulty:'medium',supports:{scale:['sight-1','ruler-1']}})).body
+   assert.equal(t.scaleRev,stamped)
    const round=dealScale(t),moves={guess:round.start}
    time+=4100
    const journal=copy([rememberFinish({ticket:t,moves,round,score:-1,elapsedMs:4100},u.ann,time)])

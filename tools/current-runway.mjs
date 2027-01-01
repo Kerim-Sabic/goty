@@ -1,6 +1,6 @@
 // Five-year runway of the Dailies people actually get: every UTC day 2027-01-01..2031-12-31, every locale,
 // dealt through server/registry.ts deal() with the edition the local schedule (currentPlay.ts localSchedule)
-// stamps, To Scale under sight-1 and One Line on its legacy rules. Medium, no variant, no Daily revision
+// stamps, To Scale under localScaleSchedule and One Line on its legacy rules. Medium, no variant, no Daily revision
 // (almanac-1 is an opt-in experiment and is not what players get). Offline and pure: no network, services,
 // store, writes or workers. Usage and caveats: docs/current-runway.md.
 import {createHash} from 'node:crypto'
@@ -10,7 +10,8 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {dailySeed,seedFor,utcDate} from '../packages/game-core/common.ts'
 import {registry,deal,pluginOf} from '../server/registry.ts'
 import {editionOn} from '../packages/game-core/playEdition.ts'
-import {localSchedule} from '../packages/game-core/currentPlay.ts'
+import {revisionOn} from '../packages/game-core/scaleRevision.ts'
+import {localSchedule,localScaleSchedule} from '../packages/game-core/currentPlay.ts'
 import {discoveryBank,discoveryPanel} from '../packages/game-core/rare.ts'
 import {wordEditionPool} from '../packages/game-core/wordEdition.ts'
 import {lockpickLetters} from '../packages/game-core/lockpick.ts'
@@ -42,7 +43,7 @@ export function calendar(first=FIRST,last=LAST){
 export function currentDeal(game,day,locale,seed=dailySeed(game,day)){
  const edition=editionOn(localSchedule,game,day)??null
  return {game,seed,difficulty:'medium',locale,mode:'daily',variant:null,day,dailyRev:null,edition,
-  scaleRev:game==='scale'?'sight-1':null}
+  scaleRev:game==='scale'?revisionOn(localScaleSchedule,day)??null:null}
 }
 export function currentRound(game,day,locale,seed){
  const d=currentDeal(game,day,locale,seed)
@@ -52,6 +53,10 @@ export function currentRound(game,day,locale,seed){
  return {deal:d,round}
 }
 /** What rules a game's Daily runs on in this window. */
+function rulesIn(game,first,last){
+ const start=rulesOf(game,first),finish=rulesOf(game,last)
+ return start===finish?start:start+' → '+finish
+}
 export function rulesOf(game,day=FIRST){
  const d=currentDeal(game,day,'en')
  return d.edition??(d.scaleRev?'scale:'+d.scaleRev:'legacy')
@@ -282,7 +287,7 @@ export function runGame(game,locale,days=calendar(),{sweepSeeds=SWEEP}={}){
    if(day100===null&&seen.size===bank.length)day100=i+1
   }
  }
- const out={game,locale,rules:rulesOf(game,days[0]),days:days.length,sequenceHash:h.hex(),
+ const out={game,locale,rules:rulesIn(game,days[0],days.at(-1)),days:days.length,sequenceHash:h.hex(),
   content:layerReport(content),family:family.length?layerReport(family):null,solution:layerReport(solution),
   extra:Object.fromEntries(Object.entries(extra).map(([k,rows])=>[k,{unique:measure(rows).unique,return7:measure(rows).pct}]))}
  if(bank){
@@ -356,7 +361,7 @@ export function runway({first=FIRST,last=LAST,games=GAMES,locales=LOCALES,sweepS
  // Content is read once, when the modules load. Fingerprint then and now: files edited since would make the
  // report describe no single checkout state.
  const before=LOADED
- const report={schema:SCHEMA,first,last,days:days.length,schedule:Object.fromEntries(games.map(g=>[g,rulesOf(g,first)])),
+ const report={schema:SCHEMA,first,last,days:days.length,schedule:Object.fromEntries(games.map(g=>[g,rulesIn(g,first,last)])),
   policy:POLICY,sweepSeeds,inputs:before,localeHash,rows}
  const after=fingerprint()
  report.inputsChangedDuringRun=Object.keys(after).filter(k=>after[k].sha256!==before[k].sha256)

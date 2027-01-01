@@ -1,4 +1,4 @@
-import { rng, seedFor, type Plugin } from './common.ts'
+import { dailySeed, utcDate, rng, seedFor, type Plugin } from './common.ts'
 import { chain, referenceFor, meters, scale, scaleScore, type ScaleInput } from './scale.ts'
 
 type Scope = {
@@ -8,17 +8,45 @@ type Scope = {
 }
 
 export function parseScaleRevision(query: URLSearchParams) {
-  return query.get('game') === 'scale' && query.get('mode') === 'endless' &&
-    query.get('scaleRev') === 'sight-1' && query.getAll('scaleRev').length === 1 &&
-    !['variant','key','target','duel','visit','archive','hex','day','kind'].some(k=>query.has(k))
-    ? 'sight-1' as const : undefined
+  const rev=query.get('scaleRev')
+  if(query.get('game')!=='scale'||query.getAll('scaleRev').length!==1||
+    (rev!=='sight-1'&&rev!=='ruler-1')||
+    ['variant','key','target','duel','visit','archive','hex','kind','edition','dailyRev'].some(k=>query.has(k)))return
+  if(rev==='ruler-1'){
+    if(['game','seed','mode','difficulty','locale'].some(k=>query.getAll(k).length!==1)||
+       !['easy','medium','hard'].includes(query.get('difficulty')!)||
+       !['en','bs','hr','sr'].includes(query.get('locale')!))return
+    const seed=Number(query.get('seed'))
+    if(String(seed)!==query.get('seed')||seed!==(seed>>>0))return
+    if(query.get('mode')==='daily'){
+      const day=query.get('day')
+      if(!day||query.getAll('day').length!==1||query.get('difficulty')!=='medium'||
+        !/^\d{4}-\d\d-\d\d$/.test(day)||!Number.isFinite(Date.parse(day))||
+        utcDate(Date.parse(day))!==day||dailySeed('scale',day)!==seed)return
+      return rev
+    }
+  }
+  return query.get('mode')==='endless'&&!query.has('day')?rev:undefined
+}
+
+// A dated rotation cannot be reconstructed from the corresponding Endless
+// board. Share its UTC day, without the original owner's key or attempt.
+export function setScaleLink(query:URLSearchParams,t:Scope){
+  if(t.id!=='scale'||(!t.scaleRev&&!usesScalePractice(t)))return false
+  const rev=t.scaleRev??'sight-1'
+  query.set('scaleRev',rev)
+  if(rev==='ruler-1'&&t.mode==='daily'&&t.day){
+    query.set('mode','daily')
+    query.set('day',t.day)
+  }else query.set('mode','endless')
+  return true
 }
 
 export function usesScalePractice(t: Scope) {
   return t.id === 'scale' && t.mode === 'endless' && Number.isSafeInteger(t.seed) && t.seed > 0 &&
     t.key === undefined && t.kind === undefined && t.duel === undefined && t.day === undefined &&
     t.variant === undefined && t.target === undefined && t.hex === undefined &&
-    !t.visit && !t.archive && (t.scaleRev === 'sight-1' || (!t.challenge && t.scaleRev === undefined))
+    !t.visit && !t.archive && (t.scaleRev === 'sight-1' || t.scaleRev === 'ruler-1' || (!t.challenge && t.scaleRev === undefined))
 }
 
 // Public display units are the only category. Do not derive limits, tick

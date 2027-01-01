@@ -59,7 +59,7 @@ try{
    assert.equal(t.mode,'daily')
    const entry=registry[game]
    assert.equal(t.edition,entry.edition)
-   if(game==='scale')assert.equal(t.scaleRev,'sight-1')
+   if(game==='scale')assert.equal(t.scaleRev,t.day>='2027-01-02'?'ruler-1':'sight-1')
    const d={...t,game},round=deal(entry,d,t.snapshot)
    const [request,verdict]=await wire('round.finish',async()=>{
     await wait(660)

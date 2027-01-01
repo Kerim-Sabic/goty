@@ -8,7 +8,7 @@ Open Play and launch a game normally. The options button adds favorites, recent 
 |---|---|---|
 | Nobody Said That | `discovery-1` recognizes four languages, distinguishes suggested spellings from accepted forms and shows a rarity estimate, alternatives and a field note. | The old matcher and almanac-1 still replay older tickets. |
 | Instinct | `instinct-1` replaces the three fixed Perfect crafts with a rotating set. Five tests in Daily and War, three in Endless and Duels. | The 12 selectable solo practices and their daily targets have personal history. Legacy Precision remains available. |
-| To Scale | `sight-1` gives plain guest play and the scheduled server the same independent starting rule and common ranges per unit. Fresh Endless questions avoid recent targets and the preceding labelled reference. | Pair, Order and Gap each have five questions. The step ladder retains its original rules. |
+| To Scale | `sight-1` gives plain guest play and the scheduled server the same independent starting rule and common ranges per unit. The local preview switches to `ruler-1` on January 2. Its [Daily rotation](scale-ruler.md) spaces targets by at least 11 days. Fresh Endless questions avoid recent targets and the preceding labelled reference. | Pair, Order and Gap each have five questions. The step ladder retains its original rules. |
 | Lockpick | `words-1` offers 281–299 five-letter answers per language, a four-lock option, multigraph support and a dated rotation. | Four-letter entries are curated only. Exploratory strings remain playable. |
 | Lasso | `links-1` has 95 categories in English and 94 per regional language, with declared semantic overlaps and one audited complete partition. | Unstamped boards keep their own words, positions and timing. |
 | Touchdown | `atlas-1` has 156 places, directional feedback and six regional filters for unranked play. | The second practice landing leaves the recorded score intact. |
@@ -30,7 +30,13 @@ The English kitchen prompt now asks for equipment. Salt and olive oil belong on 
 
 The rarity estimate combines editorial familiarity, locale-specific evidence where available, and counts frozen on the ticket. An answer frequency relative to a uniform draw uses 120 neutral pseudo-observations. With fewer than 40 observations, the influence of counts tapers further. Alias spellings share one identity. A hand is one simulated point of cost. The panel does not claim to have surveyed people. Category notes are available even for answers with no individual fact.
 
-The recognition and five-year checks found 3,505 prompt memberships per language, 37 Easy Endless prompts instead of 12, and no same-day family or answer overlap. A 2,000-round unranked simulation per locale avoided the prior 20 prompts. The 60-card Daily bank still repeats topic families often. [The simulation](current-runway.md) separates topic frequency, identical content and solutions. It cannot tell us how often people want to play.
+The recognition and five-year checks found 3,645 prompt memberships per language, 37 Easy Endless prompts instead of 12, and no same-day family or answer overlap. A 2,000-round unranked simulation per locale avoided the prior 20 prompts. All 66 Daily prompts appear by day 18. The six additional medium and hard questions cover SI units, amino acids, dances, gemstones, chess openings and art movements. Family reuse within seven days fell from 62.8% to 53.1%. [The simulation](current-runway.md) separates topic frequency, identical content and solutions. It cannot tell us how often people want to play.
+
+### Find three
+
+A successful Endless player can keep the question and look for three answers beyond the original choice and the five examples. The estimate to beat updates after each discovery. If nothing remaining can improve the best, the goal switches to finding another valid answer. All three steps use the first panel’s evidence, without extra points or a timer. Aliases and inflections share an identity.
+
+A local guest can open **Find three** from the reveal. Connected players get the same challenge on Results after the server has settled the first answer. This avoids running down a server clock while someone tries an unusual idea. Closing and reopening retains the trail until leaving. The extra ideas stay on the device for this round only.
 
 ## Instinct
 
@@ -52,6 +58,10 @@ Each instrument measures error in its own units and maps it to accuracy. For acc
 
 [The earlier baseline](gameplay-audit.md) gave 91.5% on 1,000 medium War boards. The reported 95.1% was not reproduced exactly. These are different instrument mixes, scripted strategies and synthetic seeds. A separate matched 3,000-board test reduced perfect Split results from 3,000 to 47 for fixed button counts. The half-only Center strategy cleared 42 on 713 boards, down from 2,749. Doubling the visible flight distance averaged 45.28 points, down from 81.13.
 
+## Scoring cross-check
+
+[The skill laboratory](edition-skill.md) exercises all eight games with different levels of information. Across 384 local engine tickets covering Daily and Endless, observed scores and refusals matched the scripted replay. The learned size per unit still averages about 28 points and the learned map pin can score without knowing the city. A simulation cannot measure enjoyment, learning or voluntary replay.
+
 ## Reproduction
 
 Use the repository's local host, on a fresh port with a fresh browser profile. Replace 8744 with that port. Browser checks use loopback only. The wire tests deliberately require an in-memory server.
@@ -63,6 +73,7 @@ node --max-old-space-size=256 --max-semi-space-size=2 tools/current-runway.mjs
 node --test --test-concurrency=1 tests/current-editions.test.mjs tests/instinct.test.mjs tests/discovery-recognition.test.mjs
 node tests/arcade-choices.mjs 8744
 node tests/rare-play.mjs 8744 both
+node tests/find-three-play.mjs 8744 both
 node tests/instinct-play.mjs 8744 both
 node tests/instinct-play.mjs 8744 chromium server en
 node tests/compare-play.mjs 8744 both

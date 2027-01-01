@@ -3,14 +3,16 @@ import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright'
 import {chain} from '../packages/game-core/scale.ts'
 import {band} from '../packages/game-core/scalePresentation.ts'
-import {dealScale,replayScale} from '../packages/game-core/scaleRevision.ts'
+import {readyEditions} from '../packages/game-core/currentPlay.ts'
+import {CLIENT_SCALE_REVS,dealScale,replayScale} from '../packages/game-core/scaleRevision.ts'
 
 const active=process.env.SIGHT_URL??'http://127.0.0.1:8388/'
 const legacy=process.env.LEGACY_URL??'http://127.0.0.1:8389/'
 const storage='witlands.journey.2'
-const rev='sight-1'
-const supports={scale:[rev]}
-const output='.cache/quality/mesa/scale-wire/'
+const rev=process.argv.includes('--ruler')?'ruler-1':'sight-1'
+const supportsFor=op=>({scale:[...CLIENT_SCALE_REVS],...(op==='round.start'?{editions:[...readyEditions]}:{})})
+const linkMode=t=>t.scaleRev==='sight-1'?'endless':t.mode
+const output='.cache/quality/scale-wire/'+Date.now()+'/'
 const scoreOf=(t,moves,ms)=>{
  const result=replayScale(t,moves,ms)
  assert.equal(result.ok,true)
@@ -32,7 +34,7 @@ async function guest(browser,base,sr){
    const body=req.postDataJSON()
    traffic.push(body.op)
    if(strip&&['round.start','join'].includes(body.op)){
-    assert.deepEqual(body.supports,supports)
+    assert.deepEqual(body.supports,supportsFor(body.op))
     delete body.supports
     return r.continue({postData:JSON.stringify(body)})
    }
@@ -66,7 +68,7 @@ async function guest(browser,base,sr){
  async function wire(op,button,ok=true){
   const [res]=await Promise.all([p.waitForResponse(r=>['_play','_rooms'].some(path=>r.url()===base+path)&&r.request().postDataJSON().op===op),tap(button)])
   const ask=res.request().postDataJSON(),body=await res.json()
-  if(!strip&&['round.start','create','join','start','play','finish'].includes(op))assert.deepEqual(ask.supports,supports,op)
+  if(!strip&&['round.start','create','join','start','play','finish'].includes(op))assert.deepEqual(ask.supports,supportsFor(op),op)
   assert.equal(body.ok,ok,op+' '+(body.error??''))
   return {ask,body}
  }
@@ -164,9 +166,9 @@ async function guest(browser,base,sr){
   await p.waitForFunction(()=>!!window.copied)
   const url=new URL(await p.evaluate(()=>window.copied))
   assert.equal(url.origin,new URL(base).origin)
-  const expected={game:'scale',mode:t.scaleRev?'endless':t.mode,locale:t.locale,difficulty:t.difficulty,seed:String(t.seed)}
-  if(t.scaleRev)expected.scaleRev=rev
-  else if(t.day)expected.day=t.day
+  const expected={game:'scale',mode:linkMode(t),locale:t.locale,difficulty:t.difficulty,seed:String(t.seed)}
+  if(t.scaleRev)expected.scaleRev=t.scaleRev
+  if(t.day&&linkMode(t)==='daily')expected.day=t.day
   assert.deepEqual([...url.searchParams].sort(),Object.entries(expected).sort())
   await tap('moment-exit')
   return url.href
@@ -237,7 +239,7 @@ async function run(base,revision,prior){
    a.strip(true)
    const {body}=await a.wire('round.start','launch',false)
    assert.equal(body.error,'upgrade')
-   assert.equal(body.need,'scale:sight-1')
+   assert.equal(body.need,'scale:'+revision)
    await a.id('network-notice').waitFor()
    assert.equal(await a.id('ruler').count(),0)
    await a.shot('upgrade')
@@ -250,7 +252,7 @@ async function run(base,revision,prior){
   for(const [url,t,label] of links){
    const count=b.traffic.length
    await b.p.goto(url)
-   const replay={id:'scale',mode:t.scaleRev?'endless':t.mode,seed:t.seed,locale:t.locale,difficulty:t.difficulty,scaleRev:t.scaleRev}
+   const replay={id:'scale',mode:linkMode(t),seed:t.seed,locale:t.locale,difficulty:t.difficulty,scaleRev:t.scaleRev,...(linkMode(t)==='daily'?{day:t.day}:{})}
    await b.id('ruler').waitFor()
    await b.artReady()
    // Retry picks new objects. Disconnect after this page has received those files.

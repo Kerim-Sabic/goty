@@ -152,7 +152,7 @@ test('while a revision applies, every kind refuses a client that does not declar
   assert.deepEqual(parseClientRevs(['sight-1', 3, null, 'sight-9', 'sight-1']), ['sight-1'])
   for (const bad of [undefined, null, 1, {}, '', 'sight-1', {scale: ['sight-1']}, Array(9).fill('sight-1')])
     assert.deepEqual(parseClientRevs(bad), [])
-  assert.deepEqual([...CLIENT_SCALE_REVS], ['sight-1'])
+  assert.deepEqual([...CLIENT_SCALE_REVS], ['sight-1', 'ruler-1'])
   assert.equal(clientSupports(undefined, undefined), true)
   assert.equal(clientSupports(undefined, null), true)
   assert.equal(clientSupports(undefined, 'sight-1'), false)
@@ -184,6 +184,10 @@ test('an unknown stamp is refused and never replayed under another rule', () => 
 test('the contract has no server dependency and reads no clock or environment', () => {
   const src = readFileSync(new URL('../packages/game-core/scaleRevision.ts', import.meta.url), 'utf8')
   const from = [...src.matchAll(/from\s+'([^']+)'/g)].map(m => m[1])
-  assert.deepEqual(from.sort(), ['./common.ts', './scale.ts', './scalePresentation.ts'])
+  assert.deepEqual(from.sort(), ['./common.ts', './dailyDeck.ts', './scale.ts', './scalePresentation.ts'])
   assert.equal(/process\.env|Deno\.env|Date\.now\(|new Date\(\)/.test(src), false)
+  // ruler-1 deals through dailyDeck.ts, which must stay as clean.
+  const deck = readFileSync(new URL('../packages/game-core/dailyDeck.ts', import.meta.url), 'utf8')
+  assert.deepEqual([...deck.matchAll(/from\s+'([^']+)'/g)].map(m => m[1]), ['./common.ts'])
+  assert.equal(/process\.env|Deno\.env|Date\.now\(|new Date\(\)/.test(deck), false)
 })

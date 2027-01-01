@@ -1,4 +1,5 @@
 import highlights from '../content/nobody/discovery/highlights.json' with { type:'json' }
+import challenge from '../content/nobody/discovery/challenge.json' with { type:'json' }
 import notes from '../content/nobody/discovery/windows.json' with { type:'json' }
 // Real gameplay in an isolated guest, no backend or external requests.
 import {chromium,webkit} from 'playwright'
@@ -53,14 +54,15 @@ async function journey(browser,[locale,width,height]){
 
  const enter=async v=>{await id('answer').fill(v);await tap('answer-submit')}
  const deal={locale,mode:'endless',difficulty:'easy'}
- async function open(prompt){
+ async function open(prompt,difficulty='easy'){
+   const request={...deal,difficulty}
    let seed=0
-   while(seed<2048&&discoveryIds({...deal,seed})[0]!==prompt)seed++
+   while(seed<2048&&discoveryIds({...request,seed})[0]!==prompt)seed++
    assert(seed<2048)
-   await page.goto(base+'?game=nobody&mode=endless&difficulty=easy&locale='+locale+'&seed='+seed+'&edition=discovery-1')
+   await page.goto(base+'?game=nobody&mode=endless&difficulty='+difficulty+'&locale='+locale+'&seed='+seed+'&edition=discovery-1')
    await id('answer').waitFor()
    await wait(300)
-   return dealDiscovery({...deal,seed})
+   return dealDiscovery({...request,seed})
  }
  async function check(r,v){
    const result=discoveryResult(r,0,v)
@@ -71,7 +73,7 @@ async function journey(browser,[locale,width,height]){
    assert.equal(await id('arena-score').innerText(),String(result.score))
    assert.equal(await id('nobody-missed').locator('[data-testid^="missed-"]').count(),5)
    await hit('nobody-next')
-   const note=highlights.find(n=>n.qid===result.pick.qid)??notes.find(n=>n.id===r.ids[0])
+   const note=highlights.find(n=>n.qid===result.pick.qid)??notes.find(n=>n.id===r.ids[0])??challenge.find(c=>c.id===r.ids[0])?.field
    await tap('discovery-note')
    assert.equal(await id('discovery-fact').innerText(),note.note[locale])
    assert.ok((await id('discovery-note').innerText()).includes(new URL(note.source).hostname))
@@ -107,6 +109,12 @@ async function journey(browser,[locale,width,height]){
      await enter(term)
      await check(r,term)
    }
+   const i=['en','bs','hr','sr'].indexOf(locale)
+   const card=challenge[(i+(browser.browserType().name()==='webkit'?3:0))%challenge.length]
+   const term=card.answers.find(x=>x.qid===card.field.qid)[locale]
+   r=await open(card.id,card.tier)
+   await enter(term)
+   await check(r,term)
    await page.goto(base+'?locale='+locale)
    await tap('size-plus')
    await tap('drop')

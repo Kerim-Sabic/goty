@@ -4,7 +4,7 @@
 
 - medium difficulty, no variant and no Daily revision. The opt-in almanac-1 experiment is not what players get, so it is left out.
 - the edition that `localSchedule` (`packages/game-core/currentPlay.ts`) stamps: discovery-1, words-1, atlas-1, links-1, instinct-1, compare-1.
-- To Scale under `sight-1`, and One Line on its legacy rules.
+- To Scale under `sight-1` on 2027-01-01, then `ruler-1` from 2027-01-02. One Line keeps its original rules.
 
 The tool is offline and pure. It makes no network calls, uses no store and writes nothing. Any write is a shell redirect.
 
@@ -23,7 +23,7 @@ Each day's round is reduced to three layers. The layers come from the round alon
 |---|---|---|---|
 | Nobody discovery-1 | 5 prompt ids | card `family` | lowest-hands answer per prompt (priors; offline counts are empty) |
 | Lockpick words-1 | the secret word | none in the bank (the letter pattern is kept as structure) | the word |
-| To Scale sight-1 | the piece | axis (height, length, diameter) | the piece's true size |
+| To Scale | the piece | axis (height, length, diameter) | the piece's true size |
 | Touchdown atlas-1 | the place | region | its coordinates |
 | Lasso links-1 | the 4 group ids | domain | the 4 quartets of words |
 | One Line legacy | board, folded over mirror, rotation and route reversal | none | route, folded the same way |
@@ -48,7 +48,7 @@ For Nobody it also applies `knowledgeExposure()`'s own definitions (`tools/gamep
 
 **Reproducibility.**
 - Every game and locale gets a sha256 over the JSON of its 1826 rounds, and each locale a hash over its eight games.
-- `inputs` fingerprints the exact static import graph of the tool: 78 files, relative paths, grouped by content folder.
+- `inputs` fingerprints the exact static import graph of the tool: 79 files, relative paths, grouped by content folder.
 - `inputsChangedDuringRun` lists the groups edited while the run was going. The full-run test fails if that list is not empty.
 - The test checks that the measured round equals the round the real `createEngine` issues to a current client. It covers 4 days (first, leap day, middle, last) × 8 games × 4 locales.
 
@@ -58,18 +58,18 @@ The current client received 58,432 deals across 1,826 UTC days, eight games and 
 
 | Locale | Ordered deals, SHA-256 |
 |---|---|
-| en | `70c0c3f21e0baa4ee0797a310780680ab4c2a28189541cc126945f6e0601ded0` |
-| bs | `162d195419e437b518fcfb18d2d1479c4c2e18dfe83506a48f24d22dad50334f` |
-| hr | `444fd2dd0986a49e1969bde3f3cc5c72850b9046a9e2534d9123ac0198fa62d5` |
-| sr | `0853ba802f6a578588bc084e6326df93ce9a2f9175656b3959f38cacf681a4da` |
+| en | `274c419db241faf186a888b73e07499958bfdd9f6e62515ce4998c7d3730a6b1` |
+| bs | `501415a288659db1525ac7cc548ab0a978bf8c10ce4c6bd7c6be4dda8ad9a9b7` |
+| hr | `f7756e6cd34f3207398dac81fbf4fd37ceebdfd14c9768fb9b041b0c0a237d43` |
+| sr | `4aa7505053fab157ca4dd22f65d679eafcf65760cf59d4f0776f5641c721c625` |
 
 | Input | First 12 fingerprint characters | Files |
 |---|---|---:|
 | events | `dec6bf3abdc4` | 1 |
 | lasso | `4af566587798` | 2 |
 | lockpick | `f736403014fb` | 2 |
-| nobody | `7dfbd3c108ef` | 7 |
-| rules | `5a36cb782937` | 56 |
+| nobody | `912db3df2fbd` | 8 |
+| rules | `a6e4f0e8092a` | 56 |
 | scale | `8fe110478aec` | 1 |
 | top | `ef71ab9d97bd` | 7 |
 | touchdown | `7d31c314219b` | 2 |
@@ -80,9 +80,9 @@ The English rows show all games. Separate rows cover the other languages whereve
 
 | Game and locale | Bank seen / available | First full day | Return 7d | Return 30d | Family return 7d | Distinct solutions |
 |---|---:|---:|---:|---:|---:|---:|
-| nobody en | 60 / 60 | 19 | 5.958% | 99.058% | 62.804% | 60 |
+| nobody en | 66 / 66 | 18 | 4.567% | 98.949% | 53.122% | 66 |
 | lockpick en | 101 / 101 | 101 | 0% | 0% | — | 101 |
-| scale en | 22 / 22 | 71 | 28.094% | 73.768% | 91.292% | 22 |
+| scale en | 22 / 22 | 22 | 0% | 92.662% | 90.033% | 22 |
 | touchdown en | 52 / 52 | 52 | 0% | 2.081% | 73.604% | 52 |
 | lasso en | 95 / 95 | 225 | 26.807% | 74.192% | 88.65% | 4489 |
 | line en | procedural | — | 0.11% | 0.11% | — | 1725 |
@@ -95,10 +95,10 @@ The English rows show all games. Separate rows cover the other languages whereve
 | lockpick sr | 96 / 96 | 96 | 0% | 0% | — | 96 |
 | lasso sr | 94 / 94 | 194 | 29.148% | 74.754% | 89.061% | 4337 |
 
-- **Nobody** reaches all 60 prompts by day 19. Family reuse is high, especially in the hard tier. No day repeats an eligible identity or a family within its own five prompts. The top answer assumes empty submission counts.
+- **Nobody** reaches all 66 prompts by day 18. Family reuse is high, especially in the hard tier. No day repeats an eligible identity or a family within its own five prompts. The top answer assumes empty submission counts.
 - **Lockpick** keeps at least thirty days clear between uses of a secret. **Touchdown** now keeps 25 days clear, compared with 30 immediate repeats under the initial unspaced candidate. Its longest absence fell from 383 to 100 days.
 - **Lasso** removed 389 English adjacent-day group returns. Weekly returns still reach 27–29%. The incidence solver covers registered semantic overlaps.
-- **To Scale** still has 104 consecutive-day specimen repeats on the original sight-1 schedule. Unranked history spacing does not affect Daily draws.
+- **To Scale** removed 104 consecutive-day repeats. The new schedule also removes all 81 cases where the reference gave away the next target. The 22-piece bank recurs frequently within a month.
 - **One Line** repeats four exact layouts in five years. Folding symmetries together leaves 1822 distinct layouts. Instinct repeats disciplines on purpose and varies targets. Distinct solutions alone do not measure difficulty.
 - **Top That** uses percentile windows by difficulty. The middle band excludes eight extreme facts and the 20,000-seed sweep missed a ninth, un-US. The structural bound treats draws as continuous. All 928 observations appeared in the separate cross-difficulty sweep. A fixed medium schedule cannot expose the entire library.
 

@@ -1,5 +1,5 @@
 import {markPractice,readPracticeBook,soloSeed,type PracticeBook} from '../packages/game-core/practiceBook'
-import React,{useRef,useState} from 'react'
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {ScrollView,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {utcDate,type Locale} from '../packages/game-core/common'
@@ -36,18 +36,23 @@ function InstrumentPlay({trial,locale,calm,back,detail,next,advance,previous,rep
  const prior=useRef(previous).current
  const {kind,seed}=trial,c=strings[locale]
  const [answer,lock]=useState<{move:unknown,score:number}>()
- const submitted=useRef(false),advanced=useRef(false),gate=useRef(0)
+ const submitted=useRef(false),advanced=useRef(false)
+ const [ready,enable]=useState(false)
+ useEffect(()=>{
+  if(!answer)return
+  const timer=setTimeout(()=>enable(true),200)
+  return ()=>clearTimeout(timer)
+ },[answer])
  const {w,h}=useScreen(),small=h<330||w<365
  function submit(move:unknown){
   const score=trialScore(trial,move)
   if(submitted.current||score===null)return
   submitted.current=true
-  gate.current=Date.now()+200
   lock({move,score})
   onScored?.(score)
  }
  function proceed(again=false){
-   if(advanced.current||!answer||Date.now()<gate.current)return
+   if(advanced.current||!answer||!ready)return
    advanced.current=true
    if(again&&replay)replay()
    else advance(answer.move,answer.score)
@@ -61,10 +66,10 @@ function InstrumentPlay({trial,locale,calm,back,detail,next,advance,previous,rep
      <T title verbatim color={mint} testID="instinct-score" size={small?19:24}>{answer.score}/100</T>
      {prior!=null&&<T testID="instinct-previous" verbatim color={muted} size={12}>{c[15]} {prior}</T>}
     </View>
-    {replay&&<Tap testID="instinct-retry" verbatim label={c[2]} style={{...center,borderRadius:12,minHeight:44,paddingHorizontal:9,backgroundColor:blue}} onPress={()=>proceed(true)}>
+    {replay&&<Tap testID="instinct-retry" disabled={!ready} verbatim label={c[2]} style={{...center,borderRadius:12,minHeight:44,paddingHorizontal:9,backgroundColor:blue}} onPress={()=>proceed(true)}>
      <T verbatim size={14} color={white}>{c[2]}</T>
     </Tap>}
-    <Tap testID="instinct-next" label={next} raised face="gold" verbatim onPress={()=>proceed()} style={{...center,minHeight:44,flex:1}}>
+    <Tap testID="instinct-next" disabled={!ready} label={next} raised face="gold" verbatim onPress={()=>proceed()} style={{...center,minHeight:44,flex:1}}>
      <T title verbatim color={ink} size={17}>{next}</T>
     </Tap>
   </View>}
@@ -84,12 +89,17 @@ export function Instinct({round,locale,finish,exit,progress}:PlayProps<InstinctR
 }
 
 const fresh=()=>Math.floor(Math.random()*4294967296)
-export function InstinctStudio({locale,history,initial,seed,back,book,keep}:{book?:PracticeBook,keep:(book:PracticeBook)=>void,locale:Locale,history:Entry[],initial?:Instrument,seed?:number,back:()=>void}){
+export function InstinctStudio({locale,history,initial,seed,back,book,keep,nestedBack}:{nestedBack?:React.MutableRefObject<(()=>void)|undefined>,book?:PracticeBook,keep:(book:PracticeBook)=>void,locale:Locale,history:Entry[],initial?:Instrument,seed?:number,back:()=>void}){
  const {w,calm,large}=useScreen(),c=strings[locale]
  const [today,setToday]=useState(false)
  const [trial,choose]=useState<Trial|undefined>(()=>initial?{kind:initial,seed:seed??fresh()}:undefined)
  const [index,restart]=useState(0)
  const [day,stamp]=useState<string>()
+ useLayoutEffect(()=>{
+  if(!trial||!nestedBack)return
+  nestedBack.current=()=>choose(undefined)
+  return ()=>{nestedBack.current=undefined}
+ },[trial,nestedBack])
  const records=readPracticeBook(book)
  const past=(kind:Instrument)=>{
   const results=records[kind]??[]

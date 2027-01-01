@@ -44,6 +44,17 @@ sources = [
     "content/lockpick/words.json", "content/touchdown/places.json",
     "content/touchdown/LICENSE.md", "content/top/panels.json", "content/lasso/groups.json",
     "docs/credits.md", "content/events/schedule.json",
+    # Current editions and sources needed by the extracted, dependency-free host.
+    # Keep the content allowlist narrow. Never include drafts, exports or local reviews.
+    "content/cluefall/questions.json", "content/lasso/links-v1/groups.json",
+    "content/lockpick/words-v1/words.json", "content/touchdown/atlas/places.json",
+    "content/nobody/almanac/next/roster.json", "content/nobody/almanac/third/roster.json",
+    "content/nobody/discovery/objects.json", "content/nobody/discovery/outdoors.json",
+    "content/nobody/discovery/challenge.json",
+    "content/nobody/discovery/windows.json", "content/nobody/discovery/highlights.json",
+    "content/top/compare-v1/catalog.ts", "content/top/compare-v1/facts.ts",
+    "content/top/compare-v1/sources.ts", "content/top/compare-v1/calendar.ts",
+    "content/top/compare-v1/measures.ts", "content/top/compare-v1/travel.ts",
 ]
 sources += [f"server/{name}.ts" for name in ("local", "contract", "engine", "store", "registry", "rooms", "looks", "gifts", "crossing", "supabase")]
 sources += [f.relative_to(root).as_posix() for f in (root / "packages/game-core").glob("*.ts")]

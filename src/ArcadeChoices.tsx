@@ -17,6 +17,8 @@ const labels={
  hr:['Igre','Lako','Srednje','Teško','Omiljeno','Nedavno','Svijet','Usporedi veličine','Odaberi izazov','Dodaj u omiljene','Ukloni iz omiljenih','Isprobaj nešto novo','Najbolje','Vježba'],
  sr:['Игре','Лако','Средње','Тешко','Омиљено','Недавно','Свет','Упореди величине','Изабери изазов','Додај у омиљене','Уклони из омиљених','Испробај нешто ново','Најбоље','Вежба']
 }
+const mixed={en:'Mixed difficulty',bs:'Mješovita težina',hr:'Mješovita težina',sr:'Мешовита тежина'}
+const varies=(id:GameId)=>id!=='scale'&&id!=='perfect'
 const regions={
  en:['Africa','Asia','Europe','North America','South America','Oceania'],
  bs:['Afrika','Azija','Evropa','Sjeverna Amerika','Južna Amerika','Okeanija'],
@@ -30,12 +32,12 @@ export function ArcadeChoices({game,save,set,launch,practice,close}:Props){
  const [place,region]=useState<number>(0)
  const likes=new Set(ids.filter(id=>Array.isArray(save.favourites)&&save.favourites.includes(id)))
  const previous=new Set(save.history.filter(e=>e.mode==='endless').slice(0,16).map(e=>e.game))
- const ordered=Array.from(new Set([game,...likes,...previous,...ids])).filter(id=>ids.includes(id))
+ // Keep tap targets in place. Re-sort favourites on the next visit.
+ const [ordered]=useState(()=>Array.from(new Set([game,...likes,...previous,...ids])).filter(id=>ids.includes(id)))
  const name=(id:GameId)=>id==='perfect'?'Instinct':translate(l,titles[id])
  const extra=[['Instinct',s[8]+' · 12'],['Cluefall','Cluefall'],['ScaleSequence',s[7]]]
  function start(id:GameId){
-   const varied=['touchdown','nobody','lockpick','line','lasso','top'].includes(id)
-   launch(id,'endless',id==='touchdown'?atlasRegions[place-1]:undefined,varied?difficulty:'easy')
+   launch(id,'endless',id==='touchdown'?atlasRegions[place-1]:undefined,varies(id)?difficulty:'easy')
  }
  return <View style={{backgroundColor:'#091D36',flex:1}} testID="arcade-options">
   <View style={{...row,paddingHorizontal:9,height:52}}>
@@ -56,21 +58,21 @@ export function ArcadeChoices({game,save,set,launch,practice,close}:Props){
      </Tap>)}
    </View>}
    <View style={{...row,gap:5}}>
-    {extra.map(([route,title])=><Tap key={route} label={title} verbatim testID={'extra-'+route} face="blue"
+    {extra.map(([route,title])=><Tap key={route} nativeID={'practice-'+route} label={title} verbatim testID={'extra-'+route} face="blue"
       style={{flex:1,minHeight:50}} onPress={()=>practice(route)}>
         <T title verbatim color={sea} size={w<365?13:15}>{title}</T>
     </Tap>)}
    </View>
    {ordered.map(id=>{
     const stat=save.stats[id],fav=likes.has(id)
-    const note=[fav?s[4]:previous.has(id)?s[5]:!stat?s[11]:'',stat?s[12]+' '+stat.best:''].filter(Boolean).join(' · ')
+    const note=[varies(id)?undefined:mixed[l],fav?s[4]:previous.has(id)?s[5]:!stat?s[11]:'',stat?s[12]+' '+stat.best:''].filter(Boolean).join(' · ')
     return <View key={id} style={{...row,gap:5,borderRadius:14,backgroundColor:game===id?'#1D4663':blue}}>
-     <Tap label={name(id)} verbatim testID={'start-'+id} feedback="launch" onPress={()=>start(id)} style={{flex:1,minHeight:61}}>
+     <Tap label={name(id)+' · '+(varies(id)?s[(['easy','medium','hard'].indexOf(difficulty)+1)]:mixed[l])} verbatim testID={'start-'+id} feedback="launch" onPress={()=>start(id)} style={{flex:1,minHeight:61}}>
       <View style={{...row,paddingHorizontal:10,gap:10}}>
        <Miniature game={id} size={39}/>
        <View style={{flex:1,gap:2}}>
         <T verbatim title color={white} size={17} style={{textAlign:'left'}}>{name(id)}</T>
-        <T verbatim color={sky} size={14} style={{textAlign:'left'}}>{note}</T>
+        <T verbatim color={sky} size={14} testID={'detail-'+id} style={{textAlign:'left'}}>{note}</T>
        </View>
       </View>
      </Tap>

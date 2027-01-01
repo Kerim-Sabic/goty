@@ -1,4 +1,5 @@
 import {supplement} from './discoverySupplement.ts'
+import challenge from '../../content/nobody/discovery/challenge.json' with {type:'json'}
 import outdoors from '../../content/nobody/discovery/outdoors.json' with {type:'json'}
 import prompts from '../../content/nobody/prompts.json' with {type:'json'}
 import first from '../../content/nobody/almanac/cards.json' with {type:'json'}
@@ -22,7 +23,7 @@ for(const {id,topic,tier,family} of almanacCards){
 for(const row of [...first,...second,...third]){
  sets.set(row.id,{...row,tier:row.tier as Difficulty,source:'sources' in row?row.sources:['content/nobody/almanac/README.md']})
 }
-for(const row of [...objects,...outdoors]){
+for(const row of [...objects,...outdoors,...challenge]){
  const base=sets.get(row.id)
  const list=new Map((base?.answers??[]).map(a=>[a.qid,a]))
  for(const answer of row.answers as Entity[]){

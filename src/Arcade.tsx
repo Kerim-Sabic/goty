@@ -30,7 +30,7 @@ import {scale,newComparison,chain} from '../packages/game-core/scale'
 import type {PlayProps} from './play'
 import {Nobody} from './Nobody'
 import {Perfect} from './Perfect'
-import {dealScale,resolveScale,sightScale} from '../packages/game-core/scaleRevision'
+import {dealScale,resolveScale,pluginForScale,type ScaleRev} from '../packages/game-core/scaleRevision'
 import {scalePractice,usesScalePractice,parseScaleRevision} from '../packages/game-core/scalePresentation'
 import {ScaleView} from './ScaleView'
 import {warmSpecimen} from './ScaleArt'
@@ -41,7 +41,7 @@ import {art} from './art'
 import {translate} from './words'
 
 export const titles:Record<GameId,string>={scale:'To Scale',nobody:'Nobody Said That',lockpick:'Lockpick',line:'One Line',touchdown:'Touchdown',perfect:'Perfect',top:'Top That',lasso:'Lasso'}
-export type Ticket={edition?:PlayEdition,lassoBoard?:string,issuedAt?:number,expiresAt?:number,incompatible?:boolean,dailyRev?:'almanac-1',scaleRev?:'sight-1',key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
+export type Ticket={edition?:PlayEdition,lassoBoard?:string,issuedAt?:number,expiresAt?:number,incompatible?:boolean,dailyRev?:'almanac-1',scaleRev?:ScaleRev,key?:string,kind?:import('../server/contract').Ticket['kind'],duel?:string,archive?:boolean,day?:string,snapshot?:import('../packages/game-core/nobody').NobodySnapshot,id:GameId,mode:Mode,seed:number,difficulty:Difficulty,locale:Locale,variant?:string,target?:number,hex?:number,challenge?:boolean,visit?:boolean}
 type Match={game:Plugin<any,any>,Screen:React.ComponentType<PlayProps<any,any>>}
 export const games:Partial<Record<GameId,Match>>={
  touchdown:{game:touchdown,Screen:Touchdown},
@@ -128,7 +128,7 @@ export function resumeSubmission({ticket,moves,elapsedMs}:import('./finishQueue'
  try{
    const round=generateRound(ticket)
    if(ticket.id==='lasso'&&(!round||!matchesLassoBoard(round,ticket.lassoBoard,(moves as {board?:unknown})?.board)))return
-   const game=revisedGame(ticket)??(ticket.scaleRev==='sight-1'?sightScale:games[ticket.id]!.game)
+   const game=revisedGame(ticket)??(ticket.scaleRev?pluginForScale(ticket):games[ticket.id]!.game)
    if(round&&game.validate({round,moves,elapsedMs}))return {ticket,moves,elapsedMs,round,score:0}
  }catch{}
 }
@@ -176,10 +176,10 @@ export function PlaySession({ticket,exit,complete,report,progress}:{progress?:(c
  })
  const locked=useRef(false)
  const {game:legacy,Screen:original}=games[ticket.id]!
- const sight=ticket.id==='scale'&&ticket.scaleRev==='sight-1'
+ const sight=!!round&&ticket.id==='scale'&&ticket.scaleRev!=null
  const practice=sight||usesScalePractice(ticket)
  const Screen=ticket.edition==='instinct-1'?Instinct:practice?SightScale:original
- const game=revisedGame(ticket)??(sight?sightScale:practice?scalePractice:legacy)
+ const game=revisedGame(ticket)??(sight?pluginForScale(ticket):practice?scalePractice:legacy)
  const [error,fail]=useState(false)
  function finish(moves:any){
   if(locked.current)return

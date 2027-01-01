@@ -1,3 +1,5 @@
+import {DiscoveryRun,findThree} from './NobodyEncore'
+import {discoveryResult} from '../packages/game-core/rare'
 import {ArcadeChoices} from './ArcadeChoices'
 import {atlasPlace,isAtlasRound} from '../packages/game-core/atlasEdition'
 import {instinctRule,SkillReview} from './Instinct'
@@ -74,9 +76,14 @@ function GamePreview({game,world,edge,portrait,interruption}:{game:GameId,world:
  </View>
 }
 
-export function Play({save,set,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt,interruption}:Hub&{interruption?:React.ReactNode,practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
+export function Play({save,set,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt,interruption,nestedBack,restoreOptions}:Hub&{nestedBack?:React.MutableRefObject<(()=>void)|undefined>,restoreOptions?:boolean,interruption?:React.ReactNode,practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
  const [chosen,pick]=useState(initial)
- const [catalogue,browse]=useState(false)
+ const [catalogue,browse]=useState(!!restoreOptions)
+ useLayoutEffect(()=>{
+   if(!nestedBack||!catalogue)return
+   nestedBack.current=()=>browse(false)
+   return ()=>{nestedBack.current=undefined}
+ },[nestedBack,catalogue])
  const [mode,select]=useState<Mode>('endless')
  const [todayUTC,refreshDay]=useState(()=>Math.floor(Date.now()/86400000))
  // Weeks switch at midnight UTC. Re-evaluate after suspension even when
@@ -205,7 +212,7 @@ export function Play({save,set,go,launch,initial,live,status,friends,resume,prac
         </View>
      </Tap>
     </View>:mode==='endless'&&chosen==='top'?<View style={practiceStrip}>
-       <Tap testID="cluefall-entry" label="Cluefall" onPress={()=>practice('Cluefall')} style={{flex:1,minHeight:44,...center}}>
+       <Tap nativeID="practice-Cluefall" testID="cluefall-entry" label="Cluefall" onPress={()=>practice('Cluefall')} style={{flex:1,minHeight:44,...center}}>
          <T title verbatim size={15} color={accent}>Cluefall</T>
        </Tap><View style={{height:17,width:1,backgroundColor:glint}}/>
        <Tap nativeID="practice-TopGap" testID="gap-entry" label={gap} verbatim feedback="review"
@@ -308,6 +315,12 @@ export function Play({save,set,go,launch,initial,live,status,friends,resume,prac
 export function Results({save,go,result,again,share,train,friend,plotAction,unlocked=[]}:Hub&{train?:(kind:import('../packages/game-core/instinct').Instrument)=>void,friend?:FriendOwner,plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{petals?:number,plotBest?:boolean,scoutMap?:string},again:()=>void,share:()=>void}){
  const {h,w,large}=useScreen(),{ticket,score}=result
  const [recap,closeRecap]=useState(true)
+ const [exploring,explore]=useState(false)
+ // A connected Endless trial may take as long as the player likes here.
+ // The server receipt is already final by the time Results is mounted.
+ const deeper=ticket.id==='nobody'&&ticket.edition==='discovery-1'&&ticket.mode==='endless'&&ticket.kind==='endless'&&
+  ticket.key&&!ticket.challenge&&!ticket.archive&&!ticket.visit&&result.round?.ids?.length===1&&result.moves?.answers?.length===1
+   ?discoveryResult(result.round,0,result.moves.answers[0].text):null
  const [visit,setVisit]=useState<'active'|'returned'>()
  const restore=useRef(false)
  useLayoutEffect(()=>{
@@ -435,13 +448,21 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
  const actions=<View style={{paddingHorizontal:wide?0:17,paddingBottom:wide?2:short?4:14,gap:wide&&h<275?4:short?7:10}}>
     <View style={{...row,backgroundColor:blue,borderRadius:14,borderTopColor:glint,borderTopWidth:1}}>
      {found>0&&<>
-       <Tap label={translate(save.locale,'The Atlas')+' · +'+found} feedback="collection" testID="result-atlas" onPress={()=>go('Atlas')} style={{...center,flex:challenge?.85:1.24,borderRadius:12}}>
+       <Tap label={translate(save.locale,'The Atlas')+' · +'+found} feedback="collection" testID="result-atlas" onPress={()=>go('Atlas')} style={{...center,flex:(challenge||deeper)?0.85:1.24,borderRadius:12}}>
         <View style={{...row,gap:5}}>
          <Pic name="icons/map" size={compact?25:30}/>
-         {!challenge&&<T size={short?15:17} color={ivory}>The Atlas</T>}
+         {!challenge&&!deeper&&<T size={short?15:17} color={ivory}>The Atlas</T>}
          <T title size={short?16:18} color={accent}>+{found}</T>
         </View>
        </Tap>
+       <View style={{width:1,height:20,backgroundColor:'#BDD1E940'}}/>
+     </>}
+     {deeper&&<>
+       <Tap testID="result-find-three" verbatim label={findThree(ticket.locale)} onPress={()=>explore(true)}
+        style={{...center,flex:1.6,minHeight:46,paddingHorizontal:4,borderRadius:12,backgroundColor:'#164761'}}>
+        <T verbatim title size={compact?15:17} color={accent}>{findThree(ticket.locale)}</T>
+       </Tap>
+       <DiscoveryRun key={ticket.seed} round={result.round} first={deeper} open={exploring} close={()=>explore(false)}/>
        <View style={{width:1,height:20,backgroundColor:'#BDD1E940'}}/>
      </>}
      {challenge&&<>
@@ -456,7 +477,7 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
        <View style={{width:1,height:20,backgroundColor:'#BDD1E940'}}/>
      </>}
      <Tap label="Share" feedback="social" testID="share" onPress={share} style={{...center,flex:1,borderRadius:12}}>
-       <T size={short?16:17} color={ivory}>{found>0||challenge?'Share':ticket.mode==='duel'?'Challenge a friend':'Share this round'}</T>
+       <T size={short?16:17} color={ivory}>{found>0||challenge||deeper?'Share':ticket.mode==='duel'?'Challenge a friend':'Share this round'}</T>
      </Tap>
     </View>
     <View style={{flexDirection:pair?'row':'column',gap:pair?4:wide?3:short?0:5}}>

@@ -1,0 +1,318 @@
+[
+  {
+    "id": "si_named",
+    "topic": "measurement",
+    "tier": "hard",
+    "source": [
+      "https://www.nist.gov/pml/special-publication-330/sp-330-section-2",
+      "https://pml.nist.gov/cuu/pdf/SIDiagramColor.pdf#page=1",
+      "https://nvlpubs.nist.gov/nistpubs/jres/123/jres.123.008.pdf#page=8",
+      "https://files.met.gov.ba/public/00a698f7-b13a-4393-8764-202f82baf975.pdf#page=62",
+      "https://www.enciklopedija.hr/clanak/bekerel"
+    ],
+    "question": {
+      "en": "Spell out the special name of an SI derived unit.",
+      "bs": "Navedi poseban naziv izvedene jedinice SI, bez simbola.",
+      "hr": "Navedi poseban naziv izvedene jedinice SI, bez simbola.",
+      "sr": "Наведи посебан назив изведене јединице СИ, без симбола."
+    },
+    "field": {
+      "qid": "wl:degree_celsius",
+      "note": {
+        "en": "A change of one degree Celsius is a change of exactly one kelvin.",
+        "bs": "Promjena od jednog stepena Celzija iznosi tačno jedan kelvin.",
+        "hr": "Promjena od jednog Celzijeva stupnja iznosi točno jedan kelvin.",
+        "sr": "Промена од једног степена Целзијуса износи тачно један келвин."
+      },
+      "source": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+    },
+    "answers": [
+      {"qid":"wl:newton","en":"Newton","bs":"Njutn","hr":"Newton","sr":"Њутн","familiarity":3,"aliases":["njuton"],"forms":["newtons","njutna","njutona"]},
+      {"qid":"wl:joule","en":"Joule","bs":"Džul","hr":"Joule","sr":"Џул","familiarity":3,"forms":["joules","džula"]},
+      {"qid":"wl:watt","en":"Watt","bs":"Vat","hr":"Watt","sr":"Ват","familiarity":3,"forms":["watts","vata"]},
+      {"qid":"wl:volt","en":"Volt","bs":"Volt","hr":"Volt","sr":"Волт","familiarity":3,"forms":["volts","volta"]},
+      {"qid":"wl:ohm","en":"Ohm","bs":"Om","hr":"Ohm","sr":"Ом","familiarity":3,"forms":["ohms","oma"]},
+      {"qid":"wl:hertz","en":"Hertz","bs":"Herc","hr":"Hertz","sr":"Херц","familiarity":3,"forms":["herca"]},
+      {"qid":"wl:pascal","en":"Pascal","bs":"Paskal","hr":"Pascal","sr":"Паскал","familiarity":3,"forms":["pascals","paskala"]},
+      {"qid":"wl:degree_celsius","en":"Degree Celsius","bs":"Stepen Celzija","hr":"Celzijev stupanj","sr":"Степен Целзијуса","familiarity":3,"aliases":["Celsius","Celzij","Celzijus","stupanj Celzija","Celzijusov stepen","stepen Celzijusa","Celsius degree","Celzijev stepen","Celsiusov stupanj"],"forms":["degrees Celsius","stepeni Celzija"]},
+      {"qid":"wl:radian","en":"Radian","bs":"Radijan","hr":"Radijan","sr":"Радијан","familiarity":2,"forms":["radians","radijana"]},
+      {"qid":"wl:steradian","en":"Steradian","bs":"Steradijan","hr":"Steradijan","sr":"Стерадијан","familiarity":1,"forms":["steradians","steradijana"]},
+      {"qid":"wl:coulomb","en":"Coulomb","bs":"Kulon","hr":"Coulomb","sr":"Кулон","familiarity":2,"forms":["coulombs","kulona"]},
+      {"qid":"wl:farad","en":"Farad","bs":"Farad","hr":"Farad","sr":"Фарад","familiarity":2,"forms":["farads","farada"]},
+      {"qid":"wl:siemens","en":"Siemens","bs":"Simens","hr":"Siemens","sr":"Сименс","familiarity":1,"aliases":["zimens"],"forms":["simensa"]},
+      {"qid":"wl:weber","en":"Weber","bs":"Veber","hr":"Weber","sr":"Вебер","familiarity":1,"forms":["webers","vebera"]},
+      {"qid":"wl:tesla","en":"Tesla","bs":"Tesla","hr":"Tesla","sr":"Тесла","familiarity":2,"forms":["teslas","teslu"]},
+      {"qid":"wl:henry","en":"Henry","bs":"Henri","hr":"Henry","sr":"Хенри","familiarity":1,"forms":["henries","henrys","henrija"]},
+      {"qid":"wl:lumen","en":"Lumen","bs":"Lumen","hr":"Lumen","sr":"Лумен","familiarity":2,"forms":["lumens","lumena"]},
+      {"qid":"wl:lux","en":"Lux","bs":"Luks","hr":"Lux","sr":"Лукс","familiarity":2,"forms":["luksa"]},
+      {"qid":"wl:becquerel","en":"Becquerel","bs":"Bekerel","hr":"Becquerel","sr":"Бекерел","familiarity":1,"forms":["becquerels","bekerela"]},
+      {"qid":"wl:gray","en":"Gray","bs":"Grej","hr":"Gray","sr":"Греј","familiarity":1,"forms":["grays","greja"]},
+      {"qid":"wl:sievert","en":"Sievert","bs":"Sivert","hr":"Sievert","sr":"Сиверт","familiarity":2,"forms":["sieverts","siverta"]},
+      {"qid":"wl:katal","en":"Katal","bs":"Katal","hr":"Katal","sr":"Катал","familiarity":1,"forms":["katals","katala"]}
+    ]
+  },
+  {
+    "id": "amino_acids",
+    "topic": "biology",
+    "tier": "hard",
+    "source": [
+      "https://www.ncbi.nlm.nih.gov/books/NBK21121/",
+      "https://www.ebi.ac.uk/training/online/courses/foundations-protein-structure/fundamentals-of-protein-composition/the-building-blocks-amino-acids/",
+      "https://chem.libretexts.org/Courses/Fullerton_College/Beginning_Chemistry_%28Chan%29/18%3A_Biochemistry/18.04%3A_Amino_Acids"
+    ],
+    "question": {
+      "en": "Name one of the 20 standard amino acids in proteins.",
+      "bs": "Navedi jednu od 20 standardnih aminokiselina u proteinima.",
+      "hr": "Navedi jednu od 20 standardnih aminokiselina u bjelančevinama.",
+      "sr": "Наведи једну од 20 стандардних аминокиселина у протеинима."
+    },
+    "field": {
+      "qid": "wl:glycine",
+      "note": {
+        "en": "Glycine’s side chain is a single hydrogen atom.",
+        "bs": "Bočni lanac glicina čini samo jedan atom vodika.",
+        "hr": "Bočni lanac glicina čini samo jedan atom vodika.",
+        "sr": "Бочни ланац глицина чини само један атом водоника."
+      },
+      "source": "https://www.ncbi.nlm.nih.gov/books/NBK21121/"
+    },
+    "answers": [
+      {"qid":"wl:glycine","en":"Glycine","bs":"Glicin","hr":"Glicin","sr":"Глицин","familiarity":3,"aliases":["Gly"],"forms":["glicina"]},
+      {"qid":"wl:alanine","en":"Alanine","bs":"Alanin","hr":"Alanin","sr":"Аланин","familiarity":3,"aliases":["Ala"],"forms":["alanina"]},
+      {"qid":"wl:valine","en":"Valine","bs":"Valin","hr":"Valin","sr":"Валин","familiarity":2,"aliases":["Val"],"forms":["valina"]},
+      {"qid":"wl:leucine","en":"Leucine","bs":"Leucin","hr":"Leucin","sr":"Леуцин","familiarity":3,"aliases":["Leu"],"forms":["leucina"]},
+      {"qid":"wl:isoleucine","en":"Isoleucine","bs":"Izoleucin","hr":"Izoleucin","sr":"Изолеуцин","familiarity":2,"aliases":["Ile"],"forms":["izoleucina"]},
+      {"qid":"wl:serine","en":"Serine","bs":"Serin","hr":"Serin","sr":"Серин","familiarity":2,"aliases":["Ser"],"forms":["serina"]},
+      {"qid":"wl:threonine","en":"Threonine","bs":"Treonin","hr":"Treonin","sr":"Треонин","familiarity":1,"aliases":["Thr"],"forms":["treonina"]},
+      {"qid":"wl:cysteine","en":"Cysteine","bs":"Cistein","hr":"Cistein","sr":"Цистеин","familiarity":2,"aliases":["Cys"],"forms":["cisteina"]},
+      {"qid":"wl:methionine","en":"Methionine","bs":"Metionin","hr":"Metionin","sr":"Метионин","familiarity":2,"aliases":["Met"],"forms":["metionina"]},
+      {"qid":"wl:proline","en":"Proline","bs":"Prolin","hr":"Prolin","sr":"Пролин","familiarity":2,"aliases":["Pro"],"forms":["prolina"]},
+      {"qid":"wl:phenylalanine","en":"Phenylalanine","bs":"Fenilalanin","hr":"Fenilalanin","sr":"Фенилаланин","familiarity":2,"aliases":["Phe"],"forms":["fenilalanina"]},
+      {"qid":"wl:tyrosine","en":"Tyrosine","bs":"Tirozin","hr":"Tirozin","sr":"Тирозин","familiarity":2,"aliases":["Tyr"],"forms":["tirozina"]},
+      {"qid":"wl:tryptophan","en":"Tryptophan","bs":"Triptofan","hr":"Triptofan","sr":"Триптофан","familiarity":3,"aliases":["Trp"],"forms":["triptofana"]},
+      {"qid":"wl:lysine","en":"Lysine","bs":"Lizin","hr":"Lizin","sr":"Лизин","familiarity":3,"aliases":["Lys"],"forms":["lizina"]},
+      {"qid":"wl:arginine","en":"Arginine","bs":"Arginin","hr":"Arginin","sr":"Аргинин","familiarity":3,"aliases":["Arg"],"forms":["arginina"]},
+      {"qid":"wl:histidine","en":"Histidine","bs":"Histidin","hr":"Histidin","sr":"Хистидин","familiarity":1,"aliases":["His"],"forms":["histidina"]},
+      {"qid":"wl:aspartic_acid","en":"Aspartic acid","bs":"Asparaginska kiselina","hr":"Asparaginska kiselina","sr":"Аспарагинска киселина","familiarity":2,"aliases":["Asp","Aspartate","aspartat","aspartatna kiselina"],"forms":["asparaginsku kiselinu"]},
+      {"qid":"wl:asparagine","en":"Asparagine","bs":"Asparagin","hr":"Asparagin","sr":"Аспарагин","familiarity":1,"aliases":["Asn"],"forms":["asparagina"]},
+      {"qid":"wl:glutamic_acid","en":"Glutamic acid","bs":"Glutaminska kiselina","hr":"Glutaminska kiselina","sr":"Глутаминска киселина","familiarity":2,"aliases":["Glu","glutamate","glutamat"],"forms":["glutaminsku kiselinu"]},
+      {"qid":"wl:glutamine","en":"Glutamine","bs":"Glutamin","hr":"Glutamin","sr":"Глутамин","familiarity":3,"aliases":["Gln"],"forms":["glutamina"]}
+    ]
+  },
+  {
+    "id": "named_dances",
+    "topic": "dance",
+    "tier": "medium",
+    "source": [
+      "https://ich.unesco.org/en/RL/nijemo-kolo-silent-circle-dance-of-the-dalmatian-hinterland-00359?lang=en",
+      "https://ich.unesco.org/en/RL/kolo-traditional-folk-dance-01270",
+      "https://ich.unesco.org/en/RL/kopachkata-a-social-dance-from-the-village-of-dramche-pijanec-00995?RL=00995",
+      "https://ich.unesco.org/en/RL/dabkeh-traditional-dance-in-palestine-01998",
+      "https://www.worlddancesport.org/Standard-Latin-10Dance",
+      "https://www.loc.gov/collections/dance-instruction-manuals-from-1490-to-1920/articles-and-essays/western-social-dance-an-overview-of-the-collection/nineteenth-century-social-dance/",
+      "https://ich.unesco.org/en/RL/music-and-dance-of-dominican-bachata-01514?RL=01514",
+      "https://ich.unesco.org/en/RL/merengue-music-and-dance-of-the-dominican-republic-01162",
+      "https://www.worlddancesport.org/About/Dance-Styles/DanceSport-Disciplines"
+    ],
+    "question": {
+      "en": "Name a folk or social dance, including ballroom and Latin dances.",
+      "bs": "Navedi narodni ili društveni ples, uključujući latino plesove.",
+      "hr": "Navedi narodni ili društveni ples, uključujući latino plesove.",
+      "sr": "Наведи народну игру или друштвени плес, укључујући латино плесове."
+    },
+    "field": {
+      "qid": "wl:nijemo_kolo",
+      "note": {
+        "en": "Dancers perform the Dalmatian hinterland’s nijemo kolo without music.",
+        "bs": "U Dalmatinskoj zagori nijemo kolo se pleše bez muzike.",
+        "hr": "U Dalmatinskoj zagori nijemo se kolo pleše bez glazbe.",
+        "sr": "У Далматинској загори немо коло се игра без музике."
+      },
+      "source": "https://ich.unesco.org/en/RL/nijemo-kolo-silent-circle-dance-of-the-dalmatian-hinterland-00359?lang=en"
+    },
+    "answers": [
+      {"qid":"wl:kolo","en":"Kolo","bs":"Kolo","hr":"Kolo","sr":"Коло","familiarity":3,"aliases":["srpsko kolo","Serbian kolo","narodno kolo"],"forms":["kolom"]},
+      {"qid":"wl:nijemo_kolo","en":"Nijemo kolo","bs":"Nijemo kolo","hr":"Nijemo kolo","sr":"Немо коло","familiarity":2,"aliases":["silent kolo","silent circle dance","dalmatinsko nijemo kolo"]},
+      {"qid":"wl:kopachkata","en":"Kopachkata","bs":"Kopačkata","hr":"Kopačkata","sr":"Копачката","familiarity":1,"aliases":["Kopackata","Kopačka"]},
+      {"qid":"wl:dabke","en":"Dabkeh","bs":"Dabke","hr":"Dabke","sr":"Дабке","familiarity":1,"aliases":["dabka","dabkah","palestinska dabka"]},
+      {"qid":"wl:salsa","en":"Salsa","bs":"Salsa","hr":"Salsa","sr":"Салса","familiarity":3,"forms":["salsu"]},
+      {"qid":"wl:tango","en":"Tango","bs":"Tango","hr":"Tango","sr":"Танго","familiarity":3,"aliases":["Argentine tango","argentinski tango","ballroom tango"]},
+      {"qid":"wl:samba","en":"Samba","bs":"Samba","hr":"Samba","sr":"Самба","familiarity":3,"forms":["sambu"]},
+      {"qid":"wl:rumba","en":"Rumba","bs":"Rumba","hr":"Rumba","sr":"Румба","familiarity":3,"aliases":["rhumba"],"forms":["rumbu"]},
+      {"qid":"wl:cha_cha","en":"Cha-cha-cha","bs":"Ča-ča-ča","hr":"Ča-ča-ča","sr":"Ча-ча-ча","familiarity":3,"aliases":["cha cha","ča ča"]},
+      {"qid":"wl:paso_doble","en":"Paso doble","bs":"Paso doble","hr":"Paso doble","sr":"Пасо добле","familiarity":2,"aliases":["pasodobl"]},
+      {"qid":"wl:jive","en":"Jive","bs":"Džajv","hr":"Jive","sr":"Џајв","familiarity":2},
+      {"qid":"wl:quickstep","en":"Quickstep","bs":"Kvikstep","hr":"Quickstep","sr":"Квикстеп","familiarity":1},
+      {"qid":"wl:foxtrot","en":"Foxtrot","bs":"Fokstrot","hr":"Fokstrot","sr":"Фокстрот","familiarity":2,"aliases":["slow foxtrot","slowfox","spori fokstrot"]},
+      {"qid":"wl:waltz","en":"Waltz","bs":"Valcer","hr":"Valcer","sr":"Валцер","familiarity":3,"aliases":["slow waltz","English waltz","engleski valcer","spori valcer"],"forms":["valcera"]},
+      {"qid":"wl:viennese_waltz","en":"Viennese waltz","bs":"Bečki valcer","hr":"Bečki valcer","sr":"Бечки валцер","familiarity":3,"aliases":["Wiener Walzer"],"forms":["bečkog valcera"]},
+      {"qid":"wl:polka","en":"Polka","bs":"Polka","hr":"Polka","sr":"Полка","familiarity":3,"forms":["polku"]},
+      {"qid":"wl:mazurka","en":"Mazurka","bs":"Mazurka","hr":"Mazurka","sr":"Мазурка","familiarity":2,"forms":["mazurku"]},
+      {"qid":"wl:quadrille","en":"Quadrille","bs":"Kadril","hr":"Kadril","sr":"Кадрил","familiarity":1,"aliases":["kadrila"]},
+      {"qid":"wl:galop_dance","en":"Galop","bs":"Galop","hr":"Galop","sr":"Галоп","familiarity":1,"aliases":["galop dance"]},
+      {"qid":"wl:merengue","en":"Merengue","bs":"Merengue","hr":"Merengue","sr":"Меренге","familiarity":2,"aliases":["merenge","merengue dance"]},
+      {"qid":"wl:bachata","en":"Bachata","bs":"Bačata","hr":"Bachata","sr":"Бачата","familiarity":2,"aliases":["bachata dance"],"forms":["bačatu"]}
+    ]
+  },
+  {
+    "id": "jewellery_gems",
+    "topic": "gemology",
+    "tier": "medium",
+    "source": [
+      "https://www.gia.edu/sapphire-quality-factor",
+      "https://www.gia.edu/gem-encyclopedia",
+      "https://gemkids.gia.edu/gia-gem-kids-website/view-all-gemstones"
+    ],
+    "question": {
+      "en": "Name a gem used in jewellery. Organic gems count too.",
+      "bs": "Navedi dragulj iz nakita. Računaju se i oni organskog porijekla.",
+      "hr": "Navedi dragulj iz nakita. Računaju se i oni organskog podrijetla.",
+      "sr": "Наведи драгуљ из накита. Важе и они органског порекла."
+    },
+    "field": {
+      "qid": "wl:ruby",
+      "note": {
+        "en": "Ruby and sapphire are two varieties of the same mineral, corundum.",
+        "bs": "Rubin i safir su dva varijeteta istog minerala, korunda.",
+        "hr": "Rubin i safir dva su varijeteta istog minerala, korunda.",
+        "sr": "Рубин и сафир су два варијетета истог минерала, корунда."
+      },
+      "source": "https://www.gia.edu/sapphire-quality-factor"
+    },
+    "answers": [
+      {"qid":"wl:diamond","en":"Diamond","bs":"Dijamant","hr":"Dijamant","sr":"Дијамант","familiarity":3,"aliases":["brilliant cut diamond"],"forms":["diamonds","dijamanti","dijamanta"]},
+      {"qid":"wl:ruby","en":"Ruby","bs":"Rubin","hr":"Rubin","sr":"Рубин","familiarity":3,"forms":["rubies","rubina","rubini"]},
+      {"qid":"wl:emerald","en":"Emerald","bs":"Smaragd","hr":"Smaragd","sr":"Смарагд","familiarity":3,"forms":["emeralds","smaragda","smaragdi"]},
+      {"qid":"wl:sapphire","en":"Sapphire","bs":"Safir","hr":"Safir","sr":"Сафир","familiarity":3,"aliases":["blue sapphire","plavi safir","žuti safir"],"forms":["sapphires","safira","safiri"]},
+      {"qid":"wl:pearl","en":"Pearl","bs":"Biser","hr":"Biser","sr":"Бисер","familiarity":3,"aliases":["cultured pearl","natural pearl","prirodni biser"],"forms":["pearls","biseri","bisera"]},
+      {"qid":"wl:amber","en":"Amber","bs":"Ćilibar","hr":"Jantar","sr":"Ћилибар","familiarity":3,"forms":["jantara","ćilibara"]},
+      {"qid":"wl:amethyst","en":"Amethyst","bs":"Ametist","hr":"Ametist","sr":"Аметист","familiarity":3,"forms":["amethysts","ametista"]},
+      {"qid":"wl:topaz","en":"Topaz","bs":"Topaz","hr":"Topaz","sr":"Топаз","familiarity":3,"aliases":["blue topaz"],"forms":["topaza","topazi"]},
+      {"qid":"wl:turquoise","en":"Turquoise","bs":"Tirkiz","hr":"Tirkiz","sr":"Тиркиз","familiarity":2,"aliases":["turkoaz"],"forms":["tirkiza"]},
+      {"qid":"wl:opal","en":"Opal","bs":"Opal","hr":"Opal","sr":"Опал","familiarity":3,"aliases":["black opal","crni opal","fire opal"],"forms":["opals","opala"]},
+      {"qid":"wl:aquamarine","en":"Aquamarine","bs":"Akvamarin","hr":"Akvamarin","sr":"Аквамарин","familiarity":2,"forms":["akvamarina"]},
+      {"qid":"wl:garnet","en":"Garnet","bs":"Granat","hr":"Granat","sr":"Гранат","familiarity":2,"forms":["garnets","granata"]},
+      {"qid":"wl:jade","en":"Jade","bs":"Žad","hr":"Žad","sr":"Жад","familiarity":2,"aliases":["jadeite","jadeit","nephrite","nefrit"],"forms":["žada"]},
+      {"qid":"wl:lapis_lazuli","en":"Lapis lazuli","bs":"Lapis lazuli","hr":"Lapis lazuli","sr":"Лапис лазули","familiarity":2,"aliases":["lapis"]},
+      {"qid":"wl:zircon","en":"Zircon","bs":"Cirkon","hr":"Cirkon","sr":"Циркон","familiarity":2,"aliases":["natural zircon","prirodni cirkon"],"forms":["cirkona"]},
+      {"qid":"wl:alexandrite","en":"Alexandrite","bs":"Aleksandrit","hr":"Aleksandrit","sr":"Александрит","familiarity":1,"forms":["aleksandrita"]},
+      {"qid":"wl:citrine","en":"Citrine","bs":"Citrin","hr":"Citrin","sr":"Цитрин","familiarity":2,"forms":["citrina"]},
+      {"qid":"wl:tourmaline","en":"Tourmaline","bs":"Turmalin","hr":"Turmalin","sr":"Турмалин","familiarity":2,"forms":["turmalina"]},
+      {"qid":"wl:peridot","en":"Peridot","bs":"Peridot","hr":"Peridot","sr":"Перидот","familiarity":1,"aliases":["hrizolit","krizolit"],"forms":["peridota"]},
+      {"qid":"wl:moonstone","en":"Moonstone","bs":"Mjesečev kamen","hr":"Mjesečev kamen","sr":"Месечев камен","familiarity":2,"aliases":["mjesečevac"]},
+      {"qid":"wl:sunstone","en":"Sunstone","bs":"Sunčev kamen","hr":"Sunčev kamen","sr":"Сунчев камен","familiarity":1},
+      {"qid":"wl:rose_quartz","en":"Rose quartz","bs":"Ružičasti kvarc","hr":"Ružičasti kvarc","sr":"Ружичасти кварц","familiarity":2,"aliases":["roze kvarc","ružičasti kremen","rozi kvarc"]},
+      {"qid":"wl:spinel","en":"Spinel","bs":"Spinel","hr":"Spinel","sr":"Спинел","familiarity":1,"aliases":["špinel"],"forms":["spinela"]},
+      {"qid":"wl:tanzanite","en":"Tanzanite","bs":"Tanzanit","hr":"Tanzanit","sr":"Танзанит","familiarity":1,"forms":["tanzanita"]},
+      {"qid":"wl:morganite","en":"Morganite","bs":"Morganit","hr":"Morganit","sr":"Морганит","familiarity":1},
+      {"qid":"wl:iolite","en":"Iolite","bs":"Iolit","hr":"Iolit","sr":"Иолит","familiarity":1},
+      {"qid":"wl:kunzite","en":"Kunzite","bs":"Kuncit","hr":"Kuncit","sr":"Кунцит","familiarity":1,"aliases":["kunzit"]},
+      {"qid":"wl:ametrine","en":"Ametrine","bs":"Ametrin","hr":"Ametrin","sr":"Аметрин","familiarity":1}
+    ]
+  },
+  {
+    "id": "chess_openings",
+    "topic": "strategy",
+    "tier": "hard",
+    "source": [
+      "https://www.chess.com/openings/Queens-Gambit",
+      "https://www.chess.com/openings",
+      "https://lichess.org/opening"
+    ],
+    "question": {
+      "en": "Name a chess opening, defence or gambit.",
+      "bs": "Navedi šahovsko otvaranje, odbranu ili gambit.",
+      "hr": "Navedi šahovsko otvaranje, obranu ili gambit.",
+      "sr": "Наведи шаховско отварање, одбрану или гамбит."
+    },
+    "field": {
+      "qid": "wl:queens_gambit",
+      "note": {
+        "en": "In the Queen’s Gambit, White offers a pawn on the second move.",
+        "bs": "U daminom gambitu bijeli već u drugom potezu nudi pješaka.",
+        "hr": "U daminu gambitu bijeli već u drugom potezu nudi pješaka.",
+        "sr": "У дамином гамбиту бели већ у другом потезу нуди пешака."
+      },
+      "source": "https://www.chess.com/openings/Queens-Gambit"
+    },
+    "answers": [
+      {"qid":"wl:queens_gambit","en":"Queen’s Gambit","bs":"Damin gambit","hr":"Damin gambit","sr":"Дамин гамбит","familiarity":3,"aliases":["Queen gambit","kraljičin gambit"],"forms":["daminog gambita"]},
+      {"qid":"wl:kings_gambit","en":"King’s Gambit","bs":"Kraljev gambit","hr":"Kraljev gambit","sr":"Краљев гамбит","familiarity":3,"aliases":["King gambit","kraljevski gambit"],"forms":["kraljevog gambita"]},
+      {"qid":"wl:sicilian_defense","en":"Sicilian Defense","bs":"Sicilijanska odbrana","hr":"Sicilijanska obrana","sr":"Сицилијанска одбрана","familiarity":3,"aliases":["Sicilian Defence","Sicilian","sicilijanka","sicilijanska"],"forms":["sicilijansku odbranu","sicilijansku obranu"]},
+      {"qid":"wl:french_defense","en":"French Defense","bs":"Francuska odbrana","hr":"Francuska obrana","sr":"Француска одбрана","familiarity":3,"aliases":["French Defence"],"forms":["francusku odbranu","francusku obranu"]},
+      {"qid":"wl:italian_game","en":"Italian Game","bs":"Italijanska partija","hr":"Talijanska partija","sr":"Италијанска партија","familiarity":3,"aliases":["Italian opening","italijansko otvaranje","talijansko otvaranje"],"forms":["italijansku partiju","talijansku partiju"]},
+      {"qid":"wl:ruy_lopez","en":"Ruy López","bs":"Španska partija","hr":"Španjolska partija","sr":"Шпанска партија","familiarity":3,"aliases":["Spanish game","Spanish opening","Ruy Lopez opening","Ruj Lopez","Ruj Lopes","špansko otvaranje","španjolsko otvaranje","španska igra","španjolska igra"],"forms":["špansku partiju","španjolsku partiju"]},
+      {"qid":"wl:caro_kann","en":"Caro-Kann Defense","bs":"Karo-Kan odbrana","hr":"Caro-Kann obrana","sr":"Каро-Кан одбрана","familiarity":3,"aliases":["Caro Kann Defence","Caro Kann","Karo Kan","Karo Kan obrana","Karo Kann","Caro Kann odbrana","Karo Kann odbrana","Caro Kan obrana"]},
+      {"qid":"wl:scandinavian_defense","en":"Scandinavian Defense","bs":"Skandinavska odbrana","hr":"Skandinavska obrana","sr":"Скандинавска одбрана","familiarity":2,"aliases":["Scandinavian Defence","center counter defense","centre counter defence","skandinavka"],"forms":["skandinavsku odbranu","skandinavsku obranu"]},
+      {"qid":"wl:pirc_defense","en":"Pirc Defense","bs":"Pirčeva odbrana","hr":"Pirčeva obrana","sr":"Пирчева одбрана","familiarity":2,"aliases":["Pirc Defence","Pirc","Pircova odbrana","Pircova obrana","Pirc Ufimcev","Pirc odbrana","Pirc obrana"]},
+      {"qid":"wl:alekhine_defense","en":"Alekhine’s Defense","bs":"Aljehinova odbrana","hr":"Aljehinova obrana","sr":"Аљехинова одбрана","familiarity":2,"aliases":["Alekhine Defence","Alekhine Defense","Alekhine's Defence","Aljehin","Alehinova odbrana","Alehinova obrana"]},
+      {"qid":"wl:scotch_game","en":"Scotch Game","bs":"Škotska partija","hr":"Škotska partija","sr":"Шкотска партија","familiarity":2,"aliases":["Scotch opening","škotsko otvaranje","Scotch"],"forms":["škotsku partiju"]},
+      {"qid":"wl:vienna_game","en":"Vienna Game","bs":"Bečka partija","hr":"Bečka partija","sr":"Бечка партија","familiarity":2,"aliases":["Vienna opening","bečko otvaranje"],"forms":["bečku partiju"]},
+      {"qid":"wl:slav_defense","en":"Slav Defense","bs":"Slavenska odbrana","hr":"Slavenska obrana","sr":"Словенска одбрана","familiarity":2,"aliases":["Slav Defence","Slav","slovenska obrana"]},
+      {"qid":"wl:kings_indian","en":"King’s Indian Defense","bs":"Kraljeva indijska odbrana","hr":"Kraljeva indijska obrana","sr":"Краљева индијска одбрана","familiarity":2,"aliases":["King's Indian Defence","King's Indian","staroindijska odbrana","staroindijska obrana","kraljeva indijka"]},
+      {"qid":"wl:queens_indian","en":"Queen’s Indian Defense","bs":"Damina indijska odbrana","hr":"Damina indijska obrana","sr":"Дамина индијска одбрана","familiarity":2,"aliases":["Queen's Indian Defence","Queen's Indian","damina indijka"]},
+      {"qid":"wl:nimzo_indian","en":"Nimzo-Indian Defense","bs":"Nimcoindijska odbrana","hr":"Nimzoindijska obrana","sr":"Нимцоиндијска одбрана","familiarity":2,"aliases":["Nimzo Indian Defence","Nimzo Indian","Nimzoindijska odbrana","Nimcoindijska obrana"]},
+      {"qid":"wl:catalan_opening","en":"Catalan Opening","bs":"Katalonsko otvaranje","hr":"Katalonsko otvaranje","sr":"Каталонско отварање","familiarity":2,"aliases":["Catalan","katalonska partija"]},
+      {"qid":"wl:grunfeld_defense","en":"Grünfeld Defense","bs":"Grinfeldova odbrana","hr":"Grünfeldova obrana","sr":"Гринфелдова одбрана","familiarity":1,"aliases":["Grunfeld defence","Grunfeld","Grinfeld","Grunfeldova odbrana","Grinfeldova obrana"]},
+      {"qid":"wl:dutch_defense","en":"Dutch Defense","bs":"Holandska odbrana","hr":"Nizozemska obrana","sr":"Холандска одбрана","familiarity":2,"aliases":["Dutch Defence","nizozemska odbrana","holandska obrana"]},
+      {"qid":"wl:london_system","en":"London System","bs":"Londonski sistem","hr":"Londonski sustav","sr":"Лондонски систем","familiarity":3,"aliases":["London opening","londonsko otvaranje"]},
+      {"qid":"wl:english_opening","en":"English Opening","bs":"Englesko otvaranje","hr":"Englesko otvaranje","sr":"Енглеско отварање","familiarity":3,"aliases":["engleska partija"]},
+      {"qid":"wl:reti_opening","en":"Réti Opening","bs":"Retijevo otvaranje","hr":"Retijevo otvaranje","sr":"Ретијево отварање","familiarity":2,"aliases":["Reti","Reti's Opening","Retijeva partija"]},
+      {"qid":"wl:benko_gambit","en":"Benko Gambit","bs":"Benkov gambit","hr":"Benkov gambit","sr":"Бенков гамбит","familiarity":1,"aliases":["Volga gambit","volški gambit"]},
+      {"qid":"wl:bird_opening","en":"Bird’s Opening","bs":"Birdovo otvaranje","hr":"Birdovo otvaranje","sr":"Бирдово отварање","familiarity":1,"aliases":["Bird opening","Birdova partija"]},
+      {"qid":"wl:polish_opening","en":"Polish Opening","bs":"Poljsko otvaranje","hr":"Poljsko otvaranje","sr":"Пољско отварање","familiarity":1,"aliases":["Sokolsky opening","Sokolski opening","orangutan opening","otvaranje Sokolskog"]}
+    ]
+  },
+  {
+    "id": "art_movements",
+    "topic": "art",
+    "tier": "medium",
+    "source": [
+      "https://www.metmuseum.org/press-releases/cubism-the-leonard-lauder-collection-2014-exhibitions",
+      "https://www.metmuseum.org/it/essays/cubism",
+      "https://www.theartstory.org/section-movements-timeline.htm"
+    ],
+    "question": {
+      "en": "Name a style or movement in European painting from the Renaissance on.",
+      "bs": "Navedi stil ili pravac u evropskom slikarstvu od renesanse nadalje.",
+      "hr": "Navedi stil ili pravac u europskom slikarstvu od renesanse nadalje.",
+      "sr": "Наведи стил или правац у европском сликарству од ренесансе надаље."
+    },
+    "field": {
+      "qid": "wl:cubism",
+      "note": {
+        "en": "A Cubist painting can show one object from several angles at once.",
+        "bs": "Kubistička slika može prikazati isti predmet iz više uglova odjednom.",
+        "hr": "Kubistička slika može prikazati isti predmet iz više kutova odjednom.",
+        "sr": "Кубистичка слика може приказати исти предмет из више углова одједном."
+      },
+      "source": "https://www.metmuseum.org/press-releases/cubism-the-leonard-lauder-collection-2014-exhibitions"
+    },
+    "answers": [
+      {"qid":"wl:cubism","en":"Cubism","bs":"Kubizam","hr":"Kubizam","sr":"Кубизам","familiarity":3,"aliases":["analytical cubism","analytic cubism","synthetic cubism","analitički kubizam","sintetički kubizam"],"forms":["kubizma","kubizmu"]},
+      {"qid":"wl:renaissance","en":"Renaissance","bs":"Renesansa","hr":"Renesansa","sr":"Ренесанса","familiarity":3,"aliases":["early Renaissance","high Renaissance","northern renaissance","rana renesansa","visoka renesansa","sjeverna renesansa","severna renesansa"],"forms":["renesansu","renesanse"]},
+      {"qid":"wl:baroque","en":"Baroque","bs":"Barok","hr":"Barok","sr":"Барок","familiarity":3,"aliases":["baroque art"],"forms":["baroka","baroku"]},
+      {"qid":"wl:rococo","en":"Rococo","bs":"Rokoko","hr":"Rokoko","sr":"Рококо","familiarity":2,"forms":["rokokoa"]},
+      {"qid":"wl:mannerism","en":"Mannerism","bs":"Manirizam","hr":"Manirizam","sr":"Маниризам","familiarity":1,"forms":["manirizma"]},
+      {"qid":"wl:neoclassicism","en":"Neoclassicism","bs":"Neoklasicizam","hr":"Neoklasicizam","sr":"Неокласицизам","familiarity":2,"forms":["neoklasicizma"]},
+      {"qid":"wl:romanticism","en":"Romanticism","bs":"Romantizam","hr":"Romantizam","sr":"Романтизам","familiarity":3,"forms":["romantizma"]},
+      {"qid":"wl:realism","en":"Realism","bs":"Realizam","hr":"Realizam","sr":"Реализам","familiarity":3,"forms":["realizma"]},
+      {"qid":"wl:impressionism","en":"Impressionism","bs":"Impresionizam","hr":"Impresionizam","sr":"Импресионизам","familiarity":3,"forms":["impresionizma"]},
+      {"qid":"wl:postimpressionism","en":"Post-Impressionism","bs":"Postimpresionizam","hr":"Postimpresionizam","sr":"Постимпресионизам","familiarity":2,"forms":["postimpresionizma"]},
+      {"qid":"wl:symbolism","en":"Symbolism","bs":"Simbolizam","hr":"Simbolizam","sr":"Симболизам","familiarity":2,"forms":["simbolizma"]},
+      {"qid":"wl:fauvism","en":"Fauvism","bs":"Fovizam","hr":"Fovizam","sr":"Фовизам","familiarity":2,"aliases":["les fauves"],"forms":["fovizma"]},
+      {"qid":"wl:expressionism","en":"Expressionism","bs":"Ekspresionizam","hr":"Ekspresionizam","sr":"Експресионизам","familiarity":3,"forms":["ekspresionizma"]},
+      {"qid":"wl:futurism","en":"Futurism","bs":"Futurizam","hr":"Futurizam","sr":"Футуризам","familiarity":2,"forms":["futurizma"]},
+      {"qid":"wl:suprematism","en":"Suprematism","bs":"Suprematizam","hr":"Suprematizam","sr":"Супрематизам","familiarity":1,"forms":["suprematizma"]},
+      {"qid":"wl:constructivism","en":"Constructivism","bs":"Konstruktivizam","hr":"Konstruktivizam","sr":"Конструктивизам","familiarity":2,"forms":["konstruktivizma"]},
+      {"qid":"wl:dada","en":"Dada","bs":"Dadaizam","hr":"Dadaizam","sr":"Дадаизам","familiarity":2,"aliases":["Dadaism"],"forms":["dadaizma"]},
+      {"qid":"wl:surrealism","en":"Surrealism","bs":"Nadrealizam","hr":"Nadrealizam","sr":"Надреализам","familiarity":3,"aliases":["surealizam"],"forms":["nadrealizma"]},
+      {"qid":"wl:de_stijl","en":"De Stijl","bs":"De Stijl","hr":"De Stijl","sr":"Де Стајл","familiarity":1,"aliases":["De Stajl","De Stil","De Štijl"]},
+      {"qid":"wl:pre_raphaelites","en":"Pre-Raphaelites","bs":"Prerafaeliti","hr":"Prerafaeliti","sr":"Прерафаелити","familiarity":1,"aliases":["Pre Raphaelite Brotherhood","Pre Raphaelitism","prerafaelitizam"]},
+      {"qid":"wl:barbizon_school","en":"Barbizon School","bs":"Barbizonska škola","hr":"Barbizonska škola","sr":"Барбизонска школа","familiarity":1,"aliases":["škola iz Barbizona"],"forms":["barbizonsku školu"]},
+      {"qid":"wl:nabis","en":"Les Nabis","bs":"Nabisti","hr":"Nabisti","sr":"Набисти","familiarity":1,"aliases":["Nabis","grupa Nabis"]},
+      {"qid":"wl:art_nouveau","en":"Art Nouveau","bs":"Art nouveau","hr":"Art nouveau","sr":"Ар нуво","familiarity":2,"aliases":["Ar nuvo","Jugendstil","art nuvo"]},
+      {"qid":"wl:pop_art","en":"Pop art","bs":"Pop art","hr":"Pop art","sr":"Поп арт","familiarity":3,"aliases":["British pop art","britanski pop art"]}
+    ]
+  }
+]

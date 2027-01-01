@@ -8,7 +8,7 @@ import {coding,encoded,staticPolicy,fileTag,notModified} from './webTransfer.mjs
 import {resolve,sep,extname} from 'node:path'
 import {readDailySchedule} from '../packages/game-core/dailyRevision.ts'
 import {readEditionSchedule} from '../packages/game-core/playEdition.ts'
-import {localSchedule} from '../packages/game-core/currentPlay.ts'
+import {localSchedule,localScaleSchedule} from '../packages/game-core/currentPlay.ts'
 import {readScaleSchedule} from '../packages/game-core/scaleRevision.ts'
 import {createRooms} from '../server/rooms.ts'
 import {createCrossings} from '../server/crossing.ts'
@@ -19,7 +19,7 @@ const root=await realpath(resolve(process.argv[2]||'dist'))
 const auto=process.argv[3]==='auto'
 let port=auto?8150:Number(process.argv[3]||8150)
 if(!Number.isSafeInteger(port)||port<1024||port>65535)throw Error('Invalid port')
-const scaleSchedule=readScaleSchedule({SCALE_REV_SCHEDULE:process.env.SCALE_REV_SCHEDULE??'sight-1@2027-01-01'})
+const scaleSchedule=process.env.SCALE_REV_SCHEDULE===undefined?localScaleSchedule:readScaleSchedule(process.env)
 const dailySchedule=readDailySchedule(process.env)
 const editionSchedule=process.env.PLAY_EDITION_SCHEDULE!==undefined?readEditionSchedule(process.env):
   localSchedule.filter(e=>e.edition!=='discovery-1'||!dailySchedule.length)

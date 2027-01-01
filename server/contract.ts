@@ -46,7 +46,7 @@ export type Ticket = {
   lassoBoard?: string
   /** To Scale rules this round was stamped with at issue. Absent: legacy. Deal it with dealScale from
    * packages/game-core/scaleRevision.ts. A stamp the client does not know must not be played. */
-  scaleRev?: 'sight-1'
+  scaleRev?: import('../packages/game-core/scaleRevision.ts').ScaleRev
   /** Daily rules this Daily was stamped with at issue, from the UTC day of its board. Absent: legacy. Deal it
    * by this stamp alone, never by today's schedule. A stamp the client does not know must not be played. */
   dailyRev?: import('../packages/game-core/dailyRevision.ts').DailyRev
@@ -80,7 +80,7 @@ export type Seat = {ready: boolean, started: boolean, done: boolean, progress: n
 export type Duel = {
   id: string, code: string, game: GameId, difficulty: Difficulty, variant?: string, sync: boolean
   /** To Scale rules stamped when the duel was created. Absent: legacy. Every seat's ticket carries the same. */
-  scaleRev?: 'sight-1'
+  scaleRev?: import('../packages/game-core/scaleRevision.ts').ScaleRev
   /** Gameplay edition stamped when the duel was created. Absent: legacy. Every seat's ticket carries the same;
    * a client that cannot play it is refused 'upgrade' on join, ready and start. */
   edition?: import('../packages/game-core/playEdition.ts').PlayEdition

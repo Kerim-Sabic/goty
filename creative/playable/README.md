@@ -1,4 +1,19 @@
-# Six ways to play
+# Instinct challenges
+
+The two English previews run offline, including their typography, controls, explanations and scoring. Both work with touch and keyboard input. Open the HTML files directly in a browser.
+
+- **Angle** starts at 137° and reveals the shortest correction only after submission. Each replay draws a new target from a complete shuffled circle.
+- **Landing** begins with a disappearing flight. An optional still trail supports reduced motion. Check the guess against the complete path and move straight to another flight.
+
+```sh
+node creative/playable/build.mjs .cache/instinct angle landing
+node tests/play-angle.mjs .cache/instinct --shots
+node tests/play-landing.mjs .cache/instinct --shots
+```
+
+The two previews use the game’s own trials. Both passed Chromium and WebKit at 320 × 568 and 568 × 250. The published files for internal review match the checked HTML byte for byte. Store links, tracking and paid distribution are outside these previews.
+
+## Original six-game campaign
 
 Open `gallery/index.html` after extracting the full archive. Each individual ZIP contains one offline `index.html` including the fonts, licenses, art and game code it needs. The previews use the English rules of the corresponding game. Reload starts over. They never read or write a Witlands save, send analytics, take payment or redirect a player.
 
@@ -13,7 +28,7 @@ Open `gallery/index.html` after extracting the full archive. Each individual ZIP
 
 The embedded portrait and landscape declaration follows [Google's HTML5 asset guidance](https://support.google.com/google-ads/answer/9948381?hl=en). These are private interactive samples. Network adapters, destination URLs, platform validators and device checks remain open. No exit button or store listing is simulated.
 
-## Rebuild and verify
+### Rebuild and verify the six originals
 
 Run at the repository root with installed project dependencies, Chromium and WebKit. Each output path must be fresh. The last step checks the gallery against the exact samples the two engines played.
 

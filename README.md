@@ -8,7 +8,7 @@ Play a puzzle, claim a piece of a floating island and help a crew hold the front
 
 Choose **Nobody Said That** for a rare-answer round, or **Instinct** for five daily judgments. Open the Play options to practise an individual instrument, change difficulty, explore a region or try Cluefall. Your first score on a solo board stays in its recent history.
 
-[Play modes and verification](docs/gameplay-editions.md) · [Daily coverage](docs/current-runway.md) · [How we picked the mechanics](docs/gameplay-decisions.md)
+[Play modes and verification](docs/gameplay-editions.md) · [Daily coverage](docs/current-runway.md) · [Scoring comparisons](docs/edition-skill.md) · [How we picked the mechanics](docs/gameplay-decisions.md)
 
 ## Play on this computer
 

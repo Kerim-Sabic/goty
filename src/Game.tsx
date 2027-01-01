@@ -20,7 +20,8 @@ import {FlyInto,type Focus} from './Camera'
 import {Recent} from './Recent'
 import {newComparison,scale,chain,type ScaleRound} from '../packages/game-core/scale'
 import {useScreen,Screen,Pic,T,CTA,Tap,fill,white,ink,row,center,gold,spread} from './ui'
-import {usesScalePractice} from '../packages/game-core/scalePresentation'
+import {revisionOn} from '../packages/game-core/scaleRevision'
+import {setScaleLink} from '../packages/game-core/scalePresentation'
 import {ScaleView} from './ScaleView'
 import {wardrobeWorld,type Family} from '../packages/game-core/realmWardrobe'
 import {addSection,built,newBook,routeRound,routeSeed,stepOf,keepersEarned,wornKeeper,wearLook,earnedCollections,awardedCollections} from '../packages/game-core/expedition'
@@ -110,7 +111,7 @@ const saveNotices:Record<SaveNotice,string>={
 }
 function localRules(game:GameId):Pick<Ticket,'edition'|'scaleRev'>{
  const edition=freshEdition(game)
- return edition?{edition}:game==='scale'?{scaleRev:'sight-1'}:{}
+ return edition?{edition}:game==='scale'?{scaleRev:revisionOn(localScaleSchedule,utcDate())}:{}
 }
 function shareChallengeLink(ticket:Ticket){
  const base=Platform.OS==='web'?window.location.origin+window.location.pathname:process.env.EXPO_PUBLIC_WEB_URL||'witlands://play'
@@ -118,10 +119,7 @@ function shareChallengeLink(ticket:Ticket){
  if(ticket.variant)q.set('variant',ticket.variant)
  if(ticket.edition)q.set('edition',ticket.edition)
  // Shared copies are always private attempts. A room or Daily key never leaves the device.
- if(usesScalePractice(ticket)||ticket.scaleRev==='sight-1'){
-   q.set('mode','endless')
-   q.set('scaleRev','sight-1')
- }else if(ticket.mode==='daily'&&ticket.day){
+ if(!setScaleLink(q,ticket)&&ticket.mode==='daily'&&ticket.day){
    q.set('day',ticket.day)
    if(ticket.dailyRev)q.set('dailyRev',ticket.dailyRev)
  }
@@ -353,9 +351,10 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const workshopSeed=useRef(0)
  const practiceDecks=useMemo(()=>wordPractice(),[net.user])
  const firstLock=useRef<LockVisit|undefined>(undefined)
- const returnPractice=useRef<{route:string,alt:boolean}|undefined>(undefined)
+ const nestedBack=useRef<(()=>void)|undefined>(undefined)
+ const returnPractice=useRef<{route:string,alt:boolean,options:boolean}|undefined>(undefined)
  function openPractice(route:string,alt=false){
-   returnPractice.current={route,alt}
+   returnPractice.current={route,alt,options:Platform.OS==='web'&&!!document.activeElement?.closest('[data-testid="arcade-options"]')}
    practiceKeyboard.current=Platform.OS==='web'&&!!document.activeElement?.matches(':focus-visible')
    go(route)
  }
@@ -504,11 +503,13 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  useEffect(()=>{
    if(Platform.OS!=='android')return
    const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{
+     if(nestedBack.current){nestedBack.current();return true}
      if(page==='Play'||page==='Hero'||page==='Crew'){go('Map');return true}
      if(page==='PetalWardrobe'){go(petalOrigin.current);return true}
      if(page==='LastVolley'){setPage('Siege');return true}
      if(page==='CanalArrival'){closeCanal();return true}
-     if(page==='ScaleSequence'||page==='Cluefall'&&!clues||page==='StaffTrial'||page==='Instinct'||page==='PrecisionPractice'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'){go('Play');return true}
+     if(page==='Instinct'){study(undefined);go('Play');return true}
+     if(page==='ScaleSequence'||page==='Cluefall'&&!clues||page==='StaffTrial'||page==='PrecisionPractice'||page==='Discovery'||page==='NextFlight'||page==='TopGap'||page==='LassoWorkshop'||page==='LockpickStudy'){go('Play');return true}
      if(page==='Survey'){leaveSurvey();return true}
      if(page==='Market'){go('Garden');return true}
      if(page==='RouteRound'||page==='Garden'){go('Expedition');return true}
@@ -876,12 +877,13 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    }
    const day=utcDate()
    const edition=freshEdition(id,mode==='daily'?day:undefined)
+   const scaleRev=id==='scale'&&!variant?revisionOn(localScaleSchedule,day):undefined
    if(mode==='daily'){
      if(save.daily[day+'/'+id]!=null)return
-     set(consumeDaily(save,id,day,undefined,edition,id==='scale'&&!variant?'sight-1':undefined))
+     set(consumeDaily(save,id,day,undefined,edition,scaleRev))
    }
    const seed=mode==='daily'?dailySeed(id,day):seedFor(Date.now(),nonce,id)
-   const localTicket:Ticket={id,mode,variant,...(edition?{edition}:id==='scale'&&!variant?{scaleRev:'sight-1' as const}:{}),locale:save.locale,day:mode==='daily'?day:undefined,difficulty:mode==='endless'?level:'medium',
+   const localTicket:Ticket={id,mode,variant,...(edition?{edition}:scaleRev?{scaleRev}:{}),locale:save.locale,day:mode==='daily'?day:undefined,difficulty:mode==='endless'?level:'medium',
     seed:recent&&id==='scale'?nextMeasure(seed,level,save.locale,recent):
      recent&&id==='lockpick'?spacedWord(seed,level,save.locale,recent).seed:recent&&id==='nobody'?spacedDiscovery(seed,level,save.locale,recent):recent&&edition?pickReturnSeed(id,seed,level,save.locale,recent,variant):!edition&&fresh&&mode==='endless'?spaceEndless(id,save.locale,seed,variant):seed}
    comparisonSource.current=(id==='top'||id==='nobody')&&mode==='endless'&&(fresh||page==='Results')?localTicket:undefined
@@ -1177,7 +1179,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    </View>
    </ScrollView>
   </View>
-  if(page==='Instinct')return <InstinctStudio locale={directSkill&&/^(bs|en|hr|sr)$/.test(url.get('locale')??'')?url.get('locale') as typeof save.locale:save.locale}
+  if(page==='Instinct')return <InstinctStudio nestedBack={nestedBack} locale={directSkill&&/^(bs|en|hr|sr)$/.test(url.get('locale')??'')?url.get('locale') as typeof save.locale:save.locale}
     book={save.instinctPractice} keep={instinctPractice=>set({instinctPractice})}
     history={save.history} initial={skill} seed={skill&&directSkill&&url.has('seed')?Number(url.get('seed'))>>>0:undefined}
     back={()=>{study(undefined);go('Play')}}/>
@@ -1198,7 +1200,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='LockpickStudy'&&firstLock.current)return <LockpickStudy first={firstLock.current} draw={practiceDecks.opening} onExit={()=>go('Play')}/>
   if(page==='LassoWorkshop')return <LassoWorkshop seed={workshopSeed.current} draw={practiceDecks.workshop} onExit={()=>go('Play')}/>
   if(page==='Discovery')return <Discovery seed={discoverySeed.current} onExit={()=>go('Play')}/>
-  if(page==='Play')return <Play {...hub} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
+  if(page==='Play')return <Play {...hub} nestedBack={nestedBack} restoreOptions={returnPractice.current?.options&&practiceKeyboard.current} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
       initialAlt={returnPractice.current?.alt} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v,difficulty)=>launch(id,mode,v,true,difficulty)}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>

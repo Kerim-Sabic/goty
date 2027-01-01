@@ -2,7 +2,7 @@
 import {Keyboard,KeyboardAvoidingView,Modal,Platform,ScrollView,TextInput,View} from 'react-native'
 import {sessionPanel as nobodyPanel} from '../packages/game-core/answerSession'
 import {MAX_ANSWER,type NobodyPick,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
-import {checkEncore,shownAnswers} from '../packages/game-core/nobodyEncore'
+import {checkEncore,shownAnswers,encoreGoal,encoreLimit} from '../packages/game-core/nobodyEncore'
 import {handText} from './Arena'
 import {center,gold,row,spread,T,Tap,useScreen,white} from './ui'
 
@@ -21,12 +21,36 @@ export const encoreCopy={
  found:'New answer!',estimate:'Estimate',answer:'Another answer'}
 }
 
-type Props={round:NobodyRound,first:NobodyResult,found?:NobodyPick,onFound:(p:NobodyPick)=>void,close:()=>void}
+const safe={en:'Score locked · Untimed',bs:'Rezultat ostaje · Bez žurbe',hr:'Rezultat ostaje · Bez žurbe',sr:'Резултат остаје · Без журбе'}
+const pursuit={
+ en:['Can you beat','Find a new answer','Rarer!','Try another','Best estimate','Three discoveries','Find three'],
+ bs:['Možeš li nadmašiti','Nađi novi odgovor','Rjeđe!','Pokušaj opet','Najbolja procjena','Tri otkrića','Nađi tri'],
+ hr:['Možeš li nadmašiti','Pronađi novi odgovor','Rjeđe!','Pokušaj opet','Najbolja procjena','Tri otkrića','Pronađi tri'],
+ sr:['Можеш ли надмашити','Нађи нови одговор','Ређе!','Покушај опет','Најбоља процена','Три открића','Нађи три']
+}
 
-export function NobodyEncore({round,first,found,onFound,close}:Props){
+export function findThree(locale:NobodyRound['locale']){return pursuit[locale][6]}
+
+// Keep this component mounted behind its opener. All extra answers disappear
+// on departure, with no changes to the original move or its frozen estimates.
+export function DiscoveryRun({round,first,open,close}:{round:NobodyRound,first:NobodyResult,open:boolean,close:()=>void}){
+ const [trail,save]=useState<NobodyPick[]>([])
+ const [found,remember]=useState<NobodyPick>()
+ if(!open)return null
+ return <NobodyEncore round={round} first={first} trail={trail} close={close} found={found} onFound={remember}
+   another={()=>{if(found&&trail.length+1<encoreLimit){save([...trail,found]);remember(undefined)}}}/>
+}
+
+type Props={trail?:NobodyPick[],another?:()=>void,round:NobodyRound,first:NobodyResult,found?:NobodyPick,onFound:(p:NobodyPick)=>void,close:()=>void}
+
+export function NobodyEncore({round,first,found,onFound,close,trail,another}:Props){
  const {locale}=round,s=encoreCopy[locale]
  const [text,edit]=useState(''),[reply,set]=useState<ReturnType<typeof checkEncore>>()
  const {w,h,large}=useScreen()
+ const cue=pursuit[locale]
+ const goal=trail?encoreGoal(round,first,trail):null
+ const now=trail&&found?encoreGoal(round,first,[...trail,found]):goal
+ const improved=!!(found&&goal?.best&&goal.best.hands>found.hands)
  const [viewport,resize]=useState(Infinity)
  useEffect(()=>{
    if(Platform.OS!=='web'||!window.visualViewport)return
@@ -38,12 +62,12 @@ export function NobodyEncore({round,first,found,onFound,close}:Props){
  const height=Math.min(viewport,h),split=w>=510&&height<440
  function submit(value:string){
    if(!value.trim()||found)return
-   const r=checkEncore(round,first,value)
+   const r=checkEncore(round,first,value,trail)
    set(r)
    if(r.kind==='found'){Keyboard.dismiss();onFound(r.pick)}
  }
- const comparison=first.pick??first.missed[0]
- const names=shownAnswers(first).map(p=>p.name)
+ const comparison=goal?.best??first.pick??first.missed[0]
+ const names=[...shownAnswers(first),...(trail??[])].map(p=>p.name)
  return <Modal transparent onRequestClose={close} animationType="none">
   <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,backgroundColor:'#031426F5',alignItems:'center'}}>
    <View testID="encore" accessibilityViewIsModal style={{height:'100%',maxHeight:height,width:'100%',maxWidth:620,...center,padding:split?6:10}}>
@@ -53,8 +77,8 @@ export function NobodyEncore({round,first,found,onFound,close}:Props){
        <T verbatim title color={white} size={16}>{s.close}</T>
       </Tap>
       <View style={{flexShrink:1,alignItems:'flex-end',...(split?{...row,gap:10}:{})}}>
-       <T verbatim title color={gold} size={20}>{s.title}</T>
-       <T verbatim color="#D0E8FF" size={15}>{s.rule}</T>
+       <T verbatim title color={gold} size={20}>{now?now.count+' / '+encoreLimit:s.title}</T>
+       <T verbatim color="#D0E8FF" size={15}>{now?safe[locale]:s.rule}</T>
       </View>
      </View>
      <View style={{flexDirection:split?'row':'column',flexShrink:1,gap:10}}>
@@ -64,6 +88,9 @@ export function NobodyEncore({round,first,found,onFound,close}:Props){
        <T verbatim testID="encore-used" size={15} color="#DBEFFF">{names.join('  ·  ')}</T>
       </ScrollView>
       <ScrollView keyboardShouldPersistTaps="handled" style={split?{flex:1.1}:{flexGrow:0,flexShrink:0,maxHeight:Math.max(74,height*.52)}} contentContainerStyle={{gap:6}}>
+       {now&&!found&&<T verbatim title testID="encore-goal" color={gold} size={16}>
+        {now.canBeat&&now.best?cue[0]+' '+(100-now.best.hands)+'?':cue[1]}
+       </T>}
        {!found&&<View style={{...row,gap:6}}>
         <TextInput testID="encore-input" accessibilityLabel={s.answer} placeholder={s.answer} placeholderTextColor="#435E7C"
          value={text} onChangeText={value=>{edit(value);set(undefined)}} onSubmitEditing={()=>submit(text)}
@@ -75,7 +102,20 @@ export function NobodyEncore({round,first,found,onFound,close}:Props){
        </View>}
        <View accessibilityLiveRegion="polite" aria-live="polite" style={{gap:5}}>
         {found?<View testID="encore-found" style={{gap:5}}>
-         <T verbatim title color="#99FFCD" size={16}>{s.found+' · '+s.estimate}</T>
+         {now?<View style={{gap:5}}>
+           <T testID="encore-standing" verbatim title size={16} color="#99FFCD">
+            {now.done?cue[5]:improved?cue[2]:s.found}
+           </T>
+           <T testID="encore-best" verbatim color={white} size={15}>
+            {cue[4]+' · '+now.best!.name+' · '+(100-now.best!.hands)+'/100'}
+           </T>
+           {!now.done&&<Tap face="blue" verbatim testID="encore-another" label={cue[3]} onPress={()=>{
+             if(!found)return
+             edit('');set(undefined);another?.()
+           }} style={{...center,minHeight:46}}>
+             <T verbatim title color={gold} size={16}>{cue[3]}</T>
+           </Tap>}
+         </View>:<T verbatim title color="#99FFCD" size={16}>{s.found+' · '+s.estimate}</T>}
          {[found,comparison].map((p,i)=><View key={p.qid} style={{gap:3}}>
           <View style={{...spread,gap:6}}>
            <T verbatim title color={i?white:gold} size={16} style={{flexShrink:1,textAlign:'left'}}>{p.name}</T>

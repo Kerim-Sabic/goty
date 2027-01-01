@@ -1,11 +1,11 @@
-import {scaleSchedule} from './scaleRevision.ts'
+import {PREVIEW_SCALE_SCHEDULE} from './scaleRevision.ts'
 import {dailySeed,utcDate,type GameId} from './common.ts'
 import {editionOn,editionSchedule,knownEdition,playEdition,type PlayEdition} from './playEdition.ts'
 
 // Keep in sync with the concrete plugins in both dispatch tables. Old links,
 // receipts and Daily history without a tag still refer to the original game.
 export const readyEditions:readonly PlayEdition[]=Object.freeze(['discovery-1','instinct-1','atlas-1','words-1','links-1','compare-1'] as const)
-export const localScaleSchedule=scaleSchedule([{rev:'sight-1',from:'2027-01-01'}])
+export const localScaleSchedule=PREVIEW_SCALE_SCHEDULE
 export const localSchedule=editionSchedule(readyEditions.map(edition=>({edition,from:'2027-01-01',until:'2032-01-01'})))
 export function freshEdition(game:GameId,day?:string){
  const tag=day?editionOn(localSchedule,game,day):playEdition(game)

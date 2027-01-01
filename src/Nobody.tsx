@@ -1,4 +1,5 @@
 import highlights from '../content/nobody/discovery/highlights.json'
+import challenge from '../content/nobody/discovery/challenge.json'
 import notes from '../content/nobody/discovery/windows.json'
 import React,{useEffect,useRef,useState} from 'react'
 import {Keyboard,Modal,Platform,Pressable,ScrollView,View} from 'react-native'
@@ -14,7 +15,7 @@ import {center,CTA,fill,gold,Pic,row,spread,T,Tap,useScreen,white} from './ui'
 
 import {playEffect} from './sound'
 import {allowsEncore} from '../packages/game-core/nobodyEncore'
-import {NobodyEncore,encoreCopy} from './NobodyEncore'
+import {NobodyEncore,encoreCopy,DiscoveryRun,findThree} from './NobodyEncore'
 
 type Props=PlayProps<NobodyRound,NobodyMoves>&{localEncore?:boolean}
 const copy={
@@ -327,11 +328,11 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
     clock={time(seconds)} question={panel.question} feedback={feedback} answer={answer}
     dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
     announce={result?[answer,newRules&&result.pick&&rarity(locale,result.score),result.pick&&s.estimateLabel+' '+handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
-    {result?<><Missed key={id} result={result} s={s} locale={locale} field={newRules?highlights.find(n=>n.qid===result.pick?.qid)??notes.find(n=>n.id===id):undefined}
+    {result?<><Missed key={id} result={result} s={s} locale={locale} field={newRules?highlights.find(n=>n.qid===result.pick?.qid)??notes.find(n=>n.id===id)??challenge.find(c=>c.id===id)?.field:undefined}
       tier={newRules&&result.pick?rarity(locale,result.score):undefined}
       note={newRules&&result.pick?discoveryRoster(id).find(x=>x.qid===result.pick?.qid)?.note?.[locale]:undefined}/>
      {optional?<View style={{...row,gap:7}}>
-       <Tap face="blue" verbatim label={encoreCopy[locale].title} testID="encore-open" disabled={!canAdvance} onPress={()=>open(true)} style={{flex:1,minHeight:48}}>
+       <Tap face="blue" verbatim label={newRules?findThree(locale):encoreCopy[locale].title} testID="encore-open" disabled={!canAdvance} onPress={()=>open(true)} style={{flex:1,minHeight:48}}>
         <T verbatim title size={16} color={white}>{encoreCopy[locale].title}</T>
        </Tap>
        <Tap raised verbatim label={s.done} testID="nobody-next" disabled={!canAdvance} onPress={next} style={{flex:1.45,minHeight:54}}>
@@ -341,7 +342,8 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
     </>:<AnswerEntry text={text} onText={edit} onSubmit={submit} label={s.submit} placeholder={s.answer}
        skip={s.pass} onSkip={calm?pass:undefined}/>}
   </Arena>
-  {optional&&result&&encore&&<NobodyEncore round={round} first={result} found={found} onFound={remember} close={()=>open(false)}/>}
+  {optional&&result&&newRules&&<DiscoveryRun round={round} first={result} open={encore} close={()=>open(false)}/>}
+  {optional&&result&&!newRules&&encore&&<NobodyEncore round={round} first={result} found={found} onFound={remember} close={()=>open(false)}/>}
   {info&&<About strings={s} sample={panel.sample} cutoff={round.snapshot?.cutoffMs} clock={!calm&&!result?time(seconds):undefined} close={()=>about(false)}/>}
  </>
 }

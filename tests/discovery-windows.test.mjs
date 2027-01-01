@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import notes from '../content/nobody/discovery/windows.json' with {type:'json'}
+import challenge from '../content/nobody/discovery/challenge.json' with {type:'json'}
+import original from '../content/nobody/discovery/windows.json' with {type:'json'}
 import {discoveryBank,dealDiscovery,discoveryPanel,discoveryResult} from '../packages/game-core/rare.ts'
 
 const locales=['en','bs','hr','sr']
+const notes=[...original,...challenge.map(({id,field})=>({id,...field}))]
 const windows=new Map(notes.map(n=>[n.id,n]))
 test('one answer-backed field note per eligible Discovery question',()=>{
  assert.equal(windows.size,notes.length)

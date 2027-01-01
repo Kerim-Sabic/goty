@@ -5,7 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {rng, dailySeed} from '../packages/game-core/common.ts'
-import {readyEditions, localSchedule} from '../packages/game-core/currentPlay.ts'
+import {readyEditions, localSchedule, localScaleSchedule} from '../packages/game-core/currentPlay.ts'
 import {CLIENT_SCALE_REVS} from '../packages/game-core/scaleRevision.ts'
 import {LASSO_RECEIPT} from '../packages/game-core/lassoReceipt.ts'
 import {dailyWord, DAILY_GAP} from '../packages/game-core/wordEdition.ts'
@@ -19,7 +19,6 @@ import {GAMES, LOCALES, FIRST, LAST, bankOf, calendar, compareReach, currentRoun
   rulesOf, runGame, runway} from '../tools/current-runway.mjs'
 
 const NEW = {supports: {editions: [...readyEditions], scale: [...CLIENT_SCALE_REVS], lasso: LASSO_RECEIPT}}
-const SIGHT = [{rev: 'sight-1', from: '2027-01-01'}]
 const wire = v => JSON.parse(JSON.stringify(v ?? null))
 const PLAYER = {en: u.ann, bs: u.bob, hr: u.cy, sr: u.dee}
 
@@ -27,17 +26,18 @@ const PLAYER = {en: u.ann, bs: u.bob, hr: u.cy, sr: u.dee}
 let full
 const report = () => full ??= runway()
 
-test('the schedule is the current one: six editions, To Scale sight-1, One Line legacy, no Daily revision', () => {
+test('the schedule is the current one: six editions, To Scale sight-1 then ruler-1, One Line legacy, no Daily revision', () => {
   assert.deepEqual(Object.fromEntries(GAMES.map(g => [g, rulesOf(g)])), {nobody: 'discovery-1', lockpick: 'words-1', scale: 'scale:sight-1',
     touchdown: 'atlas-1', lasso: 'links-1', line: 'legacy', perfect: 'instinct-1', top: 'compare-1'})
-  for (const day of [FIRST, LAST]) for (const g of GAMES) assert.equal(rulesOf(g, day), rulesOf(g), g + ' ' + day)
+  for (const day of [FIRST, LAST]) for (const g of GAMES) assert.equal(rulesOf(g, day), g==='scale'&&day===LAST?'scale:ruler-1':rulesOf(g), g + ' ' + day)
+  assert.equal(rulesOf('scale','2027-01-02'),'scale:ruler-1')
   for (const g of GAMES) assert.equal(currentRound(g, FIRST, 'en').deal.dailyRev, null)
 })
 
 test('each measured Daily is the round the real engine issues to a current client, every game and locale', async () => {
   const clock = {at: 0}, errors = []
   const engine = createEngine({store: memoryStore(), now: () => clock.at, random: rng(3), registry, small: true, onError: e => errors.push(e),
-    editionSchedule: localSchedule, scaleSchedule: SIGHT})
+    editionSchedule: localSchedule, scaleSchedule: localScaleSchedule})
   // First day, last day, a leap day and an ordinary day in the middle.
   for (const day of [FIRST, '2028-02-29', '2029-07-16', LAST]) {
     clock.at = Date.parse(day) + 9 * 3600000

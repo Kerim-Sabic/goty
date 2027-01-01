@@ -22,11 +22,12 @@
 // scalePractice through usesScalePractice in scalePresentation.ts.
 //
 // No server imports: this file is shared by server and client.
-import {utcDate, type Difficulty, type Locale, type Mode, type Plugin} from './common.ts'
+import {rng, seedFor, utcDate, type Difficulty, type Locale, type Mode, type Plugin} from './common.ts'
+import {DECK_DAYS, dailyOrdinal, deckAt} from './dailyDeck.ts'
 import {chain, meters, newComparison, referenceFor, scale, scaleScore, type ScaleInput, type ScaleRound} from './scale.ts'
 import {band, resetSize, tick} from './scalePresentation.ts'
 
-export const SCALE_REVS = Object.freeze(['sight-1'] as const)
+export const SCALE_REVS = Object.freeze(['sight-1', 'ruler-1'] as const)
 export type ScaleRev = typeof SCALE_REVS[number]
 export type ScaleRules = 'legacy' | ScaleRev
 export type TicketKind = 'daily' | 'endless' | 'duel' | 'war' | 'raid'
@@ -187,9 +188,74 @@ export const sightScale: Plugin<ScaleRound, {guess: number}> = {
   score: input => valid(input) ? scaleScore(input.moves.guess, chain[input.round.piece].truth) : 0,
 }
 
+// ---------------------------------------------------------------- ruler-1
+// ruler-1 is sight-1 with a spaced Daily. Every round equals sightScale's, except a Daily whose seed is
+// dailySeed('scale', day) for a day of 2027–2031 (dailyDeck.ts). There the target comes from a deck: all 22
+// pieces once per cycle, none again within RULER_DAILY_GAP days, the axis unlike yesterday's where the deck
+// allows. The start is still resetSize(seed, unit) and guesses use the sight bands and scoring. The reference
+// is a fair pair (the same pair rule as every revision), close in size to the target, and never a target of
+// the next RULER_DAILY_GAP days where another close reference exists: a labelled reference shows its size, so
+// it must not hand over a later Daily's answer. The Daily round carries its seed and replays only from it.
+export const RULER_DAILY_GAP = 10
+// The first day keeps sight-1's target. Across the full calendar even the
+// specimens with a single usable reference never reveal tomorrow's answer.
+export const RULER_DECK_KEY = 'ruler-1/daily/68834'
+/** The local preview: sight-1 from 2027-01-01, ruler-1 from 2027-01-02. Production reads SCALE_REV_SCHEDULE. */
+export const PREVIEW_SCALE_SCHEDULE: ScaleSchedule = scaleSchedule([{rev: 'sight-1', from: '2027-01-01'}, {rev: 'ruler-1', from: '2027-01-02'}])
+const axisOf = (i: number) => chain[i].axis
+const pairable = (piece: number, reference: number) => {
+  if (reference === piece || !chain[reference]) return false
+  const ratio = meters(chain[piece]) / meters(chain[reference])
+  return reference === referenceFor(piece) || ratio >= .4 && ratio <= 3.35
+}
+/** The target of the Daily with window index day (0 = 2027-01-01). */
+export function rulerDailyPiece(day: number): number {
+  return deckAt(RULER_DECK_KEY, chain.length, RULER_DAILY_GAP, day, axisOf, 1)
+}
+/** The reference of that Daily: one of the three closest fair pairs, avoiding the next days' targets. */
+export function rulerReference(day: number, seed: number): number {
+  const piece = rulerDailyPiece(day), size = meters(chain[piece])
+  const ahead = (n: number) => new Set(Array.from({length: Math.max(0, Math.min(n, DECK_DAYS - 1 - day))}, (_, i) => rulerDailyPiece(day + 1 + i)))
+  const near = chain.map((_, i) => i).filter(i => pairable(piece, i))
+    .sort((a, b) => Math.abs(Math.log(size / meters(chain[a]))) - Math.abs(Math.log(size / meters(chain[b]))) || a - b)
+  const week = ahead(RULER_DAILY_GAP), tomorrow = ahead(1)
+  const pool = [near.filter(i => !week.has(i)), near.filter(i => !tomorrow.has(i)), near].find(list => list.length)!
+  const top = pool.slice(0, 3)
+  return top[Math.floor(rng(seedFor('ruler-1/reference', seed))() * top.length)]
+}
+const sameRound = (a: any, b: any) => JSON.stringify(Object.keys(a).sort()) === JSON.stringify(Object.keys(b).sort()) &&
+  Object.keys(b).every(k => a[k] === b[k])
+function rulerValid(input: ScaleInput) {
+  const r: any = input?.round
+  if (!r || typeof r !== 'object') return false
+  if (r.mode === 'daily' || Object.hasOwn(r, 'seed')) {
+    // Carry the seed even beyond the spaced calendar. Dropping it cannot
+    // downgrade a dated board to the looser casual check.
+    if (r.mode !== 'daily' || !Object.hasOwn(r,'seed') || !Number.isSafeInteger(r.seed) || r.seed<0 || r.seed>0xffffffff) return false
+    if (!sameRound(r, rulerScale.generate(r.seed, 'medium', 'en', 'daily'))) return false
+  }
+  return valid(input)
+}
+/** ruler-1: sightScale everywhere except the spaced 2027–2031 Daily. */
+export const rulerScale: Plugin<ScaleRound, {guess: number}> = {
+  generate(seed, difficulty, locale = 'en', mode = 'endless') {
+    if (!modes.includes(mode)) throw new RangeError('mode')
+    const day = mode === 'daily' ? dailyOrdinal('scale', seed) : undefined
+    if (day === undefined) {
+      const r=sightScale.generate(seed, difficulty, locale, mode)
+      return mode==='daily'?{...r,seed}:r
+    }
+    const piece = rulerDailyPiece(day)
+    return {piece, reference: rulerReference(day, seed), start: resetSize(seed, chain[piece].unit), mode: 'daily', seed} as ScaleRound
+  },
+  validate: rulerValid,
+  score: input => rulerValid(input) ? scaleScore(input.moves.guess, chain[input.round.piece].truth) : 0,
+}
+
 export function scalePlugin(rules: ScaleRules): Plugin<ScaleRound, {guess: number}> {
   if (rules === 'legacy') return scale
   if (rules === 'sight-1') return sightScale
+  if (rules === 'ruler-1') return rulerScale
   throw new RangeError('unknown_revision')
 }
 
@@ -208,7 +274,7 @@ export function dealScale(d: ScaleDeal): ScaleRound {
   if (!r.ok) throw new RangeError(r.reason)
   if (r.rules === 'legacy') return d.variant ? newComparison(+d.variant.slice(-1), d.seed, d.difficulty, d.mode)
     : scale.generate(d.seed, d.difficulty, d.locale, d.mode)
-  return sightScale.generate(d.seed, d.difficulty, d.locale, d.mode)
+  return scalePlugin(r.rules).generate(d.seed, d.difficulty, d.locale, d.mode)
 }
 
 export type Replay = {ok: true, rules: ScaleRules, round: ScaleRound, score: number}

@@ -1,6 +1,6 @@
 import {ids,type GameId,type Locale} from '../packages/game-core/common.ts'
 import type {PublicLook} from '../packages/game-core/publicLook.ts'
-import {OFF,clientSupports,parseClientRevs,scaleSchedule,stampScale,type ScaleSchedule} from '../packages/game-core/scaleRevision.ts'
+import {OFF,clientSupports,parseClientRevs,scaleSchedule,stampScale,type ScaleRev,type ScaleSchedule} from '../packages/game-core/scaleRevision.ts'
 import {deal,pluginOf,registry} from './registry.ts'
 import type {Rpc} from './supabase.ts'
 
@@ -26,7 +26,7 @@ export type RoomView={
 }
 /** Checked looks by player, from server/looks.ts (local.looks, or lookResolver over play_looks). */
 export type RoomLooks=(users:string[])=>Promise<ReadonlyMap<string,PublicLook>>
-export type RoomTicket={id:GameId,seed:number,locale:Locale,difficulty:'medium',mode:'duel',scaleRev?:'sight-1'}
+export type RoomTicket={id:GameId,seed:number,locale:Locale,difficulty:'medium',mode:'duel',scaleRev?:ScaleRev}
 export type RoomError='auth'|'invalid'|'expired'|'full'|'closed'|'host'|'invite'|'wait'|'moves'|'early'|'plus'|'busy'|'network'|'upgrade'
 export type RoomReply={ok:false,error:RoomError}|{ok:true,room:RoomView,ticket?:RoomTicket}|{ok:true,recent:string[]}
 // supports: what this build can play, on any ask (see Supports in contract.ts). Capabilities, never a choice of rules.
@@ -162,7 +162,7 @@ export function createRooms(options:{store?:Store,now?:()=>number,plusFixture?:R
    if(a.op==='play'&&me.score===null){
     if(!doc.running)return fail('wait')
     if(me.start===null){me.start=now;dirty=true}
-    ticket={id:doc.game,seed:doc.seed,locale:doc.locale,difficulty:'medium',mode:'duel',...(doc.scaleRev?{scaleRev:doc.scaleRev as 'sight-1'}:{})}
+    ticket={id:doc.game,seed:doc.seed,locale:doc.locale,difficulty:'medium',mode:'duel',...(doc.scaleRev?{scaleRev:doc.scaleRev as ScaleRev}:{})}
    }
    // A cookie or account can change between reading the board and sending a
    // saved answer. A seat is a precondition only, never a way to select a user.

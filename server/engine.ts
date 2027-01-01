@@ -411,7 +411,7 @@ export function createEngine(o: EngineOptions) {
       const variant = variantOf(game, mode, ask.variant, ask)
       const edition = casualEdition(game, variant, ask)
       const revision = stamp({game, kind: 'endless', issuedAt: at, variant}, ask)
-      const space = (edition.edition || revision.scaleRev === 'sight-1') && registry[game]?.spaceEndless
+      const space = (edition.edition || revision.scaleRev !== undefined) && registry[game]?.spaceEndless
       const seed = seed32()
       const t = row(ask, user, 'endless', game, mode, space ? space(seed, level, locale, ask.recent, variant) : seed, level, locale, variant, at,
         {...revision, ...edition})

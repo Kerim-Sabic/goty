@@ -60,7 +60,22 @@ import {createLocal} from './server/local.ts'
 import {createGifts} from './server/gifts.ts'
 import {createCrossings} from './server/crossing.ts'
 import {createRooms} from './server/rooms.ts'
-const local=createLocal()
+import {registry,deal} from './server/registry.ts'
+import {localSchedule,localScaleSchedule,readyEditions} from './packages/game-core/currentPlay.ts'
+import {freshEdition} from './packages/game-core/currentPlay.ts'
+import {revisionOn} from './packages/game-core/scaleRevision.ts'
+import {dailySeed,ids} from './packages/game-core/common.ts'
+import assert from 'node:assert/strict'
+const local=createLocal({editionSchedule:localSchedule,scaleSchedule:localScaleSchedule})
+const day='2028-02-29',active=new Set()
+for(const game of ids){
+  const edition=freshEdition(game,day)
+  if(edition)active.add(edition)
+  const ticket={game,edition,day,seed:dailySeed(game,day),difficulty:'medium',locale:'sr',
+    mode:'daily',variant:null,scaleRev:game==='scale'?revisionOn(localScaleSchedule,day):undefined}
+  assert(deal(registry[game],ticket))
+}
+assert.deepEqual(active,new Set(readyEditions))
 createRooms({looks: local.looks})
 createGifts({local})
 createCrossings({local})"""
