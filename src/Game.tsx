@@ -238,6 +238,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  // First arrivals hear the overture. Vary the opening for returning players
  // without changing the music mid-visit when a new score is saved.
  const overture=useRef(save.rounds<2||save.rounds%2===1)
+ const musicSwitchOff=useRef(false)
  const sawCapture=useRef(save.started)
  const firstReplay=useRef(save.rounds>1)
  useEffect(()=>{
@@ -710,7 +711,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const festival=page==='Events'||page==='Duels'||page==='Rooms'
    const visit=page==='Expedition'||page==='PetalWardrobe'||page==='Market'
    const theme=firstPuzzle?OPENING:festival?FESTIVAL:page==='PetalWardrobe'&&collection!==1?collection:visit?GARDEN_THEME:map?save.world:undefined
-   scoreScene(theme,settings.score,settings.calm||phase==='night',overture.current)
+   scoreScene(theme,settings.score,settings.calm||phase==='night',overture.current,musicSwitchOff.current&&page==='Settings')
+   musicSwitchOff.current=false
    landscape(page==='Map'?save.world:undefined,phase==='night',settings.calm)
  },[settings.score,settings.calm,save.world,page,phase,firstPuzzle,collection])
  useLayoutEffect(()=>{
@@ -1155,6 +1157,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='Ranks'||page==='Atlas')return <Collections {...hub} ranks={page==='Ranks'} returnTo={page==='Atlas'?atlasReturn:'Hero'}/>
   if(page==='Settings'||page==='Manage'||page==='Connect')return <Settings key={page} {...hub} forgetRounds={clearPendingFinishes} accountId={net.hostedTest?undefined:net.user} initialAccount={page==='Connect'} manage={page==='Manage'}
     patchSettings={patch=>{
+     if(patch.score!==undefined)musicSwitchOff.current=settings.score&&!patch.score
      const change=(v:Journey)=>{
        const settings={...v.save.settings,...patch}
        if(settings.calm)settings.alerts=false

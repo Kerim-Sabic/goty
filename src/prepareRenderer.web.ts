@@ -3,6 +3,7 @@ import { Asset } from 'expo-asset'
 import { bank } from './bank'
 import { contact } from './contact'
 import { pageContacts } from './actionFeedback'
+import { prepareOpening } from './openingPlayer'
 
 // Start the first puzzle while CanvasKit downloads. A tap can now arrive
 // before warm() gets through the rest of the effects bank. Use the same
@@ -27,6 +28,7 @@ function prepareFirstComparison(){
       for(const key of pageContacts('Round'))for(const id of contact[key])hint(id,'fetch')
       for(const key of ['stretching','object-lands'])for(const id of bank[key])hint(id,'fetch')
     }
+    prepareOpening(Asset.fromModule(require('../assets/music/gate.mp3')).uri)
   }catch{
     // Storage may be disabled. Normal loading needs no preload hint.
   }

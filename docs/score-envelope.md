@@ -35,3 +35,19 @@ node tests/score-envelope-activation.mjs 8590
 Evidence under `.cache/quality/nabke/score-envelope/` includes traces, summaries and optional `mix.webm`. Recording taps the existing destination connections. Older probes that bind the media element themselves can force direct volume control.
 
 On 8590, focused `mix-endurance` cases passed 42/42 in Chromium and 37/37 in WebKit. These covered switches, visibility, network recovery, late responses and Chromium window blur. `mix-retention` passed the six-family tour, eviction and foreground recovery. Native checks used a controlled Expo adapter. Physical speakers, native latency and creative listening were outside the measurement.
+
+## First arrival on WebKit · January 1
+
+On a fresh guest the browser can prepare Gate during renderer loading. It uses one media element. The score still owns the first playback attempt, silence during a hidden page, and gesture recovery. An existing save or a special launch URL skips the early request. A failed preparation falls back to the ordinary stream. No extra audio context or decoded music buffer is created.
+
+This was prompted by a failure at the first 480 ms sample on ports 8692 and 8695. The 39,405-byte file was still loading. The same probe then measured a healthy island score. The browser check still samples the opening at 480 ms.
+
+Three alternating pairs on Windows WebKit measured the interval between calling `play()` and receiving `playing` on the opening stream. Each sample began with a fresh guest and one tap. The 8695 reference took 550, 497 and 514 ms. The 8699 build took 155, 189 and 209 ms. The median fell from 514 to 189 ms. The browser can allow playback before a tap. This interval does not measure speaker latency. The Chromium strict-autoplay check separately observed a single stream and transfer on the first gesture.
+
+```sh
+node tests/opening-webkit.mjs 8699 8695 8699 8695 8699 8695
+node tests/score-envelope-play.mjs 8699 webkit verify
+node tests/score-envelope-activation.mjs 8699
+```
+
+For the explicit foreground Music switch see [the measured gain release](music-switch.md). Background shutdown retains its immediate stop.

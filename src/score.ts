@@ -1,6 +1,7 @@
 // Natural rests between pieces. Never speed up music with a game clock.
 import {Platform} from 'react-native'
 import {Asset} from 'expo-asset'
+import {takeOpening} from './openingPlayer'
 import {onAudioRetry,sustain} from './audioRecovery'
 import {DUCK_SECONDS,gainAt,scheduleScore,scoreEnvelope,type GainPoint} from './scoreEnvelope'
 import {createAudioPlayer} from 'expo-audio'
@@ -29,7 +30,11 @@ const web=Platform.OS==='web'
 let context:AudioContext|undefined
 // Reuse the effects clock. Never create another graph during startup.
 export function setScoreContext(ac:AudioContext){context=ac}
-type Voice={index:number;update:()=>void;stop:()=>void;start:()=>void}
+type Voice={index:number;update:()=>void;stop:(fade?:boolean)=>void;start:()=>void}
+// Only the explicit Music switch gets a release. A visibility change, a
+// new request, or unmount can take both retiring players down synchronously.
+const releases=new Set<()=>void>()
+function finishReleases(){for(const finish of releases)finish()}
 const positions=tracks.map(()=>0),restUntil=tracks.map(()=>0)
 let requested:number|undefined,foreground=true,quiet=false
 let active:Voice|undefined,tail:Voice|undefined
@@ -42,7 +47,7 @@ function load(index:number):Voice{
  let gain:GainNode|undefined,curve:GainPoint[]=[]
  let timer:ReturnType<typeof setTimeout>|undefined
  let ready=false,stopped=false
- let volume:(level:number)=>void,release:()=>void
+ let volume:(level:number)=>void,release:(fade:boolean)=>void
  const now=()=>gain?.context.currentTime??seconds()
  const retire=()=>{
    if(tail!==voice)return
@@ -69,11 +74,11 @@ function load(index:number):Voice{
    // The audio thread reaches zero even if JS cannot remove the player yet.
    if(leaving)timer=setTimeout(retire,Math.ceil(1000*(curve[curve.length-1].at-at)))
  }
- const voice:Voice={index,update,start:()=>{},stop:()=>{
+ const voice:Voice={index,update,start:()=>{},stop:(fade=false)=>{
    if(stopped)return
    stopped=true
    clearTimeout(timer)
-   release()
+   release(fade)
  }}
  function end(){
    if(stopped)return
@@ -88,7 +93,8 @@ function load(index:number):Voice{
    if(current)sync()
  }
  if(web){
-   const player=new Audio(Asset.fromModule(track).uri)
+   const uri=Asset.fromModule(track).uri
+   const player=index===OPENING?takeOpening(uri):new Audio(uri)
    const ac=context
    let source:MediaElementAudioSourceNode|undefined
    let attempted=false,interrupted=false
@@ -171,17 +177,54 @@ function load(index:number):Voice{
    }
    voice.start=playback.start
    volume=v=>{player.volume=v}
-   release=()=>{
+   release=fade=>{
      retry.cancel()
      window.removeEventListener('pointerup',activate,true)
      ac?.removeEventListener('statechange',stateChanged)
      player.onloadedmetadata=player.onended=player.onplaying=null
-     playback.stop()
-     source?.disconnect()
-     gain?.disconnect()
-     if(player.currentTime>0)positions[index]=player.currentTime
-     player.removeAttribute('src')
-     player.load()
+     playback.disarm()
+     const dispose=()=>{
+       clearTimeout(timer)
+       releases.delete(dispose)
+       ac?.removeEventListener('statechange',dispose)
+       player.pause()
+       source?.disconnect()
+       gain?.disconnect()
+       if(player.currentTime>0)positions[index]=player.currentTime
+       player.removeAttribute('src')
+       player.load()
+     }
+     if(fade&&gain&&ac?.state==='running'&&!player.paused&&!document.hidden){
+       // Leave one render quantum for an in-flight audio block. Scheduling
+       // into that block can otherwise reduce a 144-frame ramp to 16 frames.
+       const from=ac.currentTime+128/ac.sampleRate,level=gainAt(curve,from)
+       if(level>0){
+         const end=from+.003
+         try{
+           // Truncate an existing rise at the change of slope. A step here
+           // would lose the scheduled endpoint during the lead quantum.
+           const volume=gain.gain
+           // An explicit point also anchors the transition when the last
+           // ramp is already over and the player has a steady gain.
+           volume.cancelScheduledValues(from)
+           volume.linearRampToValueAtTime(level,from)
+           volume.linearRampToValueAtTime(0,end)
+           releases.add(dispose)
+           ac.addEventListener('statechange',dispose)
+           // A wall timer can run before the audio device renders the ramp.
+           // Retire on the audio clock, bounding cleanup on a stalled graph.
+           const deadline=seconds()+.08
+           const check=()=>{
+             const left=end-ac.currentTime
+             if(left<=0||ac.state!=='running'||seconds()>=deadline)dispose()
+             else timer=setTimeout(check,Math.ceil(left*1000))
+           }
+           timer=setTimeout(check,Math.max(1,Math.ceil((end-ac.currentTime)*1000)))
+           return
+         }catch{/* Fall through to a synchronous stop on graph failure. */}
+       }
+     }
+     dispose()
    }
  }else{
    const player=createAudioPlayer(track,{updateInterval:500})
@@ -206,12 +249,13 @@ function load(index:number):Voice{
  return voice
 }
 
-function stop(){
+function stop(fade=false){
+ finishReleases()
  clearTimeout(delay)
  delay=undefined
  duckUntil=0
- active?.stop()
- tail?.stop()
+ active?.stop(fade)
+ tail?.stop(fade)
  active=tail=undefined
 }
 function sync(){
@@ -238,10 +282,11 @@ function sync(){
    active.start()
  }catch{active?.stop();active=undefined}
 }
-export function scoreScene(index:number|undefined,enabled:boolean,soft=false,playOverture=true){
+export function scoreScene(index:number|undefined,enabled:boolean,soft=false,playOverture=true,switchOff=false){
  const next=index!==undefined&&tracks[index]!==undefined?index:undefined
  if(requested===OPENING&&(!enabled||next!==OPENING))introduced=true
- if(!enabled){requested=undefined;stop();return}
+ if(!enabled){requested=undefined;stop(switchOff&&foreground);return}
+ finishReleases()
  if(next!==undefined&&overtures[next]!==undefined)longPhrase[next]??=playOverture
  if(next===requested&&soft===quiet)return
  requested=next

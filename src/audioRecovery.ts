@@ -54,12 +54,16 @@ export function sustain(player:HTMLAudioElement,current:()=>boolean){
       start()
     }
   }
+  function disarm(){
+    stopped=true
+    events.cancel()
+    player.onpause=player.ontimeupdate=player.onerror=null
+  }
   return {
     start,
+    disarm,
     stop(){
-      stopped=true
-      events.cancel()
-      player.onpause=player.ontimeupdate=player.onerror=null
+      disarm()
       player.pause()
     }
   }
