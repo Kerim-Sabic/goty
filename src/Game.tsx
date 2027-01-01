@@ -28,6 +28,8 @@ import {PetalWardrobe} from './PetalWardrobe'
 import {PetalStage} from './PetalStage'
 import {scoreScene,finishOpening,GARDEN_THEME,OPENING,FESTIVAL} from './score'
 import {useDayPhase} from './daylight'
+import {grove,earnedPetal} from '../packages/game-core/grove'
+import {GroveBadge} from './GroveBadge'
 import {personalLayout} from './personalLayout'
 import {warmIsland,releaseIslandTextures} from './textureCache'
 import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,landmarkView,prepareContacts} from './sound'
@@ -161,7 +163,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [osReduced,reduce]=useState(false)
  const [ticket,enter]=useState<Ticket|undefined>(()=>parseTicket(new URLSearchParams(Platform.OS==='web'?window.location.search:'')))
  const [returnTo,returnAfterSharing]=useState('Results')
- const [result,showResult]=useState<Finished&{priorCollections?:Family[],plot?:number,plotBest?:boolean,scoutMap?:string}>()
+ const [result,showResult]=useState<Finished&{petals?:number,priorCollections?:Family[],plot?:number,plotBest?:boolean,scoutMap?:string}>()
  const url=new URLSearchParams(Platform.OS==='web'?window.location.search:'')
  const [arrivalToken,acceptLink]=useState(()=>crossingToken(url.get('crossing')))
  const [challenge,playCanal]=useState<CrossingChallenge>()
@@ -660,7 +662,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const prior=applied.before
    const known=new Set(prior.save.atlas.map(c=>c.id))
    checked.newCards=new Set(cards.filter(c=>!known.has(c.id)).map(c=>c.id)).size
-   hold(undefined);recover(false);showResult({...checked,priorCollections:prior.lastSettlement===key?undefined:earnedCollections(prior.save)})
+   hold(undefined);recover(false);showResult({...checked,petals:earnedPetal(prior.save,applied.value.save),priorCollections:prior.lastSettlement===key?undefined:earnedCollections(prior.save)})
    if(war||raid){
       // A resumed game may have booted onto the personal island before the
       // shared realm finished loading. Show the board this verdict belongs to.
@@ -926,7 +928,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const deal=eligible&&r.ticket.id==='nobody'?startFriend(r,Math.floor(Math.random()*0x100000000)):undefined
    handover.current=deal?{ticket:r.ticket,user:net.user,deal}:undefined
    marker.current=undefined
-   showResult({...r,plot:id,plotBest,scoutMap:scoutMap(end.journey),priorCollections:earnedCollections(before.save),newCards:end.journey.save.atlas.length-before.save.atlas.length})
+   showResult({...r,plot:id,plotBest,petals:earnedPetal(before.save,end.journey.save),scoutMap:scoutMap(end.journey),priorCollections:earnedCollections(before.save),newCards:end.journey.save.atlas.length-before.save.atlas.length})
    if(p){
     pending.current=undefined;announce(end.message+' · '+r.score);focus(p.id);runCapture(end.taken)
     fx(end.taken?'camera-out':'miss');setPage('Map')
@@ -982,7 +984,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    lockedRoute.current=piece
    if(settled.taken){track('first_capture',{game:'scale',mode:'endless'});sawCapture.current=true}
    if(stepOf(bridge)===3)track('bridge_completed',{game:'scale',mode:'endless'})
-   showResult({...result,scoutMap:scoutMap(next),newCards:next.save.atlas.length-before.save.atlas.length})
+   showResult({...result,petals:earnedPetal(before.save,next.save),scoutMap:scoutMap(next),newCards:next.save.atlas.length-before.save.atlas.length})
  }
  function finish(guess:number){
     const now=Date.now()
@@ -998,7 +1000,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
       const v=settled.journey
       return {journey:{...v,save:{...v.save,started:base.save.started||win}},taken:settled.taken}
     })
-    setScore(n);showResult({...r,scoutMap:scoutMap(end.journey),newCards:end.journey.save.atlas.length-before.save.atlas.length})
+    setScore(n);showResult({...r,petals:earnedPetal(before.save,end.journey.save),scoutMap:scoutMap(end.journey),newCards:end.journey.save.atlas.length-before.save.atlas.length})
     if(round.piece>0&&round.piece<6){start(round.piece+1,true);return}
     if(round.piece===6){setPage('Results');return}
     if(win||before.save.started){fx('camera-out');runCapture(end.taken);setPage('Map')}
@@ -1165,7 +1167,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
       initialAlt={returnPractice.current?.alt} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v)=>launch(id,mode,v,true)}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>
-  if(page==='Treasure')return <Treasure {...hub} firstRole={firstChest.current}/>
+  if(page==='Treasure')return <Treasure {...hub} firstRole={firstChest.current} play={id=>launch(id,'endless',undefined,true)}/>
   if(page==='Postcard'||page==='Visit'&&island){
    const guest=page==='Visit'
    const card:IslandCard=guest?island!:{
@@ -1450,6 +1452,9 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
  if(tip)tiles[tip.id]={...tiles[tip.id],suggestion:tip.hint}
  const words=wordsFor(traveller.locale)
  const project=world===1&&!!traveller.bridge
+ const bloom=React.useMemo(()=>world===1?grove(traveller):undefined,[world,traveller])
+ const badgeSize=Math.max(17,Math.min(34,side*.275))
+ const bank=bankOf(traveller.bridge?.water)
  if(project)tiles[7]={...tiles[7],name:words('bridge')}
  // Attach the water, timber or metal accent to a known plot. The personal
  // map has no free camera. Its short arrival zoom ends before the first sound.
@@ -1498,11 +1503,16 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
      viewport={(board,notice)=><>
        <View pointerEvents="box-none" style={{...fill,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(terrainHeight/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[]}}>{board}</View>
        {notice&&<View pointerEvents="box-none" style={{position:'absolute',left:0,top:0,width:mapWidth,height:terrainHeight,...center}}>{notice}</View>}
-     </>} grovePhase={world===1&&!project?(replay&&captured===7?phase:1150):undefined} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('key-plot')}}}>
+     </>} grovePhase={world===1&&!project&&!bloom?(replay&&captured===7?phase:1150):undefined} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('key-plot')}}}>
     {traveller.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={replay&&(reduced||phase>395)?tiles[captured]:undefined}/>}
     {project&&<View testID="map-crossing" pointerEvents="none" style={{position:'absolute',left:tiles[7].x-side*.426,top:tiles[7].y-side*.486-(tiles[7].lift??0)}}>
      <PetalStage width={side*.852} progress={built(traveller.bridge)} compact finish={traveller.bridge!.finish}/>
-     {!!traveller.bridge?.water&&<MarketGift bank={bankOf(traveller.bridge.water)} item={traveller.bridge.flower??'lotus'} size={side*.852}/>}
+     {!!traveller.bridge?.water&&<MarketGift bank={bank} item={traveller.bridge.flower??'lotus'} size={side*.852}/>}
+    </View>}
+    {bloom&&<View pointerEvents="none" testID="map-blossom" style={{position:'absolute',
+      left:tiles[7].x-badgeSize/2+(project?(bank==='east'?-.245:.245)*side:0),
+      top:tiles[7].y-(tiles[7].lift??0)-side*.236-badgeSize/2}}>
+      <GroveBadge size={badgeSize} petals={bloom.petals}/>
     </View>}
     {(world?[0,10,11]:[0]).map(id=><Terrace key={id} traveller={traveller} tile={tiles[id]} side={side}/>)}
    </Island>

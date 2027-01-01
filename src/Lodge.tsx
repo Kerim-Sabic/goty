@@ -1,7 +1,11 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {View,ScrollView,FlatList,TextInput,Platform,KeyboardAvoidingView} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
-import {ids,type Locale} from '../packages/game-core/common'
+import {grove} from '../packages/game-core/grove'
+import {groveWords} from './groveCopy'
+import {GroveBadge} from './GroveBadge'
+import {GroveRoom} from './GroveRoom'
+import {ids,type GameId,type Locale} from '../packages/game-core/common'
 import {gameRank,heroLevel,roles,outfits,nextPrize,collect,type Role,type Save,type Card} from '../packages/game-core/progress'
 import {ArrowFace,IconFace,T,Tap,CTA,Pic,row,center,spread,white,ink,gold,fill,useScreen} from './ui'
 import {Back,navy,Tabs} from './Chrome'
@@ -60,11 +64,11 @@ export function Option({label,action,note,icon,tid,disabled,tone='slate'}:{label
    </View>
  </Tap>
 }
-function CollectionLink({label,icon,note,hint,tid,action,ready=false}:{label:string,icon:string,note:string,hint?:string,tid:string,action:()=>void,ready?:boolean}){
+function CollectionLink({label,icon,note,hint,tid,action,ready=false,petals}:{petals?:number,label:string,icon:string,note:string,hint?:string,tid:string,action:()=>void,ready?:boolean}){
  const {h}=useScreen(),small=h<690
  return <Tap face={ready?'gold':'slate'} label={label} hint={hint} testID={tid} onPress={action} style={{flex:1,justifyContent:'flex-start'}}>
    <View style={{...center,width:'100%',paddingHorizontal:8,paddingVertical:small?7:10,gap:1}}>
-     <Pic name={icon} size={small?35:40}/>
+     {petals!=null?<GroveBadge petals={petals} size={small?35:40}/>:<Pic name={icon} size={small?35:40}/>}
      <T color={ready?ink:white} size={small?16:17}>{label}</T>
      <T color={ready?ink:'#E2F2FF'} size={15}>{note}</T>
    </View>
@@ -133,7 +137,9 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
  // its fallback when the selected role already owns the current outfit.
  const possible=prize&&!picking&&role!==save.role?nextPrize({...save,role}):undefined
  const alternate=possible&&possible.role!==prize?.role&&possible.role===role?possible:undefined
- const chestNote=prize?outfits[prize.skin]+' '+cap(prize.role):save.opened===12?'Collection complete':until
+ const bloom=grove(save),words=groveWords(save.locale)
+ const chestName=bloom?words.title:'Outfit chest'
+ const chestNote=prize?outfits[prize.skin]+' '+cap(prize.role):bloom?words.petals+' '+bloom.petals+'/5':until
  const target=alternate?translate(save.locale,outfits[alternate.skin]+' '+cap(alternate.role)):undefined
  const choiceHint=target&&(save.locale==='en'?'Want '+target+'? Equip Cloudbreak first.':
    save.locale==='sr'?'Желиш '+target+'? Изабери Cloudbreak па „Примени“.':
@@ -144,22 +150,22 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
  </View>
  const rowChest=compact||ready&&h<820
  const discoveries=save.atlas.length+(save.atlas.length===1?' discovery':' discoveries')
- const wideChest=wide&&<Tap face={ready?'gold':'blue'} label="Outfit chest" hint={chestHint} testID="chest" onPress={()=>go('Treasure')}>
+ const wideChest=wide&&<Tap face={ready?'gold':'blue'} label={chestName} hint={chestHint} testID="chest" onPress={()=>go('Treasure')}>
    <View style={{...row,width:'100%',gap:4,paddingHorizontal:9,paddingTop:1,paddingBottom:2}}>
-    <Pic name="treasure/closed" size={34}/>
+    {bloom?<GroveBadge petals={bloom.petals} size={34}/>:<Pic name="treasure/closed" size={34}/>}
     <View style={{flex:1}}>
-     <T title size={16} color={ready?ink:white} style={{lineHeight:21}}>Outfit chest</T>
+     <T title size={16} color={ready?ink:white} style={{lineHeight:21}}>{chestName}</T>
      <T color={ready?ink:'#E2F2FF'} size={15} style={{lineHeight:20}}>{chestNote}</T>
     </View>
    </View>
   </Tap>
  const links=<>
-   {rowChest&&!wide?<Tap face={ready?'gold':'slate'} label="Outfit chest" hint={chestHint}
+   {rowChest&&!wide?<Tap face={ready?'gold':'slate'} label={chestName} hint={chestHint}
     testID="chest" style={{minHeight:52,marginVertical:ready?1:3}} onPress={()=>go('Treasure')}>
     <View style={{...row,width:'100%',gap:8,paddingHorizontal:14,paddingVertical:6}}>
-     <Pic name="treasure/closed" size={37}/>
+     {bloom?<GroveBadge petals={bloom.petals} size={37}/>:<Pic name="treasure/closed" size={37}/>}
      <View style={{flex:1}}>
-      <T color={ready?ink:white} size={16} style={{textAlign:'left'}}>Outfit chest</T>
+      <T color={ready?ink:white} size={16} style={{textAlign:'left'}}>{chestName}</T>
       <T color={ready?ink:'#BED0E7'} size={15} style={{textAlign:'left'}}>{chestNote}</T>
      </View>
      <View style={{...center,width:21,height:21}}>
@@ -170,7 +176,7 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
    </Tap>:null}
    {wide?<Option icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>:<>
     {!rowChest&&<View style={{flexDirection:'row',gap:10,marginTop:14,marginBottom:7}}>
-     <CollectionLink icon="treasure/closed" label="Outfit chest" tid="chest" ready={ready} note={chestNote} hint={chestHint} action={()=>go('Treasure')}/>
+     <CollectionLink icon="treasure/closed" label={chestName} petals={bloom?.petals} tid="chest" ready={ready} note={chestNote} hint={chestHint} action={()=>go('Treasure')}/>
      <CollectionLink icon="icons/map" label="The Atlas" tid="atlas" note={discoveries} action={()=>go('Atlas')}/>
     </View>}
     {instruction}
@@ -232,7 +238,7 @@ export function Hero({save,set,go,picking=false,distinction}:Hub&{picking?:boole
    {!picking&&<Tabs compact={wide} current="Hero" go={go}/>}
  </View>
 }
-export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
+export function Treasure({save,set,go,firstRole,play}:Hub&{firstRole?:Role,play:(game:GameId)=>void}){
  const {w,h,reduced,calm}=useScreen()
  const [claimed,begin]=useState<ReturnType<typeof nextPrize>>(()=>firstRole&&save.opened===1&&save.heroSkins.includes(firstRole+'-1')?{role:firstRole,skin:1}:undefined)
  const prize=claimed??nextPrize(save),playing=!!claimed
@@ -301,6 +307,11 @@ export function Treasure({save,set,go,firstRole}:Hub&{firstRole?:Role}){
     set({opened,heroSkins});begin(prize)
   }}/>
  </>
+ // Let the last chest finish its reveal and keep Wear available. The flower
+ // replaces the empty chest only on a subsequent visit.
+ const bloom=grove(save)
+ if(!prize&&bloom)return <GroveRoom progress={bloom} locale={save.locale} close={()=>go('Hero')}
+   show={()=>{set({world:1});go('Islands')}} play={play}/>
  // Anchor the window of bright sky to the art, even when the name wraps.
  const shade='#091931BF'
  return <View style={{flex:1,backgroundColor:navy}}>

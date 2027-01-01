@@ -104,16 +104,16 @@ function source(name:Illustration){
  return uri
 }
 
-function raster(svg:string){
+export function raster(svg:string,side=180){
  const drawing=Skia.SVG.MakeFromString(svg)
  if(!drawing)return
  try{
-  const surface=Skia.Surface.Make(180,180)
+  const surface=Skia.Surface.Make(side,side)
   if(!surface)return
   try{
    const canvas=surface.getCanvas()
    canvas.clear(Skia.Color('transparent'))
-   canvas.drawSvg(drawing,180,180)
+   canvas.drawSvg(drawing,side,side)
    const snapshot=surface.makeImageSnapshot()
    try{return snapshot.encodeToBase64()}
    finally{snapshot.dispose()}

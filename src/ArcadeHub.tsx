@@ -1,5 +1,8 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {AppState,View,ScrollView,Platform} from 'react-native'
+import {groveWords} from './groveCopy'
+import {GroveBadge} from './GroveBadge'
+import {PETALS} from '../packages/game-core/grove'
 import {varietyWeek} from './varietyWeek'
 import {greatCircleKm,touchdownPlace} from '../packages/game-core/touchdown'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -282,7 +285,7 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  </View>
 }
 
-export function Results({save,go,result,again,share,friend,plotAction,unlocked=[]}:Hub&{friend?:FriendOwner,plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{plotBest?:boolean,scoutMap?:string},again:()=>void,share:()=>void}){
+export function Results({save,go,result,again,share,friend,plotAction,unlocked=[]}:Hub&{friend?:FriendOwner,plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{petals?:number,plotBest?:boolean,scoutMap?:string},again:()=>void,share:()=>void}){
  const {h,w,large}=useScreen(),{ticket,score}=result
  const [visit,setVisit]=useState<'active'|'returned'>()
  const restore=useRef(false)
@@ -376,7 +379,17 @@ export function Results({save,go,result,again,share,friend,plotAction,unlocked=[
          </View>
        </Tap>
      })
+ const flower=groveWords(save.locale)
  const details=<View style={{...center,gap:short?5:10}}>
+    {!!result.petals&&<Tap testID="result-petal" feedback="collection" onPress={()=>go('Treasure')}
+       label={flower.title+', +1 · '+flower.petals+' '+result.petals+'/'+PETALS} verbatim
+       style={{...center,borderRadius:14,borderWidth:1,borderColor:'#E9C467',backgroundColor:'#16394B',minHeight:46,maxWidth:'100%'}}>
+     <View accessibilityLiveRegion="polite" style={{...row,paddingHorizontal:7,gap:compact?4:7}}>
+       <GroveBadge petals={result.petals} size={compact?32:39}/>
+       <T title verbatim color="#FFE28B" size={compact?15:17} style={{flexShrink:1}}>+1 · {flower.petals} {result.petals}/{PETALS}</T>
+       <ArrowFace size={24} forward/>
+     </View>
+    </Tap>}
     <View testID="result-stats" style={{...center,width:'100%',maxWidth:398,gap:short?5:10,
        ...(unlocked.length&&!wide?{backgroundColor:'#101E39F5',paddingVertical:short?5:8,borderRadius:14}:{})}}>
      {!ticket.visit&&<T size={compact?18:22} title color={ivory}>{rank} · Best {record?.best??score}</T>}
