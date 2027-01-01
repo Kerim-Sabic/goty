@@ -1,7 +1,8 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
-import {View,ScrollView,AccessibilityInfo,AppState,BackHandler,Platform} from 'react-native'
+import {Animated,View,ScrollView,AccessibilityInfo,AppState,BackHandler,Platform} from 'react-native'
 import {dailySeed,seedFor,utcDate,ids,type GameId,type Mode} from '../packages/game-core/common'
 import * as Linking from 'expo-linking'
+import {createEndlessSpacing} from '../packages/game-core/endlessSpacing'
 import {goals,takeIsland,frontierScore} from '../packages/game-core/achievements'
 import {sharedBoard,creditSharedHonors} from './sharedHonors'
 import {reward,consumeDaily,type Save} from '../packages/game-core/progress'
@@ -28,6 +29,7 @@ import {useDayPhase} from './daylight'
 import {warmIsland,releaseIslandTextures} from './textureCache'
 import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,prepareContacts} from './sound'
 import {Compass,Back,navy} from './Chrome'
+import {Mark} from './Mark'
 import {Island,MapScores,FlightOnMap,focusFor,type Plot} from './Island'
 import {useTimeline,Tally,Frame} from './Motion'
 import {addFinish,forgetFinishes,nextFinish,ownsFinish,rememberFinish,removeFinish,type Unconfirmed} from './finishQueue'
@@ -94,6 +96,8 @@ function shareChallengeLink(ticket:Ticket){
 }
 export function Game({availableWidth}:{availableWidth?:number}={}){
  const screen=useScreen()
+ const [dockPosition]=useState(()=>new Animated.Value(0))
+ const [spaceEndless]=useState(createEndlessSpacing)
  const [slot]=useState(loadJourney),boot=slot.journey
  // A previous process could have closed between saving Calm and
  // cancelling its local reminder. Reconcile without requesting permission.
@@ -713,7 +717,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const listen=Linking.addEventListener('url',e=>open(e.url))
    return ()=>{mounted=false;listen.remove()}
  },[])
- function launch(id:GameId,mode:Mode,variant?:string){
+ function launch(id:GameId,mode:Mode,variant?:string,fresh=false){
    if(mode==='war'){go('War');prefer(id);return}
    variant=mode==='endless'?replayVariant(id,variant):undefined
    if(settings.calm&&['line','perfect','lasso'].includes(id)&&mode==='endless')variant='calm'
@@ -738,8 +742,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(save.daily[day+'/'+id]!=null)return
      set(consumeDaily(save,id,day))
    }
+   const seed=mode==='daily'?dailySeed(id,day):seedFor(Date.now(),nonce,id)
    session({id,mode,variant,locale:save.locale,day:mode==='daily'?day:undefined,difficulty:mode==='endless'?'easy':'medium',
-    seed:mode==='daily'?dailySeed(id,day):seedFor(Date.now(),nonce,id)})
+    seed:fresh&&mode==='endless'?spaceEndless(id,save.locale,seed,variant):seed})
  }
  function battle(id:number,kind:'attack'|'boss'|'practice',from?:Focus){
    origin.current=from
@@ -1000,7 +1005,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='PrecisionPractice')return <PrecisionPractice keyboard={practiceKeyboard} locale={save.locale} back={()=>go('Play')}/>
   if(page==='StaffTrial')return <StaffTrial locale={save.locale} back={()=>go('Play')}/>
   if(page==='Discovery')return <Discovery seed={discoverySeed.current} onExit={()=>go('Play')}/>
-  if(page==='Play')return <Play {...hub} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={launch}/>
+  if(page==='Play')return <Play {...hub} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v)=>launch(id,mode,v,true)}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>
   if(page==='Treasure')return <Treasure {...hub} firstRole={firstChest.current}/>
@@ -1168,7 +1173,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  useLayoutEffect(()=>{
    if(Platform.OS==='web'&&scroller.current)(scroller.current as unknown as HTMLElement).scrollTop=0
  },[page,nonce,h])
- return <Screen.Provider value={{...screen,w,h,navigationLocale:save.locale,locale:page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
+ return <Screen.Provider value={{...screen,w,h,dockPosition,navigationLocale:save.locale,locale:page==='SiegeMatch'||page==='LiveSiege'||page==='Share'||(page==='Session'&&ticket?.id!=='scale')?undefined:page==='Session'?ticket?.locale:save.locale,tap:fx,calm:settings.calm,large:settings.large||screen.large,reduced}}>
   {width>w+24&&<WideSky world={save.world} width={width} height={screen.h} board={w}/>}
   <View ref={scroller} testID="playfield" style={{width:w,alignSelf:'center',height:screen.h,overflow:h>screen.h?'scroll':'hidden',backgroundColor:ink}}>
   <View style={{height:h,overflow:'hidden'}}>{view()}
@@ -1271,8 +1276,9 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
  const split=w>=550&&h<530
  const mapWidth=split?w-Math.max(324,Math.round(w*.49)):w
  const narrowActions=split&&w-mapWidth<388
- const side=split?Math.min(mapWidth*.34,(h-22)/3.38):Math.max(56,Math.min(w*.343,(h-(short?294:349)-(large?22:0))/3.61))
- const base=useMemo(()=>islandPlots(world,mapWidth,h*.5-(split?-6:h<800?19:5),side,best,preview,selection,me.crew,skin),[world,mapWidth,h,side,best,preview,selection,me.crew,skin,split])
+ const terrainHeight=split?h-48:h
+ const side=split?Math.min(mapWidth*.34,(terrainHeight-15)/3.38):Math.max(56,Math.min(w*.343,(h-(short?294:349)-(large?22:0))/3.61))
+ const base=useMemo(()=>islandPlots(world,mapWidth,terrainHeight*.5-(split?-3:h<800?19:5),side,best,preview,selection,me.crew,skin),[world,mapWidth,h,side,best,preview,selection,me.crew,skin,split])
  const tiles=base.slice()
  const words=wordsFor(traveller.locale)
  const project=world===1&&!!traveller.bridge
@@ -1310,7 +1316,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
   heading={<WorldTitle world={world} set={setWorld} status={status}/>} phase="noon" tiles={tiles} size={side} banners={me.banners} scouts={me.scouts} coins={team.gold}
   land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':details} primary={atHome&&project?(built(traveller.bridge)===3?words('visit'):words('continue')):atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
   select={p=>{choose(p.id);fx('button')}}
-  content={<View style={{...fill,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(h/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[],opacity:1}}>
+  content={<View style={{...fill,bottom:split?48:0,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(terrainHeight/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[],opacity:1}}>
    <Island tiles={tiles} allScores={allScores} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}>
     {traveller.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={replay&&(reduced||phase>395)?tiles[captured]:undefined}/>}
     {project&&<View testID="map-crossing" pointerEvents="none" style={{position:'absolute',left:tiles[7].x-side*.426,top:tiles[7].y-side*.486-(tiles[7].lift??0)}}>
@@ -1323,7 +1329,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
    <MapScores allScores={allScores} toggleScores={toggleScores} compact={icons}/>
    {!project&&<Tap face="slate" testID="first-lock" label="Lockpick" onPress={()=>pick(13)} style={center}>
      <View style={{...row,paddingHorizontal:icons?8:10,gap:5}}>
-      <Pic name="games/locked" size={26}/>
+      <Mark name="vault" size={24}/>
       {!icons&&<T color={white} title size={16}>Lockpick</T>}
      </View>
    </Tap>}

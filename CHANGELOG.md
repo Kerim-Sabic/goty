@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2027-01-01 · Compass
+
+- [The island at three phone sizes](design-log/compass/README.md) shows labelled resources, new controls and four animated destinations. The dock keeps the same touch targets in short landscape. [The motion audit](docs/navigation-motion.md) includes interrupted selections and blocked art.
+- [Fresh local rounds](docs/endless-spacing.md) space Lasso categories and Perfect tests within batches of four. No board is removed. Shared tickets, the Daily, direct links and retries keep their existing seeds.
+- [The second answer review](docs/nobody-form-review.md) removes false suggestions from joined articles, chemical symbols and foreign aliases.
+
 ## 2027-01-01 · Island markers and sound under load
 
 - [Personal islands](docs/island-markers.md) show a selected score and a useful nearby goal. The Scores control reveals the full board.

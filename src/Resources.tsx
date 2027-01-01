@@ -13,35 +13,37 @@ export function Resources({banner,scout,gold,settings}:{banner:number,scout:numb
  const {w,h,large,locale='en'}=useScreen()
  const [open,show]=useState<Resource>()
  const names=resourceGuide[locale]
- const labeled=w>=(large?462:locale==='en'?378:401)
  const slim=w<355,shallow=h<318
- const counters={banner:banner+' / '+BANNERS,scout:String(scout),gold:String(gold)}
+ const barHeight=shallow?44:h<700?46:52
+ const counters={banner:banner+'/'+BANNERS,scout:String(scout),gold:String(gold)}
  const close=()=>{focus('resource-'+open);show(undefined)}
  const dismiss={en:'Close',sr:'Затвори',bs:'Zatvori',hr:'Zatvori'}[locale]
  return <>
   <View style={{...row,alignSelf:'center',width:Math.min(w-(slim?14:28),520),gap:slim?5:10,paddingTop:shallow?0:h<740?4:12}}>
-    <View style={{...row,flex:1,borderRadius:18,backgroundColor:'#0B1A32F2'}}>
-    <View pointerEvents="none" style={{...fill,borderRadius:18,borderColor:'#BDD8FF2B',borderWidth:1}}/>
+    <View style={{...row,flex:1,borderRadius:16,backgroundColor:'#0E213DF7'}}>
+    <View pointerEvents="none" style={{...fill,borderRadius:16,borderColor:'#BDD8FF24',borderWidth:1}}/>
     {(['banner','scout','gold'] as const).map((k,i)=>{
      const text=counters[k],label=names[k].name
      const long=text.length>5
      return <React.Fragment key={k}>
       {!!i&&<View style={{width:1,height:21,backgroundColor:'#97B3D138'}}/>}
       <Tap label={label+', '+text} verbatim testID={'resource-'+k} hint={names[k].description}
-       onPress={()=>show(k)} style={{flex:1,height:labeled&&large?49:44,...center,borderRadius:14}}>
-        <View style={{...row,gap:slim?3:6,paddingHorizontal:3}}>
-         <Mark name={k} size={long?20:slim?25:28}/>
-         <View style={{alignItems:labeled?'flex-start':'center',flexShrink:1}}>
-          {labeled&&<T verbatim lines={1} size={15} color="#BBD0E6" style={{fontSize:large?15:13,lineHeight:large?18:16}}>{label}</T>}
-          <T testID={'map-'+k} title verbatim size={17} lines={1} color="#FFF9ED"
-           style={{lineHeight:large?22:20,letterSpacing:0,...(long||slim&&text.length>=5?{fontSize:long?13:16}:{})}}>{text}</T>
-         </View>
+       onPress={()=>show(k)} style={{flex:1,height:barHeight,...center,borderRadius:14}}>
+        <View style={{...row,gap:slim?3:5}}>
+          <Mark name={k} size={long||slim||shallow?20:23}/>
+          <T testID={'map-'+k} title verbatim size={18} lines={1} color="#FFF9ED"
+            style={{lineHeight:shallow?21:23,letterSpacing:0,fontSize:long?14:large?19:18}}>{text}</T>
+        </View>
+        <View style={{...row,gap:5}}>
+          <T testID={'resource-name-'+k} verbatim lines={1} size={15} color="#C5D8EB"
+           style={{fontSize:slim?(large?13.5:13):large?15:14,lineHeight:shallow?17:18}}>{label}</T>
+          <View style={{width:5,height:5,borderBottomWidth:1.5,borderRightWidth:1.5,borderColor:'#AAC4DB',transform:[{rotate:'45deg'},{translateY:-1}]}}/>
         </View>
       </Tap>
      </React.Fragment>
     })}
     </View>
-    <Tap label="Settings" style={{...center,width:44,height:44,borderRadius:22,backgroundColor:'#132743EF',
+    <Tap label="Settings" style={{...center,width:44,height:44,borderRadius:15,backgroundColor:'#142A46F2',
       borderWidth:1,borderColor:'#B6DFFF36'}} onPress={settings}><Mark name="gear" size={25} style={{alignSelf:'center'}}/></Tap>
   </View>
   {open&&<Modal transparent visible statusBarTranslucent animationType="none" onRequestClose={close} onShow={()=>focus('resource-close')}>

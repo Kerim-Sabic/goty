@@ -2,7 +2,7 @@
 
 The grove shows its score and the first unclaimed plot in Previous order. If all other plots are claimed, only the grove remains marked. Selecting another plot shows its score alongside the grove. This gives a stable way back and leaves the sculptures visible. No plot is ranked by answer, difficulty or predicted reward.
 
-The Scores toggle uses a compact **123** face when space is tight, a localized accessible name, and an underline plus mint text when active. All 14 plot buttons keep their spoken scores. Visible badges are secondary tap surfaces with no extra keyboard stops. The personal map opts in through `allScores`. Crew territory, previews and shared visits retain their own behavior.
+The Scores toggle uses a small bar chart when space is tight, a localized accessible name, and a mint underline when active. All 14 plot buttons keep their spoken scores. Visible badges are secondary tap surfaces with no extra keyboard stops. The personal map opts in through `allScores`. Crew territory, previews and shared visits retain their own behavior.
 
 ## Browser replay
 

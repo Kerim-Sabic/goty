@@ -1,50 +1,119 @@
-import React,{useEffect,useRef} from 'react'
-import {View,Animated,Easing,Platform} from 'react-native'
+import React,{useLayoutEffect,useMemo,useRef,useState} from 'react'
+import {View,Animated,Easing,Image,Platform} from 'react-native'
+import {LinearGradient} from 'expo-linear-gradient'
+import {Asset} from 'expo-asset'
 import {Mark} from './Mark'
 import {useScreen,T,Tap,center} from './ui'
 
 export type TabsProps={compact?:boolean,current?:string,reselect?:boolean,go?:(page:string)=>void}
 const sections=['Map','Play','Crew','Hero'] as const
 const web=Platform.OS==='web'
-function Icon({name,active,size,lift}:{name:typeof sections[number],active:boolean,size:number,lift:number}){
- const {reduced,calm}=useScreen()
- const t=useRef(new Animated.Value(active&&!reduced&&!calm?0:1)).current
- useEffect(()=>{
-  if(!active||reduced||calm){t.setValue(1);return}
-  const motion=Animated.timing(t,{toValue:1,duration:196,easing:Easing.out(Easing.cubic),useNativeDriver:!web})
-  motion.start()
-  return ()=>motion.stop()
- },[active,calm,reduced])
- return <Animated.View testID={'tab-icon-'+name} style={{transform:active?[
-    {translateY:t.interpolate({inputRange:[0,.7,1],outputRange:[0,-lift-.45,-lift]})},
-    {scale:t.interpolate({inputRange:[0,.76,1],outputRange:[.94,1.016,1]})}]:[]}}>
-   <Mark name={active?`${name}On`:name} size={size}/>
- </Animated.View>
+const source=require('../assets/interface/compass.webp')
+const url=web?Asset.fromModule(source).uri:''
+const DURATION=320
+const timings=[0,...Array.from({length:8},(_,n)=>[n+1-.00001,n+1]).flat()]
+const poses=[1,...Array.from({length:8},(_,n)=>[n+1,n+2]).flat()]
+// The four screens each mount a new rail. Share one tiny atlas for the
+// lifetime of the web document, even if the transport disables HTTP caching.
+let cached:string|undefined,pending:Promise<string>|undefined
+let retryAfter=0
+function getSheet(){
+ if(cached)return Promise.resolve(cached)
+ if(performance.now()<retryAfter)return Promise.resolve(undefined)
+ if(!pending){
+   pending=fetch(url).then(async r=>{
+    if(!r.ok)throw Error('Navigation sheet unavailable')
+    const blob=await r.blob()
+    if(!blob.size||blob.size>131072)throw Error('Unexpected navigation sheet')
+    return cached=URL.createObjectURL(blob)
+   }).catch((error:unknown)=>{
+     retryAfter=performance.now()+15000
+     throw error
+   }).finally(()=>{pending=undefined})
+ }
+ return pending
 }
+
+// All movement lives inside one cell. The sheet travels in whole steps to
+// avoid blending two drawings. A failed decode keeps the local line drawing.
+function Icon({name,index,active,size,still,sheet}:{sheet?:string,name:typeof sections[number],index:number,active:boolean,size:number,still:boolean}){
+ const [ready,loaded]=useState(false)
+ const [frame]=useState(()=>new Animated.Value(active&&!still?0:8))
+ const node=useRef<HTMLImageElement>(null)
+ const dx=useMemo(()=>frame.interpolate({inputRange:timings,outputRange:poses.map(p=>-p*size)}),[frame,size])
+ useLayoutEffect(()=>{
+   if(!active||still||!ready){frame.setValue(8);return}
+   if(web){
+     const sequence=node.current?.animate?.([
+       {transform:'translateX('+(-size)+'px)'},
+       {transform:'translateX('+(-9*size)+'px)'}
+     ],{duration:DURATION,easing:'steps(8, end)'})
+     return ()=>sequence?.cancel()
+   }
+   frame.setValue(0)
+   const run=Animated.timing(frame,{toValue:8,duration:DURATION,easing:Easing.linear,useNativeDriver:true})
+   run.start()
+   return ()=>run.stop()
+ },[active,still,ready,size,frame])
+ const ok=()=>loaded(true),fail=()=>loaded(false)
+ return <View pointerEvents="none" testID={'tab-icon-'+name} style={{width:size,height:size,overflow:'hidden',...center}}>
+   {!ready&&<Mark name={active?`${name}On`:name} size={size-1}/>}
+   {web?sheet&&<img ref={node} src={sheet} alt="" draggable={false} onLoad={ok} onError={fail}
+    style={{position:'absolute',width:size*10,height:size*4,top:-size*index,left:0,pointerEvents:'none',
+      transform:'translateX('+(active?-9*size:0)+'px)',visibility:ready?'visible':'hidden'}}/>:
+    <Animated.View style={{position:'absolute',top:-index*size,left:0,width:10*size,height:4*size,opacity:ready?1:0,
+      transform:[{translateX:active?dx:0}]}}>
+     <Image source={source} accessible={false} resizeMode="stretch" fadeDuration={0}
+       onLoad={ok} onError={fail} style={{width:10*size,height:4*size}}/>
+    </Animated.View>}
+ </View>
+}
+
 export function Tabs({current='Map',go,reselect=false,compact=false}:TabsProps){
- const {h,w,large,tap}=useScreen(),short=h<740,small=w<355
- const iconArea=compact?22:short?32:41
+ const {h,w,large,tap,dockPosition,reduced,calm}=useScreen(),short=h<740,small=w<355
+ const still=reduced||calm
+ const [sheet,show]=useState(cached)
+ useLayoutEffect(()=>{
+   if(!web||sheet)return
+   let alive=true
+   void getSheet().then(s=>{if(alive)show(s)}).catch(()=>{})
+   return ()=>{alive=false}
+ },[sheet])
+ const iconArea=compact?23:short?32:41
  const line=compact?20:large?24:20
  const bottom=compact?2:short?5:8
- // The entire seat is a touch target. The title and the rail never move.
- const height=iconArea+line+bottom+(compact?4:short?7:8)
- return <View testID="navigation" style={{height,width:'100%',flexDirection:'row',backgroundColor:'#0D1C34'}}>
-  <View pointerEvents="none" style={{position:'absolute',top:0,width:'100%',height:1,backgroundColor:'#ABC8F22E'}}/>
-   {sections.map(tab=>{
-     const active=current===tab
-     return <Tap key={tab} feedback="tab" quiet testID={'tab-'+tab} label={tab} selected={active}
-       style={{width:'25%',height,borderRadius:14}} onPress={()=>{if(go&&(!active||reselect)){tap('nav-'+tab.toLowerCase());go(tab)}}}>
-      <View pointerEvents="none" style={{...center,height,paddingBottom:bottom,justifyContent:'flex-end'}}>
-      {active&&<>
-       <View style={{position:'absolute',top:0,width:'92%',height,backgroundColor:'#E3EFFA0B'}}/>
-       <View style={{position:'absolute',top:0,height:3,borderRadius:3,width:'49%',backgroundColor:'#FFD367'}}/>
-      </>}
+ const height=compact?48:iconArea+line+bottom+(short?7:8)
+ const index=Math.max(0,sections.findIndex(t=>t===current))
+ // This value is owned by Game. A replacement page inherits the moving
+ // indicator's current position, even halfway through an interrupted jump.
+ const [local]=useState(()=>new Animated.Value(index))
+ const cursor=dockPosition??local
+ const x=useMemo(()=>Animated.multiply(cursor,w/4),[cursor,w])
+ useLayoutEffect(()=>{
+   if(still){cursor.setValue(index);return}
+   const run=Animated.timing(cursor,{toValue:index,duration:215,easing:Easing.bezier(.2,.78,.23,1),useNativeDriver:!web})
+   run.start()
+   return ()=>run.stop()
+ },[index,cursor,still])
+ return <View testID="navigation" style={{height,width:'100%',flexDirection:'row',backgroundColor:'#0B192F'}}>
+  <LinearGradient pointerEvents="none" colors={['#172E49','#0D2038','#0B192F']} style={{position:'absolute',width:'100%',height}}/>
+  <View pointerEvents="none" style={{position:'absolute',top:0,width:'100%',height:1,backgroundColor:'#ACCBE63A'}}/>
+  <Animated.View pointerEvents="none" testID="nav-beacon" style={{position:'absolute',left:0,top:0,height,width:w/4,
+    alignItems:'center',transform:[{translateX:still?index*w/4:x}]}}>
+    <LinearGradient colors={['#76E6CB30','#76E6CB09','#76E6CB00']} style={{width:'91%',height,borderTopLeftRadius:12,borderTopRightRadius:12}}/>
+    <View style={{position:'absolute',top:0,height:3,width:'44%',maxWidth:60,backgroundColor:'#79F4D6',borderRadius:2}}/>
+  </Animated.View>
+  {sections.map((tab,i)=>{
+    const active=current===tab
+    return <Tap key={tab} feedback="tab" quiet testID={'tab-'+tab} label={tab} selected={active}
+     style={{width:'25%',height,borderRadius:14}} onPress={()=>{if(go&&(!active||reselect)){tap('nav-'+tab.toLowerCase());go(tab)}}}>
+     <View pointerEvents="none" style={{...center,height,paddingBottom:bottom,justifyContent:'flex-end'}}>
        <View style={{...center,width:w/4,height:iconArea}}>
-        <Icon name={tab} active={active} size={compact?21:short?26:32} lift={compact?0:1.5}/>
+        <Icon name={tab} index={i} sheet={sheet} active={active} size={compact?23:short?30:36} still={still}/>
        </View>
-       <T size={small?15:16} color={active?'#FFDA81':'#C1D2EA'} style={{lineHeight:line}}>{tab}</T>
-      </View>
-     </Tap>
-   })}
+       <T size={small?15:16} color={active?'#89F7DD':'#C7D9EB'} style={{lineHeight:line}}>{tab}</T>
+     </View>
+    </Tap>
+  })}
  </View>
 }

@@ -39,6 +39,7 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
  const cycling=current>=0
  const campaign=!!panel&&!cycling
  const shallow=!!panel&&h<318
+ const fullRail=!!panel&&cycling
  const lang=screen.locale??'en'
  function cycle(forward:boolean){
    const index=(current+(forward?1:-1)+tiles.length)%tiles.length
@@ -58,7 +59,7 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
   {content??<Island tiles={tiles} side={size} select={select}/>}
   </MapReady.Provider>
   <Screen.Provider value={panel?{...screen,w:panel}:screen}>
-  <View style={panel?{height:h,width:panel,alignSelf:'flex-end',backgroundColor:'#071830DE'}:{flex:1}} pointerEvents="box-none">
+  <View style={panel?{height:fullRail?h-48:h,width:panel,alignSelf:'flex-end',backgroundColor:'#071830DE'}:{flex:1}} pointerEvents="box-none">
   <Resources banner={banners} scout={scouts} gold={coins} settings={()=>go?.('Settings')}/>
   {heading}
   {!heading&&headline&&<View pointerEvents="none" style={{alignItems:night?'flex-start':'center',marginHorizontal:16,marginTop:3}}>
@@ -105,9 +106,10 @@ export function Compass({actionIcon,tiles,size,phase,name,headline,land,score,ba
     <CTA disabled={!painted} size={panel?18:24} style={panel?{minHeight:54}:undefined} label={compact&&primary==='Play '+land?'Play':primary??'Take the grove'} accessibilityLabel={primary} icon={cycling?'ui/play':actionIcon} onPress={start} testID="attack"/>
    </LinearGradient>}
   </View>}
-  <Tabs go={go} compact={shallow}/>
+  {!fullRail&&<Tabs go={go} compact={shallow}/>}
   </View>
   </Screen.Provider>
+  {fullRail&&<Tabs go={go} compact/>}
  </View>
 }
 

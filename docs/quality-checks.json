@@ -996,5 +996,20 @@
     "open_issues": "Fully claimed profile and physical screen readers not tested.",
     "evidence": "tests/map-territory-touch.mjs; tests/island-markers.mjs; tests/map-short.mjs",
     "docs": "docs/island-markers.md"
+  },
+  {
+    "id": "score-clock",
+    "name": "Opening and realm music on the shared clock",
+    "git": "250e9c9",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "One touch to recover blocked startup. Chromium 42 endurance checks, WebKit 37. Fast return reused the prior stream.",
+    "visual": "",
+    "audio": "Listened to the 8590 recording with navigation and reward ducking.",
+    "performance": "97 audio render blocks during a 260 ms JavaScript stall. Gain reached zero.",
+    "a11y": "",
+    "open_issues": "No physical audio or OS interruption evidence. Direct media uses elapsed time on the next callback.",
+    "evidence": "tests/score-envelope-play.mjs; tests/score-envelope.test.mjs; tests/score-envelope-activation.mjs",
+    "docs": "docs/score-envelope.md"
   }
 ]

@@ -11,7 +11,7 @@ import prompts from '../../content/nobody/prompts.json' with {type:'json'}
 import {foldNobody,matchNobody,reviewedRoster,MAX_ANSWER} from './nobody.ts'
 import type {Locale} from './common.ts'
 
-export const NOBODY_FORMS_VERSION='2027-01-01.1'
+export const NOBODY_FORMS_VERSION='2027-01-01.2'
 export const MIN_FORM=4
 
 const people=new Set(['actor','actress','support_actor','support_actress','direction','presidents',
@@ -97,15 +97,23 @@ function englishPlural(word:string):string[]{
  if(/[^f]f$/.test(word))return [word.slice(0,-1)+'ves',word+'s']
  return [word+'s']
 }
+// Keep the article boundary in the lookup key. Folding the whole answer
+// merges "an Dy" with "Andy" and "an Akra" with a typo for Ankara.
+const articlePrefix=/^(the|a|an)\p{Zs}+/iu
+function formKey(text:string,locale:Locale){
+ const article=locale==='en'&&articlePrefix.exec(text.trim())
+ return article?article[1].toLowerCase()+' '+foldNobody(text.trim().slice(article[0].length)):foldNobody(text)
+}
 function englishForms(id:string,name:string):string[]{
  const out:string[]=[]
- const bare=name.trim().replace(/^(the|a|an)\s+/iu,'')
- for(const article of ['the ','a ','an '])out.push(foldNobody(article+bare))
+ const bare=name.trim().replace(articlePrefix,'')
+ if(id==='elements'&&foldNobody(bare).length<=2)return []
+ for(const article of ['the ','a ','an '])out.push(article+foldNobody(bare))
  if(plural.has(id)){
    const words=bare.split(/\s+/u),last=words.pop()!.toLowerCase()
    for(const p of englishPlural(last)){
      const form=[...words,p].join(' ')
-     out.push(foldNobody(form),foldNobody('the '+form))
+     out.push(foldNobody(form),'the '+foldNobody(form))
    }
  }
  return out
@@ -127,14 +135,14 @@ function realNames(){
 /** Forms derived from one name, for measurement. */
 export function nobodyFormsOf(id:string,locale:Locale,name:string):string[]{
  if(people.has(id))return []
- return (slavicLocale(locale)?slavicForms(id,name):englishForms(id,name)).filter(f=>f.length>=MIN_FORM)
+ return (slavicLocale(locale)?slavicForms(id,name):englishForms(id,name)).filter(f=>foldNobody(f).length>=MIN_FORM)
 }
 
 export type NobodyForms=ReadonlyMap<string,string|null>
 const cache=new Map<string,Map<string,string|null>>()
 const slavicLocale=(l:Locale)=>slavic.includes(l)
 
-/** Known forms for one list in one language family: folded form -> qid, or
+/** Known forms for one list in one language family: form key -> qid, or
  * null where two answers share a form. */
 export function nobodyForms(id:string,locale:Locale,day=''):NobodyForms{
  const key=[id,slavicLocale(locale)?'bcs':'en',day].join('/')
@@ -154,12 +162,15 @@ export function formsFromRoster(id:string,locale:Locale,roster:readonly Entry[])
  const real=new Set(realNames())
  for(const a of roster)for(const name of [a.en,a.bs,a.hr,a.sr,...a.aliases??[]])real.add(foldNobody(name))
  if(!people.has(id))for(const a of roster){
-   const names=slavicLocale(locale)?[...slavic.map(l=>a[l]),...a.aliases??[]]:[a.en,...a.aliases??[]]
+   // Aliases mix languages. Decline only localized names, so the English
+   // alias Ram cannot generate Rami. Exact aliases still belong to matchNobody.
+   const names=slavicLocale(locale)?slavic.map(l=>a[l]):[a.en,...a.aliases??[]]
    for(const name of names){
      if(typeof name!=='string'||!name.trim())continue
      const derived=slavicLocale(locale)?slavicForms(id,name):englishForms(id,name)
      for(const form of derived){
-       if(form.length<MIN_FORM||real.has(form))continue
+       const folded=foldNobody(form)
+       if(folded.length<MIN_FORM||real.has(folded))continue
        forms.set(form,forms.has(form)&&forms.get(form)!==a.qid?null:a.qid)
      }
    }
@@ -203,7 +214,7 @@ export function resolveNobody(id:string,text:string,locale:Locale,day=''):Nobody
  const match=matchNobody(id,text,locale,day)
  if(match&&!match.corrected)return Object.freeze({kind:'accept'})
  if(match){
-   const query=foldNobody(text),owner=query.length>=MIN_FORM?nobodyForms(id,locale,day).get(query):undefined
+   const owner=nobodyForms(id,locale,day).get(formKey(text,locale))
    if(!owner||owner===match.qid)return Object.freeze({kind:'accept'})
    const a=ownName(id,owner,locale,day),b=ownName(id,match.qid,locale,day)
    if(!a||!b)return Object.freeze({kind:'accept'})
@@ -222,7 +233,7 @@ export function suggestNobody(id:string,text:string,locale:Locale,day=''):Nobody
  if(matchNobody(id,text,locale,day))return null
  const query=foldNobody(text)
  if(query.length<MIN_FORM)return null
- const qid=nobodyForms(id,locale,day).get(query)
+ const qid=nobodyForms(id,locale,day).get(formKey(text,locale))
  if(!qid)return null
  let roster:ReturnType<typeof reviewedRoster>
  try{roster=reviewedRoster(id,locale,day)}catch{return null}

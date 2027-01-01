@@ -103,7 +103,7 @@ for(const engine of [chromium,webkit]){
         if(url.origin!==root.slice(0,-1))return r.abort()
         if(url.pathname==='/canvaskit.wasm')wasm++
         if(fail&&url.pathname===entry)return r.abort()
-        if(url.pathname.includes('/controls/wing-gold.')||url.pathname.includes('/games/locked.')||
+        if(url.pathname.includes('/interface/compass.')||url.pathname.includes('/controls/wing-gold.')||url.pathname.includes('/games/locked.')||
           url.pathname.includes('/icons/map.')||url.pathname.includes('/icons/back.')||
           url.pathname.includes('/controls/coin-gold.')||url.pathname.includes('/icons/gear.'))return r.abort()
         return r.continue()
@@ -131,22 +131,14 @@ for(const engine of [chromium,webkit]){
       assert.equal(face[0],'rgb(255, 196, 72)')
       assert.match(face[1],/linear-gradient/)
       // The grip, button faces and symbols require no fetched texture.
-      const fallback=async name=>{
-        const icon=page.locator('[data-witlands-pending="'+name+'"]').first()
-        await icon.waitFor()
-        const style=await icon.evaluate(el=>[getComputedStyle(el).backgroundImage,getComputedStyle(el.querySelector('img')).visibility])
-        assert.match(style[0],/data:image\/svg\+xml/)
-        assert.equal(style[1],'hidden')
-      }
       await page.getByTestId('ruler').waitFor()
       await proof('fallback')
       await drop.tap()
       await page.getByTestId('map').waitFor()
       await page.getByTestId('plot-7').waitFor()
       assert.equal(await page.locator('#witlands-recovery').count(),0)
-      await fallback('games/locked')
-      for(const key of ['resource-banner','resource-scout','resource-gold','tab-icon-Map','tab-icon-Play','tab-icon-Hero','tab-icon-Crew']){
-        const ok=await page.getByTestId(key).locator('img').evaluate(async el=>{
+      for(const key of ['first-lock','resource-banner','resource-scout','resource-gold','tab-icon-Map','tab-icon-Play','tab-icon-Hero','tab-icon-Crew']){
+        const ok=await page.getByTestId(key).locator('img[src^="data:image/svg+xml,"]').evaluate(async el=>{
           await el.decode()
           return el.naturalWidth>0&&el.getBoundingClientRect().width>=20&&el.src.startsWith('data:image/svg+xml,')
         })

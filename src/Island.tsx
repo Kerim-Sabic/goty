@@ -1,3 +1,4 @@
+import {Mark} from './Mark'
 import {translate} from './words'
 import {wordsFor} from './bridgeCopy'
 import React from 'react'
@@ -89,7 +90,7 @@ export function MapScores({allScores,toggleScores,compact}:{
    face="slate" onPress={()=>toggleScores(!allScores)}
    style={{height:44,...(compact?{width:44}:{paddingHorizontal:10})}}>
    <View pointerEvents="none" style={center}>
-    <T verbatim title size={compact?17:15} color={allScores?'#79F3D8':'#FFF9EB'}>{compact?'123':label}</T>
+    {compact?<Mark name="scores" size={24}/>:<T verbatim title size={15} color={allScores?'#79F3D8':'#FFF9EB'}>{label}</T>}
     {allScores&&<View style={{position:'absolute',bottom:-5,width:19,height:3,borderRadius:2,backgroundColor:'#66E4CE'}}/>}
    </View>
  </Tap>
