@@ -1,6 +1,6 @@
 # Witlands playtest
 
-Unzip the whole folder first. Use Node.js 24. On Windows, double-click **Play Witlands.cmd**. On macOS or Linux, open a terminal in the extracted folder and run `node tools/host.mjs web auto`. The server only listens on this computer. Keep its window open.
+Unzip the whole folder first. Use Node.js 24. On Windows, double-click **Play Witlands.cmd**. On macOS or Linux, open a terminal in the extracted folder and run `node tools/host.mjs web auto`. The server only listens on this computer. Keep its window open. The launcher serves the compressed game scripts and graphics engine. Opening the HTML file directly skips that step.
 
 Open the address printed in the window. It starts at [port 8150](http://127.0.0.1:8150/) and picks another port if needed. Each port has separate local progress.
 

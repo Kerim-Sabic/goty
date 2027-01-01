@@ -1,11 +1,12 @@
 """Package a local test build from a clean Expo web export without npm dependencies."""
 from pathlib import Path
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED
 from tempfile import TemporaryDirectory
 import hashlib
 import json
 import re
 import sys
+import subprocess
 
 root = Path(__file__).resolve().parents[1]
 
@@ -13,7 +14,25 @@ def member(z, name, data):
     entry = ZipInfo(name)
     entry.create_system = 3
     entry.external_attr = 0o100644 << 16
-    z.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=5)
+    if name.endswith(".br"):
+        z.writestr(entry, data, compress_type=ZIP_STORED)
+    else:
+        z.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=5)
+
+
+def brotli(data):
+    # Use the same Node installation required by the launcher. Recheck the
+    # decoded bytes here, before replacing the last good ZIP.
+    program = """
+        const {readFileSync} = require('node:fs')
+        const {brotliCompressSync, brotliDecompressSync, constants} = require('node:zlib')
+        const plain = readFileSync(0)
+        const wire = brotliCompressSync(plain, {params:{[constants.BROTLI_PARAM_QUALITY]:11}})
+        if (!brotliDecompressSync(wire).equals(plain)) throw Error('Brotli round trip failed')
+        process.stdout.write(wire)
+    """
+    return subprocess.run(["node", "--input-type=commonjs", "-e", program], input=data,
+                          stdout=subprocess.PIPE, check=True).stdout
 
 def check_client(data):
     if re.search(rb"https?://[A-Za-z0-9.-]+\.supabase\.co|sb_(?:publishable|secret)_[\w-]{12,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----|playtest-local-fixture|test_fixture|127\.0\.0\.1:8188|(?:appl|goog|rcb|test)_[a-zA-Z0-9]{20,}", data):
@@ -64,14 +83,23 @@ def package(folder, out=root/"dist"):
                     data = data.replace(b"\r\n", b"\n")
                 if f.suffix in {".js", ".html", ".json"}:
                     check_client(data)
-                member(z, "web/"+dest.as_posix(), data)
+                name = "web/" + dest.as_posix()
+                # Keep a single copy in the portable package. The launcher
+                # negotiates representations at the original public URLs.
+                if name == "web/canvaskit.wasm" or (name.startswith("web/_expo/") and
+                                                       name.endswith(".js") and len(data) >= 65536):
+                    if len(data) > 32 * 1024 * 1024:
+                        raise ValueError("Exceeded portable decoder limit for " + name)
+                    data = brotli(data)
+                    name += ".br"
+                member(z, name, data)
         with ZipFile(pending) as z:
             files = z.namelist()
             if z.testzip() is not None or len(files) != len(set(n.casefold() for n in files)):
                 raise ValueError("Corrupt archive or ambiguous filename")
             if any(n.startswith(("/", ".")) or "/." in n or ":" in n or "\\" in n for n in files):
                 raise ValueError("Expected only relative, visible archive paths")
-            if "web/canvaskit.wasm" not in files or not any(n.endswith(".js") and n.startswith("web/_expo/") for n in files):
+            if "web/canvaskit.wasm.br" not in files or not any(n.endswith((".js", ".js.br")) and n.startswith("web/_expo/") for n in files):
                 raise ValueError("Incomplete Expo game export")
             print(len(files), "checked files")
         with pending.open("rb") as stream:

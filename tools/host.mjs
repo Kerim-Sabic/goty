@@ -26,11 +26,28 @@ const template=(await readFile(resolve(root,'index.html'),'utf8')).replace('<hea
 // Reuse the renderer across visits while its bytes match this export.
 // Keep serving the plain URL to older HTML and custom test entries.
 const renderer='/canvaskit.wasm'
+// Loose Expo exports contain raw files. Only the portable archive uses
+// precompressed storage. Keep .br names private and check the resolved path
+// for each case, including symlinks and explicit byte-range requests.
+async function publicFile(path){
+  const name=resolve(root,'.'+path)
+  const type=extname(name)
+  if(!name.startsWith(root+sep)||!Object.hasOwn(types,type))return
+  let file
+  try{file=await realpath(name)}
+  catch(error){
+    if(error.code!=='ENOENT'||!(path===renderer||path.startsWith('/_expo/')&&type==='.js'))throw error
+    file=await realpath(name+'.br')
+    if(!file.endsWith(type+'.br'))return
+  }
+  if(!file.startsWith(root+sep)||(!file.endsWith(type)&&!file.endsWith(type+'.br')))return
+  const info=await stat(file)
+  if(info.isFile())return {file,info,type}
+}
 async function rendererVersion(){
   if(!template.includes("fetch('/canvaskit.wasm')"))return
-  const file=await realpath(resolve(root,'.'+renderer))
-  if(!file.startsWith(root+sep))throw Error('Renderer outside export')
-  return (await fileTag(file,await stat(file),'identity')).slice(1,-1)
+  const source=await publicFile(renderer)
+  if(source)return (await fileTag(source.file,source.info,'identity')).slice(1,-1)
 }
 const version=await rendererVersion().catch(()=>undefined)
 const index=version?template.replace('<head>','<head><meta name="witlands-renderer" content="'+version+'">'):template
@@ -71,13 +88,11 @@ const server=createServer(async(req,res)=>{
      res.setHeader('Content-Type',types['.html'])
      return send(200,index)
    }
-   const file=await realpath(resolve(root,'.'+path))
-   const mime=types[extname(file)]
-   if(!file.startsWith(root+sep)||!mime)return send(404)
-   const info=await stat(file)
-   if(!info.isFile())return send(404)
-   res.setHeader('Content-Type',mime)
-   const compressible=['.js','.wasm','.ttf'].includes(extname(file))
+   const source=await publicFile(path)
+   if(!source)return send(404)
+   const {file,info,type}=source
+   res.setHeader('Content-Type',types[type])
+   const compressible=['.js','.wasm','.ttf'].includes(type)
    if(compressible)res.setHeader('Vary','Accept-Encoding')
    const accepted=compressible?coding(req.headers['accept-encoding']):'identity'
    if(accepted==='none')return send(406)
@@ -95,16 +110,19 @@ const server=createServer(async(req,res)=>{
      return send(200,req.method==='HEAD'?'':compressed)
    }
    res.setHeader('Accept-Ranges','bytes')
-   const start=range?Number(range[1]):0,end=range?.[2]?Math.min(info.size-1,Number(range[2])):info.size-1
+   const raw=file.endsWith('.br')?await encoded(file,info,'identity'):undefined
+   const length=raw?.length??info.size
+   const start=range?Number(range[1]):0,end=range?.[2]?Math.min(length-1,Number(range[2])):length-1
    if(range&&start>end){
-     res.setHeader('Content-Range','bytes */'+info.size)
+     res.setHeader('Content-Range','bytes */'+length)
      res.setHeader('Cache-Control','no-store')
      return send(416)
    }
    res.setHeader('Content-Length',end+1-start)
-   if(range)res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+info.size)
+   if(range)res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+length)
    res.writeHead(range?206:200)
-   if(req.method==='HEAD'||!info.size)return res.end()
+   if(req.method==='HEAD'||!length)return res.end()
+   if(raw)return res.end(raw.subarray(start,end+1))
    createReadStream(file,{start,end}).on('error',()=>res.destroy()).pipe(res)
  }catch(e){if(!res.headersSent)send(e?.code==='ENOENT'?404:400);else res.destroy()}
 })

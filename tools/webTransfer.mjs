@@ -3,8 +3,9 @@ import {readFile} from 'node:fs/promises'
 import {createReadStream} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {promisify} from 'node:util'
-import {brotliCompress,constants,gzip} from 'node:zlib'
+import {brotliCompress,brotliDecompress,constants,gzip} from 'node:zlib'
 const br=promisify(brotliCompress),gz=promisify(gzip)
+const unpack=promisify(brotliDecompress)
 const cache=new Map()
 const limit=12*1024*1024
 let bytes=0
@@ -39,7 +40,7 @@ export function fileTag(file,stat,method){
   if(tags.has(key))return tags.get(key)
   const task=(async()=>{
     const hash=createHash('sha256')
-    if(method==='identity'){
+    if(method==='identity'&&!file.endsWith('.br')){
       for await(const chunk of createReadStream(file))hash.update(chunk)
     }else hash.update(await encoded(file,stat,method))
     return '"'+hash.digest('base64url')+'"'
@@ -54,9 +55,16 @@ export async function encoded(file,stat,method){
   const key=cacheKey(file,stat,method)
   const prior=cache.get(key)
   if(prior)return prior
-  const task=readFile(file).then(data=>method==='br'
-    ?br(data,{params:{[constants.BROTLI_PARAM_QUALITY]:4}})
-    :gz(data,{level:5}))
+  const task=readFile(file).then(async data=>{
+    // A portable ZIP ships just one representation for each large script
+    // and the renderer. Identity, partial and gzip clients see the original.
+    if(file.endsWith('.br')){
+      if(method==='br')return data
+      data=await unpack(data,{maxOutputLength:32*1024*1024})
+    }
+    if(method==='identity')return data
+    return method==='br'?br(data,{params:{[constants.BROTLI_PARAM_QUALITY]:4}}):gz(data,{level:5})
+  })
   cache.set(key,task)
   try{
     const data=await task

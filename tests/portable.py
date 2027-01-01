@@ -31,6 +31,29 @@ def check(export, out):
                  "PLAY.md", "docs/credits.md", "web/privacy.html", "web/delete-account.html"):
         assert (game / path).is_file(), path
     assert not (game / "node_modules").exists()
+    # ZIP-only storage is an implementation detail of the local host.
+    # Compare every packed file against the untouched Expo output, including
+    # chunks a first visit does not execute.
+    compare = """
+import {readFileSync,existsSync} from 'node:fs'
+import {join} from 'node:path'
+import {brotliDecompressSync} from 'node:zlib'
+import assert from 'node:assert/strict'
+const [original, ...names] = process.argv.slice(1)
+for(const name of names){
+  const plain=readFileSync(join(original,name))
+  const dest=join('web',name)
+  const packed=name==='canvaskit.wasm'||plain.length>=65536
+  const wire=readFileSync(dest+(packed?'.br':''))
+  assert.equal(existsSync(dest+(packed?'':'.br')),false,'duplicate representation for '+name)
+  assert.ok((packed?brotliDecompressSync(wire):wire).equals(plain),name)
+}
+"""
+    raw = (root / export).resolve()
+    scripts = sorted(f.relative_to(raw).as_posix() for f in (raw / "_expo").rglob("*.js"))
+    assert scripts
+    subprocess.run(["node", "--input-type=module", "-e", compare, str(raw), "canvaskit.wasm", *scripts],
+                   cwd=game, check=True)
     # Resolve and load the host's entire static dependency graph without binding a port.
     probe = """import {coding} from './tools/webTransfer.mjs'
 import {createLocal} from './server/local.ts'
@@ -60,7 +83,7 @@ createCrossings({local})"""
                 raise AssertionError("Accepted a test fixture, credential pattern or source map")
             assert sha(archive) == digest
             assert {p.name for p in out.iterdir()} == {"separate", archive.name, archive.with_suffix(".sha256").name}
-    print("PASS deterministic archive, isolated host imports and five rejected inputs")
+    print("PASS deterministic archive, decoded renderer and scripts, isolated host imports and five rejected inputs")
 
 
 if __name__ == "__main__":
