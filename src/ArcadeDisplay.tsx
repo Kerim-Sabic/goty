@@ -24,12 +24,12 @@ export function Miniature({game,size}:{game:GameId|'respect'|'wow',size:number})
 }
 
 type Ready=(name:string)=>void
-function Cell({name,size,index,columns=4,rows=3,loaded,error,waiting}:{
- name:string,size:number,index:number,columns?:number,rows?:number,loaded?:Ready,error?:()=>void,waiting?:string
+function Cell({name,size,index,columns=4,rows=3,ratio=1,loaded,error,waiting}:{
+ name:string,size:number,index:number,columns?:number,rows?:number,ratio?:number,loaded?:Ready,error?:()=>void,waiting?:string
 }){
- const left=-(index%columns)*size,top=-Math.floor(index/columns)*size
- const sheet={position:'absolute' as const,width:size*columns,height:size*rows,left,top}
- return <View pointerEvents="none" style={{width:size,height:size,overflow:'hidden'}}>
+ const left=-(index%columns)*size,top=-Math.floor(index/columns)*size*ratio
+ const sheet={position:'absolute' as const,width:size*columns,height:size*rows*ratio,left,top}
+ return <View pointerEvents="none" style={{width:size,height:size*ratio,overflow:'hidden'}}>
    {waiting&&<Image accessible={false} fadeDuration={0} resizeMode="stretch" source={{uri:waiting}} style={sheet}/>}
    <Image key="sheet" accessible={false} fadeDuration={0} resizeMode="stretch" source={art[name]} onError={error}
     onLoad={()=>loaded?.(name)} style={sheet}/>
@@ -108,6 +108,37 @@ function Ovation({size,run,loaded}:DisplayProps){
  })}</>
 }
 
+// The original cat and ball face the opposite way. Only use those two
+// stills on failure. The new poster matches the first film pose exactly.
+function PipAndBall({size,run,loaded}:DisplayProps){
+ const {reduced}=useScreen()
+ const [request,begin]=useState(false),[decoded,show]=useState(false),[failed,backup]=useState(false)
+ const old=useRef(new Set<string>()).current
+ useEffect(()=>{
+   if(!run||reduced||failed)return
+   // Don't spend the player's data on a film during a quick pass through Play.
+   const timer=setTimeout(()=>begin(true),210)
+   return ()=>clearTimeout(timer)
+ },[run,reduced,failed])
+ const t=useTimeline(16000/12,run&&decoded&&!reduced,false,12)
+ if(failed){
+   const ready=(name:string)=>{old.add(name);if(old.size===2)loaded('scale')}
+   return <>
+     <Contact game="scale" size={size}/>
+     <Prop name="scale/ball" size={.29} x={.29} y={.5} unit={size} loaded={ready}/>
+     <Prop name="scale/cat" size={.46} x={.61} y={.407} unit={size} loaded={ready}/>
+   </>
+ }
+ const width=size*.75,height=size*.5
+ return <View testID="preview-paw" style={{position:'absolute',left:size*.140625,top:size*.1875,width,height}}>
+   {(reduced||!decoded)&&<Image accessible={false} resizeMode="stretch" fadeDuration={0}
+     source={art[reduced?'games/paw-rest':'games/paw-start']} style={{...fill,width,height}}
+     onLoad={()=>loaded('scale')} onError={()=>backup(true)}/>}
+   {!reduced&&request&&<Cell key="motion" name="games/paw-tap" loaded={()=>show(true)} rows={4} size={width}
+    ratio={2/3} index={Math.min(15,Math.floor(t*16))}/>}
+ </View>
+}
+
 function Balance({size,run,loaded}:DisplayProps){
  const t=useTimeline(16000/12,run,false,12)
  return <View testID="preview-balance" style={{position:'absolute',left:.18*size,top:.023*size}}>
@@ -176,7 +207,7 @@ function Puzzle({game,...props}:DisplayProps&{game:GameId}){
    <Prop name={name} unit={size} size={width} x={x} y={y} loaded={loaded}/>
  switch(game){
   case 'nobody':return <Ovation {...props}/>
-  case 'scale':return <>{item('scale/ball',.29,.29,.5)}{item('scale/cat',.46,.61,.407)}</>
+  case 'scale':return <PipAndBall {...props}/>
   case 'perfect':return <View style={{position:'absolute',top:.08*size,left:.21*size}}><TerraceClock {...props} size={size*.58}/></View>
   case 'touchdown':return <>{item('games/parachute',.49,.5,.3)}{item('touchdown/pin',.155,.5,.574)}</>
   case 'lockpick':return <Crown {...props}/>
@@ -186,7 +217,7 @@ function Puzzle({game,...props}:DisplayProps&{game:GameId}){
  }
 }
 
-const pieces:Record<GameId,number>={nobody:3,scale:2,perfect:1,touchdown:2,lockpick:6,line:2,lasso:1,top:1}
+const pieces:Record<GameId,number>={nobody:3,scale:1,perfect:1,touchdown:2,lockpick:6,line:2,lasso:1,top:1}
 function DisplayPiece({game,size,ground}:{game:GameId,size:number,ground:boolean}){
  const {reduced}=useScreen()
  const seen=useRef(new Set<string>()).current
@@ -211,7 +242,7 @@ function DisplayPiece({game,size,ground}:{game:GameId,size:number,ground:boolean
    <Animated.View testID="preview-pieces" style={{...fill,opacity:ready?1:0,transform:[
     {translateY:arrive.interpolate({inputRange:[0,1],outputRange:[-size*.032,0]})},
     {scale:arrive.interpolate({inputRange:[0,1],outputRange:[.965,1]})}]}}>
-     <Contact game={game} size={size}/>
+     {game!=='scale'&&<Contact game={game} size={size}/>}
      <Puzzle game={game} size={size} run={ready} loaded={loaded}/>
    </Animated.View>
  </>

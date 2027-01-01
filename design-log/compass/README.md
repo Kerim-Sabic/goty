@@ -129,3 +129,11 @@ In Play, choose Top That, Endless and [Find the gap](../../docs/top-gap.md). Whe
 [The towel](seal-tug.png) · [A returning salute](salute.png) · [Map controls](island-tools.png)
 
 The two wardrobe captures show the single intentional pause in reduced motion. The [Ranger's seal](../../docs/fjord-ranger.md) pulls back on the towel. The [Warden's sandpiper](../../docs/warden-salute.md) answers a salute. They come from 8673 and 8675. The 8672 map shows the revised [island controls](../../docs/island-utilities.md). Keyboard return was corrected in 8674.
+
+### Balancing, drawing and chasing the ball
+
+[Watch the cat](paw-tap.mp4) · [Live poses and fallback](paw-tap.png) · [Brass balance](brass-scale.png) · [Violet vault](vault-play.png) · [Landing pin](parachute-pin.png) · [Completed line](chalk-path.png)
+
+The seven-second silent study shows the old still on the left and the new cat on the right. On Play, wait a moment on To Scale. Pip tests the ball, watches where it stops and looks up. The [16-frame take](../../docs/paw-tap.md) plays once. Reduced motion loads just the final still. The last two images on the lower row of the pose sheet show a held pose and the older artwork used when the new poster fails.
+
+Open Top That to watch the enamel cup rock the beam. Switch to One Line to see the chalk draw through the three numbers. The [stage](../../docs/play-props.md) stays in the chosen realm while the foreground changes.
