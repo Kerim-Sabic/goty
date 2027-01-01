@@ -245,7 +245,7 @@ export function Territory({state:w,update,world,setWorld,go,start,highlight,noti
    else if(next!==null&&next!==selected)focus(next)
    else go('Play')
  }
- const shortcut=(label:string,onPress:()=>void,id:string)=><Tap label={label} face="blue" onPress={onPress} testID={id} style={split?{...center,flexShrink:1,minWidth:56}:center}>
+ const shortcut=(label:string,onPress:()=>void,id:string)=><Tap label={label} face="blue" feedback={id==='overview'?'toggle':undefined} onPress={onPress} testID={id} style={split?{...center,flexShrink:1,minWidth:56}:center}>
   <View style={{paddingHorizontal:split?7:11}}><T title color={white} size={15}>{label}</T></View>
  </Tap>
  const name=t.water&&known.visible?'Water':t.id===w.golden&&!known.game?'Golden hex':title
