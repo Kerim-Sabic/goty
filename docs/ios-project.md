@@ -10,7 +10,7 @@ Use the application lockfile and installed dependencies. On Linux or WSL with No
 python3 -B tools/ios-project.py
 ```
 
-The script creates a fresh directory below `.cache/native-review`, copies only the project inputs for prebuild and runs Expo offline with its bundled template, no dependency installation and no dotenv loading. Keep the path after `Project` on the first line. To inspect the generated tree and exercise nine deliberately broken copies, pass its `ios` subdirectory to both commands. These reads and scratch tests also work with Python 3.12 on Windows.
+The script creates a fresh directory below `.cache/native-review`, copies only the project inputs for prebuild and runs Expo offline with its bundled template, no dependency installation and no dotenv loading. Keep the path after `Project` on the first line. To inspect the generated tree and exercise fourteen deliberately broken copies including five [localization changes](native-locales.md), pass its `ios` subdirectory to both commands. These reads and scratch tests also work with Python 3.12 on Windows.
 
 ```sh
 python3 -B tools/ios-project.py --inspect "$PROJECT/ios"

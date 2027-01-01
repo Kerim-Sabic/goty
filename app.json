@@ -63,7 +63,12 @@
       ],
       "expo-sqlite",
       "expo-asset",
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["en", "bs", "hr", "sr"]
+        }
+      ],
       [
         "expo-notifications",
         {

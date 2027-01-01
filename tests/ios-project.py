@@ -27,6 +27,16 @@ def plist_change(name, field, value):
     return change
 
 
+def plist_drop(name, field):
+    def change(ios):
+        path = ios / 'Witlands' / name
+        data = plistlib.loads(path.read_bytes())
+        assert field in data
+        del data[field]
+        path.write_bytes(plistlib.dumps(data))
+    return change
+
+
 def text_change(name, prior, after):
     def change(ios):
         path = ios / name
@@ -47,6 +57,11 @@ cases = [
     ('deployment', text_change(settings, 'IPHONEOS_DEPLOYMENT_TARGET = 16.4', 'IPHONEOS_DEPLOYMENT_TARGET = 15.0')),
     ('centered', text_change('Witlands/SplashScreen.storyboard','firstAttribute="centerX"','firstAttribute="leading"')),
     ('aspect', text_change('Witlands/SplashScreen.storyboard','scaleAspectFit','scaleAspectFill')),
+    ('localizations', plist_drop('Info.plist', 'CFBundleLocalizations')),
+    ('localizations', plist_change('Info.plist', 'CFBundleLocalizations', ['en', 'bs', 'hr'])),
+    ('localizations', plist_change('Info.plist', 'CFBundleLocalizations', ['en', 'bs', 'hr', 'sr', 'de'])),
+    ('localizations', plist_change('Info.plist', 'CFBundleLocalizations', ['en', 'bs', 'hr', 'hr'])),
+    ('localizations', plist_change('Info.plist', 'CFBundleLocalizations', 'en')),
 ]
 for i,(expected,mutate) in enumerate(cases):
     clone = scratch / str(i)

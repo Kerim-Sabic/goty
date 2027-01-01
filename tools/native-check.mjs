@@ -1,11 +1,63 @@
 // Run in a fresh scratch directory. Never replace a developer's native project.
 import {mkdtempSync,mkdirSync,cpSync,readFileSync,readdirSync,existsSync,writeFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
+import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {verifyNativeLinks} from './native-links.mjs'
 import {verifyMobileExports} from './mobile-assets.mjs'
 
+/** The game's languages, from the shared Locale type used by saves and the word tables. */
+export function expectedLocales(root){
+ const common=readFileSync(join(root,'packages/game-core/common.ts'),'utf8')
+ const type=common.match(/export type Locale=((?:'[a-z]+'\|?)+)/)
+ assert.ok(type,'Locale type not found in packages/game-core/common.ts')
+ const locales=[...type[1].matchAll(/'([a-z]+)'/g)].map(m=>m[1])
+ assert.equal(new Set(locales).size,locales.length,'duplicate game locale')
+ return locales
+}
+const sameSet=(found,expected)=>Array.isArray(found)&&found.length===expected.length&&
+ new Set(found).size===found.length&&expected.every(x=>found.includes(x))
+/** The expo-localization option in app.json lists exactly the game's languages, for both platforms. */
+export function configuredLocales(expoConfig,expected){
+ const plugins=expoConfig.plugins.filter(p=>(Array.isArray(p)?p[0]:p)==='expo-localization')
+ assert.equal(plugins.length,1,'expo-localization plugin must appear once')
+ const option=Array.isArray(plugins[0])?plugins[0][1]?.supportedLocales:undefined
+ assert.ok(sameSet(option,expected),'app.json supportedLocales '+JSON.stringify(option)+' differ from game locales '+JSON.stringify(expected))
+ return option
+}
+/** Generated Android files: the manifest reference, the locale config and the resource filter. */
+export function verifyAndroidLocales(android,expected){
+ const main=join(android,'app/src/main')
+ const manifest=readFileSync(join(main,'AndroidManifest.xml'),'utf8')
+ const application=manifest.match(/<application\b[^>]*>/g)??[]
+ assert.equal(application.length,1,'expected one Android application element')
+ assert.match(application[0],/\sandroid:localeConfig="@xml\/locales_config"/,'Android application lacks its locale config reference')
+ const file=join(main,'res/xml/locales_config.xml')
+ assert.ok(existsSync(file),'Android locale config res/xml/locales_config.xml is missing')
+ const xml=readFileSync(file,'utf8')
+ const shape=xml.match(/^<\?xml version="1\.0" encoding="utf-8"\?>\s*<locale-config xmlns:android="http:\/\/schemas\.android\.com\/apk\/res\/android">([\s\S]*)<\/locale-config>\s*$/)
+ assert.ok(shape,'Android locale config root element')
+ assert.match(shape[1],/^(\s*<locale android:name="[A-Za-z0-9-]+"\s*\/>)*\s*$/,'Android locale config holds only locale entries')
+ const locales=[...shape[1].matchAll(/android:name="([^"]+)"/g)].map(m=>m[1])
+ assert.ok(sameSet(locales,expected),'Android locale config '+JSON.stringify(locales)+' differs from '+JSON.stringify(expected))
+ const gradle=readFileSync(join(android,'app/build.gradle'),'utf8')
+ const lines=[...gradle.matchAll(/^\s*resourceConfigurations \+= \[([^\]]*)\]\s*$/gm)]
+ assert.equal(lines.length,1,'Android locale resource filter must appear once in app/build.gradle')
+ const qualifiers=[...lines[0][1].matchAll(/"([^"]+)"/g)].map(m=>m[1])
+ assert.ok(sameSet(qualifiers,expected.map(l=>'b+'+l.replaceAll('-','+'))),'Android locale resource filter '+JSON.stringify(qualifiers))
+ return {localeConfig:locales,resourceConfigurations:qualifiers}
+}
+/** iOS Info.plist values, from Expo introspection or a generated plist. */
+export function verifyIosLocales(plist,expected){
+ const found=plist.CFBundleLocalizations
+ assert.ok(sameSet(found,expected),'iOS CFBundleLocalizations '+JSON.stringify(found)+' differ from '+JSON.stringify(expected))
+ return found
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main()
+
+function main(){
 const root=resolve('.'),base=join(root,'.cache','native-review')
 mkdirSync(base,{recursive:true})
 const directory=mkdtempSync(join(base,'build-'))
@@ -32,6 +84,9 @@ assert.ok(!plist.UIBackgroundModes?.includes('remote-notification'),'unexpected 
 assert.equal(plist.NSMicrophoneUsageDescription,undefined)
 assert.equal(plist.NSCameraUsageDescription,undefined)
 assert.ok(plist.UILaunchStoryboardName,'iOS launch storyboard missing')
+const gameLocales=expectedLocales(root)
+configuredLocales(build,gameLocales)
+const iosLocales=verifyIosLocales(plist,gameLocales)
 expo('prebuild','--platform','android','--no-install')
 const main='android/app/src/main/',xml=read(main+'AndroidManifest.xml')
 const permissions=[...xml.matchAll(/<uses-permission\b[^>]*?\/>/g)].map(m=>m[0])
@@ -68,6 +123,7 @@ assert.ok(read(main+'res/values/colors.xml').includes('name="splashscreen_backgr
 const gradle=read('android/app/build.gradle')
 assert.ok(gradle.includes("applicationId '"+android.package+"'"))
 assert.ok(gradle.includes('versionCode '+android.versionCode))
+const androidLocales=verifyAndroidLocales(join(directory,'android'),gameLocales)
 const versions=readFileSync('node_modules/react-native/gradle/libs.versions.toml','utf8')
 const sdk=Object.fromEntries([...versions.matchAll(/^(compileSdk|minSdk|targetSdk|buildTools) = "([0-9.]+)"/gm)].map(m=>[m[1],m[2]]))
 const links=verifyNativeLinks(root)
@@ -78,11 +134,12 @@ const report={
  app:build.name,version:build.version,
  ios:{id:ios.bundleIdentifier,build:ios.buildNumber,storyboard:plist.UILaunchStoryboardName,
    entitlements:Object.keys(entitlements).sort(),
-   permissionPrompts:Object.keys(plist).filter(x=>x.endsWith('UsageDescription'))},
+   permissionPrompts:Object.keys(plist).filter(x=>x.endsWith('UsageDescription')),localizations:iosLocales},
  android:{id:android.package,versionCode:android.versionCode,launchMode,template:sdk,splashDensities:icons.length,launcherLayers,
    removed:unused,requestedAtPrebuild:permissions.filter(tag=>!tag.includes('tools:node="remove"')).map(t=>t.split('"')[1]),
-   templateUsesDebugKey:/release\s*\{[^}]*signingConfig signingConfigs\.debug/.test(gradle)},
+   templateUsesDebugKey:/release\s*\{[^}]*signingConfig signingConfigs\.debug/.test(gradle),locales:androidLocales},
  remaining:['Android merged manifest, native bundle and signing','iOS archive, entitlements and signed SDK privacy report','physical device launch']
 }
 console.log(JSON.stringify(report,null,2))
 writeFileSync(join(directory,'native-review.json'),JSON.stringify(report,null,2)+'\n')
+}

@@ -23,6 +23,19 @@ def read(path):
     return path.read_text(encoding='utf-8')
 
 
+def game_locales():
+    """The game's languages, from the shared Locale type used by saves and the word tables."""
+    found = re.search(r"export type Locale=((?:'[a-z]+'\|?)+)", read(ROOT / 'packages/game-core/common.ts'))
+    check(found, 'Locale type not found in packages/game-core/common.ts')
+    locales = re.findall(r"'([a-z]+)'", found[1])
+    check(len(set(locales)) == len(locales), 'Duplicate game locale')
+    return locales
+
+
+def same_set(found, expected):
+    return isinstance(found, list) and len(found) == len(set(found)) == len(expected) and set(found) == set(expected)
+
+
 def build():
     check(os.name == 'posix', 'Run the prebuild on Linux, WSL or macOS. Windows can use --inspect.')
     template = ROOT / 'node_modules/expo/template.tgz'
@@ -67,6 +80,13 @@ def inspect(ios):
     check(plist['NSAppTransportSecurity'].get('NSAllowsArbitraryLoads') is False, 'Unexpected arbitrary HTTP access')
     check(plist['CFBundleIdentifier'] == '$(PRODUCT_BUNDLE_IDENTIFIER)', 'Bundle identifier no longer follows target')
     check(plist['CFBundleDisplayName'] == name, 'Display name')
+    locales = game_locales()
+    options = [p[1] if isinstance(p, list) else {} for p in config['plugins']
+               if (p[0] if isinstance(p, list) else p) == 'expo-localization']
+    check(len(options) == 1 and same_set(options[0].get('supportedLocales'), locales),
+          f'app.json supportedLocales must list the game localizations {locales}')
+    check(same_set(plist.get('CFBundleLocalizations'), locales),
+          f"CFBundleLocalizations {plist.get('CFBundleLocalizations')} differ from the game localizations {locales}")
     check(plist['CFBundleVersion'] == target['buildNumber'], 'Native build number')
     check(plist['CFBundleShortVersionString'] == config['version'], 'Native app version')
     schemes = {s for e in plist['CFBundleURLTypes'] for s in e['CFBundleURLSchemes']}
@@ -119,6 +139,7 @@ def inspect(ios):
     return dict(app=name, version=config['version'], build=target['buildNumber'], minimum=version,
                 schemes=sorted(schemes), icon=1024, splash=[length*n for n in (1,2,3)],
                 entitlements=sorted(entitlements), prompts=prompts, configurations=len(configs),
+                localizations=plist['CFBundleLocalizations'],
                 verified='Generated project only. No pods, build, signing, device, or archive.')
 
 
