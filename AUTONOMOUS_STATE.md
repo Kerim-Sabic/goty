@@ -2,9 +2,9 @@
 
 Start 2026-12-31 12:32:13 UTC · No fixed deadline following the January 1 instruction
 
-Checkpoint 2027-01-01 19:52:23 UTC · Wall time elapsed 31h 20m
+Checkpoint 2027-01-01 20:18:11 UTC · Wall time elapsed 31h 45m
 
-**Development arcade** · Fresh Endless now includes [regional answers](docs/discovery-field.md) and all 15 Instinct instruments. The [play guide](docs/gameplay-editions.md) separates ordinary, practice, ranked and legacy rules. The January 1 development build passed 1,397 tests with local PostgreSQL, the updated Android and iOS Hermes exports and the five-year replay comparison. The [skill lab](docs/edition-skill.md) agreed on 384 real issued tickets. The portable ZIP reproduced exactly. Stable main stays at the earlier playtest.
+**Development arcade** · The [guide](docs/gameplay-editions.md) covers guest, unranked, scheduled and archived play. Fresh Endless includes [regional instruments](docs/discovery-field.md) and all 16 Instinct trials including [Circle](docs/instinct-circle.md). The expanded private playtest passed all 1,415 checks with local PostgreSQL, two unsigned Hermes exports and 58,432 Daily replay comparisons. The portable build matched across three packages. Production schedules are unchanged.
 
 **Verified private playtest** · [7a88a84](https://github.com/Kerim-Sabic/goty/commit/7a88a84b08121cf692f4a3e848a326d689093d22) is on main. Clean 1,129-test suite with scratch PostgreSQL. The ZIP passed 32 interrupted finishes, 24 territory recoveries, all eight return profiles, Hero, Garden, Cluefall and dated event journeys. Three web packages matched. Independently rebuilt both unsigned Hermes archives. Kept 71dc60b in output history. No publication, purchase activation or signing.
 

@@ -1,9 +1,15 @@
+import instruments from '../../content/nobody/discovery/instrumentarium.json' with {type:'json'}
 import phrases from '../../content/nobody/discovery/phrases.json' with {type:'json'}
 import trades from '../../content/nobody/discovery/trades.json' with {type:'json'}
 import basins from '../../content/nobody/discovery/basins.json' with {type:'json'}
 import {answerKey,type Category,type Entity} from './answerKnowledge.ts'
 
 export const FIELD='field-1'
+export const FIELD_MUSIC='field-2'
+export type FieldVariant=typeof FIELD|typeof FIELD_MUSIC
+export function isField(value:unknown):value is FieldVariant{
+ return value===FIELD||value===FIELD_MUSIC
+}
 
 // A narrower concept can be scored under a reviewed parent after consent.
 // A parent is never inferred from spelling or from another prompt's roster.
@@ -69,9 +75,9 @@ const regional:{id:string,qid:string,aliases:string[],forms?:string[]}[]=[
 
 // Alias and inflection supplements are prompt-scoped. New memberships
 // cannot mutate the old edition, the Daily calendar or any other theme.
-export function fieldCatalog(base:ReadonlyMap<string,Category>){
+export function fieldCatalog(base:ReadonlyMap<string,Category>,version:FieldVariant=FIELD){
  const next=new Map(base)
- for(const {id,answers} of [...basins,...trades]){
+ for(const {id,answers} of [...basins,...trades,...(version===FIELD_MUSIC?instruments:[])]){
    const c=next.get(id)!
    const added=answers as Entity[]
    next.set(id,{...c,answers:[...c.answers,...added],source:[...new Set([...c.source,...added.flatMap(a=>a.source??[])])]})

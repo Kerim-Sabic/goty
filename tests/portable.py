@@ -68,6 +68,20 @@ import {dailySeed,ids} from './packages/game-core/common.ts'
 import assert from 'node:assert/strict'
 import {dealClue} from './packages/game-core/cluefall.ts'
 import {knowledgeQuestions} from './packages/game-core/clueKnowledge.ts'
+import {discoveryMatch} from './packages/game-core/rare.ts'
+import {circleMove,circleRound} from './packages/game-core/circleTrial.ts'
+import {instinctDeal,trialScore,instruments} from './packages/game-core/instinct.ts'
+import {readFileSync as readGuide} from 'node:fs'
+assert(readGuide('PLAY.md','utf8').includes('one of '+instruments.length+' Instinct trials'))
+assert.equal(discoveryMatch('instruments','Шупељка','sr','field-2')?.qid,'wl:supeljka')
+assert.equal(discoveryMatch('instruments','Шупељка','sr','field-1'),null)
+const drawing=Array.from({length:64},(_,i)=>instinctDeal(i,'easy','en','endless','range-2'))
+ .flatMap(r=>r.trials).find(t=>t.kind==='circle')
+assert(drawing)
+const {center,radius}=circleRound(drawing.seed)
+const ink=circleMove(Array.from({length:65},(_,i)=>({x:center.x+Math.cos(i*Math.PI/32)*radius,
+ y:center.y+Math.sin(i*Math.PI/32)*radius})))
+assert.equal(trialScore(drawing,ink),100)
 const questions=knowledgeQuestions.map((_,i)=>dealClue(137,i,0,'knowledge').card.answer)
 assert.equal(new Set(questions).size,knowledgeQuestions.length)
 const local=createLocal({editionSchedule:localSchedule,scaleSchedule:localScaleSchedule})

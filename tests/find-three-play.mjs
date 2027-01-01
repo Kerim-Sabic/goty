@@ -64,9 +64,9 @@ async function journey(browser,locale,width,height,server){
   const text=(await page.locator('body').innerText()).toLowerCase().replace(/\s+/gu,'')
   const category=discoveryBank.find(c=>text.includes(c.question[locale].toLowerCase().replace(/\s+/gu,'')))
   assert(category,'localized card')
-  if(server){assert.equal(start?.edition,'discovery-1');assert.equal(start.variant,'field-1')}
+  if(server){assert.equal(start?.edition,'discovery-1');assert.equal(start.variant,'field-2')}
   const seed=server?start.seed:1
-  const deal={locale,seed,mode:'endless',difficulty:'easy',variant:'field-1'}
+  const deal={locale,seed,mode:'endless',difficulty:'easy',variant:'field-2'}
   const sample=server?dealDiscovery(start,start.snapshot):{...dealDiscovery(deal),ids:[category.id]}
   assert.equal(sample.ids[0],category.id)
   const picks=discoveryPanel(sample,0).picks

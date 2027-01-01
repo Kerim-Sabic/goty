@@ -1,4 +1,4 @@
-import {FIELD,fieldCatalog,avoidOffer,parentOf} from './fieldLexicon.ts'
+import {type FieldVariant,isField,fieldCatalog,avoidOffer,parentOf} from './fieldLexicon.ts'
 import {supplement} from './discoverySupplement.ts'
 import challenge from '../../content/nobody/discovery/challenge.json' with {type:'json'}
 import outdoors from '../../content/nobody/discovery/outdoors.json' with {type:'json'}
@@ -50,11 +50,20 @@ const strings=new Set('Balalaika|Banjo|Bass guitar|Cello|Double bass|Electric gu
 subset('strings','instruments',names('Name an instrument with vibrating strings.','Navedi instrument na kojem titraju žice.','Navedi glazbalo na kojem titraju žice.','Наведи инструмент на којем трепере жице.'),'easy',a=>strings.has(a.en)||!!a.tags?.includes('strings'),'https://www.britannica.com/art/stringed-instrument')
 
 export const discoveryCatalog:readonly Category[]=Object.freeze([...sets.values()])
-let field:ReturnType<typeof fieldCatalog>|undefined
-let fieldWords:ReadonlySet<string>|undefined
+// Keep recognition caches separate. Even the spelling suggestions depend
+// on which words were known when a particular ticket was issued.
+const fields=new Map<FieldVariant,{categories:ReturnType<typeof fieldCatalog>,words?:ReadonlySet<string>}>()
+function editionField(version:FieldVariant){
+ let cached=fields.get(version)
+ if(!cached){
+   cached={categories:fieldCatalog(sets,version)}
+   fields.set(version,cached)
+ }
+ return cached
+}
 let words:ReadonlySet<string>|undefined
 function category(id:string,variant?:string|null){
- if(variant===FIELD)return (field??=fieldCatalog(sets)).get(id)
+ if(isField(variant))return editionField(variant).categories.get(id)
  return sets.get(id)
 }
 export function discoveryRoster(id:string,variant?:string|null){
@@ -65,8 +74,9 @@ export function discoveryRoster(id:string,variant?:string|null){
 export function decide(id:string,text:string,locale:Locale,variant?:string|null){
  const p=category(id,variant)
  if(!p)return {kind:'invalid',options:[],confidence:'none'} as const
- if(variant!==FIELD)return recognize(p,text,locale,words??=knownWords(discoveryCatalog))
- const verdict=recognize(p,text,locale,fieldWords??=knownWords([...field!.values()]))
+ if(!isField(variant))return recognize(p,text,locale,words??=knownWords(discoveryCatalog))
+ const cache=editionField(variant)
+ const verdict=recognize(p,text,locale,cache.words??=knownWords([...cache.categories.values()]))
  if(verdict.confidence==='suggest'&&avoidOffer(text))return {kind:'unlisted',options:[],confidence:'none'} as const
  // Case-folded symbols are fine candidates but can also be everyday words.
  // Accept the official symbol directly. Otherwise ask for its full name.
@@ -81,7 +91,7 @@ export function discoveryMatch(id:string,text:string,locale:Locale,variant?:stri
 export function discoveryOffer(id:string,text:string,locale:Locale,variant?:string|null):NobodyResolution{
  const found=decide(id,text,locale,variant)
  if(found.confidence==='verified')return {kind:'accept'}
- if(variant===FIELD){
+ if(isField(variant)){
    const parent=parentOf(id,text)
    const a=parent&&category(id,variant)?.answers.find(x=>x.qid===parent)
    if(a)return {kind:'form',options:[{qid:a.qid,name:a[locale],typed:text,relation:'narrower'}]}
@@ -142,7 +152,8 @@ export function dealDiscovery(d:Deal,snapshot?:NobodySnapshot):NobodyRound{
  if(!Number.isSafeInteger(seed)||!languages.includes(locale)||!Object.hasOwn(lengths,mode)||!['easy','medium','hard'].includes(difficulty)||
     day!==undefined&&(mode!=='daily'||!/^\d{4}-\d\d-\d\d$/.test(day)||utcDate(Date.parse(day))!==day||
     dailySeed('nobody',day)!==seed||difficulty!=='medium'))throw RangeError('Invalid discovery deal')
- const variant=d.variant===FIELD?FIELD:undefined
+ if(typeof d.variant==='string'&&d.variant.startsWith('field-')&&!isField(d.variant))throw RangeError('Unsupported field')
+ const variant=isField(d.variant)?d.variant:undefined
  if(variant&&mode!=='endless')throw RangeError('Field applies only to Endless')
  const ids=Object.freeze(discoveryIds(d))
  return Object.freeze({version:DISCOVERY,seed,difficulty,locale,mode,ids,...variant?{variant}:{},...day?{day}:{},...snapshot?{snapshot:freezeSnapshot(snapshot,ids,locale,day,variant)}:{}})
@@ -182,7 +193,7 @@ type Input=RoundInput<NobodyRound,NobodyMoves>
 function evaluate(input:Input){
  try{
   const {round:r,moves,elapsedMs}=input
-  if(r.version!==DISCOVERY||r.variant!==undefined&&r.variant!==FIELD||!Number.isFinite(elapsedMs)||elapsedMs<0||!Array.isArray(r.ids)||!Array.isArray(moves.answers))return null
+  if(r.version!==DISCOVERY||r.variant!==undefined&&!isField(r.variant)||!Number.isFinite(elapsedMs)||elapsedMs<0||!Array.isArray(r.ids)||!Array.isArray(moves.answers))return null
   const expected=dealDiscovery(r,r.snapshot)
   if(expected.ids.length!==r.ids.length||moves.answers.length!==r.ids.length)return null
   let total=0,time=0

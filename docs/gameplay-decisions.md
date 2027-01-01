@@ -27,7 +27,7 @@ The [landing exercise](https://perceptle.games/practice/landing/) makes the abse
 
 ## Names and the next human playtest
 
-Keep the individual games one selection away. Use **Witlands Instinct** as the working label for the 12 instruments. “Judge by Eye” describes the dial well but overlooks tempo, while “By Feel” is less specific. For the other shelves, test “Rare answers”, “Clues & comparisons”, “Places & sizes” and “Words & paths” in each language before adding another layer of branding.
+Keep the individual games one selection away. Use **Witlands Instinct** as the working label for the perception games. “Judge by Eye” describes the dial well but overlooks tempo, while “By Feel” is less specific. For the other shelves, test “Rare answers”, “Clues & comparisons”, “Places & sizes” and “Words & paths” in each language before adding another layer of branding.
 
 There is already a classified [Instinct Puzzle](https://www.classification.gov.au/titles/instinct-puzzle-eng), a [Rarebound](https://www.rarebound.com/) trading card storefront, [Mindstorm Studios](https://play.google.com/store/apps/developer?hl=en_GB&id=Mindstorm+Studios), an [ATLAS](https://store.steampowered.com/app/834910/ATLAS/) game and a [CIPHER](https://apps.apple.com/de/app/cipher-a-daily-word-puzzle/id6814196763) daily word game. These are search and recognition concerns. No trademark clearance or availability finding has been made.
 

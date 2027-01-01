@@ -90,7 +90,7 @@ export function replayVariant(id:GameId,variant?:string){
  if(id==='nobody'&&variant==='day'||id==='lockpick'&&variant==='four')return variant
  if(id==='touchdown'&&atlasRegions.some(x=>x===variant))return variant
  if(id==='line'&&/^(5x5|6x6|7x7)$/.test(variant))return variant
- if(id==='perfect'&&variant==='range-1-calm')return 'calm'
+ if(id==='perfect'&&(variant==='range-1-calm'||variant==='range-2-calm'))return 'calm'
  if(variant==='calm'&&['line','lasso','perfect'].includes(id))return variant
 }
 function revisedGame(t:Ticket):Plugin<any,any>|undefined{

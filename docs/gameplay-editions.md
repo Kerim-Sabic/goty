@@ -7,7 +7,7 @@ Open Play and launch a game normally. The options button adds favorites, recent 
 | Experience | New default for a capable client | What stays separate |
 |---|---|---|
 | Nobody Said That | `discovery-1` recognizes four languages, distinguishes suggested spellings from accepted forms and shows a rarity estimate, alternatives and a field note. | The old matcher and almanac-1 still replay older tickets. |
-| Instinct | `instinct-1` replaces the three fixed Perfect crafts with a rotating set. Five tests in Daily and War, three in Endless and Duels. | The 15 selectable solo practices and their daily targets have personal history. Legacy Precision remains available. |
+| Instinct | `instinct-1` replaces the three fixed Perfect crafts with a rotating set. Five tests in Daily and War, three in Endless and Duels. | The 16 selectable solo practices and their daily targets have personal history. Legacy Precision remains available. |
 | To Scale | `sight-1` gives plain guest play and the scheduled server the same independent starting rule and common ranges per unit. The local preview switches to `ruler-1` on January 2. Its [Daily rotation](scale-ruler.md) spaces targets by at least 11 days. Fresh Endless questions avoid recent targets and the preceding labelled reference. | Pair, Order and Gap each have five questions. The step ladder retains its original rules. |
 | Lockpick | `words-1` offers 281–299 five-letter answers per language, a four-lock option, multigraph support and a dated rotation. | Four-letter entries are curated only. Exploratory strings remain playable. |
 | Lasso | `links-1` has 95 categories in English and 94 per regional language, with declared semantic overlaps and one audited complete partition. | Unstamped boards keep their own words, positions and timing. |
@@ -32,7 +32,7 @@ The rarity estimate combines editorial familiarity, locale-specific evidence whe
 
 [Regional answers](discovery-field.md) are available in fresh Endless rounds. The `field-1` variant adds 87 prompt memberships, including 37 local mountains and rivers. It accepts kuvalo, hvataljka, pomorandža and reviewed variants. A narrowly defined instrument can count under its parent after confirmation. Lowercase chemical symbols that also read as ordinary words require confirmation.
 
-The shared schedule retains 3,645 memberships per language. Endless has 3,732. There are 37 Easy Endless prompts instead of 12. The five-year check found no same-day family or answer overlap. A 2,000-round unranked simulation per locale avoided the prior 20 prompts. All 66 Daily prompts appear by day 18. The six additional medium and hard questions cover SI units, amino acids, dances, gemstones, chess openings and art movements. Family reuse within seven days fell from 62.8% to 53.1%. [The simulation](current-runway.md) separates topic frequency, identical content and solutions. It cannot tell us how often people want to play.
+The shared schedule retains 3,645 memberships per language. The first regional set has 3,732. Current Endless has 3,757, including the new instrument terms. There are 37 Easy Endless prompts instead of 12. The five-year check found no same-day family or answer overlap. A 2,000-round unranked simulation per locale avoided the prior 20 prompts. All 66 Daily prompts appear by day 18. The six additional medium and hard questions cover SI units, amino acids, dances, gemstones, chess openings and art movements. Family reuse within seven days fell from 62.8% to 53.1%. [The simulation](current-runway.md) separates topic frequency, identical content and solutions. It cannot tell us how often people want to play.
 
 ### Find three
 
@@ -42,11 +42,11 @@ A local guest can open **Find three** from the reveal. Connected players get the
 
 ## Instinct
 
-The new Endless draw, `range-1`, includes Equal areas, Reflection and Parallel lines. All three also appear in Practice and Today with separate histories. A current host advertises the draw and records it on new tickets. Older hosts and existing rounds keep the original draw. Calm uses the same target and score. The five-part shared calendar and duels keep their established twelve instruments. The extra three are available in personal daily challenges.
+The current Endless draw, `range-2`, adds [Circle](instinct-circle.md), a freehand or point-by-point challenge to draw one ring with the right center and radius. The earlier `range-1` draw includes Equal areas, Reflection and Parallel lines. All three also appear in Practice and Today with separate histories. A current host advertises the draw and records it on new tickets. Older hosts and existing rounds keep the original draw. Calm uses the same target and score. The five-part shared calendar and duels keep their established twelve instruments. All four additions have personal daily challenges.
 
 In Equal areas, slide a sloping cut across a pane. The reveal uses polygon clipping to compare the two areas and displays the closest available cut. Reflection asks you to place a reflected constellation across a tilted mirror. Guides connect the matching stars on reveal. Parallel lines accepts either end of a segment and compares angles modulo 180°. None of these tasks awards speed points.
 
-The four dial modes are Create, Read, Copy and Mirror. The others are Count, Landing, Split, Center, Tempo, Invisible clock, Memory and Rotation. Read practice offers two higher/lower corrections before a final estimate. Scored mixed rounds and the same-day solo challenge use the first answer. Rehearsing the same solo seed preserves the first score while that board is in the twelve-entry history. The result screen compares mixed-round scores with earlier results of that instrument and offers targeted practice.
+The original twelve include four dial modes (Create, Read, Copy and Mirror) plus Count, Landing, Split, Center, Tempo, Invisible clock, Memory and Rotation. Read practice offers two higher/lower corrections before a final estimate. Scored mixed rounds and the same-day solo challenge use the first answer. Rehearsing the same solo seed preserves the first score while that board is in the twelve-entry history. The result screen compares mixed-round scores with earlier results of that instrument and offers targeted practice.
 
 To reproduce a dial, open `?instinct=create&seed=137&locale=en` on the preview. The score uses the signed shortest correction on a full circle. A tap near the grip places the hand, a drag preserves the grip offset, and cancellation restores the earlier bearing. The final estimate remains visible while the target appears. Motion and memory replays are allowed. The tempo rule rejects a badly scheduled stimulus and asks for a restart after three failed displays. The measurement does not include actual panel latency.
 
@@ -82,6 +82,8 @@ node tests/rare-play.mjs 8744 both
 node tests/find-three-play.mjs 8744 both
 node tests/instinct-play.mjs 8744 both
 node tests/instinct-play.mjs 8744 chromium server en
+node tests/instinct-play.mjs 8744 both circle
+node tests/instinct-play.mjs 8744 both issuer
 node tests/compare-play.mjs 8744 both
 node tests/edition-wire-play.mjs 8744 chromium
 node tests/edition-wire-play.mjs 8744 webkit

@@ -71,7 +71,7 @@ export const registry: Registry = {
   nobody: {
     plugin: nobody, snapshot: true, dailyRevs: Object.freeze(['almanac-1']),
     round: dealNobody,
-    edition: DISCOVERY, editionVariants: /^field-1$/, spaceEndless: spacedDiscovery, editionPlugin: discovery, editionRound: dealDiscovery,
+    edition: DISCOVERY, editionVariants: /^field-[12]$/, spaceEndless: spacedDiscovery, editionPlugin: discovery, editionRound: dealDiscovery,
     editionRoster: discoveryRoster, editionMatch: discoveryMatch,
     editionAnswers: (round:NobodyRound,moves:NobodyMoves) => moves.answers.flatMap(a=>{
       const hit=a.text===null?null:discoveryMatch(a.id,a.text,round.locale,round.variant)
@@ -111,7 +111,7 @@ export const registry: Registry = {
     floor: m => Math.max(300, 25 * count(m?.path)),
   },
   perfect: {
-    spaceEndless: returning('perfect'), edition: INSTINCT, editionPlugin: instinct, editionFloor: instinctFloor, editionVariants: /^(calm|range-1(-calm)?)$/,
+    spaceEndless: returning('perfect'), edition: INSTINCT, editionPlugin: instinct, editionFloor: instinctFloor, editionVariants: /^(calm|range-[12](-calm)?)$/,
     plugin: perfect, variants: /^calm$/,
     round: d => perfect.generate(d.seed, d.difficulty, d.locale, d.mode, variant(d.variant)),
     // A stopwatch cannot be stopped before the time it shows.

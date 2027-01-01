@@ -174,8 +174,10 @@ export type Answers = {
     editions?: import('../packages/game-core/playEdition.ts').PlayEdition[]
     /** Current three-discipline Endless draw. Unadvertised hosts retain their existing pool. */
     instinctRange?: 'range-1'
+    instinctDraw?: 'range-2'
     /** Optional regional additions for newly issued unranked prompts. */
     discoveryField?: 'field-1'
+    discoveryInstruments?: 'field-2'
     /** When editions apply to Daily, War and raids (until is exclusive), only those this host deals. Absent while none. */
     editionSchedule?: import('../packages/game-core/playEdition.ts').EditionSchedule
     user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number

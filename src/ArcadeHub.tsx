@@ -2,6 +2,7 @@ import {DiscoveryRun,findThree} from './NobodyEncore'
 import {discoveryResult} from '../packages/game-core/rare'
 import {ArcadeChoices} from './ArcadeChoices'
 import {atlasPlace,isAtlasRound} from '../packages/game-core/atlasEdition'
+import {instruments} from '../packages/game-core/instinct'
 import {instinctRule,SkillReview} from './Instinct'
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {AppState,View,ScrollView,Platform} from 'react-native'
@@ -232,7 +233,7 @@ export function Play({save,set,go,launch,initial,live,status,friends,resume,prac
        </View>
      </Tap>:mode==='endless'&&chosen==='perfect'?<View style={practiceStrip}>
      <Tap nativeID="practice-Instinct" testID="instinct-entry" label="Instinct" verbatim onPress={()=>practice('Instinct')} style={{...row,flex:1.1,minHeight:44,gap:6}}>
-      <View style={{...row,gap:5,justifyContent:'center'}}><T title verbatim size={16} color={accent}>Instinct</T><T verbatim size={14} color={ivory}>×12</T></View>
+      <View style={{...row,gap:5,justifyContent:'center'}}><T title verbatim size={16} color={accent}>Instinct</T><T verbatim size={14} color={ivory}>{'×'+instruments.length}</T></View>
      </Tap>
      <View style={{height:17,width:1,backgroundColor:glint}}/>
      <Tap label={precisionText(save.locale,'title')} verbatim

@@ -1,0 +1,522 @@
+[
+  {
+    "id": "instruments",
+    "answers": [
+      {
+        "qid": "wl:lyre",
+        "en": "Lyre",
+        "bs": "Lira",
+        "hr": "Lira",
+        "sr": "Лира",
+        "aliases": [
+          "ancient lyre",
+          "antička lira"
+        ],
+        "forms": [
+          "lyres",
+          "liru",
+          "lirom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://collection.kotsanasmuseum.com/en/exhibits/106074/",
+          "https://www.enciklopedija.hr/clanak/lira-vise-znacenja"
+        ]
+      },
+      {
+        "qid": "wl:zither",
+        "en": "Zither",
+        "bs": "Citra",
+        "hr": "Citra",
+        "sr": "Цитра",
+        "aliases": [],
+        "forms": [
+          "zithers",
+          "citre",
+          "citru",
+          "citrom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.enciklopedija.hr/clanak/citra",
+          "https://glazbala.emz.hr/hr/Glazbala/Kordofona%20glazbala/Citra"
+        ]
+      },
+      {
+        "qid": "wl:qanun",
+        "en": "Qanun",
+        "bs": "Kanun",
+        "hr": "Kanun",
+        "sr": "Канун",
+        "aliases": [
+          "kanonaki",
+          "kanoun",
+          "qanoun"
+        ],
+        "forms": [
+          "qanuns",
+          "kanuna",
+          "kanunom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/500957",
+          "https://tunemusicnetwork.eu/rescources/greek-traditional-music/",
+          "https://www.attiko-odeio.gr/en/Traditional/"
+        ]
+      },
+      {
+        "qid": "wl:appalachian_dulcimer",
+        "en": "Appalachian dulcimer",
+        "bs": "Apalački dulcimer",
+        "hr": "Apalački dulcimer",
+        "sr": "Апалачки дулцимер",
+        "aliases": [
+          "mountain dulcimer",
+          "apalački dalsimer"
+        ],
+        "forms": [
+          "Appalachian dulcimers",
+          "mountain dulcimers"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://festival.si.edu/articles/1968/the-appalachian-dulcimer"
+        ]
+      },
+      {
+        "qid": "wl:shamisen",
+        "en": "Shamisen",
+        "bs": "Šamisen",
+        "hr": "Šamisen",
+        "sr": "Шамисен",
+        "aliases": [],
+        "forms": [
+          "shamisens",
+          "šamisena",
+          "šamisenom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/503054"
+        ]
+      },
+      {
+        "qid": "wl:charango",
+        "en": "Charango",
+        "bs": "Čarango",
+        "hr": "Čarango",
+        "sr": "Чаранго",
+        "aliases": [],
+        "forms": [
+          "charangos",
+          "čaranga",
+          "čarangom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/perspectives/curator-interview-armadilloshell-charango-or-jarana"
+        ]
+      },
+      {
+        "qid": "wl:clavichord",
+        "en": "Clavichord",
+        "bs": "Klavikord",
+        "hr": "Klavikord",
+        "sr": "Клавикорд",
+        "aliases": [],
+        "forms": [
+          "clavichords",
+          "klavikorda",
+          "klavikordom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/504534"
+        ]
+      },
+      {
+        "qid": "wl:pipa",
+        "en": "Pipa",
+        "bs": "Pipa",
+        "hr": "Pipa",
+        "sr": "Пипа",
+        "aliases": [
+          "Chinese pipa",
+          "kineska pipa"
+        ],
+        "forms": [
+          "pipas",
+          "pipu",
+          "pipom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/essays/the-pipa"
+        ]
+      },
+      {
+        "qid": "wl:kora",
+        "en": "Kora",
+        "bs": "Kora",
+        "hr": "Kora",
+        "sr": "Кора",
+        "aliases": [
+          "West African kora",
+          "zapadnoafrička kora"
+        ],
+        "forms": [
+          "koras",
+          "koru",
+          "korom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/501115"
+        ]
+      },
+      {
+        "qid": "wl:cajon",
+        "en": "Cajón",
+        "bs": "Kahon",
+        "hr": "Kahon",
+        "sr": "Кахон",
+        "aliases": [
+          "Peruvian cajón",
+          "peruanski kahon"
+        ],
+        "forms": [
+          "cajones",
+          "cajons",
+          "kahoni",
+          "kahona",
+          "kahonom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://peru.info/en-us/talent/blogperu/6/24/drums-and-cajones-the-heartbeat-of-peruvian-percussion",
+          "https://omeka-s.grinnell.edu/s/MusicalInstruments/item/3327"
+        ]
+      },
+      {
+        "qid": "wl:supeljka",
+        "en": "Šupeljka",
+        "bs": "Šupeljka",
+        "hr": "Šupeljka",
+        "sr": "Шупељка",
+        "aliases": [
+          "šupelka",
+          "shupelka",
+          "shupeljka"
+        ],
+        "forms": [
+          "šupeljke",
+          "šupeljku",
+          "šupeljkom",
+          "šupelke",
+          "šupelku"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/504519",
+          "https://www.metmuseum.org/art/collection/search/505102",
+          "https://leksikonfolklor.mk/leksikon/shupelka/"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "strings",
+    "answers": [
+      {
+        "qid": "wl:lyre",
+        "en": "Lyre",
+        "bs": "Lira",
+        "hr": "Lira",
+        "sr": "Лира",
+        "aliases": [
+          "ancient lyre",
+          "antička lira"
+        ],
+        "forms": [
+          "lyres",
+          "liru",
+          "lirom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://collection.kotsanasmuseum.com/en/exhibits/106074/",
+          "https://www.enciklopedija.hr/clanak/lira-vise-znacenja"
+        ]
+      },
+      {
+        "qid": "wl:zither",
+        "en": "Zither",
+        "bs": "Citra",
+        "hr": "Citra",
+        "sr": "Цитра",
+        "aliases": [],
+        "forms": [
+          "zithers",
+          "citre",
+          "citru",
+          "citrom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.enciklopedija.hr/clanak/citra",
+          "https://glazbala.emz.hr/hr/Glazbala/Kordofona%20glazbala/Citra"
+        ]
+      },
+      {
+        "qid": "wl:qanun",
+        "en": "Qanun",
+        "bs": "Kanun",
+        "hr": "Kanun",
+        "sr": "Канун",
+        "aliases": [
+          "kanonaki",
+          "kanoun",
+          "qanoun"
+        ],
+        "forms": [
+          "qanuns",
+          "kanuna",
+          "kanunom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/500957",
+          "https://tunemusicnetwork.eu/rescources/greek-traditional-music/",
+          "https://www.attiko-odeio.gr/en/Traditional/"
+        ]
+      },
+      {
+        "qid": "wl:appalachian_dulcimer",
+        "en": "Appalachian dulcimer",
+        "bs": "Apalački dulcimer",
+        "hr": "Apalački dulcimer",
+        "sr": "Апалачки дулцимер",
+        "aliases": [
+          "mountain dulcimer",
+          "apalački dalsimer"
+        ],
+        "forms": [
+          "Appalachian dulcimers",
+          "mountain dulcimers"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://festival.si.edu/articles/1968/the-appalachian-dulcimer"
+        ]
+      },
+      {
+        "qid": "wl:shamisen",
+        "en": "Shamisen",
+        "bs": "Šamisen",
+        "hr": "Šamisen",
+        "sr": "Шамисен",
+        "aliases": [],
+        "forms": [
+          "shamisens",
+          "šamisena",
+          "šamisenom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/503054"
+        ]
+      },
+      {
+        "qid": "wl:charango",
+        "en": "Charango",
+        "bs": "Čarango",
+        "hr": "Čarango",
+        "sr": "Чаранго",
+        "aliases": [],
+        "forms": [
+          "charangos",
+          "čaranga",
+          "čarangom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/perspectives/curator-interview-armadilloshell-charango-or-jarana"
+        ]
+      },
+      {
+        "qid": "wl:clavichord",
+        "en": "Clavichord",
+        "bs": "Klavikord",
+        "hr": "Klavikord",
+        "sr": "Клавикорд",
+        "aliases": [],
+        "forms": [
+          "clavichords",
+          "klavikorda",
+          "klavikordom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/504534"
+        ]
+      },
+      {
+        "qid": "wl:pipa",
+        "en": "Pipa",
+        "bs": "Pipa",
+        "hr": "Pipa",
+        "sr": "Пипа",
+        "aliases": [
+          "Chinese pipa",
+          "kineska pipa"
+        ],
+        "forms": [
+          "pipas",
+          "pipu",
+          "pipom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/essays/the-pipa"
+        ]
+      },
+      {
+        "qid": "wl:kora",
+        "en": "Kora",
+        "bs": "Kora",
+        "hr": "Kora",
+        "sr": "Кора",
+        "aliases": [
+          "West African kora",
+          "zapadnoafrička kora"
+        ],
+        "forms": [
+          "koras",
+          "koru",
+          "korom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/501115"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "balkan_music",
+    "answers": [
+      {
+        "qid": "wl:zither",
+        "en": "Zither",
+        "bs": "Citra",
+        "hr": "Citra",
+        "sr": "Цитра",
+        "aliases": [],
+        "forms": [
+          "zithers",
+          "citre",
+          "citru",
+          "citrom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.enciklopedija.hr/clanak/citra",
+          "https://glazbala.emz.hr/hr/Glazbala/Kordofona%20glazbala/Citra"
+        ]
+      },
+      {
+        "qid": "wl:qanun",
+        "en": "Qanun",
+        "bs": "Kanun",
+        "hr": "Kanun",
+        "sr": "Канун",
+        "aliases": [
+          "kanonaki",
+          "kanoun",
+          "qanoun"
+        ],
+        "forms": [
+          "qanuns",
+          "kanuna",
+          "kanunom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/500957",
+          "https://tunemusicnetwork.eu/rescources/greek-traditional-music/",
+          "https://www.attiko-odeio.gr/en/Traditional/"
+        ]
+      },
+      {
+        "qid": "wl:supeljka",
+        "en": "Šupeljka",
+        "bs": "Šupeljka",
+        "hr": "Šupeljka",
+        "sr": "Шупељка",
+        "aliases": [
+          "šupelka",
+          "shupelka",
+          "shupeljka"
+        ],
+        "forms": [
+          "šupeljke",
+          "šupeljku",
+          "šupeljkom",
+          "šupelke",
+          "šupelku"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.metmuseum.org/art/collection/search/504519",
+          "https://www.metmuseum.org/art/collection/search/505102",
+          "https://leksikonfolklor.mk/leksikon/shupelka/"
+        ]
+      },
+      {
+        "qid": "Q6607",
+        "en": "Guitar",
+        "bs": "Gitara",
+        "hr": "Gitara",
+        "sr": "Гитара",
+        "aliases": [
+          "classical guitar",
+          "acoustic guitar",
+          "klasična gitara",
+          "akustična gitara"
+        ],
+        "forms": [
+          "guitars",
+          "gitare",
+          "gitaru",
+          "gitarom"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://www.nakas.edu.gr/en/study-sections/greek-traditional-popular-music/bouzouki-tzouras-baglamas/"
+        ]
+      },
+      {
+        "qid": "wl:oud",
+        "en": "Oud",
+        "bs": "Ud",
+        "hr": "Ud",
+        "sr": "Уд",
+        "aliases": [
+          "oud lute",
+          "al oud",
+          "arapska lutnja",
+          "outi"
+        ],
+        "forms": [
+          "ouds"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://tunemusicnetwork.eu/rescources/greek-traditional-music/",
+          "https://www.attiko-odeio.gr/en/Traditional/"
+        ]
+      }
+    ]
+  }
+]

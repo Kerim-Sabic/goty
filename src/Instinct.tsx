@@ -10,6 +10,7 @@ import type {PlayProps} from './play'
 import {AngleTrial} from './AngleTrial'
 import {HalfTrial} from './HalfTrial'
 import {ParallelTrial} from './ParallelTrial'
+import {CircleTrial} from './CircleTrial'
 import {ReflectionTrial} from './ReflectionTrial'
 import {SpatialTrial} from './SpatialTrial'
 import {RecallTrial} from './RecallTrial'
@@ -65,6 +66,7 @@ function InstrumentPlay({trial,locale,calm,back,detail,next,advance,previous,rep
   <Heading label={instrumentTitle(kind,locale)} back={back} detail={detail}/>
   {kind==='half'?<HalfTrial {...props}/>:
    kind==='parallel'?<ParallelTrial {...props}/>:
+   kind==='circle'?<CircleTrial {...props}/>:
    kind==='reflection'?<ReflectionTrial {...props}/>:
    angle(kind)?<AngleTrial kind={kind} guided={guided} {...props}/>:
    spatial(kind)?<SpatialTrial kind={kind} {...props}/>:<RecallTrial kind={kind} {...props}/>}

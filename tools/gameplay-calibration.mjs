@@ -2,6 +2,7 @@ import {seedFor,rng,shuffle} from '../packages/game-core/common.ts'
 import {instinctDeal,instinct,angle,spatial,trialScore,trialAccuracy} from '../packages/game-core/instinct.ts'
 import {angleRound,turn} from '../packages/game-core/angleTrial.ts'
 import {spatialBoard,spatialTarget,spatialStart} from '../packages/game-core/spatialTrial.ts'
+import {circleMove,circleRound} from '../packages/game-core/circleTrial.ts'
 import {halfAnswer,halfRound} from '../packages/game-core/halfTrial.ts'
 import {reflectionRound} from '../packages/game-core/reflectionTrial.ts'
 import {parallelRound,parallelTurn} from '../packages/game-core/parallelTrial.ts'
@@ -26,6 +27,24 @@ export function attempt({kind,seed},bot){
  const uninformed=names.indexOf(bot)<4
  const pick=(randomValue,fixed,middle,start,exact)=>bot==='random'?randomValue:bot==='fixed'?fixed:
    bot==='middle'?middle:bot==='initial'?start:exact
+ if(kind==='circle'){
+  // Blind strategies draw ordinary circles, with no access to the seed's
+  // outline. Informed strokes can drift in position, radius and curvature.
+  let x=500,y=500,radius=bot==='fixed'?250:bot==='initial'?320:290
+  let wobble=0
+  if(bot==='random'){x=315+r(370);y=315+r(370);radius=190+r(130)}
+  if(!uninformed){
+   const b=circleRound(seed)
+   x=b.center.x+b.radius*noise*.085*e
+   y=b.center.y+b.radius*(2*random()-1)*.085*e
+   radius=b.radius*(1+(2*random()-1)*.085*e)
+   wobble=.075*e
+  }
+  return circleMove(range(65).map(i=>{
+   const a=i*Math.PI/32,rad=radius*(1+wobble*Math.cos(3*a))
+   return {x:x+Math.cos(a)*rad,y:y+Math.sin(a)*rad}
+  }))
+ }
  if(angle(kind)){
   const b=angleRound(kind,seed)
   return pick(r(3600)/10,90,180,kind==='read'?180:b.start,turn(b.target+noise*24*e))

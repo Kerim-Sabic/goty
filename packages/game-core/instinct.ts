@@ -1,4 +1,5 @@
 import {seedFor,shuffle,type Plugin,type Locale,type Difficulty,type Mode,type RoundInput} from './common.ts'
+import {circleTitle,evaluateCircleTrial} from './circleTrial.ts'
 import {halfTitle,evaluateHalfTrial} from './halfTrial.ts'
 import {parallelTitle,evaluateParallelTrial} from './parallelTrial.ts'
 import {reflectionTitle,evaluateReflectionTrial} from './reflectionTrial.ts'
@@ -9,24 +10,30 @@ import {recallKinds,recallTitle,evaluateRecallTrial,recallDuration} from './reca
 export const INSTINCT='instinct-1'
 // Issued tickets and the shared five-trial calendar retain their original pools.
 export const sharedInstruments=[...angleKinds,...spatialKinds,...recallKinds] as const
-export const instruments=[...sharedInstruments,'half','parallel','reflection'] as const
+export const firstRange=[...sharedInstruments,'half','parallel','reflection'] as const
+export const instruments=[...firstRange,'circle'] as const
 export const RANGE='range-1'
-export function rangeVariant(value:unknown){return value===RANGE||value==='range-1-calm'}
+export const DRAW='range-2'
+export function rangeVariant(value:unknown){
+ return value===RANGE||value==='range-1-calm'||value===DRAW||value==='range-2-calm'
+}
 export type Instrument=typeof instruments[number]
 export type Trial={kind:Instrument,seed:number}
 export type TrialScore={kind:Instrument,score:number}
-export type InstinctRound={edition:typeof INSTINCT,difficulty:Difficulty,locale:Locale,mode:Mode,seed:number,calm:boolean,range?:typeof RANGE,trials:Trial[]}
+export type InstinctRound={edition:typeof INSTINCT,difficulty:Difficulty,locale:Locale,mode:Mode,seed:number,calm:boolean,range?:typeof RANGE|typeof DRAW,trials:Trial[]}
 export type InstinctMoves={tests:unknown[]}
 
 export function angle(k:Instrument):k is AngleKind{return (angleKinds as readonly string[]).includes(k)}
 export function spatial(k:Instrument):k is SpatialKind{return (spatialKinds as readonly string[]).includes(k)}
 export function instrumentTitle(k:Instrument,l:Locale){
+ if(k==='circle')return circleTitle(l)
  if(k==='half')return halfTitle(l)
  if(k==='parallel')return parallelTitle(l)
  if(k==='reflection')return reflectionTitle(l)
  return angle(k)?angleTitle(k,l):spatial(k)?spatialTitle(k,l):recallTitle(k,l)
 }
 export function trialAccuracy({kind:k,seed}:Trial,move:unknown){
+ if(k==='circle')return evaluateCircleTrial(seed,move)
  if(k==='half')return evaluateHalfTrial(seed,move)
  if(k==='parallel')return evaluateParallelTrial(seed,move)
  if(k==='reflection')return evaluateReflectionTrial(seed,move)
@@ -49,15 +56,16 @@ export function instinctDeal(seed:number,difficulty:Difficulty,locale:Locale='en
  // the ticket, including Calm, so an earlier replay keeps the original mix.
  if(rangeVariant(variant)){
    if(mode!=='endless')throw new RangeError('range is for endless play')
+   const range=variant===DRAW||variant==='range-2-calm'?DRAW:RANGE
    const groups:readonly (readonly Instrument[])[]=[
-    angleKinds,['half','center','split'],['landing','reflection','parallel'],
+    angleKinds,range===DRAW?['half','center','split','circle']:['half','center','split'],['landing','reflection','parallel'],
     ['tempo','duration'],['memory','rotation','count']
    ]
-   const trials=shuffle(groups,seedFor(RANGE,'groups',seed)).slice(0,3).map(group=>{
-    const kind=shuffle(group,seedFor(RANGE,'kind',group[0],seed))[0]
-    return {kind,seed:seedFor(RANGE,'trial',kind,seed)}
+   const trials=shuffle(groups,seedFor(range,'groups',seed)).slice(0,3).map(group=>{
+    const kind=shuffle(group,seedFor(range,'kind',group[0],seed))[0]
+    return {kind,seed:seedFor(range,'trial',kind,seed)}
    })
-   return {edition:INSTINCT,range:RANGE,difficulty,locale,mode,seed,calm:variant==='range-1-calm',trials}
+   return {edition:INSTINCT,range,difficulty,locale,mode,seed,calm:variant===range+'-calm',trials}
  }
  const draw=(group:readonly Instrument[])=>shuffle(group,seedFor(INSTINCT,seed,group[0]))[0]
  const disciplines:Instrument[]=[draw(angleKinds),'landing',draw(['split','center']),draw(['count','memory','rotation']),draw(['tempo','duration'])]
@@ -90,7 +98,7 @@ export function instinctScores(round:InstinctRound,moves:unknown):TrialScore[]|u
    const tests=data(moves,'tests')
    if(!Array.isArray(tests)||Array.isArray(moves)||Reflect.ownKeys(moves as object).length!==1||
      round.edition!==INSTINCT||!Number.isInteger(round.seed)||round.seed<0||round.seed>0xffffffff)return
-   if(round.range!==undefined&&round.range!==RANGE)return
+   if(round.range!==undefined&&round.range!==RANGE&&round.range!==DRAW)return
    const {trials}=instinctDeal(round.seed,round.difficulty,round.locale,round.mode,round.range)
    if(trials.length!==tests.length||trials.length!==round.trials.length||Reflect.ownKeys(tests).length!==tests.length+1)return
    const result:TrialScore[]=[]

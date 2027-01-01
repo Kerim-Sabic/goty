@@ -353,13 +353,16 @@ test('the broader Instinct mix needs explicit Endless support and never changes 
   const client = s.as(u.ann)
   const hello = await client({op:'hello', ...NEW})
   assert.equal(hello.instinctRange,'range-1')
-  const kinds = new Set()
-  for (const variant of ['range-1','range-1-calm']) {
+  assert.equal(hello.instinctDraw,'range-2')
+  const old=new Set(),current=new Set()
+  for (const variant of ['range-1','range-1-calm','range-2','range-2-calm']) {
+    const range=variant.replace('-calm','')
+    const kinds=range==='range-1'?old:current
     const req = {game:'perfect',locale:'en',variant}
     for (const request of [
       {op:'duel.create',...req,...NEW},
       {op:'round.start',mode:'endless',...req,...OLD},
-      {op:'round.start',mode:'endless',...req,variant:'range-2',...NEW}
+      {op:'round.start',mode:'endless',...req,variant:'range-3',...NEW}
     ]) {
       const refusal = await client(request)
       assert.equal(refusal.ok,false)
@@ -370,14 +373,17 @@ test('the broader Instinct mix needs explicit Endless support and never changes 
       const ticket = (await client({op:'round.start',mode:'endless',...req,...NEW})).ticket
       assert.equal(ticket.variant,variant)
       const board = roundOf(ticket)
-      assert.equal(board.range,'range-1')
+      assert.equal(board.range,range)
       assert.equal(board.calm,variant.endsWith('calm'))
       for(const item of board.trials)kinds.add(item.kind)
       const {done}=await settle(s,u.ann,ticket,{label:variant+'/'+i})
       assert.equal(done.score,100)
     }
   }
-  assert.equal(kinds.size,15)
+  assert.equal(old.size,15)
+  assert(!old.has('circle'))
+  assert(current.has('circle'))
+  assert.deepEqual(current,new Set([...old,'circle']))
   assert.deepEqual(s.errors,[])
 })
 
@@ -419,6 +425,37 @@ test('field-1 is advertised, judges additions on an issued ticket and filters la
    assert.ok(found)
    assert.equal(found.snapshot.counts[id][qid],v?1:undefined)
    assert.equal(sessionResult(roundOf(found),0,text)?.pick.qid,v?qid:undefined)
+ }
+ assert.deepEqual(s.errors,[])
+})
+
+test('the current instrument words settle on fresh tickets and stay out of earlier answer snapshots',async()=>{
+ const s=server(),ask=s.as(u.ann)
+ const hello=await ask({op:'hello',...NEW})
+ assert.equal(hello.discoveryInstruments,'field-2')
+ const start={op:'round.start',game:'nobody',mode:'endless',locale:'sr',...NEW}
+ for(const invalid of [{...start,variant:'field-3'},{...start,variant:'field-2',supports:{}},
+   {...start,variant:'field-2',op:'duel.create'}])assert.equal((await ask(invalid)).ok,false)
+ async function draw(variant){
+   for(let i=0;i<320;i++){
+    const {ticket}=await ask({...start,variant})
+    if(roundOf(ticket).ids[0]==='instruments')return ticket
+   }
+   assert.fail('No instrument prompt')
+ }
+ const ticket=await draw('field-2'),text='Шупељка',id='instruments'
+ assert.equal(ticket.variant,'field-2')
+ const hit=sessionResult(roundOf(ticket),0,text)
+ assert.equal(hit.pick.qid,'wl:supeljka')
+ const submitted={answers:[{id,text,ms:4000}]}
+ const {done}=await settle(s,u.ann,ticket,{submitted,label:'regional flute'})
+ assert.equal(done.score,hit.score)
+ s.clock.at+=86_400_000*2
+ for(const variant of [undefined,'field-1','field-2']){
+   const other=await draw(variant)
+   const expected=variant==='field-2'
+   assert.equal(other.snapshot.counts[id][hit.pick.qid],expected?1:undefined)
+   assert.equal(sessionResult(roundOf(other),0,text)?.pick.qid,expected?hit.pick.qid:undefined)
  }
  assert.deepEqual(s.errors,[])
 })

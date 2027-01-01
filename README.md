@@ -6,7 +6,9 @@ Play a puzzle, claim a piece of a floating island and help a crew hold the front
 
 ## Try the rebuilt arcade
 
-Choose **Nobody Said That** for a rare-answer round, or **Instinct** for five daily judgments. Open the Play options to practise any of 15 instruments, change difficulty, explore a region or try [Cluefall](docs/cluefall-knowledge.md). Its quiz gives you 24 sets before an answer repeats. Your first score on a solo board stays in its recent history.
+Choose **Nobody Said That** for a rare-answer round, or **Instinct** for five daily judgments. Open the Play options to practise any of 16 instruments, change difficulty, explore a region or try [Cluefall](docs/cluefall-knowledge.md). Its quiz gives you 24 sets before an answer repeats. Your first score on a solo board stays in its recent history.
+
+To play [Circle](docs/instinct-circle.md), choose **Play → Options → Choose a trial → Circle**. Draw one loop around the center dot through the gold diamond. Points mode lets you place individual vertices.
 
 In [Nobody Endless](docs/discovery-field.md), try a regional answer. For example, name *bisernica* on an instrument question and choose whether to count it as a tamburica. The estimate uses one identity across spellings.
 

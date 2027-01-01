@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {instruments,sharedInstruments,instinctDeal,instinct,instinctFloor,instinctScores,skillPoints,recentSkills,reviewSkills} from '../packages/game-core/instinct.ts'
+import {firstRange,sharedInstruments,instinctDeal,instinct,instinctFloor,instinctScores,skillPoints,recentSkills,reviewSkills} from '../packages/game-core/instinct.ts'
 import {attempt,instrumentsBenchmark} from '../tools/gameplay-calibration.mjs'
 
 test('The five daily disciplines remain identical across settings, difficulty and languages',()=>{
@@ -102,7 +102,7 @@ test('fresh expanded plays cover all fifteen skills and cannot be substituted fo
    assert(original.trials.every(t=>sharedInstruments.includes(t.kind)))
  }
  assert.equal(seen.size,15)
- assert.deepEqual(seen,new Set(instruments))
+ assert.deepEqual(seen,new Set(firstRange))
  for(const mode of ['daily','war','duel']){
    assert.throws(()=>instinctDeal(1,'easy','en',mode,'range-1'),RangeError)
  }

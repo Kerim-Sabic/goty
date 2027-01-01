@@ -861,10 +861,14 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    const offline=Platform.OS==='web'&&typeof navigator!=='undefined'&&navigator.onLine===false
    // Send the new draw only when the issuer has advertised it. Cached
    // challenges and previous Daily settlements bypass fresh launches.
-   if(id==='perfect'&&mode==='endless'&&(!net.hello||!net.connected||offline||net.hello.instinctRange==='range-1'))
-     variant=variant==='calm'?'range-1-calm':'range-1'
-   if(id==='nobody'&&mode==='endless'&&!variant&&(!net.hello||!net.connected||offline||net.hello.discoveryField==='field-1'))
-     variant='field-1'
+   if(id==='perfect'&&mode==='endless'){
+     const range=!net.hello||!net.connected||offline?'range-2':net.hello.instinctDraw??net.hello.instinctRange
+     if(range==='range-2'||range==='range-1')variant=variant==='calm'?range+'-calm':range
+   }
+   if(id==='nobody'&&mode==='endless'&&!variant){
+     const field=!net.hello||!net.connected||offline?'field-2':net.hello.discoveryInstruments??net.hello.discoveryField
+     if(field==='field-2'||field==='field-1')variant=field
+   }
    const recent=id==='scale'&&mode==='endless'&&!variant?recentMeasures(save.history):
      id==='nobody'&&mode==='endless'?save.history.filter(h=>h.mode==='endless'&&h.game===id&&h.edition==='discovery-1')
      .slice(0,20).map(h=>discoveryIds({seed:h.seed,difficulty:h.difficulty??'easy',locale:save.locale,mode:'endless'})[0]):

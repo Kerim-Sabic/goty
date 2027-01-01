@@ -28,9 +28,9 @@ export function playableEdition(t:Scope){
  if(t.id==='touchdown'&&t.variant!=null&&((t.mode!=='endless'&&t.mode!=='duel')||!/^(africa|asia|europe|north-america|south-america|oceania)$/.test(t.variant)))return false
  if(t.id==='perfect'&&t.variant!=null){
    if(t.variant==='calm')return t.mode==='endless'||t.mode==='duel'
-   return t.mode==='endless'&&(t.variant==='range-1'||t.variant==='range-1-calm')
+   return t.mode==='endless'&&/^range-[12](-calm)?$/.test(t.variant)
  }
- if(t.id==='nobody'&&t.variant==='field-1')return t.mode==='endless'
+ if(t.id==='nobody'&&(t.variant==='field-1'||t.variant==='field-2'))return t.mode==='endless'
  if(t.variant!=null&&t.id==='nobody'&&t.variant!=='day')return false
  return true
 }

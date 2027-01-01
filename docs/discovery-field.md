@@ -1,6 +1,6 @@
 # Nobody Said That · Regional answers
 
-Try **Play → Nobody Said That → Endless**. Fresh guest play and hosts advertising `hello.discoveryField` use the `field-1` variant of `discovery-1`. The same choice is kept through the reveal, Find three, replay and settlement. This does not change a past result, the shared Daily, duels, War, raids or older tickets.
+Try **Play → Nobody Said That → Endless**. Fresh guest play and hosts advertising `hello.discoveryInstruments` use the `field-2` variant of `discovery-1`. Hosts advertising only `hello.discoveryField` still use `field-1`. The same choice is kept through the reveal, Find three, replay and settlement. This does not change a past result, the shared Daily, duels, War, raids or older tickets.
 
 ## What a player can say
 
@@ -16,30 +16,30 @@ Try **Play → Nobody Said That → Endless**. Fresh guest play and hosts advert
 
 A registered spelling, regional synonym or inflected form points to the same answer identity. The matcher retains the current prompt throughout resolution. It checks narrower terms against a reviewed parent relationship. The screen offers that parent explicitly. Only the confirmed name can earn its score. A related concept cannot claim a separate rarity bonus. For example, a saxophone subtype cannot qualify as a string instrument. Drum kit and drum set are excluded from the folk instrument prompt.
 
-The [phrases](../content/nobody/discovery/phrases.md) supplement adds 140 prompt-specific readings. The [mountain and river](../content/nobody/discovery/basins.md) and [culinary and occupational](../content/nobody/discovery/trades.md) lists add 87 memberships. The resulting count is 3,732 answer memberships across 66 prompts. The original edition keeps 3,645. Those counts include an answer in each category where it is eligible.
+The [phrases](../content/nobody/discovery/phrases.md) supplement adds 140 prompt-specific readings. The [mountain and river](../content/nobody/discovery/basins.md) and [culinary and occupational](../content/nobody/discovery/trades.md) lists add 87 memberships. This first set has 3,732 answer memberships across 66 prompts. The [instrument supplement](../content/nobody/discovery/instrumentarium.md) adds 13 instruments in 25 eligible combinations, giving 3,757 memberships. The current instrument prompt accepts 85 answers. Strings accepts 39 and Balkan folk instruments accepts 35. The prompt can accept a qanun or lyre by name. A player who means a mountain dulcimer can give the qualified name. The original edition keeps 3,645. Those counts include an answer in each category where it is eligible.
 
 Each additional member carries sources. [Field relationships](../packages/game-core/fieldLexicon.ts) cite their evidence alongside the terms, including the [school's tambura classes](https://www.usbm.hr/index.php/programi/glazbeno-obrazovanje/tambure), [Yamaha's saxophones](https://www.yamaha.com/en/musical_instrument_guide/saxophone/structure/structure002.html) and [cookware guide](https://learn.surlatable.com/chefs-oven-vs-dutch-oven-whats-the-difference/). Ordinary recognition makes no network calls.
 
 ## Evidence and limits
 
-The regression suite checks 86,008 combinations of prompt, spelling and locale, plus 392 parent confirmations. It rebuilds old rounds separately. The server redeals using the issued variant and keeps existing identities in the same answer-count channel. Only identities in the selected roster contribute to its frozen estimate. The game never labels these estimates as survey percentages.
+The first regional regression suite checks 86,008 combinations of prompt, spelling and locale, plus 392 parent confirmations. The supplement verifies 1,080 further spelling and locale cases. It rebuilds old rounds separately. The server redeals using the issued variant and keeps existing identities in the same answer-count channel. Only identities in the selected roster contribute to its frozen estimate. The game never labels these estimates as survey percentages.
 
-An exploratory set of spoken-answer examples compared both recognisers on the same 6,234 inputs. Three desserts were relabelled as valid in both samples before counting. These are editorial judgments with deliberate edge cases, not a sample of players.
+An exploratory set of spoken-answer examples compared all three recognisers on the same 6,234 inputs. Three desserts were relabelled as valid in both samples before counting. These are editorial judgments with deliberate edge cases, not a sample of players.
 
-| Outcome | Original Discovery | Field |
-|---|---:|---:|
-| Intended answers recognised directly | 1,487 | 1,609 |
-| Intended answers offered for confirmation | 11 | 21 |
-| Intended answers left unlisted | 417 | 285 |
-| Other inputs accepted directly | 28 | 0 |
-| Other inputs offered for confirmation | 9 | 28 |
+| Outcome | Original Discovery | Field 1 | Field 2 |
+|---|---:|---:|---:|
+| Intended answers recognised directly | 1,487 | 1,609 | 1,627 |
+| Intended answers offered for confirmation | 11 | 21 | 21 |
+| Intended answers left unlisted | 417 | 285 | 267 |
+| Other inputs accepted directly | 28 | 0 | 0 |
+| Other inputs offered for confirmation | 9 | 28 | 28 |
 
 All 28 remaining offers in the last row are lowercase chemical symbols across four locales. The exploratory list is local working material. The repository tests pin the individual regressions, not this entire exploratory list. The remaining unlisted examples need editorial review. An unlisted answer can be retried or flagged through the [review path](review-discovery.md). A timed question can still expire. No automatic credit, retroactive award or claim of exhaustive coverage follows from a flag.
 
 ## Verify
 
 ```sh
-node --max-old-space-size=256 --test --test-concurrency=1 tests/discovery-field.test.mjs tests/current-editions.test.mjs
+node --max-old-space-size=256 --test --test-concurrency=1 tests/discovery-field.test.mjs tests/discovery-instrumentarium.test.mjs tests/current-editions.test.mjs
 node tests/rare-play.mjs 8754 both
 node tests/find-three-play.mjs 8754 both
 ```

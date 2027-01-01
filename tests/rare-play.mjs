@@ -109,6 +109,10 @@ async function journey(browser,[locale,width,height]){
      await enter(term)
      await check(r,term)
    }
+   r=await open('instruments','easy','field-2')
+   const regional=({en:'Qanun',bs:'Šupeljka',hr:'Lira',sr:'Шупељка'})[locale]
+   await enter(regional)
+   await check(r,regional)
    r=await open('instruments','easy','field-1')
    await enter(locale==='sr'?'бисерница':'bisernica')
    await id('nobody-yes').waitFor()
@@ -154,9 +158,9 @@ async function journey(browser,[locale,width,height]){
      const h=(await read()).history[0]
      assert.equal(h.edition,'discovery-1')
      assert.equal(h.game,'nobody')
-     assert.equal(h.variant,'field-1')
+     assert.equal(h.variant,'field-2')
      assert.equal(h.mode,'endless')
-     const round=dealDiscovery({...deal,seed:h.seed})
+     const round=dealDiscovery({...deal,seed:h.seed,variant:h.variant})
      assert.equal(round.ids[0],category.id)
      assert.equal(h.score,discoveryResult(round,0,x[locale]).score)
      if(i<3)await tap('retry')

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright'
 import {mkdir} from 'node:fs/promises'
 import {recallRound} from '../packages/game-core/recallTrial.ts'
+import {circleRound} from '../packages/game-core/circleTrial.ts'
 import {halfAnswer} from '../packages/game-core/halfTrial.ts'
 import {parallelLayout,parallelRound} from '../packages/game-core/parallelTrial.ts'
 import {reflectionAnswer} from '../packages/game-core/reflectionTrial.ts'
@@ -12,7 +13,7 @@ import {instruments} from '../packages/game-core/instinct.ts'
 
 const [port,only,scope]=process.argv.slice(2)
 assert(/^\d{4,5}$/.test(port))
-const range=scope==='endless'||scope==='issuer',extra=scope==='geometry'
+const range=scope==='endless'||scope==='issuer',extra=scope==='geometry'||scope==='circle'
 const connected=scope==='server'||scope==='issuer'
 const base='http://127.0.0.1:'+port+'/'
 if(connected)assert((await (await fetch(base,{redirect:'error'})).text()).includes('<meta name="witlands-local" content="in-memory">'))
@@ -97,6 +98,49 @@ async function journey(browser,[locale,width,height]){
    }else if(['count','center','landing','split'].includes(k)){
     if(k==='count'||k==='landing')await tap('spatial-replay')
     await tap('spatial-plus')
+   }else if(k==='circle'){
+    const [x,y,w,h]=await hit('instinct-board')
+    const {center:c,radius:r}=seed===undefined?{center:{x:500,y:500},radius:290}:circleRound(seed)
+    const position=(i,n)=>[x+(c.x+Math.cos(i*2*Math.PI/n)*r)*w/1000,y+(c.y+Math.sin(i*2*Math.PI/n)*r)*h/1000]
+    if(seed!=null){
+     await tap('circle-mode')
+     await hit('circle-place')
+     const p=position(0,16)
+     await page.touchscreen.tap(...p)
+     await tap('circle-undo')
+     for(let i=0;i<=16;i++)await page.touchscreen.tap(...position(i,16))
+     await shot('circle-points')
+     assert(await id('instinct-submit').isEnabled())
+     await tap('circle-reset')
+     assert(!(await id('instinct-submit').isEnabled()))
+     await tap('circle-mode')
+    }
+    if(seed!=null&&browser.browserType().name()==='chromium'){
+     const session=await page.context().newCDPSession(page)
+     const touch=(type,i)=>{
+       const [x,y]=position(i??0,64)
+       return session.send('Input.dispatchTouchEvent',{type,touchPoints:i==null?[]:[{x,y,id:1}]})
+     }
+     try{
+       await touch('touchStart',0)
+       for(let i=1;i<=64;i++)await touch('touchMove',i)
+       await touch('touchEnd')
+       await wait(100)
+       assert(await id('instinct-submit').isEnabled())
+       await touch('touchStart',12)
+       await touch('touchMove',34)
+       await touch('touchMove',54)
+       await touch('touchCancel')
+       await wait(100)
+       assert(await id('instinct-submit').isEnabled())
+     }finally{await session.detach()}
+    }else{
+     await page.mouse.move(...position(0,64))
+     await page.mouse.down()
+     for(let i=1;i<=64;i++)await page.mouse.move(...position(i,64))
+     await page.mouse.up()
+    }
+    if(seed!=null)await shot('circle-ink')
    }else if(extra){
     const [x,y,w,h]=await hit('instinct-board')
     if(k==='half'){
@@ -140,6 +184,14 @@ async function journey(browser,[locale,width,height]){
    await hit('instinct-next')
    const points=parseInt(await id('instinct-score').innerText(),10)
    assert(Number.isInteger(points)&&points>=0&&points<=100)
+   if(k==='circle'){
+     await id('circle-proof').waitFor()
+     await hit('circle-tip')
+     assert((await id('circle-tip').innerText()).length>4)
+     const grades=(await id('circle-proof').innerText()).match(/\d+(?:[.,]\d+)?%/g)??[]
+     assert.equal(grades.length,4,'Every Circle result explains four measurements')
+     if(points!==100)assert(grades.some(v=>v!=='100%'),grades.join(' '))
+   }
    if(extra)assert(points>=90,k+' accurate touch gave '+points)
    if(seed===137&&['create','read','memory'].includes(k))assert(points>=98,k+' '+points)
    console.log(tag,k,points)
@@ -156,7 +208,7 @@ async function journey(browser,[locale,width,height]){
     await tap('instinct-submit')
     assert(parseInt(await id('instinct-score').innerText(),10)>=95,'grip-adjacent tap was lost')
     await page.goto(base+'?instinct=create&seed=137&locale='+locale)
-    for(const k of extra?['half','reflection','parallel']:instruments){
+    for(const k of scope==='circle'?['circle']:extra?['half','reflection','parallel','circle']:instruments){
      if(k!=='create')await page.goto(base+'?instinct='+k+'&seed=137&locale='+locale)
      const n=await solve(k,137)
      await page.waitForFunction(({key,k,n})=>JSON.parse(localStorage.getItem(key)).save.instinctPractice?.[k]?.[0]?.score===n,{key,k,n})
@@ -191,6 +243,7 @@ async function journey(browser,[locale,width,height]){
     if(connected)await id('play-room').waitFor()
     await tap('pick-perfect')
     await tap('mode-'+now)
+    if(range)assert((await id('instinct-entry').innerText()).includes('×16'))
     await shot('lobby')
     await tap('launch')
     const scores=[]
@@ -208,7 +261,7 @@ async function journey(browser,[locale,width,height]){
     const card=(await read()).history[0]
     assert.equal(card.edition,'instinct-1')
     assert.equal(card.mode,range?'endless':'daily')
-    if(range)assert.equal(card.variant,'range-1')
+    if(range)assert.equal(card.variant,'range-2')
     if(connected){
       assert.equal(settlements.length,1)
       const verdict=await settlements[0]

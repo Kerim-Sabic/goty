@@ -63,13 +63,13 @@ All players are deterministic. A player's belief error about an item (a fact's v
 
 In Nobody, a typed answer the matcher refuses is not submitted: the player skips that prompt instead.
 
-`tools/gameplay-calibration.mjs` computes the exact answer for every Perfect player. It discards it for the uninformed ones: their choices never read it.
+`tools/gameplay-calibration.mjs` computes reference answers for some perception tasks. The blind players ignore those answers. For Circle they draw a stock or random loop without consulting the target.
 
 ## Results, 1000 boards per cell
 
-The latest run covered 160,000 deals across eight games, five routes and four locales. There were zero independent formula disagreements and the engine matched all 384 issued tickets. Nobody Endless now requests `field-1`. On English Easy Endless, repeating stock answers averaged 2.61, the intermediate player averaged 48.11 and the expert averaged 83.88. These simulated players use the answer bank. [Spelling and usage checks](discovery-field.md) measure a separate problem.
+The latest run covered 160,000 deals across eight games, five routes and four locales. There were zero independent formula disagreements and the engine matched all 384 issued tickets. Nobody Endless now requests `field-2`. On English Easy Endless, repeating stock answers averaged 2.61, the intermediate player averaged 48.11 and the expert averaged 83.88. These simulated players use the answer bank. [Spelling and usage checks](discovery-field.md) measure a separate problem.
 
-Instinct Endless requests `range-1`. On the resulting three-trial rounds, the fixed player scored 18.44 on average, midpoint 20.22, intermediate 60.03 and near 94.04. Earlier draws, the shared calendar and duels retain the twelve-instrument schedule. Individual daily challenges cover all fifteen.
+Instinct Endless requests `range-2`. On the resulting three-trial rounds, the fixed player scored 18.01 on average, midpoint 19.51, intermediate 60.61 and near 93.97. The original shared calendar and duels retain twelve instruments. The first expanded draw still has fifteen. Individual daily challenges cover all sixteen. [Circle calibration](instinct-circle.md) uses a separate set of seeds.
 
 The table gives the mean score for each route, read across the four locales. One value means all four locales agree within 1 point.
 
@@ -120,7 +120,7 @@ Cross-checks:
 1. **Repeated choices help in three games. Each stays below the intermediate player.**
    - **Touchdown:** one learned pin averages 14–19, against 2–3 for random play. The best pin for hard, learned on practice deals, averages 19, against 33 for a player who knows the continent. The pin reaches 42 or more on 13–22% of boards; the continent centre does on 19–31% (English).
    - **Scale:** one value per unit averages 27–29, against 14–17 for random play and 17 for the untouched start. It reaches 42 or more on 31–33% of boards.
-   - **Perfect:** the same fixed or middle gesture averages 20–23, against 14–15 for random play.
+   - **Perfect:** the same fixed or middle gesture averages 18–23. Random play averages 13–15.
 2. **Repeated choices earn nothing extra in the other games.**
    - **Top:** always-left, always-right, alternating and keep-the-carry all score 10–11, the same as random play. The deal's 50% defend draw leaves no side bias.
    - **Nobody:** stock words earn 1–3. Skipping earns 0.

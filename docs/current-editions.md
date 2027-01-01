@@ -8,7 +8,7 @@ Run it:
 node --no-warnings --max-old-space-size=256 --test --test-concurrency=1 tests/current-editions.test.mjs
 ```
 
-The January 1 suite includes twelve checks. The last two cover the advertised Instinct range and regional Nobody catalog on freshly issued tickets.
+The January 1 suite includes thirteen checks. The last three cover the advertised Instinct range and regional Nobody catalog on freshly issued tickets.
 
 ## What it covers
 
@@ -16,7 +16,7 @@ The January 1 suite includes twelve checks. The last two cover the advertised In
 
 **Routes.**
 - Endless: every game, in the en/bs/hr/sr locales, for both current and old clients.
-- Endless variants: Lockpick four, Perfect calm, Lasso calm, Touchdown europe/oceania, Instinct `range-1` and `range-1-calm`, Nobody `field-1`.
+- Endless variants: Lockpick four, Perfect calm, Lasso calm, Touchdown europe/oceania, Instinct `range-1` and `range-2` with their Calm options, Nobody `field-1` and `field-2`.
 - Shared Daily on `localSchedule`: two players get one seed and the words-1 `dailyWord`, and a second ask answers `daily_used`.
 - Daily without a schedule stays legacy.
 - Duels: both seats get the creator's stamp and seed.
