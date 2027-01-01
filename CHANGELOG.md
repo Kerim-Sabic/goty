@@ -1,5 +1,11 @@
 # Development changelog
 
+## 2027-01-01 · Discovery, second landings and answer recovery
+
+- [Discovery](docs/discovery-play.md) adds six [measured specimens](docs/discovery-specimens.md) and a three-pair practice with a shared textured grip, true proportions and signed error. [The comparison study](docs/discovery-study.md) found that the reference still narrows the possibilities. Discovery stays private and reward-free.
+- [Touchdown](docs/landing-lesson.md) lets players try again from the original approach in private Endless. Only the first pin counts.
+- [Nobody Said That](docs/nobody-forms.md) asks for confirmation when a known inflection would be rejected or credited to a different answer. The clock continues during confirmation.
+
 ## 2027-01-01 · Reconsider a move
 
 - [One Line](docs/line-trail.md) draws the cut part of your route as a dashed trail. Restore recovers it after an accidental cut of three squares or more, including Clear.

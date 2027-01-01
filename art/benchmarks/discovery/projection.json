@@ -1,0 +1,212 @@
+{
+  "pingpong": {
+    "mm": [
+      40.0,
+      40.0,
+      40.0
+    ],
+    "units": 0.04000325706298041,
+    "anchor": {
+      "file": "pingpong.webp",
+      "size": [
+        768,
+        768
+      ],
+      "bbox": [
+        54,
+        61,
+        714,
+        722
+      ],
+      "pxWidth": 660,
+      "pxHeight": 661,
+      "feetY": 722,
+      "centerX": 384.0,
+      "bboxWithShadow": [
+        53,
+        61,
+        715,
+        755
+      ],
+      "pxPerUnitX": 660.534,
+      "pxPerUnitZ": 638.027,
+      "projection": "orthographic, camera elevation 15 deg"
+    },
+    "ss": 2
+  },
+  "puck": {
+    "mm": [
+      76.2,
+      25.4,
+      76.2
+    ],
+    "units": 0.0762,
+    "anchor": {
+      "file": "puck.webp",
+      "size": [
+        768,
+        768
+      ],
+      "bbox": [
+        55,
+        35,
+        713,
+        722
+      ],
+      "pxWidth": 658,
+      "pxHeight": 687,
+      "feetY": 722,
+      "centerX": 384.0,
+      "bboxWithShadow": [
+        54,
+        34,
+        714,
+        747
+      ],
+      "pxPerUnitX": 658.247,
+      "pxPerUnitZ": 635.818,
+      "projection": "orthographic, camera elevation 15 deg"
+    },
+    "ss": 2
+  },
+  "tenpin": {
+    "mm": [
+      121.06,
+      121.06,
+      381.0
+    ],
+    "units": 0.381,
+    "anchor": {
+      "file": "tenpin.webp",
+      "size": [
+        768,
+        768
+      ],
+      "bbox": [
+        273,
+        35,
+        495,
+        722
+      ],
+      "pxWidth": 222,
+      "pxHeight": 687,
+      "feetY": 722,
+      "centerX": 384.0,
+      "bboxWithShadow": [
+        203,
+        34,
+        731,
+        743
+      ],
+      "pxPerUnitX": 697.085,
+      "pxPerUnitZ": 673.333,
+      "projection": "orthographic, camera elevation 15 deg"
+    },
+    "ss": 2
+  },
+  "stumps": {
+    "mm": [
+      228.61,
+      37.0,
+      711.2
+    ],
+    "units": 0.7112395952333181,
+    "anchor": {
+      "file": "stumps.webp",
+      "size": [
+        768,
+        768
+      ],
+      "bbox": [
+        273,
+        35,
+        495,
+        722
+      ],
+      "pxWidth": 222,
+      "pxHeight": 687,
+      "feetY": 722,
+      "centerX": 384.0,
+      "bboxWithShadow": [
+        189,
+        34,
+        729,
+        742
+      ],
+      "pxPerUnitX": 697.605,
+      "pxPerUnitZ": 673.835,
+      "projection": "orthographic, camera elevation 15 deg"
+    },
+    "ss": 2
+  },
+  "shuttle": {
+    "mm": [
+      23774.4,
+      20217.38,
+      56083.2
+    ],
+    "units": 56.0832,
+    "anchor": {
+      "file": "shuttle.webp",
+      "size": [
+        768,
+        768
+      ],
+      "bbox": [
+        242,
+        35,
+        526,
+        722
+      ],
+      "pxWidth": 284,
+      "pxHeight": 687,
+      "feetY": 722,
+      "centerX": 384.0,
+      "bboxWithShadow": [
+        216,
+        34,
+        733,
+        750
+      ],
+      "pxPerUnitX": 696.656,
+      "pxPerUnitZ": 672.918,
+      "projection": "orthographic, camera elevation 15 deg"
+    },
+    "ss": 2
+  },
+  "elizabeth": {
+    "mm": [
+      14460.0,
+      14460.0,
+      96000.0
+    ],
+    "units": 96.0,
+    "anchor": {
+      "file": "elizabeth.webp",
+      "size": [
+        768,
+        768
+      ],
+      "bbox": [
+        321,
+        35,
+        447,
+        722
+      ],
+      "pxWidth": 126,
+      "pxHeight": 687,
+      "feetY": 722,
+      "centerX": 384.0,
+      "bboxWithShadow": [
+        230,
+        34,
+        717,
+        746
+      ],
+      "pxPerUnitX": 695.477,
+      "pxPerUnitZ": 671.78,
+      "projection": "orthographic, camera elevation 15 deg"
+    },
+    "ss": 2
+  }
+}

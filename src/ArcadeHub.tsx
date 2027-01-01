@@ -136,14 +136,25 @@ export function Play({save,go,launch,initial,live,status,friends,resume}:Hub&{re
      </Tap>
    })}
  </View>
- const variant=mode==='endless'&&chosen==='scale'?<Tap label={staffText(save.locale,'title')} verbatim
-       testID="staff-practice" onPress={()=>go('StaffTrial')} style={{...center,minHeight:44}}>
-       <View style={{...row,gap:7,justifyContent:'center'}}>
-         <Pic name="crossing/rail" size={42} style={{height:14}}/>
-         <T verbatim size={compact?15:17} color={accent}>{staffText(save.locale,'title')}</T>
-         <T verbatim size={15} color={slate}>×5</T>
+ const discover={en:'Discovery',bs:'Otkriće',hr:'Otkriće',sr:'Откриће'}[save.locale]
+ const roomy=(wide?Math.max(310,w*.49):w)>=(large?485:372)
+ const variant=mode==='endless'&&chosen==='scale'?<View style={{...row,alignSelf:'stretch'}}>
+     <Tap label={staffText(save.locale,'title')} verbatim testID="staff-practice" onPress={()=>go('StaffTrial')}
+       style={{...center,flex:1.5,minHeight:44}}>
+       <View style={{...row,gap:6}}>
+         {roomy&&<Pic name="crossing/rail" size={32} style={{height:12}}/>}
+         <T verbatim size={compact?15:16} color={accent}>{staffText(save.locale,'title')}</T>
        </View>
-     </Tap>:mode==='endless'&&chosen==='perfect'?<Tap label={precisionText(save.locale,'title')} verbatim
+     </Tap>
+     <View style={{height:17,width:1,backgroundColor:glint}}/>
+     <Tap label={discover} verbatim testID="discovery-start" onPress={()=>go('Discovery')}
+       style={{...center,flex:1,minHeight:44}}>
+        <View style={{...row,gap:6}}>
+          {roomy&&<Pic name="icons/scout" size={22}/>}
+          <T verbatim size={compact?15:16} color={accent}>{discover}</T>
+        </View>
+     </Tap>
+    </View>:mode==='endless'&&chosen==='perfect'?<Tap label={precisionText(save.locale,'title')} verbatim
        testID="precision-entry" onPress={()=>go('PrecisionPractice')} style={{...center,minHeight:44}}>
        <View style={{...row,gap:7,justifyContent:'center'}}>
          <Pic name="games/chalk" size={30}/>

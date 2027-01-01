@@ -951,5 +951,20 @@
     "open_issues": "Short labels on compact screens, no hardware run.",
     "evidence": "tests/surfaces.mjs; tests/territory-recovery.mjs",
     "docs": "docs/territory-recovery.md"
+  },
+  {
+    "id": "committed-puzzles",
+    "name": "Revisit your own attempt in five games",
+    "git": "2aed7fd",
+    "date": "1 Jan 2027",
+    "family": "",
+    "automated": "Five suites cover legal restoration after cuts, clues on duplicate letters, recall without solving, independent adjustments and graduated differences. Mixed keyboard and touch verified in four languages.",
+    "visual": "Compared the dashed restored route, clue notes, enamel balance and practice previews in running browser exports.",
+    "audio": "",
+    "performance": "",
+    "a11y": "Large Cyrillic text, mixed input and compact landscape.",
+    "open_issues": "No human learning measure or device verification.",
+    "evidence": "tests/line-trail-touch.mjs; tests/lockpick-clues-play.mjs; tests/perfect-lesson-play.mjs; tests/lasso-learn-play.mjs; tests/top-insight-play.mjs",
+    "docs": "docs/line-trail.md; docs/lockpick-clues.md; docs/perfect-lesson.md; docs/lasso-learn.md; docs/top-insight.md"
   }
 ]

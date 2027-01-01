@@ -3,6 +3,7 @@ import {Platform,View,type PointerEvent} from 'react-native'
 import Animated,{type SharedValue,useAnimatedReaction,useDerivedValue,useSharedValue,useAnimatedStyle,withTiming,withDelay,withSequence,withSpring,Easing} from 'react-native-reanimated'
 import {scheduleOnRN} from 'react-native-worklets'
 import {GestureDetector,usePanGesture,usePinchGesture,useSimultaneousGestures,useTapGesture,useExclusiveGestures} from 'react-native-gesture-handler'
+import {MeasureGrip} from './MeasureGrip'
 import {LinearGradient} from 'expo-linear-gradient'
 import {translate} from './words'
 import {chain,scaleScore,type ScaleRound} from '../packages/game-core/scale'
@@ -526,8 +527,8 @@ export function ScaleView({round,practice=false,intro=false,exit,finish,target,s
              </View>
            </View>
            {settling&&<View style={{position:'absolute',left:8+position(guess)*(trackWidth-28),height:12,width:12,borderRadius:6,borderWidth:2,borderColor:navy,backgroundColor:white}}/>}
-           <Animated.View style={[{position:'absolute',left:-2,width:32,height:32,borderRadius:16,backgroundColor:ivory,boxShadow:'0 2px 5px rgba(4,11,30,0.32)',...center},thumb]}>
-             <View style={{...row,gap:4}}>{[0,1].map(i=><View key={i} style={{width:2,height:12,borderRadius:1,backgroundColor:'#233859'}}/>)}</View>
+           <Animated.View style={[{position:'absolute',left:-2,width:32,height:32,...center},thumb]}>
+             <MeasureGrip/>
            </Animated.View>
          </View>
          </InputArea>}

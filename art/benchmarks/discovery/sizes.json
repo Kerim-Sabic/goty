@@ -1,0 +1,56 @@
+[
+  {
+    "id": "pingpong",
+    "name": "Table tennis ball",
+    "axis": "diameter",
+    "meters": 0.04,
+    "pxPerMeter": 16512.01,
+    "width": 660,
+    "height": 661
+  },
+  {
+    "id": "puck",
+    "name": "Ice hockey puck",
+    "axis": "diameter",
+    "meters": 0.0762,
+    "pxPerMeter": 8638.41,
+    "width": 658,
+    "height": 687
+  },
+  {
+    "id": "tenpin",
+    "name": "Bowling pin",
+    "axis": "height",
+    "meters": 0.381,
+    "pxPerMeter": 1829.62,
+    "width": 222,
+    "height": 687
+  },
+  {
+    "id": "stumps",
+    "name": "Cricket stumps",
+    "axis": "height",
+    "meters": 0.7112,
+    "pxPerMeter": 980.83,
+    "width": 222,
+    "height": 687
+  },
+  {
+    "id": "shuttle",
+    "name": "Space Shuttle launch stack",
+    "axis": "height",
+    "meters": 56.0832,
+    "pxPerMeter": 12.42,
+    "width": 284,
+    "height": 687
+  },
+  {
+    "id": "elizabeth",
+    "name": "Elizabeth Tower",
+    "axis": "height",
+    "meters": 96,
+    "pxPerMeter": 7.24,
+    "width": 126,
+    "height": 687
+  }
+]

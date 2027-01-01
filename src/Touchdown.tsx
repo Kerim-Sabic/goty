@@ -8,6 +8,7 @@ import {
   type TouchdownMoves as Point, type TouchdownRound,
 } from '../packages/game-core/touchdown'
 import {ArrowFace, CTA, IconFace, Pic, T, Tap, center, fill, gold, ink, row, spread, useScreen, white } from './ui'
+import { ghostPosition, landingChange, landingLesson, type LandingLesson } from '../packages/game-core/landingLesson'
 import type { PlayProps } from './play'
 import { useGlobeImages } from './globeTextures'
 
@@ -22,16 +23,20 @@ type Phase = 'aim' | 'air' | 'land'
 const random = rng(8427)
 const stars = Array.from({length:60},()=>({u:random(),v:random()*.68}))
 const copy = {
-  en: { back:'Back', city:'LAND IN', steer:'Steer to land', drift:'Drag to spin or tap a spot', zoom:'Zoom',
+  en: { practice:'Practice',memory:'FROM MEMORY',first:'First drop',closer:'closer',farther:'farther',same:'Same distance',kept:'First score stays',
+    back:'Back', city:'LAND IN', steer:'Steer to land', drift:'Drag to spin or tap a spot', zoom:'Zoom',
     failed:'The globe couldn’t load', retry:'Try again', jump:'Drop', land:'Land here', next:'Continue', loading:'Preparing the globe…', mark:'DISTANCE',
     points:'pts', north:'North',south:'South',east:'East',west:'West', hint:'Drag for fine adjustments', dirs:'NSEW' },
-  bs: { back:'Nazad', city:'SLETI U GRAD', steer:'Usmjeri padobran', drift:'Okreni ili dodirni globus', zoom:'Uvećanje',
+  bs: { practice:'Vježba',memory:'PO SJEĆANJU',first:'Prvi skok',closer:'bliže',farther:'dalje',same:'Ista udaljenost',kept:'Bodovi ostaju',
+    back:'Nazad', city:'SLETI U GRAD', steer:'Usmjeri padobran', drift:'Okreni ili dodirni globus', zoom:'Uvećanje',
     failed:'Globus se nije učitao', retry:'Pokušaj ponovo', jump:'Skoči', land:'Sleti ovdje', next:'Nastavi', loading:'Priprema globusa…', mark:'UDALJENOST',
     points:'bod.', north:'Sjever',south:'Jug',east:'Istok',west:'Zapad', hint:'Povuci za precizno slijetanje', dirs:'SJIZ' },
-  hr: { back:'Natrag', city:'SLETI U GRAD', steer:'Usmjeri padobran', drift:'Okreni ili dodirni globus', zoom:'Povećanje',
+  hr: { practice:'Vježba',memory:'PO SJEĆANJU',first:'Prvi skok',closer:'bliže',farther:'dalje',same:'Ista udaljenost',kept:'Bodovi ostaju',
+    back:'Natrag', city:'SLETI U GRAD', steer:'Usmjeri padobran', drift:'Okreni ili dodirni globus', zoom:'Povećanje',
     failed:'Globus se nije učitao', retry:'Pokušaj ponovno', jump:'Skoči', land:'Sleti ovdje', next:'Nastavi', loading:'Priprema globusa…', mark:'UDALJENOST',
     points:'bod.', north:'Sjever',south:'Jug',east:'Istok',west:'Zapad', hint:'Povuci za precizno slijetanje', dirs:'SJIZ' },
-  sr: { back:'Назад', city:'СЛЕТИ У ГРАД', steer:'Усмери падобран', drift:'Окрени или додирни глобус', zoom:'Увећање',
+  sr: { practice:'Вежба',memory:'ПО СЕЋАЊУ',first:'Први скок',closer:'ближе',farther:'даље',same:'Иста удаљеност',kept:'Бодови остају',
+    back:'Назад', city:'СЛЕТИ У ГРАД', steer:'Усмери падобран', drift:'Окрени или додирни глобус', zoom:'Увећање',
     failed:'Глобус се није учитао', retry:'Покушај поново', jump:'Скочи', land:'Слети овде', next:'Настави', loading:'Припрема глобуса…', mark:'УДАЉЕНОСТ',
     points:'бод.', north:'Север',south:'Југ',east:'Исток',west:'Запад', hint:'Повуци за фино померање', dirs:'СЈИЗ' },
 }
@@ -170,11 +175,12 @@ function fingers(e:GestureResponderEvent) {
   return {x:primary.pageX,y:primary.pageY,multi:!!other,dist:other ? Math.hypot(other.pageX-primary.pageX,other.pageY-primary.pageY) : 0}
 }
 
-export function Touchdown(props:PlayProps<TouchdownRound,Point>) {
+type FlightProps = PlayProps<TouchdownRound,Point> & {archive?:boolean;visit?:boolean}
+export function Touchdown(props:FlightProps) {
   return <Flight key={[props.round.seed,props.round.qid].join('/')} {...props}/>
 }
 
-function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound,Point>) {
+function Flight({ round, locale, exit, finish, target, mode, archive, visit }:FlightProps) {
   const { w:width,h,calm,reduced,large,tap } = useScreen()
   const split = width>=550 && h<530
   const short = split && h<258
@@ -195,6 +201,11 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   const drag = useRef<Drag|null>(null)
   const dropping = phase==='air', done = phase==='land'
   const landing = done ? camera : null
+  const [lesson,remember] = useState<LandingLesson|null>(null)
+  const [practice,rehearse] = useState(false)
+  const trial = practice ? lesson : null
+  const offer = useMemo(()=>landing && !lesson && mode==='endless' && target===undefined && !archive && !visit
+    ? landingLesson(round,landing) : null,[landing,lesson,round,mode,target,archive,visit])
 
   const footer = split ? clamp(Math.round(h*.54),141,196) : tiny ? 149 : compact ? 172 : 201
   const canvasH = split ? h : h-footer, titleH = split ? Math.min(h-footer,145) : tiny ? 107 : compact ? 122 : 151
@@ -211,11 +222,39 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   const lens = {camera:{...view,zoom},x,y,r:r0*zoom}
   const winner = touchdownPoints(km)
   const visible = done && route>=.999
+  const unit = locale==='sr'?' км':' km'
+  const ghost = trial && !done ? ghostPosition(camera,trial.first) : null
+  const change = trial && visible ? landingChange(trial,km) : 0
   const d = c.dirs
   const coords = format(Math.abs(camera.lat),locale)+'° '+d[camera.lat<0?1:0]+'   '+
     format(Math.abs(camera.lon),locale)+'° '+d[camera.lon<0?3:2]
   const place = dest.names[locale]
   const nameSize = Math.min(tiny ? 27 : compact ? 32 : 39,(panel-26)/Math.max(1,place.length*(large ? .76 : .64)))
+
+  // Only Continue settles the flight. Back inside the lesson restores the
+  // original reveal without replaying its sound or consuming another ticket.
+  function practiceDrop() {
+    if (!offer || !visible || sent.current || !didLand.current) return
+    remember(offer)
+    rehearse(true)
+    drag.current = null
+    didLand.current = lined.current = false
+    live.current = {...offer.start,zoom:1}
+    setCamera(live.current)
+    setMs(0)
+    setPhase('aim')
+  }
+  function back() {
+    if (!trial) return exit()
+    drag.current = null
+    didLand.current = lined.current = true
+    live.current = {...trial.first,zoom:1}
+    setCamera(live.current)
+    startTime.current = performance.now()-940
+    setMs(940)
+    setPhase('land')
+    rehearse(false)
+  }
 
   function land() {
     if (didLand.current) return
@@ -246,9 +285,10 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
 
   function action() {
     if (!map || sent.current) return
-    if (done && visible) {
+    if (done && visible && didLand.current) {
       sent.current=true
-      finish({lat:live.current.lat,lon:live.current.lon})
+      const committed = lesson?.first ?? live.current
+      finish({lat:committed.lat,lon:committed.lon})
     } else if (dropping && calm) {
       land()
     } else if (phase==='aim') {
@@ -355,10 +395,11 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   </Tap>
   const heading = <View pointerEvents="box-none" style={{height:titleH,paddingTop:tiny ? 1 : 6,justifyContent:'center'}}>
     <View pointerEvents="box-none" style={{...row,height:44}}>
-      <Tap testID="touchdown-back" label={c.back} onPress={exit} style={{...center,position:abs,left:7,width:45,height:44}}>
+      <Tap testID="touchdown-back" label={trial?c.back+' · '+c.first:c.back} onPress={back} style={{...center,position:abs,left:7,width:45,height:44}}>
         <ArrowFace/>
       </Tap>
-      {short ? <T title color={gold} size={15} style={{letterSpacing:1.3}}>{c.city}</T>
+      {trial ? <T verbatim testID="landing-memory" title color="#77EAD6" size={short?15:18}>{c.memory}</T>
+        : short ? <T title color={gold} size={15} style={{letterSpacing:1.3}}>{c.city}</T>
         : <T title size={tiny && large && target!==undefined ? 17 : tiny || (large && target!==undefined) ? 19 : 23} color={white} style={{transform:[{skewX:'-8deg'}]}}>{locale==='sr'?'ТАЧДАУН':'TOUCHDOWN'}</T>}
       {target!==undefined && <View style={{position:abs,right:10,...row}}>
         <Pic name="icons/medal" size={21}/><T title size={15} color={gold}>{target}</T>
@@ -387,6 +428,11 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
           <Pic key={i} name={'icons/cloud'+n} size={w*d} style={{position:abs,left:w*(u-d/2),top:v*canvasH-w*d*.25,
             height:w*d*.58,opacity:i<2?.38:.78}}/>)}
         {earth}
+        {ghost && <View testID="landing-ghost" style={{...center,position:abs,width:38,height:38,
+          top:y+ghost.y*lens.r-19,left:x+ghost.x*lens.r-19,borderRadius:19,
+          borderColor:'#102039C9',borderWidth:5}}>
+          <View style={{width:32,height:32,borderRadius:16,borderWidth:2.5,borderColor:'#FF8298'}}/>
+        </View>}
         {!map && <Pic name="games/parachute" size={112} style={{position:abs,left:x-56,top:y-56}}/>}
         {map && <DropMarker lens={lens} target={dest} landing={landing} route={route} reveal={reveal} fall={fall}
           sway={dropping && !reduced && !calm ? Math.sin(fall*8)*(1-fall)*6 : 0}/>}
@@ -415,11 +461,35 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
       <View style={{height:footer,justifyContent:'space-evenly',paddingHorizontal:split ? 10 : tiny ? 13 : 19,paddingBottom:tiny ? 2 : 11}}>
         {!ready ? failed && <View testID="globe-status" style={center} accessibilityLiveRegion="polite">
           <T title color={white} size={tiny ? 17 : 20}>{c.failed}</T>
+        </View> : done && trial ? <View testID="landing-comparison" style={spread} accessibilityLiveRegion="polite">
+          <View style={{alignItems:'flex-start'}}>
+            <T verbatim title testID="landing-delta" size={tiny||large?17:22} color={change>0?'#77EAD6':white}>
+              {!visible?'…':!change?c.same:Math.abs(change)+unit+' '+(change>0?c.closer:c.farther)}
+            </T>
+            <View style={{...row,gap:5}}>
+              <T verbatim size={15} color="#BDD1E9">{trial.km+' →'}</T>
+              <T verbatim testID="distance" title size={16} color={white}>{visible?Math.round(km)+unit:'…'}</T>
+            </View>
+          </View>
+          <View style={{alignItems:'flex-end'}}>
+            <T verbatim color="#BDD1E9" size={15}>{c.first}</T>
+            <T testID="touchdown-score" title size={19} color={gold}>{trial.score+' '+c.points}</T>
+          </View>
+        </View> : done && offer ? <View style={{...spread,paddingHorizontal:4}}>
+          <View style={{alignItems:'flex-start'}} accessibilityLiveRegion="polite">
+            <T testID="distance" title size={tiny||large?22:28} color={white}>{visible?offer.km+unit:'…'}</T>
+            <T testID="touchdown-score" title size={tiny||large?18:21} color={gold}>{visible?offer.score+' '+c.points:' '}</T>
+          </View>
+          <Tap testID="landing-practice" face="slate" label={c.practice} hint={c.kept} verbatim
+            disabled={!visible} feedback="confirm" onPress={practiceDrop}
+            style={{...center,minHeight:46,paddingHorizontal:17}}>
+            <T verbatim size={17} color={white}>{c.practice}</T>
+          </Tap>
         </View> : done ? <View style={{...spread,paddingHorizontal:8}} accessibilityLiveRegion="polite">
           <View style={{alignItems:'flex-start'}}>
             <T title size={15} color="#BDDBFF">{c.mark}</T>
             <T testID="distance" title size={tiny || large ? 24 : 31} color={white}>
-              {visible ? Math.round(km)+(locale==='sr'?' км':' km') : '…'}
+              {visible ? Math.round(km)+unit : '…'}
             </T>
           </View>
           <T title testID="touchdown-score" size={tiny || large ? 23 : 30} color={gold}>{visible ? winner+' '+c.points : ''}</T>
@@ -429,7 +499,11 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
             <T title testID="coordinates" color={white} size={split && large ? 15 : tiny ? 16 : 19} lines={1} style={{flexShrink:1}}>{coords}</T>
             {zoomButton(1)}
           </View>
-          <T color="#C7E6FF" size={15} lines={1}>{dropping ? c.hint : c.drift}</T>
+          {trial && !dropping ? <View style={{...row,gap:6}} accessible
+            accessibilityLabel={c.first+' · '+trial.km+unit+' · '+c.kept} accessibilityLiveRegion="polite">
+            <View style={{width:13,height:13,borderRadius:7,borderWidth:2,borderColor:'#FF8298'}}/>
+            <T verbatim testID="landing-first" size={15} color="#E3EEFF">{trial.km+unit+' · '+c.kept}</T>
+          </View> : <T color="#C7E6FF" size={15} lines={1}>{dropping ? c.hint : c.drift}</T>}
         </>}
         {dropping && !calm ? <View testID="steering" style={{...center,height:64,gap:8}} accessibilityLiveRegion="polite">
           <T title size={22} color={gold}>{c.steer}</T>
