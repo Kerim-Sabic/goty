@@ -2,7 +2,7 @@
 
 [android-components.py](../tools/android-components.py) covers Android libraries outside the [native-input check](android-inputs.md). It pins the public objects they come from and reads what their library manifests declare. It also confirms the Gradle lines and POM edges that bring them into the app, and reads the `expo-notifications` manifest separately.
 
-This is a limited dependency preflight. It is not the merged release manifest, and it says nothing about what the app uses at runtime. The script uses only the Python standard library and runs offline by default.
+This is a limited dependency preflight. It is not the merged release manifest, and it says nothing about what the app uses at runtime. If you have a decoded merged manifest from a release build, the opt-in `--merged` option compares it with the pins; see [Comparing a merged release manifest](#comparing-a-merged-release-manifest). The script uses only the Python standard library and runs offline by default.
 
 On 1 January 2027 the repository checksums matched all eleven files. Google Maven and Maven Central published SHA-256 for nine. For both ShortcutBadger objects Maven Central provided SHA-1 only, so those were cross-checked with the published SHA-1 and independently pinned with SHA-256 like the rest. These checks establish byte identity with the downloads under review.
 
@@ -15,7 +15,7 @@ python3 -B tests/android-components.py                  # Git alone: fixtures an
 ANDROID_COMPONENTS_CACHE=<folder> python3 -B tests/android-components.py
 ```
 
-`--no-node` skips the installed-package checks. `--json <new file>` saves the report.
+`--no-node` skips the installed-package checks. `--json <new file>` saves the report. `--merged <decoded AndroidManifest.xml>` adds the merged-manifest comparison below.
 
 ## What `--fetch` does
 
@@ -69,6 +69,62 @@ The five library manifests declare 21 distinct permission names. Some overlap th
 - The exported Amazon receiver names a class outside the five AARs. We did not fetch the SDK jar. The RevenueCat relay AAR has no classes. The downstream AAR requests retention of `com.amazon.**` in its consumer rules. The final packaged content remains to be established.
 - Check the final merged manifest, dependency tree, packaged notices and release shrinker output on the Android build host. Compare the resulting permissions and services with the product's local reminders and store configuration before release.
 
+## Comparing a merged release manifest
+
+The development run passed 32 checks using the 11 verified inputs. Both manifest tools accepted a labelled synthetic example. Tests included an empty filter with no export declaration, missing names and an unresolved export value. A release binary is still required to establish what ships.
+
+With a release APK or AAB, extract the decoded XML and run both checks offline from the repository root. These commands use the default input caches.
+
+```sh
+bundletool dump manifest --bundle app.aab > merged.xml        # or apktool; the tool takes decoded XML text only
+python3 -B tools/android-components.py --merged merged.xml
+python3 -B tools/android-inputs.py --merged merged.xml       # billing permission and version, unchanged
+```
+
+The option reads one local file. It decodes nothing, builds nothing and fetches nothing. It rejects binary AXML, zip containers, malformed XML, a missing `<manifest>` root and anything other than exactly one `<application>`. Names are qualified against the manifest `package`, so `.MainActivity` and fully qualified names compare equal. The `expo-notifications` manifest uses relative names, which resolve against its Gradle namespace `expo.modules.notifications`. With `node_modules` present, that namespace line is checked verbatim.
+
+The `merged` object in the report has five sections.
+
+- `file`: SHA-256, byte count and package of the supplied XML, so the evidence can be identified later.
+- `sources`: one entry per pinned library manifest (`fcm`, `referrer`, `badge`, `store`, `storePay`) and `expoNotifications`. Each entry has its pinned permissions split into `observed` and `absent`, and one row per pinned component with `status` (`observed` or `absent`) and the pinned and merged kind, `exported`, guard permission, `enabled` and actions.
+- `sharedPermissions`: permissions pinned by more than one source (for example `POST_NOTIFICATIONS`), so one source's absence is not hidden by another's.
+- `unattributed`: permissions and components that no pin declares, such as the app's own activity, `INTERNET` or `BILLING`.
+- `billing`: whether `com.android.vending.BILLING` is present and the `com.google.android.play.billingclient.version` value. The pinned billing chain is still judged by `android-inputs.py --merged`.
+
+The following failures set exit code 1.
+
+| Failure | Why |
+|---|---|
+| A pinned component that is exported with a guard is still exported, but without that permission or with a different one | For example, the FCM receiver without `com.google.android.c2dm.permission.SEND` or the Amazon receiver without `Permission.NOTIFY` requires inspection of the effective receiver guard |
+| A component pinned as private is exported | For example, `FirebaseMessagingService` or the Expo `NotificationsService` |
+| A pinned component merged as a different kind | For example, a receiver that became a service |
+| A pinned component with an intent filter but no explicit `android:exported` | [Android requires an explicit export declaration](https://developer.android.com/about/versions/12/behavior-changes-12#exported) for filtered activities, services and receivers targeting API 31 or later |
+| An unresolved `android:exported` attribute on a pinned component | The input must resolve the boolean to compare it with the library declaration |
+| A component declared more than once | The merger should have collapsed it |
+
+The following observations print as `REVIEW` and require a separate decision.
+
+- a pinned exported component that is no longer exported (it may be intentional).
+- pinned actions that are absent, or actions the pin does not declare.
+- a pinned component that is disabled.
+- an unattributed exported component, with its guard or `none`.
+- an unattributed intent filter without an explicit `exported`.
+
+An absent pinned permission or component is listed for review. Removing a library, or a `tools:node="remove"`, is a product decision. The comparison judges only what the pins describe. It never assumes that the whole merged manifest equals them, and unknown dependencies stay under `unattributed` for a person to review. A run without failures prints `Merged manifest: no failures among pinned declarations. Review items above are not judged.`
+
+No real merged manifest was available when this was written, so no release result is recorded here. The tests build one from the pins with the app's package `game.witlands.app`, an exported `.MainActivity`, `INTERNET`, `BILLING` and billing version 9.2.1. Each fixture carries the XML comment `SYNTHETIC TEST FIXTURE … Not release evidence.` The mutations cover:
+
+- a lost or changed guard;
+- a private component exported;
+- an intent filter without `exported`;
+- a kind change and a duplicate;
+- a removed library reported as absent;
+- the review items;
+- relative names;
+- rejected inputs;
+- the namespace line;
+- the CLI exit codes.
+
 ## Offline Android credits
 
 The Android library list includes the six dependency coordinates and versions in [android-services.json](../licenses/in-app/android-services.json). The credits screen displays local text. It opens no links. A declared dependency does not show that a feature is active.
@@ -87,5 +143,5 @@ The offline inspector passed 19 tests with the eleven downloaded files. The seve
 - The Amazon SDK jar.
 - The transitive dependencies of firebase-messaging, which are listed in the JSON.
 - The RevenueCat core and billing chain, which [android-inputs](android-inputs.md) pins.
-- Manifest merger output, R8 output, Gradle conflict resolution, signed APKs and AABs.
+- Producing or decoding the merged manifest. `--merged` only compares a decoded XML file someone supplies. R8 output, Gradle conflict resolution, signatures and the rest of an APK or AAB are not checked.
 - Any runtime use of these classes, permissions or receivers.

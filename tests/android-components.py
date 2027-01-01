@@ -11,8 +11,11 @@ from pathlib import Path
 import json
 import os
 import runpy
+import subprocess
+import sys
 import tempfile
 import unittest
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -295,6 +298,190 @@ class RealObjects(unittest.TestCase):
         self.assertEqual(len(rows), 4)
         own = tool["check_own_manifest"](NODE, PINS)
         self.assertIn("android.permission.POST_NOTIFICATIONS", own["permissions"])
+
+
+A = "{http://schemas.android.com/apk/res/android}"
+ET.register_namespace("android", A[1:-1])
+LABEL = "SYNTHETIC TEST FIXTURE built from the pins by tests/android-components.py. Not release evidence."
+
+
+def synthetic_merged(mutate=None, pins=PINS):
+    """A labelled stand-in for a decoded merged manifest: every pinned declaration plus app-owned extras."""
+    root = ET.Element("manifest", {"package": "game.witlands.app"})
+    application = None
+    permissions = {"android.permission.INTERNET", tool["BILLING"]}
+    for source in tool["pinned_sources"](pins).values():
+        permissions.update(source["permissions"])
+    for name in sorted(permissions):
+        ET.SubElement(root, "uses-permission", {A + "name": name})
+    application = ET.SubElement(root, "application", {A + "name": ".MainApplication"})
+    ET.SubElement(application, "meta-data", {A + "name": "com.google.android.play.billingclient.version", A + "value": "9.2.1"})
+    activity = ET.SubElement(application, "activity", {A + "name": ".MainActivity", A + "exported": "true"})
+    ET.SubElement(ET.SubElement(activity, "intent-filter"), "action", {A + "name": "android.intent.action.MAIN"})
+    for source in tool["pinned_sources"](pins).values():
+        for c in source["components"]:
+            attributes = {A + "name": c["name"]}
+            for key in ("exported", "permission"):
+                if c[key] is not None:
+                    attributes[A + key] = c[key]
+            node = ET.SubElement(application, c["kind"], attributes)
+            if c["actions"]:
+                intent = ET.SubElement(node, "intent-filter")
+                for action in c["actions"]:
+                    ET.SubElement(intent, "action", {A + "name": action})
+    if mutate:
+        mutate(root, application)
+    return ("<?xml version='1.0' encoding='utf-8'?>\n<!-- " + LABEL + " -->\n" + ET.tostring(root, encoding="unicode")).encode()
+
+
+def component(application, name):
+    return next(n for n in application if n.get(A + "name") == name)
+
+
+FCM_RECEIVER = "com.google.firebase.iid.FirebaseInstanceIdReceiver"
+AMAZON_RECEIVER = "com.amazon.device.iap.ResponseReceiver"
+EXPO_SERVICE = "expo.modules.notifications.service.ExpoFirebaseMessagingService"
+EXPO_RECEIVER = "expo.modules.notifications.service.NotificationsService"
+
+
+class Merged(unittest.TestCase):
+    compare = staticmethod(tool["compare_merged"])
+
+    def result(self, mutate=None):
+        return self.compare(synthetic_merged(mutate), PINS)
+
+    def test_fixture_is_labelled_and_complete(self):
+        data = synthetic_merged()
+        self.assertIn(LABEL.encode(), data)
+        report = self.compare(data, PINS)
+        self.assertEqual(report["failures"], [])
+        self.assertEqual(report["review"], ["unattributed activity game.witlands.app.MainActivity: exported, guard none"])
+        for source in report["sources"].values():
+            self.assertEqual(source["permissions"]["absent"], [])
+            self.assertTrue(all(row["status"] == "observed" for row in source["components"]))
+        self.assertEqual(sorted(report["sources"]), ["badge", "expoNotifications", "fcm", "referrer", "store", "storePay"])
+        self.assertEqual(report["sources"]["store"], {"permissions": {"observed": [], "absent": []}, "components": []})
+        self.assertEqual(report["unattributed"]["permissions"], sorted([tool["BILLING"], "android.permission.INTERNET"]))
+        self.assertEqual(report["billing"]["version"], "9.2.1")
+        self.assertIn("android.permission.POST_NOTIFICATIONS", report["sharedPermissions"])
+        self.assertEqual(report["file"]["sha256"], sha256(data).hexdigest())
+
+    def assert_failure(self, mutate, text):
+        failures = self.result(mutate)["failures"]
+        self.assertTrue(any(text in f for f in failures), failures)
+
+    def test_lost_or_changed_guard(self):
+        self.assert_failure(lambda r, a: component(a, FCM_RECEIVER).attrib.pop(A + "permission"), "without its guard")
+        self.assert_failure(lambda r, a: component(a, AMAZON_RECEIVER).set(A + "permission", "fixture.OTHER"),
+                            "without its guard com.amazon.inapp.purchasing.Permission.NOTIFY")
+
+    def test_private_component_exported(self):
+        self.assert_failure(lambda r, a: component(a, EXPO_SERVICE).set(A + "exported", "true"), "pinned as private")
+        self.assert_failure(lambda r, a: component(a, "com.google.firebase.components.ComponentDiscoveryService")
+                            .set(A + "exported", "true"), "pinned as private (guard none)")
+
+    def test_intent_filter_without_explicit_export(self):
+        self.assert_failure(lambda r, a: component(a, EXPO_RECEIVER).attrib.pop(A + "exported"), "without an explicit")
+
+    def test_kind_and_duplicate(self):
+        self.assert_failure(lambda r, a: setattr(component(a, EXPO_SERVICE), "tag", "receiver"), "merged as receiver")
+        self.assert_failure(lambda r, a: a.append(deepcopy(component(a, FCM_RECEIVER))), "declared more than once")
+
+    def test_removed_library_is_reported_absent_not_failed(self):
+        def drop_fcm(root, application):
+            names = {c["name"] for c in tool["pinned_sources"](PINS)["fcm"]["components"]}
+            for node in [n for n in application if n.get(A + "name") in names]:
+                application.remove(node)
+            for node in [n for n in root.findall("uses-permission") if n.get(A + "name") in
+                         {"android.permission.WAKE_LOCK", "com.google.android.c2dm.permission.RECEIVE"}]:
+                root.remove(node)
+        report = self.result(drop_fcm)
+        self.assertEqual(report["failures"], [])
+        fcm = report["sources"]["fcm"]
+        self.assertEqual({r["status"] for r in fcm["components"]}, {"absent"})
+        self.assertEqual(fcm["permissions"]["absent"], ["android.permission.WAKE_LOCK", "com.google.android.c2dm.permission.RECEIVE"])
+        self.assertIn("android.permission.POST_NOTIFICATIONS", fcm["permissions"]["observed"])
+
+    def test_review_items(self):
+        review = self.result(lambda r, a: component(a, AMAZON_RECEIVER).set(A + "exported", "false"))["review"]
+        self.assertTrue(any("no longer exported" in x for x in review), review)
+
+        def extra_action(root, application):
+            ET.SubElement(component(application, FCM_RECEIVER).find("intent-filter"), "action", {A + "name": "fixture.EXTRA"})
+        review = self.result(extra_action)["review"]
+        self.assertTrue(any("actions not in the pin ['fixture.EXTRA']" in x for x in review), review)
+
+        def unknown(root, application):
+            ET.SubElement(application, "receiver", {A + "name": "fixture.Open", A + "exported": "true"})
+            node = ET.SubElement(application, "service", {A + "name": "fixture.Unclear"})
+            ET.SubElement(ET.SubElement(node, "intent-filter"), "action", {A + "name": "fixture.GO"})
+        report = self.result(unknown)
+        self.assertEqual(report["failures"], [])
+        self.assertTrue(any("fixture.Open: exported, guard none" in x for x in report["review"]))
+        self.assertTrue(any("fixture.Unclear: intent filter without" in x for x in report["review"]))
+        self.assertIn("fixture.Open", [c["name"] for c in report["unattributed"]["components"]])
+
+    def test_relative_names_resolve_against_the_merged_package(self):
+        self.assertEqual(tool["qualify"](".MainActivity", "game.witlands.app"), "game.witlands.app.MainActivity")
+        self.assertEqual(tool["qualify"]("Main", "game.witlands.app"), "game.witlands.app.Main")
+        self.assertEqual(tool["qualify"](FCM_RECEIVER, "game.witlands.app"), FCM_RECEIVER)
+
+    def test_filter_without_actions_and_unresolved_export(self):
+        def mutate(root, app):
+            node = component(app, FCM_RECEIVER)
+            node.attrib.pop(A + "exported")
+            node.find("intent-filter").clear()
+        self.assert_failure(mutate, "intent filter without an explicit")
+        self.assert_failure(lambda r, a: component(a, EXPO_SERVICE).set(A + "exported", "@bool/show"),
+                            "unresolved android:exported")
+
+    def test_missing_names_are_reported(self):
+        for mutate, reason in [
+            (lambda r, a: r.attrib.pop("package"), "missing package"),
+            (lambda r, a: ET.SubElement(r, "uses-permission"), "uses-permission missing android:name"),
+            (lambda r, a: ET.SubElement(a, "service"), "service missing android:name"),
+            (lambda r, a: a.find(".//action").attrib.pop(A + "name"), "action missing android:name"),
+        ]:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                self.result(mutate)
+
+    def test_rejected_inputs(self):
+        for data, text in [(b"\x03\x00\x08\x00" + b"\x00" * 32, "Binary"), (b"PK\x03\x04", "not XML text"),
+                           (b"<manifest><application>", "well-formed"), (b"<resources/>", "<manifest>"),
+                           (b"<manifest><application/><application/></manifest>", "2 <application>")]:
+            with self.assertRaisesRegex(ValueError, text):
+                self.compare(data, PINS)
+
+    def test_namespace(self):
+        with tempfile.TemporaryDirectory() as temp:
+            gradle = Path(temp) / "expo-notifications/android/build.gradle"
+            gradle.parent.mkdir(parents=True)
+            gradle.write_text('android {\n  namespace "expo.modules.notifications"\n}\n')
+            tool["check_namespace"](Path(temp))
+            gradle.write_text('android {\n  namespace "expo.modules.other"\n}\n')
+            with self.assertRaisesRegex(ValueError, "namespace"):
+                tool["check_namespace"](Path(temp))
+        if NODE.is_dir():
+            tool["check_namespace"](NODE)
+
+
+@unittest.skipUnless(all((CACHE / n).is_file() for n, _, _ in tool["objects"](PINS)), f"pinned objects not in {CACHE}")
+class MergedCli(unittest.TestCase):
+    def run_cli(self, data):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "merged.xml"
+            path.write_bytes(data)
+            return subprocess.run([sys.executable, "-B", str(ROOT / "tools/android-components.py"), "--cache", str(CACHE),
+                                   "--no-node", "--merged", str(path)], capture_output=True, text=True, timeout=60)
+
+    def test_exit_status(self):
+        good = self.run_cli(synthetic_merged())
+        self.assertEqual(good.returncode, 0, good.stderr)
+        self.assertIn("REVIEW unattributed activity game.witlands.app.MainActivity", good.stdout)
+        bad = self.run_cli(synthetic_merged(lambda r, a: component(a, FCM_RECEIVER).attrib.pop(A + "permission")))
+        self.assertEqual(bad.returncode, 1)
+        self.assertIn("FAIL merged manifest", bad.stderr)
+        self.assertIn('"merged"', bad.stdout)
 
 
 if __name__ == "__main__":

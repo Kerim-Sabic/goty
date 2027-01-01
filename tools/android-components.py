@@ -221,6 +221,146 @@ def run(cache, node, fetch=False, pins=None, lock=None):
             "notCovered": pins["notCovered"]}
 
 
+# ---- Optional comparison with a decoded, merged release manifest (--merged) ----
+# expo-notifications' own manifest uses relative names; Gradle resolves them against this namespace.
+NAMESPACES = {"expoNotifications": "expo.modules.notifications"}
+COMPONENTS = ("activity", "activity-alias", "service", "receiver", "provider")
+BILLING = "com.android.vending.BILLING"
+
+
+def check_namespace(node):
+    gradle = (node / "expo-notifications/android/build.gradle").read_text(encoding="utf-8")
+    found = re.findall(r'^\s*namespace\s+["\']([\w.]+)["\']\s*$', gradle, re.M)
+    require(found == [NAMESPACES["expoNotifications"]], f"expo-notifications namespace is {found}")
+
+
+def qualify(name, package):
+    if name and package and (name.startswith(".") or "." not in name):
+        return package + ("" if name.startswith(".") else ".") + name
+    return name
+
+
+def merged_declarations(data):
+    """Permissions and components of a decoded merged AndroidManifest.xml (text XML only)."""
+    require(data[:4] != b"\x03\x00\x08\x00", "Binary AndroidManifest.xml. Decode it first (for example "
+            "bundletool dump manifest or apktool) and pass the XML text.")
+    text = data.decode("utf-8-sig").lstrip()
+    require(text.startswith("<"), "Merged manifest is not XML text")
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as error:
+        raise ValueError(f"Merged manifest is not well-formed XML: {error}")
+    require(root.tag == "manifest", "Merged file has no <manifest> root")
+    applications = root.findall("application")
+    require(len(applications) == 1, f"Merged manifest has {len(applications)} <application> elements")
+    package = root.get("package")
+    require(package and package.strip(), "Merged manifest missing package")
+
+    def declared_name(node):
+        value = node.get(ANDROID + "name")
+        require(value and value.strip(), f"Merged {node.tag} missing android:name")
+        return value
+
+    permissions = sorted({declared_name(n) for tag in ("uses-permission", "uses-permission-sdk-23")
+                          for n in root.findall(tag)})
+    components, duplicates = {}, []
+    for node in applications[0]:
+        if node.tag not in COMPONENTS:
+            continue
+        name = qualify(declared_name(node), package)
+        if name in components:
+            duplicates.append(name)
+        components[name] = {"kind": node.tag, "exported": node.get(ANDROID + "exported"),
+                            "permission": node.get(ANDROID + "permission"), "enabled": node.get(ANDROID + "enabled"),
+                            "filtered": node.find("intent-filter") is not None,
+                            "actions": sorted(declared_name(a) for a in node.findall("intent-filter/action"))}
+    meta = {n.get(ANDROID + "name"): n.get(ANDROID + "value") for n in applications[0].findall("meta-data")}
+    return {"package": package, "permissions": permissions, "components": components, "duplicates": duplicates,
+            "billingVersion": meta.get("com.google.android.play.billingclient.version")}
+
+
+def pinned_sources(pins):
+    """Declarations attributable to each pinned library, with fully qualified component names."""
+    sources = {}
+    for key, entry in pins["artifacts"].items():
+        manifest = entry["expected"].get("manifest")
+        if manifest:
+            sources[key] = {"permissions": manifest["permissions"],
+                            "components": [{**c, "name": qualify(c["name"], manifest["package"])} for c in manifest["components"]]}
+    own = pins["expoNotificationsManifest"]["expected"]
+    sources["expoNotifications"] = {"permissions": own["permissions"], "components": [
+        {**c, "name": qualify(c["name"], NAMESPACES["expoNotifications"])} for c in own["components"]]}
+    return sources
+
+
+def compare_merged(data, pins):
+    merged = merged_declarations(data)
+    failures, review = [], []
+    for name in merged["duplicates"]:
+        failures.append(f"{name}: declared more than once")
+    sources, claimed_permissions, claimed_components = {}, set(), set()
+    for source, declared in pinned_sources(pins).items():
+        present = [p for p in declared["permissions"] if p in merged["permissions"]]
+        rows = []
+        for pinned in declared["components"]:
+            name = pinned["name"]
+            claimed_components.add(name)
+            found = merged["components"].get(name)
+            row = {"name": name, "kind": pinned["kind"], "status": "observed" if found else "absent",
+                   "pinned": {k: pinned[k] for k in ("exported", "permission", "actions")}}
+            if found:
+                row["merged"] = {k: found[k] for k in ("exported", "permission", "enabled", "filtered", "actions")}
+                label = f"{source} {name}"
+                if found["kind"] != pinned["kind"]:
+                    failures.append(f"{label}: merged as {found['kind']}, pinned as {pinned['kind']}")
+                if found["exported"] not in ("true", "false", None):
+                    failures.append(f"{label}: unresolved android:exported {found['exported']}")
+                if found["exported"] is None and found["filtered"]:
+                    failures.append(f"{label}: intent filter without an explicit android:exported")
+                if pinned["exported"] == "true" and pinned["permission"]:
+                    if found["exported"] == "true" and found["permission"] != pinned["permission"]:
+                        failures.append(f"{label}: exported without its guard {pinned['permission']} "
+                                        f"(merged permission {found['permission']})")
+                    elif found["exported"] != "true":
+                        review.append(f"{label}: no longer exported; its pinned guard was {pinned['permission']}")
+                if pinned["exported"] != "true" and found["exported"] == "true":
+                    failures.append(f"{label}: exported in the merged manifest, pinned as private "
+                                    f"(guard {found['permission'] or 'none'})")
+                missing = sorted(set(pinned["actions"]) - set(found["actions"]))
+                extra = sorted(set(found["actions"]) - set(pinned["actions"]))
+                if missing:
+                    review.append(f"{label}: pinned actions absent {missing}")
+                if extra:
+                    review.append(f"{label}: actions not in the pin {extra}")
+                if found["enabled"] == "false":
+                    review.append(f"{label}: disabled in the merged manifest")
+            rows.append(row)
+        claimed_permissions.update(declared["permissions"])
+        sources[source] = {"permissions": {"observed": present,
+                                           "absent": [p for p in declared["permissions"] if p not in present]},
+                           "components": rows}
+    shared = sorted(p for p in claimed_permissions
+                    if sum(p in d["permissions"] for d in pinned_sources(pins).values()) > 1)
+    unattributed_permissions = [p for p in merged["permissions"] if p not in claimed_permissions]
+    unattributed = []
+    for name, found in sorted(merged["components"].items()):
+        if name in claimed_components:
+            continue
+        unattributed.append({"name": name, **found})
+        if found["exported"] == "true":
+            review.append(f"unattributed {found['kind']} {name}: exported, guard {found['permission'] or 'none'}")
+        elif found["exported"] is None and found["filtered"]:
+            review.append(f"unattributed {found['kind']} {name}: intent filter without an explicit android:exported")
+    billing = {"permission": BILLING in merged["permissions"], "version": merged["billingVersion"],
+               "check": "python3 -B tools/android-inputs.py --merged <same XML> verifies the pinned billing chain"}
+    return {"scope": "Only declarations attributable to the pinned libraries are judged. Everything else is listed "
+                     "for review and is not assumed to match any pin.",
+            "file": {"sha256": digest(data), "bytes": len(data), "package": merged["package"]},
+            "sources": sources, "sharedPermissions": shared,
+            "unattributed": {"permissions": unattributed_permissions, "components": unattributed},
+            "billing": billing, "failures": failures, "review": review}
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cache", type=Path, default=ROOT / ".cache/android-components")
@@ -229,9 +369,16 @@ if __name__ == "__main__":
     parser.add_argument("--no-node", action="store_true", help="Skip the installed-package checks")
     parser.add_argument("--fetch", action="store_true", help="Download missing pinned public objects only")
     parser.add_argument("--json", type=Path, help="Also write the report here (a new file)")
+    parser.add_argument("--merged", type=Path,
+                        help="Also compare a decoded, merged release AndroidManifest.xml from an APK or AAB (offline)")
     args = parser.parse_args()
     try:
-        report = run(args.cache.resolve(), None if args.no_node else args.node.resolve(), args.fetch)
+        node = None if args.no_node else args.node.resolve()
+        report = run(args.cache.resolve(), node, args.fetch)
+        if node:
+            check_namespace(node)
+        if args.merged:
+            report["merged"] = compare_merged(args.merged.read_bytes(), load_pins())
     except (ValueError, OSError) as error:
         raise SystemExit(f"FAIL {error}")
     text = json.dumps(report, indent=1)
@@ -239,3 +386,10 @@ if __name__ == "__main__":
     if args.json:
         with args.json.open("x", encoding="utf-8") as output:
             output.write(text + "\n")
+    if args.merged:
+        merged = report["merged"]
+        for item in merged["review"]:
+            print("REVIEW", item)
+        if merged["failures"]:
+            raise SystemExit("FAIL merged manifest:\n" + "\n".join(merged["failures"]))
+        print("Merged manifest: no failures among pinned declarations. Review items above are not judged.")
