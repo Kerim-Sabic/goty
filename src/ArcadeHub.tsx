@@ -9,6 +9,7 @@ import {staffText} from './StaffCopy'
 import {precisionText} from './PrecisionCopy'
 import {ArcadeDisplay,gameProps,TerraceBase} from './ArcadeDisplay'
 import {Pin} from './Pin'
+import {VaultMark} from './ResourceMark'
 import {Back,Tabs} from './Chrome'
 import {SkyWorld} from './Realms'
 import {Tally,Frame} from './Motion'
@@ -32,23 +33,40 @@ const navy='#101E39',ivory='#FFF9EB',slate='#BDD1E9',accent='#66E4CE'
 const well='#0A152B',blue='#233859',glint='#D9ECFF24'
 const modes=['endless','daily','duel','war'] as const
 
+function More(){
+ return <View pointerEvents="none" style={{width:9,height:9,borderColor:accent,
+   borderTopWidth:2,borderRightWidth:2,transform:[{rotate:'45deg'}]}}/>
+}
+function Swap(){
+ return <View pointerEvents="none" style={{...center,width:18,height:18,gap:5}}>
+  {[false,true].map(left=><View key={String(left)} style={{width:17,height:2,backgroundColor:accent,
+     transform:[{rotate:left?'180deg':'0deg'}]}}>
+    <View style={{position:'absolute',right:0,top:-3,width:8,height:8,borderColor:accent,
+       borderTopWidth:2,borderRightWidth:2,transform:[{rotate:'45deg'}]}}/>
+  </View>)}
+ </View>
+}
+
 // Size the diorama from the space left by the translated title and rule.
 // The arrows keep their full targets even when a rule takes a third line.
-function GamePreview({game,world,edge}:{game:GameId,world:number,edge:(d:number)=>React.ReactNode}){
+function GamePreview({game,world,edge,portrait,interruption}:{game:GameId,world:number,portrait?:number,interruption?:React.ReactNode,edge:(d:number)=>React.ReactNode}){
+ // Keep the container flexible even when the art reaches its width limit.
  const [size,setSize]=useState(0)
- return <View testID="play-preview" style={{...spread,flex:1}} onLayout={e=>{
+ return <View testID="play-preview" style={{...spread,flex:1,
+   ...(portrait?{minHeight:76,marginHorizontal:5}:{})}} onLayout={e=>{
    const {height,width}=e.nativeEvent.layout
-   setSize(Math.max(0,Math.floor(Math.min(width-94,(height-7)/.914))))
+   setSize(Math.max(0,Math.floor(Math.min(width-94,(height-7)/.914,portrait?portrait*.70:width))))
  }}>
    {edge(-1)}
-   <View style={{...center,flex:1,paddingBottom:5}} pointerEvents="none">
+   <View style={{...fill,...center,paddingBottom:5,opacity:interruption?.32:1}} pointerEvents="none">
      {size>0&&<ArcadeDisplay key={game} game={game} size={size} world={world}/>}
    </View>
+   {interruption&&<View pointerEvents="box-none" style={{...fill,...center,left:47,right:47}}>{interruption}</View>}
    {edge(1)}
  </View>
 }
 
-export function Play({save,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt}:Hub&{practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
+export function Play({save,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt,interruption}:Hub&{interruption?:React.ReactNode,practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
  const [chosen,pick]=useState(initial)
  const [mode,select]=useState<Mode>('endless')
  const [todayUTC,refreshDay]=useState(()=>Math.floor(Date.now()/86400000))
@@ -84,16 +102,9 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
    strip.current?.scrollTo({x,y:0,animated:false})
  }
  useLayoutEffect(()=>revealPick(index),[index,w,itemWidth,list.length])
- // Reserve two lines for both the Daily rule and its button in the large type layout.
- // Keep the stage still as the player switches modes.
- // Large text keeps a compact lobby through 809px. Leave a full 44px
- // between its mode row and the fixed actions even for a two-line rule.
- const smallLobby=compact||large&&h<810
- const typeAllowance=large?(compact?40:smallLobby?36:20):0
- const stage=Math.round(Math.min(w-110,(h-(compact?411:live?500:455)-typeAllowance)/.915,w*.69))
- // Reserve the recovery action before sizing the artwork so the last
- // selectable practice row stays above the fixed launch controls.
- const artSize=resume?Math.max(74,stage-58):Math.max(compact?99:149,stage)
+ // Give the stage the remaining space. The rules, practice links and recovery
+ // action must fit above Launch even when the room button takes a separate row.
+ const smallLobby=short||compact||large&&h<810
  const navigate=(delta:number)=>{pick(list[(list.indexOf(chosen)+delta+list.length)%list.length]);choose(false)}
  const today=status?.games[chosen]
  const used=status?(today?.state==='done'?today.score??-1:undefined):save.daily[utcDate()+'/'+chosen]
@@ -139,7 +150,8 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
          <View style={{...center,width:itemWidth,height:itemWidth+(wide?0:4)}}>
            {id===chosen&&<View pointerEvents="none" style={{...fill,margin:2,borderRadius:13,
              backgroundColor:'#224459',borderWidth:1,borderColor:'#66E4CE66'}}/>}
-           <Pic name={gameProps[id]} size={itemWidth*(id===chosen?.82:.7)} style={{opacity:id===chosen?1:.84}}/>
+           {id==='lockpick'?<VaultMark size={itemWidth*(id===chosen?.82:.7)}/>:
+             <Pic name={gameProps[id]} size={itemWidth*(id===chosen?.82:.7)} style={{opacity:id===chosen?1:.84}}/>}
            {tip?.game===id&&<View testID="variety-pip" pointerEvents="none" style={{position:'absolute',top:2,right:2,width:12,height:12,borderRadius:6,backgroundColor:accent,borderWidth:2,borderColor:navy}}/>}
            {id===chosen&&<View style={{position:'absolute',bottom:1,width:'42%',height:3,borderRadius:2,backgroundColor:accent}}/>}
          </View>
@@ -154,12 +166,13 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
  const workshop={en:'Workshop · Practice',bs:'Radionica · Vježba',hr:'Radionica · Vježba',sr:'Радионица · Вежба'}[save.locale]
  const discover={en:'Discovery',bs:'Otkriće',hr:'Otkriće',sr:'Откриће'}[save.locale]
  const roomy=(wide?Math.max(310,w*.49):w)>=(large?485:372)
- const variant=mode==='endless'&&chosen==='scale'?<View style={{...row,alignSelf:'stretch'}}>
+ const practiceStrip={...row,alignSelf:'stretch' as const,borderRadius:15,backgroundColor:'#1C324E'}
+ const variant=mode==='endless'&&chosen==='scale'?<View style={practiceStrip}>
      <Tap label={staffText(save.locale,'title')} verbatim nativeID="practice-StaffTrial" testID="staff-practice" onPress={()=>practice('StaffTrial')}
        style={{...center,flex:1.5,minHeight:44}}>
        <View style={{...row,gap:6}}>
          {roomy&&<Pic name="crossing/rail" size={32} style={{height:12}}/>}
-         <T verbatim size={compact?15:16} color={accent}>{staffText(save.locale,'title')}</T>
+         <T verbatim size={compact?15:16} color={accent}>{staffText(save.locale,'title')}</T>{roomy&&<More/>}
        </View>
      </Tap>
      <View style={{height:17,width:1,backgroundColor:glint}}/>
@@ -167,35 +180,36 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
        style={{...center,flex:1,minHeight:44}}>
         <View style={{...row,gap:6}}>
           {roomy&&<Pic name="icons/scout" size={22}/>}
-          <T verbatim size={compact?15:16} color={accent}>{discover}</T>
+          <T verbatim size={compact?15:16} color={accent}>{discover}</T>{roomy&&<More/>}
         </View>
      </Tap>
     </View>:mode==='endless'&&chosen==='lasso'?<Tap nativeID="practice-LassoWorkshop" testID="workshop-start" label={workshop} verbatim feedback="review"
-       onPress={()=>practice('LassoWorkshop')} style={{...center,minHeight:44}}>
-       <T verbatim size={compact?15:17} color={accent}>{workshop}</T>
+       onPress={()=>practice('LassoWorkshop')} style={{...practiceStrip,gap:6,minHeight:44}}>
+       <T verbatim size={compact?15:17} color={accent}>{workshop}</T><More/>
      </Tap>:mode==='endless'&&chosen==='perfect'?<Tap label={precisionText(save.locale,'title')} verbatim
-       nativeID="practice-PrecisionPractice" testID="precision-entry" onPress={()=>practice('PrecisionPractice')} style={{...center,minHeight:44}}>
+       nativeID="practice-PrecisionPractice" testID="precision-entry" onPress={()=>practice('PrecisionPractice')} style={{...practiceStrip,minHeight:44}}>
        <View style={{...row,gap:7,justifyContent:'center'}}>
          <Pic name="games/chalk" size={30}/>
          <T verbatim size={compact?15:17} color={accent}>{precisionText(save.locale,'title')}</T>
-         <T verbatim size={15} color={slate}>×3</T>
+         <T verbatim size={15} color={slate}>×3</T><More/>
        </View>
-     </Tap>:mode==='endless'&&chosen==='lockpick'?<View style={{...row,alignSelf:'stretch'}}>
+     </Tap>:mode==='endless'&&chosen==='lockpick'?<View style={practiceStrip}>
        <Tap feedback="toggle" label="Switch variant" hint={translate(save.locale,lockCount)} onPress={()=>choose(!alt)}
             style={{...center,flex:1.24,minHeight:44}}>
          <View style={{...row,gap:5}}>
-           <T size={compact?15:17} color={accent}>{lockCount}</T>
-           <T verbatim size={16} color={accent}>↔</T>
+           <T size={compact?15:17} color={ivory}>{lockCount}</T>
+           <Swap/>
          </View>
        </Tap>
        <View style={{height:17,width:1,backgroundColor:glint}}/>
        <Tap feedback="review" label={opening} verbatim nativeID="practice-LockpickStudy" testID="play-openings" onPress={()=>practice('LockpickStudy',alt)}
             style={{...center,flex:1,minHeight:44}}>
-         <T verbatim size={compact?15:17} color={accent}>{opening} ›</T>
+         <View style={{...row,gap:6}}><T verbatim size={compact?15:17} color={accent}>{opening}</T><More/></View>
        </Tap>
-     </View>:mode==='endless'&&chosen==='nobody'?<Tap feedback="toggle" label="Switch variant" onPress={()=>choose(!alt)} style={{...center,minHeight:44}}>
-       <T color={accent} size={compact?15:17}>{alt?'Day stadium':'Night stadium'}  ·  Switch</T>
-     </Tap>:<View style={{...center,minHeight:compact?26:42}}>
+     </View>:mode==='endless'&&chosen==='nobody'?<Tap feedback="toggle" label="Switch variant" hint={translate(save.locale,alt?'Day stadium':'Night stadium')}
+       onPress={()=>choose(!alt)} style={{...practiceStrip,minHeight:44,gap:7}}>
+       <T color={ivory} size={compact?15:17}>{alt?'Day stadium':'Night stadium'}</T><Swap/>
+     </Tap>:<View style={{...center,minHeight:44}}>
       <T style={wide?{lineHeight:20}:undefined} testID="mode-description" color={done?accent:slate} size={15}>{done?(used<0?today?.state==='done'?'Daily ended':'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>
      </View>
  if(wide){
@@ -209,8 +223,8 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
      <View style={{flex:1,flexDirection:'row'}}>
        <View style={{flex:1,justifyContent:'space-evenly',paddingHorizontal:4,paddingVertical:3}}>
          <T testID="play-title" title size={w<630?18:23} color={ivory} style={{textShadowColor:ink,textShadowRadius:5}}>{titles[chosen]}</T>
-         {resume?recovery:<GamePreview game={chosen} world={save.world} edge={edge}/>}
-         <T testID="play-rule" color={ivory} size={h<280?15:17} style={{lineHeight:h<280?19:23,textShadowColor:ink,textShadowRadius:4}}>{instruction}</T>
+         {resume?recovery:<GamePreview game={chosen} world={save.world} interruption={interruption} edge={edge}/>}
+         {resume&&interruption?interruption:<T testID="play-rule" color={ivory} size={h<280?15:17} style={{lineHeight:h<280?19:23,textShadowColor:ink,textShadowRadius:4}}>{instruction}</T>}
        </View>
        <View style={{width:panel,paddingHorizontal:h<280?6:12,justifyContent:'space-evenly',backgroundColor:'#101E39F5'}}>
          {challenges}{variant}
@@ -226,17 +240,14 @@ export function Play({save,go,launch,initial,live,status,friends,resume,practice
    <View>
     <Titlebar label="Play" backDisabled={protectBack} back={()=>go('Map')} tail={settings}/>{events}
    </View>
-   <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:10,gap:compact?1:short?3:6,paddingBottom:3}}>
+   <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:10,gap:compact?1:short?3:6,paddingBottom:5}}>
      {recovery}
-     <View style={{...spread,paddingHorizontal:5}}>{edge(-1)}
-       <ArcadeDisplay key={chosen} game={chosen} size={artSize} world={save.world}/>
-       {edge(1)}
-     </View>
+     <GamePreview game={chosen} world={save.world} interruption={interruption} edge={edge} portrait={w}/>
      <View style={{...center,gap:compact?2:5}}>
-      <T title size={chosen==='nobody'?Math.min(35,w*(large?.078:.085)):compact?28:36} color={ivory} style={{textShadowColor:navy,textShadowRadius:5}}>{titles[chosen]}</T>
+      <T testID="play-title" title size={chosen==='nobody'?Math.min(35,w*(large?.078:.085)):compact?28:36} color={ivory} style={{textShadowColor:navy,textShadowRadius:5}}>{titles[chosen]}</T>
       {!compact&&(tip?<T testID="variety-tip" verbatim size={15} color={accent}>{tip.label}</T>:
         <T size={15} color={accent}>{gameRank(save.stats[chosen]?.xp??0)}   ·   Best {save.stats[chosen]?.best??'–'}</T>)}
-       <T color={slate} size={compact?15:17} style={{paddingHorizontal:compact?0:11}}>{instruction}</T>
+       <T testID="play-rule" color={slate} size={compact?15:17} style={{paddingHorizontal:compact?0:11}}>{instruction}</T>
      </View>
      {picks}{challenges}{variant}
    </ScrollView>

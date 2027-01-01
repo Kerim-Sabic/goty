@@ -1066,7 +1066,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='LockpickStudy')return <LockpickStudy seed={openingSeed.current} session={openingSalt.current} onExit={()=>go('Play')}/>
   if(page==='LassoWorkshop')return <LassoWorkshop seed={workshopSeed.current} onExit={()=>go('Play')}/>
   if(page==='Discovery')return <Discovery seed={discoverySeed.current} onExit={()=>go('Play')}/>
-  if(page==='Play')return <Play {...hub} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
+  if(page==='Play')return <Play {...hub} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
       initialAlt={returnPractice.current?.alt} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v)=>launch(id,mode,v,true)}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>
@@ -1225,11 +1225,12 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  // Keep the gauges, map selection, arrows and main action exposed while a
  // stale connection is announced. Dismiss or reconnect to see the title.
  const inTitle=page==='Map'&&net.problem==='Connection interrupted'
+ const inPreview=page==='Play'&&net.problem==='Connection interrupted'
  const networkBanner=net.problem!==''&&page!=='Verify'&&!deferInterruption?
    <Tap testID="network-notice" verbatim label={translate(save.locale,net.problem)+' · '+translate(save.locale,'Dismiss')}
      onPress={()=>net.warn('')} style={{...center,backgroundColor:navy,borderColor:gold,borderWidth:1,borderRadius:12,
-       ...(inTitle?{flex:1,paddingHorizontal:5}:{position:'absolute',top:8,alignSelf:'center',padding:12})}}>
-     <View accessibilityLiveRegion="polite"><T verbatim size={inTitle?15:17} color={gold}>{translate(save.locale,net.problem)}  ×</T></View>
+       ...(inTitle?{flex:1,paddingHorizontal:5}:inPreview?{paddingHorizontal:6,minHeight:44,maxWidth:'100%'}:{position:'absolute',top:8,alignSelf:'center',padding:12})}}>
+     <View accessibilityLiveRegion="polite"><T verbatim size={inTitle||inPreview?15:17} color={gold}>{translate(save.locale,net.problem)}  ×</T></View>
    </Tap>:undefined
  useEffect(()=>releaseIslandTextures,[])
  useLayoutEffect(()=>{
@@ -1240,7 +1241,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   <View ref={scroller} testID="playfield" style={{width:w,alignSelf:'center',height:screen.h,overflow:h>screen.h?'scroll':'hidden',backgroundColor:ink}}>
   <View style={{height:h,overflow:'hidden'}}>{view()}
    {waiting&&page!=='Verify'&&<View style={{...fill,...center,backgroundColor:'#03122740'}}><T color={white} title>Connecting…</T></View>}
-   {!inTitle&&networkBanner}
+   {!inTitle&&!inPreview&&networkBanner}
    {page==='Map'&&!liveRealm&&whileAway!=null&&<Recent w={world} since={whileAway} close={()=>since(undefined)} choose={id=>{since(undefined);go('War');battle(id,'attack')}}/>}
    {warning&&<Tap testID="storage-warning" label={translate(save.locale,saveNotices[warning])+' · '+translate(save.locale,'Dismiss')} quiet onPress={()=>showWarning(undefined)}
     style={{justifyContent:'center',position:'absolute',top:6,left:8,right:8,backgroundColor:ink,padding:10,borderColor:gold,borderWidth:1.5,borderRadius:13}}>

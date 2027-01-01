@@ -3,6 +3,7 @@ import {Image,Platform,View} from 'react-native'
 import {Skia} from '@shopify/react-native-skia'
 import type {Resource} from '../packages/game-core/resourceGuide'
 import {Mark} from './Mark'
+import {Pic} from './ui'
 
 // The pennant and coin share the same cut diamond. Keep the lens readable at 20px.
 const shapes:Record<Resource,string>={
@@ -44,17 +45,36 @@ function ramp(id:string,...colors:string[]){
 const paint=ramp('silk','ffac83','ff6254','d53b4a')+ramp('brass','fff1b1','ffb33b','c8731b')+
  ramp('sea','cbfff4','51dcc6','218894')+ramp('coin','ffefa7','ffd150','f59a17')+ramp('coin2','f69d19','ffd458')
 
-const sources=new Map<Resource,string|null>()
-function source(name:Resource){
+// Five unlettered drums keep the miniature independent of the current puzzle.
+const cabinet=`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 48 48">
+<defs>
+<linearGradient id="brass" x2=".38" y2="1"><stop stop-color="#fff7b9"/><stop offset=".46" stop-color="#ffc260"/><stop offset="1" stop-color="#ba551d"/></linearGradient>
+<linearGradient id="iris" x2=".25" y2="1"><stop stop-color="#cb74ed"/><stop offset=".4" stop-color="#8b34c0"/><stop offset="1" stop-color="#3a115f"/></linearGradient>
+</defs>
+<rect x="3" y="6" width="42" height="39" rx="7" fill="#6c3217"/>
+<rect x="3" y="4" width="42" height="38" rx="6" fill="url(#brass)"/>
+<rect x="6" y="7" width="36" height="32" rx="4" fill="url(#iris)"/>
+<path d="M8 18L20 7M40 18L28 7M8 11L17 20M40 11L31 20" stroke="#371558" stroke-opacity=".58" stroke-width="2"/>
+<circle cx="24" cy="17" r="9" fill="#35164d"/>
+<circle cx="24" cy="16" r="8" fill="url(#brass)"/>
+<path d="M22 16a3.3 3.3 0 1 1 4 0l1 5h-6Z" fill="#291530"/>
+<rect x="1" y="23" width="46" height="14" rx="3" fill="url(#brass)"/>
+<rect x="3" y="25" width="42" height="10" rx="2" fill="#462134"/>
+${[5,13,21,29,37].map(x=>'<rect x="'+x+'" y="26" width="6" height="8" rx="1" fill="#fff5d8"/><path d="M'+x+' 33h6" stroke="#cf9460" stroke-width="2"/>').join('')}
+</svg>`
+
+type Illustration=Resource|'vault'
+const sources=new Map<Illustration,string|null>()
+function source(name:Illustration){
  if(sources.has(name))return sources.get(name)
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 36 36"><defs>'+
+ const svg=name==='vault'?cabinet:'<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 36 36"><defs>'+
   paint+'</defs>'+shapes[name]+'</svg>'
  if(Platform.OS==='web'){
   const uri='data:image/svg+xml,'+encodeURIComponent(svg)
   sources.set(name,uri)
   return uri
  }
- // Three fixed native images. Release the temporary CPU surfaces after encoding.
+ // Encode only on first use and release temporary CPU surfaces.
  let uri=null
  try{
   const data=raster(svg)
@@ -84,8 +104,16 @@ function raster(svg:string){
 }
 
 export function ResourceMark({name,size}:{name:Resource,size:number}){
+ return <IllustrationImage name={name} size={size}/>
+}
+
+export function VaultMark({size}:{size:number}){
+ return <IllustrationImage name="vault" size={size}/>
+}
+
+function IllustrationImage({name,size}:{name:Illustration,size:number}){
  const uri=source(name)
- if(!uri)return <Mark name={name} size={size}/>
+ if(!uri)return name==='vault'?<Pic name="games/locked" size={size}/>:<Mark name={name} size={size}/>
  return <View pointerEvents="none" style={{width:size,height:size}}>
   {Platform.OS==='web'?<img alt="" draggable={false} src={uri} style={{width:'100%',height:'100%'}}/>:
    <Image accessible={false} source={{uri}} fadeDuration={0} style={{width:size,height:size}}/>}

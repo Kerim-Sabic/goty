@@ -60,7 +60,7 @@ function Puzzle({game,size:s}:{game:GameId,size:number}){
    <View style={{position:'absolute',top:s*.299,left:s*.25,width:s*.5,height:s*.151,flexDirection:'row'}}>
     {[...example].map((letter,i)=><View key={letter} style={{...center,width:s*.10}}>
      {item(i===0||i===4?'games/locked':'games/dial',.159,.05,.075)}
-     <T verbatim title size={s*.062} color={ink}>{letter}</T>
+     <T verbatim title size={s*.062} color={ink} style={{fontSize:s*.078,lineHeight:s*.13}}>{letter}</T>
     </View>)}
    </View>
   </>
