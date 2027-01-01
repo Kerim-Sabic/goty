@@ -1,5 +1,13 @@
 # Witlands playtest status
 
+## 1 January 2027 · Arrival, island controls and guidance
+
+[The portable host](docs/portable-wire.md) serves the same decoded game with less transfer on a first visit. At 8 Mbps and 150 ms, the median time to the first playable pair fell from 5.79 to 4.86 seconds in three matched Chromium pairs.
+
+The [new controls](design-log/compass/README.md#balances-and-the-next-island-game) include an illustrated resource guide and a small marker for a game that can advance a collection. [Retry plot](docs/plot-retry.md) keeps its goal after a miss. Improving the capital changes the recorded best without claiming it a second time.
+
+[Three longer scores](docs/score-suites.md) accompany Petalreach, Cloudbreak and the social screens. Eleven music files and 285 other sounds passed the mastering check. Browser results cover controlled playback. Native checks still require supported hardware and signing.
+
 ## 1 January 2027 · Opening and private practice
 
 The new [title handoff](docs/opening-handoff.md) protects against a touch that begins before the game loads and ends over Lock. We reproduced the accidental 43 XP award and verified that the corrected path makes no move. A fresh tap still registers. [Contact timing](docs/first-play.md) covers the first adjustment, lock and landing under network throttling.

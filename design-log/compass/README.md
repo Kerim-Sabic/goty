@@ -57,3 +57,13 @@ In [Lasso](lasso-limit.png), a rope is a remaining attempt. The two numbers desc
 [Watch the Weather Scribe and the Rain Frog](scribe.mp4) · [See the reduced-motion pose](scribe-held.png)
 
 The Scribe casts a miniature hat. The frog settles under it and tips the brim. Both feet stay on the platform for the tilt. [The shot notes](../../docs/weather-scribe.md) include the pose and alignment checks.
+
+The [earlier wardrobe](pending-before.png) briefly lost its actor when the performance took 400 ms to arrive. The [current wardrobe](pending-after.png) holds the resting character in place until the first frame of the new performance can be drawn.
+
+### Balances and the next island game
+
+[Earlier top bar](strip-before.png) · [New strip](island-strip.png) · [Gold guide](gold-guide.png) · [Seven-digit crew balance](large-balances.png)
+
+The folded pennant, telescope and stamped coin sit together along the island horizon. Each guide opens with a larger version of its symbol. The strip shares one rim. Colored lines below each resource looked too much like progress meters.
+
+On the [return to the island](plot-suggestion.png), the selected plot keeps its number. Follow the mint mark to try another game toward Ridge Post. A [third visit](third-round.png) can count toward Winter Survey. The suggested game changes with the collection. No selection, grant or automatic launch comes from the marker.

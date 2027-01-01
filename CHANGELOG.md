@@ -1,5 +1,12 @@
 # Development changelog
 
+## 2027-01-01 · A clearer path across the island
+
+- The [resource strip](docs/resource-strip.md) brings Settings and the three balances together. See [compact and large views](design-log/compass/README.md#balances-and-the-next-island-game).
+- The personal map suggests a game toward Ridge Post or Winter Survey. [Four browser journeys](docs/plot-suggestion.md) earned the next step and kept their own choice. A returning player can still see the hint with only two scores visible.
+- [The Sky Post](docs/score-suites.md) gives Cloudbreak a longer theme. The original cue follows it after a rest. The audio census found 296 files, no missing or unused recordings and no mastering failures. The refreshed sound desk checked hashes, decoded levels and lengths for the 138 bank takes. WebKit used its fallback.
+- The [portable package](docs/portable-wire.md) uses precompressed copies for large scripts and CanvasKit. Across three matched Chromium pairs it transferred 932,496 fewer bytes before the map.
+
 ## 2027-01-01 · Another attempt at the island
 
 - [Retry plot](docs/plot-retry.md) keeps a personal target after a miss. A successful retry records the plot. After a capture or a best of 100, Play endless explicitly starts an ordinary game.
