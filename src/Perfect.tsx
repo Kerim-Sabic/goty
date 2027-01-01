@@ -13,6 +13,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 import { LinearGradient } from 'expo-linear-gradient'
 import type { PlayProps } from './play'
 import { Back, navy } from './Chrome'
+import { PuzzleCount } from './PuzzleCount'
 import { fx } from './sound'
 import { useNudge, useRoundCues } from './roundCues'
 import {
@@ -160,7 +161,7 @@ const COPY: Record<Locale, Copy> = {
       stopwatch: 'Keep counting when the dial goes dark',
       slice: 'Drag straight across to split 50 / 50',
       color: 'Study the glaze before mixing',
-      angle: 'Match the arm to the reference',
+      angle: 'Drag the gold tip to match.',
     },
     idleCta: {
       circle: 'Draw a loop',
@@ -246,7 +247,7 @@ const COPY: Record<Locale, Copy> = {
       stopwatch: 'Dodirni za start · cifre se sakriju',
       slice: 'Povuci liniju pravo preko pločice',
       color: 'Zapamti nijansu prije miješanja',
-      angle: 'Pomjeri krak prema uzorku',
+      angle: 'Povuci zlatni vrh.',
     },
     idleCta: {
       circle: 'Nacrtaj krug',
@@ -332,7 +333,7 @@ const COPY: Record<Locale, Copy> = {
       stopwatch: 'Dodirni za start · brojke se skriju',
       slice: 'Povuci liniju ravno preko pločice',
       color: 'Zapamti nijansu prije miješanja',
-      angle: 'Pomakni krak prema uzorku',
+      angle: 'Povuci zlatni vrh.',
     },
     idleCta: {
       circle: 'Nacrtaj krug',
@@ -418,7 +419,7 @@ const COPY: Record<Locale, Copy> = {
       stopwatch: 'Додирни за старт · цифре се крију',
       slice: 'Повуци линију право преко плочице',
       color: 'Запамти нијансу пре мешања',
-      angle: 'Помери крак према узорку',
+      angle: 'Повуци златни врх.',
     },
     idleCta: {
       circle: 'Нацртај круг',
@@ -636,6 +637,9 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
   const currentEval = evals[step]
 
   const completedCount = evals.filter(Boolean).length
+  const testLabel = locale === 'sr' ? 'Тест' : 'Test'
+  const average = { en:'Average', bs:'Prosjek', hr:'Prosjek', sr:'Просек' }[locale]
+  const calmStart = effectiveCalm && !completedCount
   const runningAvg = useMemo(() => {
     const done = evals.filter((e): e is TestEvaluation => e !== null)
     if (done.length === 0) return 0
@@ -752,103 +756,35 @@ function PerfectSession(props: PerfectProps & {practice?: PrivatePractice}) {
         }}
       >
         <Back testID={practice ? 'precision-exit' : undefined} onPress={exit} />
-        <View
-          style={{
-            ...row,
-            flexShrink: 1,
-            gap: tight ? 5 : 8,
-            backgroundColor: navy,
-            paddingHorizontal: split ? 4 : tight ? 7 : 12,
-            paddingVertical: 5,
-            borderRadius: 13,
-            borderWidth: 1.5,
-            borderColor: '#FCF4D1',
-          }}
-        >
-          {!split && <T
-            title
-            color={gold}
-            size={15}
-            lines={1}
-            style={{
-              ...(tight ? { fontSize: 15 } : null),
-              letterSpacing: tight ? 0.3 : 1.2,
-              flexShrink: 1,
-            }}
-          >
-            {practice ? precisionText(locale, single ? 'drill' : 'badge') : tight && completedCount > 0 ? `${step + 1}/3` : c.badge}
-          </T>}
-          <View style={{ ...row, gap: tight ? 3 : 4 }}>
-            {(single ? [step] : [0, 1, 2]).map((i) => {
+        <PuzzleCount compact={tight} testID="perfect-avg"
+          label={practice ? precisionText(locale, single ? 'drill' : 'badge') : calmStart ? c.calm : average}
+          value={practice || calmStart ? undefined : completedCount ? runningAvg : '—'}>
+          <T title verbatim lines={1} color={white}
+            style={{ fontSize: tight ? 15 : 16, lineHeight: 19, letterSpacing: 0 }}>
+            {testLabel} {single ? '1/1' : `${step + 1}/3`}
+          </T>
+          <View style={{ ...row, gap: 2 }}>
+            {(single ? [step] : [0, 1, 2]).map(i => {
               const e = evals[i]
               const active = i === step
               return (
-                <View
-                  key={i}
-                  testID={`perfect-pip-${i}`}
-                  style={{
-                    minWidth: e ? (split ? 29 : 33) : tight ? 16 : 20,
-                    height: 22,
-                    paddingHorizontal: e ? (split ? 1 : tight ? 3 : 4) : 0,
-                    borderRadius: 10,
-                    backgroundColor: e ? scoreColor(e.score) : active ? gold : '#2C425E',
-                    borderWidth: active ? 2 : 1,
-                    borderColor: active ? white : '#102038',
-                    ...center,
-                  }}
-                >
+                <View key={i} testID={`perfect-pip-${i}`}
+                  style={{ ...center, width: tight ? 31 : 36, height: 18, borderRadius: 5,
+                    backgroundColor: e ? scoreColor(e.score) : '#0C1D34' }}>
                   {e ? (
-                    <Text
-                      style={{
-                        fontFamily: 'Onest',
-                        fontSize: 15,
-                        fontWeight: '700',
-                        color: ink,
-                        fontVariant: ['tabular-nums'],
-                        includeFontPadding: false,
-                      }}
-                    >
+                    <Text style={{ fontFamily: 'Onest', fontSize: 14, lineHeight: 17,
+                      fontWeight: '700', color: ink, fontVariant: ['tabular-nums'], includeFontPadding: false }}>
                       {e.score}
                     </Text>
-                  ) : null}
+                  ) : (
+                    <View style={{ width: active ? 7 : 10, height: active ? 7 : 2,
+                      borderRadius: 4, backgroundColor: active ? gold : '#7794AE' }} />
+                  )}
                 </View>
               )
             })}
           </View>
-        </View>
-        <View
-          style={{
-            ...row,
-            flexShrink: 0,
-            gap: tight ? 3 : 4,
-            backgroundColor: navy,
-            paddingHorizontal: tight ? 6 : 9,
-            paddingVertical: 5,
-            borderRadius: 12,
-            minHeight: 32,
-          }}
-        >
-          {practice && completedCount < 3 ? (
-            <T title verbatim color={white} size={15}>{single ? '1/1' : `${step+1}/3`}</T>
-          ) : effectiveCalm && completedCount === 0 ? (
-            <T title color="#7AFFD9" size={15} lines={1}>
-              {c.calm}
-            </T>
-          ) : (
-            <>
-              <Pic name="icons/medal" size={tight ? 16 : 20} />
-              <T
-                title
-                color={white}
-                size={15}
-                lines={1}
-                testID="perfect-avg"
-              >
-                {runningAvg}
-              </T>
-            </>
-          )}
-        </View>
+        </PuzzleCount>
       </View>
 
       {/* Craft Heading */}
@@ -2427,7 +2363,7 @@ function AngleCraft({
           borderRadius: 16,
           backgroundColor: navy,
           borderWidth: 2,
-          borderColor: '#FFDA72',
+          borderColor: '#294B6B',
           overflow: 'hidden',
           boxShadow: '0 4px 12px rgba(7,21,47,0.32)',
         }}
@@ -2539,28 +2475,26 @@ function AngleCraft({
           </View>
         </View>
       ) : (
-        <View style={{ ...row, gap: 10 }}>
+        <LinearGradient colors={['#213B5B', '#10233F']} style={{ ...row, gap: 10, borderRadius: 16 }}>
           <Tap quiet
             testID="angle-dec"
             label={c.decAngle}
             onPress={() => { nudge(); setAngleDeg((d) => clampN(d - 1, 1, 179)) }}
             style={{ width: 44, height: 44, ...center }}
           >
-            <IconFace size={40}>
+            <View style={{ ...center, width: 40, height: 40, borderRadius: 13,
+              backgroundColor: '#335374', borderTopWidth: 1, borderTopColor: '#FFFFFF25' }}>
               <T title size={large ? 19 : 22} color={white} style={{ lineHeight: 24 }}>
                 −
               </T>
-            </IconFace>
+            </View>
           </Tap>
           <View
             style={{
               minWidth: 74,
-              backgroundColor: navy,
               borderRadius: 10,
               paddingHorizontal: 10,
               paddingVertical: 6,
-              borderWidth: 1,
-              borderColor: '#48688D',
               ...center,
             }}
           >
@@ -2574,13 +2508,14 @@ function AngleCraft({
             onPress={() => { nudge(); setAngleDeg((d) => clampN(d + 1, 1, 179)) }}
             style={{ width: 44, height: 44, ...center }}
           >
-            <IconFace size={40}>
+            <View style={{ ...center, width: 40, height: 40, borderRadius: 13,
+              backgroundColor: '#335374', borderTopWidth: 1, borderTopColor: '#FFFFFF25' }}>
               <T title size={large ? 19 : 22} color={white} style={{ lineHeight: 24 }}>
                 +
               </T>
-            </IconFace>
+            </View>
           </Tap>
-        </View>
+        </LinearGradient>
       )}
       </View>
     </View>

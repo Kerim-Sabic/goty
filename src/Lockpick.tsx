@@ -3,6 +3,7 @@ import {AccessibilityInfo,Animated,Easing,Image,Keyboard,Platform,Pressable,Text
 import {LinearGradient} from 'expo-linear-gradient'
 import type {PlayProps} from './play'
 import {Back,navy} from './Chrome'
+import {PuzzleCount} from './PuzzleCount'
 import {art} from './art'
 import {fx} from './sound'
 import {Mark as InterfaceMark} from './Mark'
@@ -33,22 +34,22 @@ type Copy={
   dial:(n:number)=>string,lock:(n:number)=>string,marks:Record<Mark|'empty'|'opened',string>
 }
 const copy:Record<Locale,Copy>={
-  en:{title:'LOCKPICK',hint:'Any five letters. Gold locks, violet belongs on another dial.',hintFour:'One word turns all four locks. Open them all.',
+  en:{title:'LOCKPICK',hint:'Type five letters. Gold stays. Move violet.',hintFour:'One word turns all four locks. Open them all.',
     go:'Try',erase:'Erase',next:'Continue',heard:(a,b)=>`Locked ${a} · Rattling ${b}`,still:'Nothing moved. Try other letters.',
     open:'The vault is open!',lost:'Out of tries.',was:w=>`The word was ${w}.`,tryOf:(n,max)=>`Try ${n} of ${max}`,
     goal:n=>`Goal ${n}`,worth:n=>`Worth ${n} points now`,dial:n=>`Dial ${n}`,lock:n=>`Lock ${n}`,
     marks:{lock:'locked',rattle:'rattles, belongs on another dial',none:'not in the lock',empty:'empty',opened:'open'}},
-  bs:{title:'BRAVA',hint:'Bilo kojih pet slova. Zlatno se zaključava, ljubičasto ide na drugi valjak.',hintFour:'Jedna riječ okreće sve četiri brave. Otvori ih sve.',
+  bs:{title:'BRAVA',hint:'Upiši pet slova. Zlatno ostaje, ljubičasto premjesti.',hintFour:'Jedna riječ okreće sve četiri brave. Otvori ih sve.',
     go:'Probaj',erase:'Obriši',next:'Nastavi',heard:(a,b)=>`Zaključano ${a} · Zvecka ${b}`,still:'Ništa se nije pomjerilo. Probaj druga slova.',
     open:'Trezor je otvoren!',lost:'Nema više pokušaja.',was:w=>`Riječ je bila ${w}.`,tryOf:(n,max)=>`Pokušaj ${n} od ${max}`,
     goal:n=>`Cilj ${n}`,worth:n=>`Sada vrijedi ${n} bodova`,dial:n=>`Valjak ${n}`,lock:n=>`Brava ${n}`,
     marks:{lock:'zaključano',rattle:'zvecka, ide na drugi valjak',none:'nije u bravi',empty:'prazno',opened:'otvorena'}},
-  hr:{title:'BRAVA',hint:'Bilo kojih pet slova. Zlatno se zaključava, ljubičasto ide na drugi valjak.',hintFour:'Jedna riječ okreće sve četiri brave. Otvori ih sve.',
+  hr:{title:'BRAVA',hint:'Upiši pet slova. Zlatno ostaje, ljubičasto premjesti.',hintFour:'Jedna riječ okreće sve četiri brave. Otvori ih sve.',
     go:'Probaj',erase:'Obriši',next:'Nastavi',heard:(a,b)=>`Zaključano ${a} · Zvecka ${b}`,still:'Ništa se nije pomaknulo. Probaj druga slova.',
     open:'Trezor je otvoren!',lost:'Nema više pokušaja.',was:w=>`Riječ je bila ${w}.`,tryOf:(n,max)=>`Pokušaj ${n} od ${max}`,
     goal:n=>`Cilj ${n}`,worth:n=>`Sada vrijedi ${n} bodova`,dial:n=>`Valjak ${n}`,lock:n=>`Brava ${n}`,
     marks:{lock:'zaključano',rattle:'zvecka, ide na drugi valjak',none:'nije u bravi',empty:'prazno',opened:'otvorena'}},
-  sr:{title:'БРАВА',hint:'Било којих пет слова. Златно се закључава, љубичасто иде на други ваљак.',hintFour:'Једна реч окреће све четири браве. Отвори их све.',
+  sr:{title:'БРАВА',hint:'Унеси пет слова. Златно остаје, љубичасто помери.',hintFour:'Једна реч окреће све четири браве. Отвори их све.',
     go:'Пробај',erase:'Обриши',next:'Настави',heard:(a,b)=>`Закључано ${a} · Звецка ${b}`,still:'Ништа се није померило. Пробај друга слова.',
     open:'Трезор је отворен!',lost:'Нема више покушаја.',was:w=>`Реч је била ${w}.`,tryOf:(n,max)=>`Покушај ${n} од ${max}`,
     goal:n=>`Циљ ${n}`,worth:n=>`Сада вреди ${n} поена`,dial:n=>`Ваљак ${n}`,lock:n=>`Брава ${n}`,
@@ -229,7 +230,9 @@ function Key({letter,width,height,tone,pips,label,onPress,disabled}:{
     onPressOut={lift}
     hitSlop={{top:3,bottom:3,left:2,right:2}} style={{width,height}}>
     <Animated.View style={{flex:1,transform:[{translateY:sink.interpolate({inputRange:[0,5],outputRange:[0,2.5]})},{scaleY:sink.interpolate({inputRange:[0,5],outputRange:[1,1-5/height]})}]}}>
-      <CastingFace name={c.casting}/>
+      {tone==='idle'?<View pointerEvents="none" style={{...fill,borderRadius:8,backgroundColor:'#9BA9BC'}}>
+        <LinearGradient colors={['#FFFDF5','#F1E8D3']} style={{...fill,bottom:2,borderRadius:8,borderTopWidth:1,borderTopColor:'#FFF'}}/>
+      </View>:<CastingFace name={c.casting}/>}
       <View style={{flex:1,...center,paddingBottom:pips?10:2}}>
         <T title size={glyph.length>1?Math.min(17,width*.45):Math.min(21,width*.59)} color={c.text} style={{lineHeight:26,...(width<32&&/[ЉЊЖШ]/i.test(glyph)?{fontSize:17}:{})}}>{glyph}</T>
         {/* One pin per lock, on a dark window so gold and violet read on any key colour. */}
@@ -537,11 +540,12 @@ function Play({round,mode,locale,exit,finish,target,progress,practice}:LockpickP
   // A window too small to read loses its frame, which leaves more of its height to the dials.
   const band=stripH*BAND.w/BAND.h<190?GLASS:BAND
   const stripW=Math.max(110,Math.min(stage.w-92,stripH*band.w/band.h,470))
-  // The narrowest phones cannot hold the name, the tries and the points in one row. The points
-  // are measured at three digits so that the name does not come and go with the score.
-  const scale=large?1.16:1,letter={en:8.8,bs:9.4,hr:9.4,sr:10.5}[locale]??10.5
-  const pipW=four?9:13,pipsW=round.tries*pipW+(round.tries-1)*3
-  const named=44+27+[...c.title].length*(letter*scale+1.2)+8+pipsW+42+25.5*scale+8<=(landscape?frame-w:w)-16
+  const compact=(landscape?frame-w:w)<340
+  const tryLabel={en:'Try',bs:'Pokušaj',hr:'Pokušaj',sr:'Покушај'}[locale]
+  const attempt=practice?view.tried:Math.min(view.tried+(view.over?0:1),round.tries)
+  const worth={en:'Worth',bs:'Vrijedi',hr:'Vrijedi',sr:'Вреди'}[locale]
+  const points={en:'Score',bs:'Bodovi',hr:'Bodovi',sr:'Поени'}[locale]
+  const opening={en:'First move',bs:'Prvi potez',hr:'Prvi potez',sr:'Први потез'}[locale]
   const single=faces(0)
   const cursor=phase==='turning'||phase==='done'?-1:next??-1
 
@@ -550,23 +554,23 @@ function Play({round,mode,locale,exit,finish,target,progress,practice}:LockpickP
         a tap or a screen reader can bring into view, so nothing can scroll the screen. */}
     <View pointerEvents="none" style={[fill,{overflow:'hidden'}]}><Sky phase="night"/></View>
     <View style={{flex:1}}>
-    <View style={{...spread,paddingTop:short?2:8,paddingHorizontal:8,minHeight:top}}>
+    <View style={{...spread,gap:6,paddingTop:short?2:8,paddingHorizontal:8,minHeight:top}}>
       <Back onPress={exit} testID={practice?'opening-close':undefined}/>
-      <View accessible accessibilityLabel={c.title+'. '+c.tryOf(Math.min(view.tried+1,round.tries),round.tries)} testID="lockpick-tries"
-        style={{...row,gap:8,minHeight:32,backgroundColor:navy,paddingHorizontal:12,paddingVertical:5,borderRadius:13,borderWidth:1.5,borderColor:'#FCF4D1'}}>
-        {named&&<T title color={gold} size={15} style={{letterSpacing:1.2}}>{c.title}</T>}
-        <View style={{...row,gap:3}}>
-          {Array.from({length:round.tries},(_,i)=><View key={i} style={{width:pipW,height:13,borderRadius:4,
-            backgroundColor:i<view.tried?'#8FA3BF':i===view.tried&&!view.over?gold:'#2C425E',
-            borderWidth:i===view.tried&&!view.over?1.5:1,borderColor:i===view.tried&&!view.over?white:'#102038'}}/>)}
+      <PuzzleCount compact={compact} label={practice?opening:view.over?points:worth}
+        value={practice?undefined:view.worth} testID="lockpick-worth"
+        spoken={!practice&&!view.over?c.worth(view.worth):undefined}>
+        <View accessible accessibilityLabel={c.title+'. '+c.tryOf(attempt,round.tries)} testID="lockpick-tries"
+          style={{...center,gap:4}}>
+          <T title verbatim lines={1} color={white} testID={practice?'opening-turn':undefined}
+            style={{fontSize:compact?15:large?17:16,lineHeight:21,letterSpacing:0}}>
+            {(practice?'':tryLabel+' ')+attempt+'/'+round.tries}
+          </T>
+          <View style={{...row,gap:3}}>
+            {Array.from({length:round.tries},(_,i)=><View key={i} style={{width:four?8:12,height:4,borderRadius:2,
+              backgroundColor:i<view.tried?(practice?'#FFD065':'#9FB7CE'):!practice&&i===view.tried&&!view.over?'#FFD065':'#496383'}}/>)}
+          </View>
         </View>
-      </View>
-      {practice?<View style={{...center,backgroundColor:navy,borderRadius:10,padding:6}}>
-        <T title color={white} size={16} testID="opening-turn">{view.tried}/{round.tries}</T>
-      </View>:<View accessible accessibilityLabel={c.worth(view.worth)} style={{...row,gap:4,backgroundColor:navy,paddingHorizontal:9,paddingVertical:5,borderRadius:12,minHeight:32,minWidth:62}}>
-        <Pic name="icons/medal" size={20}/>
-        <T title color={white} size={15} testID="lockpick-worth">{view.worth}</T>
-      </View>}
+      </PuzzleCount>
     </View>
     {target!==undefined&&<View style={{...row,gap:4,marginTop:-2}}>
       <Pic name="icons/banner" size={18}/><T title color={white} size={15}>{c.goal(target)}</T>
