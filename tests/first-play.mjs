@@ -1,4 +1,4 @@
-// Cold local web export, ordinary guest, no saved fixture, query or gameplay shortcut.
+﻿// Cold local web export, ordinary guest, no saved fixture, query or gameplay shortcut.
 import {chromium,webkit} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -8,7 +8,7 @@ const [port='8418',...requested]=process.argv.slice(2)
 assert.match(port,/^[1-9]\d{0,4}$/)
 assert.ok(+port<=65535)
 const origin='http://127.0.0.1:'+port
-const dir='.cache/quality/amrudin/first-play/'+port+'-'+Date.now()
+const dir=(requested.length===1&&requested[0]==='noFace'?'.cache/quality/cipher/first-play/':'.cache/quality/amrudin/first-play/')+port+'-'+Date.now()
 const profiles=['chromium320','webkit320','chromium390','mobile','slowWasm','noWasm','slowCat','noCat']
 const network={offline:false,latency:150,downloadThroughput:1_000_000,uploadThroughput:187_500}
 const selected=requested.length?requested:profiles
@@ -145,13 +145,16 @@ async function run(name){
   await context.routeWebSocket('**/*',socket=>socket.close())
   const policy=async url=>{
     if(url.origin!==origin){report.blocked.push(url.protocol);return 'block'}
+    const holdArt=name==='noFace'&&port!=='8692'&&/\/games\/(miniatures|display-vault)\./.test(url.pathname)
     const match=(name.endsWith('Wasm')&&url.pathname.endsWith('.wasm'))||
       (name.endsWith('Cat')&&/\/scale\/cat\..*webp$/.test(url.pathname))||
       (name==='noJS'&&url.pathname.startsWith('/_expo/static/js/')&&url.pathname.endsWith('.js'))||
-      (name==='noFace'&&(url.pathname.includes('/controls/')||url.pathname.includes('/games/locked.')))
+      (name==='noFace'&&(url.pathname.includes('/controls/')||holdArt||url.pathname.includes('/icons/map.')||
+        (port==='8692'&&['games/locked','games/miniatures','games/display-vault','icons/map'].some(path=>url.pathname.includes('/'+path+'.')))))
     if(blocked&&match){
       report.faults.push(url.pathname)
       seen.resolve()
+      if(holdArt)await gate.promise
       if(name.startsWith('no'))return 'fail'
       await gate.promise
     }
@@ -164,7 +167,7 @@ async function run(name){
     // Filter at the network layer in Chromium to keep that request intact.
     const client=await context.newCDPSession(page)
     client.on('Fetch.requestPaused',async ({requestId,request})=>{
-      const action=await policy(new URL(request.url))
+      const action=name==='noFace'&&request.method!=='GET'?'block':await policy(new URL(request.url))
       const pending=action==='fail'?client.send('Fetch.fulfillRequest',{requestId,responseCode:503,body:''}):
         action==='block'?client.send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'}):
         client.send('Fetch.continueRequest',{requestId})
@@ -243,32 +246,168 @@ async function run(name){
     await page.waitForTimeout(1280)
     await shot('map')
     if(name==='noFace'){
-      // The lock is used on Play. A prefetch failure alone proves nothing.
+      // 8692 still renders individual brass dials. New exports use a sheet
+      // for seven pickers and a separate image for the large vault.
+      const legacy=port==='8692'
+      const props={nobody:'icons/hand',scale:'scale/cat',touchdown:'games/parachute',
+        lasso:'games/rope',line:'games/chalk',perfect:'games/stopwatch',top:'games/scales'}
+      const vault='img[src^="data:image/svg+xml"]'
+      const reference=await id('first-lock').locator(vault).getAttribute('src')
+      const failed=path=>assert.ok(report.faults.some(s=>s.includes('/'+path+'.')),'missing fault '+path)
+      const checkBroken=async()=>{
+        const art=await page.evaluate(()=>[...document.images].filter(i=>{
+          const r=i.getBoundingClientRect()
+          return /\/(controls|icons)\/|\/games\/locked\./.test(i.src)&&r.width>0&&r.height>0&&i.complete&&!i.naturalWidth
+        }).map(i=>({file:i.src.split('/').pop(),pending:i.parentElement?.getAttribute('data-witlands-pending')||null})))
+        report.brokenArt.push(...art)
+        assert.ok(art.every(x=>x.pending),'broken control art without fallback '+JSON.stringify(art))
+      }
+      report.brokenArt=[]
+      const drawn=async (parent,asset)=>{
+        const el=id(parent).locator('[data-witlands-pending="'+asset+'"]').first()
+        await el.waitFor()
+        await page.waitForFunction(e=>{
+          const img=e.querySelector('img')
+          return img?.complete&&!img.naturalWidth
+        },await el.elementHandle())
+        failed(asset)
+        assert.ok(await el.evaluate(e=>getComputedStyle(e).backgroundImage.includes('data:image/svg+xml')
+          &&getComputedStyle(e.querySelector('img')).visibility==='hidden'),asset+' missing drawn fallback')
+        assert.ok(await el.isVisible(),asset+' fallback hidden')
+      }
+      // Check each frame against the pixels under the real button, including
+      // RN Web's painted background beside its invisible decoder image.
+      async function stripPixels(pending){
+        const png=(await page.screenshot()).toString('base64')
+        const samples=await page.evaluate(async ({png,props,pending})=>{
+          const shot=new Image()
+          shot.src='data:image/png;base64,'+png
+          await shot.decode()
+          const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+          canvas.width=canvas.height=24
+          const crop=(img,x,y,w,h)=>{
+            ctx.clearRect(0,0,24,24)
+            ctx.drawImage(img,x,y,w,h,0,0,24,24)
+            return ctx.getImageData(0,0,24,24).data
+          }
+          return Object.entries(props).map(([game,path],index)=>{
+            const button=document.querySelector('[data-testid="pick-'+game+'"]')
+            const images=[...button.querySelectorAll('img')]
+            const backup=images.find(i=>i.src.startsWith('data:image/webp'))
+            const img=pending?backup:images.find(i=>i.src.includes('/'+path+'.'))
+            if(!img?.naturalWidth||(!pending&&backup))throw Error(game+' wrong strip source')
+            if(pending&&(img.naturalWidth!==108||img.naturalHeight!==108))throw Error(game+' wrong sheet size')
+            const box=(pending?img.parentElement.parentElement:img.parentElement).getBoundingClientRect()
+            const expected=pending?crop(img,index%3*36,Math.floor(index/3)*36,36,36):
+              crop(img,0,0,img.naturalWidth,img.naturalHeight)
+            const actual=crop(shot,box.x,box.y,box.width,box.height)
+            let ink=0,matched=0
+            for(let i=0;i<expected.length;i+=4){
+              if(expected[i+3]<220)continue
+              ink++
+              if([0,1,2].every(k=>Math.abs(expected[i+k]-actual[i+k])<=60))matched++
+            }
+            return {game,ink,matched}
+          })
+        },{png,props,pending})
+        if(pending)(report.pendingPixels??=[]).push(samples)
+        else report.fullPixels=samples
+        for(const s of samples)assert.ok(s.ink>=30&&s.matched>s.ink*.65,'unpainted picker '+JSON.stringify(s))
+      }
+      if(await id('network-notice').isVisible())await id('network-notice').tap()
       await id('tab-Play').tap()
+      if(!legacy){
+        // Exercise a sheet-backed hit area while the request is still held.
+        const line=id('pick-line')
+        await line.locator('img[src*="/games/miniatures."]').waitFor({state:'attached'})
+        await line.tap()
+        assert.equal(await line.getAttribute('aria-pressed'),'true')
+        assert.equal(await id('play-title').innerText(),'One Line')
+        await shot('sheet-pending')
+        await stripPixels(true)
+      }
       await id('pick-lockpick').tap()
-      const icon=id('pick-lockpick').locator('[data-witlands-pending="games/locked"]')
-      await icon.waitFor()
-      await page.waitForFunction(()=>{
-        const img=document.querySelector('[data-testid="pick-lockpick"] [data-witlands-pending="games/locked"] img')
-        return img?.complete&&!img.naturalWidth
-      })
-      const fallback=await icon.evaluate(el=>{
-        const {width,height}=el.getBoundingClientRect()
-        return width>0&&height>0&&getComputedStyle(el).backgroundImage.includes('data:image/svg+xml')
-          &&getComputedStyle(el.firstElementChild).visibility==='hidden'
-      })
-      assert.ok(fallback,'expected the drawn lock in place of the blocked miniature')
-      await shot('lock-fallback')
+      assert.equal(await id('pick-lockpick').getAttribute('aria-pressed'),'true')
+      assert.equal(await id('play-title').innerText(),'Lockpick')
+      // Compare opaque pixels of the inline artwork to the actual screenshot.
+      // A decoded but hidden, covered or empty image is not sufficient.
+      async function painted(parent){
+        const img=id(parent).locator(vault)
+        await img.waitFor()
+        assert.equal(await img.getAttribute('src')===reference,true,parent+' must use the inline map vault')
+        const png=await img.screenshot()
+        const sample=await img.evaluate(async (el,base64)=>{
+          await el.decode()
+          const shot=new Image()
+          shot.src='data:image/png;base64,'+base64
+          await shot.decode()
+          const c=document.createElement('canvas'),ctx=c.getContext('2d')
+          c.width=shot.width;c.height=shot.height
+          function pixels(source){
+            ctx.drawImage(source,0,0,c.width,c.height)
+            return ctx.getImageData(0,0,c.width,c.height).data
+          }
+          const expected=pixels(el),actual=pixels(shot)
+          let opaque=0,matched=0
+          for(let i=0;i<expected.length;i+=4){
+            if(expected[i+3]<250)continue
+            opaque++
+            if([0,1,2].every(k=>Math.abs(expected[i+k]-actual[i+k])<=30))matched++
+          }
+          return {width:c.width,height:c.height,opaque,matched}
+        },png.toString('base64'))
+        report[parent]=sample
+        assert.ok(sample.width>=24&&sample.opaque>sample.width*sample.height*.3&&sample.matched>sample.opaque*.85,
+          parent+' vault not painted '+JSON.stringify(sample))
+      }
+      await painted('pick-lockpick')
+      if(legacy)await drawn('play-preview','games/locked')
+      else{
+        // Release only after the sheet is in the seven real picker slots.
+        // Let the wheels load normally so a missing dial cannot explain the fallback.
+        for(const game of Object.keys(props))
+          await id('pick-'+game).locator('img[src*="/games/miniatures."]').waitFor({state:'attached'})
+        await id('preview-pieces').locator('img[src*="/games/display-vault."]').waitFor({state:'attached'})
+        assert.equal(await id('preview-pieces').evaluate(el=>getComputedStyle(el).opacity),'0')
+        await shot('vault-pending')
+        await stripPixels(true)
+        const failures=['games/display-vault','games/miniatures'].map(path=>
+          page.waitForResponse(r=>r.status()===503&&r.url().includes('/'+path+'.')))
+        gate.resolve()
+        report.failedPlayArt=(await Promise.all(failures)).map(r=>[new URL(r.url()).pathname,r.status()])
+        await painted('preview-symbol')
+        assert.equal(await id('preview-pieces').evaluate(el=>getComputedStyle(el).opacity),'0')
+      }
       assert.ok(report.faults.length,'expected a real blocked control request')
-      // Any control, icon or lock art that failed on screen must show its
-      // drawn fallback. The lock is actually painted here in Play.
-      const art=await page.evaluate(()=>[...document.querySelectorAll('img')].filter(i=>{
-        const src=i.getAttribute('src')||'';const r=i.getBoundingClientRect()
-        return /\/(controls|icons)\/|\/games\/locked\./.test(src)&&r.width>0&&r.height>0&&i.complete&&!i.naturalWidth
-      }).map(i=>({file:(i.getAttribute('src')||'').split('/').pop(),pending:i.parentElement?.getAttribute('data-witlands-pending')||null})))
-      report.brokenArt=art
-      assert.ok(art.some(x=>x.pending==='games/locked'))
-      assert.ok(art.every(x=>x.pending),'broken control art without fallback '+JSON.stringify(art))
+      await checkBroken()
+      if(legacy)assert.ok(report.brokenArt.some(x=>x.pending==='games/locked'))
+      // The resource must belong to the actual picker, not a prefetch or stage.
+      report.fullArt=[]
+      for(const [game,file] of Object.entries(props)){
+        const icon=id('pick-'+game).locator('img[src*="/'+file+'."]')
+        await icon.waitFor({state:'attached'})
+        await icon.evaluate(img=>img.decode())
+        assert.ok(await icon.evaluate(img=>{
+          // RN Web uses a zero-opacity decoder beside a painted background.
+          return img.naturalWidth>0&&[...img.parentElement.children].some(node=>{
+            const r=node.getBoundingClientRect()
+            return (node===img||getComputedStyle(node).backgroundImage.includes(img.src))&&
+              r.width>0&&r.height>0&&node.checkVisibility({opacityProperty:true,visibilityProperty:true})
+          })
+        }),game+' missing full art')
+        report.fullArt.push(game)
+      }
+      await shot('lock-fallback')
+      await stripPixels(false)
+      await id('pick-line').tap()
+      assert.equal(await id('pick-line').getAttribute('aria-pressed'),'true')
+      assert.equal(await id('play-title').innerText(),'One Line')
+      // Atlas still uses a network icon and the original CSS silhouette.
+      await id('tab-Hero').tap()
+      await drawn('atlas','icons/map')
+      await checkBroken()
+      assert.ok(report.brokenArt.some(x=>x.pending==='icons/map'))
+      await shot('atlas-fallback')
       await id('tab-Map').tap()
       await id('plot-7').waitFor()
     }

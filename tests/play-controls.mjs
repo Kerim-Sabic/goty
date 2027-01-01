@@ -1,13 +1,14 @@
-import assert from 'node:assert/strict'
+﻿import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium,webkit} from 'playwright'
 import {games,labels} from '../packages/game-core/words.ts'
 
+const centers=process.argv.includes('--centers')
 const before=process.argv.includes('--before')
 const url=process.env.GAME_URL??'http://127.0.0.1:'+(before?8643:8648)+'/'
 assert.match(url,/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/?$/)
 const {port,origin}=new URL(url)
-const out='.cache/quality/mesa/play-controls/'+port+(before?'/before':'/checked')
+const out=centers?'.cache/quality/cipher/play-centers/'+port:'.cache/quality/mesa/play-controls/'+port+(before?'/before':'/checked')
 await mkdir(out,{recursive:true})
 const names={nobody:'Nobody Said That',lockpick:'Lockpick',scale:'To Scale',touchdown:'Touchdown',lasso:'Lasso',line:'One Line',perfect:'Perfect',top:'Top That'}
 const links={
@@ -67,7 +68,7 @@ async function run(browser,locale,sizes){
  await p.route('**/*',route=>{
    const r=route.request(),u=new URL(r.url())
    if(u.origin!==origin)return route.abort()
-   if(r.method()==='GET'||(u.pathname==='/_play'&&r.method()==='POST'&&r.postDataJSON().op==='hello'))return route.continue()
+   if(r.method()==='GET'||(!centers&&u.pathname==='/_play'&&r.method()==='POST'&&r.postDataJSON().op==='hello'))return route.continue()
    return route.abort()
  })
  const id=k=>p.getByTestId(k),tick=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
@@ -87,7 +88,7 @@ async function run(browser,locale,sizes){
      if(await id('network-notice').isVisible())await id('network-notice').tap()
      await id(k).tap()
    }
-   await id('play-room').waitFor()
+   await id(centers?'game-strip':'play-room').waitFor()
    if(await id('network-notice').isVisible())await id('network-notice').tap()
    await p.evaluate(()=>document.fonts.ready)
    // Hosted guests retry hello every 12 s. With only hello allowed, the
@@ -109,6 +110,51 @@ async function run(browser,locale,sizes){
      },w===568)
      await p.waitForTimeout(240)
      await dismiss()
+     if(centers){
+       // Measure the transformed arrow and the title separately. Agreement
+       // with each other alone missed a whole row sitting at the top.
+       for(const [game,k,exit] of [
+         ['top','gap-entry','gap-back'],['touchdown','flight-entry','flight-back'],
+         ['lasso','workshop-start','workshop-close'],['nobody','variant'],
+         ['perfect','precision-entry','precision-exit']
+       ]){
+         await id('pick-'+game).tap()
+         const control=k==='variant'?p.getByRole('button',{name:variant,exact:true}):id(k)
+         await control.waitFor()
+         await tick()
+         const state=await p.evaluate(inspect,{game,keys:[k],variant})
+         const c=state.controls[0]
+         assert.equal(state.title,word(names[game]))
+         assert.equal(c.label,links[k]?.[lang]??variant)
+         assert.ok(c.ok,JSON.stringify(c))
+         const offsets=await control.evaluate(button=>{
+           const title=[...button.querySelectorAll('[dir=auto]')].find(n=>!n.childElementCount&&n.textContent.trim())
+           const arrow=title.parentElement.lastElementChild
+           const mid=n=>{const r=n.getBoundingClientRect();return r.top+r.height/2}
+           if(arrow===title||!arrow.getBoundingClientRect().width)throw Error('Missing arrow')
+           return [mid(title)-mid(button),mid(arrow)-mid(button)]
+         })
+         const [label,arrow]=offsets
+         state.offsets=offsets
+         row.states.push(state)
+         if(Math.max(Math.abs(label),Math.abs(arrow),Math.abs(label-arrow))>.5)
+           row.issues.push([game,label,arrow])
+         if(locale==='sr')await shot(game)
+         await touch(k)
+         if(exit){
+           await id(exit).waitFor()
+           await id(exit).tap()
+           await control.waitFor()
+         }else{
+           await tick()
+           assert.equal(await control.innerText(),word('Day stadium'))
+         }
+         await tick()
+       }
+       console.log(tag,JSON.stringify(row.states.map(s=>s.offsets)))
+       await writeFile(out+'/'+tag+'.json',JSON.stringify(row,null,2))
+       continue
+     }
      await p.evaluate(()=>{
        window.points=[]
        if(!window.measuring){
@@ -167,6 +213,7 @@ async function run(browser,locale,sizes){
      console.log(tag,row.shift,row.issues.slice(0,2))
      await writeFile(out+'/'+tag+'.json',JSON.stringify(row,null,2))
    }
+   if(centers)return
    // Finish on a phone where the practice action can be reached on both builds.
    await p.setViewportSize({width:320,height:568})
    await p.waitForTimeout(450)
@@ -194,8 +241,8 @@ async function run(browser,locale,sizes){
 for(const engine of [chromium,webkit]){
  const b=await engine.launch()
  try{
-   for(const locale of engine===chromium?['sr','en','bs','hr']:['sr','en']){
-     await run(b,locale,engine===webkit?locale==='sr'?[[320,568],[568,234]]:[[1280,800],[390,844]]:
+   for(const locale of centers?['en','sr','bs','hr']:engine===chromium?['sr','en','bs','hr']:['sr','en']){
+     await run(b,locale,centers?[[390,844],[320,568],[568,234]]:engine===webkit?locale==='sr'?[[320,568],[568,234]]:[[1280,800],[390,844]]:
        locale==='sr'||locale==='en'?matrix:[[320,568]])
      if(errors.length)break
    }
@@ -205,4 +252,5 @@ for(const engine of [chromium,webkit]){
 console.log(results.length,'profiles',results.filter(x=>x.issues.length).length,'with findings')
 assert.deepEqual(errors,[])
 assert.equal(results.length,24)
+if(centers&&before)assert.ok(results.every(row=>row.issues.length),'expected off-center legacy rows')
 if(!before)assert.equal(results.filter(x=>x.issues.length).length,0,'See profile reports in '+out)
