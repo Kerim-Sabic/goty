@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -695,7 +696,7 @@ export async function buildCalendar({
       let failed = 0
       const quickRepeats = []
       const lastSeen = new Map()
-      const digraphWords = Object.fromEntries(LOCALES.map((l) => [l, new Set()]))
+      const digraphPlays = Object.fromEntries(LOCALES.map((l) => [l, []]))
 
       for (let i = 0; i < dates.length; i++) {
         const day = dates[i]
@@ -724,7 +725,7 @@ export async function buildCalendar({
           lastSeen.set(key, i)
 
           if (guess.some((g) => g.length > 1 || ['љ', 'њ', 'џ'].includes(g))) {
-            digraphWords[locale].add(secret)
+            digraphPlays[locale].push({day, word:secret})
           }
         }
 
@@ -747,18 +748,19 @@ export async function buildCalendar({
         })
       }
       for (const locale of LOCALES) {
-        const list = [...digraphWords[locale]]
+        const plays = digraphPlays[locale]
+        const list = [...new Set(plays.map(({word}) => word))]
         if (list.length > 0) {
           addReview({
             game: 'lockpick',
             severity: 'editorial',
             category: 'digraph-check',
             locale,
-            days: [startDay],
+            days: plays.map(({day}) => day),
             promptId: null,
-            title: `Lockpick ${locale} digraph words scheduled (${list.length})`,
-            detail: `Single-dial digraph words: ${list.slice(0, 12).join(', ')}`,
-            evidence: { count: list.length, words: list.slice(0, 24) },
+            title: `Lockpick · ${list.length} distinct ${list.length===1?'word':'words'} with digraphs`,
+            detail: plays.map(({day, word}) => `${day} · ${word}`).join(', '),
+            evidence: { count: list.length, words: list.slice(0, 24), plays },
             suggestedAction: 'Spot-check spelling & keyboard input for digraph entries.',
           })
         }
@@ -1074,7 +1076,12 @@ export async function buildCalendar({
 }
 
 export function renderReviewHtml(report, initialApprovals) {
-  const bootstrapJson = escapeJsonForScript({ report, initialApprovals })
+  // Review numbers restart at one in each report. Never let a new item
+  // inherit a previous disposition just because it has the same number.
+  const queueRevision = createHash('sha256').update(JSON.stringify([
+    report.startDay, report.endDay, report.reviewItems,
+  ])).digest('hex')
+  const bootstrapJson = escapeJsonForScript({ report, initialApprovals, queueRevision })
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1192,6 +1199,9 @@ export function renderReviewHtml(report, initialApprovals) {
   .st-pend { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
   .st-err { background: var(--coral-bg); color: var(--coral); border-color: var(--coral); }
   .meta { color: var(--muted); font-size: 0.84rem; margin: 4px 0 8px; word-break: break-word; }
+  .plays { display: grid; grid-template-columns: repeat(auto-fit,minmax(155px,1fr)); gap: 6px; margin: 12px 0; }
+  .plays span { background: var(--surface-2); border-radius: 6px; padding: 6px 8px; }
+  .plays b { color: var(--ink); }
   .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
   table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.86rem; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -1286,7 +1296,11 @@ export function renderReviewHtml(report, initialApprovals) {
         <option value="reviewed">Reviewed / Closed</option>
         <option value="all">All statuses</option>
       </select>
-      <input id="qSearch" type="search" placeholder="Search prompts, QIDs, Cyrillic…" aria-label="Search review queue">
+      <input id="qSearch" type="search" placeholder="Search prompts, dates, QIDs…" aria-label="Search review queue">
+    </div>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <span class="sub" id="queueStatus" role="status">Queue marks stay in this browser and leave answer approvals unchanged.</span>
+      <button type="button" id="exportQueue">Export queue status</button>
     </div>
     <div id="queueList"></div>
   </section>
@@ -1410,7 +1424,26 @@ export function renderReviewHtml(report, initialApprovals) {
   }
 
   let ledger = loadLedger();
-  let queueDecisions = {}; // reviewId -> 'needs_followup' | 'reviewed'
+  const queueKey = 'witlands.editorial.queue.v1.' + BOOT.queueRevision;
+  const queueDecisions = Object.create(null);
+  function queueWarning(){
+    document.getElementById('queueStatus').textContent = 'Storage unavailable. Export queue status before closing this tab.';
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(queueKey) || '{}');
+    for (const {id} of REPORT.reviewItems) {
+      const mark = saved[id];
+      if (mark === 'needs_followup' || mark === 'reviewed') queueDecisions[id] = mark;
+    }
+  } catch { queueWarning(); }
+  document.getElementById('exportQueue').onclick = ()=>{
+    const entries = REPORT.reviewItems.map(({id,game,category,locale,days})=>({
+      id,game,category,locale,days,status:queueDecisions[id] || 'open'
+    }));
+    downloadJson('queue-'+REPORT.startDay+'.json',{
+      schema:'witlands.review-queue.v1',revision:BOOT.queueRevision,startDay:REPORT.startDay,endDay:REPORT.endDay,entries
+    });
+  };
   let disputeNotices = {}; // dispute.key -> { ok: boolean, text: string }
   let disputes = [];
   let rejectedDisputes = [];
@@ -1568,7 +1601,7 @@ export function renderReviewHtml(report, initialApprovals) {
       if (st === 'needs_followup' && status !== 'needs_followup') return false;
       if (st === 'reviewed' && status !== 'reviewed') return false;
       if (q) {
-        const hay = foldText(it.title + ' ' + it.detail + ' ' + (it.promptId||'') + ' ' + it.game + ' ' + it.category);
+        const hay = foldText([it.title,it.detail,it.promptId,it.game,it.category,...(it.days||[])].join(' '));
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1581,6 +1614,12 @@ export function renderReviewHtml(report, initialApprovals) {
     }
     host.innerHTML = rows.map(it=>{
       const stLabel = queueDecisions[it.id] || 'open';
+      const plays = it.category === 'digraph-check' && it.evidence?.plays;
+      const detail = plays
+        ? '<div class="meta plays">'+plays.map(p=>'<span>'+esc(p.day)+' · <b>'+esc(p.word)+'</b></span>').join('')+'</div>'
+        : '<div class="meta">'+esc(it.detail)+'</div>';
+      const days = plays ? plays.length+(plays.length===1?' appearance':' appearances') :
+        'Days: '+esc((it.days||[]).slice(0,4).join(', '))+(it.days?.length>4?' (+'+(it.days.length-4)+' more)':'');
       return '<div class="card">' +
         '<div class="row" style="justify-content:space-between;">' +
           '<div class="row">' +
@@ -1589,12 +1628,13 @@ export function renderReviewHtml(report, initialApprovals) {
           '</div>' +
           '<span class="sub">'+esc(it.game)+' · '+esc(it.locale)+' · '+esc(stLabel)+'</span>' +
         '</div>' +
-        '<div class="meta">'+esc(it.detail)+'</div>' +
+        detail +
         '<div class="row" style="justify-content:space-between;">' +
-          '<span class="sub">Days: '+esc((it.days||[]).slice(0,4).join(', '))+(it.days?.length>4?' (+'+(it.days.length-4)+' more)':'')+'</span>' +
+          '<span class="sub">'+days+'</span>' +
           '<div class="row">' +
-            '<button type="button" data-qact="followup" data-qid="'+esc(it.id)+'">Needs follow-up</button>' +
-            '<button type="button" class="mint" data-qact="reviewed" data-qid="'+esc(it.id)+'">Reviewed OK</button>' +
+            (stLabel==='open'?'':'<button type="button" data-qact="open" data-qid="'+esc(it.id)+'">Reopen</button>') +
+            (stLabel==='needs_followup'?'':'<button type="button" data-qact="followup" data-qid="'+esc(it.id)+'">Needs follow-up</button>') +
+            (stLabel==='reviewed'?'':'<button type="button" class="mint" data-qact="reviewed" data-qid="'+esc(it.id)+'">Reviewed OK</button>') +
           '</div>' +
         '</div>' +
       '</div>';
@@ -1603,26 +1643,10 @@ export function renderReviewHtml(report, initialApprovals) {
       btn.onclick = ()=>{
         const id = btn.getAttribute('data-qid');
         const act = btn.getAttribute('data-qact');
-        queueDecisions[id] = act === 'followup' ? 'needs_followup' : 'reviewed';
-        if (act === 'followup') {
-          const item = REPORT.reviewItems.find(r=>r.id===id);
-          appendEntry({
-            id: nextId(),
-            game: item.game,
-            prompt: item.promptId && ROSTER[item.promptId] ? item.promptId : 'countries',
-            locale: item.locale === 'all' ? 'en' : item.locale,
-            action: 'needs_followup',
-            text: item.title.slice(0,60),
-            folded: foldText(item.title.slice(0,60)),
-            targetQid: null,
-            effectiveFromUtc: tomorrowUtc(),
-            reviewedAt: new Date().toISOString(),
-            reviewer: 'editor',
-            source: 'editorial',
-            note: 'Flagged from review queue: ' + item.id,
-            supersedesId: null,
-          });
-        }
+        if (act === 'open') delete queueDecisions[id];
+        else queueDecisions[id] = act === 'followup' ? 'needs_followup' : 'reviewed';
+        try { localStorage.setItem(queueKey, JSON.stringify(queueDecisions)); }
+        catch { queueWarning(); }
         renderQueue();
       };
     });
@@ -1842,8 +1866,9 @@ export function renderReviewHtml(report, initialApprovals) {
     document.getElementById('themeToggle').textContent = isDark ? 'Dark mode' : 'Light mode';
   };
 
-  ['qGame','qLocale','qSev','qStatus','qSearch'].forEach(id=>{
-    document.getElementById(id).addEventListener('input', renderQueue);
+  // Rebuilding on search blur replaces the pressed element before click.
+  document.getElementById('qSearch').addEventListener('input', renderQueue);
+  ['qGame','qLocale','qSev','qStatus'].forEach(id=>{
     document.getElementById(id).addEventListener('change', renderQueue);
   });
   document.getElementById('calFilter').onchange = renderCalendar;

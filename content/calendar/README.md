@@ -13,6 +13,8 @@ Generates and audits 90 UTC daily rounds (`2026-12-31` → `2027-03-30`, `mode: 
 
 ## Regenerate
 
+The [review checks](../../docs/calendar-review.md) can build an isolated copy without replacing this schedule. Use Export queue status to keep a record of local marks. They apply to the exact set of items in the selected window. Only the separate dispute workflow records answer decisions.
+
 ```powershell
 node tools/calendar.mjs
 ```

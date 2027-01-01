@@ -19,6 +19,6 @@ The private playtest runs locally without credentials. The following checks stil
 
 ## Content and commercial use
 
-- Check the 52 editorial review items from the 90-day calendar with native speakers. Review the boundaries of curated answers. Label readership-based popularity estimates wherever results appear.
+- Use the [current calendar review](docs/calendar-review.md) to separate native language checks from design and data decisions. Review spelling, wording, curated answer boundaries, repeat cadence, estimate labels and readership freshness.
 - Verify the commercial rights for the signed-in ElevenLabs account on 31 December 2026 and reconcile [the in-game notices](docs/native-notice-review.md) with final Gradle and CocoaPods outputs and signed binaries. The web playtest includes its [package notices](licenses/web-dependencies.txt). The 184 existing sound takes used 16,020 of 100,000 authorized credits. No additional generation is needed.
 - Keep automation separate from engagement evidence. Measure voluntary second rounds, invite completion, later returns and net receipts with consent before projecting revenue.
