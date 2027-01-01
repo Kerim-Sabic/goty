@@ -44,3 +44,15 @@ node --no-warnings tests/realm-listen.mjs 8662 frostveil lanternice 8661-1798792
 Keep the glass reply and the quiet ending. On 8661 the low note nearly swallowed Previous at music 7 s. On 8662 the solo leaves a gap for it. At music 90–93 s both zoom clicks cut through the high singing tone in stereo and mono, 4.1–5.0 dB above the stereo background. Each press produced one toggle and changed the camera.
 
 Listen at **117–124 s** in the new recordings. As the music recedes, the wind and snow sounds come forward between the map and gold-guide taps. Next at music 112.5 s is audible but easy to miss under the returning solo, 3.9 dB below the background on desktop and 2.3 dB below on touch. Both Chromium profiles passed 39 timed actions, including 18 matched within 31 ms of 8661. The last puzzle interrupted the ending around music 125 s.
+
+## Sunken Crown · The Pearl Locksmith
+
+```sh
+node --no-warnings tests/realm-listen.mjs 8664 sunken-crown sunken-crown
+node --no-warnings tests/realm-listen.mjs 8665 sunken-crown tidalkeys 8664-1798794271172 --section=65
+node --no-warnings tests/realm-listen.mjs 8665 sunken-crown tidalkeys 8664-1798794271172 --section=81 --mobile
+```
+
+Keep the quiet middle. At music 46–54 s the water comes forward before the reed answers the harp. The new opening measured 1.4–1.5 LU louder over 25 s. With playback levels matched, the first two plot taps still stood out more on 8664. I could hear both zoom clicks through the high reed in stereo and mono on 8665. Showing scores at music 78 s was softer, 1.9 dB below the background.
+
+The hollow knock at **73.57 s** in the section 65 desktop recording sounds like an early tap. It also occurs without input at **53.60 s** on section 81 mobile, about 0.8 s into `sunken-crown-4` each time. The realm press at 73.73 s triggered one response. The shifted run covered the full 95–119 s echo. Hiding scores at 95.78 s nearly joined the rhythm. All three new runs passed 39 timed actions each. After the last puzzle the music resumed within 11 ms of its saved position.

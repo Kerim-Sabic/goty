@@ -35,6 +35,26 @@ python3 -B tools/mobile-archive.py .cache/phone-a .cache/phone-b .cache/unsigned
 
 The helper checks the two export directories against their reports, checks their contents against each other, then rereads every archived member. The check option also verifies the accompanying SHA-256 file. Compression can vary across zlib versions. The separate native check still needs to compare the exports against the source tree. Matching archives alone cannot establish that a program compiles in a native app.
 
+## Six island arrangements and siege rehearsal · b761e19 · 1 January 2027
+
+The [clean checkout](https://github.com/Kerim-Sabic/goty/commit/b761e19ecfa9eb1e8cf0eb918481e48a5b328f5a) passed all 922 tests with the exported mobile directory and a local PostgreSQL fixture. The clean checkout and both extracted kits passed TypeScript. Both generated iOS projects passed the original configuration checks and rejected nine deliberate changes each. Each privacy review found 13 bundled manifests among 34 local podspecs. PurchasesHybridCommon still needs resolution by CocoaPods. Android prebuild uses a template debug key. Neither platform has a signed binary.
+
+| Repeat comparison | Files | Bytes | Aggregate SHA-256 |
+| --- | ---: | ---: | --- |
+| Full LF checkout and standard source kit | 873 | 94,979,800 | `11a546d7177dcc5d049f2a0798c72440f0ebd8fe5552838ed2031da55658bd2a` |
+| Two iOS exports from the Apple kit | 872 | 86,508,228 | `a6c2815714422c254c3cdfe2c89075c7eac30eb94836d6cfc63939686a3b7e1a` |
+| Shared media | 870 | 78,640,832 | `65b339d61aaae3cbfc94597585c72428c10f5b9993caee3a2de5cc3e12f40110` |
+
+The archive checker verified both mobile packages against both source directories. The three web packages matched on this host. Portable delivery passed 729 checks against the raw export. The Windows launcher reached the first island with 14 plots. A cold Chromium run at 8 Mbps and 150 ms delay reached its first playable frame at 5,062 ms and all 14 plots at 6,651 ms. The ZIP passed all eight return scenarios including an upgrade from 4654ce7.
+
+| Local file | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Witlands-source-b761e19.zip | 83,548,222 | `b583c5de24478e80cd04a647b356a3b3afb4202f9d5c0173e96db3680f96bb06` |
+| Witlands-iOS-source-b761e19.zip | 83,548,339 | `c8f21d30ee650bc1d939713d812d61dafe604c56be66e48913d89415dd542b90` |
+| Witlands-mobile-b761e19.zip | 84,781,456 | `8a7f7c1c34bc336957cc9ea3779b032d9f806c98fad51a7b7e9c81db9348b71b` |
+| Witlands-iOS-b761e19.zip | 81,355,008 | `c9ffe168b8ccc13df98815a1978575ce6bf0dc373249afa89b5e78fcae00101f` |
+| Witlands-playtest.zip | 82,378,062 | `3f5e3065df0bc403e72f818109519110ad8000d94ff5cf1f97ff388b0ed7dd78` |
+
 ## Island controls and music · 4654ce7 · 1 January 2027
 
 [Clean commit](https://github.com/Kerim-Sabic/goty/commit/4654ce7d1ed39cb8048ee2b2e777fdf113a3022c) passed 891 tests with local PostgreSQL and the mobile export mounted. All three installations used the offline lock and passed TypeScript. Both kits had 1,248 inputs. The iOS variant left 1,245 of them untouched.

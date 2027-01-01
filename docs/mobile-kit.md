@@ -33,6 +33,10 @@ The offline packer compares the index with the commit, refuses extra eligible wo
 
 The tests compare Git's rules to the installed npm ignore parser and probe excluded credentials, proof captures, private maps and native build outputs. This checks paths. Review the content before any transfer. No hosted build, archive upload or signing took place.
 
+## Source check for b761e19
+
+The standard source package contains 1,258 inputs weighing 86,794,945 bytes before compression, from 335,174,998 bytes of tracked sources. Both packs matched. The iOS source variant kept 1,255 input files unchanged. The full checkout and both extracted kits installed 568 dependencies from the offline cache and passed TypeScript. The [export comparison](mobile-export.md) covers both mobile programs and all 870 media files.
+
 ## Source check for 4654ce7
 
 Of 321,931,256 source bytes, the standard kit selected 76,675,004 across 1,248 files. A second pack matched the first. The clean full checkout and the extracted kit produced the same 869 mobile files. The [archive comparison](mobile-export.md) covers the two repeat exports from the separate iOS kit.

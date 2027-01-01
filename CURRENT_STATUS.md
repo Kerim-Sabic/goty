@@ -1,5 +1,11 @@
 # Witlands playtest status
 
+## 1 January 2027 · A repeatable mobile candidate
+
+The [verified main build](docs/mobile-export.md) at `b761e19` passed 922 tests from a clean checkout, with both mobile programs reproduced. The browser package includes all six island arrangements and the Last volley practice. The native projects still need linking, signing and physical-device checks.
+
+[The revised utility strip](docs/island-utilities.md) and [Frostveil's Ranger and seal](docs/fjord-ranger.md) are on the development branch. The map restores focus to the action used to leave it. Two browsers verified the return from Share, a cancelled Lockpick and the crew map.
+
 ## 1 January 2027 · The last volley and the pearl locksmith
 
 [Rewind the final seconds of a siege](docs/last-volley.md) from Crew → Siege. Try a different plan against the same nine bots. No timer runs while you solve. [The Watchtower](docs/watchtower.md) compares previews in local practice. [Crew balances](docs/crew-wallet.md) show where the scout goes.
