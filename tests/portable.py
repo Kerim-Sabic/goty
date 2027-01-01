@@ -75,6 +75,8 @@ import {readFileSync as readGuide} from 'node:fs'
 assert(readGuide('PLAY.md','utf8').includes('one of '+instruments.length+' Instinct trials'))
 assert.equal(discoveryMatch('instruments','Шупељка','sr','field-2')?.qid,'wl:supeljka')
 assert.equal(discoveryMatch('instruments','Шупељка','sr','field-1'),null)
+assert.equal(discoveryMatch('workshop','multimeter','en','field-3')?.qid,'wl:multimeter')
+assert.equal(discoveryMatch('workshop','multimeter','en','field-2'),null)
 const drawing=Array.from({length:64},(_,i)=>instinctDeal(i,'easy','en','endless','range-2'))
  .flatMap(r=>r.trials).find(t=>t.kind==='circle')
 assert(drawing)

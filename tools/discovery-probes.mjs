@@ -68,15 +68,15 @@ export function measure(variant){
 if(import.meta.main){
  const args=process.argv.slice(2)
  if(args.length>1||args.length&&!['--json','--gaps'].includes(args[0]))throw Error('Use --json or --gaps')
- const reports=[undefined,'field-1','field-2'].map(measure)
+ const reports=[undefined,'field-1','field-2','field-3'].map(measure)
  if(args[0]==='--json')console.log(JSON.stringify(reports))
  else if(args[0]==='--gaps'){
-  for(const d of reports[2].diagnostics)console.log(d.prompt,d.locale,d.outcome,d.text,d.ids.join(','))
+  for(const d of reports.at(-1).diagnostics)console.log(d.prompt,d.locale,d.outcome,d.text,d.ids.join(','))
  }else{
   console.log('Synthetic guesses after excluding duplicate and contradictory labels')
   console.table(Object.fromEntries(reports.map(r=>[r.vocabulary,r.total])))
   console.log('Current regional Endless')
-  console.table(reports[2].byLocale)
-  console.log('Rows for separate review',reports[2].disputed.length,'duplicates',reports[2].duplicates.length)
+  console.table(reports.at(-1).byLocale)
+  console.log('Rows for separate review',reports.at(-1).disputed.length,'duplicates',reports.at(-1).duplicates.length)
  }
 }

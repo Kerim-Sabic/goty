@@ -41,10 +41,10 @@ export async function cloudBackup(owner:string):Promise<Backup|null>{
  if(!shapeOfBackup(data.journey))throw Error('This save needs a compatible version of Witlands.')
  return {revision,journey:data.journey as Journey}
 }
-export async function syncSave(owner:string,expected:number|null){
+export async function syncSave(owner:string,expected:number|null,reviewed:string){
  const client=backend()
  const read=()=>localStorage.getItem('witlands.journey.2')
- const reviewed=read()
+ if(!reviewed||read()!==reviewed)throw Error('Save changed. Review it again.')
  const user_id=requireAccount(owner,await userId())
  await requireSession(owner)
  const {journey,revision}=prepareUpload(expected,reviewed,read())

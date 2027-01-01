@@ -4,6 +4,7 @@ import {ScaleSequence} from './ScaleSequence'
 import {wordEdition,spacedWord} from '../packages/game-core/wordEdition'
 import {instinctScores,instruments,type Instrument} from '../packages/game-core/instinct'
 import {InstinctStudio} from './Instinct'
+import {freshField} from '../packages/game-core/fieldVariant'
 import {freshEdition,localSchedule,localScaleSchedule} from '../packages/game-core/currentPlay'
 import {spacedDiscovery,discoveryIds} from '../packages/game-core/rare'
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
@@ -866,8 +867,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      if(range==='range-2'||range==='range-1')variant=variant==='calm'?range+'-calm':range
    }
    if(id==='nobody'&&mode==='endless'&&!variant){
-     const field=!net.hello||!net.connected||offline?'field-2':net.hello.discoveryInstruments??net.hello.discoveryField
-     if(field==='field-2'||field==='field-1')variant=field
+     const field=freshField(!net.hello||!net.connected||offline?undefined:net.hello)
+     if(field)variant=field
    }
    const recent=id==='scale'&&mode==='endless'&&!variant?recentMeasures(save.history):
      id==='nobody'&&mode==='endless'?save.history.filter(h=>h.mode==='endless'&&h.game===id&&h.edition==='discovery-1')
@@ -1212,7 +1213,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='LockpickStudy'&&firstLock.current)return <LockpickStudy first={firstLock.current} draw={practiceDecks.opening} onExit={()=>go('Play')}/>
   if(page==='LassoWorkshop')return <LassoWorkshop seed={workshopSeed.current} draw={practiceDecks.workshop} onExit={()=>go('Play')}/>
   if(page==='Discovery')return <Discovery seed={discoverySeed.current} onExit={()=>go('Play')}/>
-  if(page==='Play')return <Play {...hub} nestedBack={nestedBack} restoreOptions={returnPractice.current?.options&&practiceKeyboard.current} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
+  if(page==='Play')return <Play {...hub} pipShow={freshField(!net.connected||!net.hello?undefined:net.hello)==='field-3'} nestedBack={nestedBack} restoreOptions={returnPractice.current?.options&&practiceKeyboard.current} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
       initialAlt={returnPractice.current?.alt} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v,difficulty)=>launch(id,mode,v,true,difficulty)}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>
@@ -1248,15 +1249,26 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
      }
      const result=editJourney(change)
      if(!result.ok){showWarning(result.issue);saveJourney(change)}
-    }} restore={copy=>{
+    }} device={()=>{
+    // Cloud actions start from the journey this tab shows, never from
+    // whatever another tab has stored since.
+    const now=slot.reviewed(latestJourney.current)
+    return now.ok?now:{ok:false as const,message:saveNotices[now.issue]}
+  }} restore={copy=>{
+    // A restore changes campaign progress. It cannot import a finish key
+    // or discard an unresolved confirmation on this device.
+    const shown=latestJourney.current
+    const stored=slot.replace(shown,currentState=>({...restoreBackup(putWorld(copy,current(worldOf(copy))),currentState.save.owned),
+      unconfirmed:currentState.unconfirmed,lastSettlement:currentState.lastSettlement}))
+    // Nothing is applied and the screen stays open unless the device kept it.
+    if(!stored.ok){showWarning(stored.issue);return saveNotices[stored.issue]}
     comparisonSource.current=undefined;lastPair.current=undefined;handover.current=undefined
     // When a signed-in restore beats the first inventory refresh, retain
     // only a preference. The matching account still has to verify it.
     priorChoice.current=net.user&&!net.hostedTest&&!verifiedAt.current?copy.save:undefined
-    // A restore changes campaign progress. It cannot import a finish key
-    // or discard an unresolved confirmation on this device.
-    saveJourney(currentState=>({...restoreBackup(putWorld(copy,current(worldOf(copy))),currentState.save.owned),
-      unconfirmed:currentState.unconfirmed,lastSettlement:currentState.lastSettlement}))
+    latestJourney.current=stored.value
+    // An inventory refresh queued behind this render keeps its verified rights.
+    saveJourney(v=>v===shown?stored.value:{...stored.value,save:mirrorRights(stored.value.save,v.save.owned)})
     go('Map')
   }} back={()=>go(back)}/>
   if(page==='Gifts')return <Gifts key={giftCode} {...hub} code={giftCode}/>

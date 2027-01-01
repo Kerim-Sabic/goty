@@ -71,12 +71,15 @@ export const registry: Registry = {
   nobody: {
     plugin: nobody, snapshot: true, dailyRevs: Object.freeze(['almanac-1']),
     round: dealNobody,
-    edition: DISCOVERY, editionVariants: /^field-[12]$/, spaceEndless: spacedDiscovery, editionPlugin: discovery, editionRound: dealDiscovery,
+    edition: DISCOVERY, editionVariants: /^field-[123]$/, spaceEndless: spacedDiscovery, editionPlugin: discovery, editionRound: dealDiscovery,
     editionRoster: discoveryRoster, editionMatch: discoveryMatch,
     editionAnswers: (round:NobodyRound,moves:NobodyMoves) => moves.answers.flatMap(a=>{
-      const hit=a.text===null?null:discoveryMatch(a.id,a.text,round.locale,round.variant)
+      const first=a.tries?.[0]?.text??a.text
+      const hit=first===null?null:discoveryMatch(a.id,first,round.locale,round.variant)
       return hit?[{prompt:a.id,qid:hit.qid}]:[]
     }),
+    editionFloor: m => 250 * (Array.isArray(m?.answers)?m.answers.reduce((n:number,a:any)=>
+      n+(a?.text==null?0:Array.isArray(a.tries)?Math.max(1,Math.min(3,a.tries.length)):1),0):0),
     floor: m => 250 * (Array.isArray(m?.answers) ? m.answers.filter((a: any) => a?.text != null).length : 0),
     answers: (round: NobodyRound, moves: NobodyMoves) => moves.answers.flatMap(a => {
       const hit = a.text === null ? null : matchNobody(a.id, a.text, round.locale, round.day)

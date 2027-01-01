@@ -15,8 +15,8 @@ Keep the edition and the optional vocabulary variant from the ticket. A field na
 
 | Record | Prompt | Other fields |
 |---|---|---|
-| Device | `instruments` | `edition: "discovery-1"` and, for regional Endless, `variant: "field-1"` or `"field-2"` |
-| Finished-day export | `d1.instruments`, `d1.field-1.instruments` or `d1.field-2.instruments` | No separate edition or variant |
+| Device | `instruments` | `edition: "discovery-1"` and, for regional Endless, `variant: "field-1"`, `"field-2"` or `"field-3"` |
+| Finished-day export | `d1.instruments`, `d1.field-1.instruments`, `d1.field-2.instruments` or `d1.field-3.instruments` | No separate edition or variant |
 
 Both shapes include the text, locale and time. Omit identities and account data. The existing SQL export includes the prefix in the prompt. Mixed encodings, unsupported variants and unstamped legacy rows never select a new vocabulary by guesswork. Older reports written before the variant was recorded cannot tell us which regional list a player saw. They retain their original base interpretation. The legacy calendar editor skips Discovery reports.
 

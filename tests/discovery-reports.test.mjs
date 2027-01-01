@@ -29,24 +29,29 @@ await onEachStore(test,it=>{
   const symbol={...enabled,prompt:'elements',text:'no'}
   assert.equal((await ask(symbol)).report.status,'pending')
   assert.equal((await ask({...symbol,text:'No'})).reason,'Already accepted')
-  for(const bad of [{variant:'field-3'},{variant:'field-2',edition:undefined},{variant:null},
+  for(const bad of [{variant:'field-4'},{variant:'field-2',edition:undefined},{variant:null},
     {variant:'field-2.xx'},{variant:2},{prompt:'field-2.instruments'},{prompt:'d1.instruments'}]){
    assert.equal((await ask({...base,...bad})).error,'bad_request')
   }
+  const local={...base,prompt:'workshop',variant:'field-3'}
+  assert.equal((await ask({...local,text:'multimeter'})).reason,'Already accepted')
+  const pending=await ask({...local,text:'Waiting for review'})
+  assert.equal(pending.report.variant,'field-3')
   const list=(await ask({op:'reports.mine'})).reports
-  assert.equal(list.length,4)
-  for(const r of [first,previous,left])assert.deepEqual(list.find(x=>x.id===r.report.id),r.report)
+  assert.equal(list.length,5)
+  for(const r of [first,previous,left,pending])assert.deepEqual(list.find(x=>x.id===r.report.id),r.report)
   assert.deepEqual((await s.as(u.bob)({op:'reports.mine'})).reports,[])
   const records=await s.store.reports(u.ann)
   assert.deepEqual(records.map(r=>r.prompt).sort(),['d1.field-1.instruments','d1.field-2.elements',
-    'd1.field-2.instruments','d1.instruments'])
+    'd1.field-2.instruments','d1.field-3.workshop','d1.instruments'])
   if(s.sql){
    const rows=await s.sql.rpc('play_disputes',{day:first.report.day})
-   assert.equal(rows.length,4)
+   assert.equal(rows.length,5)
    assert(rows.every(r=>Object.keys(r).sort().join(',')==='locale,prompt,text,time'))
    const review=reviewDisputes(rows)
    assert.equal(review.find(x=>x.prompt==='elements').reason,'confirmation-only')
    assert.equal(review.filter(x=>x.variant==='field-2').length,2)
+   assert.equal(review.find(x=>x.variant==='field-3').prompt,'workshop')
    assert.equal(review.find(x=>x.variant==='field-1').reason,'unlisted')
   }
   assert.deepEqual(s.errors,[])

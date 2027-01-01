@@ -1,0 +1,13 @@
+[
+  {"id":"workshop","qid":"wl:pliers","aliases":["klješta"],"forms":["klještima"]},
+  {"id":"workshop","qid":"wl:hand_plane","aliases":["rende"],"forms":["rendetom","blanju"]},
+  {"id":"workshop","qid":"wl:angle_grinder","aliases":["flex"],"forms":["fleksom","fleksericu"]},
+  {"id":"workshop","qid":"wl:welder","aliases":["uređaj za varenje"],"forms":["aparati za varenje","aparati za zavarivanje"]},
+  {"id":"workshop","qid":"wl:file","aliases":["turpija za drvo"],"forms":["turpije za drvo","turpiju za drvo"]},
+  {"id":"bicycle","qid":"wl:spoke","aliases":["špica","špic"],"forms":["špice","špicevi","žbicu"]},
+  {"id":"bicycle","qid":"wl:kickstand","aliases":["nogar","nogar za bicikl"],"forms":["nogari","nogaru"]},
+  {"id":"traffic_signs","qid":"wl:road_narrows","aliases":["narrow road","road narrowing","sužavanje puta","sužavanje ceste"],"forms":["suženja puta","suženja ceste"]},
+  {"id":"traffic_signs","qid":"wl:children","aliases":["school"],"forms":["škole"]},
+  {"id":"traffic_signs","qid":"wl:traffic_signals_ahead","aliases":["traffic lights","traffic signals","semafor"],"forms":["semafori","semafora"]},
+  {"id":"stadium","qid":"wl:centre_circle","aliases":["centarski krug","krug sredine terena"],"forms":["centarskog kruga","centralnog kruga","središnjeg kruga"]}
+]

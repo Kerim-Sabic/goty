@@ -55,7 +55,8 @@ export function retryMoves(r:Finished):unknown{
  // No generated word, label or solution is written to the journal.
  if(r.ticket.id==='lasso')return {pulls:r.moves.pulls,board:lassoBoard(r.round)}
  if(r.ticket.id!=='nobody')return r.moves
- const answers=(r.moves as NobodyMoves).answers.map(({id,text,ms},i)=>({
+ const answers=(r.moves as NobodyMoves).answers.map(({id,text,ms,tries},i)=>({
+   ...(tries?{tries:tries.map(a=>({text:nobodyResult(r.round,i,a.text)?.pick?.name??null,ms:a.ms}))}:{}),
    id,ms,text:nobodyResult(r.round,i,text)?.pick?.name??null,
  }))
  return {answers}

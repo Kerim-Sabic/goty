@@ -1092,6 +1092,7 @@ export function createEngine(o: EngineOptions) {
       ...(casualOffer.length ? {editions: casualOffer} : {}),
       ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('field-1') ? {discoveryField:'field-1' as const} : {}),
       ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('field-2') ? {discoveryInstruments:'field-2' as const} : {}),
+      ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('field-3') ? {discoveryLocal:'field-3' as const} : {}),
       ...(casualOffer.includes('instinct-1') && registry.perfect?.editionVariants?.test('range-1') ? {instinctRange:'range-1' as const} : {}),
       ...(casualOffer.includes('instinct-1') && registry.perfect?.editionVariants?.test('range-2') ? {instinctDraw:'range-2' as const} : {}),
       ...(rankedEditions.length ? {editionSchedule: rankedEditions} : {}),

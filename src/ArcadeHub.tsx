@@ -1,5 +1,6 @@
+import {showCopy} from './showCopy'
 import {DiscoveryRun,findThree} from './NobodyEncore'
-import {discoveryResult} from '../packages/game-core/rare'
+import {discoveryRecap} from '../packages/game-core/rare'
 import {ArcadeChoices} from './ArcadeChoices'
 import {atlasPlace,isAtlasRound} from '../packages/game-core/atlasEdition'
 import {instruments} from '../packages/game-core/instinct'
@@ -60,7 +61,7 @@ function Swap(){
 
 // Size the diorama from the space left by the translated title and rule.
 // The arrows keep their full targets even when a rule takes a third line.
-function GamePreview({game,world,edge,portrait,interruption}:{game:GameId,world:number,portrait?:number,interruption?:React.ReactNode,edge:(d:number)=>React.ReactNode}){
+function GamePreview({game,world,edge,portrait,interruption,host}:{host?:boolean,game:GameId,world:number,portrait?:number,interruption?:React.ReactNode,edge:(d:number)=>React.ReactNode}){
  // Keep the container flexible even when the art reaches its width limit.
  const [size,setSize]=useState(0)
  return <View testID="play-preview" style={{...spread,flex:1,
@@ -70,14 +71,14 @@ function GamePreview({game,world,edge,portrait,interruption}:{game:GameId,world:
  }}>
    {edge(-1)}
    <View style={{...fill,...center,paddingBottom:5,opacity:interruption?.32:1}} pointerEvents="none">
-     {size>0&&<ArcadeDisplay game={game} size={size} world={world}/>}
+     {size>0&&(host?<Pic name="grandstand/host" size={size} fit="cover" style={{height:size*.85,borderRadius:size*.2}}/>:<ArcadeDisplay game={game} size={size} world={world}/>)}
    </View>
    {interruption&&<View pointerEvents="box-none" style={{...fill,...center,left:47,right:47}}>{interruption}</View>}
    {edge(1)}
  </View>
 }
 
-export function Play({save,set,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt,interruption,nestedBack,restoreOptions}:Hub&{nestedBack?:React.MutableRefObject<(()=>void)|undefined>,restoreOptions?:boolean,interruption?:React.ReactNode,practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
+export function Play({pipShow,save,set,go,launch,initial,live,status,friends,resume,practice,returning,initialAlt,interruption,nestedBack,restoreOptions}:Hub&{pipShow?:boolean,nestedBack?:React.MutableRefObject<(()=>void)|undefined>,restoreOptions?:boolean,interruption?:React.ReactNode,practice:(route:string,alt?:boolean)=>void,returning:boolean,initialAlt?:boolean,resume?:()=>void,friends?:(id:GameId)=>void,status?:import('../server/contract').Answers['daily.status'],launch:Launch,initial:GameId,live?:boolean}){
  const [chosen,pick]=useState(initial)
  const [catalogue,browse]=useState(!!restoreOptions)
  useLayoutEffect(()=>{
@@ -161,7 +162,9 @@ export function Play({save,set,go,launch,initial,live,status,friends,resume,prac
  const recovery=resume&&<Tap testID="resume-finish" face="blue" label="Check last round" onPress={resume} style={{...center,minHeight:48}}>
        <T color={accent} size={17}>Check last round</T>
      </Tap>
- const instruction=chosen==='perfect'?instinctRule(save.locale,mode==='daily'&&!done||mode==='war'):mode==='endless'&&chosen==='lockpick'&&alt?'Open four locks in nine turns.':rule[chosen]
+ const show=pipShow&&chosen==='nobody'&&mode==='endless'
+ const versionName=show&&!alt?showCopy[save.locale].three:translate(save.locale,alt?'Day stadium':'Night stadium')
+ const instruction=show&&!alt?showCopy[save.locale].start:chosen==='perfect'?instinctRule(save.locale,mode==='daily'&&!done||mode==='war'):mode==='endless'&&chosen==='lockpick'&&alt?'Open four locks in nine turns.':rule[chosen]
  // Keep one- and two-line instructions on a shared baseline across the picker.
  const lineHeight=wide?h<280?19:23:compact?large?22:19:large?25:21
  const picks=<ScrollView horizontal ref={strip} scrollEnabled={overflow} showsHorizontalScrollIndicator={false}
@@ -254,10 +257,10 @@ export function Play({save,set,go,launch,initial,live,status,friends,resume,prac
             style={{...center,flex:1,minHeight:44}}>
          <View style={{...row,gap:6}}><T verbatim size={compact?15:17} color={accent}>{opening}</T><More/></View>
        </Tap>
-     </View>:mode==='endless'&&chosen==='nobody'?<Tap feedback="toggle" label="Switch variant" hint={translate(save.locale,alt?'Day stadium':'Night stadium')}
+     </View>:mode==='endless'&&chosen==='nobody'?<Tap feedback="toggle" label="Switch variant" hint={versionName}
        onPress={()=>choose(!alt)} style={{...practiceStrip,minHeight:44,gap:7}}>
        <View style={{...row,gap:7,minHeight:44,justifyContent:'center'}}>
-        <T color={ivory} size={compact?15:17}>{alt?'Day stadium':'Night stadium'}</T><Swap/>
+        <T verbatim color={ivory} size={compact?15:17}>{versionName}</T><Swap/>
       </View>
      </Tap>:<View style={{...center,minHeight:44}}>
       <T style={wide?{lineHeight:20}:undefined} testID="mode-description" color={done?accent:slate} size={15}>{done?(used<0?today?.state==='done'?'Daily ended':'Daily started today':'Daily score  '+used+' / 100'):mode==='endless'?'Unlimited rounds':mode==='daily'?'One play today · same round for everyone':mode==='duel'?live?'Race live or send a round.':'Give a friend the same round to beat.':'Play for territory on the map.'}</T>
@@ -273,7 +276,7 @@ export function Play({save,set,go,launch,initial,live,status,friends,resume,prac
      <View style={{flex:1,flexDirection:'row'}}>
        <View style={{flex:1,justifyContent:'space-evenly',paddingHorizontal:4,paddingVertical:3}}>
          <View testID="play-title">{options}</View>
-         {resume?recovery:<GamePreview game={chosen} world={save.world} interruption={interruption} edge={edge}/>}
+         {resume?recovery:<GamePreview host={show&&!alt} game={chosen} world={save.world} interruption={interruption} edge={edge}/>}
          {resume&&interruption?interruption:<View style={{...center,minHeight:lineHeight*(w<655&&large?3:2)}}><T testID="play-rule" color={ivory} size={h<280?15:17} style={{lineHeight,textShadowColor:ink,textShadowRadius:4}}>{instruction}</T></View>}
        </View>
        <View style={{width:panel,paddingHorizontal:h<280?6:12,justifyContent:'space-evenly',backgroundColor:'#101E39F5'}}>
@@ -294,7 +297,7 @@ export function Play({save,set,go,launch,initial,live,status,friends,resume,prac
    </View>
    <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'space-evenly',paddingHorizontal:10,gap:compact?1:short?3:6,paddingBottom:5}}>
      {recovery}
-     <GamePreview game={chosen} world={save.world} interruption={interruption} edge={edge} portrait={w}/>
+     <GamePreview host={show&&!alt} game={chosen} world={save.world} interruption={interruption} edge={edge} portrait={w}/>
      <View style={{...center,gap:compact?2:5}}>
       <T testID="play-title" title size={chosen==='nobody'?Math.min(35,w*(large?.078:.085)):compact?28:36} color={ivory} style={{lineHeight:compact?large?40:35:large?51:44,textShadowColor:navy,textShadowRadius:5}}>{chosen==='perfect'?'Instinct':titles[chosen]}</T>
       {!compact&&(tip?<T testID="variety-tip" verbatim size={15} color={accent}>{tip.label}</T>:
@@ -321,7 +324,7 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
  // The server receipt is already final by the time Results is mounted.
  const deeper=ticket.id==='nobody'&&ticket.edition==='discovery-1'&&ticket.mode==='endless'&&ticket.kind==='endless'&&
   ticket.key&&!ticket.challenge&&!ticket.archive&&!ticket.visit&&result.round?.ids?.length===1&&result.moves?.answers?.length===1
-   ?discoveryResult(result.round,0,result.moves.answers[0].text):null
+   ?discoveryRecap(result.round,result.moves.answers[0]):null
  const [visit,setVisit]=useState<'active'|'returned'>()
  const restore=useRef(false)
  useLayoutEffect(()=>{
@@ -442,7 +445,7 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
      {!tray&&total}
     </View>
    {!tray&&prizes}
-     {ticket.id==='nobody'&&ticket.challenge&&<T size={15} color={slate}>This challenge uses estimated hands.</T>}
+     {ticket.id==='nobody'&&ticket.challenge&&<T testID="nobody-result-basis" size={15} color={slate}>{ticket.edition==='discovery-1'?showCopy[ticket.locale].estimate:'This challenge uses estimated hands.'}</T>}
    </View>
  const retryLabel=plotAction==='retry'?'Retry plot':ticket.archive?'Witlands Plus':plotAction==='endless'||ticket.mode==='daily'?'Play endless':'Play again'
  const backLabel=ticket.visit?'Back to island':pick?'Pick a hero':'Back to map'

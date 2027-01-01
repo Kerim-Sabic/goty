@@ -96,6 +96,6 @@ test('field-2 exposes the reviewed overlay in the ordinary matcher without chang
  }
  const request={seed:0,locale:'hr',difficulty:'easy',mode:'endless',variant:'field-2'}
  assert.equal(dealDiscovery(request).variant,'field-2')
- assert.throws(()=>dealDiscovery({...request,variant:'field-3'}))
+ assert.throws(()=>dealDiscovery({...request,variant:'field-4'}))
  for(const mode of ['war','daily','duel'])assert.throws(()=>dealDiscovery({...request,mode}))
 })

@@ -37,13 +37,14 @@ export type NobodySnapshot=Readonly<{
 export type NobodyObservation={participant:string,locale:Locale,prompt:string,qid:string,atMs:number}
 export type NobodyRound=Readonly<{
   seed:number,difficulty:Difficulty,mode:Mode,locale:Locale,version:string
-  ids:readonly string[],snapshot?:NobodySnapshot,day?:string,variant?:'field-1'|'field-2'
+  ids:readonly string[],snapshot?:NobodySnapshot,day?:string,variant?:import('./fieldVariant.ts').FieldVariant
 }>
-export type NobodyMove={id:string,text:string|null,ms:number}
+export type NobodyTry={text:string,ms:number}
+export type NobodyMove={id:string,text:string|null,ms:number,tries?:NobodyTry[]}
 export type NobodyMoves={answers:NobodyMove[]}
 type Input=RoundInput<NobodyRound,NobodyMoves>
 export type NobodyPick={qid:string,name:string,hands:number}
-export type NobodyResult={pick:NobodyPick|null,missed:NobodyPick[],score:number,corrected:boolean,sample:number}
+export type NobodyResult={tried?:NobodyPick[],pick:NobodyPick|null,missed:NobodyPick[],score:number,corrected:boolean,sample:number}
 
 const serbian:Record<string,string>={}
 const latin='a b v g d đ e ž z i j k l lj m n nj o p r s t ć u f h c č dž š'.split(' ')

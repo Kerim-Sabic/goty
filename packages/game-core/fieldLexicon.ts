@@ -1,15 +1,18 @@
+import cookware from '../../content/nobody/discovery/cookware.json' with {type:'json'}
 import instruments from '../../content/nobody/discovery/instrumentarium.json' with {type:'json'}
 import phrases from '../../content/nobody/discovery/phrases.json' with {type:'json'}
 import trades from '../../content/nobody/discovery/trades.json' with {type:'json'}
 import basins from '../../content/nobody/discovery/basins.json' with {type:'json'}
 import {answerKey,type Category,type Entity} from './answerKnowledge.ts'
 
-export const FIELD='field-1'
-export const FIELD_MUSIC='field-2'
-export type FieldVariant=typeof FIELD|typeof FIELD_MUSIC
-export function isField(value:unknown):value is FieldVariant{
- return value===FIELD||value===FIELD_MUSIC
-}
+import herbarium from '../../content/nobody/discovery/herbarium.json' with {type:'json'}
+import gardenTerms from '../../content/nobody/discovery/herbarium-terms.json' with {type:'json'}
+import waters from '../../content/nobody/discovery/waters.json' with {type:'json'}
+import waterTerms from '../../content/nobody/discovery/waters-terms.json' with {type:'json'}
+import streets from '../../content/nobody/discovery/streets.json' with {type:'json'}
+import streetTerms from '../../content/nobody/discovery/streets-terms.json' with {type:'json'}
+import {FIELD,FIELD_LOCAL,type FieldVariant} from './fieldVariant.ts'
+export {FIELD,FIELD_MUSIC,FIELD_LOCAL,isField,type FieldVariant} from './fieldVariant.ts'
 
 // A narrower concept can be scored under a reviewed parent after consent.
 // A parent is never inferred from spelling or from another prompt's roster.
@@ -77,12 +80,14 @@ const regional:{id:string,qid:string,aliases:string[],forms?:string[]}[]=[
 // cannot mutate the old edition, the Daily calendar or any other theme.
 export function fieldCatalog(base:ReadonlyMap<string,Category>,version:FieldVariant=FIELD){
  const next=new Map(base)
- for(const {id,answers} of [...basins,...trades,...(version===FIELD_MUSIC?instruments:[])]){
+ const additions=version===FIELD_LOCAL?[...streets,...waters,...herbarium,{id:'kitchen',answers:cookware}]:[]
+ for(const {id,answers} of [...basins,...trades,...(version!==FIELD?instruments:[]),...additions]){
    const c=next.get(id)!
-   const added=answers as Entity[]
+   // A non-avian dinosaur once laid eggs. The live question asks what can do so now.
+   const added=(answers as Entity[]).filter(a=>id!=='egg_layers'||a.qid!=='wl:dinosaur')
    next.set(id,{...c,answers:[...c.answers,...added],source:[...new Set([...c.source,...added.flatMap(a=>a.source??[])])]})
  }
- for(const row of [...phrases,...regional]){
+ for(const row of [...phrases,...regional,...(version===FIELD_LOCAL?[...streetTerms,...waterTerms,...gardenTerms]:[])]){
    const c=next.get(row.id)!
    const found=c.answers.find(a=>a.qid===row.qid)
    if(!found)throw new RangeError('Missing term '+row.qid)

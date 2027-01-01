@@ -1,4 +1,6 @@
-import {type FieldVariant,isField,fieldCatalog,avoidOffer,parentOf} from './fieldLexicon.ts'
+import {recallRating} from './recallRatings.ts'
+import {prizeReading} from './awardNames.ts'
+import {FIELD_LOCAL,type FieldVariant,isField,fieldCatalog,avoidOffer,parentOf} from './fieldLexicon.ts'
 import {supplement} from './discoverySupplement.ts'
 import challenge from '../../content/nobody/discovery/challenge.json' with {type:'json'}
 import outdoors from '../../content/nobody/discovery/outdoors.json' with {type:'json'}
@@ -11,7 +13,7 @@ import {type Category,type Entity,type Names,recognize,knownWords} from './answe
 import {almanacCards,createAlmanac} from './almanac.ts'
 import {almanacExamples} from './almanacExamples.ts'
 import {clamp,dailySeed,points,seedFor,shuffle,utcDate,type Difficulty,type Locale,type Mode,type Plugin,type RoundInput} from './common.ts'
-import {PROMPT_MS,type NobodyRound,type NobodyResult,type NobodyMoves,type NobodySnapshot} from './nobody.ts'
+import {PROMPT_MS,type NobodyRound,type NobodyResult,type NobodyTry,type NobodyMove,type NobodyMoves,type NobodySnapshot} from './nobody.ts'
 import type {NobodyResolution} from './nobodyForms.ts'
 
 export const DISCOVERY='discovery-1'
@@ -76,7 +78,8 @@ export function decide(id:string,text:string,locale:Locale,variant?:string|null)
  if(!p)return {kind:'invalid',options:[],confidence:'none'} as const
  if(!isField(variant))return recognize(p,text,locale,words??=knownWords(discoveryCatalog))
  const cache=editionField(variant)
- const verdict=recognize(p,text,locale,cache.words??=knownWords([...cache.categories.values()]))
+ const raw=recognize(p,text,locale,cache.words??=knownWords([...cache.categories.values()]))
+ const verdict=variant===FIELD_LOCAL?prizeReading(cache.categories,p,text,raw):raw
  if(verdict.confidence==='suggest'&&avoidOffer(text))return {kind:'unlisted',options:[],confidence:'none'} as const
  // Case-folded symbols are fine candidates but can also be everyday words.
  // Accept the official symbol directly. Otherwise ask for its full name.
@@ -95,6 +98,10 @@ export function discoveryOffer(id:string,text:string,locale:Locale,variant?:stri
    const parent=parentOf(id,text)
    const a=parent&&category(id,variant)?.answers.find(x=>x.qid===parent)
    if(a)return {kind:'form',options:[{qid:a.qid,name:a[locale],typed:text,relation:'narrower'}]}
+ }
+ if(found.kind==='ambiguous'&&found.confidence==='suggest'&&found.options.length===2){
+   const [a,b]=found.options
+   return {kind:'choose',options:[{qid:a.qid,name:a[locale],typed:text},{qid:b.qid,name:b[locale],typed:text}]}
  }
  if(found.confidence==='suggest'&&found.options.length===1){
    const a=found.options[0]
@@ -161,7 +168,7 @@ export function dealDiscovery(d:Deal,snapshot?:NobodySnapshot):NobodyRound{
 export const PRIOR_ANSWERS=120
 // Wikipedia visibility is weak evidence of spontaneous recall. Shrink
 // per-answer choices toward one uniform draw. Never display survey percentages.
-export function discoveryPoints(x:Entity,locale:Locale,n:number,same:number,total:number){
+export function discoveryPoints(x:Entity,locale:Locale,n:number,same:number,total:number,recall?:number){
  const tier=x.regional?.[locale]??x.familiarity
  const familiarity=tier==null?.5:clamp((tier-1)/2,0,1)
  const visibility=x.prior?.[locale]??.5
@@ -169,13 +176,20 @@ export function discoveryPoints(x:Entity,locale:Locale,n:number,same:number,tota
  const baseline=.5+weight*Math.min(1,n/28)
  const ratio=(same*n+PRIOR_ANSWERS)/(total+PRIOR_ANSWERS)
  const adjusted=baseline+Math.min(1,total/40)*.21*Math.log2(ratio)
+ if(recall!==undefined){
+   // A page popular for unrelated reasons cannot reverse adjacent editorial
+   // bands. Actual frozen first choices can, once enough have accumulated.
+   const estimate=64+(4-recall)*10-8*(visibility-.5)
+   return points(clamp(estimate-76*(adjusted-baseline),30,99))
+ }
  return points(clamp(68-76*(adjusted-.5),30,99))
 }
 export function discoveryPanel(r:NobodyRound,index:number){
  const id=r.ids[index],c=category(id,r.variant)!
  const counts=r.snapshot?.counts[id]??{}
  const sample=Object.values(counts).reduce((sum,v)=>sum+v,0)
- const picks=c.answers.map(x=>({qid:x.qid,name:x[r.locale],hands:100-discoveryPoints(x,r.locale,c.answers.length,counts[x.qid]??0,sample)}))
+ const picks=c.answers.map(x=>({qid:x.qid,name:x[r.locale],hands:100-discoveryPoints(x,r.locale,c.answers.length,counts[x.qid]??0,sample,
+   r.variant===FIELD_LOCAL?recallRating(id,x.qid,r.locale):undefined)}))
  picks.sort((a,b)=>a.hands-b.hands)
  return {question:c.question[r.locale],picks,sample}
 }
@@ -189,6 +203,37 @@ export function discoveryResult(r:NobodyRound,index:number,text:string|null):Nob
  const missed=almanacExamples(String(r.seed),id,picks,pick)
  return {pick,missed,score:pick?100-pick.hands:0,sample,corrected:false}
 }
+// Only the unranked local vocabulary offers up to two more calls. Keep the
+// winning call in the normal summary for archives, bind every call to this
+// question, and count the first one only for future familiarity evidence.
+export function weighTries(round:NobodyRound,tries:readonly NobodyTry[]){
+ if(round.variant!==FIELD_LOCAL||round.version!==DISCOVERY||round.mode!=='endless'||
+    round.ids.length!==1||!Array.isArray(tries)||!tries.length||tries.length>3)return null
+ const seen=new Set<string>()
+ let elapsed=0,best=0
+ const hits:NobodyResult[]=[]
+ for(const trial of tries){
+   if(!trial||typeof trial.text!=='string'||!validInt(trial.ms)||trial.ms>=PROMPT_MS)return null
+   const hit=discoveryResult(round,0,trial.text)
+   if(!hit?.pick||seen.has(hit.pick.qid))return null
+   seen.add(hit.pick.qid)
+   if(hits.length&&hit.score>hits[best].score)best=hits.length
+   hits.push(hit)
+   elapsed+=trial.ms
+ }
+ const tried=hits.map(x=>x.pick!)
+ const result={...hits[best],tried}
+ const choices=discoveryPanel(round,0).picks.filter(p=>!seen.has(p.qid))
+ if(tries.length>1)result.missed=almanacExamples(String(round.seed),round.ids[0],choices,null)
+ const move:NobodyMove={id:round.ids[0],text:tries[best].text,ms:tries[best].ms}
+ if(tries.length>1)move.tries=tries.map(({ms,text})=>({ms,text}))
+ return {move,result,best,elapsed,canBeat:tries.length<3&&choices.some(p=>p.hands<result.pick!.hands)}
+}
+
+export function discoveryRecap(round:NobodyRound,move:NobodyMove){
+ return move.tries?weighTries(round,move.tries)?.result:discoveryResult(round,0,move.text)
+}
+
 type Input=RoundInput<NobodyRound,NobodyMoves>
 function evaluate(input:Input){
  try{
@@ -202,7 +247,12 @@ function evaluate(input:Input){
     if(expected.ids[i]!==r.ids[i]||m.id!==r.ids[i]||!validInt(m.ms)||m.ms>PROMPT_MS||m.text!==null&&m.ms>=PROMPT_MS)return null
     const hit=discoveryResult(expected,i,m.text)
     if(!hit)return null
-    time+=m.ms
+    if(m.tries!==undefined){
+      if(!Array.isArray(m.tries)||m.tries.length<2)return null
+      const run=weighTries(expected,m.tries)
+      if(!run||run.result.pick?.qid!==hit.pick?.qid||run.move.ms!==m.ms)return null
+      time+=run.elapsed
+    }else time+=m.ms
     total+=hit.score
   }
   return time<=elapsedMs?points(total/moves.answers.length):null

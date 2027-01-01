@@ -1,6 +1,6 @@
 # Nobody Said That · Regional answers
 
-Try **Play → Nobody Said That → Endless**. Fresh guest play and hosts advertising `hello.discoveryInstruments` use the `field-2` variant of `discovery-1`. Hosts advertising only `hello.discoveryField` still use `field-1`. The same choice is kept through the reveal, Find three, replay and settlement. This does not change a past result, the shared Daily, duels, War, raids or older tickets.
+Try **Play → Nobody Said That → Endless**. Fresh guest play and hosts advertising `hello.discoveryLocal` use `field-3` of `discovery-1`. Earlier hosts offering `hello.discoveryInstruments` use `field-2`. Hosts advertising only `hello.discoveryField` still use `field-1`. The same choice is kept through the reveal, Find three, replay and settlement. This does not change a past result, the shared Daily, duels, War, raids or older tickets.
 
 ## What a player can say
 
@@ -12,13 +12,20 @@ Try **Play → Nobody Said That → Endless**. Fresh guest play and hosts advert
 | Balkan rivers | Ibar, Ибар, Timok, Zeta | The river has its own identity. The geographical limits are in the [selection notes](../content/nobody/discovery/basins.md). |
 | Measuring occupations | pharmacist | The inventory includes jobs that use measuring instruments in routine work. |
 | Musical instruments | bisernica | The game asks whether to count this as a tamburica. The player may decline and keep trying. |
+| Workshop | multimeter, multimetrom, мултиметар | The same meter scores once in all four languages. |
+| Physics laureates | Смит, Шмит | The first names Smith. The second names Schmidt. |
+| Chemistry laureates | Smith, Smit, Смит | Choose George or Michael. Only the chosen full name is sent. |
 | Elements | no, No | The lowercase word needs confirmation. The standard symbol counts directly for nobelium. |
 
 A registered spelling, regional synonym or inflected form points to the same answer identity. The matcher retains the current prompt throughout resolution. It checks narrower terms against a reviewed parent relationship. The screen offers that parent explicitly. Only the confirmed name can earn its score. A related concept cannot claim a separate rarity bonus. For example, a saxophone subtype cannot qualify as a string instrument. Drum kit and drum set are excluded from the folk instrument prompt.
 
 The [phrases](../content/nobody/discovery/phrases.md) supplement adds 140 prompt-specific readings. The [mountain and river](../content/nobody/discovery/basins.md) and [culinary and occupational](../content/nobody/discovery/trades.md) lists add 87 memberships. This first set has 3,732 answer memberships across 66 prompts. The [instrument supplement](../content/nobody/discovery/instrumentarium.md) adds 13 instruments in 25 eligible combinations, giving 3,757 memberships. The current instrument prompt accepts 85 answers. Strings accepts 39 and Balkan folk instruments accepts 35. The prompt can accept a qanun or lyre by name. A player who means a mountain dulcimer can give the qualified name. The original edition keeps 3,645. Those counts include an answer in each category where it is eligible.
 
-Each additional member carries sources. [Field relationships](../packages/game-core/fieldLexicon.ts) cite their evidence alongside the terms, including the [school's tambura classes](https://www.usbm.hr/index.php/programi/glazbeno-obrazovanje/tambure), [Yamaha's saxophones](https://www.yamaha.com/en/musical_instrument_guide/saxophone/structure/structure002.html) and [cookware guide](https://learn.surlatable.com/chefs-oven-vs-dutch-oven-whats-the-difference/). Ordinary recognition makes no network calls.
+Field 3 adds 101 memberships across eleven prompts, giving 3,858 total. [Kitchen tools](../content/nobody/discovery/cookware.json) include salt shakers, tea infusers, springform pans and cherry pitters. See [streets and workshops](../content/nobody/discovery/streets.md), [waters and bread](../content/nobody/discovery/waters.md) and [garden and trees](../content/nobody/discovery/herbarium.md). An animal must be capable of laying eggs today. The draft dinosaur row stays out. Shark qualifies because some species lay eggs. See [the Natural History Museum](https://www.nhm.ac.uk/discover/do-sharks-lay-eggs.html).
+
+The [name check](../packages/game-core/awardNames.ts) preserves the difference between С and Ш in reviewed names. For a shared surname the player chooses a full name or edits the entry. An inferred name ending can prompt confirmation or block a misleading correction. Only a verified answer scores. Historical scoring stays fixed. A current client can ask which full name to send on an older ticket when both are valid under that ticket. See [the Nobel Prize record for Michael Smith](https://data.nobelprize.org/resource/laureate/279) and [the 2018 chemistry announcement](https://www.nobelprize.org/uploads/2018/09/SpeakersManuscript_Chemistry_2018.pdf).
+
+[Eighteen short discoveries](../content/nobody/discovery/local-notes.md) follow specific answers in all four languages. A player who names a shark gets a note about which sharks actually lay eggs. Each additional member carries sources. [Field relationships](../packages/game-core/fieldLexicon.ts) cite their evidence alongside the terms, including the [school's tambura classes](https://www.usbm.hr/index.php/programi/glazbeno-obrazovanje/tambure), [Yamaha's saxophones](https://www.yamaha.com/en/musical_instrument_guide/saxophone/structure/structure002.html) and [cookware guide](https://learn.surlatable.com/chefs-oven-vs-dutch-oven-whats-the-difference/). Ordinary recognition makes no network calls.
 
 ## Evidence and limits
 
@@ -26,13 +33,13 @@ The first regional regression suite checks 86,008 combinations of prompt, spelli
 
 An exploratory set of spoken-answer examples compared all three recognisers on the same 6,234 inputs. Three desserts were relabelled as valid in both samples before counting. These are editorial judgments with deliberate edge cases, not a sample of players.
 
-| Outcome | Original Discovery | Field 1 | Field 2 |
-|---|---:|---:|---:|
-| Intended answers recognised directly | 1,487 | 1,609 | 1,627 |
-| Intended answers offered for confirmation | 11 | 21 | 21 |
-| Intended answers left unlisted | 417 | 285 | 267 |
-| Other inputs accepted directly | 28 | 0 | 0 |
-| Other inputs offered for confirmation | 9 | 28 | 28 |
+| Outcome | Original Discovery | Field 1 | Field 2 | Field 3 |
+|---|---:|---:|---:|---:|
+| Intended answers recognised directly | 1,487 | 1,609 | 1,627 | 1,737 |
+| Intended answers offered for confirmation | 11 | 21 | 21 | 15 |
+| Intended answers left unlisted | 417 | 285 | 267 | 163 |
+| Other inputs accepted directly | 28 | 0 | 0 | 0 |
+| Other inputs offered for confirmation | 9 | 28 | 28 | 28 |
 
 All 28 remaining offers in the last row are lowercase chemical symbols across four locales. The [synthetic list](../tests/discovery-probes.json) and [comparison](../tools/discovery-probes.mjs) preserve those rows in the `original` counts. Labels describe the author’s intent. Editorial review is still needed to decide which guesses fit a prompt. An unlisted answer can be retried or flagged through the [review path](review-discovery.md). A timed question can still expire. No automatic credit, retroactive award or claim of exhaustive coverage follows from a flag.
 
@@ -45,25 +52,26 @@ The comparison holds out a duplicated Bosnian *semafor* entry, two entries that 
 | Original Discovery | 1,486 | 11 | 415 | 28 | 9 |
 | Field 1 | 1,608 | 21 | 283 | 0 | 28 |
 | Field 2 | 1,626 | 21 | 265 | 0 | 28 |
+| Field 3 | 1,733 | 15 | 164 | 0 | 28 |
 
-| Field 2 | Recognized | Confirmation | Unlisted |
+| Field 3 | Recognized | Confirmation | Unlisted |
 |---|---:|---:|---:|
-| English | 475 | 4 | 67 |
-| Bosnian | 740 | 14 | 165 |
-| Croatian | 192 | 0 | 15 |
-| Serbian | 219 | 3 | 18 |
+| English | 511 | 3 | 32 |
+| Bosnian | 792 | 11 | 116 |
+| Croatian | 200 | 0 | 7 |
+| Serbian | 230 | 1 | 9 |
 
-The inputs and topics differ across languages. A comparison of language quality would need matched sets and native review. These totals measure whether an input reached a match or an offer. The separate recognition tests verify identity for reviewed spellings. A control offer always needs confirmation. The largest gaps by count were workshop tools (25), road signs (22) and stadium objects (22). Some are ambiguous or out of scope. The test corpus supplies no new scoring rules.
+The inputs and topics differ across languages. A comparison of language quality would need matched sets and native review. These totals measure whether an input reached a match or an offer. The separate recognition tests verify identity for reviewed spellings. A control offer always needs confirmation. Before Field 3, the largest gaps by count were workshop tools (25), road signs (22) and stadium objects (22). Some are ambiguous or out of scope. The test corpus supplies no new scoring rules.
 
 ## Verify
 
 ```sh
 node tools/discovery-probes.mjs
 node tools/discovery-probes.mjs --gaps
-node --test tests/discovery-probes.test.mjs tests/discovery-reports.test.mjs tests/review-discovery.test.mjs
+node --test tests/discovery-probes.test.mjs tests/field-local.test.mjs tests/discovery-reports.test.mjs tests/review-discovery.test.mjs
 node --max-old-space-size=256 --test --test-concurrency=1 tests/discovery-field.test.mjs tests/discovery-instrumentarium.test.mjs tests/current-editions.test.mjs
-node tests/rare-play.mjs 8754 both
-node tests/find-three-play.mjs 8754 both
+node tests/rare-play.mjs 8762 both
+node tests/find-three-play.mjs 8762 both
 ```
 
 The browser checks expect the current web export on the given loopback port. They cover English, Bosnian, Croatian and Serbian in Chromium and WebKit.

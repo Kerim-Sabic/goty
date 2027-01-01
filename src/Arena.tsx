@@ -41,7 +41,7 @@ export function handText(n:number,locale:Locale){
 
 // Respect the already resized Android host and the visual viewport above mobile
 // Safari's keyboard. Applying both adjustments to a resized host would double it.
-function useArenaHeight(h:number){
+export function useArenaHeight(h:number){
  const [available,set]=useState(Infinity)
  useEffect(()=>{
    if(Platform.OS==='web'){
@@ -330,14 +330,14 @@ export function Arena({children,points,round,exit,active=true,...props}:ArenaPro
  </View>
 }
 
-export function AnswerEntry({text,onText,onSubmit,label='Show hands',placeholder='Your answer',status,skip,onSkip}:{
- text:string,onText:(t:string)=>void,onSubmit:()=>void,label?:string,placeholder?:string,status?:string,skip?:string,onSkip?:()=>void
+export function AnswerEntry({text,onText,onSubmit,choosing=false,label='Show hands',placeholder='Your answer',status,skip,onSkip}:{
+ text:string,onText:(t:string)=>void,onSubmit:()=>void,choosing?:boolean,label?:string,placeholder?:string,status?:string,skip?:string,onSkip?:()=>void
 }){
  const {w,h,large}=useScreen()
  const compact=useArenaHeight(h)<480
  const tight=compact&&w<360
  const [focus,focused]=useState(false)
- const disabled=!text.trim()
+ const disabled=choosing||!text.trim()
  return <>
   <View style={{...row,gap:tight?6:8}}>
    <View style={{flex:1,...row,borderWidth:2,borderRadius:14,backgroundColor:'#FEF7E7',

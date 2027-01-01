@@ -14,9 +14,14 @@ const writes=new Map<string,Promise<void>>()
 const safeErrors=new Set(['Account changed','Could not check the cloud save.','This save needs a compatible version of Witlands.',
  'Save changed. Review it again.','Play a round before saving.','Cloud save changed or unavailable. Reopen this screen to check it.'])
 type Intent='delete'|'upload'|'restore'|undefined
-type Props=Pick<Hub,'save'>&{forgetRounds?:(id:string)=>void}&({owner?:string,manage?:boolean,connecting?:false,deleted:()=>void,restore:(j:Journey)=>void}|
- {connecting:true,owner?:never,manage?:never,deleted?:never,restore?:never})
-export function Account({save,restore,manage,owner,deleted,connecting,forgetRounds}:Props){
+// The stored text behind the journey this tab shows, or the localized reason
+// it cannot be used: another tab moved on, or the device did not keep it.
+export type Device=()=>{ok:true,raw:string}|{ok:false,message:string}
+class DeviceIssue extends Error{}
+type Props=Pick<Hub,'save'>&{forgetRounds?:(id:string)=>void}&({owner?:string,manage?:boolean,connecting?:false,deleted:()=>void,
+  restore:(j:Journey)=>string|undefined,device:Device}|
+ {connecting:true,owner?:never,manage?:never,deleted?:never,restore?:never,device?:never})
+export function Account({save,restore,device,manage,owner,deleted,connecting,forgetRounds}:Props){
  const {h,large}=useScreen()
  const [focus,highlight]=useState<'email'|'code'>()
  const [email,type]=useState(''),[code,enter]=useState(''),[sent,stage]=useState(false)
@@ -39,7 +44,6 @@ export function Account({save,restore,manage,owner,deleted,connecting,forgetRoun
  },[msg,busy])
  const snapshot=useRef<{revision:number|null,local:string|null}>(undefined)
  const input=useRef<React.ComponentRef<typeof TextInput>>(null),otp=useRef<React.ComponentRef<typeof TextInput>>(null)
- const local=()=>localStorage.getItem('witlands.journey.2')
  function dismiss(){
    if(locked.current)return
    accept(false);arm(undefined);snapshot.current=undefined
@@ -83,9 +87,11 @@ export function Account({save,restore,manage,owner,deleted,connecting,forgetRoun
    }catch(e){
     if(!active())return
     const reason=e instanceof Error?e.message:''
-    if(owner&&kind!=='delete')review(undefined)
+    // A device conflict says nothing about the cloud copy. Keep it on screen.
+    const here=e instanceof DeviceIssue
+    if(owner&&kind!=='delete'&&!here)review(undefined)
     say(kind==='delete'?'Could not confirm account deletion. Check your connection before trying again.':
-      safeErrors.has(reason)?reason:issue)
+      here||safeErrors.has(reason)?reason:issue)
    }finally{
     clearTimeout(timer)
     if(write){writes.delete(write);release()}
@@ -119,7 +125,12 @@ export function Account({save,restore,manage,owner,deleted,connecting,forgetRoun
  function begin(key:NonNullable<Intent>){
   if(!owner||locked.current)return
   try{
-   snapshot.current={revision:backup?.revision??null,local:key==='delete'?null:local()}
+   // Review exactly what this tab shows. A stale tab is told before any
+   // confirmation, and nothing is uploaded or replaced.
+   const shown=key==='delete'?undefined:device?.()
+   if(key!=='delete'&&!shown){say(issue);return}
+   if(shown&&!shown.ok){say(shown.message);return}
+   snapshot.current={revision:backup?.revision??null,local:shown?.ok?shown.raw:null}
    say('');accept(false);arm(key)
   }catch{say(issue)}
  }
@@ -138,11 +149,15 @@ export function Account({save,restore,manage,owner,deleted,connecting,forgetRoun
     return
    }
    const unchanged=()=>{
-    if(expected.local!==local())throw Error('Save changed. Review it again.')
+    const now=device?.()
+    if(!now)throw Error(issue)
+    if(!now.ok)throw new DeviceIssue(now.message)
+    if(expected.local===null||now.raw!==expected.local)throw Error('Save changed. Review it again.')
+    return now.raw
    }
-   unchanged()
    if(intent==='upload'){
-    await syncSave(owner,expected.revision)
+    const reviewed=unchanged()
+    await syncSave(owner,expected.revision,reviewed)
     if(!active())return
     const updated=await cloudBackup(owner)
     if(!active())return
@@ -150,17 +165,22 @@ export function Account({save,restore,manage,owner,deleted,connecting,forgetRoun
     say(updated?.revision===(expected.revision??0)+1?'Land saved.':'Save changed. Review it again.')
     return
    }
+   unchanged()
    const current=await cloudBackup(owner)
    if(!active())return
    if(!current||current.revision!==expected.revision){review(current);say('Save changed. Review it again.');return}
    const data=publicBackup(current.journey)
    unchanged()
-   await reminder(false).catch(()=>false)
-   if(!active())return
    await requireSession(owner)
    if(!active())return
    unchanged()
-   restore?.(data)
+   // The device stores the restored journey before it is shown. A refusal
+   // leaves this screen, the local save and the cloud copy as they were.
+   if(!restore)throw Error(issue)
+   const refused=restore(data)
+   if(refused)throw new DeviceIssue(refused)
+   // A failed restore must leave the existing device reminder intact.
+   await reminder(false).catch(()=>false)
   },intent)
  }
  const summary=intent==='delete'?copy(

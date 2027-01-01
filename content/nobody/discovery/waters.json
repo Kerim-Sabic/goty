@@ -1,0 +1,265 @@
+[
+  {
+    "id": "egg_layers",
+    "answers": [
+      {
+        "qid": "wl:dinosaur",
+        "en": "Dinosaur", "bs": "Dinosaur", "hr": "Dinosaur", "sr": "Диносаурус",
+        "aliases": ["dinosaurus", "non-avian dinosaur", "dino"],
+        "forms": ["dinosaurs", "dinosauri", "dinosaura", "dinosaurusi", "dinosaurusa"],
+        "familiarity": 3,
+        "source": ["https://www.nhm.ac.uk/discover/were-dinosaurs-good-parents.html"]
+      },
+      {
+        "qid": "wl:newt",
+        "en": "Newt", "bs": "Triton", "hr": "Vodenjak", "sr": "Мрмољак",
+        "aliases": ["vodenjak", "mrmoljak", "triton", "smooth newt", "mali triton", "mali vodenjak", "mali mrmoljak"],
+        "forms": ["newts", "tritoni", "tritona", "malog tritona", "vodenjaci", "vodenjaka", "mrmoljci", "mrmoljka"],
+        "familiarity": 2,
+        "source": ["https://www.froglife.org/info-advice/amphibians-and-reptiles/smooth-newt/", "https://e-prirodafbih.ba/bs/amphibians/details/37/", "https://npn.ba/wp-content/uploads/2024/12/Ozren_Herpetofauna.pdf#page=4", "https://zoo.hr/mali-vodenjak-lissotriton-vulgaris/"]
+      },
+      {
+        "qid": "wl:shark",
+        "en": "Shark", "bs": "Ajkula", "hr": "Morski pas", "sr": "Ајкула",
+        "aliases": ["morski pas", "ajkula", "catshark", "morska mačka"],
+        "forms": ["sharks", "ajkule", "ajkulu", "morski psi", "morskog psa", "catsharks"],
+        "familiarity": 3,
+        "source": ["https://www.nhm.ac.uk/discover/do-sharks-lay-eggs.html"]
+      },
+      {
+        "qid": "wl:tick",
+        "en": "Tick", "bs": "Krpelj", "hr": "Krpelj", "sr": "Крпељ",
+        "aliases": ["deer tick", "šumski krpelj"],
+        "forms": ["ticks", "krpelji", "krpelja", "krpelje"],
+        "familiarity": 2,
+        "source": ["https://extension.umaine.edu/ticks/tick-biology/"]
+      },
+      {
+        "qid": "wl:louse",
+        "en": "Louse", "bs": "Uš", "hr": "Uš", "sr": "Ваш",
+        "aliases": ["head louse", "vaš", "vaška", "uš glave"],
+        "forms": ["lice", "head lice", "uši", "vaši", "vaške", "vašku"],
+        "familiarity": 2,
+        "source": ["https://www.nhs.uk/conditions/head-lice-and-nits/"]
+      },
+      {
+        "qid": "wl:crab",
+        "en": "Crab", "bs": "Rak", "hr": "Rakovica", "sr": "Рак",
+        "aliases": ["rak", "rakovica", "kraba", "morski rak", "blue crab", "plavi rak"],
+        "forms": ["crabs", "rakovi", "raka", "rakove", "rakovice", "rakovicu", "krabe", "krabu"],
+        "familiarity": 3,
+        "source": ["https://www.fisheries.noaa.gov/species/blue-crab"]
+      },
+      {
+        "qid": "wl:lobster",
+        "en": "Clawed lobster", "bs": "Hlap", "hr": "Hlap", "sr": "Хлап",
+        "aliases": ["lobster", "American lobster", "European lobster", "američki hlap", "kanadski hlap"],
+        "forms": ["lobsters", "clawed lobsters", "hlapovi", "hlapa", "hlapove"],
+        "familiarity": 2,
+        "source": ["https://www.fisheries.noaa.gov/species/american-lobster", "https://ribarstvo.mps.hr/default.aspx?id=602", "https://www.vet.minpolj.gov.rs/legislativa/pravilnici/Pravilnik%20kvalitet%20%20riba%2C%20rakovi%2C%20skoljke%2C%20puzevi.pdf#page=10"]
+      },
+      {
+        "qid": "wl:squid",
+        "en": "Squid", "bs": "Lignja", "hr": "Lignja", "sr": "Лигња",
+        "aliases": ["longfin squid", "European squid", "lignjun"],
+        "forms": ["squids", "lignje", "lignju", "lignjuni"],
+        "familiarity": 2,
+        "source": ["https://www.fisheries.noaa.gov/species/longfin-squid", "https://narodne-novine.nn.hr/clanci/sluzbeni/2023_01_6_103.html"]
+      },
+      {
+        "qid": "wl:komodo_dragon",
+        "en": "Komodo dragon", "bs": "Komodo zmaj", "hr": "Komodski varan", "sr": "Комодски змај",
+        "aliases": ["komodski zmaj", "komodo varan", "komodski varan", "Komodo monitor", "komodo"],
+        "forms": ["Komodo dragons", "komodo zmaja", "komodskog zmaja", "komodskog varana", "komodski zmajevi"],
+        "familiarity": 2,
+        "source": ["https://nationalzoo.si.edu/animals/komodo-dragon"]
+      },
+      {
+        "qid": "wl:chameleon",
+        "en": "Chameleon", "bs": "Kameleon", "hr": "Kameleon", "sr": "Камелеон",
+        "aliases": ["veiled chameleon", "chamaeleon"],
+        "forms": ["chameleons", "kameleoni", "kameleona", "kameleone"],
+        "familiarity": 3,
+        "source": ["https://animals.sandiegozoo.org/animals/chameleon"]
+      },
+      {
+        "qid": "wl:sturgeon",
+        "en": "Sturgeon", "bs": "Jesetra", "hr": "Jesetra", "sr": "Јесетра",
+        "aliases": ["Atlantic sturgeon", "atlantska jesetra", "dunavska jesetra", "sibirska jesetra"],
+        "forms": ["sturgeons", "jesetre", "jesetru", "jesetri"],
+        "familiarity": 2,
+        "source": ["https://www.fisheries.noaa.gov/species/atlantic-sturgeon"]
+      }
+    ]
+  },
+  {
+    "id": "breads",
+    "answers": [
+      {
+        "qid": "wl:kifla",
+        "en": "Kifli", "bs": "Kifla", "hr": "Kifla", "sr": "Кифла",
+        "aliases": ["kifla", "kipferl", "kiflica"],
+        "forms": ["kifle", "kiflu", "kiflice", "kiflicu", "kiflis"],
+        "familiarity": 3,
+        "source": ["https://en.wikipedia.org/wiki/Kifli"]
+      },
+      {
+        "qid": "wl:pinca",
+        "en": "Pinca", "bs": "Pinca", "hr": "Pinca", "sr": "Пинца",
+        "aliases": ["uskrsna pinca", "pinza", "Easter pinca"],
+        "forms": ["pince", "pincu", "pincom"],
+        "familiarity": 2,
+        "source": ["https://en.wikipedia.org/wiki/Pinca", "https://hr.wikipedia.org/wiki/Pinca"]
+      },
+      {
+        "qid": "wl:english_muffin",
+        "en": "English muffin", "bs": "Engleski mafin", "hr": "Engleski mafin", "sr": "Енглески мафин",
+        "aliases": ["engleski muffin"],
+        "forms": ["English muffins", "engleski mafini", "engleskog mafina"],
+        "familiarity": 2,
+        "source": ["https://en.wikipedia.org/wiki/English_muffin"]
+      },
+      {
+        "qid": "wl:arepa",
+        "en": "Arepa", "bs": "Arepa", "hr": "Arepa", "sr": "Арепа",
+        "aliases": ["corn arepa", "kukuruzna arepa"],
+        "forms": ["arepas", "arepe", "arepu"],
+        "familiarity": 1,
+        "source": ["https://en.wikipedia.org/wiki/Arepa"]
+      },
+      {
+        "qid": "wl:kaiser_roll",
+        "en": "Kaiser roll", "bs": "Kajzerica", "hr": "Kajzerica", "sr": "Кајзерица",
+        "aliases": ["Vienna roll", "kaiser bun", "Kaisersemmel", "kajzer pecivo"],
+        "forms": ["Kaiser rolls", "kajzerice", "kajzericu"],
+        "familiarity": 2,
+        "source": ["https://en.wikipedia.org/wiki/Kaiser_roll", "https://sr.wikipedia.org/wiki/Кајзерица"]
+      },
+      {
+        "qid": "wl:breadstick",
+        "en": "Breadsticks", "bs": "Grisini", "hr": "Grisini", "sr": "Грисини",
+        "aliases": ["grissini", "breadstick", "bread sticks", "grissino"],
+        "forms": ["grisine", "grisina"],
+        "familiarity": 2,
+        "source": ["https://en.wikipedia.org/wiki/Breadstick"]
+      },
+      {
+        "qid": "wl:langos",
+        "en": "Lángos", "bs": "Langoš", "hr": "Langoš", "sr": "Лангош",
+        "aliases": ["Hungarian langos", "mađarski langoš"],
+        "forms": ["langoša", "langoši", "langoše"],
+        "familiarity": 2,
+        "source": ["https://en.wikipedia.org/wiki/L%C3%A1ngos", "https://sr.wikipedia.org/wiki/Лангош"]
+      },
+      {
+        "qid": "wl:white_bread",
+        "en": "White bread", "bs": "Bijeli hljeb", "hr": "Bijeli kruh", "sr": "Бели хлеб",
+        "aliases": ["beli hleb", "bijeli hleb", "beli hljeb", "white loaf"],
+        "forms": ["bijelog hljeba", "bijelog kruha", "belog hleba"],
+        "familiarity": 3,
+        "source": ["https://en.wikipedia.org/wiki/White_bread"]
+      },
+      {
+        "qid": "wl:whole_wheat_bread",
+        "en": "Whole wheat bread", "bs": "Integralni hljeb", "hr": "Integralni kruh", "sr": "Интегрални хлеб",
+        "aliases": ["wholemeal bread", "wholewheat bread", "integralni hleb", "hljeb od cijelog zrna", "kruh od cjelovitog zrna", "hleb od celog zrna"],
+        "forms": ["integralnog hljeba", "integralnog kruha", "integralnog hleba"],
+        "familiarity": 3,
+        "source": ["https://en.wikipedia.org/wiki/Whole_wheat_bread"]
+      }
+    ]
+  },
+  {
+    "id": "freshwater_fish",
+    "answers": [
+      {
+        "qid": "wl:sturgeon",
+        "en": "Sturgeon", "bs": "Jesetra", "hr": "Jesetra", "sr": "Јесетра",
+        "aliases": ["Atlantic sturgeon", "atlantska jesetra", "dunavska jesetra", "sibirska jesetra"],
+        "forms": ["sturgeons", "jesetre", "jesetru", "jesetri"],
+        "familiarity": 3,
+        "source": ["https://www.fisheries.noaa.gov/species/atlantic-sturgeon", "https://faolex.fao.org/docs/pdf/srb153883.pdf", "https://narodne-novine.nn.hr/clanci/sluzbeni/2023_01_6_103.html"]
+      },
+      {
+        "qid": "wl:sterlet",
+        "en": "Sterlet", "bs": "Kečiga", "hr": "Kečiga", "sr": "Кечига",
+        "aliases": ["sterlet sturgeon", "čiga"],
+        "forms": ["sterlets", "kečige", "kečigu", "kečigom"],
+        "familiarity": 2,
+        "source": ["https://www.fishbase.se/summary/Acipenser-ruthenus.html", "https://faolex.fao.org/docs/pdf/srb153883.pdf", "https://narodne-novine.nn.hr/clanci/sluzbeni/2023_01_6_103.html"]
+      },
+      {
+        "qid": "wl:beluga_sturgeon",
+        "en": "Beluga sturgeon", "bs": "Moruna", "hr": "Moruna", "sr": "Моруна",
+        "aliases": ["Huso huso", "great sturgeon"],
+        "forms": ["morune", "morunu", "morunom"],
+        "familiarity": 2,
+        "source": ["https://www.fws.gov/species/european-sturgeon-huso-huso", "https://ribarstvo.mps.hr/default.aspx?id=601"]
+      },
+      {
+        "qid": "wl:burbot",
+        "en": "Burbot", "bs": "Manić", "hr": "Manjić", "sr": "Манић",
+        "aliases": ["manjić", "manić"],
+        "forms": ["burbots", "manića", "manići", "manjića", "manjići"],
+        "familiarity": 1,
+        "source": ["https://www.fishbase.se/summary/Lota-lota.html", "https://faolex.fao.org/docs/pdf/srb153883.pdf", "https://narodne-novine.nn.hr/clanci/sluzbeni/2023_01_6_103.html"]
+      },
+      {
+        "qid": "wl:marble_trout",
+        "en": "Marble trout", "bs": "Glavatica", "hr": "Glavatica", "sr": "Главатица",
+        "aliases": ["marbled trout", "neretvanska glavatica"],
+        "forms": ["glavatice", "glavaticu", "glavaticom"],
+        "familiarity": 2,
+        "source": ["https://faolex.fao.org/docs/pdf/srb153883.pdf", "https://narodne-novine.nn.hr/clanci/sluzbeni/2023_01_6_103.html"]
+      },
+      {
+        "qid": "wl:black_bullhead",
+        "en": "Black bullhead", "bs": "Crni somić", "hr": "Crni somić", "sr": "Црни цверглан",
+        "aliases": ["Ameiurus melas", "black bullhead catfish"],
+        "forms": ["black bullheads", "crnog somića", "crni somići", "crne somiće", "crnog cverglana", "crni cverglani"],
+        "familiarity": 2,
+        "source": ["https://www.fws.gov/species/black-bullhead-ameiurus-melas", "https://ribarstvo.mps.hr/default.aspx?id=601", "https://nf.unmo.ba/media/zqzfcsph/educa_8.pdf#page=27", "https://www.endemit.org.rs/publikacije/pdf/Vodic-ribe.pdf#page=83"]
+      },
+      {
+        "qid": "wl:european_bullhead",
+        "en": "European bullhead", "bs": "Peš", "hr": "Peš", "sr": "Пеш",
+        "aliases": ["miller's thumb", "common bullhead"],
+        "forms": ["peša", "peševi", "peševe"],
+        "familiarity": 1,
+        "source": ["https://www.fishbase.se/summary/Cottus-gobio.html", "https://mingo.gov.hr/UserDocsImages/Pristup%20informacijama/Slatkovodne%20ribe_web.pdf"]
+      },
+      {
+        "qid": "wl:bitterling",
+        "en": "Bitterling", "bs": "Gavčica", "hr": "Gavčica", "sr": "Гавчица",
+        "aliases": ["European bitterling", "gavičica"],
+        "forms": ["bitterlings", "gavčice", "gavčicu"],
+        "familiarity": 1,
+        "source": ["https://www.fishbase.se/summary/Rhodeus-amarus.html", "https://narodne-novine.nn.hr/clanci/sluzbeni/2023_01_6_103.html"]
+      },
+      {
+        "qid": "wl:piranha",
+        "en": "Piranha", "bs": "Piranja", "hr": "Pirana", "sr": "Пирана",
+        "aliases": ["pirana", "piranja", "red piranha", "red-bellied piranha"],
+        "forms": ["piranhas", "pirane", "piranu", "piranje", "piranju"],
+        "familiarity": 3,
+        "source": ["https://www.fishbase.se/summary/Pygocentrus-nattereri.html", "https://en.wikipedia.org/wiki/Piranha"]
+      },
+      {
+        "qid": "wl:tilapia",
+        "en": "Tilapia", "bs": "Tilapija", "hr": "Tilapija", "sr": "Тилапија",
+        "aliases": ["Nile tilapia", "nilska tilapija"],
+        "forms": ["tilapias", "tilapije", "tilapiju"],
+        "familiarity": 2,
+        "source": ["https://www.fishbase.se/summary/Oreochromis-niloticus.html", "https://narodne-novine.nn.hr/clanci/sluzbeni/2023_01_6_103.html"]
+      },
+      {
+        "qid": "wl:koi",
+        "en": "Koi", "bs": "Koi šaran", "hr": "Koi šaran", "sr": "Кои шаран",
+        "aliases": ["koi carp", "nishikigoi", "koi fish", "japanski šaran"],
+        "forms": ["koi šarana", "koi šarani"],
+        "familiarity": 2,
+        "source": ["https://en.wikipedia.org/wiki/Koi"]
+      }
+    ]
+  }
+]

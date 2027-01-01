@@ -1,3 +1,4 @@
+import localNotes from '../content/nobody/discovery/local-notes.json' with {type:'json'}
 import highlights from '../content/nobody/discovery/highlights.json' with { type:'json' }
 import challenge from '../content/nobody/discovery/challenge.json' with { type:'json' }
 import notes from '../content/nobody/discovery/windows.json' with { type:'json' }
@@ -5,6 +6,8 @@ import notes from '../content/nobody/discovery/windows.json' with { type:'json' 
 import {chromium,webkit} from 'playwright'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import spotlight from '../content/nobody/discovery/spotlight.json' with {type:'json'}
+import regionalNotes from '../content/nobody/discovery/local-spotlight.json' with {type:'json'}
 import {discoveryResult,dealDiscovery,discoveryBank,discoveryIds} from '../packages/game-core/rare.ts'
 const [port,only]=process.argv.slice(2)
 assert(/^\d{4,5}$/.test(port))
@@ -71,9 +74,14 @@ async function journey(browser,[locale,width,height]){
    const label=await id('arena-answer').innerText()
    assert(label.includes(result.pick.name),label+' / '+result.pick.name)
    assert.equal(await id('arena-score').innerText(),String(result.score))
+   if(await id('rare-compare').count()){
+     await hit('rare-beat')
+     await tap('rare-compare')
+     assert.equal(await id('rare-beat').count(),0)
+   }
    assert.equal(await id('nobody-missed').locator('[data-testid^="missed-"]').count(),5)
    await hit('nobody-next')
-   const note=highlights.find(n=>n.qid===result.pick.qid)??notes.find(n=>n.id===r.ids[0])??challenge.find(c=>c.id===r.ids[0])?.field
+   const note=(r.variant==='field-3'?localNotes.find(n=>n.qid===result.pick.qid):undefined)??highlights.find(n=>n.qid===result.pick.qid)??spotlight.find(n=>n.qid===result.pick.qid)??regionalNotes.find(n=>n.qid===result.pick.qid)??notes.find(n=>n.id===r.ids[0])??challenge.find(c=>c.id===r.ids[0])?.field
    await tap('discovery-note')
    assert.equal(await id('discovery-fact').innerText(),note.note[locale])
    assert.ok((await id('discovery-note').innerText()).includes(new URL(note.source).hostname))
@@ -115,6 +123,23 @@ async function journey(browser,[locale,width,height]){
    const regional=({en:'Qanun',bs:'Šupeljka',hr:'Lira',sr:'Шупељка'})[locale]
    await enter(regional)
    await check(r,regional)
+   r=await open('workshop','easy','field-3')
+   const meter=({en:'Multimeter',bs:'multimetrom',hr:'Multimetar',sr:'Мултиметар'})[locale]
+   await enter(meter)
+   await check(r,meter)
+   r=await open('chemistry','hard','field-3')
+   await enter(({en:'Smith',bs:'Smit',hr:'Smith',sr:'Смит'})[locale])
+   await id('nobody-pick-0').waitFor()
+   await hit('nobody-pick-0')
+   await hit('nobody-pick-1')
+   assert.equal(await id('discovery-tier').count(),0)
+   const choice=browser.browserType().name()==='chromium'?0:1
+   const chosen=await id('nobody-pick-'+choice).innerText()
+   const actual=discoveryResult(r,0,chosen)
+   assert.equal(actual.pick.qid,choice?'Q232289':'Q56868017')
+   await shot('smith')
+   await tap('nobody-pick-'+choice)
+   await check(r,chosen)
    r=await open('instruments','easy','field-1')
    await enter(locale==='sr'?'бисерница':'bisernica')
    await id('nobody-yes').waitFor()
@@ -160,7 +185,7 @@ async function journey(browser,[locale,width,height]){
      const h=(await read()).history[0]
      assert.equal(h.edition,'discovery-1')
      assert.equal(h.game,'nobody')
-     assert.equal(h.variant,'field-2')
+     assert.equal(h.variant,'field-3')
      assert.equal(h.mode,'endless')
      const round=dealDiscovery({...deal,seed:h.seed,variant:h.variant})
      assert.equal(round.ids[0],category.id)

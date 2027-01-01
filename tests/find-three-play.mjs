@@ -69,9 +69,9 @@ async function journey(browser,locale,width,height,server){
   const text=(await page.locator('body').innerText()).toLowerCase().replace(/\s+/gu,'')
   const category=discoveryBank.find(c=>text.includes(c.question[locale].toLowerCase().replace(/\s+/gu,'')))
   assert(category,'localized card')
-  if(server){assert.equal(start?.edition,'discovery-1');assert.equal(start.variant,'field-2')}
+  if(server){assert.equal(start?.edition,'discovery-1');assert.equal(start.variant,'field-3')}
   const seed=server?start.seed:1
-  const deal={locale,seed,mode:'endless',difficulty:'easy',variant:'field-2'}
+  const deal={locale,seed,mode:'endless',difficulty:'easy',variant:'field-3'}
   const sample=server?dealDiscovery(start,start.snapshot):{...dealDiscovery(deal),ids:[category.id]}
   assert.equal(sample.ids[0],category.id)
   // Flag one synthetic miss, then play and settle the same prompt.
@@ -85,7 +85,7 @@ async function journey(browser,locale,width,height,server){
    assert.equal(await page.evaluate(()=>localStorage.getItem('witlands.disputes.1')),null)
   }else flagged=await page.evaluate(()=>JSON.parse(localStorage.getItem('witlands.disputes.1')).at(-1))
   assert.deepEqual([flagged.prompt,flagged.variant,flagged.edition,flagged.text,flagged.locale],
-    [category.id,'field-2','discovery-1','zzexampleword',locale])
+    [category.id,'field-3','discovery-1','zzexampleword',locale])
   await page.waitForFunction(()=>document.querySelector('[data-testid="answer"]').value==='')
   const picks=discoveryPanel(sample,0).picks
   const low=picks.at(-1)
@@ -95,6 +95,7 @@ async function journey(browser,locale,width,height,server){
   await wait(750)
   const original=await id('arena-score').innerText()
   assert.equal(+original,100-low.hands)
+  if(await id('rare-compare').count())await tap('rare-compare')
   const names=await page.locator('[data-testid^="missed-"]').allInnerTexts()
   assert.equal(names.length,5)
   let spare=picks.filter(p=>p.qid!==low.qid&&!names.some(n=>n.includes(p.name)))

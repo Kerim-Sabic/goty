@@ -1,3 +1,4 @@
+import {discoveryRecap} from '../packages/game-core/rare.ts'
 import {compareCards,isCompareRound} from '../packages/game-core/compareEdition'
 import {atlasCards as destinationCards,isAtlasRound} from '../packages/game-core/atlasEdition'
 import {instinctScores} from '../packages/game-core/instinct'
@@ -70,9 +71,9 @@ export function discoveries({ticket,round,moves}:Finished):Card[]{
   return {id:'scale:'+o.qid,name:o.name,art:'scale/'+o.id,description:o.truth+' '+o.unit+' · '+o.axis}
  })
  if(ticket.id==='nobody')return (moves as NobodyMoves).answers.flatMap((x,i)=>{
-  const r=nobodyResult(round,i,x.text)
+  const r=x.tries?discoveryRecap(round,x):nobodyResult(round,i,x.text)
   if(!r)return []
-  return [...(r.pick?[r.pick]:[]),...r.missed].map(a=>({id:a.qid,name:a.name,art:'realm/0',description:x.id.replaceAll('_',' ')+' · '+a.hands+' / 100 hands'}))
+  return [...(r.tried??(r.pick?[r.pick]:[])),...r.missed].map(a=>({id:a.qid,name:a.name,art:'realm/0',description:x.id.replaceAll('_',' ')+' · '+a.hands+' / 100 hands'}))
  })
  if(ticket.id==='lockpick')return (round.secrets as string[]).map(word=>({id:'dial-'+ticket.locale+'-'+word,name:word,art:'games/dial',description:'Lockpick'}))
  return []

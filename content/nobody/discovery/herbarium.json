@@ -1,0 +1,493 @@
+[
+  {
+    "id": "european_trees",
+    "answers": [
+      {
+        "qid": "wl:holly",
+        "en": "Holly",
+        "bs": "Božikovina",
+        "hr": "Božikovina",
+        "sr": "Божиковина",
+        "aliases": [
+          "European holly",
+          "English holly",
+          "Ilex aquifolium",
+          "obična božikovina"
+        ],
+        "forms": [
+          "hollies",
+          "božikovine",
+          "božikovinu",
+          "božikovinom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/Holly",
+          "https://www.plantea.com.hr/bozikovina/"
+        ]
+      },
+      {
+        "qid": "wl:hawthorn",
+        "en": "Hawthorn",
+        "bs": "Glog",
+        "hr": "Glog",
+        "sr": "Глог",
+        "aliases": [
+          "common hawthorn",
+          "Crataegus monogyna",
+          "bijeli glog",
+          "beli glog",
+          "jednovratni glog"
+        ],
+        "forms": [
+          "hawthorns",
+          "gloga",
+          "glogom",
+          "glogovi"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/hawthorn",
+          "https://www.plantea.com.hr/glog/"
+        ]
+      },
+      {
+        "qid": "wl:juniper",
+        "en": "Juniper",
+        "bs": "Kleka",
+        "hr": "Borovica",
+        "sr": "Клека",
+        "aliases": [
+          "common juniper",
+          "Juniperus communis",
+          "obična borovica",
+          "obična kleka"
+        ],
+        "forms": [
+          "junipers",
+          "kleke",
+          "kleku",
+          "klekom",
+          "borovice",
+          "borovicu",
+          "borovicom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/juniper",
+          "https://www.plantea.com.hr/borovica"
+        ]
+      },
+      {
+        "qid": "wl:bay_laurel",
+        "en": "Bay laurel",
+        "bs": "Lovor",
+        "hr": "Lovor",
+        "sr": "Ловор",
+        "aliases": [
+          "bay tree",
+          "sweet bay",
+          "Laurus nobilis",
+          "obični lovor",
+          "plemeniti lovor"
+        ],
+        "forms": [
+          "bay laurels",
+          "bay trees",
+          "lovora",
+          "lovorom",
+          "lovori"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A465049-1"
+        ]
+      },
+      {
+        "qid": "wl:strawberry_tree",
+        "en": "Strawberry tree",
+        "bs": "Planika",
+        "hr": "Planika",
+        "sr": "Планика",
+        "aliases": [
+          "Arbutus unedo",
+          "obična planika",
+          "maginja"
+        ],
+        "forms": [
+          "strawberry trees",
+          "planike",
+          "planiku",
+          "planikom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A326526-1",
+          "https://www.plantea.com.hr/planika/"
+        ]
+      },
+      {
+        "qid": "wl:mediterranean_cypress",
+        "en": "Mediterranean cypress",
+        "bs": "Čempres",
+        "hr": "Čempres",
+        "sr": "Чемпрес",
+        "aliases": [
+          "cypress",
+          "Italian cypress",
+          "Cupressus sempervirens",
+          "obični čempres",
+          "mediteranski čempres"
+        ],
+        "forms": [
+          "cypresses",
+          "čempresa",
+          "čempresom",
+          "čempresi"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A261974-1"
+        ]
+      },
+      {
+        "qid": "wl:olive_tree",
+        "en": "Olive tree",
+        "bs": "Maslina",
+        "hr": "Maslina",
+        "sr": "Маслина",
+        "aliases": [
+          "olive",
+          "wild olive",
+          "Olea europaea",
+          "divlja maslina"
+        ],
+        "forms": [
+          "olive trees",
+          "masline",
+          "maslinu",
+          "maslinom"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://powo.science.kew.org/taxon/610675-1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flowers",
+    "answers": [
+      {
+        "qid": "wl:lilac",
+        "en": "Lilac",
+        "bs": "Jorgovan",
+        "hr": "Jorgovan",
+        "sr": "Јоргован",
+        "aliases": [
+          "common lilac",
+          "Syringa vulgaris",
+          "obični jorgovan"
+        ],
+        "forms": [
+          "lilacs",
+          "jorgovani",
+          "jorgovana",
+          "jorgovanom"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://plants.ces.ncsu.edu/plants/syringa-vulgaris/common-name/common-lilac/"
+        ]
+      },
+      {
+        "qid": "wl:calla_lily",
+        "en": "Calla lily",
+        "bs": "Kala",
+        "hr": "Kala",
+        "sr": "Кала",
+        "aliases": [
+          "calla",
+          "Zantedeschia",
+          "Zantedeschia aethiopica"
+        ],
+        "forms": [
+          "calla lilies",
+          "callas",
+          "kalu",
+          "kalom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://plants.ces.ncsu.edu/plants/zantedeschia/common-name/calla-lily/",
+          "https://www.plantea.com.hr/kala/"
+        ]
+      },
+      {
+        "qid": "wl:primrose",
+        "en": "Primrose",
+        "bs": "Jaglac",
+        "hr": "Jaglac",
+        "sr": "Јагорчевина",
+        "aliases": [
+          "common primrose",
+          "Primula vulgaris",
+          "obični jaglac",
+          "rani jaglac",
+          "obična jagorčevina"
+        ],
+        "forms": [
+          "primroses",
+          "jaglaci",
+          "jaglaca",
+          "jaglacem",
+          "jagorčevine",
+          "jagorčevinu",
+          "jagorčevinom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://plants.ces.ncsu.edu/plants/primula-vulgaris/common-name/common-primrose/",
+          "https://www.plantea.com.hr/jaglac/"
+        ]
+      },
+      {
+        "qid": "wl:gardenia",
+        "en": "Gardenia",
+        "bs": "Gardenija",
+        "hr": "Gardenija",
+        "sr": "Гарденија",
+        "aliases": [
+          "Cape jasmine",
+          "Gardenia jasminoides"
+        ],
+        "forms": [
+          "gardenias",
+          "gardenije",
+          "gardeniju",
+          "gardenijom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://plants.ces.ncsu.edu/plants/gardenia-jasminoides/"
+        ]
+      },
+      {
+        "qid": "wl:freesia",
+        "en": "Freesia",
+        "bs": "Frezija",
+        "hr": "Frezija",
+        "sr": "Фрезија",
+        "aliases": [
+          "garden freesia",
+          "vrtna frezija"
+        ],
+        "forms": [
+          "freesias",
+          "frezije",
+          "freziju",
+          "frezijom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.rhs.org.uk/plants/freesia"
+        ]
+      },
+      {
+        "qid": "wl:camellia",
+        "en": "Camellia",
+        "bs": "Kamelija",
+        "hr": "Kamelija",
+        "sr": "Камелија",
+        "aliases": [
+          "Japanese camellia",
+          "Camellia japonica",
+          "japanska kamelija"
+        ],
+        "forms": [
+          "camellias",
+          "kamelije",
+          "kameliju",
+          "kamelijom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://plants.ces.ncsu.edu/plants/camellia-japonica/"
+        ]
+      },
+      {
+        "qid": "wl:fuchsia",
+        "en": "Fuchsia",
+        "bs": "Fuksija",
+        "hr": "Fuksija",
+        "sr": "Фуксија",
+        "aliases": [
+          "garden fuchsia",
+          "vrtna fuksija"
+        ],
+        "forms": [
+          "fuchsias",
+          "fuksije",
+          "fuksiju",
+          "fuksijom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.rhs.org.uk/plants/fuchsia"
+        ]
+      },
+      {
+        "qid": "wl:wisteria",
+        "en": "Wisteria",
+        "bs": "Glicinija",
+        "hr": "Glicinija",
+        "sr": "Глицинија",
+        "aliases": [
+          "Chinese wisteria",
+          "Wisteria sinensis",
+          "kineska glicinija"
+        ],
+        "forms": [
+          "wisterias",
+          "glicinije",
+          "gliciniju",
+          "glicinijom"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://plants.ces.ncsu.edu/plants/wisteria-sinensis/common-name/chinese-wisteria/"
+        ]
+      },
+      {
+        "qid": "wl:anemone",
+        "en": "Anemone",
+        "bs": "Anemona",
+        "hr": "Anemona",
+        "sr": "Анемона",
+        "aliases": [
+          "šumarica",
+          "krunična šumarica",
+          "poppy anemone",
+          "Anemone coronaria"
+        ],
+        "forms": [
+          "anemones",
+          "anemonu",
+          "anemonom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://plants.ces.ncsu.edu/plants/anemone-coronaria/common-name/anemones/",
+          "https://www.plantea.com.hr/sumarica/"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "garden_tools",
+    "answers": [
+      {
+        "qid": "wl:compost_bin",
+        "en": "Compost bin",
+        "bs": "Komposter",
+        "hr": "Komposter",
+        "sr": "Компостер",
+        "aliases": [
+          "garden composter",
+          "composter",
+          "kanta za kompost",
+          "spremnik za kompost",
+          "posuda za kompost"
+        ],
+        "forms": [
+          "compost bins",
+          "composters",
+          "kompostera",
+          "komposterom",
+          "komposteri"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.rhs.org.uk/soil-composts-mulches/composting"
+        ]
+      },
+      {
+        "qid": "wl:rain_barrel",
+        "en": "Rain barrel",
+        "bs": "Bure za kišnicu",
+        "hr": "Bačva za kišnicu",
+        "sr": "Буре за кишницу",
+        "aliases": [
+          "water butt",
+          "rainwater barrel",
+          "bačva za skupljanje kišnice",
+          "bure za sakupljanje kišnice"
+        ],
+        "forms": [
+          "rain barrels",
+          "water butts",
+          "burad za kišnicu",
+          "bačve za kišnicu",
+          "bačvu za kišnicu"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.rhs.org.uk/garden-jobs/water-collecting-storing-and-using"
+        ]
+      },
+      {
+        "qid": "wl:seed_tray",
+        "en": "Seed tray",
+        "bs": "Plitica za sjetvu",
+        "hr": "Plitica za sjetvu",
+        "sr": "Посуда за сетву",
+        "aliases": [
+          "seedling tray",
+          "seed starting tray",
+          "posuda za sjetvu",
+          "plitica za rasad",
+          "kontejner za rasad",
+          "kontejner za presadnice"
+        ],
+        "forms": [
+          "seed trays",
+          "seedling trays",
+          "plitice za sjetvu",
+          "pliticu za sjetvu",
+          "posude za setvu",
+          "posude za sjetvu"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.rhs.org.uk/propagation/how-to-sow-seeds-indoors"
+        ]
+      },
+      {
+        "qid": "wl:garden_sieve",
+        "en": "Garden sieve",
+        "bs": "Sito za zemlju",
+        "hr": "Sito za zemlju",
+        "sr": "Сито за земљу",
+        "aliases": [
+          "soil sieve",
+          "garden riddle",
+          "compost sieve",
+          "sito za kompost",
+          "vrtno sito",
+          "baštensko sito"
+        ],
+        "forms": [
+          "garden sieves",
+          "soil sieves",
+          "sita za zemlju",
+          "sitom za zemlju",
+          "sita za kompost"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.rhs.org.uk/soil-composts-mulches/how-to-make-your-own-potting-mix"
+        ]
+      }
+    ]
+  }
+]

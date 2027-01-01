@@ -178,6 +178,7 @@ export type Answers = {
     /** Optional regional additions for newly issued unranked prompts. */
     discoveryField?: 'field-1'
     discoveryInstruments?: 'field-2'
+    discoveryLocal?: 'field-3'
     /** When editions apply to Daily, War and raids (until is exclusive), only those this host deals. Absent while none. */
     editionSchedule?: import('../packages/game-core/playEdition.ts').EditionSchedule
     user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number

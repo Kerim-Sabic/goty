@@ -1,0 +1,472 @@
+[
+  {
+    "qid": "wl:salt_shaker",
+    "en": "Salt shaker",
+    "bs": "Slanik",
+    "hr": "Soljenka",
+    "sr": "Сланик",
+    "aliases": [
+      "table salt shaker",
+      "soljenica"
+    ],
+    "forms": [
+      "salt shakers",
+      "soljenice",
+      "slanici",
+      "slanika",
+      "soljenke",
+      "soljenku"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/plats-salt-pepper-shaker-set-of-2-stainless-steel-00578218/"
+    ],
+    "recall": 5
+  },
+  {
+    "qid": "wl:spice_mill",
+    "en": "Spice mill",
+    "bs": "Mlin za začine",
+    "hr": "Mlinac za začine",
+    "sr": "Млин за зачине",
+    "aliases": [
+      "spice grinder",
+      "pepper mill",
+      "pepper grinder",
+      "mlin za biber",
+      "mlinac za papar",
+      "mlin za papar",
+      "mlinac za biber",
+      "mlinčić za začine"
+    ],
+    "forms": [
+      "spice mills",
+      "spice grinders",
+      "pepper mills",
+      "pepper grinders",
+      "mlinovi za začine",
+      "mlinci za začine",
+      "mlinovi za biber",
+      "mlinci za papar",
+      "mlina za biber",
+      "mlinca za papar"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/ikea-365-ihaerdig-spice-mill-black-60578183/"
+    ],
+    "recall": 3
+  },
+  {
+    "qid": "wl:oil_cruet",
+    "en": "Oil cruet",
+    "bs": "Boca za ulje",
+    "hr": "Boca za ulje",
+    "sr": "Боца за уље",
+    "aliases": [
+      "oil dispenser",
+      "olive oil dispenser",
+      "oil bottle",
+      "bočica za ulje",
+      "flaša za ulje",
+      "dozator za ulje"
+    ],
+    "forms": [
+      "oil cruets",
+      "oil dispensers",
+      "oil bottles",
+      "boce za ulje",
+      "bocu za ulje",
+      "flaše za ulje"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/brugdhaj-oil-vinegar-bottle-beige-30596174/"
+    ],
+    "recall": 2
+  },
+  {
+    "qid": "wl:egg_slicer",
+    "en": "Egg slicer",
+    "bs": "Rezač za jaja",
+    "hr": "Rezač za jaja",
+    "sr": "Секач за јаја",
+    "aliases": [
+      "boiled egg slicer",
+      "egg cutter",
+      "rezač jaja",
+      "sjekač za jaja",
+      "sekač jaja",
+      "rezalica za jaja"
+    ],
+    "forms": [
+      "egg slicers",
+      "egg cutters",
+      "rezači za jaja",
+      "sekači za jaja",
+      "rezača za jaja"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/uppfylld-egg-slicer-off-white-70605124/"
+    ],
+    "recall": 2
+  },
+  {
+    "qid": "wl:cheese_slicer",
+    "en": "Cheese slicer",
+    "bs": "Rezač za sir",
+    "hr": "Rezač za sir",
+    "sr": "Резач за сир",
+    "aliases": [
+      "cheese plane",
+      "rezalica za sir",
+      "rezač sira",
+      "sekač za sir",
+      "sjekač za sir"
+    ],
+    "forms": [
+      "cheese slicers",
+      "cheese planes",
+      "rezači za sir",
+      "rezača za sir",
+      "sekači za sir"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/koncis-cheese-slicer-stainless-steel-50596494/"
+    ],
+    "recall": 2
+  },
+  {
+    "qid": "wl:apple_divider",
+    "en": "Apple divider",
+    "bs": "Rezač za jabuke",
+    "hr": "Rezač za jabuke",
+    "sr": "Секач за јабуке",
+    "aliases": [
+      "apple slicer",
+      "apple wedger",
+      "apple segmenter",
+      "rezalica za jabuke",
+      "rezač jabuka",
+      "sjekač za jabuke",
+      "sekač jabuka"
+    ],
+    "forms": [
+      "apple dividers",
+      "apple slicers",
+      "rezači za jabuke",
+      "rezača za jabuke",
+      "sekači za jabuke"
+    ],
+    "source": [
+      "https://www.oxo.com/apple-divider-479.html"
+    ],
+    "recall": 1
+  },
+  {
+    "qid": "wl:cherry_pitter",
+    "en": "Cherry pitter",
+    "bs": "Vadilica košpica",
+    "hr": "Vadilica koštica",
+    "sr": "Вадилица коштица",
+    "aliases": [
+      "cherry stoner",
+      "olive pitter",
+      "olive stoner",
+      "vadilica koštica za višnje",
+      "vađač koštica",
+      "vadilica koštica za trešnje",
+      "aparat za vađenje koštica",
+      "čistač višanja",
+      "čistač trešanja"
+    ],
+    "forms": [
+      "cherry pitters",
+      "cherry stoners",
+      "olive pitters",
+      "vadilice koštica",
+      "vadilicu koštica",
+      "vadilice košpica"
+    ],
+    "source": [
+      "https://www.oxo.com/oxo-good-grips-cherry-olive-pitter-beet.html"
+    ],
+    "recall": 2
+  },
+  {
+    "qid": "wl:ice_cube_tray",
+    "en": "Ice cube tray",
+    "bs": "Kalup za led",
+    "hr": "Kalup za led",
+    "sr": "Калуп за лед",
+    "aliases": [
+      "ice tray",
+      "ice cube mold",
+      "ice cube mould",
+      "kalup za kockice leda"
+    ],
+    "forms": [
+      "ice trays",
+      "ice cube trays",
+      "kalupi za led",
+      "kalupa za led"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/spjutrocka-ice-cube-tray-with-lid-mixed-colors-40429580/"
+    ],
+    "recall": 3
+  },
+  {
+    "qid": "wl:baking_mat",
+    "en": "Baking mat",
+    "bs": "Podloga za pečenje",
+    "hr": "Podloga za pečenje",
+    "sr": "Подлога за печење",
+    "aliases": [
+      "silicone baking mat",
+      "silikonska podloga za pečenje",
+      "prostirka za pečenje"
+    ],
+    "forms": [
+      "baking mats",
+      "podloge za pečenje",
+      "podlogu za pečenje",
+      "prostirke za pečenje"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/cat/baking-tools-accessories-20645/"
+    ],
+    "recall": 2
+  },
+  {
+    "qid": "wl:cookie_cutter",
+    "en": "Cookie cutter",
+    "bs": "Modla za kekse",
+    "hr": "Kalup za kekse",
+    "sr": "Модла за кекс",
+    "aliases": [
+      "biscuit cutter",
+      "modlica za kekse",
+      "modlica za keks",
+      "rezač za kekse",
+      "kalupić za kekse",
+      "kalup za keks"
+    ],
+    "forms": [
+      "cookie cutters",
+      "biscuit cutters",
+      "modle za kekse",
+      "modlice za kekse",
+      "modle za keks",
+      "kalupi za kekse",
+      "kalupi za keks"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/cat/baking-tools-accessories-20645/"
+    ],
+    "recall": 3
+  },
+  {
+    "qid": "wl:pastry_brush",
+    "en": "Pastry brush",
+    "bs": "Kuhinjski kist",
+    "hr": "Kuhinjski kist",
+    "sr": "Кухињска четкица",
+    "aliases": [
+      "basting brush",
+      "baking brush",
+      "kist za premazivanje",
+      "četkica za premazivanje",
+      "kuhinjska četka",
+      "četka za premazivanje",
+      "kist za tijesto",
+      "četkica za testo"
+    ],
+    "forms": [
+      "pastry brushes",
+      "basting brushes",
+      "kuhinjski kistovi",
+      "četkice za premazivanje",
+      "kuhinjske četkice",
+      "kistovi za premazivanje"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/cat/baking-tools-accessories-20645/"
+    ],
+    "recall": 3
+  },
+  {
+    "qid": "wl:steamer_basket",
+    "en": "Steamer basket",
+    "bs": "Korpa za kuhanje na pari",
+    "hr": "Košara za kuhanje na pari",
+    "sr": "Корпа за кување на пари",
+    "aliases": [
+      "bamboo steamer",
+      "steaming basket",
+      "košarica za kuhanje na pari",
+      "bambusova korpa za kuhanje na pari",
+      "košara za paru"
+    ],
+    "forms": [
+      "steamer baskets",
+      "bamboo steamers",
+      "korpe za kuhanje na pari",
+      "košare za kuhanje na pari",
+      "korpe za kuvanje na pari"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/klockren-steamer-bamboo-70449181/"
+    ],
+    "recall": 2
+  },
+  {
+    "qid": "wl:trivet",
+    "en": "Trivet",
+    "bs": "Podmetač za šerpu",
+    "hr": "Podložak za lonac",
+    "sr": "Подметач за шерпу",
+    "aliases": [
+      "pot stand",
+      "hot pot stand",
+      "podmetač za lonac",
+      "podložak za vruće posuđe",
+      "podmetač za vruće posuđe",
+      "podmetač za vrelo posuđe"
+    ],
+    "forms": [
+      "trivets",
+      "pot stands",
+      "podmetači za šerpe",
+      "podlošci za lonce",
+      "podmetači za lonce",
+      "podmetač za šerpe"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/heat-trivet-dark-brown-20602726/"
+    ],
+    "recall": 2
+  },
+  {
+    "qid": "wl:springform_pan",
+    "en": "Springform pan",
+    "bs": "Kalup za tortu s obručem",
+    "hr": "Kalup za tortu s obručem",
+    "sr": "Калуп за торту са обручем",
+    "aliases": [
+      "springform tin",
+      "springform cake tin",
+      "springform cake pan",
+      "kalup za tortu na otvaranje"
+    ],
+    "forms": [
+      "springform pans",
+      "springform tins",
+      "kalupi za torte s obručem",
+      "kalupi za torte sa obručem"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/vinterrocka-springform-pan-stainless-steel-30606125/"
+    ],
+    "recall": 2
+  },
+  {
+    "qid": "wl:knife_sharpener",
+    "en": "Knife sharpener",
+    "bs": "Oštrač za noževe",
+    "hr": "Oštrilo za noževe",
+    "sr": "Оштрач за ножеве",
+    "aliases": [
+      "knife sharpening tool",
+      "oštrač noževa",
+      "oštrilo za nož",
+      "oštrač za nož",
+      "oštrač kuhinjskih noževa"
+    ],
+    "forms": [
+      "knife sharpeners",
+      "oštrači za noževe",
+      "oštrila za noževe",
+      "oštrača za noževe"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/skaerande-knife-sharpener-black-50289169/"
+    ],
+    "recall": 3
+  },
+  {
+    "qid": "wl:milk_frother",
+    "en": "Milk frother",
+    "bs": "Pjenilica za mlijeko",
+    "hr": "Pjenilica za mlijeko",
+    "sr": "Пенилица за млеко",
+    "aliases": [
+      "milk foamer",
+      "pjenilica",
+      "penilica",
+      "aparat za mliječnu pjenu",
+      "aparat za mlečnu penu",
+      "mutilica za mleko",
+      "mutilica za mlijeko"
+    ],
+    "forms": [
+      "milk frothers",
+      "milk foamers",
+      "pjenilice za mlijeko",
+      "penilice za mleko",
+      "pjenilicu za mlijeko",
+      "penilicu za mleko"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/produkt-milk-frother-black-30301167/"
+    ],
+    "recall": 2
+  },
+  {
+    "qid": "wl:tea_infuser",
+    "en": "Tea infuser",
+    "bs": "Kuglica za čaj",
+    "hr": "Kuglica za čaj",
+    "sr": "Куглица за чај",
+    "aliases": [
+      "tea ball",
+      "tea egg",
+      "tea infuser ball",
+      "infuzer za čaj",
+      "jaje za čaj",
+      "kugla za čaj"
+    ],
+    "forms": [
+      "tea infusers",
+      "tea balls",
+      "kuglice za čaj",
+      "kuglicu za čaj",
+      "infuzeri za čaj"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/idealisk-tea-infuser-stainless-steel-46956800/"
+    ],
+    "recall": 2
+  },
+  {
+    "qid": "wl:spoon_rest",
+    "en": "Spoon rest",
+    "bs": "Držač za kuhaču",
+    "hr": "Odlagalo za kuhaču",
+    "sr": "Држач за варјачу",
+    "aliases": [
+      "podmetač za kuhaču",
+      "podložak za kuhaču",
+      "stalak za kuhaču",
+      "podmetač za varjaču",
+      "stalak za varjaču"
+    ],
+    "forms": [
+      "spoon rests",
+      "držači za kuhače",
+      "odlagala za kuhače",
+      "držači za varjače"
+    ],
+    "source": [
+      "https://www.ikea.com/us/en/p/roedsyra-spoonrest-light-gray-blue-90602167/"
+    ],
+    "recall": 1
+  }
+]

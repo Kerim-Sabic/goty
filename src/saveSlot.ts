@@ -4,6 +4,7 @@ export const safetyKey=storageKey+'.recovery'
 type StoragePort=Pick<Storage,'getItem'|'setItem'>
 type Legacy={captured?:boolean,best:number,attempts:number}&Partial<Record<'sound'|'haptics'|'reduced'|'calm'|'large',boolean>>
 export type SaveNotice='recovered'|'damaged'|'blocked'|'newer'|'changed'
+export type Reviewed={ok:true,raw:string}|{ok:false,issue:SaveNotice}
 
 export function openSave<T extends {save:{version:number}}>(
  getStorage:()=>StoragePort,decode:(raw:T)=>T|undefined,fresh:(old?:Legacy)=>T,
@@ -78,7 +79,32 @@ export function openSave<T extends {save:{version:number}}>(
    }catch{/* Keep the successful primary and try the mirror on the next write. */}
   }catch{return 'blocked'}
  }
- function write(next:T){return commit(next,previous)}
+ let failed:SaveNotice|undefined
+ function write(next:T){return failed=commit(next,previous)}
+
+ // The save a player is looking at in this tab, only while it is also what
+ // this tab last read or wrote and what the device still holds. Another
+ // tab's newer progress, or a journey that never reached storage, is refused.
+ function reviewed(shown:T):Reviewed{
+  if(notice==='blocked'||notice==='newer')return {ok:false,issue:notice}
+  let raw:string|null
+  try{raw=getStorage().getItem(storageKey)}catch{return {ok:false,issue:'blocked'}}
+  if(raw!==previous)return {ok:false,issue:'changed'}
+  let text:string|undefined
+  try{text=JSON.stringify(shown)}catch{/* Not a storable journey. */}
+  if(raw===null||preserve||text!==raw)return {ok:false,issue:failed??'changed'}
+  return {ok:true,raw}
+ }
+ // A whole replacement, such as a cloud restore. It is stored first and only
+ // a stored value is returned, so the caller never shows unsaved progress.
+ function replace(shown:T,build:(current:T)=>T):{ok:true,value:T}|{ok:false,issue:SaveNotice}{
+  const now=reviewed(shown)
+  if(!now.ok)return now
+  let value:T
+  try{value=build(shown)}catch{return {ok:false,issue:'changed'}}
+  const issue=commit(value,now.raw)
+  return issue?{ok:false,issue}:{ok:true,value}
+ }
 
  // Only replay a narrow operation against a fresh, decoded journey. Whole
  // snapshots still use write(), which rejects every stale replacement.
@@ -97,5 +123,5 @@ export function openSave<T extends {save:{version:number}}>(
    return issue?{ok:false,issue}:{ok:true,before,value}
  }
  function noticeAfterRead():SaveNotice{return notice==='newer'?'newer':'changed'}
- return {journey,notice,write,edit}
+ return {journey,notice,write,edit,reviewed,replace}
 }

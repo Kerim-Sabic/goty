@@ -1,0 +1,827 @@
+[
+  {
+    "id": "workshop",
+    "answers": [
+      {
+        "qid": "wl:staple_gun",
+        "en": "Staple gun",
+        "bs": "Heftalica",
+        "hr": "Klamerica",
+        "sr": "Хефталица",
+        "aliases": [
+          "stapler",
+          "tacker",
+          "staple tacker",
+          "klamerica",
+          "pištolj za spajalice",
+          "ručna heftalica"
+        ],
+        "forms": [
+          "staplers",
+          "staple guns",
+          "heftalice",
+          "heftalicu",
+          "klamerice",
+          "klamericu",
+          "klamericom"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.foxigy.hr/p/pistolj-za-spajalice-4-14-mm-41e905",
+          "https://www.bosch-diy.com/gb/en/power-tools/tackers",
+          "https://www.bosch-professional.com/hr/hr/za-klamerice-i-zabijace-cavala-2850114-ocs-ac/"
+        ]
+      },
+      {
+        "qid": "wl:nail_gun",
+        "en": "Nail gun",
+        "bs": "Pištolj za eksere",
+        "hr": "Zabijač čavala",
+        "sr": "Пиштољ за ексере",
+        "aliases": [
+          "nailer",
+          "pištolj za čavle",
+          "zabijač eksera",
+          "pribijač za čavle"
+        ],
+        "forms": [
+          "nail guns",
+          "nailers",
+          "pištolji za eksere",
+          "zabijači čavala"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.bosch-professional.com/gb/en/nailers-staplers-3011403-ocs-c/",
+          "https://www.bosch-professional.com/hr/hr/za-klamerice-i-zabijace-cavala-2850114-ocs-ac/"
+        ]
+      },
+      {
+        "qid": "wl:multimeter",
+        "en": "Multimeter",
+        "bs": "Multimetar",
+        "hr": "Multimetar",
+        "sr": "Мултиметар",
+        "aliases": [
+          "digital multimeter",
+          "multitester",
+          "univerzalni mjerni instrument",
+          "univerzalni merni instrument"
+        ],
+        "forms": [
+          "multimeters",
+          "multimetri",
+          "multimetrom",
+          "multimetra"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.bosch-professional.com/gb/en/products/gdm-600-15-0601077300"
+        ]
+      },
+      {
+        "qid": "wl:putty_knife",
+        "en": "Putty knife",
+        "bs": "Špahtla",
+        "hr": "Lopatica za kit",
+        "sr": "Шпахтла",
+        "aliases": [
+          "špakla",
+          "špatula za kit",
+          "špahtl",
+          "filling knife",
+          "lopatica za kitanje"
+        ],
+        "forms": [
+          "putty knives",
+          "špahtle",
+          "špahtlu",
+          "špakle",
+          "špaklu",
+          "lopatice za kit"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.stanleytools.com/products/hand-tools/painting-decorating-tools/putty-knife",
+          "https://www.bauhaus.hr/lopatice-i-strugalice/wolfcraft-siroka-lopatica/p/26121484"
+        ]
+      },
+      {
+        "qid": "wl:chainsaw",
+        "en": "Chainsaw",
+        "bs": "Motorna pila",
+        "hr": "Motorna pila",
+        "sr": "Моторна тестера",
+        "aliases": [
+          "chain saw",
+          "lančana pila",
+          "lančana testera",
+          "motorka"
+        ],
+        "forms": [
+          "chainsaws",
+          "motorne pile",
+          "motornu pilu",
+          "motorne testere",
+          "motornu testeru",
+          "motorke"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://www.bosch-diy.com/gb/en/garden-tools/chainsaws"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bicycle",
+    "answers": [
+      {
+        "qid": "wl:bike_bearing",
+        "en": "Bearing",
+        "bs": "Ležaj",
+        "hr": "Ležaj",
+        "sr": "Лежај",
+        "aliases": [
+          "ball bearing",
+          "hub bearing",
+          "kuglični ležaj",
+          "ležaj glavčine",
+          "lager"
+        ],
+        "forms": [
+          "bearings",
+          "ball bearings",
+          "ležajevi",
+          "ležaja",
+          "ležajem",
+          "lageri"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.thebikeaffair.com/blogs/reference/bicycle-parts-names"
+        ]
+      },
+      {
+        "qid": "wl:bike_basket",
+        "en": "Basket",
+        "bs": "Korpa",
+        "hr": "Košara",
+        "sr": "Корпа",
+        "aliases": [
+          "bike basket",
+          "bicycle basket",
+          "front basket",
+          "korpa za bicikl",
+          "košarica",
+          "košara za bicikl"
+        ],
+        "forms": [
+          "baskets",
+          "korpe",
+          "korpu",
+          "košare",
+          "košaru"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://electra.trekbikes.com/us/en_US/equipment/bike-accessories/bike-baskets/electra-mesh-qr-front-bike-basket/p/5325666/"
+        ]
+      },
+      {
+        "qid": "wl:rim_tape",
+        "en": "Rim tape",
+        "bs": "Traka za felgu",
+        "hr": "Traka za obruč",
+        "sr": "Трака за фелну",
+        "aliases": [
+          "rim strip",
+          "felgen traka",
+          "traka za naplatak",
+          "zaštitna traka obruča"
+        ],
+        "forms": [
+          "rim strips",
+          "trake za felgu",
+          "trake za obruč",
+          "trake za felnu"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.thebikeaffair.com/blogs/reference/bicycle-parts-names"
+        ]
+      },
+      {
+        "qid": "wl:bar_tape",
+        "en": "Handlebar tape",
+        "bs": "Traka za volan",
+        "hr": "Traka za upravljač",
+        "sr": "Трака за волан",
+        "aliases": [
+          "bar tape",
+          "handlebar wrap",
+          "traka volana",
+          "traka upravljača"
+        ],
+        "forms": [
+          "handlebar wraps",
+          "trake za volan",
+          "trake za upravljač"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.thebikeaffair.com/blogs/reference/bicycle-parts-names"
+        ]
+      },
+      {
+        "qid": "wl:derailleur_hanger",
+        "en": "Derailleur hanger",
+        "bs": "Nosač mjenjača",
+        "hr": "Nosač mjenjača",
+        "sr": "Носач мењача",
+        "aliases": [
+          "gear hanger",
+          "rear derailleur hanger",
+          "kuka mjenjača",
+          "kuka menjača",
+          "nosač zadnjeg mjenjača"
+        ],
+        "forms": [
+          "derailleur hangers",
+          "nosači mjenjača",
+          "nosači menjača"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.thebikeaffair.com/blogs/reference/bicycle-parts-names"
+        ]
+      },
+      {
+        "qid": "wl:shift_cable",
+        "en": "Shift cable",
+        "bs": "Sajla mjenjača",
+        "hr": "Sajla mjenjača",
+        "sr": "Сајла мењача",
+        "aliases": [
+          "gear cable",
+          "shifter cable",
+          "derailleur cable",
+          "sajla za brzine",
+          "sajla za mjenjač",
+          "sajla za menjač"
+        ],
+        "forms": [
+          "shift cables",
+          "gear cables",
+          "sajle mjenjača",
+          "sajle menjača"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.parktool.com/en-us/blog/repair-help/shift-cable-replacement-drop-bars",
+          "https://www.thebikeaffair.com/blogs/reference/bicycle-parts-names"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "traffic_signs",
+    "answers": [
+      {
+        "qid": "wl:dead_end",
+        "en": "Dead end",
+        "bs": "Slijepa ulica",
+        "hr": "Slijepa cesta",
+        "sr": "Слепа улица",
+        "aliases": [
+          "no through road",
+          "cul de sac",
+          "ulica bez izlaza",
+          "put bez izlaza",
+          "cesta bez izlaza"
+        ],
+        "forms": [
+          "dead ends",
+          "slijepe ulice",
+          "slijepu ulicu",
+          "slepe ulice",
+          "slijepe ceste"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://narodne-novine.nn.hr/clanci/sluzbeni/2019_09_92_1823.html",
+          "https://www.gov.uk/guidance/the-highway-code/traffic-signs"
+        ]
+      },
+      {
+        "qid": "wl:motorway",
+        "en": "Motorway",
+        "bs": "Autoput",
+        "hr": "Autocesta",
+        "sr": "Ауто-пут",
+        "aliases": [
+          "start of motorway",
+          "motorway begins",
+          "početak autoceste",
+          "početak autoputa"
+        ],
+        "forms": [
+          "motorways",
+          "autoputa",
+          "autoputevi",
+          "autoceste",
+          "autocestu"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://narodne-novine.nn.hr/clanci/sluzbeni/2019_09_92_1823.html",
+          "https://www.gov.uk/guidance/the-highway-code/traffic-signs"
+        ]
+      },
+      {
+        "qid": "wl:fuel_station",
+        "en": "Petrol station",
+        "bs": "Benzinska pumpa",
+        "hr": "Benzinska postaja",
+        "sr": "Бензинска пумпа",
+        "aliases": [
+          "gas station",
+          "fuel station",
+          "benzinska stanica",
+          "benzinska crpka"
+        ],
+        "forms": [
+          "petrol stations",
+          "benzinske pumpe",
+          "benzinsku pumpu",
+          "benzinske postaje"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://narodne-novine.nn.hr/clanci/sluzbeni/2019_09_92_1823.html"
+        ]
+      },
+      {
+        "qid": "wl:bend",
+        "en": "Bend",
+        "bs": "Opasna krivina",
+        "hr": "Opasan zavoj",
+        "sr": "Опасна кривина",
+        "aliases": [
+          "sharp bend",
+          "curve",
+          "sharp curve",
+          "bend ahead",
+          "krivina",
+          "zavoj",
+          "oštar zavoj",
+          "oštra krivina"
+        ],
+        "forms": [
+          "bends",
+          "opasne krivine",
+          "opasnu krivinu",
+          "opasni zavoji"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://www.gov.uk/guidance/the-highway-code/traffic-signs",
+          "https://narodne-novine.nn.hr/clanci/sluzbeni/2019_09_92_1823.html"
+        ]
+      },
+      {
+        "qid": "wl:keep_right",
+        "en": "Keep right",
+        "bs": "Obavezno obilaženje s desne strane",
+        "hr": "Obvezno obilaženje s desne strane",
+        "sr": "Обавезно обилажење са десне стране",
+        "aliases": [
+          "pass on the right",
+          "obilaženje s desne strane",
+          "obilaženje sa desne strane",
+          "obavezno obilaženje zdesna"
+        ],
+        "forms": [
+          "keep right signs",
+          "obaveznog obilaženja s desne strane",
+          "obaveznog obilaženja sa desne strane"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.gov.uk/guidance/the-highway-code/traffic-signs",
+          "https://narodne-novine.nn.hr/clanci/sluzbeni/2019_09_92_1823.html"
+        ]
+      },
+      {
+        "qid": "wl:cycle_lane",
+        "en": "Cycle lane",
+        "bs": "Biciklistička traka",
+        "hr": "Biciklistička traka",
+        "sr": "Бициклистичка трака",
+        "aliases": [
+          "bike lane",
+          "bicycle lane",
+          "traka za bicikle",
+          "traka za bicikliste"
+        ],
+        "forms": [
+          "cycle lanes",
+          "bike lanes",
+          "biciklističke trake",
+          "biciklističku traku"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.gov.uk/guidance/the-highway-code/traffic-signs"
+        ]
+      },
+      {
+        "qid": "wl:mandatory_direction",
+        "en": "Mandatory direction",
+        "bs": "Obavezan smjer",
+        "hr": "Obvezan smjer",
+        "sr": "Обавезан смер",
+        "aliases": [
+          "compulsory direction",
+          "obavezni smjer",
+          "obvezni smjer",
+          "obavezni smer",
+          "obavezni pravac"
+        ],
+        "forms": [
+          "mandatory directions",
+          "obaveznog smjera",
+          "obveznog smjera",
+          "obaveznog smera"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://narodne-novine.nn.hr/clanci/sluzbeni/2019_09_92_1823.html"
+        ]
+      },
+      {
+        "qid": "wl:steep_descent",
+        "en": "Steep descent",
+        "bs": "Opasna nizbrdica",
+        "hr": "Opasna nizbrdica",
+        "sr": "Опасна низбрдица",
+        "aliases": [
+          "steep hill downwards",
+          "steep downhill",
+          "nizbrdica",
+          "strma nizbrdica"
+        ],
+        "forms": [
+          "steep descents",
+          "nizbrdice",
+          "nizbrdicu"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.gov.uk/guidance/the-highway-code/traffic-signs"
+        ]
+      },
+      {
+        "qid": "wl:steep_ascent",
+        "en": "Steep ascent",
+        "bs": "Strma uzbrdica",
+        "hr": "Strmi uspon",
+        "sr": "Стрма узбрдица",
+        "aliases": [
+          "steep hill upwards",
+          "steep climb",
+          "uzbrdica",
+          "opasna uzbrdica",
+          "uspon"
+        ],
+        "forms": [
+          "steep ascents",
+          "uzbrdice",
+          "uzbrdicu",
+          "strmi usponi"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.gov.uk/guidance/the-highway-code/traffic-signs"
+        ]
+      },
+      {
+        "qid": "wl:crosswinds",
+        "en": "Crosswinds",
+        "bs": "Bočni vjetar",
+        "hr": "Bočni vjetar",
+        "sr": "Бочни ветар",
+        "aliases": [
+          "crosswind",
+          "side winds",
+          "side wind",
+          "jak bočni vjetar",
+          "jak bočni vetar"
+        ],
+        "forms": [
+          "bočni vjetrovi",
+          "bočni vetrovi",
+          "bočnog vjetra",
+          "bočnog vetra"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.gov.uk/guidance/the-highway-code/traffic-signs"
+        ]
+      },
+      {
+        "qid": "wl:uneven_road",
+        "en": "Uneven road",
+        "bs": "Neravan kolovoz",
+        "hr": "Neravan kolnik",
+        "sr": "Нераван коловоз",
+        "aliases": [
+          "bumpy road",
+          "neravna cesta",
+          "neravan put",
+          "neravnine na kolovozu"
+        ],
+        "forms": [
+          "uneven roads",
+          "neravne ceste",
+          "neravnog kolovoza",
+          "neravnog kolnika"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.gov.uk/guidance/the-highway-code/traffic-signs"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stadium",
+    "answers": [
+      {
+        "qid": "wl:ticket_office",
+        "en": "Ticket office",
+        "bs": "Blagajna",
+        "hr": "Blagajna",
+        "sr": "Благајна",
+        "aliases": [
+          "box office",
+          "ticket counter",
+          "biletarnica",
+          "šalter za karte",
+          "prodajno mjesto ulaznica",
+          "prodajno mesto ulaznica"
+        ],
+        "forms": [
+          "ticket offices",
+          "blagajne",
+          "blagajnu",
+          "biletarnice"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://publications.fifa.com/fr/football-stadiums-guidelines/technical-guideline/main-user-groups/general-spectators/"
+        ]
+      },
+      {
+        "qid": "wl:vip_box",
+        "en": "VIP box",
+        "bs": "VIP loža",
+        "hr": "VIP loža",
+        "sr": "ВИП ложа",
+        "aliases": [
+          "private box",
+          "executive box",
+          "skybox",
+          "hospitality box",
+          "svečana loža",
+          "počasna loža"
+        ],
+        "forms": [
+          "vip boxes",
+          "lože",
+          "ložu",
+          "vip lože",
+          "vip ložu"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://publications.fifa.com/de/football-stadiums-guidelines/technical-guideline/main-user-groups/hospitality/"
+        ]
+      },
+      {
+        "qid": "wl:press_box",
+        "en": "Press box",
+        "bs": "Novinarska loža",
+        "hr": "Novinarska tribina",
+        "sr": "Новинарска ложа",
+        "aliases": [
+          "media tribune",
+          "press tribune",
+          "media box",
+          "press loža",
+          "loža za novinare",
+          "tribina za novinare"
+        ],
+        "forms": [
+          "press boxes",
+          "novinarske lože",
+          "novinarske tribine"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://publications.fifa.com/de/football-stadiums-guidelines/technical-guideline/main-user-groups/media-and-broadcast/"
+        ]
+      },
+      {
+        "qid": "wl:stadium_camera",
+        "en": "Camera",
+        "bs": "Kamera",
+        "hr": "Kamera",
+        "sr": "Камера",
+        "aliases": [
+          "tv camera",
+          "broadcast camera",
+          "video camera",
+          "tv kamera",
+          "televizijska kamera"
+        ],
+        "forms": [
+          "cameras",
+          "kamere",
+          "kameru",
+          "kamerama"
+        ],
+        "familiarity": 3,
+        "source": [
+          "https://publications.fifa.com/de/football-stadiums-guidelines/technical-guideline/main-user-groups/media-and-broadcast/"
+        ]
+      },
+      {
+        "qid": "wl:concourse",
+        "en": "Concourse",
+        "bs": "Hodnik za gledaoce",
+        "hr": "Hodnik za gledatelje",
+        "sr": "Ходник за гледаоце",
+        "aliases": [
+          "stadium concourse",
+          "spectator concourse",
+          "hodnik ispod tribina",
+          "prolaz ispod tribina"
+        ],
+        "forms": [
+          "concourses",
+          "hodnici za gledaoce",
+          "hodnici za gledatelje",
+          "hodnici ispod tribina"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://publications.fifa.com/fr/football-stadiums-guidelines/technical-guideline/main-user-groups/general-spectators/"
+        ]
+      },
+      {
+        "qid": "wl:stadium_kiosk",
+        "en": "Kiosk",
+        "bs": "Kiosk",
+        "hr": "Kiosk",
+        "sr": "Киоск",
+        "aliases": [
+          "concession stand",
+          "food kiosk",
+          "refreshment kiosk",
+          "kiosk s hranom",
+          "kiosk sa hranom"
+        ],
+        "forms": [
+          "kiosks",
+          "concession stands",
+          "kiosci",
+          "kioska",
+          "kiosku"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://publications.fifa.com/fr/football-stadiums-guidelines/technical-guideline/main-user-groups/general-spectators/"
+        ]
+      },
+      {
+        "qid": "wl:centre_mark",
+        "en": "Centre mark",
+        "bs": "Tačka centra",
+        "hr": "Točka centra",
+        "sr": "Тачка центра",
+        "aliases": [
+          "center mark",
+          "centre spot",
+          "center spot",
+          "centralna tačka",
+          "središnja točka",
+          "tačka na centru",
+          "točka na centru"
+        ],
+        "forms": [
+          "centre marks",
+          "tačku centra",
+          "točku centra",
+          "tačke centra",
+          "točke centra"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.theifab.com/laws/latest/the-field-of-play/"
+        ]
+      },
+      {
+        "qid": "wl:corner_arc",
+        "en": "Corner arc",
+        "bs": "Korner luk",
+        "hr": "Kutni luk",
+        "sr": "Корнер лук",
+        "aliases": [
+          "corner quadrant",
+          "luk kornera",
+          "luk iz ugla",
+          "četvrtina kruga u kutu"
+        ],
+        "forms": [
+          "corner arcs",
+          "korner lukovi",
+          "kutni lukovi"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.theifab.com/laws/latest/the-field-of-play/"
+        ]
+      },
+      {
+        "qid": "wl:penalty_arc",
+        "en": "Penalty arc",
+        "bs": "Luk kaznenog prostora",
+        "hr": "Luk kaznenog prostora",
+        "sr": "Лук казненог простора",
+        "aliases": [
+          "penalty area arc",
+          "penalty semicircle",
+          "polukrug kaznenog prostora",
+          "polukrug šesnaesterca"
+        ],
+        "forms": [
+          "penalty arcs",
+          "lukovi kaznenog prostora",
+          "polukrugovi kaznenog prostora"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.theifab.com/laws/latest/the-field-of-play/"
+        ]
+      },
+      {
+        "qid": "wl:goal_area",
+        "en": "Goal area",
+        "bs": "Peterac",
+        "hr": "Vratarev prostor",
+        "sr": "Петерац",
+        "aliases": [
+          "six yard box",
+          "goal box",
+          "golmanski prostor",
+          "prostor vrata",
+          "vratarevo područje"
+        ],
+        "forms": [
+          "goal areas",
+          "six yard boxes",
+          "peterci",
+          "peterca",
+          "golmanski prostori"
+        ],
+        "familiarity": 2,
+        "source": [
+          "https://www.theifab.com/laws/latest/the-field-of-play/"
+        ]
+      },
+      {
+        "qid": "wl:technical_area",
+        "en": "Technical area",
+        "bs": "Tehnički prostor",
+        "hr": "Tehnički prostor",
+        "sr": "Технички простор",
+        "aliases": [
+          "technical zone",
+          "tehnička zona",
+          "prostor za trenere"
+        ],
+        "forms": [
+          "technical areas",
+          "tehnički prostori",
+          "tehničkog prostora",
+          "tehničke zone"
+        ],
+        "familiarity": 1,
+        "source": [
+          "https://www.theifab.com/laws/latest/the-field-of-play/"
+        ]
+      }
+    ]
+  }
+]

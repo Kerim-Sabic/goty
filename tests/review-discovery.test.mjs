@@ -78,7 +78,7 @@ test('stored prompt keys and device records use the same vocabulary without offe
  const saved={prompt:'d1.field-2.instruments',locale:'en',time:100,text:'Qanun'}
  const probe=[fixture('instruments','Qanun'),row('field-1'),row('field-2'),saved,
     row('field-2','instruments','bisernica'),row('field-2','elements','no'),row('field-2','elements','No'),
-    row('field-3'),{...saved,variant:'field-1'},{...saved,edition:DISCOVERY},{...saved,prompt:'d1.field-3.instruments'},
+    row('field-4'),{...saved,variant:'field-1'},{...saved,edition:DISCOVERY},{...saved,prompt:'d1.field-4.instruments'},
     row('field-1','kitchen','kuvalo'),{...saved,prompt:'d1.instruments'}]
  const results=reviewJson(JSON.stringify(probe))
  assert.deepEqual(results.map(x=>x.reason),['unlisted','unlisted','listed','listed','confirmation-only','confirmation-only',

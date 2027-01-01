@@ -21,7 +21,8 @@ import {chain} from '../packages/game-core/scale.ts'
 import {band,tick} from '../packages/game-core/scalePresentation.ts'
 import {atlasPlace} from '../packages/game-core/atlasEdition.ts'
 import {lassoView,lassoSolution} from '../packages/game-core/lasso.ts'
-import {LASSO_RECEIPT,lassoBoard} from '../packages/game-core/lassoReceipt.ts'
+import {createEngine,LIMIT_MS} from '../server/engine.ts'
+import {LASSO_RECEIPT,lassoBoard,matchesLassoBoard} from '../packages/game-core/lassoReceipt.ts'
 import {solveLine,stepDirection,isPathComplete,undoStep} from '../packages/game-core/line.ts'
 import {compareTurns} from '../packages/game-core/compareEdition.ts'
 import {attempt as instrumentAttempt} from './gameplay-calibration.mjs'
@@ -64,18 +65,20 @@ export function dealFor(game,route,i,locale){
  if(daily&&i>=MAX_DAILY)throw RangeError('Daily boards run out after '+MAX_DAILY+' days')
  const day=daily?utcDate(FIRST_DAY+i*DAY):utcDate(FIRST_DAY+30*DAY)
  const seed=daily?dailySeed(game,day):seedFor('edition-skill',game,route,i)
- return {game,seed,difficulty:r.difficulty,locale,mode:r.mode,variant:r.mode==='endless'?game==='perfect'?'range-2':game==='nobody'?'field-2':null:null,day:daily?day:null,dailyRev:null,...stampFor(game,day)}
+ return {game,seed,difficulty:r.difficulty,locale,mode:r.mode,variant:r.mode==='endless'?game==='perfect'?'range-2':game==='nobody'?'field-3':null:null,day:daily?day:null,dailyRev:null,...stampFor(game,day)}
 }
 /**
- * The server's settle path (server/engine.ts finish): floor first, then the stamped plugin. As on the engine, a
+ * The server's settle path (server/engine.ts finish): expiry, floor, board receipt and stamped plugin. As on the engine, a
  * throw inside validate or score is an invalid move and a score outside 0..100 is 'server'. A throw before the
  * rules run (an unknown stamp) is 'throws:<message>', which the engine answers with a 500 'server'.
  */
-export function settle(entry,d,round,moves,elapsedMs){
+export function settle(entry,d,round,moves,elapsedMs,ticket){
+ if(elapsedMs>LIMIT_MS[d.mode])return {refused:'expired'}
  let p
  try{
   if(!Number.isFinite(elapsedMs)||elapsedMs<floorOf(entry,d,moves))return {refused:'too_fast'}
   p=pluginOf(entry,d)
+  if(d.game==='lasso'&&!matchesLassoBoard(round,ticket?ticket.lassoBoard:lassoBoard(round),moves?.board))return {refused:'upgrade'}
  }catch(e){return {refused:'throws:'+(e?.message??e)}}
  const input={round,moves,elapsedMs}
  let score=-1
@@ -510,7 +513,6 @@ export function lab({boards=200,games=GAMES,locales=LOCALES,routes=Object.keys(R
 // Issue real tickets on an in-memory engine with the current client's capabilities, play them with the
 // same players, settle, and compare the engine's score or refusal with the lab's settle().
 export async function engineCheck({perCell=4,games=GAMES,locales=LOCALES,registry=shipped,modes=['endless','daily']}={}){
- const {createEngine}=await import('../server/engine.ts')
  const {memoryStore}=await import('../server/store.ts')
  const clock={at:Date.UTC(2027,1,1,10)}
  const engine=createEngine({store:memoryStore(),now:()=>clock.at,random:rng(7),registry,small:true,onError:()=>{},
@@ -525,7 +527,7 @@ export async function engineCheck({perCell=4,games=GAMES,locales=LOCALES,registr
   let tier=null,a
   const me=`00000000-0000-4000-8000-${String(++user).padStart(12,'0')}`
   const ask=async a=>wire((await engine.handle(me,wire(a))).body)
-  const started=await ask({op:'round.start',game,mode,locale,...(mode==='endless'&&['perfect','nobody'].includes(game)?{variant:game==='perfect'?'range-2':'field-2'}:{}),...client})
+  const started=await ask({op:'round.start',game,mode,locale,...(mode==='endless'&&['perfect','nobody'].includes(game)?{variant:game==='perfect'?'range-2':'field-3'}:{}),...client})
   if(!started.ok){const row={game,locale,mode,tier,start:started,same:false};rows.push(row);disagreements.push(row);continue}
   const t=started.ticket
   const d={game,seed:t.seed,difficulty:t.difficulty,locale:t.locale,mode:t.mode,variant:t.variant??null,day:t.kind==='daily'?t.day:null,
@@ -536,7 +538,7 @@ export async function engineCheck({perCell=4,games=GAMES,locales=LOCALES,registr
   if(a.unfinished){rows.push({game,locale,mode,tier,skipped:'unfinished',same:true});continue}
   clock.at+=a.elapsedMs
   const elapsedMs=clock.at-t.issuedAt
-  const local=settle(registry[game],d,round,a.moves,elapsedMs)
+  const local=settle(registry[game],d,round,a.moves,elapsedMs,t)
   const done=await ask({op:'round.finish',key:t.key,moves:a.moves})
   const engineSays=done.ok?{score:done.score}:{refused:done.error}
   // A thrown rule error is a 500 'server' on the engine; the other reasons carry the same name.

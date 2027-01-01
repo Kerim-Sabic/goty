@@ -1,13 +1,19 @@
+import {answerFeedback} from '../packages/game-core/answerFeedback'
+import {Showtime} from './Showtime'
+import {showCopy} from './showCopy'
+import spotlight from '../content/nobody/discovery/spotlight.json'
+import regional from '../content/nobody/discovery/local-spotlight.json'
+import localNotes from '../content/nobody/discovery/local-notes.json'
 import highlights from '../content/nobody/discovery/highlights.json'
 import challenge from '../content/nobody/discovery/challenge.json'
 import notes from '../content/nobody/discovery/windows.json'
 import React,{useEffect,useRef,useState} from 'react'
 import {Keyboard,Modal,Platform,Pressable,ScrollView,View} from 'react-native'
 
-import {DISCOVERY,decide,discoveryRoster} from '../packages/game-core/rare'
-import {rareCopy,rarity} from './rareCopy'
+import {DISCOVERY,decide,discoveryRoster,weighTries} from '../packages/game-core/rare'
+import {rareCopy} from './rareCopy'
 import {sessionPanel as nobodyPanel,sessionResult as nobodyResult,sessionOffer} from '../packages/game-core/answerSession'
-import {PRIOR_WEIGHT,PROMPT_MS,type NobodyMove,type NobodyMoves,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
+import {PRIOR_WEIGHT,PROMPT_MS,type NobodyTry,type NobodyMove,type NobodyMoves,type NobodyResult,type NobodyRound} from '../packages/game-core/nobody'
 import type {PlayProps} from './play'
 import {type NobodySuggestion} from '../packages/game-core/nobodyForms'
 import {Arena,AnswerEntry,handText} from './Arena'
@@ -95,11 +101,9 @@ function About({strings:s,sample,cutoff,clock,close}:{strings:Strings,sample:num
  </Modal>
 }
 
-function Missed({result,s,locale,tier,note,field}:{field?:Pick<typeof notes[number],'source'|'note'>,tier?:string,note?:string,result:NobodyResult,s:Strings,locale:NobodyRound['locale']}){
+function Missed({result,s,locale}:{result:NobodyResult,s:Strings,locale:NobodyRound['locale']}){
  const {w,h,large}=useScreen()
  const compact=h<735,short=h<440
- const [expanded,show]=useState(false)
- const read={en:'Field note',bs:'Bilješka',hr:'Bilješka',sr:'Белешка'}[locale]
  return <ScrollView testID="nobody-missed" style={{flexGrow:0,flexShrink:1}} keyboardShouldPersistTaps="handled">
    <View style={{...spread,paddingHorizontal:7,paddingBottom:4}}>
     <T size={compact?16:18} title color={white}>{s.missed}</T>
@@ -108,23 +112,6 @@ function Missed({result,s,locale,tier,note,field}:{field?:Pick<typeof notes[numb
      <Pic name="icons/hand" size={20}/>
     </View>
    </View>
-   {tier&&result.pick&&<View testID="discovery-tier" style={{...row,borderRadius:10,backgroundColor:'#12465A',gap:7,paddingVertical:3}}>
-     <Pic name="icons/map" size={21}/>
-     <T verbatim title color={gold} size={16}>{tier}</T>
-     <T verbatim color={white} size={15}>100 − {result.pick.hands} = {result.score}</T>
-   </View>}
-   {!!note&&<T verbatim color="#D6F5FD" size={15}>{note}</T>}
-   {field&&field.note[locale]!==note&&<Tap label={read} verbatim testID="discovery-note" onPress={()=>show(!expanded)}
-    style={{backgroundColor:'#173555',borderRadius:8,paddingHorizontal:10,marginVertical:3,minHeight:44,justifyContent:'center'}}>
-    <View style={{...spread}}>
-     <T verbatim color="#88F4D0" size={15}>{read}</T>
-     <T verbatim color="#88F4D0" size={18}>{expanded?'−':'+'}</T>
-    </View>
-    {expanded&&<View style={{gap:5,paddingBottom:6}}>
-      <T verbatim color={white} size={16} testID="discovery-fact" style={{textAlign:'left'}}>{field.note[locale]}</T>
-      <T verbatim color="#BBD7F2" size={13} style={{textAlign:'left'}}>{field.source.split('/')[2]}</T>
-    </View>}
-   </Tap>}
    {result.missed.map(({qid,name,hands},i)=>
     <View accessible accessibilityLabel={name+', '+s.estimateLabel+' '+handText(hands,locale)} key={qid} testID={'missed-'+i} style={{...spread,paddingHorizontal:short?5:9,gap:short?7:14,borderRadius:7,
      minHeight:compact?20:23,backgroundColor:i%2===0?'#112E50':'transparent'}}>
@@ -145,9 +132,14 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
  const {tap,calm,reduced}=useScreen()
  const {ids,locale,mode}=round
  const newRules=round.version===DISCOVERY
- const label=rareCopy(locale)
- const s=newRules?{...copy[locale],try:label.try,base:label.basis,estimate:label.idea,
-   weight:label.weight,rules:label.rules,missed:label.more}:copy[locale]
+ const label=rareCopy(locale),stage=showCopy[locale]
+ const three=newRules&&round.variant==='field-3'&&mode==='endless'&&ids.length===1&&!progress&&target===undefined
+ const trials=useRef<NobodyTry[]>([])
+ const [reviewing,review]=useState(false)
+ const [duplicate,repeat]=useState(false)
+ const [beat,canBeat]=useState(false)
+ const s=newRules?{...copy[locale],try:label.try,about:stage.titleInfo,base:stage.basis,estimate:stage.idea,
+   weight:label.weight,rules:three?stage.rule:label.rules,calm:three?stage.calm:copy[locale].calm,missed:label.more}:copy[locale]
  const [index,step]=useState(0),[result,reveal]=useState<NobodyResult|null>(null)
  const [canAdvance,allowAdvance]=useState(false)
  const optional=ticketMode==='endless'&&target===undefined&&!progress&&allowsEncore(round,localEncore)
@@ -170,17 +162,47 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
 
  function settle(value:NobodyResult,response:string|null,ms:number){
    if(submitted.current)return
+   if(three&&response!==null&&value.pick){
+     if(value.pick&&trials.current.some(a=>nobodyResult(round,0,a.text)?.pick?.qid===value.pick!.qid)){
+       repeat(true);change('');reject('');offered.current=null;propose(null);tap('button');return
+     }
+     const order=[...trials.current,{text:response,ms}]
+     const run=weighTries(round,order)
+     if(!run){missed(response);return}
+     trials.current=order
+     value=run.result
+     canBeat(run.canBeat)
+     answers.current=[run.move]
+     scores.current=[value.score]
+   }else{
+     answers.current.push({id,text:response,ms})
+     scores.current.push(value.score)
+   }
    submitted.current=true
    offered.current=null;propose(null)
-   answers.current.push({id,text:response,ms})
-   scores.current.push(value.score)
    allowAdvance(false)
    Keyboard.dismiss()
    about(false)
    reveal(value)
    progress?.(index+1)
  }
+ function bank(){
+   if(submitted.current||!trials.current.length)return
+   const run=weighTries(round,trials.current)
+   if(!run)return
+   submitted.current=true
+   offered.current=null;propose(null);allowAdvance(false);review(true);canBeat(false)
+   Keyboard.dismiss();about(false);noteMatched(false);reveal(run.result)
+ }
+ function push(){
+   if(!result||!three||!beat||reviewing||!canAdvance||advanced.current)return
+   advanced.current=true;submitted.current=false
+   started.current=Date.now();lost.current=0;sent.current=false
+   change('');reject('');mark(false);repeat(false);about(false);noteMatched(false)
+   showClock(PROMPT_MS/1000);allowAdvance(false);reveal(null)
+ }
  function pass(){
+   if(three&&trials.current.length){bank();return}
    settle(nobodyResult(round,index,null)!,null,spent())
  }
  function submit(){
@@ -195,13 +217,14 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
      offered.current=seen.options;propose(seen.options);tap('button')
      return
    }
+   if(seen.kind==='reject'){missed(value);return}
    const accepted=nobodyResult(round,index,value)
    if(accepted){settle(accepted,value,ms);return}
    missed(value)
  }
  function missed(value:string){
    offered.current=null;propose(null)
-   reject(value);change('');mark(false);sent.current=false
+   repeat(false);reject(value);change('');mark(false);sent.current=false
    if(!calm){
      if(!newRules)lost.current+=MISS_MS
      if(remaining()<=0){pass();return}
@@ -225,10 +248,11 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
  function edit(value:string){
    // Changing the text instead of answering counts as No.
    if(offered.current&&!submitted.current)decline()
-   change(value)
+   repeat(false);change(value)
+   if(newRules&&value&&miss){reject('');mark(false)}
  }
  function next(){
-   if(!result||advanced.current)return
+   if(!result||!canAdvance||advanced.current)return
    advanced.current=true
    if(index===ids.length-1){
      finish({answers:[...answers.current]})
@@ -236,7 +260,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    }
    started.current=Date.now();lost.current=0;sent.current=false
    submitted.current=false
-   step(index+1);showClock(PROMPT_MS/1000);reveal(null)
+   repeat(false);review(false);step(index+1);showClock(PROMPT_MS/1000);reveal(null)
    change('');reject('');mark(false);about(false);noteMatched(false)
    offered.current=null;propose(null)
  }
@@ -269,7 +293,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    }
    document.addEventListener('keydown',continueOnEnter)
    return ()=>document.removeEventListener('keydown',continueOnEnter)
- },[result,info,index,encore])
+ },[result,info,index,encore,canAdvance])
  useEffect(()=>{
    advanced.current=false
    if(calm||result)return
@@ -308,8 +332,8 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
  </Tap>:undefined
  const choice=(option:NobodySuggestion,label:string,a11y:string,key:string,primary:boolean)=>
    <Tap key={key} face={primary?'blue':'slate'} testID={'nobody-'+key} label={a11y} onPress={()=>key==='no'?decline():confirm(option)}
-     style={{minHeight:44,minWidth:48,paddingHorizontal:w<360?8:12,flexShrink:1,...center}}>
-    <T title color={white} size={15} lines={1} style={w<360&&large?{fontSize:15}:undefined}>{label}</T>
+     style={{minHeight:44,minWidth:48,paddingHorizontal:w<360?8:12,flexShrink:1,...(offer?.length===2?{flex:1}:{}),...center}}>
+    <T title color={white} size={15} lines={offer?.length===2?2:1} style={w<360&&large?{fontSize:15}:undefined}>{label}</T>
    </Tap>
  const ask=offer&&!result?<View testID="nobody-offer" accessibilityLiveRegion="polite" aria-live="polite" style={{...row,gap:6,flex:1}}>
    <T testID="nobody-offer-text" verbatim color="#FFE7A8" size={15} lines={2} style={{flexShrink:1,textAlign:'left'}}>{offer.length>1?s.which:offer[0].relation==='narrower'?
@@ -317,10 +341,36 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    {offer.length>1?offer.map((o,i)=>choice(o,o.name,s.yesLabel(o.name),'pick-'+i,i===0))
      :[choice(offer[0],s.yes,s.yesLabel(offer[0].name),'yes',true),choice(offer[0],s.no,s.noLabel,'no',false)]}
  </View>:undefined
- const feedback=ask??(!!miss&&!result?<View accessibilityLiveRegion="polite" aria-live="polite" style={{...row,gap:7,flex:1}}>
-   <T testID="nobody-retry-hint" color="#FFC5B7" size={15} lines={3} style={{flexShrink:1}}>{flagged?s.flagged:newRules&&decide(id,miss,locale,round.variant).kind==='ambiguous'?label.ambiguous:s.try+(calm||newRules?'':w<355||w>=550?'\n−2s':' −2s')}</T>
+ const duplicateHint=duplicate?<View style={{flex:1}} accessibilityLiveRegion="polite" aria-live="polite">
+   <T testID="nobody-retry-hint" color="#FFDB94" verbatim size={15}>{stage.same}</T>
+ </View>:null
+ const direction=newRules&&miss?answerFeedback(round,index,miss):undefined
+ const feedback=ask??duplicateHint??(!!miss&&!result?<View accessibilityLiveRegion="polite" aria-live="polite" style={{...row,gap:7,flex:1}}>
+   <T testID="nobody-retry-hint" color="#FFC5B7" verbatim size={15} lines={3} style={{flexShrink:1}}>{flagged?s.flagged:newRules&&decide(id,miss,locale,round.variant).kind==='ambiguous'?label.ambiguous:direction??s.try+(calm||newRules?'':w<355||w>=550?'\n−2s':' −2s')}</T>
    {flag}
  </View>:undefined)
+ if(newRules){
+   const qid=result?.pick?.qid
+   const identity=qid?discoveryRoster(id,round.variant).find(a=>a.qid===qid):undefined
+   const detail=qid?localNotes.find(a=>a.qid===qid)??highlights.find(a=>a.qid===qid)??spotlight.find(a=>a.qid===qid)??regional.find(a=>a.qid===qid):undefined
+   const field=detail??(identity?.note?undefined:notes.find(n=>n.id===id)??challenge.find(c=>c.id===id)?.field)
+   const banked=!result&&trials.current.length?weighTries(round,trials.current)?.result.pick:undefined
+   return <>
+    <Showtime key={[id,trials.current.length,result?'reply':'prompt'].join('/')} locale={locale} id={id} mode={s[mode]}
+      question={panel.question} index={index} total={ids.length} points={average} seconds={seconds}
+      result={result} matched={matched&&(!result?.tried||qid===result.tried.at(-1)?.qid)} three={three}
+      tries={trials.current.length} bank={banked??undefined} reviewing={reviewing} canBeat={beat}
+      canAdvance={canAdvance} higher={result?.pick?panel.picks.filter(x=>x.hands<result.pick!.hands).length:0}
+      exit={exit} info={()=>{Keyboard.dismiss();about(true)}} compare={()=>review(true)}
+      beat={push} keep={bank} finish={next} nextLabel={index===ids.length-1?s.done:s.next}
+      extra={optional?()=>open(true):undefined} extraLabel={findThree(locale)}
+      text={text} edit={edit} submit={submit} placeholder={s.answer} choosing={!!offer} pass={pass}
+      feedback={feedback} dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
+      field={field} note={identity?.note?.[locale]}/>
+    {optional&&result&&<DiscoveryRun round={round} first={result} open={encore} close={()=>open(false)}/>}
+    {info&&<About strings={s} sample={panel.sample} cutoff={round.snapshot?.cutoffMs} clock={!calm&&!result?time(seconds):undefined} close={()=>about(false)}/>}
+   </>
+ }
  const answer=result?.pick?(result.corrected||matched?s.corrected+' · ':'')+result.pick.name:s.miss
  return <>
   <Arena locale={locale} day={variant==='day'} points={average} round={s[mode]+'  '+(index+1)+' / '+ids.length}
@@ -328,23 +378,20 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
     noAnswer={result&&!result.pick?(calm?'skip':'timeout'):undefined}
     clock={time(seconds)} question={panel.question} feedback={feedback} answer={answer}
     dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
-    announce={result?[answer,newRules&&result.pick&&rarity(locale,result.score),result.pick&&s.estimateLabel+' '+handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
-    {result?<><Missed key={id} result={result} s={s} locale={locale} field={newRules?highlights.find(n=>n.qid===result.pick?.qid)??notes.find(n=>n.id===id)??challenge.find(c=>c.id===id)?.field:undefined}
-      tier={newRules&&result.pick?rarity(locale,result.score):undefined}
-      note={newRules&&result.pick?discoveryRoster(id,round.variant).find(x=>x.qid===result.pick?.qid)?.note?.[locale]:undefined}/>
+    announce={result?[answer,result.pick&&s.estimateLabel+' '+handText(result.pick.hands,locale),'+'+result.score].filter(Boolean).join(', '):undefined}>
+    {result?<><Missed key={id} result={result} s={s} locale={locale}/>
      {optional?<View style={{...row,gap:7}}>
-       <Tap face="blue" verbatim label={newRules?findThree(locale):encoreCopy[locale].title} testID="encore-open" disabled={!canAdvance} onPress={()=>open(true)} style={{flex:1,minHeight:48}}>
+       <Tap face="blue" verbatim label={encoreCopy[locale].title} testID="encore-open" disabled={!canAdvance} onPress={()=>open(true)} style={{flex:1,minHeight:48}}>
         <T verbatim title size={16} color={white}>{encoreCopy[locale].title}</T>
        </Tap>
        <Tap raised verbatim label={s.done} testID="nobody-next" disabled={!canAdvance} onPress={next} style={{flex:1.45,minHeight:54}}>
         <T verbatim title size={17}>{s.done}</T>
        </Tap>
      </View>:<Advance label={index===ids.length-1?s.done:s.next} disabled={!canAdvance} onPress={next}/>}
-    </>:<AnswerEntry text={text} onText={edit} onSubmit={submit} label={s.submit} placeholder={s.answer}
+    </>:<AnswerEntry text={text} choosing={!!offer} onText={edit} onSubmit={submit} label={s.submit} placeholder={s.answer}
        skip={s.pass} onSkip={calm?pass:undefined}/>}
   </Arena>
-  {optional&&result&&newRules&&<DiscoveryRun round={round} first={result} open={encore} close={()=>open(false)}/>}
-  {optional&&result&&!newRules&&encore&&<NobodyEncore round={round} first={result} found={found} onFound={remember} close={()=>open(false)}/>}
+  {optional&&result&&encore&&<NobodyEncore round={round} first={result} found={found} onFound={remember} close={()=>open(false)}/>}
   {info&&<About strings={s} sample={panel.sample} cutoff={round.snapshot?.cutoffMs} clock={!calm&&!result?time(seconds):undefined} close={()=>about(false)}/>}
  </>
 }

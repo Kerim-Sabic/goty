@@ -1,0 +1,55 @@
+[
+  {
+    "id": "garden_tools",
+    "qid": "wl:hoe",
+    "aliases": [
+      "motičica",
+      "ručna motika"
+    ],
+    "forms": [
+      "motičice",
+      "motičicu",
+      "motičicom"
+    ]
+  },
+  {
+    "id": "garden_tools",
+    "qid": "wl:pickaxe",
+    "aliases": [
+      "budak",
+      "trnokop"
+    ],
+    "forms": [
+      "budakom",
+      "budaci",
+      "trnokopom",
+      "pijuci"
+    ]
+  },
+  {
+    "id": "garden_tools",
+    "qid": "wl:lawn_mower",
+    "aliases": [
+      "mower"
+    ],
+    "forms": [
+      "lawn mowers",
+      "kosačice",
+      "kosačicu",
+      "kosačicom"
+    ]
+  },
+  {
+    "id": "garden_tools",
+    "qid": "wl:garden_fork",
+    "aliases": [
+      "fork for digging",
+      "vile za kopanje"
+    ],
+    "forms": [
+      "garden forks",
+      "digging forks",
+      "vrtnim vilama"
+    ]
+  }
+]

@@ -1,0 +1,182 @@
+[
+  {
+    "qid": "wl:multimeter",
+    "note": {
+      "en": "A multimeter can signal a closed circuit with a beep.",
+      "bs": "Multimetar može zvukom javiti da je strujni krug zatvoren.",
+      "hr": "Multimetar može zvučnim signalom potvrditi da je strujni krug zatvoren.",
+      "sr": "Мултиметар може да писне кад је струјно коло затворено."
+    },
+    "source": "https://media.fluke.com/f5644b72-0536-4766-9f46-b2c90167da8e_original%20file.pdf#page=27"
+  },
+  {
+    "qid": "wl:putty_knife",
+    "note": {
+      "en": "A flexible blade spreads putty while a stiff one scrapes off dry paint.",
+      "bs": "Savitljiva špahtla razmazuje kit, a kruta struže osušenu boju.",
+      "hr": "Savitljiva lopatica nanosi kit, a kruta struže osušenu boju.",
+      "sr": "Савитљива шпахтла наноси кит, а крута скида осушену боју."
+    },
+    "source": "https://uk.rs-online.com/web/c/hand-tools/knives-scissors-saws/putty-knives/"
+  },
+  {
+    "qid": "wl:chainsaw",
+    "note": {
+      "en": "A depth gauge limits how much wood each chainsaw tooth bites off.",
+      "bs": "Graničnik dubine određuje koliko drveta zahvata zub lanca.",
+      "hr": "Graničnik dubine određuje koliko drva zahvaća zub lanca.",
+      "sr": "Граничник дубине одређује колико дрвета захвата зуб ланца."
+    },
+    "source": "https://chainsawacademy.husqvarna.com/wp-content/uploads/2019/08/FILING_THE_CHAIN.pdf#page=3"
+  },
+  {
+    "qid": "wl:rim_tape",
+    "note": {
+      "en": "Rim tape shields the inner tube from sharp edges around spoke holes.",
+      "bs": "Traka pokriva rupe za žbice da im rubovi ne oštete unutrašnju gumu.",
+      "hr": "Traka prekriva rupe za žbice kako njihovi rubovi ne bi oštetili zračnicu.",
+      "sr": "Трака покрива отворе за жбице да им ивице не оштете унутрашњу гуму."
+    },
+    "source": "https://www.schwalbetires.com/technology-faq/rim-tape/"
+  },
+  {
+    "qid": "wl:derailleur_hanger",
+    "note": {
+      "en": "A derailleur hanger can bend on impact to spare the bike frame.",
+      "bs": "Nosač mjenjača može se saviti pri udaru i tako zaštititi okvir bicikla.",
+      "hr": "Nosač mjenjača može se pri udarcu saviti i tako zaštititi okvir bicikla.",
+      "sr": "Носач мењача може да се савије при ударцу и тако заштити рам бицикла."
+    },
+    "source": "https://support.cannondale.com/hc/en-150/articles/51666036290067-My-derailleur-hanger-is-bent-or-broken-What-now"
+  },
+  {
+    "qid": "wl:steep_descent",
+    "note": {
+      "en": "A 10 percent descent drops 1 metre for every 10 horizontal metres.",
+      "bs": "Na nizbrdici od 10 posto spustiš se 1 metar na 10 metara vodoravno.",
+      "hr": "Na nizbrdici od 10 posto spustiš se 1 metar na 10 metara vodoravno.",
+      "sr": "На низбрдици од 10 одсто спустиш се 1 метар на 10 метара водоравно."
+    },
+    "source": "https://www.gov.uk/government/publications/know-your-traffic-signs/warning-signs"
+  },
+  {
+    "qid": "wl:penalty_arc",
+    "note": {
+      "en": "The penalty arc has the same radius as the centre circle.",
+      "bs": "Luk ispred šesnaesterca ima isti poluprečnik kao krug na centru.",
+      "hr": "Luk ispred kaznenog prostora ima isti polumjer kao krug na sredini terena.",
+      "sr": "Лук испред шеснаестерца има исти полупречник као круг на центру."
+    },
+    "source": "https://www.theifab.com/laws/latest/the-field-of-play/"
+  },
+  {
+    "qid": "wl:corner_arc",
+    "note": {
+      "en": "At a corner, the ball can be in play before it crosses the arc.",
+      "bs": "Kod kornera lopta može biti u igri i prije nego što pređe luk.",
+      "hr": "Kod udarca iz kuta lopta može biti u igri i prije nego što prijeđe luk.",
+      "sr": "Код корнера лопта може бити у игри и пре него што пређе лук."
+    },
+    "source": "https://www.theifab.com/laws/latest/the-corner-kick/"
+  },
+  {
+    "qid": "wl:newt",
+    "note": {
+      "en": "A female smooth newt wraps each egg in a leaf of a water plant.",
+      "bs": "Ženka malog tritona svako jaje umota u list vodene biljke.",
+      "hr": "Ženka malog vodenjaka svako jaje omota listom vodene biljke.",
+      "sr": "Женка малог мрмољка увија свако јаје у лист водене биљке."
+    },
+    "source": "https://www.froglife.org/info-advice/amphibians-and-reptiles/smooth-newt/"
+  },
+  {
+    "qid": "wl:shark",
+    "note": {
+      "en": "Some shark species lay eggs, but most give birth to live pups.",
+      "bs": "Neke vrste ajkula polažu jaja, ali većina rađa žive mlade.",
+      "hr": "Neke vrste morskih pasa polažu jaja, no većina rađa žive mlade.",
+      "sr": "Неке врсте ајкула полажу јаја, али већина рађа живе младунце."
+    },
+    "source": "https://www.nhm.ac.uk/discover/do-sharks-lay-eggs.html"
+  },
+  {
+    "qid": "wl:chameleon",
+    "note": {
+      "en": "A chameleon can scan with each eye separately, then aim both at prey.",
+      "bs": "Kameleon može pomjerati oči zasebno, a zatim oba oka usmjeriti na plijen.",
+      "hr": "Kameleon može pomicati oči neovisno, a zatim oba oka usmjeriti na plijen.",
+      "sr": "Камелеон може да помера очи засебно, а затим да оба ока усмери на плен."
+    },
+    "source": "https://animals.sandiegozoo.org/animals/chameleon"
+  },
+  {
+    "qid": "wl:komodo_dragon",
+    "note": {
+      "en": "A forked tongue tells a Komodo dragon which way a scent comes from.",
+      "bs": "Račvast jezik pomaže komodo zmaju da otkrije odakle dolazi miris.",
+      "hr": "Račvast jezik pomaže komodskom varanu otkriti odakle dolazi miris.",
+      "sr": "Рачваст језик помаже комодском змају да открије одакле долази мирис."
+    },
+    "source": "https://nationalzoo.si.edu/animals/komodo-dragon"
+  },
+  {
+    "qid": "wl:pinca",
+    "note": {
+      "en": "A slit in the middle of a pinca made room for a painted Easter egg.",
+      "bs": "Pincu su zarezivali po sredini da u nju stane obojeno jaje.",
+      "hr": "Pincu su zarezivali po sredini da u nju stane pisanica.",
+      "sr": "Пинцу су засецали по средини да у њу стане бојено јаје."
+    },
+    "source": "https://glashrvatske.hrt.hr/hr/cro-gastro-kutak/uskrsno-blagovanje-uz-pincu-1895034"
+  },
+  {
+    "qid": "wl:english_muffin",
+    "note": {
+      "en": "A fork opens up more pockets in an English muffin than a knife does.",
+      "bs": "Viljuška ostavlja više udubljenja u engleskom mafinu nego nož.",
+      "hr": "Vilica u engleskom mafinu ostavlja više udubina nego nož.",
+      "sr": "Виљушка у енглеском мафину оставља више удубљења него нож."
+    },
+    "source": "https://www.kingarthurbaking.com/blog/2013/01/23/english-muffins-splitting-image"
+  },
+  {
+    "qid": "wl:kaiser_roll",
+    "note": {
+      "en": "Some bakers let Kaiser rolls rise face down to keep the pattern sharp.",
+      "bs": "Kajzerice mogu rasti naopako kako bi zadržale utisnutu šaru.",
+      "hr": "Kajzerice se mogu dizati naopako kako bi zadržale utisnuti uzorak.",
+      "sr": "Кајзерице могу да нарастају наопако да би сачувале утиснуту шару."
+    },
+    "source": "https://www.kingarthurbaking.com/recipes/kaiser-rolls-recipe"
+  },
+  {
+    "qid": "wl:sturgeon",
+    "note": {
+      "en": "Four whiskers under an Atlantic sturgeon’s snout help it find food.",
+      "bs": "Atlantskoj jesetri četiri brčića ispod njuške pomažu da nađe hranu.",
+      "hr": "Četiri brčića ispod njuške pomažu atlantskoj jesetri pronaći hranu.",
+      "sr": "Атлантској јесетри четири брчића испод њушке помажу да нађе храну."
+    },
+    "source": "https://www.fisheries.noaa.gov/new-england-mid-atlantic/endangered-species-conservation/scutes-student-resources"
+  },
+  {
+    "qid": "wl:bitterling",
+    "note": {
+      "en": "A female European bitterling lays her eggs in a live mussel’s gills.",
+      "bs": "Ženka gavčice polaže ikru u škrge žive školjke.",
+      "hr": "Ženka gavčice polaže ikru u škrge žive školjke.",
+      "sr": "Женка гавчице полаже икру у шкрге живе шкољке."
+    },
+    "source": "https://link.springer.com/article/10.1007/s10709-014-9761-x"
+  },
+  {
+    "qid": "wl:tilapia",
+    "note": {
+      "en": "Young Nile tilapia can swim back into their mother’s mouth for safety.",
+      "bs": "Mlade nilske tilapije u opasnosti se mogu vratiti majci u usta.",
+      "hr": "Mlade nilske tilapije u opasnosti se mogu vratiti majci u usta.",
+      "sr": "Младе нилске тилапије у опасности могу да се врате мајци у уста."
+    },
+    "source": "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_niletilapia.htm"
+  }
+]

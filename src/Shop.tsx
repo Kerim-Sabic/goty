@@ -5,7 +5,7 @@ import type {Save} from '../packages/game-core/progress'
 import {T,Tap,CTA,spread,center,row,fill,gold,useScreen,webPressFeedback} from './ui'
 import {navy} from './Chrome'
 import {Titlebar,Option,type Hub} from './Lodge'
-import {Account} from './Account'
+import {Account,type Device} from './Account'
 import {Credits} from './Credits'
 import {creditText} from './CreditCopy'
 import type {Journey} from './campaign'
@@ -93,7 +93,7 @@ function AnalyticsSwitch({locale}:{locale:Save['locale']}){
   {failed&&<View accessibilityLiveRegion="polite"><T verbatim color={gold}>{copy.error}</T></View>}
  </View>
 }
-export function Settings({save,set,patchSettings,go,back,restore,manage,initialAccount,accountId,forgetRounds}:Hub&{patchSettings:(patch:Partial<Save['settings']>)=>void,forgetRounds?:(id:string)=>void,accountId?:string,initialAccount?:boolean,manage?:boolean,back:()=>void,restore:(j:Journey)=>void}){
+export function Settings({save,set,patchSettings,go,back,restore,device,manage,initialAccount,accountId,forgetRounds}:Hub&{patchSettings:(patch:Partial<Save['settings']>)=>void,forgetRounds?:(id:string)=>void,accountId?:string,initialAccount?:boolean,manage?:boolean,back:()=>void,restore:(j:Journey)=>string|undefined,device:Device}){
  const {w,h}=useScreen(),small=h<690,wide=!manage&&!initialAccount&&w>=550&&h<530
  const [account,open]=useState(!!manage||!!initialAccount),[msg,say]=useState('')
  const [credits,showCredits]=useState(false)
@@ -135,7 +135,7 @@ export function Settings({save,set,patchSettings,go,back,restore,manage,initialA
  return <View style={{flex:1,backgroundColor:account?navy:'#101E39'}}>
   <Titlebar label={account?manage?'Manage account':'Save your land':'Settings'} back={()=>account&&!initialAccount&&!manage?open(false):back()} tail={wide?mapAction:undefined}/>
   <ScrollView contentContainerStyle={{paddingHorizontal:small?12:17,paddingVertical:account&&!small?12:5,gap:10}} keyboardShouldPersistTaps="handled">
-   {account?<Account key={accountId??'guest'} owner={accountId} forgetRounds={forgetRounds} deleted={()=>say('Account deleted.')} manage={manage} save={save} restore={restore}/>:<>
+   {account?<Account key={accountId??'guest'} owner={accountId} forgetRounds={forgetRounds} deleted={()=>say('Account deleted.')} manage={manage} save={save} restore={restore} device={device}/>:<>
     {sections.map(({heading,keys})=><View key={keys[0]} style={{gap:6}}>
      <Heading label={heading[save.locale]}/>
      <View style={group}>

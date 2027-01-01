@@ -7,7 +7,7 @@ export function allowsEncore(round:NobodyRound,localEncore?:boolean){
 }
 
 export function shownAnswers(first:NobodyResult){
- return first.pick?[first.pick,...first.missed]:first.missed
+ return first.tried?[...first.tried,...first.missed]:first.pick?[first.pick,...first.missed]:first.missed
 }
 
 // Three fresh identities are the entire side challenge. Revealed examples,
@@ -40,6 +40,7 @@ export function checkEncore(round:NobodyRound,first:NobodyResult,text:string,tra
    const options=resolution.options.filter(p=>!blocked.has(p.qid))
    return options.length?{kind:'confirm',options} as const:{kind:'shown'} as const
  }
+ if(resolution.kind==='reject')return {kind:'unknown'} as const
  const pick=nobodyResult(round,0,text.trim())?.pick
  if(!pick)return {kind:'unknown'} as const
  if(blocked.has(pick.qid))return {kind:'shown'} as const

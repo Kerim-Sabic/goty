@@ -11,7 +11,7 @@ test('the original guess list stays reproducible, with contradictions held out o
  assert.equal(disputed.length,4)
  assert.deepEqual(new Set(disputed.map(x=>x.key)),new Set(['desserts/tiramisu','bih_mountains/velebit']))
  assert(!unique.some(x=>disputed.some(d=>d.key===x.key)))
- assert.throws(()=>measure('field-3'),/Unknown vocabulary/)
+ assert.throws(()=>measure('field-4'),/Unknown vocabulary/)
 })
 
 test('regional additions retain the original comparison, with control words requiring explicit consent',()=>{
@@ -33,4 +33,16 @@ test('regional additions retain the original comparison, with control words requ
   assert.deepEqual(ambiguous.map(d=>d.text).sort(),['i','ne','no','o','se','ti','u'])
   assert(ambiguous.every(d=>d.prompt==='elements'&&d.ids.length===1))
  }
+})
+
+test('the current Endless matcher recovers everyday guesses without adding false acceptances',()=>{
+ const old=measure('field-2'),current=measure('field-3')
+ assert.deepEqual(Object.values(current.total),[1733,15,164,0,28,4289])
+ for(const [locale,now] of Object.entries(current.byLocale)){
+  assert.ok(now.accepted>old.byLocale[locale].accepted)
+  assert.equal(now.controlAccepted,0)
+  assert.equal(now.controlOffered,7)
+ }
+ const oldGaps=new Set(old.diagnostics.filter(x=>x.outcome==='unlisted').map(x=>JSON.stringify([x.prompt,x.locale,x.text])))
+ for(const x of current.diagnostics)if(x.outcome==='unlisted')assert.ok(oldGaps.has(JSON.stringify([x.prompt,x.locale,x.text])))
 })

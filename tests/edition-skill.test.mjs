@@ -52,10 +52,11 @@ test('every tier is legal and scored where a client could submit it; refusals ar
       assert.deepEqual(v.rules.split('+').sort(),[...new Set(days.map(day=>rulesOf(game,day)))].sort(),cell)
       assert.equal(Object.values(v.ruleCounts).reduce((a,b)=>a+b,0),v.boards,cell)
       for(const [tier,t] of Object.entries(v.tiers)){
-        // Every submitted attempt is legal: nothing is refused or throws. Only Line has attempts a client
-        // cannot submit (an incomplete path), and those are counted as unfinished, never as scores or refusals.
-        assert.deepEqual(t.refused,{},`${game} ${cell} ${tier}`)
-        assert.equal(t.scored.n+t.unfinished,v.boards,`${game} ${cell} ${tier}`)
+        // A complete random path can still arrive after the server's deadline.
+        const expired=t.refused.expired??0
+        if(expired)assert.ok(game==='line'&&tier==='blind-random')
+        assert.deepEqual(t.refused,expired?{expired}:{},`${game} ${cell} ${tier}`)
+        assert.equal(t.scored.n+t.unfinished+expired,v.boards,`${game} ${cell} ${tier}`)
         if(game!=='line'||tier==='expert')assert.equal(t.unfinished,0,`${game} ${cell} ${tier}`)
       }
       // The answer-aware expert always beats every knowledge-free player on average.
@@ -213,4 +214,50 @@ test('the engine cross-check compares refusal reasons, not just refusal',async()
   const slow={...registry,top:{...registry.top,floor:()=>1e12}}
   const s=await engineCheck({perCell:1,games:['top'],locales:['en'],modes:['endless'],registry:slow})
   assert.deepEqual([s.rows[0].local.refused,s.rows[0].engine.refused,s.agree],['too_fast','too_fast',1])
+})
+
+test('a valid path after the deadline is expired, and Lasso rejects missing or changed receipts',()=>{
+ const d=dealFor('line','daily-medium',7,'bs'),round=deal(registry.line,d)
+ const a=TIERS.line['blind-random'].play(round,'line/daily-medium/bs/7')
+ assert.equal(a.elapsedMs,972750)
+ assert.equal(typeof settle(registry.line,d,round,a.moves,900000).score,'number')
+ for(const ms of [900001,a.elapsedMs])assert.deepEqual(settle(registry.line,d,round,a.moves,ms),{refused:'expired'})
+ for(const route of ['duel-medium','war-hard']){
+  const issued=dealFor('line',route,11,'en'),board=deal(registry.line,issued)
+  const exact=TIERS.line.expert.play(board,'known').moves
+  assert.equal(typeof settle(registry.line,issued,board,exact,600000).score,'number')
+  assert.deepEqual(settle(registry.line,issued,board,exact,600001),{refused:'expired'})
+ }
+ const t=dealFor('lasso','daily-medium',31,'en'),board=deal(registry.lasso,t)
+ const {moves}=TIERS.lasso.expert.play(board,'test')
+ assert.equal(settle(registry.lasso,t,board,moves,40000).score,98)
+ const nonce=deal(registry.lasso,dealFor('lasso','daily-medium',0,'en'))
+ const stale=TIERS.lasso.expert.play(nonce,'test').moves.board
+ for(const other of [undefined,stale])assert.deepEqual(settle(registry.lasso,t,board,{...moves,board:other},40000),{refused:'upgrade'})
+ assert.deepEqual(settle(registry.lasso,t,board,moves,40000,{lassoBoard:stale}),{refused:'upgrade'})
+})
+
+test('empty score distributions preserve tier keys and a failed start records a disagreement',async()=>{
+ const blocked={...registry,top:{...registry.top,floor:()=>1e12},scale:{...registry.scale,floor:()=>1e12}}
+ const r=lab({boards:3,games:['scale','top'],locales:['en'],routes:['daily-medium'],registry:blocked})
+ const sc=r.games.scale['daily-medium/en'],top=r.games.top['daily-medium/en']
+ assert.deepEqual(Object.keys(sc.byRules).sort(),['ruler-1','sight-1'])
+ for(const row of Object.values(sc.byRules)){
+  assert.deepEqual(Object.keys(row).sort(),Object.keys(TIERS.scale).sort())
+  assert.ok(Object.values(row).every(x=>x.n===0))
+ }
+ assert.deepEqual(Object.keys(top.challenge.tiers).sort(),Object.keys(TIERS.top).sort())
+ for(const row of Object.values(top.challenge.tiers)){
+  assert.equal(row.openPct,null)
+  assert.equal(row.challengePct,null)
+  assert.equal(row.challengesPlayed,0)
+ }
+ for(const c of [sc,top])for(const tier of Object.values(c.tiers)){
+  assert.deepEqual(tier.refused,{too_fast:3})
+  assert.deepEqual(tier.scored,{n:0})
+ }
+ const e=await engineCheck({perCell:1,games:['top','scale'],locales:['en'],registry:{...registry,top:undefined}})
+ assert.equal(e.tickets,4)
+ assert.equal(e.disagreements.length,2)
+ assert.ok(e.disagreements.every(x=>x.game==='top'))
 })

@@ -13,7 +13,7 @@ import {dailyWord} from '../packages/game-core/wordEdition.ts'
 import {solveRound} from '../packages/game-core/perfect.ts'
 import {atlasPlace} from '../packages/game-core/atlasEdition.ts'
 import {touchdownPlace} from '../packages/game-core/touchdown.ts'
-import {sessionPanel, sessionResult} from '../packages/game-core/answerSession.ts'
+import {sessionOffer, sessionPanel, sessionResult} from '../packages/game-core/answerSession.ts'
 import {chain} from '../packages/game-core/scale.ts'
 import {band, tick} from '../packages/game-core/scalePresentation.ts'
 import {topTurns} from '../packages/game-core/top.ts'
@@ -433,8 +433,9 @@ test('the current instrument words settle on fresh tickets and stay out of earli
  const s=server(),ask=s.as(u.ann)
  const hello=await ask({op:'hello',...NEW})
  assert.equal(hello.discoveryInstruments,'field-2')
+ assert.equal(hello.discoveryLocal,'field-3')
  const start={op:'round.start',game:'nobody',mode:'endless',locale:'sr',...NEW}
- for(const invalid of [{...start,variant:'field-3'},{...start,variant:'field-2',supports:{}},
+ for(const invalid of [{...start,variant:'field-4'},{...start,variant:'field-3',op:'duel.create'},{...start,variant:'field-2',supports:{}},
    {...start,variant:'field-2',op:'duel.create'}])assert.equal((await ask(invalid)).ok,false)
  async function draw(variant){
    for(let i=0;i<320;i++){
@@ -451,11 +452,50 @@ test('the current instrument words settle on fresh tickets and stay out of earli
  const {done}=await settle(s,u.ann,ticket,{submitted,label:'regional flute'})
  assert.equal(done.score,hit.score)
  s.clock.at+=86_400_000*2
- for(const variant of [undefined,'field-1','field-2']){
+ for(const variant of [undefined,'field-1','field-2','field-3']){
    const other=await draw(variant)
-   const expected=variant==='field-2'
+   const expected=variant==='field-2'||variant==='field-3'
    assert.equal(other.snapshot.counts[id][hit.pick.qid],expected?1:undefined)
    assert.equal(sessionResult(roundOf(other),0,text)?.pick.qid,expected?hit.pick.qid:undefined)
  }
  assert.deepEqual(s.errors,[])
+})
+
+test('new regional terms reach settlement while an undecided person cannot claim points',async()=>{
+ for(const locale of ['en','bs','hr','sr']){
+  const s=server(),ask=s.as(u.ann)
+  const start={op:'round.start',game:'nobody',mode:'endless',locale,variant:'field-3',...NEW}
+  async function draw(id,difficulty){
+   for(let i=0;i<600;i++){
+    const reply=await ask({...start,difficulty})
+    assert.equal(reply.ok,true,reply.error)
+    const r=roundOf(reply.ticket)
+    if(r.ids[0]===id)return [reply.ticket,r]
+   }
+   assert.fail('missing '+id)
+  }
+  const [ticket,workshop]=await draw('workshop','easy')
+  const word={en:'multimeter',sr:'Мултиметар',bs:'multimetrom',hr:'multimetar'}[locale]
+  const local=sessionResult(workshop,0,word)
+  assert.equal(local.pick.qid,'wl:multimeter')
+  const answer=(id,text)=>({answers:[{id,text,ms:4000}]})
+  const play=await settle(s,u.ann,ticket,{submitted:answer('workshop',word),label:'meter'})
+  assert.equal(play.done.score,local.score)
+  const [chem,board]=await draw('chemistry','hard')
+  const ambiguous=locale==='sr'?'Смит':'Smith'
+  const offer=sessionOffer(board,0,ambiguous)
+  assert.equal(offer.kind,'choose')
+  assert.equal(sessionResult(board,0,ambiguous),null)
+  s.clock.at+=10000
+  const rejected=await ask({op:'round.finish',key:chem.key,moves:answer('chemistry',ambiguous)})
+  assert.equal(rejected.error,'invalid_moves')
+  const pick=offer.options[locale==='bs'||locale==='sr'?0:1]
+  const moves=answer('chemistry',pick.name)
+  const done=await ask({op:'round.finish',key:chem.key,moves})
+  assert.equal(done.score,sessionResult(board,0,pick.name).score)
+  const repeated=await ask({op:'round.finish',key:chem.key,moves:answer('chemistry',ambiguous)})
+  assert.equal(repeated.repeat,true)
+  assert.equal(repeated.score,done.score)
+  assert.deepEqual(s.errors,[])
+ }
 })
