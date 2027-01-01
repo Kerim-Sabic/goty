@@ -1,4 +1,5 @@
 import {translate} from './words'
+import {wordsFor} from './bridgeCopy'
 import React from 'react'
 import {View,Pressable,Platform} from 'react-native'
 import {Canvas,Image as Sprite,FilterMode,Group,ColorMatrix, type SkImage} from '@shopify/react-native-skia'
@@ -80,8 +81,34 @@ function Approach({from,to,side}:{from:Plot,to:Plot,side:number}){
  </View>
 }
 
-const PlotControl=React.memo(function PlotControl({p,side,select,badges,home}:{
- p:Plot,side:number,select?:(tile:Plot)=>void,badges:boolean,home:boolean
+export function MapScores({allScores,toggleScores,compact}:{
+ allScores:boolean,toggleScores:(v:boolean)=>void,compact?:boolean
+}){
+ const label=wordsFor(useScreen().locale??'en')('scores')
+ return <Tap testID="map-scores" label={label} verbatim selected={allScores}
+   face="slate" onPress={()=>toggleScores(!allScores)}
+   style={{height:44,...(compact?{width:44}:{paddingHorizontal:10})}}>
+   <View pointerEvents="none" style={center}>
+    <T verbatim title size={compact?17:15} color={allScores?'#79F3D8':'#FFF9EB'}>{compact?'123':label}</T>
+    {allScores&&<View style={{position:'absolute',bottom:-5,width:19,height:3,borderRadius:2,backgroundColor:'#66E4CE'}}/>}
+   </View>
+ </Tap>
+}
+
+// From the grove, suggest an unclaimed plot in Previous order. Elsewhere
+// keep the grove available as the way back. Never strip a plot's spoken score.
+function companion(tiles:Plot[]){
+ const grove=7
+ if(!tiles[grove]?.active)return grove
+ for(let step=1;step<tiles.length;step++){
+   const p=tiles[(grove-step+tiles.length)%tiles.length]
+   if(p.owner==null&&p.score!=null)return p.id
+ }
+ return undefined
+}
+
+const PlotControl=React.memo(function PlotControl({p,side,select,badges,home,showScore}:{
+ p:Plot,side:number,select?:(tile:Plot)=>void,badges:boolean,home:boolean,showScore:boolean
 }){
  const {locale='en',large}=useScreen()
  const {active,golden,owner,capital,cloud}=p
@@ -93,7 +120,7 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges,home}:{
    !cloud&&p.crew?translate(locale,p.crew):''].filter(Boolean).join(' · ')
  const compact=side<91
  const font=(compact?active?17:15:active?19:15)*(large?1.16:1)
- const stroke=active?2:1.25
+ const stroke=home?1:active?2:1.25
  const height=Math.ceil(font)+2+2*stroke
  const lift=p.lift??0,raised=lift>.5,flip=p.flip??1
  const marker=cloud||!badges||p.score==null
@@ -144,14 +171,14 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges,home}:{
        <T title color={white} size={size*.48}>{tag}</T>
      </View>:null)}
    </Pressable>
-   {!marker&&<View pointerEvents="box-none" style={{...hit,position:'absolute',alignItems:'center',
+   {showScore&&!marker&&<View pointerEvents="box-none" style={{...hit,position:'absolute',alignItems:'center',
        top:p.y+side*.146-height*.5-lift,zIndex:active?3:raised?2:1}}>
     <Pressable testID={'score-'+p.id} accessible={false} focusable={false} tabIndex={-1}
       aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" disabled={!select}
       {...guard} onPress={press} style={{
        minWidth:compact?26:29,paddingHorizontal:compact?3:4,height,borderWidth:stroke,
-       borderColor:active||golden?'#FFF4BB':owned?'#91F5E5':'#C2DEFB96',borderRadius:12,
-       backgroundColor:active?'#FFD45F':owned?team:'#0F213DF0',...center,flexDirection:'row',gap:compact?2:3,
+       borderColor:active||golden?'#FFF4BB':owned?'#91F5E5':home?'#BDD1E966':'#C2DEFB96',borderRadius:12,
+       backgroundColor:active?'#FFD45F':owned?team:home?'#101E39F7':'#0F213DF0',...center,flexDirection:'row',gap:compact?2:3,
        opacity:.14+.86*flip,transform:[{scale:.8+.2*flip}],
        boxShadow:active?'0 1px 6px 2px #21203F99':raised?'0 0 8px 3px #FFF69E':'0 2px 4px #0C213878'}}>
        {!!tag&&<T title size={15} color={active?team:golden?gold:white}
@@ -162,7 +189,7 @@ const PlotControl=React.memo(function PlotControl({p,side,select,badges,home}:{
  </>
 })
 
-type Props={tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean,route?:number[],children?:React.ReactNode,
+type Props={tiles:Plot[],side:number,select?:(tile:Plot)=>void,badges?:boolean,allScores?:boolean,route?:number[],children?:React.ReactNode,
  viewport?:(board:React.ReactNode,notice:React.ReactNode)=>React.ReactElement}
 export const MapReady=React.createContext<((value:boolean)=>void)|undefined>(undefined)
 
@@ -195,7 +222,7 @@ function Recorded({notify}:{notify:()=>void}){
  },[notify])
  return null
 }
-function Surface({tiles,side,select,badges=true,route,children,size,manifest,viewport}:Props&{size:string,manifest:string}){
+function Surface({tiles,side,select,badges=true,allScores=true,route,children,size,manifest,viewport}:Props&{size:string,manifest:string}){
  const report=React.useContext(MapReady)
  const [attempt,retry]=React.useReducer(n=>n+1,0)
  const [data,update]=React.useState<{key:string,images?:Sheets}>()
@@ -233,6 +260,9 @@ function Surface({tiles,side,select,badges=true,route,children,size,manifest,vie
      </T>
    </View>
  }
+ const home=!!report&&tiles.length===14
+ const contextual=home&&!allScores
+ const other=contextual?companion(tiles):undefined
  const layers=[...tiles].sort((a,b)=>a.y-b.y)
  const board=failed?null:<View style={fill} pointerEvents="box-none">
    {Platform.OS==='web'&&!!report&&!visible&&layers.length===14&&!layers.some(p=>p.cloud||p.skin)&&
@@ -246,7 +276,8 @@ function Surface({tiles,side,select,badges=true,route,children,size,manifest,vie
    {layers.filter(p=>p.skin&&!p.cloud).map(p=><Capital p={p} key={p.id} skin={p.skin!} side={side}/>)}
    {children}
    {badges&&route?.slice(1).map((id,i)=><Approach key={id} from={tiles[route[i]]} to={tiles[id]} side={side}/>)}
-   {(select||badges)&&layers.map(p=><PlotControl home={!!report&&tiles.length===14} key={p.id} p={p} side={side} badges={badges} select={select}/>)}
+   {(select||badges)&&layers.map(p=><PlotControl home={home} key={p.id} p={p} side={side}
+      showScore={!contextual||!!p.active||p.id===other} badges={badges} select={select}/>)}
    </>}
  </View>
  if(viewport)return viewport(board,notice)

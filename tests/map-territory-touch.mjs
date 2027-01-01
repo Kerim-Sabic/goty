@@ -68,6 +68,7 @@ async function check(width,height,locale,still){
      return frames.size
    })
    assert.ok(still?hero===1:hero>=2,'expected hero pose changes with motion only')
+   await tap('map-scores')
    await verifyHits('score',14)
    for(let n=0;n<14;n++){
      await tap('score-'+n)

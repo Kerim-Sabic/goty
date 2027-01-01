@@ -28,7 +28,7 @@ import {useDayPhase} from './daylight'
 import {warmIsland,releaseIslandTextures} from './textureCache'
 import {fx,warm,ambient,configureAudio,mix,audioForeground,landscape,prepareContacts} from './sound'
 import {Compass,Back,navy} from './Chrome'
-import {Island,FlightOnMap,focusFor,type Plot} from './Island'
+import {Island,MapScores,FlightOnMap,focusFor,type Plot} from './Island'
 import {useTimeline,Tally,Frame} from './Motion'
 import {addFinish,forgetFinishes,nextFinish,ownsFinish,rememberFinish,removeFinish,type Unconfirmed} from './finishQueue'
 import {games,titles,parseTicket,replayVariant,resumeSubmission,PlaySession,type Ticket,type Finished} from './Arcade'
@@ -187,7 +187,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  const [score,setScore]=useState<number|null>(null)
  const [replay,runCapture]=useState(false)
  const [selectedPlot,choosePlot]=useState(7)
- const [allScores,toggleScores]=useState(!welcome&&direct!=='survey'&&!save.bridge)
+ const [allScores,toggleScores]=useState(false)
  const claimed=useRef<number|undefined>(undefined)
  const openedCanal=useRef<string|undefined>(undefined)
  useEffect(()=>{
@@ -1278,7 +1278,8 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
  const project=world===1&&!!traveller.bridge
  if(project)tiles[7]={...tiles[7],name:words('bridge')}
  const offer=world===1&&!project&&score!=null
- const scoreMode=allScores||world!==1
+ const actionWidth=(split?w-mapWidth:w)-12
+ const icons=actionWidth<(large?480:424)||offer
  // Timing comes from the same list as the visual ripple. A new owner should
  // never see the opposite side of the island jump before its nearer tiles.
  const source=tiles[captured]
@@ -1310,7 +1311,7 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
   land={atHome&&project?words('bridge'):titles[game]} score={tiles[selection].score??best} details={atHome&&project?built(traveller.bridge)+'/3':details} primary={atHome&&project?(built(traveller.bridge)===3?words('visit'):words('continue')):atHome?'Play again':'Play '+titles[game]} start={()=>pick(selection)} go={go}
   select={p=>{choose(p.id);fx('button')}}
   content={<View style={{...fill,transform:replay&&!reduced?[{translateX:(w/2-tiles[captured].x)*(zoom-1)},{translateY:(h/2-tiles[captured].y)*(zoom-1)},{scale:zoom}]:[],opacity:1}}>
-   <Island tiles={scoreMode?tiles:tiles.map(p=>p.id===selection||p.id===7?p:{...p,score:undefined})} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}>
+   <Island tiles={tiles} allScores={allScores} side={side} select={p=>{if(selection===p.id)pick(p.id);else{choose(p.id);fx('button')}}}>
     {traveller.skin===17&&<FlightOnMap side={side} base={tiles[8]} target={replay&&(reduced||phase>395)?tiles[captured]:undefined}/>}
     {project&&<View testID="map-crossing" pointerEvents="none" style={{position:'absolute',left:tiles[7].x-side*.426,top:tiles[7].y-side*.486-(tiles[7].lift??0)}}>
      <PetalStage width={side*.852} progress={built(traveller.bridge)} compact finish={traveller.bridge!.finish}/>
@@ -1319,25 +1320,31 @@ function FirstMap({status,allScores,toggleScores,best,replay,score,start,go,stat
    </Island>
   </View>}>
   <View pointerEvents="box-none" style={{...row,alignSelf:'center',width:Math.min(510,(split?w-mapWidth:w)-12),gap:narrowActions||w<360?5:9}}>
-   {offer?<Tap face="slate" testID="first-lock" label="Lockpick" onPress={()=>pick(13)} style={{width:44}}><Pic name="games/locked" size={26}/></Tap>:world===1&&project?<Tap face={allScores?'gold':'slate'} selected={allScores} testID="map-scores" label={words('scores')} onPress={()=>toggleScores(!allScores)} style={{paddingHorizontal:9}}><T verbatim title size={15} color={allScores?ink:white}>{words('scores')}</T></Tap>:<Tap face="blue" label="Lockpick" testID="first-lock" onPress={()=>pick(13)} style={center}><View style={{...row,paddingHorizontal:10,gap:4}}>{!split&&w>=360&&<Pic name="games/locked" size={25}/>}<T color={white} title size={16}>Lockpick</T></View></Tap>}
+   <MapScores allScores={allScores} toggleScores={toggleScores} compact={icons}/>
+   {!project&&<Tap face="slate" testID="first-lock" label="Lockpick" onPress={()=>pick(13)} style={center}>
+     <View style={{...row,paddingHorizontal:icons?8:10,gap:5}}>
+      <Pic name="games/locked" size={26}/>
+      {!icons&&<T color={white} title size={16}>Lockpick</T>}
+     </View>
+   </Tap>}
    {offer&&<Tap testID="map-canal" label={words('pipBridge')} verbatim hint={words('measure')} face="slate" onPress={()=>{
      track('crossing_chosen',{game:'scale',mode:'practice'});go('Survey')
-   }} style={{paddingHorizontal:narrowActions?6:11}}>
+   }} style={{paddingHorizontal:icons?6:11}}>
      <View style={{...row,gap:3}}>
-      {w>=360&&!split&&<PetalStage width={40} compact finish="jade" progress={3}/>}
+      {(split?w-mapWidth:w)>390&&<PetalStage width={36} compact finish="jade" progress={3}/>}
       <T color="#A4FFEE" title verbatim size={narrowActions||w<360?15:16}>{words('pipBridge')}</T>
      </View>
    </Tap>}
-   {score==null&&world===1&&<Tap face="blue" testID="map-expedition" label={words(built(traveller.bridge)===3?'visit':'title')} onPress={()=>go('Expedition')} style={{paddingHorizontal:10}}><T verbatim title color={white} size={15}>{words('bridge')}{project?' '+built(traveller.bridge)+'/3':''}</T></Tap>}
+   {score==null&&world===1&&<Tap face="slate" testID="map-expedition" label={words(built(traveller.bridge)===3?'visit':'title')} onPress={()=>go('Expedition')} style={{paddingHorizontal:10}}><T verbatim title color={white} size={15}>{words('bridge')}{project?' '+built(traveller.bridge)+'/3':''}</T></Tap>}
    {score!=null&&<Tap face="slate" label="Share" testID="share-win" onPress={()=>go('Share')} style={center}>
      <View style={{...row,paddingHorizontal:10,gap:5}}>
       <Pic name="ui/share" size={23}/>
-      {!narrowActions&&(!offer||!large&&w>=414)&&<T color={white} size={15}>Share</T>}
+      {!icons&&<T color={white} size={15}>Share</T>}
      </View>
     </Tap>}
    <Tap face="slate" testID="war-map" label="War map" style={{...center,alignSelf:'center'}} onPress={()=>go('War')}>
     <View style={{...row,paddingHorizontal:10,gap:4}}>
-     {(narrowActions||offer||!split&&w>=360)&&<Pic name="ui/war" size={26}/>}{!narrowActions&&(!offer||w>=500&&!large)&&<T title color={white} size={16}>War map</T>}
+     <Pic name="ui/war" size={26}/>{!icons&&<T title color={white} size={16}>War map</T>}
     </View>
    </Tap></View>
   </Compass></View>
