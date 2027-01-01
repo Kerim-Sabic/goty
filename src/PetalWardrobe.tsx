@@ -5,6 +5,7 @@ import type {Save} from '../packages/game-core/progress'
 import {collections as sets,findOutfit,isRewardSet,type Outfit,type Family} from '../packages/game-core/realmWardrobe'
 import {ridgeEarned,ridgeProgress,stationProgress,kilnEarned,kilnGoal,surveyProgress,surveyGoal,harborProgress,harborGoal} from '../packages/game-core/expedition'
 import {prepareCheer,playCheer} from './sound'
+import {bridgeGuide} from './bridgeGuide'
 import {CostumePose} from './CostumePose'
 import {horizonSource} from './Realms'
 import {Back} from './Chrome'
@@ -14,16 +15,16 @@ import {T,Pic,Tap,CTA,row,center,spread,fill,useScreen} from './ui'
 
 type Props = {save:Save,initial?:number,collection:Family,setCollection:(on:Family)=>void,earned:boolean,equipped?:string,equip:(id:string)=>void,back:()=>void}
 const copy={
- en:{survey:'Winter Survey',theatre:'Northern Theatre',harbor:'Harbor Crew',abyss:'The Abyss',practised:'Games with 3 rounds',discoveries:'Atlas finds',kiln:'Kiln Workshop',eclipse:'Glass Eclipse',rounds:'Rounds',station:'Sky Station',concert:'Clockwork Concert',played:'games',or:'or',ridge:'Ridge Post',stratosphere:'Stratosphere',games:'Different games',keepers:'Canal Keepers',festival:'Festival of Lights',reward:'Repair the bridge',earned:'Earned',preview:'Preview only',
+ en:{survey:'Winter Survey',theatre:'Northern Theatre',harbor:'Harbor Crew',abyss:'The Abyss',practised:'Games with 3 rounds',discoveries:'Atlas finds',kiln:'Kiln Workshop',eclipse:'Glass Eclipse',rounds:'Rounds',station:'Sky Station',concert:'Clockwork Concert',played:'games',or:'or',ridge:'Ridge Post',stratosphere:'Stratosphere',games:'Different games',keepers:'Canal Keepers',festival:'Festival of Lights',earned:'Earned',preview:'Preview only',
    cheer:'Cheer',compare:'Compare',pet:'Buddy',solo:'Solo',hero:'Hero',rest:'Rest',wear:'Wear outfit',worn:'Equipped',
    close:'Close wardrobe',done:'Done',knight:'Knight',mage:'Mage',rogue:'Rogue',barbarian:'Barbarian'},
- bs:{survey:'Zimska patrola',theatre:'Sjeverni teatar',harbor:'Lučka posada',abyss:'Dubine',practised:'Igre sa 3 runde',discoveries:'Otkrića u atlasu',kiln:'Keramika',eclipse:'Pomračenje',rounds:'Runde',station:'Stanica',concert:'Koncert zupčanika',played:'igara',or:'ili',ridge:'Gorska pošta',stratosphere:'Stratosfera',games:'Razne igre',keepers:'Čuvari kanala',festival:'Festival svjetla',reward:'Popravi most',earned:'Osvojeno',preview:'Samo proba',
+ bs:{survey:'Zimska patrola',theatre:'Sjeverni teatar',harbor:'Lučka posada',abyss:'Dubine',practised:'Igre sa 3 runde',discoveries:'Otkrića u atlasu',kiln:'Keramika',eclipse:'Pomračenje',rounds:'Runde',station:'Stanica',concert:'Koncert zupčanika',played:'igara',or:'ili',ridge:'Gorska pošta',stratosphere:'Stratosfera',games:'Razne igre',keepers:'Čuvari kanala',festival:'Festival svjetla',earned:'Osvojeno',preview:'Samo proba',
    cheer:'Slavi',compare:'Uporedi',pet:'Pratilac',solo:'Jedan',hero:'Junak',rest:'Miruj',wear:'Obuci',worn:'Na junaku',
    close:'Zatvori garderobu',done:'Gotovo',knight:'Vitez',mage:'Čarobnjak',rogue:'Odmetnik',barbarian:'Barbar'},
- hr:{survey:'Zimska ophodnja',theatre:'Sjeverna scena',harbor:'Lučka posada',abyss:'Dubine',practised:'Igre s 3 runde',discoveries:'Otkrića u atlasu',kiln:'Keramika',eclipse:'Pomrčina',rounds:'Runde',station:'Postaja',concert:'Koncert zupčanika',played:'igara',or:'ili',ridge:'Gorska pošta',stratosphere:'Stratosfera',games:'Razne igre',keepers:'Čuvari kanala',festival:'Festival svjetla',reward:'Popravi most',earned:'Osvojeno',preview:'Samo proba',
+ hr:{survey:'Zimska ophodnja',theatre:'Sjeverna scena',harbor:'Lučka posada',abyss:'Dubine',practised:'Igre s 3 runde',discoveries:'Otkrića u atlasu',kiln:'Keramika',eclipse:'Pomrčina',rounds:'Runde',station:'Postaja',concert:'Koncert zupčanika',played:'igara',or:'ili',ridge:'Gorska pošta',stratosphere:'Stratosfera',games:'Razne igre',keepers:'Čuvari kanala',festival:'Festival svjetla',earned:'Osvojeno',preview:'Samo proba',
    cheer:'Slavi',compare:'Usporedi',pet:'Pratitelj',solo:'Jedan',hero:'Junak',rest:'Miruj',wear:'Odjeni',worn:'Na junaku',
    close:'Zatvori ormar',done:'Gotovo',knight:'Vitez',mage:'Čarobnjak',rogue:'Odmetnik',barbarian:'Barbar'},
- sr:{survey:'Зимска патрола',theatre:'Северна сцена',harbor:'Лучка посада',abyss:'Дубине',practised:'Игре са 3 рунде',discoveries:'Открића у атласу',kiln:'Керамика',eclipse:'Помрачење',rounds:'Рунде',station:'Станица',concert:'Концерт зупчаника',played:'игара',or:'или',ridge:'Горска пошта',stratosphere:'Стратосфера',games:'Разне игре',keepers:'Чувари канала',festival:'Фестивал светла',reward:'Поправи мост',earned:'Освојено',preview:'Само проба',
+ sr:{survey:'Зимска патрола',theatre:'Северна сцена',harbor:'Лучка посада',abyss:'Дубине',practised:'Игре са 3 рунде',discoveries:'Открића у атласу',kiln:'Керамика',eclipse:'Помрачење',rounds:'Рунде',station:'Станица',concert:'Концерт зупчаника',played:'игара',or:'или',ridge:'Горска пошта',stratosphere:'Стратосфера',games:'Разне игре',keepers:'Чувари канала',festival:'Фестивал светла',earned:'Освојено',preview:'Само проба',
    cheer:'Слави',compare:'Упореди',pet:'Пратилац',solo:'Један',hero:'Јунак',rest:'Мируј',wear:'Обуци',worn:'На јунаку',
    close:'Затвори гардеробу',done:'Готово',knight:'Витез',mage:'Чаробњак',rogue:'Одметник',barbarian:'Варвар'},
 }
@@ -147,7 +148,7 @@ export function PetalWardrobe({save,initial,collection,setCollection,earned:cana
  const path='70+ · '+Math.min(3,station.high)+'/3 '+c.or+' '+station.played+'/8 '+c.played
  const reward=[
    c.games+' '+Math.min(4,ridgeProgress(save.stats))+'/4',
-   save.bridge?.last?({en:'Open the market',bs:'Otvori pijacu',hr:'Otvori tržnicu',sr:'Отвори пијацу'}[locale]):c.reward,
+   bridgeGuide(save).label,
    path,c.rounds+' '+Math.min(kilnGoal,save.rounds)+'/'+kilnGoal,
    c.practised+' '+Math.min(surveyGoal,surveyed)+'/'+surveyGoal,c.discoveries+' '+found+'/'+harborGoal
  ][collection]

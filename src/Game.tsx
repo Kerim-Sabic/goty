@@ -368,8 +368,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    }
    if(where==='PetalWardrobe'||/^PetalWardrobe\/[0-3]$/.test(where)){
      petalOrigin.current=page
-     const look=wornKeeper(save)
-     setCollection(page!=='Hero'?1:wardrobeWorld(look?.id)??(save.bridge?1:0))
+     // Explicit canal previews always open Petalreach. A survey alone doesn't grant an outfit.
+     const worn=wardrobeWorld(wornKeeper(save)?.id)
+     setCollection(page!=='Hero'?1:worn??(keepersEarned(save.bridge)?1:earnedCollections(save)[0]??(save.bridge?1:0)))
      petalPreview.current=where==='PetalWardrobe'?undefined:Number(where.slice(-1))
      where='PetalWardrobe'
    }
