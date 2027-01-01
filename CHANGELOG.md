@@ -1,5 +1,13 @@
 # Development changelog
 
+## 2027-01-01 · First comparison through the next round
+
+- [Landscape captures](design-log/guest-landscape/README.md) cover the first lock, all fourteen plots, game choice, results and delayed credit. The [keyboard route](docs/keyboard-journey.md) reaches Play in one Tab from the island. Every plot is still available in both directions.
+- [Short rounds](design-log/short-rounds/README.md) keep Top That choices, Perfect references and the running stopwatch in view. [To Scale](docs/scale-short.md) holds the estimate across rotation. [Wide practice](docs/sight-short.md) accepts Reset immediately after dragging. [Lasso](docs/lasso-touch.md) fits the full board.
+- [Live audio comparisons](docs/craft-mix.md) led to one Perfect landing, quiet hidden seconds, softer nudges and fading the last arcade verdict on exit.
+- The [connection warning](docs/session-notice.md) no longer covers the clock, ropes or quiz information during a dealt round. [Estimated hands](docs/hand-estimates.md) explain the cutoff and language. The [editorial queue](docs/calendar-review.md) points to actual digraph dates and keeps wording decisions separate from answer eligibility.
+- [Unsigned archive checks](docs/mobile-export.md) reproduce the two local export ZIPs and compare them with clean builds.
+
 ## 2027-01-01 · Verified playtest 051dfc4
 
 - Verified the 902-file playtest ZIP, 764 tests with PostgreSQL, 32 interrupted rounds and eight guest returns. Both browsers passed the flight, quiz and precision checks in the extracted package. The [archive helper](docs/mobile-export.md#reproduce-an-unsigned-zip) verified both mobile exports for this revision and be531b0. Neither is an installable app.

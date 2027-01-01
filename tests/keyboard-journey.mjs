@@ -3,7 +3,7 @@ import {chromium,webkit} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-const base=process.env.GAME_URL??'http://127.0.0.1:8553/'
+const base=process.env.GAME_URL??'http://127.0.0.1:8557/'
 assert(/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(base),'numeric loopback only')
 const root=new URL(base),dir='.cache/quality/nabke/keyboard/'+root.port+'-'+Date.now()
 console.log(dir)
@@ -120,7 +120,15 @@ async function run(browser,locale){
    phase='map'
    await id('plotNext').waitFor()
    await frames(16)
-   await note()
+   const arrival=await note()
+   check(arrival.id==='tab-Map'&&arrival.pressed==='true','first island keyboard focus')
+   await seek('tab-Play')
+   row.toPlay=row.steps.filter(e=>e.phase==='map'&&e.key==='Tab').length
+   check(row.toPlay===1,'slow access to Play')
+   // The shortcut must leave the action row and all fourteen plots reachable.
+   await seek('plot-0',true)
+   const plots=new Set(row.steps.filter(e=>e.phase==='map'&&e.id.startsWith('plot-')).map(e=>e.id))
+   check(plots.size===14,'unreachable plots')
    await seek('tab-Play')
    await press('Enter')
    phase='play'
@@ -164,7 +172,8 @@ async function run(browser,locale){
    phase='return'
    await id('plotNext').waitFor()
    await frames(12)
-   await note()
+   const back=await note()
+   check(back.id==='tab-Map'&&back.pressed==='true','island return keyboard focus')
    await press('Tab')
    await frames()
    await note('Tab')

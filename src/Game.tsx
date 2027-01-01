@@ -272,7 +272,8 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
  },[owner,unconfirmed,page,retry])
  function update(w:World){saveJourney(j=>putWorld(j,w))}
  // Each destination owns its layout, so its dock remounts on a switch.
- // Only transfer focus when the player activated that same dock button.
+ // Keep keyboard focus on a dock switch. On keyboard arrival from the
+ // comparison or results, anchor at Map even if the terrain is still loading.
  const outfitFocus=useRef<Family|undefined>(undefined)
  useLayoutEffect(()=>{
    if(page!=='Results'||outfitFocus.current===undefined)return
@@ -293,7 +294,9 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
    }
  },[page])
  function go(where:string){
-   tabFocus.current=Platform.OS==='web'&&document.activeElement?.getAttribute('data-testid')==='tab-'+where?where:undefined
+   const active=Platform.OS==='web'?document.activeElement:null
+   tabFocus.current=active?.getAttribute('data-testid')==='tab-'+where||
+     where==='Map'&&active?.matches('[data-testid="result-return"]:focus-visible')?where:undefined
    if(where==='StaffTrial')pick('scale')
    if(where==='PrecisionPractice'){
      practiceKeyboard.current=Platform.OS==='web' && !!document.activeElement?.matches('[data-testid="precision-entry"]:focus-visible')
@@ -946,7 +949,12 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='Session'&&ticket)return <FlyInto key={nonce} from={origin.current}><PlaySession key={nonce} ticket={ticket} progress={ticket.duel?count=>{void net.request({op:'duel.progress',duel:ticket.duel!,count}).catch(()=>{})}:undefined} report={ticket.id==='nobody'?(prompt,text)=>{const store=()=>{try{dispute(ticket,prompt,text)}catch{showWarning('blocked')}};if(ticket.key)void net.request({op:'round.report',prompt,text,locale:ticket.locale}).catch(()=>{store();net.warn('Report saved on this device')});else store()}:undefined} exit={quit} complete={r=>{origin.current=undefined;complete(r)}}/></FlyInto>
   if(page==='Results'&&result)return <Results {...hub} result={result} unlocked={awardedCollections(result.priorCollections,save)} again={()=>result.ticket.visit?session(result.ticket):result.ticket.archive?go('Plus'):launch(result.ticket.id,'endless',result.ticket.variant)} share={()=>go('Share')}/>
   if(page==='Share'&&result)return <Moment title={translate(result.ticket.locale,titles[result.ticket.id])} game={result.ticket.id} score={result.score} day={result.ticket.day} mode={result.ticket.mode} href={shareChallengeLink(result.ticket)} world={save.world} hero={wornKeeper(save)?.art??heroPic(save.role,save.skin)} locale={result.ticket.locale} ui={save.locale} exit={()=>setPage(returnTo)}/>
-  if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView onAdjust={()=>{finishOpening();if(save.rounds===1&&firstReplay.current)track('second_round_adjusted',{game:'scale',mode:'endless'})}} world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
+  if(page==='Round')return <Dive key={nonce} active={!intro}><ScaleView
+     onLock={()=>{
+       if(intro&&Platform.OS==='web'&&document.activeElement?.matches('[data-testid="drop"]:focus-visible,[data-testid="ruler"]:focus-visible'))tabFocus.current='Map'
+     }}
+     onAdjust={()=>{finishOpening();if(save.rounds===1&&firstReplay.current)track('second_round_adjusted',{game:'scale',mode:'endless'})}}
+     world={save.world} intro={intro} step={round.piece} round={round} finish={finish} exit={()=>go('Map')}/></Dive>
   const openBattle=(n:1|5,opponent?:number,match?:string)=>{
     if(!owner)return
     players(n);resumeMatch({owner,match,opponent});setPage('LiveSiege')
