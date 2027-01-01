@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Image, PixelRatio, Platform, View, type GestureResponderEvent } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Canvas, Circle, Fill, FilterMode, ImageShader, Path, Shader, Skia, useImage, type SkImage } from '@shopify/react-native-skia'
+import { Canvas, Circle, Fill, FilterMode, ImageShader, Path, Shader, Skia, type SkImage } from '@shopify/react-native-skia'
 import { clamp, rng, type Locale } from '../packages/game-core/common'
 import {
   along, DEG, EARTH_KM, greatCircleKm, project, touchdownPlace, touchdownPoints, unproject, wrap,
@@ -9,9 +9,8 @@ import {
 } from '../packages/game-core/touchdown'
 import {ArrowFace, CTA, IconFace, Pic, T, Tap, center, fill, gold, ink, row, spread, useScreen, white } from './ui'
 import type { PlayProps } from './play'
+import { useGlobeImages } from './globeTextures'
 
-const texture = require('../assets/touchdown/earth.webp')
-const distant = require('../assets/touchdown/overview.webp')
 const pin = require('../assets/touchdown/pin.webp')
 const flag = require('../assets/touchdown/flag.webp')
 const SKY = '#071735', SEA = '#123C75', GROUND = '#0D203B'
@@ -24,16 +23,16 @@ const random = rng(8427)
 const stars = Array.from({length:60},()=>({u:random(),v:random()*.68}))
 const copy = {
   en: { back:'Back', city:'LAND IN', steer:'Steer to land', drift:'Drag to spin or tap a spot', zoom:'Zoom',
-    jump:'Drop', land:'Land here', next:'Continue', loading:'Preparing the globe…', mark:'DISTANCE',
+    failed:'The globe couldn’t load', retry:'Try again', jump:'Drop', land:'Land here', next:'Continue', loading:'Preparing the globe…', mark:'DISTANCE',
     points:'pts', north:'North',south:'South',east:'East',west:'West', hint:'Drag for fine adjustments', dirs:'NSEW' },
   bs: { back:'Nazad', city:'SLETI U GRAD', steer:'Usmjeri padobran', drift:'Okreni ili dodirni globus', zoom:'Uvećanje',
-    jump:'Skoči', land:'Sleti ovdje', next:'Nastavi', loading:'Priprema globusa…', mark:'UDALJENOST',
+    failed:'Globus se nije učitao', retry:'Pokušaj ponovo', jump:'Skoči', land:'Sleti ovdje', next:'Nastavi', loading:'Priprema globusa…', mark:'UDALJENOST',
     points:'bod.', north:'Sjever',south:'Jug',east:'Istok',west:'Zapad', hint:'Povuci za precizno slijetanje', dirs:'SJIZ' },
   hr: { back:'Natrag', city:'SLETI U GRAD', steer:'Usmjeri padobran', drift:'Okreni ili dodirni globus', zoom:'Povećanje',
-    jump:'Skoči', land:'Sleti ovdje', next:'Nastavi', loading:'Priprema globusa…', mark:'UDALJENOST',
+    failed:'Globus se nije učitao', retry:'Pokušaj ponovno', jump:'Skoči', land:'Sleti ovdje', next:'Nastavi', loading:'Priprema globusa…', mark:'UDALJENOST',
     points:'bod.', north:'Sjever',south:'Jug',east:'Istok',west:'Zapad', hint:'Povuci za precizno slijetanje', dirs:'SJIZ' },
   sr: { back:'Назад', city:'СЛЕТИ У ГРАД', steer:'Усмери падобран', drift:'Окрени или додирни глобус', zoom:'Увећање',
-    jump:'Скочи', land:'Слети овде', next:'Настави', loading:'Припрема глобуса…', mark:'УДАЉЕНОСТ',
+    failed:'Глобус се није учитао', retry:'Покушај поново', jump:'Скочи', land:'Слети овде', next:'Настави', loading:'Припрема глобуса…', mark:'УДАЉЕНОСТ',
     points:'бод.', north:'Север',south:'Југ',east:'Исток',west:'Запад', hint:'Повуци за фино померање', dirs:'СЈИЗ' },
 }
 
@@ -42,6 +41,7 @@ const copy = {
 const globeSource = `
 uniform shader relief;
 uniform shader overview;
+uniform float2 farAtlas;
 uniform float density;
 uniform float2 center;
 uniform float radius;
@@ -61,7 +61,7 @@ half4 main(float2 xy) {
   float lon = east + atan(q.x,pole.y*z + pole.x*q.y);
   float2 uv = float2(.5+lon*.15915494309,.5-lat*.31830988618);
   float3 nearColor = relief.eval(uv*atlas).rgb;
-  float3 farColor = overview.eval(uv*atlas*.25).rgb;
+  float3 farColor = overview.eval(uv*farAtlas).rgb;
   float visiblePixels = 6.2831853 * radius * density * (.29+.71*z);
   float3 paint = mix(farColor,nearColor,smoothstep(1100.,3370.,visiblePixels));
   float3 normal = float3(q.x,q.y,z);
@@ -80,25 +80,6 @@ half4 main(float2 xy) {
 }`
 
 type Lens = { x:number; y:number; r:number; camera:Camera }
-// An immediate rematch can reuse both decoded textures. Keep this grace
-// period short so leaving the globe releases the references on small phones.
-type GlobeImages = {overview:SkImage; fine:SkImage}
-let recent:GlobeImages|undefined
-function useGlobeImages(onError:()=>void) {
-  const [prior] = useState(()=>recent)
-  const low = useImage(prior?null:distant,onError)
-  const high = useImage(prior?null:texture,onError)
-  const overview = prior?.overview??low, fine = prior?.fine??high
-  useEffect(()=>{
-    if (!overview || !fine) return
-    return ()=>{
-      const pair={overview,fine}
-      recent=pair
-      setTimeout(()=>{if(recent===pair)recent=undefined},12000)
-    }
-  },[overview,fine])
-  return {overview,fine}
-}
 function screenPoint(lens:Lens,p:Point) {
   const v = project(lens.camera,p)
   return {x:lens.x+v.x*lens.r,y:lens.y+v.y*lens.r}
@@ -112,7 +93,8 @@ function Earth({map,overview,lens,route,destination,landing}:{
   if (!source) throw new Error('Touchdown shader failed to compile')
   const angle = camera.lat*DEG
   const uniforms = { center:[x,y],radius:r,pole:[Math.sin(angle),Math.cos(angle)],
-    east:camera.lon*DEG,density:Math.min(PixelRatio.get(),2),atlas:[map.width(),map.height()] }
+    east:camera.lon*DEG,density:Math.min(PixelRatio.get(),2),atlas:[map.width(),map.height()],
+    farAtlas:[overview.width(),overview.height()] }
   const stroke = Skia.PathBuilder.Make()
   if (landing && route > 0) {
     const a = screenPoint(lens,landing)
@@ -196,9 +178,8 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   const { w,h,calm,reduced,large,tap } = useScreen()
   const c = copy[locale], tiny = h < 655, compact = h<750
   const dest = touchdownPlace(round)
-  const [mapError,setMapError] = useState(false)
-  const {overview,fine} = useGlobeImages(()=>setMapError(true))
-  const map = overview && fine
+  const {map,overview,failed,retry} = useGlobeImages()
+  const ready = !!map
   const [phase,setPhase] = useState<Phase>('aim')
   const [camera,setCamera] = useState<Camera>({...round.start,zoom:1})
   const live = useRef(camera)
@@ -329,7 +310,7 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
   moveRef.current = move
   useLayoutEffect(()=>{drag.current=null},[w,h])
   useEffect(()=>{
-    if (Platform.OS !== 'web' || !map || done) return
+    if (Platform.OS !== 'web' || !ready || done) return
     const onKey = (e:KeyboardEvent) => {
       if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
       const tag = (e.target as HTMLElement | null)?.tagName
@@ -357,7 +338,7 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
       window.removeEventListener('resize', interrupt)
       window.removeEventListener('keydown', onKey)
     }
-  },[map,done])
+  },[ready,done])
 
   const zoomButton = (by:1|-1) => <Tap testID={by>0 ? 'zoom-in' : 'zoom-out'}
     label={c.zoom+(by>0?' +':' −')} onPress={()=>move({...live.current,zoom:live.current.zoom*Math.pow(1.6,by)})}
@@ -384,6 +365,7 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
           <Pic key={i} name={'icons/cloud'+n} size={w*d} style={{position:abs,left:w*(u-d/2),top:v*canvasH-w*d*.25,
             height:w*d*.58,opacity:i<2?.38:.78}}/>)}
         {earth}
+        {!map && <Pic name="games/parachute" size={112} style={{position:abs,left:x-56,top:y-56}}/>}
         {map && <DropMarker lens={lens} target={dest} landing={landing} route={route} reveal={reveal} fall={fall}
           sway={dropping && !reduced && !calm ? Math.sin(fall*8)*(1-fall)*6 : 0}/>}
         <LinearGradient colors={[SKY,SKY+'E6',SKY+'00']} style={{position:abs,top:0,width:w,height:titleH+27,opacity:clamp((zoom-1)*3,0,1)}}/>
@@ -391,8 +373,8 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
       </View>
       <View ref={surface} collapsable={false} testID="globe" style={{...fill,...(Platform.OS==='web' ? {touchAction:'none'} : {})}}
         onLayout={()=>{surface.current?.measureInWindow((px,py)=>{offset.current={x:px,y:py}})}}
-        accessible accessibilityRole="adjustable" accessibilityLabel={c.steer+' · '+place}
-        accessibilityValue={{text:coords}}
+        accessible={ready} accessibilityState={{disabled:!ready}} accessibilityRole={ready ? 'adjustable' : undefined}
+        accessibilityLabel={ready ? c.steer+' · '+place : undefined} accessibilityValue={ready ? {text:coords} : undefined}
         accessibilityActions={(['north','south','west','east'] as const).map(name=>({name,label:c[name]}))}
         onAccessibilityAction={e=>{
           const a = e.nativeEvent.actionName, cur=live.current, delta=6/cur.zoom
@@ -420,7 +402,9 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
       </View>
     </View>
     <View style={{height:footer,justifyContent:'space-evenly',paddingHorizontal:tiny ? 13 : 19,paddingBottom:tiny ? 2 : 11}}>
-      {done ? <View style={{...spread,paddingHorizontal:8}} accessibilityLiveRegion="polite">
+      {!ready ? failed && <View testID="globe-status" style={center} accessibilityLiveRegion="polite">
+        <T title color={white} size={tiny ? 17 : 20}>{c.failed}</T>
+      </View> : done ? <View style={{...spread,paddingHorizontal:8}} accessibilityLiveRegion="polite">
         <View style={{alignItems:'flex-start'}}>
           <T title size={15} color="#BDDBFF">{c.mark}</T>
           <T testID="distance" title size={tiny || large ? 24 : 31} color={white}>
@@ -441,9 +425,9 @@ function Flight({ round, locale, exit, finish, target }:PlayProps<TouchdownRound
         {!reduced && <View style={{width:'92%',height:7,backgroundColor:SEA,borderRadius:4}}>
           <View style={{height:7,width:(1-fall)*100+'%' as `${number}%`,backgroundColor:gold,borderRadius:4}}/>
         </View>}
-      </View> : <CTA testID="touchdown-action" label={!map ? (mapError ? c.back : c.loading) : done ? c.next :
-        dropping ? c.land : c.jump} icon={done ? undefined : 'games/parachute'}
-        disabled={!map && !mapError || (done && !visible)} onPress={mapError ? exit : action}/>}
+      </View> : <CTA testID="touchdown-action" label={!map ? (failed ? c.retry : c.loading) : done ? c.next :
+        dropping ? c.land : c.jump} icon={done || !ready ? undefined : 'games/parachute'}
+        disabled={!map && !failed || (done && !visible)} onPress={failed ? retry : action}/>}
     </View>
   </View>
 }

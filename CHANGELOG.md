@@ -1,5 +1,10 @@
 # Development changelog
 
+## 2027-01-01 · Flight, precision and mobile inputs
+
+- [Touchdown](docs/touchdown-touch.md) keeps the intended location through a second contact and rotation. [Map recovery](docs/touchdown-loading.md) lets either texture support aiming and offers retry after a complete failure. [Perfect](docs/perfect-gesture.md) now ends the active adjustment if the screen changes under the finger.
+- The [iOS build kit](docs/ios-kit.md) separates the CocoaPods-compatible purchase SDK from the Android dependency set. [Android activity generation](docs/checkout-safety.md) uses singleTop for returns from external approval. Both still need native build and device checks.
+
 ## 2027-01-01 · Verified playtest be531b0
 
 - Verified three identical 902-file playtest ZIPs, two matching [mobile payloads](docs/mobile-export.md) and 761 tests on a clean checkout. The extracted package passed 42 One Line rounds, 16 compact Lockpick and four Lasso sessions, the puzzle audio checks, the wardrobe sound tour and eight returning guest cases. Signing and store checks are outstanding.
