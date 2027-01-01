@@ -8,20 +8,49 @@
     html,body{height:100%;margin:0;background:#101a2b}
     body{overflow:hidden}
     #root{display:flex;height:100%;flex:1}
-    #first-light{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;
-      overflow:auto;padding:1.25rem;box-sizing:border-box;color:#fff7e2;background:
-        radial-gradient(ellipse at 50% 48%,#97567754,transparent 52%),
-        linear-gradient(#101e39 6%,#574263 42%,#274769 65%,#101e39 93%);
-      font:600 1rem/1.5 system-ui,sans-serif}
+    #first-light{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;isolation:isolate;
+      overflow:auto;text-align:center;color:#fff7e2;font:600 1rem/1.5 system-ui,sans-serif}
+    #wit-day,#wit-day:after{pointer-events:none;position:fixed;inset:0;z-index:-1}
+    #wit-day{overflow:hidden;background:
+      radial-gradient(ellipse 65% 24% at 50% 69%,#ffd9a2,transparent),
+      linear-gradient(#0b1c37,#21335c 32%,#73375d 52%,#ff9591 64%,#ffcc98 74%,#e99296 82%,#182747 95%)}
+    #wit-day:after{content:'';position:absolute;top:74%;background:linear-gradient(transparent,#0c1e39 98%)}
+    #wit-sunrise{position:absolute;top:52%;left:0;height:48%;width:100%;overflow:visible;pointer-events:none;z-index:-2}
+    #wit-mast{margin:auto 0;padding:1rem 1rem 32vh;max-width:22rem;flex:none}
+    #first-light h1{font-size:clamp(2.65rem,13vw,4.15rem);letter-spacing:-.055em;line-height:1.1;margin:9px 0;
+      text-shadow:0 2px #ffdb96,0 6px #411f46,0 8px 16px #301b4588}
+    #first-light p{color:#fff7e2;text-shadow:0 1px 4px #241648;margin:.4rem auto}
     #first-light img{width:64px;height:64px;border-radius:50%;opacity:0}
-    #first-light img.loaded{opacity:1;box-shadow:0 5px 16px #101e3966}
+    #first-light img.loaded{opacity:1;box-shadow:0 0 0 2px #ffe19c,0 5px 0 2px #ae4b47,0 10px 24px #101e3980}
     @media(prefers-reduced-motion:no-preference){
       #first-light img.loaded{animation:drift 3.2s ease-in-out infinite}
-      @keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+      #wit-sunrise .lit{animation:glow 2.8s ease-in-out alternate infinite}
+      @keyframes glow{from{opacity:.6}to{opacity:1}}
+      @keyframes drift{50%{transform:translateY(-3px)}}
     }
-    #first-light h1{font-size:clamp(2.1rem,10vw,3.3rem);letter-spacing:-.055em;line-height:1.1;
-      margin:13px 0 8px;text-shadow:0 3px 0 #0a142d}
-    #first-light p{max-width:22rem;margin:.35rem 0;color:#e0f0ff}
+    #wit-day:before{content:'';position:absolute;inset:0 0 40%;background:
+      radial-gradient(2px 4px at 15% 25%,#ffdf88,transparent),
+      radial-gradient(2px 3px at 76% 39%,#fff0b2,transparent),
+      radial-gradient(2px 4px at 27% 37%,#ffe89f,transparent),
+      radial-gradient(3px 5px at 85% 20%,#ffe3ac,transparent),
+      radial-gradient(1px 2px at 53% 19%,white,transparent)}
+    @media (max-height:680px) {
+      #wit-mast:has(button:not([hidden])) img{display:none}
+      #wit-mast:has(button:not([hidden])) h1{font-size:2rem}
+    }
+    @media (orientation:landscape),(max-height:490px){
+      #first-light{align-items:flex-start;background:#101f41}
+      #wit-mast{padding:10px;box-sizing:border-box;width:45%;max-width:none}
+      #first-light h1{font-size:clamp(1.65rem,6vw,4rem)}
+      #wit-day{left:38%;background:linear-gradient(#101f41,#74446b 24%,#ff9f95 46%,#ffcc98 59%,#df8a92 81%,#182747 95%);mask-image:linear-gradient(90deg,transparent,#000 34%)}
+      #wit-sunrise{top:23%;height:74%}
+    }
+    @media (max-width:440px) and (max-height:490px) {
+      #wit-day{background:#142947;mask-image:none;left:0}
+      #wit-sunrise{display:none}
+      #first-light{align-items:center}
+      #wit-mast{width:100%}
+    }
     #first-light button{margin-top:1rem;cursor:pointer;border:0;border-radius:14px;border-bottom:4px solid #b56319;
       padding:12px 26px;font:800 1.1rem/1.4 system-ui,sans-serif;background:#ffcb40;color:#101a2b}
     #first-light button:focus-visible{outline:3px solid white;outline-offset:4px}
@@ -30,13 +59,64 @@
 <body>
   <div id="root"></div>
   <main id="first-light">
-    <img src="/pip.png" width="64" height="64" alt="" onload="this.className='loaded'" onerror="this.style.visibility='hidden'">
-    <h1>Witlands</h1>
-    <div id="boot-status">
-      <p role="status" aria-live="polite"></p>
-      <button hidden type="button"></button>
+    <div id="wit-day" aria-hidden="true">
+      <svg id="wit-sunrise" focusable="false" viewBox="0 0 440 236" fill="#182747">
+        <defs>
+          <linearGradient id="wit-cascade" x2="0" y2="1">
+            <stop stop-color="#97ffed"/><stop offset="1" stop-color="#68b2f5" stop-opacity="0"/>
+          </linearGradient>
+          <g id="wit-blossoms">
+            <path d="M-15 1q17-9 7-30l13-2q-8 17 11 18Q4-9 1-13L6 0"/>
+            <path fill="#78395e" d="M0-20c-36 12-49-13-25-22C-30-60 4-77 14-53c21-6 27 29 0 31Z"/>
+            <path fill="#cf5778" d="M-29-40c0-20 28-33 40-13 11 0 14 6 16 12Q6-33-6-42Q-18-34-29-40"/>
+            <path fill="#ffac90" d="M-20-53Q-4-69 9-53L-3-54l-5 6Z"/>
+          </g>
+          <g id="wit-lantern">
+          <path stroke="#743451" stroke-width="2" d="M0 0v28"/>
+          <path fill="#b04350" d="M-4 1h8v4c5 3 5 10 0 12v2h-8v-2c-5-2-5-9 0-12Z"/>
+          <rect class="lit" x="-5" y="6" width="10" height="10" rx="4" fill="#ffca67"/>
+        </g>
+        <path id="wit-roof" d="M-37 0q28-5 37-22Q9-5 37 0Q30 11 0 6Q-30 11-37 0"/>
+          <g id="wit-rock">
+            <path d="M-2500-28Q-206-69-99-22Q-46 0 0 0H68L57 38 36 42 18 92-9 74-29 98-61 69-78 72-101 33H-2500Z"/>
+            <path fill="#314266" d="M68 0 57 38 39 40 27 68 13 62 4 24 26 9Z"/>
+            <ellipse cy="2" rx="69" ry="10" fill="#283953"/>
+            <path fill="url(#wit-cascade)" d="M20 2Q25-3 43 1L31 105H24Z"/>
+            <path fill="url(#wit-cascade)" d="M46 1 50 2 44 90Z"/>
+          </g>
+        </defs>
+        <circle cx="234" cy="90" r="84" fill="#ffde98" opacity=".24"/>
+        <circle cx="234" cy="90" r="72" fill="#fff1c1"/>
+        <path fill="#ffcdab" d="M-2400 114H82q37-30 64-6 18-15 47 4c36-15 57-12 78-5 6-11 24-16 39-4H2500V580H-2400Z"/>
+        <path fill="#db8b94" d="M-2400 130H72Q106 99 140 128Q200 110 245 142Q278 118 298 122Q314 93 350 113H2500V580H-2400Z"/>
+        <path fill="#fff1d1" opacity=".5" d="M4 70q12-15 34-11q30-35 71 0q33 0 42 11ZM263 80q17-8 31-7q24-25 42 7Z"/>
+        <path fill="#6b4267" d="M155 36q8-2 13 4q6-8 16-7q-9 2-16 11Q162 38 155 36m28-15q8 2 10 5q6-8 12-7l-12 11Z"/>
+        <path stroke="#854c66" fill="none" stroke-width="5" d="M105 127Q195 83 340 105"/>
+        <path stroke="#854c66" stroke-width="2" fill="none" d="M105 113Q195 69 340 91M144 97v14m29-20v14m31-18v15m31-17v14m31-15v14m29-13v15"/>
+        <use href="#wit-rock" transform="translate(79 135)"/>
+        <use href="#wit-rock" transform="translate(359 105) scale(-1 1)"/>
+        <path d="M342 107V46h7V22h11V3h3v19h10v31h7v54"/>
+        <path class="lit" stroke="#ffd880" stroke-width="14" stroke-dasharray="6 5" d="M347 86h30M351 57h22"/>
+        <use href="#wit-roof" transform="translate(361 66)"/>
+        <use href="#wit-roof" transform="translate(361 41) scale(.79)"/>
+        <use href="#wit-blossoms" transform="translate(317 100) scale(.59)"/>
+        <use href="#wit-blossoms" transform="translate(421 102) scale(1.2)"/>
+        <use href="#wit-blossoms" transform="translate(105 132) scale(.78)"/>
+        <use href="#wit-blossoms" transform="translate(44 132) scale(1.18)"/>
+        <use href="#wit-lantern" transform="translate(333 69) scale(.56)"/>
+        <use href="#wit-lantern" transform="translate(389 69) scale(.56)"/>
+        <path fill="#40355d" d="M-2300 110H-95Q-50 100-20 140Q0 134 21 173Q53 166 70 199Q130 194 147 222Q218 205 255 224Q300 181 338 202Q342 173 381 168Q409 139 437 163Q482 109 514 133L2500 90V610H-2300Z"/>
+      </svg>
     </div>
-    <noscript>Enable JavaScript to play Witlands.</noscript>
+    <div id="wit-mast">
+      <img src="/pip.png" width="64" height="64" alt="" onload="this.className='loaded'" onerror="this.style.visibility='hidden'">
+      <h1>Witlands</h1>
+      <div id="boot-status">
+        <p role="status" aria-live="polite"></p>
+        <button hidden type="button"></button>
+      </div>
+      <noscript>Enable JavaScript to play Witlands.</noscript>
+    </div>
   </main>
   <script>
     (() => {
