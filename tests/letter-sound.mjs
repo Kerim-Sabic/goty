@@ -1,10 +1,15 @@
 // Real local Endless guests. Keep the rendered audio graph intact and tap its output.
-// A guest Endless round is a five-prompt Oddsea dive (dive-1): one answer per prompt, no Encore,
+// A fresh guest Endless round is a five-prompt Oddsea dive (dive-2): one answer per prompt, no Encore,
 // no second answer and one Guess mine handover. Every accepted answer starts the dive wake
-// ('dive-wake', files plunge-N), the crowd bus. Prompts 1-4 take common answers, which end on good-hit
-// at 370 ms. The measured final prompt takes a rare answer (81-92 points), which ends on the first
-// sonar ('dive-sonar', file ping) 530 ms after the reveal, the stamp bus. Next unlocks at 260 ms, so a
-// quick Next cancels the ping. Dive Results use the quiet RoundScore: no 'score-lands', unless a new
+// ('dive-wake', files plunge-N), the crowd bus, and then the layers of its find from findCue() in
+// src/answerCue.ts, the stamp bus. The find is read on the question's own board: oddity(score,picks).
+// Prompts 1-4 take Common or Uncommon answers (a bubble, or a knock and a splash after 800 ms: never a
+// ping or a bloom). The measured final prompt takes an Epic answer: water-float at 300 ms, the sonar
+// ('dive-sonar', file ping) at 620 ms and the bloom (great-hit) at 1060 ms after the reveal.
+// Next unlocks at 260 ms. quick leaves before the ping and the bloom can begin, overlap leaves while
+// wake and ping sound and before the bloom, normal leaves during the bloom, and pending leaves while
+// the ping is still loading. Every layer that had begun must be stopped and no later one may begin.
+// Dive Results use the quiet RoundScore: no 'score-lands', unless a new
 // collection replaces the dive podium with the ordinary one. The test never taps the sub (odd-sonar)
 // or the hint, either of which would ping, and fails if any such pointer event is seen.
 // Minimum run for this dive: serve an export with `node tools/host.mjs dist <port>` (plain root, with its
@@ -16,6 +21,8 @@ import {dealDiscovery,discoveryBank,discovery} from '../packages/game-core/rare.
 import {sessionPanel,sessionOffer,sessionResult} from '../packages/game-core/answerSession.ts'
 import {PROMPT_MS} from '../packages/game-core/nobody.ts'
 import {startFriend} from '../packages/game-core/nobodyFriend.ts'
+import {oddity} from '../packages/game-core/oddity.ts'
+import {findCue} from '../src/answerCue.ts'
 import {probe} from './playback-probe.mjs'
 
 const [port,mode,filter,...extra]=process.argv.slice(2)
@@ -25,18 +32,25 @@ assert(['--before','--strict'].includes(mode)&&!extra.length&&(!filter||cases.in
 const base='http://127.0.0.1:'+port+'/',block=512
 const root='.cache/quality/nabke/letter-sound/'+port+mode.slice(1)+'-'+Date.now()
 const clean=s=>s.replace(/[\s\u00ad]/gu,'')
-const DIVE='dive-1',EDITION='discovery-1'
+const DIVE='dive-2',EDITION='discovery-1'
 // A prompt's answers and estimates do not depend on the seed: a one-prompt sample reads them.
 const sample=id=>({version:EDITION,seed:1,difficulty:'easy',locale:'en',mode:'endless',ids:[id],variant:DIVE})
 const prompts=new Map(discoveryBank.map(c=>[clean(sessionPanel(sample(c.id),0).question),c.id]))
-/** Listed names accepted outright, with their single-answer score. */
+/** Listed names accepted outright, with their single-answer score and the find on this question's board. */
 const accepted=id=>{
-  const r=sample(id)
-  return sessionPanel(r,0).picks.filter(x=>sessionOffer(r,0,x.name).kind==='accept'&&sessionResult(r,0,x.name)?.pick?.qid===x.qid)
-    .map(x=>({name:x.name,score:100-x.hands}))
+  const r=sample(id),{picks}=sessionPanel(r,0)
+  return picks.filter(x=>sessionOffer(r,0,x.name).kind==='accept'&&sessionResult(r,0,x.name)?.pick?.qid===x.qid)
+    .map(x=>({name:x.name,score:100-x.hands,find:oddity(100-x.hands,picks)?.id??'unranked'}))
 }
 const coldCase=name=>name==='cold-catch'||name==='cold-slip'
 const family=name=>name.replace(/-\d+$/,'')
+// The measured reveal. Bank names map to file families: the wake is plunge-N, the sonar is ping.
+const MEASURED='epic',QUIET=['common','uncommon','unranked']
+const file=name=>({'dive-wake':'plunge','dive-sonar':'ping'})[name]??name
+const layers=findCue(MEASURED).slice(1).map(([at,name])=>({at,file:file(name)}))
+const sonarAt=layers.find(x=>x.file==='ping').at,before=Math.max(...layers.filter(x=>x.at<sonarAt).map(x=>x.at))
+assert.deepEqual(layers.map(x=>x.file),['water-float','ping','great-hit'],'the measured find changed: review the cases')
+assert(QUIET.every(find=>findCue(find).every(([,name])=>!['dive-sonar','great-hit','cloud-clears'].includes(name))))
 const results=[]
 
 function monitor(block){
@@ -50,7 +64,7 @@ function monitor(block){
   window.mark=k=>{trial=k;note('trial',{trial})}
   // Observe both the initial request and completion of the real decoder.
   const fetch0=window.fetch,read=Response.prototype.arrayBuffer,decode=AudioContext.prototype.decodeAudioData
-  const clip=url=>url?.split('/').pop().match(/^(key-(?:card|catch|slip)|many-hands|score-lands|great-hit|nobody|plunge)-\d+|^ping(?=\.|$)/)?.[0]
+  const clip=url=>url?.split('/').pop().match(/^(key-(?:card|catch|slip)|many-hands|score-lands|great-hit|nobody|plunge|water-(?:step|gate|float)|cloud-clears)-\d+|^ping(?=\.|$)/)?.[0]
   window.fetch=function(input,...args){
     const name=clip(typeof input==='string'?input:input.url)
     if(name)note('fetch',{name,trial,view})
@@ -144,7 +158,7 @@ function monitor(block){
   AudioBufferSourceNode.prototype.start=function(...args){
     const r=start.apply(this,args)
     const {name,rate,level}=window.played.at(-1)
-    const bus=name.startsWith('key-')?1:/^(many-hands|hand-raised|nobody|plunge)-/.test(name)?2:/^(score-lands|great-hit)-|^ping$/.test(name)?3:0
+    const bus=name.startsWith('key-')?1:/^(many-hands|hand-raised|nobody|plunge)-/.test(name)?2:/^(score-lands|great-hit|water-(step|gate|float)|cloud-clears)-|^ping$/.test(name)?3:0
     if(bus){
       let node=this
       while(routes.has(node)&&routes.get(node)!==ac.destination)node=routes.get(node)
@@ -207,8 +221,8 @@ async function play(browser,name){
   const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('witlands.journey.2')).save)
   p.setDefaultTimeout(7000)
   const held=new Set(),cold=coldCase(name)
-  // pending holds the final prompt's first sonar ping (and any podium behind it). The wake is
-  // already decoded by the first four prompts. pending-podium holds only a podium landing.
+  // pending holds the final prompt's sonar ping (and any podium behind it): no earlier find pings. The
+  // wake is already decoded by the first four prompts. pending-podium holds only a podium landing.
   const blocked=new Set(cold?['key-card','key-slip','key-catch']:['score-lands'])
   if(name==='pending')blocked.add('ping')
   let hold=cold||pending,removed=false
@@ -225,7 +239,7 @@ async function play(browser,name){
       removed=s.includes(marker)
       return r.fulfill({response,body:s.replace(marker,'')})
     }
-    const take=u.split('/').pop().match(/^(key-(?:card|catch|slip)|many-hands|score-lands|great-hit|nobody|plunge)-\d+|^ping(?=\.|$)/)?.[0]
+    const take=u.split('/').pop().match(/^(key-(?:card|catch|slip)|many-hands|score-lands|great-hit|nobody|plunge|water-(?:step|gate|float)|cloud-clears)-\d+|^ping(?=\.|$)/)?.[0]
     if(hold&&take&&blocked.has(family(take))){
       held.add(family(take))
       await barrier
@@ -326,9 +340,9 @@ async function play(browser,name){
     await launch()
     let raw,texts
     for(let attempt=0;!raw;attempt++){
-      assert(attempt<8,'no final prompt with a rare answer')
+      assert(attempt<8,'no final prompt with a suitable '+MEASURED+' answer')
       texts=[]
-      let previous=''
+      let previous='',high=0
       for(let i=0;i<5;i++){
         await id('answer').waitFor()
         if(i)await p.waitForFunction(q=>document.querySelector('[data-testid=arena-marquee]')?.innerText!==q,previous)
@@ -337,9 +351,10 @@ async function play(browser,name){
         assert(prompt,previous)
         const list=accepted(prompt)
         if(i<4){
-          // Familiar first, then clear: good-hit, or score-tick and good-hit. Never the measured voices.
-          const common=list.find(x=>x.score<58)??list.find(x=>x.score<70)
-          assert(common,'no common answer for '+prompt)
+          // Common first, then Uncommon, then below Common: the wake and water. Never the measured voices.
+          const common=QUIET.flatMap(find=>list.filter(x=>x.find===find).sort((a,b)=>a.score-b.score))[0]
+          assert(common,'no quiet answer for '+prompt)
+          high=Math.max(high,common.score)
           await id('answer').fill(common.name)
           await tap('answer-submit')
           await id('nobody-next').waitFor()
@@ -349,9 +364,10 @@ async function play(browser,name){
           await tap('nobody-next')
           continue
         }
-        raw=list.filter(x=>x.score>=81&&x.score<=92).sort((a,b)=>a.name.length-b.name.length)[0]?.name
+        // Guess mine hands over the best answer of the dive: it has to be this one.
+        raw=list.filter(x=>x.find===MEASURED&&x.score>high).sort((a,b)=>a.name.length-b.name.length)[0]?.name
         if(raw)break
-        // Six prompts have no rare answer. Leave the unfinished dive, which records nothing, and dive again.
+        // No such answer on this board. Leave the unfinished dive, which records nothing, and dive again.
         const kept=JSON.stringify(await save())
         await tap('nobody-exit')
         await id('pick-nobody').waitFor()
@@ -370,9 +386,12 @@ async function play(browser,name){
     // overlap lets the ping start, then leaves while wake and ping both sound.
     if(name==='overlap')await voice('start','stadium','ping')
     if(name==='pending'){
-      // Past the reveal, before the ping (530 ms). Observe the real unloaded ping being
+      // Past the splash, before the ping. Observe the real unloaded ping being
       // allocated, then retire it before unblocking the requests.
-      await wait(150)
+      await p.waitForFunction(ms=>{
+        const wake=window.trace().events.find(x=>x.kind==='start'&&x.trial==='stadium'&&x.name.startsWith('plunge-'))
+        return !!wake&&performance.now()-wake.ms>=ms
+      },(before+sonarAt)/2,{polling:8,timeout:3000})
       await mark('accent')
       await voice('reserve','accent')
     }
@@ -397,7 +416,7 @@ async function play(browser,name){
     const owner=startFriend({...input,score:h.score,ticket:{id:'nobody',seed:h.seed,locale:'en',difficulty:'easy',mode:'endless',variant:DIVE,edition:EDITION}},0)
     assert(owner,'no handover')
     mine=sessionResult(round,4,raw).pick.name
-    assert.equal(owner.original,mine,'the rare final answer is handed over')
+    assert.equal(owner.original,mine,'the final '+MEASURED+' answer is handed over')
     if(name==='podium'){
       if(quiet)await wait(1200)
       else await voice('start','result')
@@ -476,25 +495,55 @@ function analyse(name,trace,pcm,turns,held,quiet){
   }
   assert(submit.at>0&&submit.ms<next.ms&&next.ms<entry.ms&&owner.at<frames-rate*.7)
   assert(peak('mix',submit.at)>0,'mix missing')
-  assert(!media.some(x=>/^(key-|score-lands|many-hands|great-hit|nobody-|plunge-|ping$)/.test(x)),'effect bypassed Web Audio')
+  assert(!media.some(x=>/^(key-|score-lands|many-hands|great-hit|nobody-|plunge-|water-|cloud-clears|ping$)/.test(x)),'effect bypassed Web Audio')
   // The answer cue belongs to the player's own submit: nobody tapped the sub or the hint.
   check(!events.some(e=>e.id==='odd-sonar'||e.id==='rare-hint'),'sonar or hint tapped')
-  check(!starts.some(x=>['many-hands','nobody','great-hit'].includes(family(x.name))),'legacy arena voice in a dive')
+  check(!starts.some(x=>['many-hands','nobody','hand-raised','good-hit','level-up'].includes(family(x.name))),'crowd or musical voice in a dive')
+  // The quiet finds of the earlier prompts never ping or bloom.
+  const opened=first('pointerup','id','answer-submit')
+  check(!events.some(e=>e.kind==='start'&&e.ms>=opened.ms&&e.ms<submit.ms&&['ping','great-hit','cloud-clears'].includes(family(e.name))),'a quiet find pinged or bloomed')
   const room=starts.filter(x=>family(x.name)==='plunge')
-  const sonar=starts.filter(x=>x.name==='ping')
+  const accents=starts.filter(x=>x.ms<entry.ms&&layers.some(l=>l.file===family(x.name)))
+  const sonar=accents.filter(x=>x.name==='ping')
   const podium=starts.filter(x=>family(x.name)==='score-lands')
+  const dropped=[],cut=[]
   if(off){
-    check(!keys.length&&!room.length&&!sonar.length&&!podium.length&&['keys','crowd','stamp','paper'].every(k=>!peak(k,submit.at)),'effects off leaked')
+    check(!keys.length&&!room.length&&!accents.length&&!podium.length&&['keys','crowd','stamp','paper'].every(k=>!peak(k,submit.at)),'effects off leaked')
   }else{
     check(room.length===1,'wake count '+room.length)
-    // Only a Next after 530 ms lets the ping start: normal waits, overlap waits for it.
+    // Timers run from the reveal, where the decoded wake starts. Only a Next after a layer's time lets
+    // it begin: normal waits past all three, overlap waits for the ping, the others leave at once.
+    const reveal=room[0]?.ms??submit.ms,left=next.ms-reveal
+    for(const l of layers){
+      const got=accents.filter(x=>family(x.name)===l.file)
+      check(got.length<=1,l.file+' count '+got.length)
+      check(got.every(x=>x.ms-reveal>=l.at-60),l.file+' before its time')
+      check(got.every(x=>x.ms<=next.ms+60),l.file+' began after Next')
+      if(left<l.at-60)check(!got.length,l.file+' began although Next came first')
+      else if(left>l.at+350&&!got.length){
+        // A first take may still be loading. The engine drops a contact that decodes over 110 ms late
+        // (240 ms for the others) instead of playing it out of time. A held request never decodes in time.
+        const ready=events.find(v=>v.kind==='decoded'&&family(v.name)===l.file)
+        if(held.has(l.file)||ready&&ready.ms-reveal-l.at>100)dropped.push(l.file)
+        else check(false,l.file+' missing')
+      }
+    }
     check(sonar.length===(name==='normal'||name==='overlap'?1:0),'sonar count '+sonar.length)
-    check(sonar.every(x=>x.ms<next.ms&&x.at-room[0].at>=rate*.45),'ping after the wake, before Next')
+    if(name==='quick')check(left<sonarAt-60,'quick Next came after the ping time')
+    // Every wake or layer still sounding at Next is retired by the reveal's own cleanup.
+    for(const v of [...room,...accents]){
+      if(v.at>=next.at||v.at+rate*v.duration<=next.at+rate*.06)continue
+      const stop=events.findLast(x=>x.kind==='stop'&&x.voice===v.voice)
+      check(stop&&stop.ms>=next.ms&&stop.ms-next.ms<=250&&stop.until-stop.at<=rate*.05,family(v.name)+' not stopped at Next')
+      cut.push(family(v.name))
+    }
+    if(name==='normal')check(cut.includes('great-hit'),'the bloom was not sounding at Next')
+    if(name==='overlap')check(cut.includes('plunge')&&cut.includes('ping')&&!accents.some(x=>family(x.name)==='great-hit'),'overlap did not cut wake and ping before the bloom')
     const podiumCount=quiet?0:['normal','podium','cancel'].includes(name)||cold?1:0
     check(podium.length===podiumCount,(quiet?'quiet ':'')+'podium count '+podium.length)
     check(podium.every(x=>x.ms>next.ms),'podium after Next')
     if(name==='normal')check(sonar[0]?.ms<next.ms&&(quiet||podium[0]?.ms>next.ms),'sonar and podium timing')
-    check(!starts.some(i=>i.ms>=entry.ms&&/^(many-hands|hand-raised|score-|level-up|great-hit|good-hit|miss|nobody-|plunge-|ping$)/.test(i.name)),'late reward or arena')
+    check(!starts.some(i=>i.ms>=entry.ms&&/^(many-hands|hand-raised|score-|level-up|great-hit|good-hit|miss|nobody-|plunge-|water-|cloud-clears|ping$)/.test(i.name)),'late reward or arena')
   }
   const tails={}
   function stopped(layer,v,boundary){
@@ -514,12 +563,17 @@ function analyse(name,trace,pcm,turns,held,quiet){
     assert(unlock&&(held.size||idle),'no held response')
     if(pending){
       if(idle){
-        // Quiet dive Results: no landing is ever allocated or heard.
-        check(!events.some(x=>x.trial==='landing'&&x.kind==='reserve')&&!peak('stamp',next.at),'quiet score landed')
+        // Quiet dive Results: no landing is ever allocated or heard. A splash cut at Next has faded by then.
+        check(!events.some(x=>x.trial==='landing'&&x.kind==='reserve')&&!peak('stamp',next.at+Math.round(rate*.12)),'quiet score landed')
       }else{
         assert(name==='pending'?held.has('ping'):held.has('score-lands'),'missing held voice')
         const voice=first('reserve','trial',name==='pending'?'accent':'landing')
         assert.equal(voice.view,name==='pending'?'nobody-next':'results','wrong screen held')
+        if(name==='pending'){
+          // The observed reservation is the ping: armed after the splash and allocated at the ping's time.
+          const armed=first('trial','trial','accent').ms-room[0].ms
+          assert(armed>before&&armed<sonarAt-30&&voice.ms-room[0].ms>=sonarAt-60,'pending test missed the ping')
+        }
         const ready=events.filter(v=>v.kind==='decoded'&&(name==='pending'?v.name==='ping':v.name.startsWith('score-lands-'))&&v.ms>unlock.ms)
         assert(ready.length>=(name==='pending'?1:3)&&ready.at(-1).ms-voice.ms<240,'pending test missed normal window')
         check(!starts.some(x=>x.voice===voice.voice)&&!peak('stamp',unlock.at),'pending voice escaped')
@@ -581,7 +635,7 @@ function analyse(name,trace,pcm,turns,held,quiet){
   }
   check(!starts.some(v=>v.ms>=entry.ms&&/^(button|nav-|back-|camera-|reward-|object-lands)/.test(v.name)),'unexpected action sound')
   if(pending)check(keys.map(x=>family(x.name)).join()==='key-social,key-dismiss','handover cancel')
-  return {name,warm:warm.length,tails,reveals,faults}
+  return {name,warm:warm.length,tails,cut,dropped,reveals,faults}
 }
 
 const browser=await chromium.launch({channel:'chromium',args:['--autoplay-policy=user-gesture-required']})

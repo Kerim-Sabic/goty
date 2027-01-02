@@ -5,6 +5,8 @@ import type {FriendOwner,FriendTurn,FriendGuess,FriendReveal} from '../packages/
 import type {Locale} from '../packages/game-core/common'
 import {Back} from './Chrome'
 import {T,Tap,Pic,useScreen,fill,ink,center,row,white} from './ui'
+import {oddity} from '../packages/game-core/oddity'
+import {showCopy} from './showCopy'
 import {handText} from './Arena'
 import {prepareContacts} from './sound'
 import {useTimeline} from './Motion'
@@ -53,22 +55,23 @@ function Question({guess,choose,layout}:{guess:FriendGuess,choose:(i:number)=>vo
  return <Choices names={guess.names} guess choose={choose} {...layout}/>
 }
 
-function Answers({review,layout}:{review:FriendReveal,layout:Layout}){
+function Answers({review,layout,tiered}:{tiered?:true,review:FriendReveal,layout:Layout}){
  const {locale,short}=layout,c=friendCopy[locale]
  const {calm}=useScreen(),t=useTimeline(260,!calm,false,30)
  return <View style={{gap:short?6:12}}>
    {review.names.map((name,i)=>{
      const mine=i===review.original,chosen=i===review.chosen
      const detail=chosen?(mine?c.both:c.guessed):(mine?c.original:c.other)
-     const count=handText(review.hands[i],locale)
+     const drop=100-review.hands[i],find=tiered?oddity(drop):null
+     const count=find?find.name[locale]+' · '+drop+(locale==='sr'?' м':' m'):handText(review.hands[i],locale)
      return <View key={i} accessible accessibilityLabel={[detail,name,count].join(', ')}
        testID={'friend-answer-'+i} style={{paddingHorizontal:12,paddingVertical:short?5:12,borderRadius:15,
        backgroundColor:mine?'#13504F':'#193554',gap:3,borderWidth:1,borderColor:mine?mint:'#4C6D8D'}}>
        <T verbatim size={15} color={mine?mint:pale}>{detail}</T>
        <T verbatim title size={short?17:21} color={white}>{name}</T>
-       <T verbatim size={15} color={gold}>{count}</T>
+       <T verbatim size={15} color={find?.color??gold}>{count}</T>
        <View style={{height:4,borderRadius:3,backgroundColor:'#0F263C'}}>
-         <View style={{height:4,borderRadius:3,width:((calm?1:t)*review.hands[i])+'%' as `${number}%`,backgroundColor:gold}}/>
+         <View style={{height:4,borderRadius:3,width:((calm?1:t)*(find?drop:review.hands[i]))+'%' as `${number}%`,backgroundColor:find?.color??gold}}/>
        </View>
      </View>
    })}
@@ -142,7 +145,7 @@ export function GuessMine({owner,close}:{owner:FriendOwner,close:()=>void}){
    <T testID={page==='pass'?'friend-hidden':'friend-question'} verbatim title color={white}
       size={short?17:22}>{page==='pass'?c.hidden:question}</T>
  </View>
- const instruction=page==='owner'?(wide?undefined:c.choose):page==='pass'&&wide?c.hidden:page==='review'?c.estimate:undefined
+ const instruction=page==='owner'?(wide?undefined:c.choose):page==='pass'&&wide?c.hidden:page==='review'?(owner.tiered?showCopy[locale].estimate:c.estimate):undefined
  const action=step.page==='pass'||step.page==='review'?<Tap raised quiet testID={step.page==='pass'?'friend-ready':'friend-done'}
      label={step.page==='pass'?c.ready:c.done} verbatim style={{minHeight:short?48:62}}
      onPress={()=>{
@@ -167,7 +170,7 @@ export function GuessMine({owner,close}:{owner:FriendOwner,close:()=>void}){
  </View>
  const play=step.page==='owner'?<Choices names={owner.alternatives} guess={false} choose={choose} {...layout}/>:
     step.page==='guess'?<Question guess={step.turn.guess} choose={choose} layout={layout}/>:
-    step.page==='review'?<Answers review={step.review} layout={layout}/>:undefined
+    step.page==='review'?<Answers tiered={owner.tiered} review={step.review} layout={layout}/>:undefined
  return <View testID={'friend-'+page} style={{flex:1,backgroundColor:'#0B1F39'}}>
    <View pointerEvents="none" style={{...fill,overflow:'hidden',alignItems:'center'}}>
      <Pic name="dive/reef" size={scene} style={{height:scene*1.5,top:wide?-w*.46:46-.116*scene}}/>

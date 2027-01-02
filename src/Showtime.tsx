@@ -1,9 +1,10 @@
-import React,{useEffect,useRef,useState} from 'react'
-import {Animated,Easing,Modal,Platform,ScrollView,TextInput,View} from 'react-native'
+import React,{useRef,useState} from 'react'
+import {Animated,Modal,Platform,ScrollView,TextInput,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {useArenaHeight} from './Arena'
 import {center,fill,Pic,row,spread,T,Tap,useScreen,white} from './ui'
-import {rarity} from './rareCopy'
+import {oddity,type Oddity} from '../packages/game-core/oddity'
+import {SeaFind,Stars,useArrival} from './SeaFind'
 import {showCopy} from './showCopy'
 import {Ocean} from './Ocean'
 import type {Locale} from '../packages/game-core/common'
@@ -17,6 +18,7 @@ const native=Platform.OS!=='web'
 const shadow={textShadowColor:'#00172FC9',textShadowOffset:{width:0,height:2},textShadowRadius:5}
 const rim={backgroundColor:'#002F50A8',borderWidth:1,borderColor:'#B3F6FF8A',borderRadius:24}
 type Props={
+ tiered:boolean,finds:readonly (Oddity|null)[],picks:readonly {hands:number}[],
  locale:Locale,id:string,question:string,mode:string,index:number,total:number,seconds:number,points:number,depth:number,
  result:NobodyResult|null,matched:boolean,canAdvance:boolean,exit:()=>void,info:()=>void,
  finish:()=>void,nextLabel:string,
@@ -76,14 +78,20 @@ function Details({p,close}:{p:Props,close:()=>void}){
     <ScrollView testID="nobody-missed" style={{flexShrink:1}} contentContainerStyle={{gap:9,paddingBottom:12}}>
      <T verbatim color={gold} title size={22}>{s.others}</T>
      <T verbatim testID="nobody-estimate" color={light} size={15}>{s.estimate}</T>
-     {!!r.pick&&<T verbatim testID="arena-split" color={white} size={18}>{r.pick.name+'   100 − '+r.pick.hands+' = '+r.score}</T>}
-     {r.missed.map((x,i)=><View key={x.qid} testID={'missed-'+i} style={{...spread,gap:10,minHeight:30}}>
-       <T size={16} verbatim color={white} style={{flex:1,textAlign:'left'}}>{x.name}</T>
-       <View accessible={false} style={{width:'23%',height:5,backgroundColor:'#214366',borderRadius:3}}>
-        <View style={{width:(100-x.hands)+'%' as `${number}%`,height:5,backgroundColor:x.hands<=19?gold:aqua,borderRadius:3}}/>
+     {!!r.pick&&<T verbatim testID="arena-split" color={white} size={18}>{p.tiered?
+       r.pick.name+'   '+p.finds[p.index]!.name[p.locale]+' · '+r.score+(p.locale==='sr'?' м':' m'):
+       r.pick.name+'   100 − '+r.pick.hands+' = '+r.score}</T>}
+     {r.missed.map((x,i)=>{
+       const find=oddity(100-x.hands,p.picks)!
+       return <View key={x.qid} testID={'missed-'+i} style={{...spread,gap:10,minHeight:43}}>
+        <Pic name={'dive/'+find.id} size={48} style={{height:36}}/>
+        <View style={{flex:1}}>
+         <T size={16} verbatim color={white} style={{textAlign:'left'}}>{x.name}</T>
+         <T size={15} verbatim color={find.color} style={{textAlign:'left'}}>{find.name[p.locale]}</T>
+        </View>
+        <T title size={17} color={find.color}>{100-x.hands+(p.locale==='sr'?' м':' m')}</T>
        </View>
-       <T title size={17} color={x.hands<=19?gold:aqua} style={{minWidth:48,textAlign:'right'}}>{100-x.hands+' m'}</T>
-     </View>)}
+     })}
      {note&&<View testID="discovery-note" style={{gap:6,paddingTop:5}}>
        <T verbatim title size={17} color={gold}>{s.fact}</T>
        <T verbatim testID="discovery-fact" color={white} size={16}>{note}</T>
@@ -96,31 +104,41 @@ function Details({p,close}:{p:Props,close:()=>void}){
  </Modal>
 }
 
-// The camera stays mounted across questions. Only the short depth reward
-// starts over. On a pass the previous reading remains on the depth gauge.
-function Drop({p,small,width}:{p:Props,small:boolean,width:number}){
- const {calm,reduced,large}=useScreen()
+// Keep the submarine and depth counter live behind the encounter. The
+// creature gets the open water between the headline and the answer.
+function Drop({p,small,side,width,find}:{p:Props,small:boolean,side:boolean,width:number,find:Oddity|null}){
+ const {calm,reduced,large}=useScreen(),still=calm||reduced
  const s=showCopy[p.locale],r=p.result!,a=r.pick
- const travel=useRef(new Animated.Value(1)).current
- useEffect(()=>{
-   if(calm||reduced||!a)return
-   travel.setValue(0)
-   const run=Animated.timing(travel,{toValue:1,duration:580,easing:Easing.out(Easing.cubic),useNativeDriver:native})
-   run.start()
-   return ()=>run.stop()
- },[a,calm,reduced,travel])
- const size=Math.min(small?22:width>500?42:32,Math.max(small?17:20,width*2.95/Math.max(1,a?.name.length??0)))
- return <View accessibilityLiveRegion="polite" style={{...center,gap:small?1:4}}>
-   <T verbatim testID="arena-answer" color={white} title size={size}
-      style={{...shadow,fontSize:size*(large?1.06:1),lineHeight:Math.ceil(size*(large?1.22:1.12))}}>{a?.name??(calm||p.seconds>1?s.skip:s.time)}</T>
-   {a&&<T verbatim testID="discovery-tier" size={small?15:18} color={aqua} style={shadow}>
-     {(p.matched?s.matched+' · ':'')+rarity(p.locale,r.score)}
-   </T>}
-   <Animated.View style={{...row,transform:[{scale:travel.interpolate({inputRange:[0,.65,1],outputRange:[.8,1.08,1]})}]}}>
-    <T title size={small?30:49} color={gold} style={shadow}>+</T>
-    <T title testID="rare-points" size={small?34:54} color={gold} style={shadow}>{r.score}</T>
-    <T title size={small?25:38} color={gold} style={shadow}>{' m'}</T>
-   </Animated.View>
+ const phase=useArrival(still||!a,720)
+ const [space,measure]=useState(0)
+ const size=Math.min(small?22:width>500?38:30,Math.max(small?16:19,width*2.56/Math.max(1,a?.name.length??0)))
+ const tier=find?.name[p.locale]??''
+ const type=Math.floor(Math.min(side?34:small?38:width>500?75:57,width*1.48/Math.max(1,tier.length)))
+ const gain=small?27:width>500?45:36
+ const color=find?.color??light
+ const rise=phase.interpolate({inputRange:[0,.28,.51,1],outputRange:[.75,1.07,1,1]})
+ const caption={...shadow,fontSize:Math.round(size*(large?1.05:1)),lineHeight:Math.ceil(size*(large?1.2:1.15))}
+ return <View accessibilityLiveRegion="polite" style={{width:'100%',flex:1,...center,paddingBottom:small?4:10}}>
+  {find&&<Animated.View style={{...center,transform:[{scale:rise}],zIndex:2}}>
+   <Stars find={find} size={side?15:small?20:26} phase={phase}/>
+   <T testID="discovery-tier" verbatim color={color} title size={type} lines={1}
+     style={{fontSize:type,lineHeight:Math.ceil(type*1.16),letterSpacing:-type*.028,textShadowColor:find.glow+'8C',
+       textShadowOffset:{width:0,height:1},textShadowRadius:Math.round(type*.28)}}>{tier}</T>
+  </Animated.View>}
+  {find&&!side&&<View pointerEvents="none" style={{width:'100%',flex:1,...center}} onLayout={e=>measure(e.nativeEvent.layout.height)}>
+   {space>0&&<View style={{marginRight:Math.min(37,width*.1)}}>
+    <SeaFind find={find} width={width*.91} height={space} still={still}/>
+   </View>}
+  </View>}
+  <View style={{width:'100%',...center,marginTop:side?2:0}}>
+    {p.matched&&a&&!small&&<T color={light} verbatim size={15} style={shadow}>{s.matched}</T>}
+    <T verbatim testID="arena-answer" color={white} title size={size} style={caption}>{a?.name??(calm||p.seconds>1?s.skip:s.time)}</T>
+    <Animated.View style={{...row,transform:[{scale:phase.interpolate({inputRange:[0,.27,.55,.83,1],outputRange:[.85,.85,1.12,1,1]})}]}}>
+     <T verbatim title size={gain} color={color} style={shadow}>+</T>
+     <T title testID="rare-points" size={gain} color={color} style={shadow}>{r.score}</T>
+     <T title verbatim size={Math.round(gain*.74)} color={color} style={shadow}>{p.locale==='sr'?' м':' m'}</T>
+    </Animated.View>
+  </View>
  </View>
 }
 
@@ -145,8 +163,12 @@ export function Showtime(p:Props){
  // that discovery in the optional drawer, never under the player's pick.
  const fact=r?.pick&&(p.field?.qid===r.pick.qid?p.field.note[p.locale]:p.note)
  const md=height>=706
+ const find=r?.pick?p.finds[p.index]:null
  return <View testID="oddsea" style={{width:w,height,overflow:'hidden',backgroundColor:'#011B37'}}>
-  <Ocean width={w} height={height} depth={p.depth} still={calm||reduced} short={side} sonar={sonar}/>
+  <Ocean width={w} height={height} depth={p.depth} still={calm||reduced} short={side} sonar={sonar} find={find}/>
+  {side&&find&&<View pointerEvents="none" style={{position:'absolute',top:52,left:0,width:w*.345,height:height-72,...center}}>
+   <SeaFind key={p.index} find={find} width={w*.322} height={Math.max(60,height-93)} still={calm||reduced}/>
+  </View>}
   <View pointerEvents="box-none" accessibilityElementsHidden={details} importantForAccessibility={details?'no-hide-descendants':'auto'}
    style={{...fill}}>
    <View style={{...spread,position:'absolute',top:small?4:14,left:gutter,right:side?w*.58:gutter}}>
@@ -157,8 +179,13 @@ export function Showtime(p:Props){
      {(!side||w>=580)&&!tiny&&<T verbatim title size={compact?19:24} color={white} style={shadow}>{s.title}</T>}
      <View style={{...row,gap:7}}>
       {!side&&!tiny&&p.total>1&&<View style={{...row,gap:5}} accessible={false}>
-       {Array.from({length:p.total},(_,i)=><View key={i} style={{width:i===p.index?17:8,height:8,borderRadius:6,
-         backgroundColor:i===p.index?gold:i<p.index?aqua:'#BDEFFF45',borderWidth:1,borderColor:i<=p.index?'#FFFAD0':'#B7F0FF87'}}/>)}
+       {Array.from({length:p.total},(_,i)=>{
+        const earned=p.finds[i],active=i===p.index
+        const color=earned?.color??(i<p.finds.length?'#94A8B8':active?gold:'#BDEFFF45')
+        return <View key={i} style={{width:active?19:12,height:9,borderRadius:4,
+          backgroundColor:color,borderWidth:1,borderColor:earned?.color??(active?'#FFFAD0':'#B7F0FF87'),
+          ...(earned?{boxShadow:'0 0 7px '+earned.glow}:{})}}/>
+       })}
       </View>}
       <T testID="nobody-round" verbatim size={15} color={light} style={shadow}>{(tiny?s.title+'  ':'')+round}</T>
      </View>
@@ -170,8 +197,8 @@ export function Showtime(p:Props){
    <View pointerEvents="box-none" style={{position:'absolute',top:side?5:tiny?51:small?65:84,
     bottom:small?11:Math.min(60,Math.max(24,height*.05)),width:column,right:side?0:(w-column)/2,paddingHorizontal:gutter}}>
     <View pointerEvents="box-none" style={{...center,flex:1}}>
-     <View style={{position:'absolute',top:0,width:'100%',...center,height:side?'100%':tiny?'75%':height*(r ? .285 : .245)}}>
-      {r?<Drop p={p} width={width} small={compact} key={p.index}/>:<>
+     <View style={{position:'absolute',top:0,width:'100%',...center,height:side||find?'100%':tiny?'75%':height*.245}}>
+      {r?<Drop p={p} width={width} small={compact} side={side} find={find} key={p.index}/>:<>
        {!tiny&&!side&&height>=580&&<T color={aqua} size={15} verbatim title style={{...shadow,letterSpacing:1.6,marginBottom:8}}>{zone.toLocaleUpperCase(p.locale)}</T>}
        <T testID="arena-marquee" verbatim color={white} size={type} title
         style={{...shadow,fontSize:type,lineHeight:Math.ceil(type*1.1)}}>{p.question}</T>
@@ -208,7 +235,7 @@ export function Showtime(p:Props){
         </Tap>
        </View>
        <Entry p={p} small={compact}/>
-       {md&&!p.feedback&&!cue&&<T color={light} size={15} verbatim style={{...shadow,marginTop:5}}>{s.goal}</T>}
+       {md&&!p.feedback&&!cue&&<T color={light} size={15} verbatim style={{...shadow,marginTop:5}}>{p.tiered?s.target:s.goal}</T>}
       </>}
     </View>
    </View>

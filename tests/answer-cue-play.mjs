@@ -1,13 +1,16 @@
 // Start the private host with npm run playtest, then pass its port here.
-// One real timeout after a rare dive, a pulse, a manual pass, two input methods.
+// One real timeout after an Epic find, a pulse, a manual pass, two input methods.
 import {chromium,webkit} from 'playwright'
 import assert from 'node:assert/strict'
 
-const [port,only='both']=process.argv.slice(2)
+const [port,only='both',stamp='dive-2']=process.argv.slice(2)
 assert(/^\d{4,5}$/.test(port)&&+port<65536)
 assert(['chromium','webkit','both'].includes(only))
 const root='http://127.0.0.1:'+port+'/'
-const kitchen=root+'?game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant=dive-1&locale=en'
+assert(['dive-1','dive-2'].includes(stamp))
+const [first,fourth,fifth]=stamp==='dive-2'?[85,100,100]:[84,96,84]
+const total=first+fourth+fifth
+const kitchen=root+'?game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant='+stamp+'&locale=en'
 
 for(const engine of [chromium,webkit]){
  if(only!=='both'&&only!==engine.name())continue
@@ -59,38 +62,38 @@ for(const engine of [chromium,webkit]){
   assert.notEqual(await id('rare-cue').innerText(),cue)
   await id('answer').fill('cezve')
   await id('answer').press('Enter')
-  await locked(1,84,84)
+  await locked(1,first,first)
   await tap('odd-others')
   await id('discovery-note').waitFor()
   await tap('odd-close')
-  await locked(1,84,84)
+  await locked(1,first,first)
   await tap('nobody-next')
   await id('arena-clock').waitFor()
   const started=Date.now()
   await id('rare-points').waitFor({timeout:24000})
   assert.ok(Date.now()-started>=18800,'full second prompt')
-  await locked(2,0,84)
+  await locked(2,0,first)
   assert.equal(await id('arena-answer').innerText(),'Time’s up')
   await tap('nobody-next')
   await rotate(568,285)
   await tap('nobody-skip')
-  await locked(3,0,84)
+  await locked(3,0,first)
   assert.equal(await id('arena-answer').innerText(),'Passed')
   await tap('nobody-next')
   await id('answer').fill('Palau')
   await tap('answer-submit')
-  await locked(4,96,180)
+  await locked(4,fourth,first+fourth)
   await tap('nobody-next')
   await rotate(320,568)
   await id('answer').fill('anise')
   await tap('answer-submit')
-  await locked(5,84,264)
+  await locked(5,fifth,total)
   await tap('nobody-next')
   await id('odd-total').waitFor()
-  assert.equal(await id('odd-total').innerText(),'264 m')
-  assert.equal(await id('result-score').innerText(),'53')
+  assert.equal(await id('odd-total').innerText(),total+' m')
+  assert.equal(await id('result-score').innerText(),String(Math.round(total/5)))
   assert.deepEqual(errors,[])
-  console.log(engine.name(),'84 m → timeout → skip → 180 m → 264 m, 53/100')
+  console.log(engine.name(),stamp,first+' m → timeout → skip → '+(first+fourth)+' m → '+total+' m, '+Math.round(total/5)+'/100')
   await page.close()
  }finally{await browser.close()}
 }

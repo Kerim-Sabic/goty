@@ -52,29 +52,33 @@ To request a port, run `npm run playtest -- 8764`. The launcher also prints a sh
 
 ## Oddsea
 
-**How deep can you get on five answers?** A yellow sub hangs just below the surface. In the example dive, the first question asks for a kitchen tool, appliance or vessel. A spoon will get you moving. A *cezve*, the little pot used to brew Turkish coffee, can take you much deeper.
+**Name something in a kitchen.** A plate gets you 30 metres. A garlic press gets you 70. A *sahan*, a shallow serving dish, brings a golden whale out of the dark.
 
-Choose **Play → Oddsea → Endless**. One answer locks in per question. A rarer answer takes you farther, with one metre for every point. Tap the sub to send a sonar pulse or use **Clue** for a different way into the question. **Quick dip** plays a single question.
-
-For the kitchen opening, append `?game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant=dive-1&locale=en&solo=1` to the local address. In Settings, choose English, Bosanski, Hrvatski or Српски.
-
-<details>
-<summary><strong>See the five answers from a 371 m dive</strong></summary>
+Choose **Play → Oddsea → Endless**. You get five questions and **one accepted answer per question**. Choose **Clue** for a nudge, tap the sub for sonar or open **?** to meet the five creatures. Choose **Quick dip** to play one question under the original scoring rules.
 
 <p align="center">
-  <img src="docs/readme/twilight.png" width="41%" alt="The submarine in twilight after the second drop.">
-  <img src="docs/readme/city.png" width="41%" alt="The submarine reaches the sunken city on the fifth answer.">
+  <a href="docs/readme/find-common.jpg"><img src="docs/readme/find-common.jpg" width="19%" alt="Common · silver fish · Plate earns 30 metres"></a>
+  <a href="docs/readme/find-uncommon.jpg"><img src="docs/readme/find-uncommon.jpg" width="19%" alt="Uncommon · green turtle · Barium earns 50 metres"></a>
+  <a href="docs/readme/find-rare.jpg"><img src="docs/readme/find-rare.jpg" width="19%" alt="Rare · blue ray · Oryx earns 70 metres"></a>
+  <a href="docs/readme/find-epic.jpg"><img src="docs/readme/find-epic.jpg" width="19%" alt="Epic · violet jellyfish · Gabon earns 85 metres"></a>
+  <a href="docs/readme/find-legendary.jpg"><img src="docs/readme/find-legendary.jpg" width="19%" alt="Legendary · golden whale · Anise earns 100 metres"></a>
 </p>
+<p align="center"><strong>Common · 30 m &nbsp; / &nbsp; Uncommon · 50 m &nbsp; / &nbsp; Rare · 70 m &nbsp; / &nbsp; Epic · 85 m &nbsp; / &nbsp; Legendary · 100 m</strong></p>
 
-| Stop | Question | Answer | Drop | Depth |
-| ---: | --- | --- | ---: | ---: |
-| 1 | Kitchen equipment | Cezve | 84 m | 84 m |
-| 2 | A chemical element | Neon | 43 m | 127 m |
-| 3 | An animal that can grow horns | Yak | 64 m | 191 m |
-| 4 | A UN member state | Palau | 96 m | 287 m |
-| 5 | A seasoning or herb | Anise | 84 m | **371 m** |
+For the same English guest dive, append `?game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant=dive-2&locale=en&solo=1` to the local address. In Settings, choose English, Bosanski, Hrvatski or Српски.
 
-The arcade records the rounded average, **74/100**. This English guest run used the starting estimates. Rarity depends on the prompt, language and any answer sample saved with the round.
+<details>
+<summary><strong>Replay the 335 m dive in the screenshots</strong></summary>
+
+| Stop | Question | Answer | Find | Drop | Depth |
+| ---: | --- | --- | --- | ---: | ---: |
+| 1 | Kitchen equipment | Plate | Common | 30 m | 30 m |
+| 2 | A chemical element | Barium | Uncommon | 50 m | 80 m |
+| 3 | An animal that can grow horns | Oryx | Rare | 70 m | 150 m |
+| 4 | A UN member state | Gabon | Epic | 85 m | 235 m |
+| 5 | A seasoning or herb | Anise | Legendary | 100 m | **335 m** |
+
+Your depth is the sum. The arcade records the average, **67/100**. Tap a creature on the recap to revisit a stop. Five Legendary answers reach **500 m**. The starting estimates can change with the question, language and answer sample saved with a round.
 
 </details>
 

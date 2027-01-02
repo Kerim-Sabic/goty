@@ -5,6 +5,7 @@ import {nobody,nobodyPanel,nobodyResult,matchNobody,PROMPT_MS} from '../packages
 import {resolveNobody} from '../packages/game-core/nobodyForms.ts'
 import {dealDiscovery,discovery,weighTries} from '../packages/game-core/rare.ts'
 import {sessionPanel,sessionResult} from '../packages/game-core/answerSession.ts'
+import {DIVE,FIRST_DIVE} from '../packages/game-core/fieldVariant.ts'
 
 const locales=['en','bs','hr','sr']
 function finish(round,text){
@@ -156,7 +157,7 @@ for(const locale of locales)test(locale+' all local prompts, every original, foi
 })
 
 // ---------------------------------------------------------------- Oddsea dive and vocabulary guests
-const dive=(seed,locale)=>dealDiscovery({seed,difficulty:'easy',locale,mode:'endless',variant:'dive-1'})
+const dive=(seed,locale,variant)=>dealDiscovery({seed,difficulty:'easy',locale,mode:'endless',variant})
 function settleDiscovery(round,answers,more={}){
   const {seed,locale,difficulty,mode,variant}=round
   const ticket={id:'nobody',seed,locale,difficulty,mode,variant,edition:'discovery-1',...more}
@@ -176,10 +177,35 @@ function expectedBest(round,answers){
   return best
 }
 
-for(const locale of locales)test(locale+' Oddsea dive hands over the best of five answers from its own panel',()=>{
+test('the same five answers hand over different finds under their original stamps',()=>{
+  const texts=['plate','barium','oryx','gabon','anise']
+  for(const [variant,drops,mean,original] of [
+    [FIRST_DIVE,[46,65,74,88,84],71,'Gabon'],
+    [DIVE,[30,50,70,85,100],67,'Anise']
+  ]){
+    const r=dive(96,'en',variant)
+    assert.equal(r.variant,variant)
+    const done=settleDiscovery(r,says(r,texts))
+    assert.deepEqual(texts.map((text,i)=>sessionResult(r,i,text).score),drops)
+    assert.equal(done.score,mean)
+    const a=startFriend(done,1)
+    assert.equal(a.original,original)
+    assert.equal(Object.hasOwn(a,'tiered'),variant===DIVE)
+    const turn=a.choose(0)
+    assert.deepEqual(Object.keys(turn.guess).sort(),['names','question'])
+    const review=turn.reveal(turn.guess.names.indexOf(original))
+    assert.equal(100-review.hands[review.original],Math.max(...drops))
+    const other=variant===DIVE?FIRST_DIVE:DIVE
+    assert.equal(startFriend({...done,ticket:{...done.ticket,variant:other}},1),undefined)
+    assert.equal(startFriend({...done,round:{...r,variant:other}},1),undefined)
+    assert.equal(startFriend({...done,score:variant===DIVE?71:67},1),undefined)
+  }
+})
+
+for(const variant of [FIRST_DIVE,DIVE])for(const locale of locales)test(locale+' '+variant+' hands over the best of five answers from its own panel',()=>{
   let owners=0,passes=0,offset=0
   for(let seed=0;seed<24;seed++){
-    const r=dive(seed,locale)
+    const r=dive(seed,locale,variant)
     assert.equal(r.ids.length,5)
     assert.equal(new Set(r.ids).size,5)
     const texts=r.ids.map((_,i)=>{
@@ -196,6 +222,7 @@ for(const locale of locales)test(locale+' Oddsea dive hands over the best of fiv
     const at=expectedBest(r,result.moves.answers)
     if(!a)continue
     owners++
+    assert.equal(a.tiered,variant===DIVE?true:undefined)
     const panel=sessionPanel(r,at),names=new Set(panel.picks.map(p=>p.name))
     assert.equal(a.locale,locale)
     assert.equal(a.question,panel.question)
@@ -213,7 +240,7 @@ for(const locale of locales)test(locale+' Oddsea dive hands over the best of fiv
   // Earliest wins a tie across prompts.
   let tied=0
   for(let seed=100;seed<160&&tied<3;seed++){
-    const r=dive(seed,locale),panels=r.ids.map((_,i)=>sessionPanel(r,i).picks)
+    const r=dive(seed,locale,variant),panels=r.ids.map((_,i)=>sessionPanel(r,i).picks)
     for(let i=0;i<5&&tied<3;i++)for(let j=i+1;j<5;j++){
       const p=panels[i].find(x=>panels[j].some(y=>y.hands===x.hands&&y.qid!==x.qid))
       if(!p)continue
@@ -226,15 +253,16 @@ for(const locale of locales)test(locale+' Oddsea dive hands over the best of fiv
   }
   assert.ok(tied>=1,'tie cases '+tied)
   // Every prompt passed: nothing to hand over.
-  assert.equal(startFriend(settleDiscovery(dive(1,locale),says(dive(1,locale),[null,null,null,null,null])),0),undefined)
+  const passed=dive(1,locale,variant)
+  assert.equal(startFriend(settleDiscovery(passed,says(passed,[null,null,null,null,null])),0),undefined)
 })
 
-test('dives and vocabularies need matching stamps, a local Easy context and the exact average',()=>{
-  const r=dive(5,'en'),texts=r.ids.map((_,i)=>sessionPanel(r,i).picks[3].name)
+const reject=x=>assert.equal(startFriend(x,1),undefined,JSON.stringify(x.ticket)+' '+x.score)
+for(const variant of [FIRST_DIVE,DIVE])test(variant+' needs matching stamps, a local Easy context and the exact average',()=>{
+  const r=dive(5,'en',variant),texts=r.ids.map((_,i)=>sessionPanel(r,i).picks[3].name)
   const ok=settleDiscovery(r,says(r,texts))
   assert.ok(startFriend(ok,1))
-  const reject=x=>assert.equal(startFriend(x,1),undefined,JSON.stringify(x.ticket)+' '+x.score)
-  for(const patch of [{edition:undefined},{edition:'words-1'},{variant:'field-3'},{variant:'dive-2'},{variant:undefined},{variant:'day'},
+  for(const patch of [{edition:undefined},{edition:'words-1'},{variant:'field-3'},{variant:'dive-3'},{variant:undefined},{variant:'day'},
     {difficulty:'medium'},{key:'k'},{kind:'endless'},{challenge:true},{visit:true},{archive:true},{duel:'x'},{target:0},{hex:1},
     {issuedAt:0},{expiresAt:1},{day:'2027-01-01'},{incompatible:true},{snapshot:{}},{scaleRev:'sight-1'},{mode:'duel'},{seed:6}])
     reject({...ok,ticket:{...ok.ticket,...patch}})
@@ -245,17 +273,21 @@ test('dives and vocabularies need matching stamps, a local Easy context and the 
   reject(tried)
   reject({...ok,moves:{answers:ok.moves.answers.slice(0,4)}})
   // A medium dive is dealt but never offered.
-  const m=dealDiscovery({seed:5,difficulty:'medium',locale:'en',mode:'endless',variant:'dive-1'})
+  const m=dealDiscovery({seed:5,difficulty:'medium',locale:'en',mode:'endless',variant})
   reject(settleDiscovery(m,says(m,m.ids.map((_,i)=>sessionPanel(m,i).picks[0].name))))
+})
+
+test('a one-prompt vocabulary guest cannot adopt a dive stamp',()=>{
   // Earlier vocabulary guests keep one prompt, with their own stamps.
   for(const variant of ['field-1','field-2','field-3'])for(const locale of locales){
     const f=dealDiscovery({seed:9,difficulty:'easy',locale,mode:'endless',variant})
     const done=settleDiscovery(f,says(f,[sessionPanel(f,0).picks[2].name]))
     const a=startFriend(done,4)
     assert.ok(a,variant+' '+locale)
+    assert.equal(Object.hasOwn(a,'tiered'),false)
     assert.equal(a.question,sessionPanel(f,0).question)
     reject({...done,ticket:{...done.ticket,edition:undefined}})
-    reject({...done,ticket:{...done.ticket,variant:'dive-1'}})
+    for(const stamp of [FIRST_DIVE,DIVE])reject({...done,ticket:{...done.ticket,variant:stamp}})
   }
   // No variant keeps the earlier rule: a plain discovery-1 guest still qualifies, a mismatched stamp does not.
   const plain=dealDiscovery({seed:9,difficulty:'easy',locale:'en',mode:'endless'})

@@ -222,6 +222,18 @@ export function prepareContacts(page:string){
    }
  }
 }
+// The first answer may land before a new sound has decoded. Only prepare
+// this small bank once the player has actually entered the water.
+export function prepareDive(){
+ if(!foreground||!audible)return
+ for(const key of ['dive-wake','dive-sonar','water-step','water-gate','water-float','great-hit','cloud-clears']){
+   for(const id of bank[key]??[]){
+     if(web&&ctx)void buffer(id).catch(()=>{})
+     else if(!web)player(id)
+     else if(typeof Audio!=='undefined')element(id)
+   }
+ }
+}
 // Load just the two takes for the selected outfit, about 626 KiB decoded.
 export function prepareCheer(name:string){
  if(!foreground||!audible)return

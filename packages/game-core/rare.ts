@@ -1,6 +1,7 @@
 import {recallRating} from './recallRatings.ts'
 import {prizeReading} from './awardNames.ts'
 import {FIELD_LOCAL,type FieldVariant,isField,fieldCatalog,avoidOffer,parentOf} from './fieldLexicon.ts'
+import {awardFinds} from './oddity.ts'
 import {DIVE,isDive,fieldBase} from './fieldVariant.ts'
 import {supplement} from './discoverySupplement.ts'
 import challenge from '../../content/nobody/discovery/challenge.json' with {type:'json'}
@@ -166,7 +167,7 @@ export function dealDiscovery(d:Deal,snapshot?:NobodySnapshot):NobodyRound{
     day!==undefined&&(mode!=='daily'||!/^\d{4}-\d\d-\d\d$/.test(day)||utcDate(Date.parse(day))!==day||
     dailySeed('nobody',day)!==seed||difficulty!=='medium'))throw RangeError('Invalid discovery deal')
  if(typeof d.variant==='string'&&/^(field|dive)-/.test(d.variant)&&!fieldBase(d.variant))throw RangeError('Unsupported field')
- const variant=isDive(d.variant)?DIVE:isField(d.variant)?d.variant:undefined
+ const variant=isDive(d.variant)||isField(d.variant)?d.variant:undefined
  if(variant&&mode!=='endless')throw RangeError('Field applies only to Endless')
  const ids=Object.freeze(discoveryIds(d))
  return Object.freeze({version:DISCOVERY,seed,difficulty,locale,mode,ids,...variant?{variant}:{},...day?{day}:{},...snapshot?{snapshot:freezeSnapshot(snapshot,ids,locale,day,variant)}:{}})
@@ -197,7 +198,7 @@ export function discoveryPanel(r:NobodyRound,index:number){
  const picks=c.answers.map(x=>({qid:x.qid,name:x[r.locale],hands:100-discoveryPoints(x,r.locale,c.answers.length,counts[x.qid]??0,sample,
    fieldBase(r.variant)===FIELD_LOCAL?recallRating(id,x.qid,r.locale):undefined)}))
  picks.sort((a,b)=>a.hands-b.hands)
- return {question:c.question[r.locale],picks,sample}
+ return {question:c.question[r.locale],picks:r.variant===DIVE?awardFinds(picks):picks,sample}
 }
 export function discoveryResult(r:NobodyRound,index:number,text:string|null):NobodyResult|null{
  const id=r.ids[index]

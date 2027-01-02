@@ -24,12 +24,12 @@ npm run playtest
 
 ## Try the arcade
 
-- **Play → Oddsea → Endless** starts on **Dive**. Press **Play endless** to explore the reef, twilight zone and sunken city. You get five different questions. The first accepted answer locks each one. Rarer answers take you deeper, one metre per point. Each drop can reach 99 m, for a limit of 495 m across the five stops. Your round grade is the average of the five scores, rounded to a whole number out of 100.
+- **Play → Oddsea → Endless** starts on **Dive**. Press **Play endless** to explore the reef, twilight zone and sunken city. You get five different questions. The first accepted answer locks each one. Your find sets the drop. Common earns 30 m, Uncommon 50 m, Rare 70 m, Epic 85 m and Legendary 100 m. Five Legendary finds reach 500 m. A pass adds zero. Tap **?** for the guide, then tap a catch on Results to revisit its stop. Your round grade is the average of the five scores, rounded to a whole number out of 100.
 - For one question, tap **Dive** to switch to **Quick dip**, then press **Play endless**. Tap **Quick dip** to switch back before starting. Both choices are under Endless. **Daily** is separate.
 - **Play → Instinct → Daily** combines five perception trials. Afterwards you can practise one skill. For a specific target, add `?instinct=create&seed=137&locale=en` to the address. Try `?instinct=landing&seed=8&locale=en` for the disappearing ball.
 - Open the game list in **Play** to select a difficulty, mark favourites, or start **Cluefall**, **Compare sizes** or one of 16 Instinct trials. To narrow Touchdown to a region, select it on Play before opening the list.
 - Select **Choose a trial → Circle** for a single freehand challenge. Draw around the dot through the gold diamond. You can switch to **Points** and place vertices. Close the loop before you lock it in. For the same target on another screen, use `?instinct=circle&seed=137&locale=en`.
-- To try the same **Oddsea** dive twice, add `?game=nobody&mode=endless&difficulty=easy&locale=en&seed=557&edition=discovery-1&variant=dive-1` to the printed address. Start with *kuvalo* in the kitchen. On the instrument question try *bisernica*. Check that the depth stays put until you confirm *Tamburica*. Older challenge links keep their original rules.
+- To try the same **Oddsea** dive twice, add `?game=nobody&mode=endless&difficulty=easy&locale=en&seed=557&edition=discovery-1&variant=dive-2` to the printed address. Start with *kuvalo* in the kitchen. On the instrument question try *bisernica*. Check that the depth stays put until you confirm *Tamburica*. Older challenge links keep their original rules.
 - Shared Dailies change at midnight UTC. The local host uses the new game editions, with the spaced To Scale calendar starting on January 2, 2027. Existing friend rooms use the original games except for the scheduled To Scale revision.
 
 ## Practise without changing your campaign

@@ -9,6 +9,8 @@ import {sessionPanel,sessionOffer,sessionResult} from '../packages/game-core/ans
 import {dailySeed} from '../packages/game-core/common.ts'
 import {PROMPT_MS} from '../packages/game-core/nobody.ts'
 import {startFriend} from '../packages/game-core/nobodyFriend.ts'
+import {DIVE,FIRST_DIVE} from '../packages/game-core/fieldVariant.ts'
+import {oddity} from '../packages/game-core/oddity.ts'
 
 const base=process.env.GAME_URL
 assert.ok(/^http:\/\/127\.0\.0\.1:\d+\/$/.test(base)&&new URL(base).href===base)
@@ -16,7 +18,7 @@ const solo=base+'?solo=1'
 const failures=[]
 const guests=[['en',1000,800],['sr',320,568],['bs',390,844],['hr',568,234]]
 const clean=s=>s.replace(/[\s­]/gu,'')
-const DIVE='dive-1',EDITION='discovery-1'
+const EDITION='discovery-1'
 // Which answers a prompt is dealt does not depend on the seed: a one-prompt probe reads its panel.
 const probe=(locale,id)=>({version:EDITION,seed:1,difficulty:'easy',locale,mode:'endless',ids:[id],variant:DIVE})
 const prompts=Object.fromEntries(['en','bs','hr','sr'].map(l=>[l,new Map(discoveryBank.map(c=>[clean(sessionPanel(probe(l,c.id),0).question),c.id]))]))
@@ -71,6 +73,10 @@ async function play(browser,[locale,width,height]){
        await id('answer').fill(raw);await tap('answer-submit');texts.push(raw)
      }
      await id('nobody-next').waitFor()
+     if(texts[i]!==null){
+       const result=sessionResult(round,at,texts[i])
+       assert.equal(await id('rare-points').innerText(),String(result.score))
+     }
      await absent('friend-entry')
      await next()
    }
@@ -97,7 +103,7 @@ async function play(browser,[locale,width,height]){
    const owner=startFriend({...input,score:h.score,
      ticket:{id:'nobody',seed:h.seed,locale,difficulty:'easy',mode:'endless',variant:DIVE,edition:EDITION}},0)
    console.log(tag,label,h.seed,round.ids.join(','),h.score,owner?'eligible':'no handover')
-   if(!owner)return absent('friend-entry')
+   assert.equal(owner?.tiered,true,'a settled guest dive offers a tiered handover')
    const best=bestPrompt(round,texts)
    const panel=sessionPanel(round,best)
    assert.equal(owner.question,panel.question,'the best scored answer is handed over')
@@ -215,8 +221,10 @@ async function play(browser,[locale,width,height]){
      for(const [i,name] of names.entries()){
        const detail=words[i===original?(hit?2:3):hit?5:4]
        const hands=panel.picks.find(x=>x.name===name).hands
+       const drop=100-hands,tier=oddity(drop,panel.picks)
+       assert.equal(drop,tier.metres)
        const row=f('answer-'+i),spoken=await row.getAttribute('aria-label')
-       assert.ok(spoken.startsWith(detail+', '+name+', '+hands+' '),spoken)
+       assert.equal(spoken,detail+', '+name+', '+tier.name[locale]+' · '+drop+(locale==='sr'?' м':' m'))
        assert.equal(await text('answer-'+i),clean(spoken.replace(detail+', '+name+', ',detail+name)))
      }
      await deliberate()
@@ -281,12 +289,14 @@ async function play(browser,[locale,width,height]){
      await absent('friend-entry')
      console.log(tag,'Daily excluded',daily.seed)
    }
-   // A shared link with the exact dive stamps is still a link.
-   const seed=4,linked=dealDiscovery({seed,difficulty:'easy',locale,mode:'endless',variant:DIVE})
-   await p.goto(solo+'&game=nobody&mode=endless&difficulty=easy&seed='+seed+'&locale='+locale+'&edition='+EDITION+'&variant='+DIVE)
-   await board(linked.ids.map(()=>0),linked)
-   await absent('friend-entry')
-   console.log(tag,'link excluded',seed)
+   // A shared dive is still a challenge, even with an otherwise eligible stamp.
+   for(const variant of keys?[FIRST_DIVE,DIVE]:[FIRST_DIVE]){
+     const seed=4,linked=dealDiscovery({seed,difficulty:'easy',locale,mode:'endless',variant})
+     await p.goto(solo+'&game=nobody&mode=endless&difficulty=easy&seed='+seed+'&locale='+locale+'&edition='+EDITION+'&variant='+variant)
+     await board(linked.ids.map(()=>0),linked)
+     await absent('friend-entry')
+     console.log(tag,'link excluded',variant,seed)
+   }
    assert.deepEqual(errors,[])
  }catch(e){console.error(tag,(await p.locator('body').innerText()).slice(-450),errors);throw e}
  finally{await ctx.close()}

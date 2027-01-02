@@ -36,7 +36,7 @@ The shared schedule retains 3,645 memberships per language. The first regional s
 
 ### The dive
 
-[Oddsea](oddsea.md) deals five different questions in fresh Endless sessions with `dive-1`. A correct match locks its prompt. Score adds to the dive depth and the rounded average is the arcade grade. **Other answers** shows five alternatives without accepting a second pick. Quick dip deals one question. Older tickets retain their original scoring, including any extra answers recorded by the previous client.
+[Oddsea](oddsea.md) deals five different questions in fresh Endless sessions with `dive-2`. A correct match locks its prompt. The five ranks earn 30, 50, 70, 85 and 100 metres. Each drop adds to the dive depth and the rounded average is the arcade grade. **Other answers** shows five alternatives without accepting a second pick. Quick dip deals one question. Older tickets retain their original scoring, including the variable drops on `dive-1` and any extra answers recorded by the previous client.
 
 ## Instinct
 

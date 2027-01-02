@@ -4,13 +4,21 @@ Extract `Witlands-playables.zip` and open `index.html`. Choose Oddsea, Angle or 
 
 ## Oddsea
 
-Open `discovery.html` for an untimed dive. **Five questions, one accepted answer each.** Rarer answers take the submarine deeper. Each point adds one metre to your depth. The last stop shows both the distance travelled and your grade out of 100, the rounded average of the five answers.
+Open `discovery.html` for an untimed dive. **Five questions, one accepted answer each.** Aim for a Legendary on every question to reach 500 m. Each find adds its full reward to your depth.
 
-Start in the kitchen. In English, type **air fryer** and press **Check** or Enter. The estimate is 100 − 46 = 54, so you reach 54 m. The answer locks. Select **Descend** for the next question. On the instrument prompt, try **bisernica**. Confirm Tamburica or edit your entry. Unlisted words and declined suggestions leave the question open.
+| Find | Stars | Metres | Example in the opening kitchen |
+| --- | ---: | ---: | --- |
+| Common | 1 | 30 | Plate |
+| Uncommon | 2 | 50 | Air fryer |
+| Rare | 3 | 70 | Garlic press |
+| Epic | 4 | 85 | Cezve |
+| Legendary | 5 | 100 | Sahan |
 
-Watch the reef fade into twilight near 90 m and the temple emerge around 240 m. After the fifth answer, **New dive** starts the next set at 0 m. Reloading returns to the first dive. Switching between English, Bosnian, Croatian and Serbian Cyrillic clears unsubmitted text and keeps accepted answers and depth.
+In English, type **air fryer** and press **Check** or Enter. Your answer locks and the turtle takes you to 50 m. Select **Descend** for the next question. On the instrument prompt, try **bisernica**. Confirm Tamburica or edit your entry. Unlisted words and declined suggestions leave the question open.
 
-The preview uses the game’s `dive-1` deals and [field-3 vocabulary and estimates](../../docs/discovery-field.md). Scores reflect estimated recall without a live audience or survey. The eight fixed seeds are 557, 1, 13, 30, 36, 360, 2857 and 3244, in order. The first 37 questions cover every Easy prompt once. Three repeats finish the eighth dive before the cycle restarts.
+Watch the reef fade into twilight near 90 m and the temple emerge around 240 m. After the fifth answer, select any of the five creatures to revisit your finds. Your grade is the rounded average of the five rewards. One of each rank earns 335 m and 67/100. **New dive** starts the next set at 0 m. Reloading returns to the first dive. Switching between English, Bosnian, Croatian and Serbian Cyrillic clears unsubmitted text and translates past finds while keeping their ranks and rewards.
+
+The preview uses `dive-2` with the [field-3 vocabulary and estimates](../../docs/discovery-field.md). Each question uses estimated recall to assign ranks. There is no live audience or survey. The eight fixed seeds are 557, 1, 13, 30, 36, 360, 2857 and 3244, in order. The first 37 questions cover every Easy prompt once. Three repeats finish the eighth dive before the cycle restarts.
 
 ### Build and test all three
 
@@ -26,9 +34,9 @@ py -3.12 -B creative/playable/package.py .cache/three .cache/three-states .cache
 node tests/playable-gallery.mjs .cache/three-delivery/gallery
 ```
 
-The recorded Oddsea walkthrough checked recognition, corrections, answer locking, depth, language changes and replay. The layout sweep matched **800 scores** with no overflow or external requests. Chromium and WebKit each ran 40 answers across ten language and viewport combinations. All four languages covered 320 × 568 and 568 × 250, with additional checks at 390 × 844 in Croatian and 640 × 320 in Serbian.
+The `dive-2` layout sweep matched **800 scores** on 2 January 2027 with no overflow or external requests in Chromium and WebKit. The walkthrough covers all five rewards, the 500 m maximum, answer locking, corrections, language changes and recap. The sweep exercises 40 answers across ten language and viewport combinations in each of Chromium and WebKit. All four languages cover 320 × 568 and 568 × 250, with additional checks at 390 × 844 in Croatian and 640 × 320 in Serbian.
 
-The standalone sweep covers the game page. For a fresh delivery, run the shared pack test in both engines on the exact build. The packager needs the five states per game and engine in `report.json` and each WebKit opening screenshot for the gallery. The gallery test checks the generated directory against its sibling `sizes.json`, including the Oddsea card and initial dive. To check an extracted ZIP, place its contents in a directory beside the matching `sizes.json` and pass that directory to the gallery test. Hardware input, screen readers and public distribution remain unverified.
+The standalone sweep covers the game page. For a fresh delivery, run the shared pack test in both engines on the exact build. The packager needs the five states per game and engine in `report.json` and each WebKit opening screenshot for the gallery. The gallery test checks the generated directory against its sibling `sizes.json`, including the Oddsea card and a 100 m Legendary opening answer. To check an extracted ZIP, place its contents in a directory beside the matching `sizes.json` and pass that directory to the gallery test. Hardware input, screen readers and public distribution remain unverified.
 
 ## Instinct challenges
 

@@ -13,6 +13,7 @@ export type FriendTurn=Readonly<{
 }>
 export type FriendOwner=Readonly<{
   locale:Locale,question:string,original:string,alternatives:readonly string[]
+  tiered?:true
   choose:(index:number)=>FriendTurn|undefined
 }>
 
@@ -56,10 +57,10 @@ function turn(question:string,first:NobodyPick,other:NobodyPick,seed:number):Fri
   }})
 }
 
-function owner(locale:Locale,question:string,first:NobodyPick,others:NobodyPick[],seed:number):FriendOwner{
+function owner(locale:Locale,question:string,first:NobodyPick,others:NobodyPick[],seed:number,tiered:boolean):FriendOwner{
   const choices=shuffle(others,seedFor('friend-options',seed,first.qid))
   const alternatives=Object.freeze(choices.map(p=>p.name))
-  return Object.freeze({locale,question,original:first.name,alternatives,choose:(index:number)=>{
+  return Object.freeze({locale,question,original:first.name,alternatives,...tiered?{tiered:true as const}:{},choose:(index:number)=>{
     if(!Number.isInteger(index)||index<0||index>=choices.length)return
     return turn(question,first,choices[index],seed)
   }})
@@ -82,7 +83,7 @@ export function startFriend(result:Settlement,seed:number):FriendOwner|undefined
   if(t.seed!==r.seed||t.locale!==r.locale||t.mode!==r.mode||t.difficulty!==r.difficulty||
     r.snapshot!==undefined||r.day!==undefined&&(typeof r.day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(r.day))||
     !Array.isArray(moves?.answers)||!judge(r).validate(result)||judge(r).score(result)!==score)return
-  const dive=r.variant===DIVE
+  const dive=isDive(r.variant)
   if(dive?r.ids.length!==5||new Set(r.ids).size!==5:r.ids.length!==1)return
   // A dive hands over its best scored answer, the earliest on a tie. A pass never qualifies.
   let index=-1,first:ReturnType<typeof nobodyResult>=null
@@ -96,5 +97,5 @@ export function startFriend(result:Settlement,seed:number):FriendOwner|undefined
   const said=new Set((moves.answers[index].tries??[]).map(a=>nobodyResult(r,index,a.text)?.pick?.qid))
   const others=peers(picks,first.pick.qid).filter(p=>!said.has(p.qid))
   if(others.length<2||new Set([first.pick.name,...others.map(p=>p.name)]).size!==others.length+1)return
-  return owner(r.locale,question,first.pick,others,seed)
+  return owner(r.locale,question,first.pick,others,seed,r.variant===DIVE)
 }

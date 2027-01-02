@@ -4,7 +4,7 @@ import {ScaleSequence} from './ScaleSequence'
 import {wordEdition,spacedWord} from '../packages/game-core/wordEdition'
 import {instinctScores,instruments,type Instrument} from '../packages/game-core/instinct'
 import {InstinctStudio} from './Instinct'
-import {freshDive} from '../packages/game-core/fieldVariant'
+import {freshDive,isDive} from '../packages/game-core/fieldVariant'
 import {freshEdition,localSchedule,localScaleSchedule} from '../packages/game-core/currentPlay'
 import {spacedDiscovery,discoveryIds} from '../packages/game-core/rare'
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
@@ -1215,7 +1215,7 @@ export function Game({availableWidth}:{availableWidth?:number}={}){
   if(page==='LockpickStudy'&&firstLock.current)return <LockpickStudy first={firstLock.current} draw={practiceDecks.opening} onExit={()=>go('Play')}/>
   if(page==='LassoWorkshop')return <LassoWorkshop seed={workshopSeed.current} draw={practiceDecks.workshop} onExit={()=>go('Play')}/>
   if(page==='Discovery')return <Discovery seed={discoverySeed.current} onExit={()=>go('Play')}/>
-  if(page==='Play')return <Play {...hub} diving={freshDive(!net.connected||!net.hello||offlineNow()?undefined:net.hello)==='dive-1'} nestedBack={nestedBack} restoreOptions={returnPractice.current?.options&&practiceKeyboard.current} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
+  if(page==='Play')return <Play {...hub} diving={isDive(freshDive(!net.connected||!net.hello||offlineNow()?undefined:net.hello))} nestedBack={nestedBack} restoreOptions={returnPractice.current?.options&&practiceKeyboard.current} interruption={inPreview?networkBanner:undefined} practice={openPractice} returning={!!returnPractice.current&&!practiceKeyboard.current}
       initialAlt={returnPractice.current?.alt} resume={unconfirmed?()=>reviewFinish(unconfirmed):undefined} live={!!net.hello} friends={id=>{pick(id);go('Rooms')}} status={net.status} initial={initial} launch={(id,mode,v,difficulty)=>launch(id,mode,v,true,difficulty)}/>
   if(page==='Events')return <Events {...hub} play={id=>launch(id,'endless')}/>
   if(page==='Hero'||page==='Pick')return <Hero {...hub} picking={page==='Pick'} distinction={<EventCrest save={save} size={screen.w<370?46:64}/>}/>

@@ -179,8 +179,10 @@ export type Answers = {
     discoveryField?: 'field-1'
     discoveryInstruments?: 'field-2'
     discoveryLocal?: 'field-3'
-    /** Opt-in five-prompt Endless dive (one answer each, field-3 vocabulary). Issued only when a start asks for it. */
-    discoveryDive?: 'dive-1'
+    /** Opt-in five-prompt Endless dive (one answer each, field-3 vocabulary). Issued only when a start asks for it.
+     * The stamp for fresh dives: 'dive-2' scores each find's fixed metres, an older host still says 'dive-1'.
+     * A host that says 'dive-2' also deals and settles 'dive-1' for a client that asks for it by name. */
+    discoveryDive?: 'dive-1' | 'dive-2'
     /** When editions apply to Daily, War and raids (until is exclusive), only those this host deals. Absent while none. */
     editionSchedule?: import('../packages/game-core/playEdition.ts').EditionSchedule
     user: string, day: string, realm: string | null, siege: string | null, duels: string[], feed: number, wire: number

@@ -1,5 +1,5 @@
 // Use the marked local in-memory host only. Start a real guest with no injected state.
-// Oddsea has no Find Three on fresh dives: guest and connected Play deal dive-1, one answer
+// Oddsea has no Find Three on fresh dives: guest and connected Play deal DIVE, one answer
 // per prompt, and a one-question link is a challenge ticket. This journey proves the optional
 // Encore stays absent, while the answer report and one-answer scoring keep working.
 import assert from 'node:assert/strict'
@@ -7,6 +7,7 @@ import {mkdir} from 'node:fs/promises'
 import {chromium,webkit} from 'playwright'
 import {discoveryBank,dealDiscovery,discoveryResult,discoveryPanel} from '../packages/game-core/rare.ts'
 import {DIVE} from '../packages/game-core/fieldVariant.ts'
+import {oddity} from '../packages/game-core/oddity.ts'
 import {points} from '../packages/game-core/common.ts'
 
 const [port,only,single]=process.argv.slice(2)
@@ -100,13 +101,16 @@ async function journey(browser,locale,width,height,server){
       [category.id,DIVE,'discovery-1','zzexampleword',locale])
     await page.waitForFunction(()=>document.querySelector('[data-testid="answer"]').value==='')
    }
-   const low=discoveryPanel(round,i).picks.at(-1)
+   const {picks}=discoveryPanel(round,i),low=picks.at(-1)
    await id('answer').fill(low.name)
    await tap('answer-submit')
    await id('discovery-tier').waitFor()
    await wait(750)
    const score=discoveryResult(round,i,low.name).score
    assert.equal(score,100-low.hands)
+   const tier=oddity(score,picks)
+   assert.equal(score,tier.metres)
+   assert.equal(await id('discovery-tier').innerText(),tier.name[locale])
    assert.equal(+(await id('rare-points').innerText()).trim(),score)
    scores.push(score)
    assert.equal(+(await id('arena-score').innerText()).trim(),points(scores.reduce((a,b)=>a+b,0)/scores.length))
@@ -114,6 +118,8 @@ async function journey(browser,locale,width,height,server){
    if(i===0){
     await tap('odd-others')
     await id('nobody-missed').waitFor()
+    const split=low.name+' '+tier.name[locale]+' · '+score+(locale==='sr'?' м':' m')
+    assert.equal((await id('arena-split').textContent()).replace(/\s+/gu,' ').trim(),split)
     assert.equal(await page.locator('[data-testid^="missed-"]').count(),5)
     await noEncore()
     await shot('details')
@@ -145,7 +151,9 @@ async function journey(browser,locale,width,height,server){
   await wait(750)
   assert.equal(+(await id('arena-score').innerText()).trim(),discoveryResult(link,0,pick.name).score)
   await noEncore()
-  await id('odd-others').waitFor()
+  await tap('odd-others')
+  assert.equal((await id('arena-split').textContent()).replace(/\s+/gu,' ').trim(),
+    pick.name+' 100 − '+pick.hands+' = '+(100-pick.hands))
   assert.deepEqual(errors,[])
   console.log(tag,round.ids.join(','),'scores',scores.join('+'),'mean',mean,'receipts',receipts)
  }catch(e){await shot('error');console.log(tag,errors);throw e}

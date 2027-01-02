@@ -46,7 +46,9 @@ async function fits(page,width){
 try{
  if(current)await check('Oddsea: one answer per question, five drops, then a fresh dive',async()=>{
   const {dealDiscovery,discoveryPanel,discoveryResult}=await import('../packages/game-core/rare.ts')
-  const deal=seed=>dealDiscovery({mode:'endless',difficulty:'easy',locale:'en',variant:'dive-1',seed})
+  const {DIVE}=await import('../packages/game-core/fieldVariant.ts')
+  const {oddity}=await import('../packages/game-core/oddity.ts')
+  const deal=seed=>dealDiscovery({mode:'endless',difficulty:'easy',locale:'en',variant:DIVE,seed})
   const round=deal(557)
   assert.equal(round.ids.length,5)
   assert.equal(new Set(round.ids).size,5)
@@ -55,6 +57,7 @@ try{
   for(const i of round.ids.keys()){
    const panel=discoveryPanel(round,i)
    await headings(page,'Oddsea',['H1:'+panel.question])
+   if(!i)assert.equal(await page.textContent('#dive-goal'),'Find a Legendary for 100 m.')
    assert.equal(await page.textContent('#progress'),'Dive · '+(i+1)+' / 5')
    assert.equal(await page.textContent('#metres'),String(depth))
    const answer=i===0?'kuvalo':i===1?'šupeljka':panel.picks[0].name
@@ -63,7 +66,13 @@ try{
    await page.fill('#word',answer)
    await page.press('#word','Enter')
    depth+=result.score
+   const tier=oddity(result.score,panel.picks)
+   assert.equal(result.score,tier.metres)
+   assert.equal(await page.textContent('#discovery-tier'),tier.name.en)
+   assert.equal(await page.textContent('#rare-points'),String(result.score))
    assert.equal(await page.textContent('#status strong'),result.pick.name)
+   assert.equal(await page.locator('#status output').count(),0)
+   if(i===4)assert.ok((await page.textContent('#status')).endsWith(depth+' m · '+Math.round(depth/5)+'/100'))
    assert.equal(await page.textContent('#metres'),String(depth))
    assert.ok(await page.isHidden('#answer'))
    assert.equal(await page.getAttribute('#next','data-end'),String(i===4))

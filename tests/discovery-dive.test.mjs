@@ -12,8 +12,10 @@ const answers=(r,pick)=>r.ids.map((id,i)=>({id,text:pick(id,i),ms:3000}))
 const best=(r,i)=>discoveryPanel(r,i).picks[0].name
 const run=(r,a)=>({round:r,moves:{answers:a},elapsedMs:200000})
 
-test('freshDive offers dive-1 by default and falls back unchanged',()=>{
+test('freshDive offers dive-2 by default and falls back unchanged',()=>{
  assert.equal(freshDive(),DIVE)
+ assert.equal(DIVE,'dive-2')
+ assert.equal(freshDive({discoveryDive:'dive-1'}),'dive-1')
  assert.equal(freshDive({discoveryDive:DIVE}),DIVE)
  assert.equal(freshDive({discoveryDive:'x',discoveryLocal:'field-3'}),'field-3')
  assert.equal(freshDive({discoveryDive:'x',discoveryInstruments:'field-2'}),'field-2')
@@ -33,7 +35,8 @@ test('same vocabulary and ratings as field-3',()=>{
   assert.deepEqual(discoveryRoster(id,DIVE),discoveryRoster(id,'field-3'))
   assert.equal(decide(id,'zzzz qqq','en',DIVE).kind,decide(id,'zzzz qqq','en','field-3').kind)
  }
- assert.deepEqual(discoveryPanel(r,0),discoveryPanel({...f,ids:r.ids},0))
+ assert.deepEqual(discoveryPanel(deal({variant:'dive-1'}),0),discoveryPanel({...f,ids:r.ids},0))
+ assert.deepEqual(discoveryPanel(r,0).picks.map(p=>p.qid),discoveryPanel(f,0).picks.map(p=>p.qid))
  for(const id of r.ids)assert.equal(sessionOffer({...r,ids:[id]},0,'abc').kind,sessionOffer({...f,ids:[id]},0,'abc').kind)
 })
 test('five answers score the mean, one answer is refused',()=>{
@@ -54,7 +57,7 @@ test('tries are refused',()=>{
 })
 test('variant only in Endless, rest untouched',()=>{
  for(const mode of ['daily','duel','war'])assert.throws(()=>deal({mode}))
- assert.throws(()=>deal({variant:'dive-2'}))
+ assert.throws(()=>deal({variant:'dive-3'}))
  assert.equal(dealDiscovery({seed:1,difficulty:'easy',locale:'en',mode:'endless'}).ids.length,1)
  assert.equal(dealDiscovery({seed:1,difficulty:'easy',locale:'en',mode:'endless',variant:'field-3'}).ids.length,1)
  const t={id:'nobody',edition:'discovery-1',mode:'endless',difficulty:'easy',seed:1,variant:DIVE}

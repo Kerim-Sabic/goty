@@ -1,4 +1,7 @@
 import {answerFeedback} from '../packages/game-core/answerFeedback'
+import {DIVE} from '../packages/game-core/fieldVariant'
+import {oddity,type Oddity} from '../packages/game-core/oddity'
+import {FindGuide} from './SeaFind'
 import {Showtime} from './Showtime'
 import {showCopy} from './showCopy'
 import dives from '../content/nobody/discovery/dive-notes.json'
@@ -20,7 +23,7 @@ import {type NobodySuggestion} from '../packages/game-core/nobodyForms'
 import {Arena,AnswerEntry,handText} from './Arena'
 import {center,CTA,fill,gold,Pic,row,spread,T,Tap,useScreen,white} from './ui'
 
-import {playEffect} from './sound'
+import {playEffect,prepareDive} from './sound'
 import {playAnswer} from './answerCue'
 import {allowsEncore} from '../packages/game-core/nobodyEncore'
 import {NobodyEncore,encoreCopy} from './NobodyEncore'
@@ -72,7 +75,7 @@ type Strings=typeof copy.en
 const MISS_MS=2000
 const time=(seconds:number)=>'0:'+String(seconds).padStart(2,'0')
 
-function About({strings:s,sample,cutoff,clock,close}:{strings:Strings,sample:number,cutoff?:number,clock?:string,close:()=>void}){
+function About({strings:s,sample,cutoff,clock,close,guide}:{guide?:React.ReactNode,strings:Strings,sample:number,cutoff?:number,clock?:string,close:()=>void}){
  const {w,h,calm}=useScreen()
  const day=cutoff===undefined?undefined:new Date(cutoff).toISOString().slice(0,10)
  return <Modal transparent visible onRequestClose={close} statusBarTranslucent>
@@ -86,6 +89,7 @@ function About({strings:s,sample,cutoff,clock,close}:{strings:Strings,sample:num
          {clock&&<T title color={white} size={19}>{clock}</T>}
         </View>
         <T style={{textAlign:'left'}} color={white}>{s.estimate}</T>
+        {guide}
         <T style={{textAlign:'left'}} color={white}>{s.base}</T>
         <View style={{gap:6,padding:12,borderRadius:14,backgroundColor:'#071830'}}>
           <T testID="nobody-sample" color={gold} title size={17}>{sample?s.votes+' · '+sample:s.empty}</T>
@@ -134,6 +138,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
  const {tap,calm,reduced}=useScreen()
  const {ids,locale,mode}=round
  const newRules=round.version===DISCOVERY
+ useEffect(()=>{if(newRules)prepareDive()},[newRules])
  const label=rareCopy(locale),stage=showCopy[locale]
  const s=newRules?{...copy[locale],try:label.try,about:stage.titleInfo,base:stage.basis,estimate:stage.idea,
    weight:label.weight,rules:stage.rule,calm:stage.calm,missed:label.more}:copy[locale]
@@ -152,6 +157,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
  const started=useRef(Date.now()),lost=useRef(0)
  const answers=useRef<NobodyMove[]>([]),scores=useRef<number[]>([])
  const submitted=useRef(false),advanced=useRef(false),sent=useRef(false)
+ const finds=useRef<(Oddity|null)[]>([])
  const panel=nobodyPanel(round,index)
  const id=ids[index]
  const average=scores.current.length?Math.round(scores.current.reduce((a,b)=>a+b,0)/scores.current.length):0
@@ -162,6 +168,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    if(submitted.current)return
    answers.current.push({id,text:response,ms})
    scores.current.push(value.score)
+   if(newRules)finds.current.push(value.pick?oddity(value.score,panel.picks):null)
    submitted.current=true
    offered.current=null;propose(null)
    allowAdvance(false)
@@ -276,7 +283,7 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
 
  useEffect(()=>{
    if(!result)return
-   if(newRules)return playAnswer(result,false,calm||reduced,playEffect)
+   if(newRules)return playAnswer(result,false,calm||reduced,playEffect,panel.picks)
    // The crowd belongs to this answer. Next may lead straight into a
    // private handover before the stadium recording has finished.
    if(!result.pick)return playEffect('miss',1,1)
@@ -321,14 +328,14 @@ function Play({round,report,progress,variant,exit,finish,localEncore,target,mode
    const detail=qid?dives.find(a=>a.qid===qid)??localNotes.find(a=>a.qid===qid)??highlights.find(a=>a.qid===qid)??spotlight.find(a=>a.qid===qid)??regional.find(a=>a.qid===qid):undefined
    const field=detail??(identity?.note?undefined:notes.find(n=>n.id===id)??challenge.find(c=>c.id===id)?.field)
    return <>
-    <Showtime details={details} setDetails={setDetails} locale={locale} id={id} mode={s[mode]} depth={scores.current.reduce((a,b)=>a+b,0)}
+    <Showtime tiered={round.variant===DIVE} finds={finds.current} picks={panel.picks} details={details} setDetails={setDetails} locale={locale} id={id} mode={s[mode]} depth={scores.current.reduce((a,b)=>a+b,0)}
       question={panel.question} index={index} total={ids.length} points={average} seconds={seconds}
       result={result} matched={matched} canAdvance={canAdvance}
       exit={exit} info={()=>{Keyboard.dismiss();about(true)}} finish={next} nextLabel={index===ids.length-1?s.done:s.next}
       text={text} edit={edit} submit={submit} placeholder={s.answer} choosing={!!offer} pass={pass}
       feedback={feedback} dispute={result&&!result.pick?(flagged?<T color={gold} size={15}>{s.flagged}</T>:flag):undefined}
       field={field} note={identity?.note?.[locale]}/>
-    {info&&<About strings={s} sample={panel.sample} cutoff={round.snapshot?.cutoffMs} clock={!calm&&!result?time(seconds):undefined} close={()=>about(false)}/>}
+    {info&&<About guide={<FindGuide locale={locale} picks={panel.picks}/>} strings={s} sample={panel.sample} cutoff={round.snapshot?.cutoffMs} clock={!calm&&!result?time(seconds):undefined} close={()=>about(false)}/>}
    </>
  }
  const answer=result?.pick?(result.corrected||matched?s.corrected+' · ':'')+result.pick.name:s.miss

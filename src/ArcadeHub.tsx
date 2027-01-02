@@ -1,7 +1,9 @@
 import {showCopy} from './showCopy'
 import {isDive} from '../packages/game-core/fieldVariant'
 import type {NobodyMove} from '../packages/game-core/nobody'
-import {discoveryResult} from '../packages/game-core/rare'
+import {oddity,type Oddity} from '../packages/game-core/oddity'
+import {Stars} from './SeaFind'
+import {discoveryPanel,discoveryResult} from '../packages/game-core/rare'
 import {ArcadeChoices} from './ArcadeChoices'
 import {atlasPlace,isAtlasRound} from '../packages/game-core/atlasEdition'
 import {instruments} from '../packages/game-core/instinct'
@@ -14,7 +16,7 @@ import {PETALS} from '../packages/game-core/grove'
 import {varietyWeek} from './varietyWeek'
 import {greatCircleKm,touchdownPlace} from '../packages/game-core/touchdown'
 import {LinearGradient} from 'expo-linear-gradient'
-import {ids,utcDate,type Mode,type GameId,type Difficulty} from '../packages/game-core/common'
+import {ids,utcDate,type Locale,type Mode,type GameId,type Difficulty} from '../packages/game-core/common'
 import {gameRank,heroLevel,rankCosts,ranks} from '../packages/game-core/progress'
 import {T,Tap,CTA,Segment,segmentPalette,Pic,IconFace,ArrowFace,ink,row,center,spread,fill,useScreen} from './ui'
 import {staffText} from './StaffCopy'
@@ -317,6 +319,48 @@ export function Play({diving,save,set,go,launch,initial,live,status,friends,resu
  </View>
 }
 
+// The player can revisit a find without revealing words to someone
+// waiting for Guess mine. Use the earliest, highest-ranked catch first.
+function DiveLog({finds,drops,locale,space,tiny,short,summary}:{finds:(Oddity|null)[],drops:number[],locale:Locale,
+ space:number,tiny:boolean,short:boolean,summary:React.ReactNode}){
+ const [chosen,choose]=useState(()=>finds.reduce((a,x,i)=>{
+   const rank=x?.rank??0,best=finds[a]?.rank??0
+   return rank>best||rank===best&&drops[i]>drops[a]?i:a
+ },0))
+ const find=finds[chosen]
+ const size=Math.max(44,Math.min(tiny?47:short?53:71,Math.floor((space-12)/5)))
+ const span=Math.min(tiny?44:short?84:146,space*.39)
+ const label=find?.name[locale]??showCopy[locale].skip
+ const tint=find?.color??'#D2ECFF'
+ return <View style={{...center,gap:tiny?2:5}}>
+  <View accessibilityLiveRegion="polite" style={{...row,gap:8,height:tiny?23:span*.65}}>
+   {!tiny&&<View style={{...center,width:span}}>
+     <Pic name={'dive/'+(find?.id??'sub')} size={span} style={{height:span*.65}}/>
+     {summary}
+   </View>}
+   <View style={center}>
+     {find&&!tiny&&<Stars find={find} size={short?14:18}/>}
+     <T title testID="odd-recap-tier" verbatim size={tiny?16:short?18:22} color={tint} style={{textShadowColor:ink,textShadowRadius:7}}>{label}</T>
+   </View>
+  </View>
+  <View testID="odd-stops" style={{...row,gap:3}}>
+   {drops.map((drop,i)=>{
+    const f=finds[i],selected=i===chosen,color=f?.color??'#BAD0E8'
+    return <Tap key={i} testID={'odd-stop-'+i} label={(i+1)+'. '+(f?.name[locale]??showCopy[locale].skip)+', '+drop+(locale==='sr'?' м':' m')}
+      selected={selected} verbatim quiet onPress={()=>choose(i)} style={{...center,width:size,height:tiny?44:short?55:71,
+       backgroundColor:'#021932CB',borderRadius:13,borderWidth:selected?2:1,borderColor:selected?color:color+'55',
+       ...(selected&&f?{boxShadow:'0 0 11px '+f.glow+'88'}:{})}}>
+      <View style={center}>
+       {f?<Pic name={'dive/'+f.id} size={size-6} style={{height:tiny?21:short?28:37}}/>:
+          <View style={{...center,height:tiny?21:short?28:37}}><View style={{width:13,height:2,backgroundColor:color}}/></View>}
+       <T verbatim title size={tiny?15:17} color={color} style={{fontSize:tiny?15:17,lineHeight:tiny?17:21}}>{drop}</T>
+      </View>
+    </Tap>
+   })}
+  </View>
+ </View>
+}
+
 export function Results({save,go,result,again,share,train,friend,plotAction,unlocked=[]}:Hub&{train?:(kind:import('../packages/game-core/instinct').Instrument)=>void,friend?:FriendOwner,plotAction?:'retry'|'endless',unlocked?:Family[],result:Finished&{petals?:number,plotBest?:boolean,scoutMap?:string},again:()=>void,share:()=>void}){
  const {h,w,large}=useScreen(),{ticket,score}=result
  const [recap,closeRecap]=useState(true)
@@ -377,6 +421,7 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
  // loses up to two metres. Keep the actual answers private for Guess mine.
  const dive=ticket.id==='nobody'&&ticket.edition==='discovery-1'&&isDive(ticket.variant)
    ?(result.moves.answers as NobodyMove[]).map((a,j)=>discoveryResult(result.round,j,a.text)!.score):null
+ const finds=dive?.map((drop,j)=>oddity(drop,discoveryPanel(result.round,j).picks))
  const depth=dive?.reduce((m,d)=>m+d,0)??0
  const water=dive?<Pic name={'dive/'+(depth>=260?'temple':depth>=118?'twilit':'reef')} fit="cover" size={w} style={{...fill,height:h}}/>:<SkyWorld world={save.world} flight={false}/>
  const sub=Math.min(237,w*(wide?.25:.53),h*(wide?.31:.20))
@@ -384,15 +429,9 @@ export function Results({save,go,result,again,share,train,friend,plotAction,unlo
     <T testID="result-verdict" title verbatim color="#ADFFF4" size={wide&&compact?16:20} style={{textShadowColor:ink,textShadowRadius:6}}>{showCopy[ticket.locale].done}</T>
     <T title testID="odd-total" verbatim color="#FFE490" size={wide&&compact?29:compact?38:53}
        style={{lineHeight:Math.round((wide&&compact?32:compact?42:57)*(large?1.16:1)),textShadowColor:ink,textShadowRadius:7}}>{depth+' m'}</T>
-    {(!wide||usable>=314)&&<View style={{...center,width:sub*1.57,height:sub*.66}}>
-      <Pic name="dive/sub" size={sub} style={{height:sub*.665}}/>
-      {!!unlocked.length&&<NewFriends size={sub*.92} awards={unlocked}/>}
-    </View>}
-    <View testID="odd-stops" style={{...row,gap:compact?2:5}}>
-     {dive.map((drop,j)=><View key={j} style={{...center,backgroundColor:'#011B3BE0',borderRadius:12,paddingHorizontal:compact?5:9,paddingVertical:4}}>
-       <T verbatim title size={15} color={drop===Math.max(...dive)&&drop>0?'#FFE490':'#AAE8FF'}>{drop}</T>
-     </View>)}
-    </View>
+    <DiveLog key={ticket.seed} drops={dive} finds={finds!} locale={ticket.locale} space={wide?w-panel-16:w-34}
+      tiny={wide&&usable<320} short={short||wide||!!unlocked.length}
+      summary={!!unlocked.length&&<NewFriends size={sub*.92} awards={unlocked}/>}/>
     <View style={{...row,gap:9}}>
       <T verbatim title size={16} color={ivory}>{showCopy[ticket.locale].average}</T>
       <RoundScore score={score} beside quiet size={wide?21:compact?27:33}/>

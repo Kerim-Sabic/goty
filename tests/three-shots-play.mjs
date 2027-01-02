@@ -1,4 +1,4 @@
-// Oddsea dive from normal Play: five prompts of dive-1, one answer each, no tries.
+// Oddsea dive from normal Play: five current prompts, one answer each, no tries.
 // node tests/three-shots-play.mjs PORT [both|chromium|webkit] [locale]
 // Local in-memory host only. Connected journeys use the real /_play server; guests open ?solo=1,
 // which the host serves without the network marker, so no response is rewritten.
@@ -8,6 +8,7 @@ import {pathToFileURL} from 'node:url'
 import {discovery,discoveryBank,dealDiscovery,discoveryPanel,discoveryMatch,discoveryResult} from '../packages/game-core/rare.ts'
 import {sessionOffer} from '../packages/game-core/answerSession.ts'
 import {DIVE} from '../packages/game-core/fieldVariant.ts'
+import {oddity} from '../packages/game-core/oddity.ts'
 import {points} from '../packages/game-core/common.ts'
 
 export const POOR='zzexampleword'
@@ -120,6 +121,10 @@ async function journey(browser,locale,width,height,server,large,base,out){
    const pick=planPick(round,i)
    await submit(pick.name)
    await id('discovery-tier').waitFor()
+   const tier=oddity(pick.score,discoveryPanel(round,i).picks)
+   assert.equal(tier.metres,pick.score)
+   await textIs('discovery-tier',tier.name[locale])
+   await textIs('rare-points',String(pick.score))
    scores.push(pick.score);picks.push(pick)
    const avg=String(points(scores.reduce((a,b)=>a+b,0)/scores.length))
    const depth=scores.reduce((a,b)=>a+b,0)
@@ -147,7 +152,8 @@ async function journey(browser,locale,width,height,server,large,base,out){
   const total=scores.reduce((a,b)=>a+b,0)
   await textIs('odd-total',total+' m')
   await textIs('result-score',String(mean))
-  assert.deepEqual((await id('odd-stops').locator(':scope > div').allTextContents()).map(Number),scores)
+  assert.equal(await id('odd-stops').locator('[data-testid^="odd-stop-"]').count(),5)
+  for(const [i,score] of scores.entries())await textIs('odd-stop-'+i,String(score))
   await wait(260)
   await shot('results')
   const h=(await saved()).history[0]

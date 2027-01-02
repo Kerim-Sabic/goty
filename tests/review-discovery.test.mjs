@@ -111,6 +111,12 @@ test('Oddsea keeps its own stamp while both report shapes resolve field-3 names,
   const [device,exported,field]=reviewJson(JSON.stringify([row,stored(row),{...row,variant:'field-3'}]))
   assert.equal(device.reason,'listed')
   assert.equal(device.variant,'dive-1')
+  const next={...row,variant:'dive-2'}
+  const reviewed=reviewJson(JSON.stringify([next,stored(next)]))
+  for(const item of reviewed){
+    assert.equal(item.variant,'dive-2')
+    assert.deepEqual(item.entry,device.entry)
+  }
   assert.equal(device.matcher,kind)
   assert.deepEqual(device.entry,{category:prompt,qid,label})
   assert.equal(discoveryMatch(prompt,text,locale,row.variant)?.qid,qid)
@@ -141,8 +147,8 @@ test('Oddsea uses the same scoped index for cross-references, confirmations and 
 test('Oddsea rejects unknown or mixed stamps and keeps private fields out of triage',()=>{
  const row=dive('workshop','privateword'),saved=stored(row)
  const {edition,...unstamped}=row
- const rows=[unstamped,{...row,edition:'discovery-2'},{...row,variant:'dive-2'},
-  {...saved,prompt:'d1.dive-2.workshop'},{...saved,edition},{...saved,variant:'dive-1'},
+ const rows=[unstamped,{...row,edition:'discovery-2'},{...row,variant:'dive-3'},
+  {...saved,prompt:'d1.dive-3.workshop'},{...saved,edition},{...saved,variant:'dive-1'},
   {...row,variant:null},{...row,user:'private-id'},{...saved,prompt:'d1.dive-1.secretprompt'},
   {...saved,text:'private@example.org'},{...row,text:'0123456789'},dive('physics','Curie'),saved]
  const results=reviewJson(JSON.stringify(rows))

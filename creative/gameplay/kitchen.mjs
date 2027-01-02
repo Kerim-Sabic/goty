@@ -11,7 +11,9 @@ assert(/^[1-9]\d{3,4}$/.test(port)&&+port<65536&&take&&/^[-a-z0-9]+$/.test(take)
 const base='http://127.0.0.1:'+port+'/'
 const out='.cache/kitchen-'+take
 await mkdir(out)
-const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--force-device-scale-factor=2.5']})
+// Use the hardware compositor for the full-resolution reveal when available.
+const gpu=process.platform==='win32'?['--enable-gpu','--use-angle=d3d11']:[]
+const browser=await chromium.launch({args:[...gpu,'--autoplay-policy=no-user-gesture-required','--force-device-scale-factor=2.5']})
 let start,end
 const frames=[],hits=[],errors=[]
 try{
@@ -41,7 +43,7 @@ try{
   }
  })
  const id=k=>page.getByTestId(k),wait=ms=>page.waitForTimeout(ms),tap=k=>id(k).tap()
- await page.goto(base+'?solo=1&game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant=dive-1&locale=en')
+ await page.goto(base+'?solo=1&game=nobody&mode=endless&difficulty=easy&seed=96&edition=discovery-1&variant=dive-2&locale=en')
  assert.equal(await page.locator('meta[name="witlands-local"]').count(),0)
  await id('oddsea').waitFor()
  await id('answer').waitFor()
@@ -69,8 +71,8 @@ try{
  let recording=true
  const supplement=(async()=>{
    while(recording){
-     await wait(20)
-     if(!recording||Date.now()-(frames.at(-1)?.t??0)<46)continue
+     await wait(12)
+     if(!recording||Date.now()-(frames.at(-1)?.t??0)<40)continue
      const t=Date.now()
      const {data}=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:95,optimizeForSpeed:true})
      frames.push({t:(t+Date.now())/2,data:Buffer.from(data,'base64')})
@@ -78,7 +80,7 @@ try{
  })()
  void supplement.catch(()=>{}) // interrupted recordings close the browser
  let depth=0
- for(const [i,[word,score]] of [['cezve',84],['neon',43],['yak',64],['Palau',96],['anise',84]].entries()){
+ for(const [i,[word,score]] of [['plate',30],['barium',50],['oryx',70],['Gabon',85],['anise',100]].entries()){
   if(i){await tap('nobody-next');await id('answer').waitFor();await wait(160);await tap('answer')}
   const question=await id('arena-marquee').innerText()
   assert.equal(await id('nobody-round').innerText(),(i+1)+' / 5')
@@ -89,15 +91,17 @@ try{
   await id('rare-points').waitFor()
   assert.equal(await id('rare-points').innerText(),String(score))
   assert.equal(await id('answer').count(),0)
+  const tier=await id('discovery-tier').innerText()
+  assert.equal(tier,['Common','Uncommon','Rare','Epic','Legendary'][i])
   depth+=score
-  hits.push({question,word,score,depth,ms:Math.round(await page.evaluate(()=>performance.timeOrigin+performance.now())-start)})
-  await wait(i===4?2600:2020)
+  hits.push({question,word,tier,score,depth,ms:Math.round(await page.evaluate(()=>performance.timeOrigin+performance.now())-start)})
+  await wait(i===4?3400:i===3?2500:2040)
   assert.equal(await id('odd-depth').innerText(),depth+' m')
  }
  await tap('nobody-next')
  await id('results').waitFor()
- assert.equal(await id('odd-total').innerText(),'371 m')
- assert.equal(await id('result-score').innerText(),'74')
+ assert.equal(await id('odd-total').innerText(),'335 m')
+ assert.equal(await id('result-score').innerText(),'67')
  // Chrome emits a screencast frame only after a repaint. The final tally
  // settles into a static image. Sample the actual page during that hold too.
  await wait(1670)

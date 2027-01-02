@@ -73,17 +73,23 @@ Set an override when you run `tools/host.mjs` directly. `npm run playtest` remov
 | Touchdown | `africa`, `asia`, `europe`, `north-america`, `south-america`, `oceania` | Endless, duel |
 | Perfect | `calm` | Endless, duel |
 | Perfect | `range-1`, `range-2`, each also with `-calm` | Endless |
-| Oddsea (`nobody`) | `dive-1` | Endless, five questions |
+| Oddsea (`nobody`) | `dive-2` | Endless, five questions with fixed rewards per rank |
+| Oddsea (`nobody`) | `dive-1` | Earlier five-question dives with variable drops |
 | Oddsea (`nobody`) | `day` | Client presentation only. Quick dip uses one Endless question. |
 | Oddsea (`nobody`) | `field-1`, `field-2`, `field-3` | Endless, one question |
 
 ### Oddsea on a current client
 
-The default **Dive** is a client choice. When `hello.discoveryDive` is `dive-1`, the
-client requests `round.start` with `game: "nobody"`, `mode: "endless"`,
-`variant: "dive-1"` and `discovery-1` in `supports.editions`. The ticket keeps
-both stamps. Offline play uses the same dive. With an older host the client
-falls back to the latest advertised field list or the base round.
+The default **Dive** is a client choice. A current host advertises
+`hello.discoveryDive` as `dive-2`. The client requests `round.start` with
+`game: "nobody"`, `mode: "endless"`, `variant: "dive-2"` and `discovery-1`
+in `supports.editions`. The ticket keeps both stamps. Guests use the same rules.
+An older host can offer `dive-1`, a supported field list or the base round.
+
+On `dive-2`, [the rank calculation](../packages/game-core/oddity.ts) groups
+each prompt's scores once against its frozen answer list. A matched identity
+earns 30, 50, 70, 85 or 100 metres. Equal scores always share a rank.
+The server uses the issued variant even when a finish names another one.
 
 **Quick dip** keeps `day` on the client and omits the variant from the start
 request. A plain Endless request still deals one question. Neither choice
@@ -110,7 +116,7 @@ to check the deal, refusals and settlement in memory.
   game. It locks when dealt. One that ran out counts for nothing.
 - **Oddsea** tickets carry answer counts frozen at UTC midnight. Discovery counts use
   `d1.<prompt>` across variants and stay separate from legacy counts. Missing-answer
-  reports retain the vocabulary stamp, e.g. `d1.dive-1.workshop`. Quick dip
+  reports retain the vocabulary stamp, e.g. `d1.dive-2.workshop`. Quick dip
   reports must omit the presentation flag `day` and use the base edition key
   `d1.<prompt>`. The cap is 20 reports per player per UTC day. For finished
   days `play_disputes(day)` exports both formats.

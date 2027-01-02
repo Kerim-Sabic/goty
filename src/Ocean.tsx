@@ -3,6 +3,7 @@ import {Animated,Easing,Platform,Pressable,View} from 'react-native'
 import {LinearGradient} from 'expo-linear-gradient'
 import {center,fill,Pic,T,white} from './ui'
 import {playEffect} from './sound'
+import type {Oddity} from '../packages/game-core/oddity'
 import {Shoal} from './Shoal'
 
 const native=Platform.OS!=='web'
@@ -10,7 +11,7 @@ const curve=Easing.bezier(.25,.06,.22,1)
 const glow={textShadowColor:'#001637',textShadowOffset:{width:0,height:2},textShadowRadius:5}
 const mix=(v:Animated.Value,x:number[],y:number[])=>v.interpolate({inputRange:x,outputRange:y,extrapolate:'clamp'})
 
-type Water={width:number,height:number,depth:number,still:boolean,short:boolean,sonar:number}
+type Water={find?:Oddity|null,width:number,height:number,depth:number,still:boolean,short:boolean,sonar:number}
 
 // One clock moves all three underwater views, independently of the input and
 // keyboard. An early Next does not snap the camera to the end of its travel.
@@ -95,11 +96,19 @@ function Beam({span}:{span:number}){
    transform:[{rotate:(6+i*5)+'deg'}]}}/>)}</>
 }
 
-function Vessel({w,h,short,travel,thrust,sonar,still}:{w:number,h:number,short:boolean,travel:Animated.Value,thrust:Animated.Value,sonar:number,still:boolean}){
+function Vessel({w,h,short,travel,thrust,sonar,still,encounter}:{encounter:boolean,w:number,h:number,short:boolean,travel:Animated.Value,thrust:Animated.Value,sonar:number,still:boolean}){
  const [ping,setPing]=useState(0)
  const wave=useRef(new Animated.Value(1)).current
  const position=useRef(new Animated.Value(0)).current
  const drift=useCycle(5400,still)
+ const pull=useRef(new Animated.Value(encounter?1:0)).current
+ useEffect(()=>{
+   const dest=encounter?1:0
+   if(still){pull.setValue(dest);return}
+   const move=Animated.timing(pull,{toValue:dest,duration:encounter?510:340,easing:curve,useNativeDriver:native})
+   move.start()
+   return ()=>move.stop()
+ },[encounter,pull,still])
  const usable=short?w*.42-81:w-78
  const span=Math.min(w*(short?.19:.376),h*(short?.31:w>600?.272:.214),218)
  const x=short?usable*.50:Math.min(w*.445,usable-span*.66)
@@ -118,7 +127,8 @@ function Vessel({w,h,short,travel,thrust,sonar,still}:{w:number,h:number,short:b
  const bob=mix(drift,[0,.16,.33,.50,.67,.84,1],[0,-.032,-.032,0,.032,.032,0].map(n=>n*span))
  return <>
    <Animated.View pointerEvents="none" testID="odd-sub" style={{position:'absolute',top:y-span/3,left:x-span/2,width:span,height:span/1.5,transform:[
-     {translateX:Animated.add(dx,position)},{translateY:Animated.add(bob,mix(thrust,[0,.1,.36,.67,.89,1],[0,-.05,.29,-.04,.01,0].map(n=>n*span)))},
+     {translateX:Animated.add(Animated.add(dx,position),mix(pull,[0,1],[0,(short?w*.076:Math.max(w*.133,x-span*1.14))-x]))},{translateY:mix(pull,[0,1],[0,(short?h*.80:h*.581)-y])},
+     {scale:mix(pull,[0,1],[1,short?.50:.44])},{translateY:Animated.add(bob,mix(thrust,[0,.1,.36,.67,.89,1],[0,-.05,.29,-.04,.01,0].map(n=>n*span)))},
      {rotate:pitch}]}}>
      <Animated.View style={{...fill,transform:[{rotate:sway}]}}>
       {!still&&<Wake span={span}/>}
@@ -129,7 +139,7 @@ function Vessel({w,h,short,travel,thrust,sonar,still}:{w:number,h:number,short:b
       <Pic name="dive/sub" size={span} style={{height:span/1.5}}/>
      </Animated.View>
    </Animated.View>
-   {!still&&<Pressable accessible={false} focusable={false} testID="odd-sonar"
+   {!still&&!encounter&&<Pressable accessible={false} focusable={false} testID="odd-sonar"
      style={{position:'absolute',left:x-span,top:y-span*.55,width:span*2,height:span*1.05}}
      onPress={e=>{
        const offset=Math.max(-.2,Math.min(short?.07:.12,((e.nativeEvent.locationX||span)-span)*.26/span))*span
@@ -170,7 +180,7 @@ function Gauge({h,travel,depth,short}:{h:number,travel:Animated.Value,depth:numb
  </View>
 }
 
-export const Ocean=memo(function Ocean({width:w,height:h,depth,still,short,sonar}:Water){
+export const Ocean=memo(function Ocean({width:w,height:h,depth,still,short,sonar,find}:Water){
  const {travel,thrust}=useDescent(depth,still)
  const sw=Math.max(w,h*.53),sh=Math.max(h*1.29,sw*1.34)
  const layers=[
@@ -190,7 +200,10 @@ export const Ocean=memo(function Ocean({width:w,height:h,depth,still,short,sonar
        locations={[0,.18,.28,.43,.59,.96]} style={fill}/>
     {short&&<LinearGradient start={{x:0,y:.5}} end={{x:1,y:.5}} colors={['#00172C00','#00224000','#001A3D8A','#001531CD']} locations={[0,.30,.54,1]} style={fill}/>}
    </View>
-   {h>212&&<Vessel w={w} h={h} short={short} travel={travel} thrust={thrust} sonar={sonar} still={still}/>}
+   {find&&<View pointerEvents="none" style={{...fill,backgroundColor:'#000E28B8'}}>
+    <LinearGradient colors={['#00132852',find.glow+'21','#00071F9E']} locations={[0,.4,1]} style={fill}/>
+   </View>}
+   {h>212&&<Vessel encounter={!!find} w={w} h={h} short={short} travel={travel} thrust={thrust} sonar={sonar} still={still}/>}
    {h>195&&<Gauge h={h} depth={depth} travel={travel} short={short}/>}
  </View>
 })

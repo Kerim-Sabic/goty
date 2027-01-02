@@ -14,9 +14,11 @@
       { "file": "src/ScaleView.tsx", "has": "'True size'" },
       { "file": "src/ScaleView.tsx", "has": "'Drag to resize'" },
       { "file": "packages/game-core/words.ts", "has": "'Pip the cat'" } ] },
-    { "claim": "Oddsea: an Endless dive deals five questions with one scored answer each. Less obvious correct answers score more. Each answer carries its own estimate out of 100, with eligible player answers contributing when available. The listing claims no survey.", "evidence": [
+    { "claim": "Oddsea: an Endless dive deals five questions with one scored answer each. The five ranks give 30, 50, 70, 85 and 100 metres. Estimates include eligible player answers when available. The listing claims no survey.", "evidence": [
       { "file": "packages/game-core/fieldVariant.ts", "has": "// Dive: five single-answer prompts on the field-3 vocabulary, Endless only." },
       { "file": "packages/game-core/rare.ts", "has": "const DIVE_PROMPTS=5" },
+      { "file": "packages/game-core/rare.ts", "has": "picks:r.variant===DIVE?awardFinds(picks):picks" },
+      { "file": "packages/game-core/oddity.ts", "has": "id:'legendary',rank:5,metres:100" },
       { "file": "packages/game-core/rare.ts", "has": "const want=isDive(variant)&&mode==='endless'?DIVE_PROMPTS:lengths[mode]" },
       { "file": "packages/game-core/rare.ts", "has": "if(variant&&mode!=='endless')throw RangeError('Field applies only to Endless')" },
       { "file": "packages/game-core/rare.ts", "has": "if(isDive(r.variant))return null" },

@@ -4,7 +4,8 @@ import {chromium,webkit} from 'playwright'
 import assert from 'node:assert/strict'
 import {readyEditions} from '../packages/game-core/currentPlay.ts'
 import {registry,deal,pluginOf} from '../server/registry.ts'
-import {discoveryBank,discoveryResult} from '../packages/game-core/rare.ts'
+import {oddity} from '../packages/game-core/oddity.ts'
+import {discoveryBank,discoveryResult,discoveryPanel} from '../packages/game-core/rare.ts'
 import {lockpickLetters} from '../packages/game-core/lockpick.ts'
 import {compareTurns} from '../packages/game-core/compareEdition.ts'
 import {solveLine} from '../packages/game-core/line.ts'
@@ -76,7 +77,8 @@ try{
        await wait(700)
        const {score}=discoveryResult(round,i,value)
        sum+=score
-       assert((await id('discovery-tier').innerText()).includes('= '+score))
+       assert.equal(await id('discovery-tier').innerText(),oddity(score,discoveryPanel(round,i).picks).name.en)
+       assert.equal(await id('rare-points').innerText(),String(score))
        assert.equal(await id('arena-score').innerText(),String(Math.round(sum/(i+1))))
        await tap('nobody-next')
      }

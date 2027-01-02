@@ -20,6 +20,7 @@ import {dealScale, pluginForScale} from '../packages/game-core/scaleRevision.ts'
 import {top} from '../packages/game-core/top.ts'
 import {touchdown} from '../packages/game-core/touchdown.ts'
 import {knownEdition, type PlayEdition} from '../packages/game-core/playEdition.ts'
+import {DIVE,FIRST_DIVE} from '../packages/game-core/fieldVariant.ts'
 
 export type Deal = {game: GameId, seed: number, difficulty: Difficulty, locale: Locale, mode: Mode, variant: string | null,
   /** To Scale only: the ticket's stamp. Absent: legacy. */
@@ -66,13 +67,15 @@ const count = (list: unknown) => Array.isArray(list) ? list.length : 0
 const returning = (game:GameId):NonNullable<Entry['spaceEndless']>=>
  (seed,difficulty,locale,recent,variant)=>pickReturnSeed(game,seed,difficulty,locale,recent,variant)
 const variant = (v: string | null) => v ?? undefined
+const discoveryVariants = new RegExp('^(field-[123]|' + FIRST_DIVE + '|' + DIVE + ')$')
 
 export const registry: Registry = {
   nobody: {
     plugin: nobody, snapshot: true, dailyRevs: Object.freeze(['almanac-1']),
     round: dealNobody,
-    edition: DISCOVERY, editionVariants: /^(field-[123]|dive-1)$/, spaceEndless: spacedDiscovery, editionPlugin: discovery, editionRound: dealDiscovery,
-    // dive-1: five fresh Endless prompts, one answer each, on the field-3 vocabulary and ratings (rare.ts).
+    edition: DISCOVERY, editionVariants: discoveryVariants, spaceEndless: spacedDiscovery, editionPlugin: discovery, editionRound: dealDiscovery,
+    // dive-1 and dive-2: five fresh Endless prompts, one answer each, on the field-3 vocabulary (rare.ts).
+    // dive-1 scores the frozen ratings as before. dive-2 scores each find's fixed metres. A ticket keeps its own stamp.
     // The engine refuses it outside Endless; tries are refused by the plugin; answers count under d1.<prompt>.
     editionRoster: discoveryRoster, editionMatch: discoveryMatch,
     editionAnswers: (round:NobodyRound,moves:NobodyMoves) => moves.answers.flatMap(a=>{

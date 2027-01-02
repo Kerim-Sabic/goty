@@ -11,6 +11,7 @@ import {
   phrases, quickChat, raid, recordSiege, scout, settleAttack, siegePairs, type World,
 } from '../packages/game-core/world.ts'
 import {LASSO_RECEIPT, isLassoBoard, lassoBoard, matchesLassoBoard} from '../packages/game-core/lassoReceipt.ts'
+import {DIVE, FIRST_DIVE, isDive} from '../packages/game-core/fieldVariant.ts'
 import {WIRE, type Capture, type DailyGame, type Duel, type Fault, type Feed, type Finish, type Match, type Me, type Realm, type Reply, type Report, type Seat, type Ticket} from './contract.ts'
 import {lookResolver, type Looks} from './looks.ts'
 import {answersOf, deal, dealsEdition, floorOf, offeredEdition, pluginOf, registry as standard, type Registry} from './registry.ts'
@@ -356,6 +357,8 @@ export function createEngine(o: EngineOptions) {
   function variantOf(game: GameId, mode: Mode, v: unknown, ask: unknown): string | null {
     if (v === undefined || v === null) return null
     if (typeof v !== 'string' || (!registry[game]?.variants?.test(v) && !casualEdition(game, v, ask).edition)) bad()
+    // A dive stamp the rules do not know is refused here, whatever a registry lists: never dealt under other rules.
+    if (game === 'nobody' && v.startsWith('dive-') && !isDive(v)) bad()
     // Field vocabularies and the five-prompt dive are fresh Endless only: never a duel, Daily, War or raid.
     if (game === 'nobody' && (v.startsWith('field-') || v.startsWith('dive-')) && mode !== 'endless') bad()
     if (game === 'perfect' && v.startsWith('range-') && mode !== 'endless') bad()
@@ -605,6 +608,7 @@ export function createEngine(o: EngineOptions) {
     if (edition && !d) refuse('game', {reason: 'Edition unavailable'})
     const variant = ask.variant === undefined ? undefined : str(ask.variant, 32)
     if (variant !== undefined && (!d || !registry.nobody?.editionVariants?.test(variant))) bad()
+    if (variant?.startsWith('dive-') && !isDive(variant)) bad()
     if (base.includes('.')) bad()
     try { d ? d.roster(base, variant) : reviewedRoster(base, locale, day) } catch { bad() }
     const folded = foldNobody(text)
@@ -1068,6 +1072,8 @@ export function createEngine(o: EngineOptions) {
 
   // ---------------------------------------------------------------- session
   const casualOffer: PlayEdition[] = ids.flatMap(g => { const e = offeredEdition(registry[g], g); return e ? [e] : [] })
+  // Offer the newest stamp that the registry can deal. A named replay stays pinned.
+  const diveOffer = ([DIVE, FIRST_DIVE] as const).find(v => registry.nobody?.editionVariants?.test(v))
   async function hello(user: string) {
     const at = now(), {data: player} = await playerOf(user), duels: string[] = []
     const match = player.siege ? await store.doc('siege', player.siege) : null
@@ -1095,7 +1101,7 @@ export function createEngine(o: EngineOptions) {
       ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('field-2') ? {discoveryInstruments:'field-2' as const} : {}),
       ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('field-3') ? {discoveryLocal:'field-3' as const} : {}),
       // Opt-in only: advertised so a client can offer it, never chosen for a player who did not ask for it.
-      ...(casualOffer.includes('discovery-1') && registry.nobody?.editionVariants?.test('dive-1') ? {discoveryDive:'dive-1' as const} : {}),
+      ...(casualOffer.includes('discovery-1') && diveOffer ? {discoveryDive: diveOffer} : {}),
       ...(casualOffer.includes('instinct-1') && registry.perfect?.editionVariants?.test('range-1') ? {instinctRange:'range-1' as const} : {}),
       ...(casualOffer.includes('instinct-1') && registry.perfect?.editionVariants?.test('range-2') ? {instinctDraw:'range-2' as const} : {}),
       ...(rankedEditions.length ? {editionSchedule: rankedEditions} : {}),

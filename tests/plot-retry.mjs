@@ -2,7 +2,7 @@
 // Omit --before on the fixed export. No ticket injection or progress fixtures.
 // Current export: an Oddsea plot attack is one discovery-1 prompt with the plot's target and
 // no variant. Play endless and Play again from a free round deal a five-prompt Oddsea dive
-// (dive-1), one answer per prompt, with no Encore and no second answer. --before keeps the
+// with one answer per prompt, no Encore and no second answer. --before keeps the
 // legacy one-prompt panels of the 8627 export.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
@@ -10,6 +10,7 @@ import legacy from '../content/lasso/groups.json' with {type:'json'}
 import links from '../content/lasso/links-v1/groups.json' with {type:'json'}
 import {nobody,nobodyPanel} from '../packages/game-core/nobody.ts'
 import {discoveryBank} from '../packages/game-core/rare.ts'
+import {DIVE} from '../packages/game-core/fieldVariant.ts'
 import {sessionPanel,sessionOffer,sessionResult} from '../packages/game-core/answerSession.ts'
 import {goals} from '../packages/game-core/achievements.ts'
 import {heldTiles} from '../packages/game-core/postcard.ts'
@@ -23,7 +24,7 @@ if(before)assert.equal(new URL(base).port,'8627')
 const key='witlands.journey.2'
 const clean=s=>s.replace(/\s+/g,' ').trim()
 const squash=s=>s.replace(/[\s\u00ad]/gu,'')
-// A prompt's answers do not depend on the seed. Plots read the plain discovery-1 words, dives dive-1.
+// Plots read the plain discovery-1 words. Free rounds use the current dive stamp.
 const sample=(locale,id,variant)=>({version:'discovery-1',seed:1,difficulty:'easy',locale,mode:'endless',ids:[id],...(variant?{variant}:{})})
 /** Listed names accepted outright, fewest hands first. */
 function accepted(locale,id,variant){
@@ -93,13 +94,14 @@ async function journey(plot,locale){
      await tap('nobody-next')
      return
    }
-   let previous='',count=0
+   let previous='',count=0,depth=0
    for(;;){
      await id('answer').waitFor()
      const q=await id('arena-marquee').innerText()
-     const prompt=promptOf(locale,q,dive?'dive-1':undefined)
+     const variant=dive?DIVE:undefined
+     const prompt=promptOf(locale,q,variant)
      assert.ok(prompt,q)
-     const list=accepted(locale,prompt,dive?'dive-1':undefined)
+     const list=accepted(locale,prompt,variant)
      const pick=list.at(win?0:-1)
      // Seven plain prompts top out at 68 points, below plot 8's target. Leave that attack
      // (nothing is recorded) and attack the plot again for a winnable prompt.
@@ -114,6 +116,9 @@ async function journey(plot,locale){
      await id('answer').fill(pick.name)
      await tap('answer-submit')
      await id('nobody-next').waitFor()
+     const score=sessionResult(sample(locale,prompt,variant),0,pick.name).score
+     assert.equal(await id('rare-points').innerText(),String(score))
+     depth+=score
      await noEncore()
      count++
      previous=q
@@ -125,6 +130,7 @@ async function journey(plot,locale){
      if(await id('retry').count())break
    }
    assert.equal(count,dive?5:1,'prompts in the round')
+   if(dive)assert.equal(await id('odd-total').innerText(),depth+' m')
    await noEncore()
  }
  async function finish(win,kind){
@@ -139,7 +145,7 @@ async function journey(plot,locale){
    assert.equal(entry.mode,'endless')
    if(game==='nobody'&&!before){
      assert.equal(entry.edition,'discovery-1')
-     assert.equal(entry.variant,kind==='free'?'dive-1':undefined,'a plot is one prompt, a free round a dive')
+     assert.equal(entry.variant,kind==='free'?DIVE:undefined,'a plot is one prompt, a free round a dive')
    }
    assert.equal(entry.score>target,win)
    assert.ok(Number.isInteger(entry.seed))

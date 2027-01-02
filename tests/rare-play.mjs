@@ -10,8 +10,9 @@ import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import spotlight from '../content/nobody/discovery/spotlight.json' with {type:'json'}
 import regionalNotes from '../content/nobody/discovery/local-spotlight.json' with {type:'json'}
-import {discoveryResult,dealDiscovery,discoveryBank,discoveryIds} from '../packages/game-core/rare.ts'
-import {DIVE} from '../packages/game-core/fieldVariant.ts'
+import {discoveryResult,discoveryPanel,dealDiscovery,discoveryBank,discoveryIds} from '../packages/game-core/rare.ts'
+import {DIVE,FIRST_DIVE} from '../packages/game-core/fieldVariant.ts'
+import {oddity} from '../packages/game-core/oddity.ts'
 import {points} from '../packages/game-core/common.ts'
 const [port,only]=process.argv.slice(2)
 assert(/^\d{4,5}$/.test(port))
@@ -74,6 +75,8 @@ async function journey(browser,[locale,width,height]){
  async function check(r,v){
    const result=discoveryResult(r,0,v)
    await id('discovery-tier').waitFor()
+   const tier=oddity(result.score,discoveryPanel(r,0).picks)
+   assert.equal(await id('discovery-tier').innerText(),tier.name[locale])
    await page.waitForFunction(score=>document.querySelector('[data-testid=odd-depth]')?.textContent===score+' m',result.score,{timeout:2400})
    const label=await id('arena-answer').innerText()
    assert(label.includes(result.pick.name),label+' / '+result.pick.name)
@@ -90,7 +93,12 @@ async function journey(browser,[locale,width,height]){
    await id('nobody-missed').waitFor()
    assert.equal(await id('nobody-missed').locator('[data-testid^="missed-"]').count(),5)
    await id('nobody-estimate').waitFor()
+   const split=r.variant===DIVE?tier.name[locale]+' · '+result.score+(locale==='sr'?' м':' m'):
+     '100 − '+result.pick.hands+' = '+result.score
+   if(r.variant===DIVE)assert.equal(result.score,tier.metres)
+   else assert.equal(result.score,100-result.pick.hands)
    await id('arena-split').waitFor()
+   assert.equal((await id('arena-split').textContent()).replace(/\s+/gu,' ').trim(),result.pick.name+' '+split)
    const note=diveNotes.find(n=>n.qid===result.pick.qid)??localNotes.find(n=>n.qid===result.pick.qid)??highlights.find(n=>n.qid===result.pick.qid)??spotlight.find(n=>n.qid===result.pick.qid)??regionalNotes.find(n=>n.qid===result.pick.qid)??notes.find(n=>n.id===r.ids[0])??challenge.find(c=>c.id===r.ids[0])?.field
    assert(note,'field note for '+r.ids[0])
    // With a note, its fact shows in the details without another tap.
@@ -98,13 +106,13 @@ async function journey(browser,[locale,width,height]){
    assert(await id('discovery-fact').isVisible(),'fact visible')
    assert.equal(await id('discovery-fact').innerText(),note.note[locale])
    assert.ok((await id('discovery-note').innerText()).includes(new URL(note.source).hostname))
-   await shot('field-'+r.ids[0]+'-'+result.pick.qid.replaceAll(':','-'))
+   await shot('field-'+(r.variant?r.variant+'-':'')+r.ids[0]+'-'+result.pick.qid.replaceAll(':','-'))
    await id('odd-close').scrollIntoViewIfNeeded()
    await tap('odd-close')
    await page.waitForFunction(()=>!document.querySelector('[data-testid="nobody-missed"]'))
    await single()
    await hit('nobody-next')
-   await shot(r.ids[0]+'-'+result.pick.qid.replaceAll(':','-'))
+   await shot((r.variant?r.variant+'-':'')+r.ids[0]+'-'+result.pick.qid.replaceAll(':','-'))
    console.log(tag,r.ids[0],v,result.pick.name,result.score)
  }
  try{
@@ -128,6 +136,12 @@ async function journey(browser,[locale,width,height]){
    assert.equal(await id('discovery-tier').count(),0)
    await tap('nobody-yes')
    await check(r,'spoon')
+   // Compare the same challenge answer before and after the reward change.
+   for(const stamp of [FIRST_DIVE,DIVE]){
+     r=await open('kitchen','easy',stamp)
+     await enter('plate')
+     await check(r,'plate')
+   }
    for(const [prompt,term] of [['kitchen',({en:'Air fryer',bs:'dzezva',hr:'žlice',sr:'филџан'})[locale]],
      ['instruments',({en:'Saz',bs:'frulu',hr:'Diple',sr:'Фрула'})[locale]]]){
      r=await open(prompt)
@@ -230,7 +244,9 @@ async function journey(browser,[locale,width,height]){
      assert.deepEqual([...round.ids],seen)
      const expected=round.ids.map((q,i)=>discoveryResult(round,i,discoveryBank.find(c=>c.id===q).answers[0][locale]).score)
      assert.deepEqual(scores,expected)
-     assert.equal(h.score,points(expected.reduce((a,b)=>a+b,0)/5))
+     const depth=expected.reduce((a,b)=>a+b,0)
+     assert.equal(await id('odd-total').innerText(),depth+' m')
+     assert.equal(h.score,points(depth/5))
      dives.push(seen.join('+'))
      if(d===0)await tap('retry')
    }
